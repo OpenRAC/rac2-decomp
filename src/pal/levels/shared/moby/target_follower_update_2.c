@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -13,7 +14,7 @@ extern float g_follower_base_height __attribute__((sda)), g_follower_delta_x __a
 extern float g_follower_scale_step __attribute__((sda)), g_follower_float_param_a __attribute__((sda)), g_follower_angle_degrees __attribute__((sda));
 extern u8 g_follower_moby_flag __attribute__((sda));
 extern float g_hud_l08_bar_threshold[] __attribute__((sda));
-extern float g_hero_l08_matrix[];
+extern CameraSystem g_camera_l08;
 extern void UpdateNearestTarget(void *, void *);
 
 /* Interpolates an object between two points and turns it toward its target. */
@@ -23,19 +24,19 @@ void target_l08_follower_update_pal(Moby *moby)
     float endpoint[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     TargetFollowerVars *vars = moby->pvars;
-    u8 *target;
+    Moby *target;
     float distance;
     float limit, scale;
     int result;
     moby->scale = moby->pclass->scale *
         (g_attached_effect_scale + (g_follower_scale_max-g_attached_effect_scale)* vars->grow);
     moby->alpha = g_follower_moby_flag;
-    target = (void *)vars->target;
-    if (!target || target[0x20]==0xFE || target[0x20]==0xFD) {
+    target = vars->target;
+    if (!target || target->state==0xFE || target->state==0xFD) {
         DeleteMoby(moby);
         return;
     }
-    distance = vec_distance_xy(target+0x10, vars);
+    distance = vec_distance_xy((unsigned char *)target->position, vars);
     limit = g_follower_target_range;
     vars->follower_initial = g_follower_initial_value;
     result = fast_bsphere_check(vars,limit);
@@ -44,8 +45,8 @@ void target_l08_follower_update_pal(Moby *moby)
     delta[0] = g_follower_delta_x;
     delta[1] = g_follower_delta_y;
     delta[2] = g_follower_delta_z;
-    matrix_mul_vec3(delta,delta,g_hero_l08_matrix);
-    FastVecAdd(endpoint,delta,g_hero_l08_matrix-140);
+    matrix_mul_vec3(delta,delta,g_camera_l08.matrix[0]);
+    FastVecAdd(endpoint,delta,g_camera_l08.pos);
     if (distance < g_follower_near_distance) UpdateNearestTarget(moby,vars);
     if (distance < g_follower_target_range && (result > 0 || distance < g_hud_l08_bar_threshold[0]))
         vars->grow += g_follower_scale_step * 1.2f;

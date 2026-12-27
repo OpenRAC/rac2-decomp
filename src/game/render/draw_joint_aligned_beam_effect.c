@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +16,6 @@ typedef struct { int a, b; } Ids;
 
 typedef struct Data { int f0; int f4; Moby *child; char padC[0x14]; float f20; char pad24[8]; float f2C; } Data;
 
-extern Moby *g_beam_child NOT_SDA;
 extern Ids g_beam_ids_a NOT_SDA;
 extern Ids g_beam_ids_b NOT_SDA;
 extern float g_beam_quad_offsets_a[][4] SDATA(D_001AECF0);
@@ -22,7 +23,7 @@ extern TexCoord g_beam_quad_uvs[] SDATA(D_001AED70);
 /* Retail constructs the V-component address absolutely, the U base through GP. */
 extern TexCoord beam_uv_absolute[] __asm__("D_001AED70") MACRO_ADDR;
 extern float g_beam_quad_offsets_b[][4] SDATA(D_001AED30);
-extern float g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern TexCoord g_beam_uvs[];
 extern float g_beam_vectors[][4];
 extern Vec3f g_beam_glint_points[];
@@ -45,16 +46,16 @@ void draw_joint_aligned_beam_effect(Moby *moby) {
     Vec4A glow_up;
     Vec4A glow_position;
     Vec4A point;
-    Moby *source = g_beam_child;
+    Moby *source = *(Moby **)((u8 *)&g_hero + 0x1310);
     Data *vars = (Data *)moby->pvars;
     int i;
     int j;
 
-    if (source == 0 || (source->oclass != 0x260 /* moby class 608 */ && source->oclass != 0x96C /* moby class 2412 */)) {
+    if (source == 0 || (source->oclass != MOBY_CLASS_THRUSTER_PACK && source->oclass != 0x96C /* moby class 2412 */)) {
         return;
     }
-    quad.tex1 = 0xFF9000000260;
-    quad.alpha = 0x8000000048;
+    quad.tex1 = GS_TEX1_SMOOTH;
+    quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     quad.clamp = GS_CLAMP_REPEAT;
     if (vars->f4 != 0) {
         ids = g_beam_ids_a;
@@ -113,7 +114,7 @@ void draw_joint_aligned_beam_effect(Moby *moby) {
     /* The next four vectors are consecutive and serve as one transform matrix for the glow. */
     FastVecScale(&glow_position, &basis[2], -0.13f);
     FastVecAdd(&glow_position, &glow_position, &basis[3]);
-    FastVecSub(&glow_forward, g_camera_eye_state, &glow_position);
+    FastVecSub(&glow_forward, g_camera.pos, &glow_position);
     vec_scale_to_length(&glow_forward, &glow_forward, 1.0f);
     FastVecCross(&glow_side, &glow_forward, g_hero.gravity_dir);
     vec_scale_to_length(&glow_side, &glow_side, -1.0f);

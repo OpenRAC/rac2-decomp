@@ -2,31 +2,6 @@
 #include "game/gameplay.h"
 #include "structs/movie.h"
 /* Kept separate so existing wrappers retain external call bindings. */
-typedef struct Timestamp {
-    long pts;
-    long dts;
-    int pos;
-    int len;
-} Timestamp;
-
-typedef struct VideoBuffer {
-    unsigned int base;      /* 0x0 */
-    unsigned char *tags;    /* 0x4 */
-    int count;              /* 0x8 */
-    int fC;                 /* 0xC */
-    int f10;                /* 0x10 */
-    int f14;                /* 0x14 */
-    int f18;
-    char pad1C[0x24];
-    int sema;               /* 0x40 */
-    int f44;                /* 0x44 */
-    char pad48[8];
-    char *tbl;              /* 0x50, entries of 0x18 bytes */
-    int ntbl;               /* 0x54 */
-    int f58;                /* 0x58 */
-    int f5C;                /* 0x5C */
-} VideoBuffer;
-
 
 static inline int ts_dist(int a, int size) {
     return a % size;

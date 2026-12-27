@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
 /* Optional final argument is a 40-byte hit packet; both probes pass null. */
-extern unsigned char g_spark_origin_quad[];
+extern CollisionHit g_collision_hit_l04;
 
 typedef struct {
     float point[4];
@@ -24,7 +25,7 @@ void projectile_steer_around_walls(Moby *projectile, float *heading, float *pitc
     FastVecScale(probe, vector, 17.0f);
     FastVecAdd(probe, probe, projectile->position);
     if (CollLine(projectile->position, probe, 0, projectile, 0)) {
-        hit = (CollisionSteeringHit *)g_spark_origin_quad;
+        hit = (CollisionSteeringHit *)g_collision_hit_l04.point.i;
         FastVecSub(vector, projectile->position, hit->point);
         distance = FastVecLength(vector);
         FastVecCross(probe, vector, hit->normal);
@@ -36,7 +37,7 @@ void projectile_steer_around_walls(Moby *projectile, float *heading, float *pitc
     FastVecScale(vector, projectile->rot_rows[2], -3.0f);
     FastVecAdd(probe, vector, projectile->position);
     if (CollLine(projectile->position, probe, 0, projectile, 0)) {
-        FastVecSub(vector, projectile->position, g_spark_origin_quad);
+        FastVecSub(vector, projectile->position, g_collision_hit_l04.point.i);
         distance = FastVecLength(vector);
         if (distance <= 1.0f) {
             if (*pitch > 0.0f) *pitch = 0.0f;

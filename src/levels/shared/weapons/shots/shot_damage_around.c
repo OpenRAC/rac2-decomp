@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -6,7 +7,6 @@
 
 
 extern int coll_process_hit(void *, float, int, int, void *);
-extern int g_collision_hero_owner;
 
 typedef struct S {
     float f0;
@@ -40,5 +40,5 @@ void shot_damage_around(char *moby, char *vars, char *position) {
     hit.b18 = 3;
     hit.b19 = 2;
     hit.h1A = (u16)owner->oclass;
-    coll_process_hit(center, *(float *)(shot + 0x30), 1, g_collision_hero_owner, &hit);
+    coll_process_hit(center, *(float *)(shot + 0x30), 1, (int)g_hero.moby, &hit);
 }

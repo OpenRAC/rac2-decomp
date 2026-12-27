@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -11,12 +12,12 @@
 #include "structs/hero.h"
 
 extern unsigned char g_game_flag_table[0x100];
-extern char *g_moby_l02_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern unsigned char g_game_flag_table[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
-extern unsigned char g_message_queue[];
+extern RequestQueue g_request_queue_l02;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void part_start_record_effect_by_index_pal(int, int);
 extern void snd_play_indexed_pal(int);
@@ -41,7 +42,7 @@ void portal_update_pal(Moby *moby) {
         zone = g_current_map_index[0] << 4;
         vars->is_done = g_moby_group_flags[moby->mission + zone] >> 7;
         if (g_moby_group_flags[moby->mission + zone] & 0x80) {
-            if (vars->linked_moby) moby_set_flag_bit(g_moby_l02_pool + (vars->linked_moby << 8), 1);
+            if (vars->linked_moby) moby_set_flag_bit(&g_moby_pool_start_l02[vars->linked_moby], 1);
         }
         if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && g_game_flag_table[0x71] == 26) {
             state_set_flag_one();
@@ -78,10 +79,10 @@ void portal_update_pal(Moby *moby) {
         }
         if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && (g_moby_group_flags[0x1a0 + moby->mission] & 0x80)) {
             if (g_map_visited_flags[4]) return;
-            if (req_push_queue(g_message_queue, 0xa7)) {
-                req_push_queue(g_message_queue, 4);
-                req_push_queue(g_message_queue, 0xa8);
-                req_launch_queued(g_message_queue);
+            if (req_push_queue(&g_request_queue_l02, 0xa7)) {
+                req_push_queue(&g_request_queue_l02, 4);
+                req_push_queue(&g_request_queue_l02, 0xa8);
+                req_launch_queued(&g_request_queue_l02);
                 game_set_stored_value_pair(moby_call_helper_two_one, moby);
                 g_hero.vent_updraft = 0;
                 moby_mark_flag_and_append_to_list(4);

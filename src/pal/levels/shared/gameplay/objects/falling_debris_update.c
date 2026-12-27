@@ -10,9 +10,9 @@ extern f32 g_moby_hit_radius_scale __attribute__((sda));
 /* Moves and turns a falling piece of debris (moby class 1086), makes it fall faster each frame, and removes it when its time runs out (PAL: 50 Hz gravity). */
 void falling_l00_debris_update_pal(Moby *object) {
     FallingDebrisVars *vars = object->pvars;
-    u8 *config = object->pclass;
+    MobyClass *config = object->pclass;
 
-    object->scale = *(f32 *)(config + 0x24) * g_moby_hit_radius_scale;
+    object->scale = config->scale * g_moby_hit_radius_scale;
     vars->velocity_z = vars->velocity_z - 0.006f;
     FastVecAdd(object->position, object->position, vars);
     FastVecAdd(object->rot, object->rot, vars->spin);

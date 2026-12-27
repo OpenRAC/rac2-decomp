@@ -21,9 +21,9 @@
 #include "pvars/sheep.h"
 #include "structs/moby.h"
 
-extern CollisionHit g_collision_result;
-extern int g_active_tether_object;
-extern int g_hero_locked_flag, g_hero_action_blocked_flag;
+extern CollisionHit g_collision_hit_l00;
+extern int g_turret_target_moby_l00;
+extern int g_spherical_world_l00, g_hollow_world_l00;
 extern void explosion_effect_update_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void MobySpringTurn(float,void *,void *,float,float,float);
@@ -41,10 +41,10 @@ void sheep_update_pal(Moby *object)
     float *saved;
     int hit;
 
-    if (object->state && g_active_tether_object) {
+    if (object->state && g_turret_target_moby_l00) {
         copy_matrix_rotation(work.matrix,object->rot_rows);
         mat_get_euler_angles(work.matrix,dest);
-        moby_transform_point_and_rotation_by_parent(object,g_active_tether_object,object->position,dest,object->position,temp);
+        moby_transform_point_and_rotation_by_parent(object,g_turret_target_moby_l00,object->position,dest,object->position,temp);
         euler_rotation_basis(object->rot_rows,temp);
         qcopy(object->rot,temp);
     }
@@ -62,14 +62,14 @@ void sheep_update_pal(Moby *object)
             if (roll>=20 && roll<50) anim_start_blended_pal(object,4,0,8);
             if (roll>=50 && roll<100) anim_start_blended_pal(object,1,0,8);
         }
-        if (vec_distance_xy(object->position,g_hero.motion.pos)<2 && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
+        if (vec_distance_xy(object->position,g_hero.motion.pos)<2 && !g_hollow_world_l00 && !g_spherical_world_l00) {
             moby_set_state(object,2,-1);
             anim_start_blended_pal(object,2,0,8);
             object->anim_speed=0.75f;
         }
         if (fast_dec_word_timer(&state->timer)) {
-            if (g_hero_action_blocked_flag) return;
-            if (!g_hero_locked_flag) {
+            if (g_hollow_world_l00) return;
+            if (!g_spherical_world_l00) {
                 if (math_random_int_below(2)) {
                     moby_set_state(object,5,-1);
                     state->timer=PAL_FRAMES(math_random_int_range(400,600));
@@ -113,7 +113,7 @@ void sheep_update_pal(Moby *object)
         saved=work.matrix;
         qcopy_nc(saved,position);
         if (moby_move_over_ground(object,position,dest,0.1f,0.7f,0.25f,DEG(30),2)) {
-            if (coll_test_point(position,1,object,0.5f) && g_collision_result.moby) qcopy(position,saved);
+            if (coll_test_point(position,1,object,0.5f) && g_collision_hit_l00.moby) qcopy(position,saved);
         } else {
             angle=FastAddRotations(object->rot[2],math_random_float_range(20,135)*DEG(1));
             MobySpringTurn(angle,object,&state->turn_velocity,PAL_ACCEL(DEG_PER_SEC_SQ(10)),PAL_ACCEL(DEG_PER_SEC_SQ(90)),PAL_SPEED(PER_SEC(DEG(45))));
@@ -129,7 +129,7 @@ void sheep_update_pal(Moby *object)
             saved=work.matrix;
             qcopy_nc(saved,position);
             if (moby_move_over_ground(object,position,dest,0.5f,0.7f,0.25f,DEG(30),2)) {
-                if (coll_test_point(position,1,object,0.5f) && g_collision_result.moby) qcopy(position,saved);
+                if (coll_test_point(position,1,object,0.5f) && g_collision_hit_l00.moby) qcopy(position,saved);
             } else {
                 angle=FastAddRotations(object->rot[2],math_random_float_range(-90,-10)*DEG(1));
                 MobySpringTurn(angle,object,&state->turn_velocity,8.377582e-05f,PAL_ACCEL(DEG_PER_SEC_SQ(90)),PAL_SPEED(PER_SEC(DEG(45))));
@@ -146,16 +146,16 @@ void sheep_update_pal(Moby *object)
         vec_scale_to_length(work.matrix,work.matrix,-1);
         FastVecAdd(work.v.near,object->position,work.matrix);
         if (CollLine(work.v.near,work.v.far,0,object,0)) {
-            if (g_collision_result.moby!=g_hero.moby) qcopy(object->position,g_collision_result.point.f);
+            if (g_collision_hit_l00.moby!=g_hero.moby) qcopy(object->position,g_collision_hit_l00.point.f);
         }
         hit=GetCollHitMaterial();
-        if (hit>0 && hit!=10 && !g_hero_action_blocked_flag) {explosion_effect_update_pal(object);return;}
+        if (hit>0 && hit!=10 && !g_hollow_world_l00) {explosion_effect_update_pal(object);return;}
         moby_set_state(object,0,-1);
         break;
     case 3:
         break;
     }
-    if (!g_hero_action_blocked_flag && !g_hero_locked_flag) {
+    if (!g_hollow_world_l00 && !g_spherical_world_l00) {
         qcopy(work.matrix,object->position);
         work.matrix[2]+=0.5f;
         object->position[2]=coll_probe_ground_height_below(work.matrix,0,0.5f);

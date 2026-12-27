@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "globals/player_stats.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -17,16 +20,16 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 
-extern s32 g_player_stats[] __attribute__((section(".sdata")));
-extern u8 *g_tether_l18_hit_result[];
-extern u8 *g_nearby_hit_targets[];
-extern u32 g_frame_l18_counter[] __attribute__((section(".sdata")));
+extern PlayerStats g_player_stats __attribute__((section(".sdata")));
+extern CollisionHit g_collision_hit_l18;
+extern u8 *g_nearby_mobys_l18[];
+extern u32 g_level_frame_count_l18[] __attribute__((section(".sdata")));
 /* The 16-byte offset vector (0, 0, 0.5, 0); its size keeps it $gp-relative at -G16. */
 extern float g_protopet_offset_vec[4] __attribute__((sda));
-extern u16 *g_condition_target_lists[];
-extern s32 g_max_l18_group_index[] __attribute__((section(".sdata")));
-extern u8 *g_moby_l18_table[] __attribute__((section(".sdata")));
-extern s32 *g_path_l18_table[];
+extern u16 *g_moby_group_lists_l18[];
+extern s32 g_moby_group_count_l18[] __attribute__((section(".sdata")));
+extern Moby *g_moby_pool_start_l18[] __attribute__((section(".sdata")));
+extern LevelPath *g_paths_l18[];
 
 extern int coll_process_hit(void *, float, int, void *, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
@@ -209,7 +212,7 @@ void protopet_run_state_machine(Moby *moby)
                     wobble = math_random_float_range(2.0f, 3.0f) * PER_SEC(1);
                     vec[1] = vec[1] + (math_random_int_below(2) != 0 ? wobble : -wobble);
                     protopet_launch_shot(spawn, point, vec);
-                    *(s32 *)(spawn + 0xB8) = (s32)moby->parent;
+                    *(s32 *)(spawn + 0xB8) = moby->parent;
                     vars->spawn_count++;
                 }
             }
@@ -239,7 +242,7 @@ void protopet_run_state_machine(Moby *moby)
         if (moby->seq == 5 && hero_distance < 10.0f) {
             moby_set_controller_speed_limits(moby, PER_SEC(5), PER_SEC(20), 0.1939255f, PER_SEC(DEG(10000)));
             if (moby->prev_state == 0xB && vars->linked_pet != 0) {
-                protopet_start_turn_toward_target(moby, ((u8 *)vars->linked_pet) + 0x10);
+                protopet_start_turn_toward_target(moby, (vars->linked_pet) + 0x10);
             } else {
                 protopet_start_turn_toward_target(moby, vars->aim.position);
             }
@@ -249,7 +252,7 @@ void protopet_run_state_machine(Moby *moby)
             count = coll_process_hit(point, 0.2f, 0, moby, 0);
             if (count != 0) {
                 for (i = 0; i < count; i++) {
-                    Moby *other = g_nearby_hit_targets[i];
+                    Moby *other = g_nearby_mobys_l18[i];
                     if (other == g_hero.moby) {
                         qcopy(vec, g_hero.motion.pos);
                     } else {
@@ -287,8 +290,8 @@ void protopet_run_state_machine(Moby *moby)
             vars->turn_speed = DEG(1);
             break;
         }
-        qcopy_nc(vars->point, ((u8 *)vars->linked_pet) + 0x10);
-        if (protopet_is_in_state_substate(vars->linked_pet) != 0 && protopet_is_target_close_front(moby, ((u8 *)vars->linked_pet) + 0x10) != 0) {
+        qcopy_nc(vars->point, (vars->linked_pet) + 0x10);
+        if (protopet_is_in_state_substate(vars->linked_pet) != 0 && protopet_is_target_close_front(moby, (vars->linked_pet) + 0x10) != 0) {
             moby_set_state(moby, 0xA, -1);
             break;
         }
@@ -319,15 +322,15 @@ void protopet_run_state_machine(Moby *moby)
         if (phase == 0) {
             qcopy(vars->point, vars->aim.position);
             group_id = vars->group_id;
-            if (group_id != -1 && (g_frame_l18_counter[0] & 7) == (((s32)moby >> 8) & 7)) {
+            if (group_id != -1 && (g_level_frame_count_l18[0] & 7) == (((s32)moby >> 8) & 7)) {
                 u16 *group_entry;
                 float best = 1000.0f;
                 s32 lost = 1;
-                for (group_entry = g_condition_target_lists[group_id];
-                     (u8)group_id != 0xFF && group_id <= g_max_l18_group_index[0] && group_entry != 0
-                     && ((group_entry != 0 && (s16)group_entry[-1] >= 0) || group_entry == g_condition_target_lists[group_id]);
+                for (group_entry = g_moby_group_lists_l18[group_id];
+                     (u8)group_id != 0xFF && group_id <= g_moby_group_count_l18[0] && group_entry != 0
+                     && ((group_entry != 0 && (s16)group_entry[-1] >= 0) || group_entry == g_moby_group_lists_l18[group_id]);
                      group_id = vars->group_id, group_entry++) {
-                    Moby *other = g_moby_l18_table[0] + ((*group_entry & 0x7FFF) << 8);
+                    Moby *other = &g_moby_pool_start_l18[0][*group_entry & 0x7FFF];
                     if (other == 0) {
                         break;
                     }
@@ -383,20 +386,20 @@ void protopet_run_state_machine(Moby *moby)
             moby_set_controller_speed_limits(moby, PER_SEC_SQ(6), PER_SEC(3), DEG(0.2f), PER_SEC(DEG(360)));
             break;
         }
-        path_advance(moby, vars->point, vars->route_278, (s16 *)&vars->path_point, 0, 3.0f);
+        path_advance(moby, vars->point, vars->route_278, &vars->path_point, 0, 3.0f);
         group_id = vars->group_id;
         if (group_id == -1) {
             break;
         }
-        if ((g_frame_l18_counter[0] & 0x3F) != (((s32)moby >> 8) & 0x3F)) {
+        if ((g_level_frame_count_l18[0] & 0x3F) != (((s32)moby >> 8) & 0x3F)) {
             break;
         }
         lost = 1;
-        for (group_entry = g_condition_target_lists[group_id];
-             (vars->group_id & 0xFF) != 0xFF && vars->group_id <= g_max_l18_group_index[0] && group_entry != 0
-             && ((group_entry != 0 && (s16)group_entry[-1] >= 0) || group_entry == g_condition_target_lists[vars->group_id]);
+        for (group_entry = g_moby_group_lists_l18[group_id];
+             (vars->group_id & 0xFF) != 0xFF && vars->group_id <= g_moby_group_count_l18[0] && group_entry != 0
+             && ((group_entry != 0 && (s16)group_entry[-1] >= 0) || group_entry == g_moby_group_lists_l18[vars->group_id]);
              group_entry++) {
-            Moby *other = g_moby_l18_table[0] + ((*group_entry & 0x7FFF) << 8);
+            Moby *other = &g_moby_pool_start_l18[0][*group_entry & 0x7FFF];
             if (other == 0) {
                 break;
             }
@@ -417,24 +420,24 @@ void protopet_run_state_machine(Moby *moby)
     case 14:
         if (flag_set_first_pending(moby) != 0) {
             s32 next;
-            s32 *path;
+            LevelPath *path;
             vars->reaction.big_hit = 1.0f;
             vars->reaction.small_hit = 1.0f;
             vars->move.arrive_distance = 0.001f;
             vars->path_point = path_measure_moby_against_entry(moby->position, vars->route_26C, 0.0f);
             if (vars->reverse != 0) {
                 if (vars->path_point == 0) {
-                    next = *g_path_l18_table[vars->route_26C] - 1;
+                    next = g_paths_l18[vars->route_26C]->count - 1;
                 } else {
                     next = vars->path_point - 1;
                 }
             } else {
-                next = (vars->path_point == *g_path_l18_table[vars->route_26C] - 1) ? 0
+                next = (vars->path_point == g_paths_l18[vars->route_26C]->count - 1) ? 0
                                                                                            : vars->path_point + 1;
             }
-            path = g_path_l18_table[vars->route_26C];
-            FastVecSub(point, path + (next * 4 + 4), path + (vars->path_point * 4 + 4));
-            FastVecSub(vec, g_path_l18_table[vars->route_26C] + (vars->path_point * 4 + 4), moby->position);
+            path = g_paths_l18[vars->route_26C];
+            FastVecSub(point, &path->points[next], &path->points[vars->path_point]);
+            FastVecSub(vec, &g_paths_l18[vars->route_26C]->points[vars->path_point].x, moby->position);
             if (FastVecDot(vec, point) < 0.0f) {
                 vars->path_point = next;
             }
@@ -456,7 +459,7 @@ void protopet_run_state_machine(Moby *moby)
         } else {
             float target_distance;
             u8 *pos;
-            if (path_advance(moby, vars->point, vars->route_26C, (s16 *)&vars->path_point,
+            if (path_advance(moby, vars->point, vars->route_26C, &vars->path_point,
                                   vars->reverse, 0.2f) == 0) {
                 moby_set_state(moby, 0xF, -1);
             }
@@ -472,9 +475,9 @@ void protopet_run_state_machine(Moby *moby)
                     qcopy(point, pos);
                     point[2] = point[2] + (vars->move.clearance + vars->move.radius);
                     reach = vars->move.radius + 0.2f;
-                    coll_sweep_from_object(moby, point, reach, 1, IntToFloat(g_player_stats[0]) * 0.25f, 1.0f, 0, 1, 0);
+                    coll_sweep_from_object(moby, point, reach, 1, IntToFloat(*(s32 *)g_player_stats.unk_000) * 0.25f, 1.0f, 0, 1, 0);
                     if (coll_test_point(point, 1, moby, vars->move.radius + 0.2f) != 0) {
-                        hit = g_tether_l18_hit_result[0];
+                        hit = g_collision_hit_l18.moby;
                         if (hit != 0 && hit->oclass != MOBY_CLASS_PROTOPET) {
                             vars->info.health = 0;
                             vec_scale_to_length(vec, moby->rot_rows, -1.0f);

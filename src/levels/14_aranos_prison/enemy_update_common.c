@@ -1,11 +1,13 @@
+#include "names.h"
 /* -G8 for the $gp reads of the g_enemy_turn_degrees/g_enemy_u16_param_a tuning values and the
- * g_moby_l14_pool entity table. The level-14 counterpart of shooter_entity_base_update
+ * g_moby_pool_start_l14 entity table. The level-14 counterpart of shooter_entity_base_update
  * (src/levels/07_siberius/shooter_entity_base_update.c), written the same way: the vars block is
  * reached through offsets, except for the damage block at +0x140 that moby_apply_damage_to_object takes,
  * which is typed. Its +0x10 and +0x48 are the animation and mode moby_apply_damage_to_object passes to
  * moby_set_state on a hit.
  */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
@@ -32,8 +34,8 @@ typedef struct {
 extern void moby_init_with_callback(void *);
 extern void moby_explode_into_parts(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
-extern char g_tether_l14_origin_vec[];
-extern int g_moby_l14_pool __attribute__((sda));
+extern CameraSystem g_camera_l14;
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 extern float g_enemy_turn_degrees __attribute__((sda));
 extern unsigned short g_enemy_u16_param_a __attribute__((sda));
 extern unsigned short g_enemy_u16_params[] __attribute__((sda));
@@ -79,9 +81,9 @@ int enemy_update_common(Moby *o)
             if (o->next_seq != 2) anim_start_blended(o, 2, 0, 0);
         }
         if (((ClimbingEnemyVars *)p)->linked_moby != -1)
-            moby_init_with_callback((char *)g_moby_l14_pool + ((ClimbingEnemyVars *)p)->linked_moby * 256);
+            moby_init_with_callback(&g_moby_pool_start_l14[((ClimbingEnemyVars *)p)->linked_moby]);
     }
-    if (o->in_view && fast_vec_dist(o->position, g_tether_l14_origin_vec) < 24.0f) {
+    if (o->in_view && fast_vec_dist(o->position, g_camera_l14.pos) < 24.0f) {
         moby_update_ground_check(o);
         o->shadow_range = 22;
     }

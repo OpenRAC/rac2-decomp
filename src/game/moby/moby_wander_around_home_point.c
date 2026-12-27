@@ -9,13 +9,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 
-
-#ifndef RAC2_T_V4_002AE8C0
-#define RAC2_T_V4_002AE8C0
-#endif
-
 extern int moby_move_over_ground(char *, char *, float *, float, float, float, float, int);
-
 
 /* Runs the timer state, then integrates a copied position vector through two sine helpers
    and applies the result to the object's 0x24 field, either from the target position or from
@@ -45,8 +39,8 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
     nextPos[0] = nextPos[0] + FastCos(obj->rot[2]) * st->speed;
     nextPos[1] = nextPos[1] + FastSin(obj->rot[2]) * st->speed;
     moveResult = moby_move_over_ground(obj, (char *)pos, nextPos, speed, st->height, slopeLimit, DEG(30), 0);
-    obj->position[2] = coll_probe_ground_height_below((char *)pos, 0, 0.5f);
-    distance = vec_distance_xy((char *)pos, st);
+    obj->position[2] = coll_probe_ground_height_below(pos, 0, 0.5f);
+    distance = vec_distance_xy(pos, st);
     if (moveResult == 0 || st->home_radius < distance) {
         st->yaw = fast_arc_tan(st->home[0] - obj->position[0],
                                               st->home[1] - obj->position[1]);
@@ -55,7 +49,7 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
     } else {
         float ratio;
 
-        distance = vec_distance_xy((char *)pos, g_hero.motion.pos);
+        distance = vec_distance_xy(pos, g_hero.motion.pos);
         limit = st->hero_radius;
         if (distance < limit) {
             ratio = distance / limit;

@@ -19,27 +19,6 @@ extern int get_pal_return_value_a(void);
 extern void ConfigureMenuChoiceList_pal(void);
 extern void menu_update_unlock_entries_pal(void);
 
-typedef struct {
-    int f0, pad4, f8;
-    char padC[0x10];
-    int f1C, f20;
-    char pad24[0xB7];
-    char byteDB;
-    char padDC[0xC];
-    int fE8;
-    char padEC[0x18];
-    unsigned int f104;
-    int f108;
-    char pad10C[0x14];
-    int f120;
-    char pad124[0x20];
-    int f144, f148, f14C, f150;
-    char pad154[0x6C];
-    int f1C0, f1C4, f1C8;
-    char pad1CC[0x28];
-    int f1F4;
-} State;
-
 /* Sets up the pause menu state when the menu opens: pauses sound and music, links the pages and clears the selection fields (PAL). */
 void menu_init_pause_state_pal(int mode)
 {

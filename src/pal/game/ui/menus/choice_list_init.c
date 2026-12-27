@@ -62,7 +62,7 @@ void choice_list_init_pal(UiChoiceList *menu, UiPool *data)
             label_init_pal(row, g_choice_list_row_desc, data);
             label_set_text(row, 0);
             widget_set_scale(row, 1.0f, 0.0f, 0.0f, 0.0f);
-            *(int *)widget_get_colors((u8 *)row) = 0x80F0F0F0;
+            *(int *)widget_get_colors(row) = 0x80F0F0F0;
             *(int *)((char *)menu + 0x488 + i * 4) = 1;
             row += 88;
         }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "moby_classes.h"
 #include "structs/particle.h"
 #include "pvars/homing_shot2748.h"
 #include "structs/moby.h"
@@ -10,9 +12,8 @@
 #include "game/math.h"
 
 extern struct Particle *part_spawn_velocity_particle(void *position, void *velocity, int color, int life, float size);
-extern char g_spark_origin_quad[];
-extern char g_scratch_direction_quad[];
-extern char g_effect_default_params[] __attribute__((sda));
+extern CollisionHit g_collision_hit_l04;
+extern Vec4 g_zero_vector_l04 __attribute__((sda));
 extern void *SpawnJointFollowParticle(void *, unsigned int, int, int, float);
 extern unsigned char *part_spawn_random_effect_record(void *, void *, int, float);
 extern void moby_destroy_effects_with_burst_pal(void *, int);
@@ -41,7 +42,7 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
     float t, alpha, numerator, denominator;
     vec_copy(origin, pos);
     vec_copy(direction, velocity);
-    moby = CreateMoby(0xABC);
+    moby = CreateMoby(MOBY_CLASS_HOMING_SHOT);
     if (moby) {
         vars = moby->pvars;
         vars->owner = (void *)owner;
@@ -71,17 +72,17 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
         probe.source_class = kind;
         start[2] = origin[2];
         if (CollLine(start, origin, 0, (void *)owner, &probe)) {
-            qcopy(moby->position, g_spark_origin_quad);
+            qcopy(moby->position, g_collision_hit_l04.point.i);
             for (i = 4; i >= 0; i--) {
                 *(VecQuad *)random = 0;
                 random[0] = math_random_float_range(-1, 1);
                 random[1] = math_random_float_range(-1, 1);
                 random[2] = math_random_float_range(-1, 1);
                 vec_copy(temp, random);
-                reflect_vector(random, vars, g_scratch_direction_quad);
-                vec_scale_to_length((char *)temp, (char *)temp, FastVecLength(random) * 0.5f);
+                reflect_vector(random, vars, g_collision_hit_l04.normal.i);
+                vec_scale_to_length(temp, temp, FastVecLength(random) * 0.5f);
                 FastVecAdd(random, random, temp);
-                vec_scale_to_length((char *)random, (char *)random, math_random_float_range(0.060000002f, 0.120000005f));
+                vec_scale_to_length(random, random, math_random_float_range(0.060000002f, 0.120000005f));
                 part_spawn_velocity_particle(moby->position, random, 0x7F2F4F6F, math_random_int_range(8, 12), 15000);
             }
             moby_destroy_effects_with_burst_pal(moby, 0);
@@ -90,7 +91,7 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
         }
         SpawnJointFollowParticle(moby, 0x2F4F7F7F, vars->timer, -1, 100000);
         for (j = 0; j < 17; j++) {
-            particle = part_spawn_random_effect_record(moby->position, g_effect_default_params, 1, 0);
+            particle = part_spawn_random_effect_record(moby->position, &g_zero_vector_l04, 1, 0);
             if (particle) {
                 particle->size = math_random_float_range(15000, 25000);
                 numerator = IntToFloat(j);

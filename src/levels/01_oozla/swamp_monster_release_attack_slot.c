@@ -1,4 +1,10 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/moby_blocks.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "pvars/swamp_monster_arm.h"
 #include "pvars/swamp_monster_eye.h"
@@ -19,30 +25,26 @@
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 
-
-extern u32 g_hit_l01_result[];
+extern CollisionHit g_collision_hit_l01;
 
 extern u32 g_pHeroMoby[];
 
 extern s32 coll_cast_object_line(void *a0, u32 a1, u32 a2, u32 a3, f32 f12, f32 f13, u32 a4, u32 a5, u32 a6);
 
-
 extern u8 *D_L01_001B255C_sda[] __attribute__((sda));
-extern u8 *g_path_l01_table[];
+extern LevelPath *g_paths_l01[];
 
-extern u8 *g_moby_l01_table __attribute__((sda));
-
-extern u32 g_level_l01_word_table[];
+extern u8 *g_moby_pool_start_l01 __attribute__((sda));
 
 /* cutscene_trigger_update: scalar `sda` declarations under -G0 give retail's absolute accesses and
    its $gp loads in delay slots. */
 extern u8 g_swamp_cutscene_flag __attribute__((sda));
 extern u8 g_subtitle_history[];
-extern u8 g_cutscene_vars[];
-extern u8 *g_swamp_patrol_positions __attribute__((sda));
-extern int g_hero_l01_control_mode __attribute__((sda));
+extern RequestQueue g_request_queue_l01;
+extern Cuboid *g_cuboids_l01 __attribute__((sda));
+extern int g_current_game_mode_l01 __attribute__((sda));
 extern int g_cutscene_flag __attribute__((sda));
-extern float g_hero_l01_reach_timer_b __attribute__((sda));
+extern float g_black_fade_l01 __attribute__((sda));
 extern u32 g_frame_counter __attribute__((sda));
 extern void part_spawn_sparkles_and_glow_rings(void *);
 
@@ -82,14 +84,13 @@ void swamp_monster_test_attack_segment_hits_hero(u8 *moby, u32 segment_start, u3
 
     if (coll_cast_object_line(attacker, segment_start, segment_end, 0x04000009, (f32)width, 1.0f, 0, 1, 1) == 0)
         return;
-    if (g_hit_l01_result[0] != g_pHeroMoby[0])
+    if ((u32)g_collision_hit_l01.moby != g_pHeroMoby[0])
         return;
     if (*sound_flag == 0)
         return;
     PlayMobySound(3, 0, attacker);
     *sound_flag = 1;
 }
-
 
 /* While the owner's kind (+0x95) is 6, serves the two entities whose ids lie at +0xA0 and +0xA4. */
 /* Shares health between this body and its two linked parts. When it runs out, both play their death moves. */
@@ -100,13 +101,13 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
     SwampMonsterArmVars *part_vars;
     s32 *part_ids;
     s32 i;
-    u8 *path_table;
+    LevelPath *path_table;
     s32 shared_value;
 
     vars = moby->pvars;
     if (moby->behavior == 6)
         return 0;
-    part_ids = (s32 *)&vars->first_arm;
+    part_ids = &vars->first_arm;
     for (i = 0; i < 2; i++) {
         if (part_ids[i] == -1)
             continue;
@@ -132,8 +133,8 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
             moby_set_state(moby, 0, 6);
         }
         qcopy(vars->target_position, &part_vars->aim);
-        path_table = g_path_l01_table[vars->area_path];
-        math_closest_point_on_polygon_edge(vars->goal, &part_vars->aim, path_table + 0x10, *(s32 *)path_table);
+        path_table = g_paths_l01[vars->area_path];
+        math_closest_point_on_polygon_edge(vars->goal, &part_vars->aim, path_table->points, path_table->count);
     }
     return vars->has_goal;
 }
@@ -167,7 +168,7 @@ void swamp_monster_init_linked_body_part(Moby *moby)
         }
     }
     if (vars->area_path != -1)
-        path_l01_compute_segment_lengths(g_path_l01_table[vars->area_path]);
+        path_l01_compute_segment_lengths(g_paths_l01[vars->area_path]);
     if (vars->glow_effect != 0) {
         moby->flags &= 0xEFFF;
         anim_start_immediate(moby, 0, 0);
@@ -195,10 +196,9 @@ void swamp_monster_release_timers(Moby *moby)
 
 /* The group count and the entity base, read as bare symbols (`sda` arrays of unknown size: the
    assembler makes the loads $gp ones in a branch delay slot); the base takes a second name
-   because g_moby_l01_table is declared above with its pointer type. */
-extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
-extern u16 *g_group_list_table[];
-
+   because g_moby_pool_start_l01 is declared above with its pointer type. */
+extern s32 g_moby_group_count_l01[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l01[];
 
 /* While the owner's kind (+0x95) is 5 or 6 and its timer (+0x20) is positive, finds the entity
    moby_get_hit names (only when the state's halfword at +0x26 is below 1) and its distance
@@ -214,10 +214,10 @@ extern u16 *g_group_list_table[];
 void swamp_monster_apply_damage(Moby *moby)
 {
     SwampMonsterEyeVars *state = moby->pvars;
-    u8 *attacker;
+    Impact *attacker;
     u8 *hit_source;
     Moby *group_member;
-    u8 *hit_record;
+    TargetInfo *hit_record;
     u16 *member_list;
     f32 damage;
     f32 push_strength;
@@ -226,7 +226,7 @@ void swamp_monster_apply_damage(Moby *moby)
 
     if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < state->info.health) {
         attacker = moby_get_hit(moby, 0x10000, 0);
-        hit_source = attacker;
+        hit_source = (unsigned char *)attacker;
         if (state->info.hit_timer >= 1)
             hit_source = 0;
         damage = moby_update_aim_target_strength(moby, hit_source);
@@ -234,20 +234,20 @@ void swamp_monster_apply_damage(Moby *moby)
             if (moby->group != 0xFF && state->first_arm != -1) {
                 class_id = *(u16 *)(*(u8 **)(hit_source + 0x20) + 0xAA);
                 hit_duration = (class_id == 0xCE4 /* moby class 3300 */ || class_id == 0xCE5 /* moby class 3301 */) ? 60 : 0;
-                for (member_list = g_group_list_table[moby->group];
-                     moby->group != 0xFF && moby->group <= g_swamp_monster_thresholds[0] && member_list != 0 &&
-                     ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_group_list_table[moby->group]);
+                for (member_list = g_moby_group_lists_l01[moby->group];
+                     moby->group != 0xFF && moby->group <= g_moby_group_count_l01[0] && member_list != 0 &&
+                     ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_group_lists_l01[moby->group]);
                      member_list++) {
                     group_member = D_L01_001B255C_sda[0] + ((*member_list & 0x7FFF) << 8);
                     if (group_member == 0)
                         break;
                     hit_record = moby_get_target_info(group_member);
                     if (hit_record != 0) {
-                        *(u16 *)(hit_record + 6) = hit_duration;
-                        *(f32 *)hit_record = *(f32 *)hit_record - damage;
-                        hit_record[0x17] = state->info.hit_kind;
-                        *(s32 *)(hit_record + 0x18) = (s32)state->info.attacker;
-                        *(u16 *)(hit_record + 0x1C) = state->info.attack_time;
+                        hit_record->hit_timer = hit_duration;
+                        hit_record->health = hit_record->health - damage;
+                        hit_record->hit_kind = state->info.hit_kind;
+                        *(s32 *)&hit_record->attacker = state->info.attacker;
+                        hit_record->attack_time = state->info.attack_time;
                     }
                     group_member->hit_slot = 0xFF;
                 }
@@ -300,7 +300,8 @@ void swamp_monster_apply_damage(Moby *moby)
 /* Cutscene trigger. When the hero walks into its zone it plays a movie, runs the level event and removes itself. */
 void cutscene_trigger_update(Moby *moby)
 {
-    u8 *vars = moby->pvars, *anchor;
+    u8 *vars = moby->pvars;
+    Cuboid *anchor;
     int screen_mode;
 
     switch (moby->state) {
@@ -316,7 +317,7 @@ void cutscene_trigger_update(Moby *moby)
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], DEG_PER_SEC(270));
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
-            vars = g_cutscene_vars;
+            vars = (unsigned char *)&g_request_queue_l01;
             if (req_push_queue(vars, 0x26)) {
                 req_launch_queued(vars);
                 moby_set_state(moby, 2, -1);
@@ -326,7 +327,7 @@ void cutscene_trigger_update(Moby *moby)
             part_spawn_sparkles_and_glow_rings(moby);
         break;
     case 2:
-        screen_mode = g_hero_l01_control_mode;
+        screen_mode = g_current_game_mode_l01;
         moby->state_time++;
         if (screen_mode == 2) {
             moby->in_view = 0;
@@ -334,16 +335,16 @@ void cutscene_trigger_update(Moby *moby)
         }
         if (game_is_either_mode_two())
             break;
-        anchor = g_swamp_patrol_positions + (*(int *)(vars + 8) << 7);
+        anchor = &g_cuboids_l01[*(int *)(vars + 8)];
         g_cutscene_flag = 0;
-        g_hero_l01_reach_timer_b = 0;
-        hero_reset_position_and_direction(anchor + 0x30, anchor + 0x70, 0x6F, 1);
+        g_black_fade_l01 = 0;
+        hero_reset_position_and_direction(anchor->position, anchor->rotation, 0x6F, 1);
         help_unlock_entry(0x24);
         moby_handle_request_slot_state(0x24);
         msg_box_show_short_text_id(0x1225, -1);
         MemcardSave(0, -1);
         if (*(int *)(vars + 0xC) != -1) {
-            vars = *(u8 **)(g_moby_l01_table + (*(int *)(vars + 0xC) << 8) + 0x68);
+            vars = *(u8 **)(g_moby_pool_start_l01 + (*(int *)(vars + 0xC) << 8) + 0x68);
             if (!*(int *)(vars + 0x3C)) {
                 cam_lock_entry(*(int *)(vars + 0x38));
                 *(int *)(vars + 0x3C) = 1;

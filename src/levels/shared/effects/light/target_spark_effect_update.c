@@ -21,26 +21,26 @@ void target_spark_effect_update(Moby *moby) {
 
     qcopy_nc(moby->position, &g_hero);
     for (i = 0; i < 30; i++) {
-        char *slot;
+        TargetSparkSlots *slot;
         Moby *hit_moby;
         int is_dead;
 
         if (!g_target_spark_slots[i].target)
             continue;
-        slot = (char *)&g_target_spark_slots[i];
-        *(float *)(slot + 0xC) = FastAddRotations(*(float *)(slot + 0xC), 0.20943955f);
+        slot = &g_target_spark_slots[i];
+        *(float *)&slot->unk_000[12] = FastAddRotations(*(float *)&slot->unk_000[12], 0.20943955f);
         is_dead = 0;
-        if (*(signed char *)(*(char **)(slot + 0x18) + 0x20) < 0)
+        if (*(signed char *)(slot->target + 0x20) < 0)
             is_dead = 1;
-        if (!*(int *)(*(char **)(slot + 0x18) + 0x98))
+        if (!*(int *)(slot->target + 0x98))
             is_dead = 1;
         if (fast_dec_word_timer(slot))
             is_dead = 1;
-        if (fast_dec_float_timer(slot + 0x1C)) {
+        if (fast_dec_float_timer(slot->end)) {
             int count, j;
-            char *target = *(char **)(slot + 0x18);
+            char *target = slot->target;
 
-            *(float *)(slot + 0x1C) = *(float *)(slot + 0x14);
+            *(float *)slot->end = *(float *)&slot->unk_000[20];
             count = coll_process_hit(target + 0x10, 8.0f, 0, target, 0);
             for (j = 0; j < count; j++) {
                 hit_moby = g_target_spark_hit_mobys[j];
@@ -56,7 +56,7 @@ void target_spark_effect_update(Moby *moby) {
 
             {
                 float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
-                float x = *(float *)(*(char **)(slot + 0x18) + 0xC) * scale;
+                float x = *(float *)(slot->target + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
 
@@ -64,7 +64,7 @@ void target_spark_effect_update(Moby *moby) {
             }
             {
                 float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
-                float x = *(float *)(*(char **)(slot + 0x18) + 0xC) * scale;
+                float x = *(float *)(slot->target + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
 
@@ -72,27 +72,27 @@ void target_spark_effect_update(Moby *moby) {
             }
             j = math_random_int_range(5, 15);
             count = math_random_int_range(15, 30);
-            tumbling_piece_spawn(moby, *(char **)(slot + 0x18), *(char **)(slot + 0x18), spark_dir_a, spark_dir_b, 0, j, count, slot, 0.0f);
+            tumbling_piece_spawn(moby, slot->target, slot->target, spark_dir_a, spark_dir_b, 0, j, count, slot, 0.0f);
         }
         if (is_dead) {
             target_apply_slot_color(slot);
-            *(char **)(slot + 0x18) = 0;
+            slot->target = 0;
             continue;
         }
         goto timer;
     collide:
         vec_clear_128(spark_dir_a);
-        tumbling_piece_spawn(moby, *(char **)(slot + 0x18), hit_moby, spark_dir_a, spark_dir_a, 1, 10, 30, slot, *(float *)(slot + 0x10));
-        tumbling_piece_spawn(moby, *(char **)(slot + 0x18), hit_moby, spark_dir_a, spark_dir_a, 0, 10, 30, slot, 0.0f);
+        tumbling_piece_spawn(moby, slot->target, hit_moby, spark_dir_a, spark_dir_a, 1, 10, 30, slot, *(float *)&slot->unk_000[16]);
+        tumbling_piece_spawn(moby, slot->target, hit_moby, spark_dir_a, spark_dir_a, 0, 10, 30, slot, 0.0f);
         goto random_particles;
     timer:
-        if (*(int *)(slot + 0x24) == 0) {
-            int color = FastTweenColor(*(int *)(slot + 4), *(int *)(slot + 8),
-                                  (FastCos(*(float *)(slot + 0xC)) + 1.0f) * 0.5f);
+        if (*(int *)&slot->end[8] == 0) {
+            int color = FastTweenColor(*(int *)&slot->unk_000[4], *(int *)&slot->unk_000[8],
+                                  (FastCos(*(float *)&slot->unk_000[12]) + 1.0f) * 0.5f);
 
-            set_moby_color(*(char **)(slot + 0x18), color & 255, (color >> 8) & 255, (color >> 16) & 255);
+            set_moby_color(slot->target, color & 255, (color >> 8) & 255, (color >> 16) & 255);
         } else
-            --*(int *)(slot + 0x24);
+            --*(int *)&slot->end[8];
     }
     tumbling_pieces_update(moby);
     ref_L00_00410D20_00(tracked_target_offsets_update, moby);

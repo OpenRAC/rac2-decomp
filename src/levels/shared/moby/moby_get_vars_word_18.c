@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "game/audio.h"
 #include "globals/sound_state.h"
@@ -6,7 +7,7 @@
 
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */
 /* Reads a value from the object's private data. */
-void *moby_get_vars_word_18(Moby *object)
+MoveController *moby_get_vars_word_18(Moby *object)
 {
     unsigned int vars;
     unsigned int result;

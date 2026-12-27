@@ -40,7 +40,7 @@ void vehicle_settle_on_ground(Moby *object)
     float (*points)[4];
     float (*out)[4];
     float inv, angle;
-    char *vehicle = object;
+    Moby *vehicle = object;
 
     vec_clear_128(center);
     hit = 0;

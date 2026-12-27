@@ -29,7 +29,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern u8 *g_moby_l01_table;
+extern Moby *g_moby_pool_start_l01;
 extern u8 g_str_water_raft_debug[];
 extern f32 g_raft_water_splash_margin __attribute__((sda));
 extern f32 g_raft_tilt_scale __attribute__((sda));
@@ -77,7 +77,7 @@ void water_raft_update_pal(Moby *moby)
         }
         break;
     case 1:
-        linked_moby=g_moby_l01_table+(vars->linked_moby<<8);
+        linked_moby=&g_moby_pool_start_l01[vars->linked_moby];
         if(!linked_moby || linked_moby->state==MOBY_FREE || linked_moby->state==MOBY_DELETED) moby->state=2;
         break;
     case 2:

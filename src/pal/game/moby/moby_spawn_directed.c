@@ -2,10 +2,9 @@
 #include "vector_math.h"
 #include "game/collision.h"
 
-
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern f32 g_default_effect_vector[] __attribute__((sda));
 typedef struct {
     VecQuad position;
     int f10;
@@ -29,7 +28,7 @@ char *moby_spawn_directed_pal(void *owner, void *position, void *direction)
     int effect_slot;
 
     gravity_get_up_direction(position, &view_dir, 1);
-    object = CreateMoby(0xEAA);
+    object = CreateMoby(MOBY_CLASS_FLYING_SHOT);
     if (object != 0) {
         state = object->pvars;
         state->f10 = 0x43;

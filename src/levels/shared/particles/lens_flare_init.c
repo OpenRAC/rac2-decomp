@@ -6,7 +6,7 @@
 #define FLARE_COUNT 12
 #define FLARE_BASE_COLOR 0x706080
 
-extern LensFlare2 g_lens_flare_2;
+extern LensFlare2 g_lens_flare_state_l08;
 
 /* Sets up the lens flare of an owner, once only: a large grey glow at the light and eleven others with random colours,
    places and sizes. */
@@ -17,11 +17,11 @@ void lens_flare_init(void *owner)
     int green;
     float value;
 
-    if (g_lens_flare_2.state == 1) {
+    if (g_lens_flare_state_l08.state == 1) {
         return;
     }
-    g_lens_flare_2.moby = owner;
-    g_lens_flare_2.state = 1;
+    g_lens_flare_state_l08.moby = owner;
+    g_lens_flare_state_l08.state = 1;
     i = 1;
     base_color = FLARE_BASE_COLOR;
     for (; i < FLARE_COUNT; ++i) {
@@ -29,33 +29,33 @@ void lens_flare_init(void *owner)
         tint = math_random_int_below(6);
         switch (tint) {
         case 0: /* more red, less blue */
-            g_lens_flare_2.color[i] = amount + base_color - (amount << 16);
+            g_lens_flare_state_l08.color[i] = amount + base_color - (amount << 16);
             break;
         case 1: /* yellow */
-            g_lens_flare_2.color[i] = (amount << 8) + (amount + base_color);
+            g_lens_flare_state_l08.color[i] = (amount << 8) + (amount + base_color);
             break;
         case 2: /* red to yellow */
-            g_lens_flare_2.color[i] = (math_random_int_below(amount) << 8) + (amount + base_color);
+            g_lens_flare_state_l08.color[i] = (math_random_int_below(amount) << 8) + (amount + base_color);
             break;
         case 3: /* brighter, mostly red */
             red = math_random_int_below(amount);
             green = (math_random_int_below(amount) << 8) + base_color;
-            g_lens_flare_2.color[i] = (red << 16) + green + amount;
+            g_lens_flare_state_l08.color[i] = (red << 16) + green + amount;
             break;
         default:
-            g_lens_flare_2.color[i] = base_color;
+            g_lens_flare_state_l08.color[i] = base_color;
             break;
         }
-        g_lens_flare_2.tex[i] = math_random_int_below(3) + 1;
+        g_lens_flare_state_l08.tex[i] = math_random_int_below(3) + 1;
         value = math_random_float_range(-0.95f, 2.5f);
-        g_lens_flare_2.dist[i] = value;
+        g_lens_flare_state_l08.dist[i] = value;
         value = math_fabs(FastCos(FastNormalizeAngle(value + 1)));
-        g_lens_flare_2.scale[i] = value * value * value * 1.7f;
-        g_lens_flare_2.alpha[i] = 23;
+        g_lens_flare_state_l08.scale[i] = value * value * value * 1.7f;
+        g_lens_flare_state_l08.alpha[i] = 23;
     }
-    g_lens_flare_2.dist[0] = -1;
-    g_lens_flare_2.scale[0] = 2;
-    g_lens_flare_2.color[0] = 0x808080;
-    g_lens_flare_2.tex[0] = 0;
-    g_lens_flare_2.alpha[0] = 127;
+    g_lens_flare_state_l08.dist[0] = -1;
+    g_lens_flare_state_l08.scale[0] = 2;
+    g_lens_flare_state_l08.color[0] = 0x808080;
+    g_lens_flare_state_l08.tex[0] = 0;
+    g_lens_flare_state_l08.alpha[0] = 127;
 }

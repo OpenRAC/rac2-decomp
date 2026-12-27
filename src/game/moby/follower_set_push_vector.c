@@ -3,7 +3,7 @@
 #include "structs/flight_motion.h"
 
 
-extern char *moby_get_motion_data(unsigned char *owner);
+extern FlightMotion *moby_get_motion_data(unsigned char *owner);
 extern unsigned int follower_get_state(unsigned char *owner);
 extern void follower_clamp_push_vector(char *);
 
@@ -25,5 +25,5 @@ void follower_set_push_vector(unsigned char *owner, VecQuad *src)
         return;
     if (state == 0xC)
         return;
-    follower_clamp_push_vector((char *)owner);
+    follower_clamp_push_vector(owner);
 }

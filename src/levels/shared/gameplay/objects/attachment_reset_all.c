@@ -3,12 +3,12 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-extern u8 g_attachment_records[];
+extern u8 g_hero_joint_eases_l24[];
 
 
 /* Detaches every active attachment record from its owner and resets its blend and rotation values. */
 void attachment_reset_all(void) {
- u8 *records=g_attachment_records;
+ u8 *records=g_hero_joint_eases_l24;
  u8 *rotPtr=records+0x40;
  u8 *posVelPtr=records+0x90;
  u8 *rotVelPtr=records+0x60;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -7,7 +8,8 @@
 #include "globals/view_params.h"
 typedef struct { float position[4]; short life,alpha; int unused; float angle,size; } Glow;
 extern Glow g_glow_table[];
-extern char g_camera_eye_state[], g_glow_packet_template[];
+extern CameraSystem g_camera;
+extern char g_glow_packet_template[];
 extern char g_clip_matrix[];
 extern ViewParams g_view_params;
 /* The packet cursor: retail rereads it after every store through it, as for an array element. */
@@ -29,11 +31,11 @@ void DrawGlowSprites(void) {
         table=g_glow_table;
         g=&table[i];
         if(g->life<=0) continue;
-        FastVecSub(v,g,g_camera_eye_state);
+        FastVecSub(v,g,(char *)g_camera.pos);
         v[3]=1.0f;
         distance=FastVecLength(v);
         FastVecScale(v,v,1024.0f);
-        transform_vector(v,v,g_camera_eye_state-0x100);
+        transform_vector(v,v,(char *)g_camera.view_matrix[0]);
         multiply_vector_components(clip,v,g_clip_matrix);
         if(is_vector_outside_clip(clip)) { FastMemSet(g,0,32); continue; }
         FastVecScale(v,v,g_view_params.fog_mul/v[3]);

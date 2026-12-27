@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/ui.h"
@@ -39,16 +40,6 @@ typedef struct {
     int age;
 } MenuSystem;
 
-/* The level map screen g_map_overlay_state: the selected page and the preview texture. */
-typedef struct {
-    u8 pad000[0x230];
-    int page;
-    u8 pad234[0x1C];
-    int clutVram;
-    int imageVram;
-    u8 pad258[0x10];
-    u64 tex0;
-} LevelMap;
 
 /* The memory card state g_memcard_state: the card type, the resource of each slot's save and
  * the card's state. */
@@ -103,7 +94,6 @@ extern MenuSystem g_menu_system;
 extern MapOverlayState g_map_overlay_state;
 extern MemoryCardState g_memcard_state;
 extern int g_stream_sector_base, g_stream_sector_base_alt;
-extern s16 g_sequence_active_flag;
 extern int menu_stream_chunk_set_latch(int), menu_stream_chunk_clear_latch(int);
 extern void flush_pending_texture_uploads(void);
 extern u64 register_8bit_texture(int, int, void *, void *, int, int);
@@ -165,7 +155,7 @@ int menu_faded_picture_update(MenuStream *stream)
     switch (stream->state) {
     case 0:
     case 2:
-        if (index == stream->loaded[0] || stream->buffer[0] == 0 || g_sequence_active_flag != 0)
+        if (index == stream->loaded[0] || stream->buffer[0] == 0 || g_music_state.read_state != 0)
             break;
         if (stream->entries[index].count == 0)
             break;
@@ -180,7 +170,7 @@ int menu_faded_picture_update(MenuStream *stream)
         return 0;
     case 1:
     case 3:
-        if (g_sequence_active_flag == 0 && (!(stream->flags & 0x40000) || stream->frames > 4)) {
+        if (g_music_state.read_state == 0 && (!(stream->flags & 0x40000) || stream->frames > 4)) {
             StreamImage *image;
             u8 *clut;
             u8 *pixels;
@@ -197,7 +187,7 @@ int menu_faded_picture_update(MenuStream *stream)
             pixels = image->pixels;
             logWidth = log2dim(image->width);
             logHeight = log2dim(image->height);
-            *(u64 *)&g_map_overlay_state.texture[0] = register_8bit_texture(logWidth, logHeight, clut, pixels,
+            *(u64 *)g_map_overlay_state.texture = register_8bit_texture(logWidth, logHeight, clut, pixels,
                                             g_map_overlay_state.clut_vram, g_map_overlay_state.bufs[0]);
             flush_pending_texture_uploads();
             stream->frames = 0;

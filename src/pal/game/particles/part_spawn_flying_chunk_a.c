@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/thrown_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,7 +10,7 @@
 /* Creates a small flying object (class 3031) at a given place, with a random spin. */
 char *part_spawn_flying_chunk_a_pal(int id, void *data, void *source)
 {
-    Moby *self = CreateMoby(0xBD7);
+    Moby *self = CreateMoby(MOBY_CLASS_THROWN_BURST_PROJECTILE);
     ThrownBurstVars *state;
     int flags;
 

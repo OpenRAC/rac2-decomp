@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -26,7 +27,7 @@ extern float g_yeedil_smoothed_value __attribute__((sda));
 
 /* Does the upkeep shared by every state of the big enemy. It updates the health display, camera and spawning, applies its tilt, ages it and moves it. */
 void yeedil_boss_frame_upkeep(Moby *moby) {
-    char *self = moby;
+    Moby *self = moby;
     YeedilBossVars *vars = moby->pvars;
     Moby *linked_moby;
     char *dst;
@@ -51,7 +52,7 @@ void yeedil_boss_frame_upkeep(Moby *moby) {
     }
     linked_moby = (char *)(s32)vars->linked_moby;
     if (linked_moby != 0) {
-        if (linked_moby->oclass != 0x1316) {
+        if (linked_moby->oclass != MOBY_CLASS_ELECTRIC_ORB) {
             vars->linked_moby = 0;
         } else {
             if (linked_moby->state != MOBY_FREE) {

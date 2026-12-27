@@ -1,5 +1,6 @@
 /* morphoray_update_pal, the PAL copy of MorphorayUpdate: the same C, where the frame counts 40, 15, 30 and 20 become 33, 12, 25 and 17, 0.016666668f becomes 0.020000001f, the time compared with and stored in best takes the 50 Hz scale, and five callees take their PAL names. */
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "enums/level.h"
 #include "structs/pad.h"
@@ -25,8 +26,8 @@ typedef struct { float pos[4]; char *target; float total, left; short timer, see
     char pad20[0x44-0x20]; int delay; float yaw,pitch; } Ray;
 extern Stats g_statistics_table;
 typedef struct { unsigned char pad0[0x10]; unsigned char current; unsigned char pad11[0x48-0x11]; unsigned char equipped; } Inventory;
-extern char g_camera_l00_state[];
-extern PointLight g_light_table[];
+extern CameraSystem g_camera_l00;
+extern PointLight g_point_lights_l00[];
 extern int g_frame_counter MACRO_ADDR, g_current_map_index MACRO_ADDR;
 extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 extern int g_sheepinator_l00_light_2 MACRO_ADDR;
@@ -37,7 +38,7 @@ extern int g_sheepinator_shot_counter __attribute__((sda));
 extern float g_sheepinator_l00_drain_rate_2 __attribute__((sda));
 extern float g_sheepinator_gauge_fraction __attribute__((sda));
 extern int g_sheepinator_l00_beam_reset_2 __attribute__((sda));
-extern int g_collection_progress_flag;
+extern int g_scene_trigger_flag_l00;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern s32 hero_l00_set_move_state_pal(int,int);
 extern char *sheepinator_find_target(void *,void *,void *,void *);
@@ -92,7 +93,7 @@ void morphoray_update_pal(Moby *object)
         if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
         *(VecQuad *)&direction=0;
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
-            copy_matrix3x4(matrix,g_camera_l00_state);
+            copy_matrix3x4(matrix,&g_camera_l00);
             matrix_from_basis_rows(basis,matrix);
             direction.z=1.0f;
             transform_vector(&direction,&direction,basis);
@@ -127,7 +128,7 @@ clear_target:
             }
             {
             Inventory *inventory=(Inventory *)g_item_slot_to_record;
-            WeaponRow *upgrades=(WeaponRow *)&g_weapon_l00_table[0].is_weapon;
+            WeaponRow *upgrades=(WeaponRow *)&g_weapon_table_l00[0].is_weapon;
             rate=1.0f;
             if (upgrades[inventory->equipped].level) rate=1.33f;
             boosted=upgrades[inventory->current].is_weapon!=0 && upgrades[inventory->current].level==3;
@@ -142,7 +143,7 @@ clear_target:
             int oclass=*(short *)((u8 *)state->target + 0xaa);
             if (g_current_map_index==LEVEL_TODANO && oclass==4020) {
                 if (++g_sheepinator_shot_counter>=16 && !g_item_enabled_flags[ITEM_CHOPPER]) {
-                    g_item_enabled_flags[ITEM_CHOPPER]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(4659,-1); g_collection_progress_flag=1;
+                    g_item_enabled_flags[ITEM_CHOPPER]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(4659,-1); g_scene_trigger_flag_l00=1;
                 }
             }
             PlayMobySound(3,0,object);
@@ -154,7 +155,7 @@ clear_target:
             g_sheepinator_l00_light_timer_2=17;
             vec_scale_to_length(matrix,object->rot_rows[1],-0.5f);
             FastVecAdd(&matrix[1],state,matrix);
-            { PointLight *light=&g_light_table[g_sheepinator_l00_light_2];
+            { PointLight *light=&g_point_lights_l00[g_sheepinator_l00_light_2];
             float x=matrix[1].x, y=matrix[1].y, z=matrix[1].z; light->position[0]=x; light->position[1]=y; light->position[2]=z; light->radius=7.5f; }
         }
         if (!snd_is_voice_playing_for_owner(object,g_sheepinator_l00_sound_2)) g_sheepinator_l00_sound_2=PlayMobySound(1,4,object);
@@ -163,10 +164,10 @@ clear_target:
         if (g_sheepinator_l00_light_2>=0) {
             vec_scale_to_length(&offset,object->rot_rows[1],-0.5f);
             FastVecAdd(&direction,state,&offset);
-            entry=&g_light_table[g_sheepinator_l00_light_2];
+            entry=&g_point_lights_l00[g_sheepinator_l00_light_2];
             { float x=direction.x, y=direction.y, z=direction.z; entry->position[0]=x; entry->position[1]=y; entry->position[2]=z; entry->radius=7.5f; }
             value=IntToFloat(g_sheepinator_l00_light_timer_2)*0.05f;
-            entry=&g_light_table[g_sheepinator_l00_light_2];
+            entry=&g_point_lights_l00[g_sheepinator_l00_light_2];
             entry->red=value; entry->green=value; entry->blue=value*0.25f;
             if (fast_dec_word_timer(&g_sheepinator_l00_light_timer_2)) { gfx_free_point_light(g_sheepinator_l00_light_2); g_sheepinator_l00_light_2=-1; }
         }

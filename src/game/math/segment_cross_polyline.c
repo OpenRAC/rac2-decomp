@@ -1,21 +1,17 @@
 #include "common.h"
+#include "structs/path.h"
 #include "vector_math.h"
 
 extern void lerp_vector(void *, void *, void *, float);
 
-/* SegmentCrossPolyline: whether segment a-b crosses polyline g_path_table[idx]; the
+/* SegmentCrossPolyline: whether segment a-b crosses polyline g_paths[idx]; the
  * nearest crossing is interpolated into c. RAC1's SegmentCrossPolyline
  * (moby_path_and_manipulators.c) is the same body. -g gives the line labels
  * after which the assembler pads both divisions; the quotient's own statement
  * places the second label and keeps the product in $f0. */
 
-typedef struct {
-    int count;
-    int pad[3];
-    float points[1][4];
-} SegmentPath;
 
-extern SegmentPath *g_path_table[];
+extern LevelPath *g_paths[];
 
 /* Finds the first crossing, seen from above, of the segment from start to end with path
    path_index. Writes the crossing to hit_point (probably end when there is none) and returns 1
@@ -40,15 +36,15 @@ int SegmentCrossPolyline(int path_index, float *start, float *end, float *hit_po
     vec_clear_128(up_axis);
     up_axis[2] = 1.0f;
     best = 1.0f;
-    FastVecSub(start_local, (float *)g_path_table[path_index]->points, start);
+    FastVecSub(start_local, g_paths[path_index]->points, start);
     matrix_mul_vec3(start_local, start_local, direction);
     older = start_local;
     newer = end_local;
-    if (i < g_path_table[path_index]->count) {
+    if (i < g_paths[path_index]->count) {
         offset = 0x20;
         zero = 0.0f;
         do {
-            FastVecSub(newer, (float *)((char *)g_path_table[path_index] + offset), start);
+            FastVecSub(newer, (float *)((u8 *)g_paths[path_index] + offset), start);
             matrix_mul_vec3(newer, newer, direction);
             if (start_local[3] != zero || end_local[3] != zero) {
                 if (end_local[1] * start_local[1] < 0.0f) {
@@ -66,7 +62,7 @@ int SegmentCrossPolyline(int path_index, float *start, float *end, float *hit_po
         next:
             i++;
             offset += 0x10;
-        } while (i < g_path_table[path_index]->count);
+        } while (i < g_paths[path_index]->count);
     }
     lerp_vector(hit_point, start, end, best);
     return found;

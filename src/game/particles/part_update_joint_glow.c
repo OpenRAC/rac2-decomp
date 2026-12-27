@@ -1,5 +1,7 @@
 /* KEPT: built with -frac2-hazard-labels, because retail keeps the branch label of the alpha limit
    on its mtc1 hazard nop (docs/build/compiler-notes.md, "Labels on hazard nops"). */
+#include "common.h"
+#include "structs/camera.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -17,7 +19,7 @@ typedef struct {
 
 #define FULL_SIZE 159600.0f
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern u8 *g_part_tex_joint_glow_table; /* 16 pictures */
 
 /* Updates a glow that sticks to a joint of its owner: it goes to its full size, turns, and gets brighter and then
@@ -76,7 +78,7 @@ void part_update_joint_glow(Particle *particle)
     glow->to_camera += (1.0f - glow->to_camera) * 0.175f;
     if (glow->joint != -1) {
         moby_transform_joint_to_world(glow->owner, glow->joint, joint_position);
-        FastVecSub(to_camera, g_camera_eye_state, joint_position);
+        FastVecSub(to_camera, g_camera.pos, joint_position);
         vec_scale_to_length(to_camera, to_camera, glow->to_camera);
         FastVecAdd(particle->position, joint_position, to_camera);
     }

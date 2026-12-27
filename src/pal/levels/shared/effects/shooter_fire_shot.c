@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 /* shooter_fire_shot_pal, the PAL copy of shooter_fire_shot: the same C, where rename-macro SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename func_002C27F0 becomes STUB_printf; rename func_0032C5E0 becomes moby_transform_joint_to_world; rename func_00336F00 becomes coll_sweep_from_object; rename func_0033A400 becomes SpawnExplosionEffects_pal; rename func_002FB998 becomes coll_process_hit; rename func_00308BD8 becomes vec_scale_to_length; rename func_00308AD0 becomes vec_distance_xy. */
+#include "moby_classes.h"
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
@@ -40,7 +41,7 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
     HitInfo hit __attribute__((aligned(16)));
 
     switch (moby->oclass) {
-    case 0xEC0 /* moby class 3776 */: STUB_printf(g_shooter_class_data, 0xEC0); break;
+    case MOBY_CLASS_RECEIVER_BOT_2: STUB_printf(g_shooter_class_data, 0xEC0); break;
     case MOBY_CLASS_RECEIVER_BOT: range = g_shot_range_receiver; speed = g_shot_speed_receiver; break;
     case 0xED4 /* moby class 3796 */:
     default: range = g_shot_range_default; speed = g_shot_speed_default; break;

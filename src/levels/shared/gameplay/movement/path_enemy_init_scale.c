@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
@@ -8,7 +9,7 @@
 
 extern float g_path_enemy_rate __attribute__((sda));
 extern float g_path_enemy_scale_factor __attribute__((sda));
-extern u8 g_hero_prev_position[];
+extern CameraSystem g_camera_l12;
 
 
 /* Sets up the path enemy on its first frame and every frame scales it and hides it if the hero is close. */
@@ -49,7 +50,7 @@ void path_enemy_init_scale(Moby *moby) {
     }
     moby->scale = moby->pclass->scale * g_path_enemy_scale_factor;
     if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, g_hero_prev_position) < 24.0f) {
+        if (fast_vec_dist(moby->position, g_camera_l12.pos) < 24.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 0x16;
         }

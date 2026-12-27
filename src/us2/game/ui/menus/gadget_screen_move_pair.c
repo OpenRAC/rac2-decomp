@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "game/audio.h"
 #include "globals/selection_menu_rows.h"
 
@@ -6,7 +7,6 @@
 #include "structs/weapon_row.h"
 extern SelectionMenuRows g_selection_menu_rows[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern int g_selection_menu_index[];
 extern int g_selected_item_material __attribute__((sda));
 
 /* Handles the pad in the two-entry selection menu: moves the cursor and picks an owned item (USA v2.00 copy). */
@@ -22,7 +22,7 @@ void gadget_screen_move_pair_us2(UiGadgetScreen *owner, int buttons) {
         snd_play_from_global_bank(3,0,0); if (++owner->column>=2) owner->column=0;
     } else if (buttons & 0x40) {
         index=g_selection_menu_rows[owner->column].index;
-        if (index && g_item_owned_flags[index]) { snd_play_from_global_bank(4,0,0); g_selection_menu_index[0]=index; owner->selected=index; }
+        if (index && g_item_owned_flags[index]) { snd_play_from_global_bank(4,0,0); g_menu_system.equipped[3]=index; owner->selected=index; }
         else snd_play_from_global_bank(5,0,0);
     }
     { int selected=g_selection_menu_rows[owner->column].index;

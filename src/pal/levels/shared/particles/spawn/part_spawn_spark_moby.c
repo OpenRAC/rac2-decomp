@@ -1,13 +1,14 @@
 #include "common.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/swaying_effect.h"
 #include "structs/moby.h"
 
 /* Creates one small flying particle object (moby class 4535) at the given spot, moving in the given direction. */
 char *part_spawn_spark_moby_pal(Moby *moby, void *position, void *velocity, int kind, float size, float life)
 {
-    Moby *obj = CreateMoby(0x11B7 /* moby class 4535 */);
+    Moby *obj = CreateMoby(MOBY_CLASS_SWAYING_EFFECT);
     SwayingEffectVars *vars;
     int red, green, blue, green_alpha;
     if (obj) {

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/collision.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "pvars/saur_beast.h"
@@ -28,14 +31,14 @@ extern float moby_turn_toward_position(void *object, void *target, void *value, 
    and the math_is_value_within_step(arg0, 3.0f) call is replaced by a 2.8333335f..3.25f window on two
    moby_get_anim_value calls. Its own -G8 unit with -frac2-hazard-labels, as USA's. */
 
-extern s32 g_enemy_freeze_flag[];
-extern s32 *g_path_l11_table[];
-extern u8 *const g_moby_l11_table[] __attribute__((sda));
-extern u8 *g_arena_camera_table[] __attribute__((sda));
+extern LevelChunks g_level_chunks_l11;
+extern LevelPath *g_paths_l11[];
+extern u8 *const g_moby_pool_start_l11[] __attribute__((sda));
+extern u8 *g_cuboids_l11[] __attribute__((sda));
 extern s32 g_active_rider_count[] __attribute__((sda));
-extern char g_identity_l11_matrix[] __attribute__((sda));
-extern u8 g_turret_beam_table[];
-extern VecQuad g_aim_position;
+extern Vec4 g_zero_vector_l11 __attribute__((sda));
+extern PointLight g_point_lights_l11[];
+extern CollisionHit g_collision_hit_l11;
 
 extern void saur_beast_update_base_pal(u8 *);
 extern void saur_beast_step_timer_clear_flags(u8 *);
@@ -60,7 +63,7 @@ extern void anim_play_on_self_and_owner(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, 
 void saur_beast_update_pal(Moby *moby) {
     SaurBeastVars *vars;
 
-    if (g_enemy_freeze_flag[0] != 0 || g_hero.state.current == HERO_STATE_STAND_STILL) {
+    if (g_level_chunks_l11.current != 0 || g_hero.state.current == HERO_STATE_STAND_STILL) {
         moby->command = 1;
         moby->collision = 0;
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
@@ -107,8 +110,8 @@ void saur_beast_update_pal(Moby *moby) {
                 anim_play_on_self_and_owner(moby, 4, 3, 0, 0xA);
             }
         } else if (vars->area_path != -1 &&
-                   point_in_path_xy(g_hero.motion.pos, (u8 *)g_path_l11_table[vars->area_path] + 0x10,
-                                 *g_path_l11_table[vars->area_path]) != 0) {
+                   point_in_path_xy(g_hero.motion.pos, (unsigned char *)g_paths_l11[vars->area_path]->points,
+                                 g_paths_l11[vars->area_path]->count) != 0) {
             anim_play_on_self_and_owner(moby, 6, 5, 0, 8);
             moby_set_controller_speed_limits(moby, 0.024f, 0.6f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             vars->move.braking = 0.008f;
@@ -139,8 +142,8 @@ void saur_beast_update_pal(Moby *moby) {
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0048f, PAL_SPEED(0.1f), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (vars->area_path == -1 ||
-            point_in_path_xy(g_hero.motion.pos, (u8 *)g_path_l11_table[vars->area_path] + 0x10,
-                          *g_path_l11_table[vars->area_path]) == 0) {
+            point_in_path_xy(g_hero.motion.pos, (unsigned char *)g_paths_l11[vars->area_path]->points,
+                          g_paths_l11[vars->area_path]->count) == 0) {
             if ((u16)(vars->attack_kind - 1) >= 2) {
                 if (moby->state == 0x11 || moby->state == 0x14 || moby->state == 0x10) {
                 } else if (moby->state == 0x13) {
@@ -154,7 +157,7 @@ void saur_beast_update_pal(Moby *moby) {
                     anim_play_on_self_and_owner(moby, 3, 1, 0, 0xA);
                     moby_set_state(moby, 0xB, 1);
                     if (vars->home_cuboid != -1) {
-                        qcopy(vars->home, g_arena_camera_table[0] + (vars->home_cuboid << 7) + 0x30);
+                        qcopy(vars->home, g_cuboids_l11[0] + (vars->home_cuboid << 7) + 0x30);
                         if (vars->glow_size == 0.0f)
                             vars->glow_size = 4.0f;
                     }
@@ -168,7 +171,7 @@ void saur_beast_update_pal(Moby *moby) {
                 moby_set_controller_speed_limits(moby, 0.0048f, PAL_SPEED(0.1f), 0.004886923f, PAL_SPEED(DEG_PER_SEC(900)));
             }
             if (vars->linked_moby != -1 && vars->attack_kind != 2 && vars->target != 0 &&
-                (g_moby_l11_table[0] + (vars->linked_moby << 8))[0x20] != 2) {
+                (g_moby_pool_start_l11[0] + (vars->linked_moby << 8))[0x20] != 2) {
                 moby_set_state(moby, 2, 0);
                 anim_play_on_self_and_owner(moby, 4, 1, 0, 0xC);
                 moby->anim_speed = math_random_float_range(0.5f, 1.25f);
@@ -238,7 +241,7 @@ void saur_beast_update_pal(Moby *moby) {
         }
         break;
     case 2:
-        if ((g_moby_l11_table[0] + (vars->linked_moby << 8))[0x20] == 2 && vars->target != 0) {
+        if ((g_moby_pool_start_l11[0] + (vars->linked_moby << 8))[0x20] == 2 && vars->target != 0) {
             moby_set_state(moby, 3, -1);
             anim_start_blended_pal(vars->target, 0xB, 0, 0xC);
         }
@@ -252,18 +255,18 @@ void saur_beast_update_pal(Moby *moby) {
         break;
     }
     case 5:
-        if (vars->start_path != -1 && path_follow_nodes_pal(moby, g_path_l11_table[vars->start_path]) != 0) {
+        if (vars->start_path != -1 && path_follow_nodes_pal(moby, (int *)g_paths_l11[vars->start_path]) != 0) {
             moby_set_state(moby, 7, -1);
             anim_play_on_self_and_owner(moby, 4, 3, 0, 8);
-            path_set_follower_nodes(moby, g_path_l11_table[vars->start_path], 0, 1);
+            path_set_follower_nodes(moby, (int *)g_paths_l11[vars->start_path], 0, 1);
             vars->is_beam_on = 1;
         }
         break;
     case 6:
-        if (vars->start_path != -1 && path_follow_nodes_pal(moby, g_path_l11_table[vars->start_path]) != 0) {
+        if (vars->start_path != -1 && path_follow_nodes_pal(moby, (int *)g_paths_l11[vars->start_path]) != 0) {
             moby_set_state(moby, 7, -1);
             anim_play_on_self_and_owner(moby, 4, 3, 0, 8);
-            path_set_follower_nodes(moby, g_path_l11_table[vars->start_path], 1, 0);
+            path_set_follower_nodes(moby, (int *)g_paths_l11[vars->start_path], 1, 0);
             vars->is_beam_on = 0;
         }
         break;
@@ -274,7 +277,7 @@ void saur_beast_update_pal(Moby *moby) {
         }
         break;
     case 13:
-        path_follow_nodes_pal(moby, g_path_l11_table[vars->ride_path]);
+        path_follow_nodes_pal(moby, (int *)g_paths_l11[vars->ride_path]);
         break;
     case 11:
         fast_dec_word_timer(&vars->timer);
@@ -452,7 +455,7 @@ void saur_beast_update_pal(Moby *moby) {
         break;
     case 17:
         moby_set_controller_speed_limits(moby, 0.0048f, PAL_SPEED(0.1f), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
-        if (path_follow_nodes_pal(moby, g_path_l11_table[vars->enter_path]) != 0) {
+        if (path_follow_nodes_pal(moby, (int *)g_paths_l11[vars->enter_path]) != 0) {
             moby_set_state(moby, 0x18, -1);
             anim_play_on_self_and_owner(moby, 0xF, 4, 0, 8);
             moby_set_controller_speed_limits(moby, 0.0048f, PAL_SPEED(0.1f), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
@@ -470,7 +473,7 @@ void saur_beast_update_pal(Moby *moby) {
         s32 n;
 
         if (vars->target != 0 && moby->seq == 9) {
-            moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)vars->target) + 0x68) + 0x278), 0, v0);
+            moby_transform_joint_to_world(*(u32 *)(*(u8 **)((vars->target) + 0x68) + 0x278), 0, v0);
             v10[0] = FastCos(moby->rot[2]) * 0.1f;
             v10[1] = FastSin(moby->rot[2]) * 0.1f;
             v10[2] = 0.0f;
@@ -481,8 +484,8 @@ void saur_beast_update_pal(Moby *moby) {
             n = math_random_int_below(2);
             if (n == 0)
                 n = n - 1;
-            part_spawn_ground_effect(v0, 2, f * 0.3f, f, 0x804020FF, 0, n, g_identity_l11_matrix, 0.0f, 0);
-            part_spawn_ground_effect(v0, 2, f * 0.04f, f * 0.4f, 0x7F6F6FFF, 1, -n, g_identity_l11_matrix, 0.0f, 0);
+            part_spawn_ground_effect(v0, 2, f * 0.3f, f, 0x804020FF, 0, n, &g_zero_vector_l11, 0.0f, 0);
+            part_spawn_ground_effect(v0, 2, f * 0.04f, f * 0.4f, 0x7F6F6FFF, 1, -n, &g_zero_vector_l11, 0.0f, 0);
             vars->beam_frames = g;
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
@@ -555,7 +558,7 @@ void saur_beast_update_pal(Moby *moby) {
                 s32 k;
                 PointLight *l;
 
-                moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)vars->target) + 0x68) + 0x278), 0, v0);
+                moby_transform_joint_to_world(*(u32 *)(*(u8 **)((vars->target) + 0x68) + 0x278), 0, v0);
                 v10[0] = FastCos(moby->rot[2]) * 0.1f;
                 v10[1] = FastSin(moby->rot[2]) * 0.1f;
                 v10[2] = 0.0f;
@@ -568,7 +571,7 @@ void saur_beast_update_pal(Moby *moby) {
                 k = part_l00_alloc_effect_slot_2(moby->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 vars->light_slot = k;
                 if (k >= 0) {
-                    l = g_turret_beam_table + (k << 5);
+                    l = (unsigned char *)&g_point_lights_l11[k];
                     qcopy(l->position, vars->end_size);
                     l->radius = 5.0f;
                     l->red = 1.0f;
@@ -581,7 +584,7 @@ void saur_beast_update_pal(Moby *moby) {
                 s32 k;
                 PointLight *l;
 
-                moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)vars->target) + 0x68) + 0x278), 0, v0);
+                moby_transform_joint_to_world(*(u32 *)(*(u8 **)((vars->target) + 0x68) + 0x278), 0, v0);
                 v10[0] = FastCos(moby->rot[2]) * 0.1f;
                 v10[1] = FastSin(moby->rot[2]) * 0.1f;
                 v10[2] = 0.0f;
@@ -598,7 +601,7 @@ void saur_beast_update_pal(Moby *moby) {
                 k = part_l00_alloc_effect_slot_2(moby->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 vars->light_slot = k;
                 if (k >= 0) {
-                    l = g_turret_beam_table + (k << 5);
+                    l = (unsigned char *)&g_point_lights_l11[k];
                     qcopy(l->position, vars->end_size);
                     l->radius = 5.0f;
                     l->red = 1.0f;
@@ -617,7 +620,7 @@ void saur_beast_update_pal(Moby *moby) {
                 f32 f;
                 s32 n;
 
-                moby_transform_joint_to_world(*(u32 *)(*(u8 **)(((u8 *)vars->target) + 0x68) + 0x278), 0, v0);
+                moby_transform_joint_to_world(*(u32 *)(*(u8 **)((vars->target) + 0x68) + 0x278), 0, v0);
                 v10[0] = FastCos(moby->rot[2]) * 0.1f;
                 v10[1] = FastSin(moby->rot[2]) * 0.1f;
                 v10[2] = 0.0f;
@@ -627,8 +630,8 @@ void saur_beast_update_pal(Moby *moby) {
                 n = math_random_int_below(2);
                 if (n == 0)
                     n = n - 1;
-                part_spawn_ground_effect(v0, 2, f * 0.3f, f, 0x804020FF, 0, n, g_identity_l11_matrix, 0.0f, 0);
-                part_spawn_ground_effect(v0, 2, f * 0.04f, f * 0.4f, 0x7F6F6FFF, 1, -n, g_identity_l11_matrix, 0.0f, 0);
+                part_spawn_ground_effect(v0, 2, f * 0.3f, f, 0x804020FF, 0, n, &g_zero_vector_l11, 0.0f, 0);
+                part_spawn_ground_effect(v0, 2, f * 0.04f, f * 0.4f, 0x7F6F6FFF, 1, -n, &g_zero_vector_l11, 0.0f, 0);
                 vars->beam_frames = vars->beam_frames + 1.0f;
             }
         }
@@ -648,9 +651,9 @@ void saur_beast_update_pal(Moby *moby) {
             *(u16 *)(req + 0x1A) = (u16)moby->oclass;
             FastVecAdd(vars->beam_step, vars->end_size, vars->beam_step);
             if (CollLine(vars->end_size, vars->beam_step, 0, moby, req) != 0) {
-                *(VecQuad *)vars->beam_step = g_aim_position;
+                vec_copy(vars->beam_step, ((u8 *)&g_collision_hit_l11 + 0x20));
                 if (flag_is_third_pending_set(moby) == 0) {
-                    part_l04_spawn_paired_sparks_pal(&g_aim_position, 6);
+                    part_l04_spawn_paired_sparks_pal(&g_collision_hit_l11.point.q, 6);
                     moby_set_flag_bit(moby, 1);
                 }
             }
@@ -661,17 +664,17 @@ void saur_beast_update_pal(Moby *moby) {
             qcopy(v30, vars->beam_step);
             v30[2] -= 0.1f;
             f3 = f * 0.3f;
-            part_spawn_ground_effect(v30, 0x15, f3, f, 0xFF000080, 0, n, g_identity_l11_matrix, 0.0f, 0);
+            part_spawn_ground_effect(v30, 0x15, f3, f, 0xFF000080, 0, n, &g_zero_vector_l11, 0.0f, 0);
             n = -n;
             f04 = f * 0.04f;
             f4 = f * 0.4f;
-            part_spawn_ground_effect(v30, 4, f04, f4, 0x7F6F6FFF, 1, n, g_identity_l11_matrix, 0.0f, 0);
-            part_spawn_ground_effect(v30, 0x11, f4, f * 0.2f, 0xFF4080FF, 1, n, g_identity_l11_matrix, 0.0f, 0);
-            part_spawn_ground_effect(vars->end_size, 8, f3, f, 0x80CA00CB, 0, n, g_identity_l11_matrix, 0.0f, 0);
-            part_spawn_ground_effect(vars->end_size, 8, f04, f4, 0x7F6F6FFF, 1, -n, g_identity_l11_matrix, 0.0f, 0);
+            part_spawn_ground_effect(v30, 4, f04, f4, 0x7F6F6FFF, 1, n, &g_zero_vector_l11, 0.0f, 0);
+            part_spawn_ground_effect(v30, 0x11, f4, f * 0.2f, 0xFF4080FF, 1, n, &g_zero_vector_l11, 0.0f, 0);
+            part_spawn_ground_effect(vars->end_size, 8, f3, f, 0x80CA00CB, 0, n, &g_zero_vector_l11, 0.0f, 0);
+            part_spawn_ground_effect(vars->end_size, 8, f04, f4, 0x7F6F6FFF, 1, -n, &g_zero_vector_l11, 0.0f, 0);
             gfx_add_draw_callback_first(saur_beast_draw_beam, moby);
             if (vars->light_slot >= 0) {
-                l = g_turret_beam_table + (vars->light_slot << 5);
+                l = (unsigned char *)&g_point_lights_l11[vars->light_slot];
                 qcopy(l->position, vars->beam_step);
                 l->radius = 5.0f;
                 l->red = 1.0f;
@@ -699,9 +702,9 @@ void saur_beast_update_pal(Moby *moby) {
                 *(u16 *)(req + 0x1A) = (u16)moby->oclass;
                 FastVecAdd(vars->beam_step, vars->end_size, vars->beam_step);
                 if (CollLine(vars->end_size, vars->beam_step, 0, moby, req) != 0) {
-                    *(VecQuad *)vars->beam_step = g_aim_position;
+                    vec_copy(vars->beam_step, ((u8 *)&g_collision_hit_l11 + 0x20));
                     if (flag_is_third_pending_set(moby) == 0) {
-                        part_l04_spawn_paired_sparks_pal(&g_aim_position, 6);
+                        part_l04_spawn_paired_sparks_pal(&g_collision_hit_l11.point.q, 6);
                         moby_set_flag_bit(moby, 1);
                     }
                 }
@@ -713,14 +716,14 @@ void saur_beast_update_pal(Moby *moby) {
                     n = n - 1;
                 qcopy(v40, vars->beam_step);
                 v40[2] -= 0.1f;
-                part_spawn_ground_effect(v40, 0x15, f * 0.3f, f, 0xFF000080, 0, n, g_identity_l11_matrix, 0.0f, 0);
+                part_spawn_ground_effect(v40, 0x15, f * 0.3f, f, 0xFF000080, 0, n, &g_zero_vector_l11, 0.0f, 0);
                 n = -n;
                 f4 = f * 0.4f;
-                part_spawn_ground_effect(v40, 4, f * 0.04f, f4, 0x7F6F6FFF, 1, n, g_identity_l11_matrix, 0.0f, 0);
-                part_spawn_ground_effect(v40, 0x11, f4, f * 0.2f, 0xFF4080FF, 1, n, g_identity_l11_matrix, 0.0f, 0);
+                part_spawn_ground_effect(v40, 4, f * 0.04f, f4, 0x7F6F6FFF, 1, n, &g_zero_vector_l11, 0.0f, 0);
+                part_spawn_ground_effect(v40, 0x11, f4, f * 0.2f, 0xFF4080FF, 1, n, &g_zero_vector_l11, 0.0f, 0);
                 gfx_add_draw_callback_first(saur_beast_draw_beam, moby);
                 if (vars->light_slot >= 0) {
-                    l = g_turret_beam_table + (vars->light_slot << 5);
+                    l = (unsigned char *)&g_point_lights_l11[vars->light_slot];
                     qcopy(l->position, vars->beam_step);
                     l->radius = 5.0f;
                     l->red = 1.0f;
@@ -779,7 +782,7 @@ void saur_beast_update_pal(Moby *moby) {
             }
         } else if (moby->next_seq == 0xE) {
             moby_set_controller_speed_limits(moby, PAL_SPEED(PER_SEC(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC_SQ(2000)), PAL_SPEED(DEG(40)));
-            path_follow_nodes_pal(moby, g_path_l11_table[vars->start_path]);
+            path_follow_nodes_pal(moby, (int *)g_paths_l11[vars->start_path]);
         }
         break;
     }

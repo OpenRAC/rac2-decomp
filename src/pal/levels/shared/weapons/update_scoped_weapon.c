@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/point_light.h"
 #include "game/gameplay.h"
@@ -20,28 +23,11 @@
 #include "pvars/pulse_rifle.h"
 typedef union { u8 b[0x200]; s32 i[0x80]; } GameState;
 typedef union { u8 b[0x70]; s32 i[0x1C]; char *p[0x1C]; } SoundSlot;
-typedef struct {
-    s16 zoomed;
-    s16 fire_timer;
-    f32 reload;
-    f32 zoom_max;
-    f32 zoom;
-    s32 light;
-    s32 flash;
-    s32 model;
-    char *record;
-    s32 sound;
-    s32 hud;
-    s32 shots;
-    s16 locked;
-    s16 blink;
-    char *target;
-} ScopeState;
 typedef struct { u8 b[0x10]; } TargetRecord;
 extern u16 g_trigger_id_word[];
 extern u8 g_beam_weapon_index[];
 extern s32 g_render_state_word;
-extern s32 g_frame_l00_counter;
+extern s32 g_level_frame_count_l00;
 extern f32 g_zoom_saved_param_a __attribute__((sda));
 extern f32 g_zoom_saved_param_b __attribute__((sda));
 extern f32 g_zoom_saved_param_c __attribute__((sda));
@@ -50,10 +36,10 @@ extern f32 g_zoom_fov_value_a;
 extern f32 g_zoom_fov_value_b;
 extern f32 g_zoom_fov_value_c;
 extern f32 g_zoom_fov_value_d;
-extern f32 g_fast_math_ratio[];
-extern char g_camera_l00_position[];
-extern char *g_hit_l00_result[];
-extern PointLight g_light_table[];
+extern f32 g_fov_tangent_l00[];
+extern CameraSystem g_camera_l00;
+extern CollisionHit g_collision_hit_l00;
+extern PointLight g_point_lights_l00[];
 extern TargetRecord g_scoped_weapon_rumble_waves[];
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern int subtitle_request_voice_line_pal(int, int);
@@ -112,19 +98,19 @@ void UpdateScopedWeapon_pal(Moby *moby)
     if (moby->seq == moby->next_seq && (moby->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     if (g_hero.item_mode != 0 && moby->state != 0) {
-        if (g_frame_l00_counter & 4) {
+        if (g_level_frame_count_l00 & 4) {
             scope->target = 0;
             scope->locked = 0;
-            vec_scale_to_length(vec_a, g_camera_l00_position + 0x230, 128.0f);
-            FastVecAdd(vec_a, vec_a, g_camera_l00_position);
-            if (CollLine(g_camera_l00_position, vec_a, 0x10, (s32)g_hero.moby, 0) != 0) {
-                Moby *hit = (u8 *)g_hit_l00_result[0];
+            vec_scale_to_length(vec_a, g_camera_l00.matrix[0], 128.0f);
+            FastVecAdd(vec_a, vec_a, g_camera_l00.pos);
+            if (CollLine((char *)g_camera_l00.pos, vec_a, 0x10, (s32)g_hero.moby, 0) != 0) {
+                Moby *hit = (u8 *)(char *)g_collision_hit_l00.moby;
                 if (hit != 0 && hit->in_view != 0) {
-                    float *health = moby_get_target_info(hit);
+                    TargetInfo *health = moby_get_target_info(hit);
                     if (moby_is_in_special_class_range(hit) != 0
-                        || (health != 0 && *health > 0.0f && hit->pclass != 0
+                        || ((float *)health != 0 && health->health > 0.0f && hit->pclass != 0
                             && *(s16 *)(*(u8 **)((char *)hit + 0x24) + 0x46) == 5)) {
-                        scope->target = (char *)hit;
+                        scope->target = hit;
                         scope->locked = 1;
                     }
                 }
@@ -148,7 +134,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
         scope->zoomed = 0;
         scope->reload = PER_SEC(22);
         moby->state = 3;
-        max = fast_arc_tan(1.0f, g_fast_math_ratio[0]) * 2.0f;
+        max = fast_arc_tan(1.0f, g_fov_tangent_l00[0]) * 2.0f;
         scope->zoom_max = max;
         scope->zoom = max + (DEG(10) - max) * 0.25f;
         g_zoom_saved_param_a = g_zoom_fov_value_b;
@@ -272,7 +258,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
             PlayMobySound(0, 0, moby);
             beam_fire_with_muzzle_flash_pal(moby);
             {
-                WeaponRow *weapon = (WeaponRow *)&g_weapon_l00_table[g_beam_weapon_index[0]].is_weapon;
+                WeaponRow *weapon = &g_weapon_table_l00[g_beam_weapon_index[0]].is_weapon;
                 scope->reload = 1.0f / weapon->shots_per_second;
             }
             moby->state = 3;
@@ -303,7 +289,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
                     vec_scale_to_length(vec_b, g_hero.facing, 1.5f);
                 }
                 {
-                    float (*positions)[8] = (float (*)[8])g_light_table[0].position;
+                    float (*positions)[8] = (float (*)[8])g_point_lights_l00[0].position;
                     PointLight *lights;
                     FastVecAdd(positions[scope->muzzle_light], vec_a, vec_b);
                     lights = (PointLight *)((char *)positions - 0x10);

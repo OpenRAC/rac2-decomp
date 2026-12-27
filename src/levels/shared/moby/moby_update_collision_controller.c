@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
@@ -38,10 +39,9 @@ extern void ref_L11_00458DF0_00(char *p);
 extern void ref_L11_00458DF0_01(char *p, float scale);
 
 
-extern CameraSystem g_camera_l11_state;
+extern CameraSystem g_camera_l11;
 
 
-extern unsigned char g_hero_l11_position[];
 
 /* Passes the object and two data blocks inside it (at +0x10 and +0xC0) to a shared helper. */
 int moby_update_collision_controller(Moby *moby)
@@ -191,14 +191,14 @@ void part_reset_quad_record_b(WorldQuad *record)
 
 /* Fills a local record: the level's handle, the four blocks it scales, and the
  * two vectors the level's own table gives against the object's position. */
-void part_draw_billboard_sprite(char *position, void *color, void *alpha, int texture_id, int flags, float scale, float roll)
+void part_draw_billboard_sprite(float *position, void *color, void *alpha, int texture_id, int flags, float scale, float roll)
 {
     LOC local;
     float pitch;
 
     ref_L11_00458DF0_00((char *)&local);
     local.v120 = GetEffectTextureDescriptor(texture_id);
-    local.v128 = 0xFF9000000260LL;
+    local.v128 = GS_TEX1_SMOOTH;
     local.v136 = ((long long)flags << 2) | 0x0000008000000040LL;
     local.k3 = (int)color + ((int)alpha << 24);
     local.k2 = (int)color + ((int)alpha << 24);
@@ -206,16 +206,16 @@ void part_draw_billboard_sprite(char *position, void *color, void *alpha, int te
     local.k0 = (int)color + ((int)alpha << 24);
     local.v112 = 0;
     local.v220 = 0.0f;
-    local.f216 = fast_arc_tan(g_camera_l11_state.pos[0] - *(float *)position,
-                                g_camera_l11_state.pos[1] - *(float *)(position + 4));
-    pitch = fast_arc_tan(vec_distance_xy(position, g_camera_l11_state.pos),
-                      g_camera_l11_state.pos[2] - *(float *)(position + 8));
+    local.f216 = fast_arc_tan(g_camera_l11.pos[0] - position[0],
+                                g_camera_l11.pos[1] - position[1]);
+    pitch = fast_arc_tan(vec_distance_xy(position, g_camera_l11.pos),
+                      g_camera_l11.pos[2] - position[2]);
     local.f212 = -pitch;
     local.v208 = roll;
     euler_to_matrix(&local.m00, &local.v208);
-    local.v192 = *(float *)position;
-    local.v196 = *(float *)(position + 4);
-    local.v200 = *(float *)(position + 8);
+    local.v192 = position[0];
+    local.v196 = position[1];
+    local.v200 = position[2];
     local.v204 = 1.0f;
     ref_L11_00458DF0_01((char *)&local, scale);
     draw_world_quad(&local, &local.m00, 0);
@@ -308,17 +308,17 @@ void part_reset_quad_record_d(WorldQuad *record)
 /* Checks that the hero is in state 0x82 on this object, then repeats one hero helper call nine times. */
 void hero_check_state_repeat_helper(Moby *moby)
 {
-    if (IsPointInCuboid(g_hero_l11_position, *(int *)moby->pvars) == 0) return;
-    if (*(int *)(g_hero_l11_position + 0x2214) != 0x82) return;
-    fast_dec_float_timer(g_hero_l11_position + 0x530);
-    fast_dec_float_timer(g_hero_l11_position + 0x530);
-    fast_dec_float_timer(g_hero_l11_position + 0x530);
-    fast_dec_float_timer(g_hero_l11_position + 0x530);
-    fast_dec_float_timer(g_hero_l11_position + 0x530);
-    fast_dec_float_timer(g_hero_l11_position + 0x530);
-    fast_dec_float_timer(g_hero_l11_position + 0x530);
-    fast_dec_float_timer(g_hero_l11_position + 0x530);
-    fast_dec_float_timer(g_hero_l11_position + 0x530);
+    if (IsPointInCuboid((unsigned char *)g_hero.motion.pos, *(int *)moby->pvars) == 0) return;
+    if (g_hero.state.current != 0x82) return;
+    fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
+    fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
+    fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
+    fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
+    fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
+    fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
+    fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
+    fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
+    fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
 }
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
@@ -17,19 +18,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern char *g_hit_l00_result;
-extern char g_collision_position[];
-extern PointLight g_light_table[];
+extern CollisionHit g_collision_hit_l00;
+extern PointLight g_point_lights_l00[];
 extern void part_l00_spawn_spark_burst_2_pal(float *, float *, int, int);
 extern void spark_spawn_orbit(char *, char *);
 
-extern CameraSystem g_camera_l00_state;
-
 /* The 128-bit unit four of these bodies copy whole. */
 /* Measured partial layouts; original type and game roles are unknown. */
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -45,7 +40,7 @@ char *spark_move_projectile_pal(Moby *self)
     float projection[4] __attribute__((aligned(16)));
     float remainder[4] __attribute__((aligned(16)));
     MovingEffectVars *ctx = self->pvars;
-    char *hit = 0;
+    Moby *hit = 0;
     Moby *collided;
     PointLight *light;
     int light_index;
@@ -62,26 +57,26 @@ char *spark_move_projectile_pal(Moby *self)
     if (FastVecLength(ctx) != 0.0f && FastVecLength(ctx->velocity) != 0.0f)
         mat_build_rotation_toward_vector(ctx, ctx, ctx->velocity, 0, 0.075f);
     if (coll_test_point(self->position, 0, self, ctx->radius)) {
-        collided = g_hit_l00_result;
+        collided = g_collision_hit_l00.moby;
         if (collided && collided != g_hero.moby && collided->oclass != MOBY_CLASS_PLASMA_STORM)
             hit = (collided->flags & MOBY_IS_TARGET) ? collided : 0;
-        qcopy(self->position, g_collision_position);
-        FastVecScale((char *)normal, g_collision_position + 0x10, 0.0009765625f);
+        qcopy(self->position, g_collision_hit_l00.pushed.i);
+        FastVecScale(normal, g_collision_hit_l00.normal.i, 0.0009765625f);
         vec_scale_to_length(normal, normal, 1.0f);
         reflect_vector(ctx, ctx, normal);
         amount = FastVecDot(ctx, normal);
-        FastVecScale((char *)projection, (char *)normal, amount);
-        FastVecSub(remainder, (float *)ctx, (char *)projection);
-        FastVecScale(ctx, (char *)projection, 0.85f);
+        FastVecScale(projection, normal, amount);
+        FastVecSub(remainder, ctx, projection);
+        FastVecScale(ctx, projection, 0.85f);
         FastVecAdd(ctx, remainder, ctx);
         FastVecScale(ctx->velocity, ctx->velocity, 0.95f);
-        part_l00_spawn_spark_burst_2_pal(g_collision_position - 0x10, normal, 6, 0x72FF);
-        part_l00_spawn_spark_burst_2_pal(g_collision_position - 0x10, normal, 6, 0xFF0000);
+        part_l00_spawn_spark_burst_2_pal((char *)g_collision_hit_l00.point.i, normal, 6, 0x72FF);
+        part_l00_spawn_spark_burst_2_pal((char *)g_collision_hit_l00.point.i, normal, 6, 0xFF0000);
         PlayMobySound(1, 0, self);
     }
     light_index = ctx->light_index;
     if (light_index != -1) {
-        light = g_light_table + light_index;
+        light = g_point_lights_l00 + light_index;
         qcopy(light->position, self->position);
         light->position[3] = 4.0f;
         light->red = 0.25f;
@@ -101,7 +96,7 @@ char *spark_move_projectile_pal(Moby *self)
     }
     if (ctx->trail_count < 8)
         spark_spawn_orbit(self, PAL_FRAMES((char *)math_random_int_range(8, 20)));
-    return hit;
+    return (char *)hit;
 }
 
 /* Opens the block, lays seven oriented sprites over it from two helper draws and the shared
@@ -113,8 +108,6 @@ char *spark_move_projectile_pal(Moby *self)
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 /* Implemented in gfx_draw_two_color_ribbon.c. */
-
-extern OrbitSparkEntry g_orbit_spark_records[];
 
 /* Claims the first free record of the sixteen 0xB0-byte records at g_orbit_spark_records, keeps the
    owner's pointer in it and fills the drawn values. The base and the output pointer are kept

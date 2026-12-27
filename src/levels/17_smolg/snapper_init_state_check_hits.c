@@ -1,9 +1,12 @@
+#include "names.h"
 /* snapper_init_state_check_hits (964 bytes, Smolg). A FAKEMATCH unit (owner rulings, 13 November 2026;
  * config/fakematch.tsv): a `register` local and a no-code copy chain of the 1.0 stored to
  * info.aim_height, which local-alloc ties into one quantity that keeps $f2 busy as in retail. It
  * builds with tools/compiler/transformers/l17_rules.py and -frac2-keep-user-copies. */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "pvars/snapper.h"
@@ -11,9 +14,9 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-extern char *g_moby_l17_pool;
+extern Moby *g_moby_pool_start_l17;
 extern float g_snapper_init_value __attribute__((sda)),g_snapper_float_param_c __attribute__((sda)),g_snapper_init_value_b __attribute__((sda));
-extern char g_tether_origin_pos[];
+extern CameraSystem g_camera_l17;
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 /* Sets up the snapper's pvars and starting state on its first run. On every run it then updates
    the ground check when near the tether, applies incoming damage and picks an aim target. */
@@ -28,7 +31,7 @@ void snapper_init_state_check_hits(Moby *moby)
     if(!moby->state) {register float look_range;float o1, o2, o3, o4, o5, o6; /* FAKEMATCH: `register` keeps look_range live to the end of its scope (-frac2-register-scope, retail's $f20); no-code copy chain of the 1.0 for info.aim_height (tied in local-alloc, deleted by reload); its quantity holds $f2 over the init window like retail */int c1, c7, c20, c4;
         moby->scale=moby->pclass->scale*0.85f;
         platform_index=vars->platform_index;
-        if((unsigned)(platform_index+1)>=2) moby->position[2]=((Moby *)(g_moby_l17_pool+platform_index*256))->position[2]+1.4f;
+        if((unsigned)(platform_index+1)>=2) moby->position[2]=g_moby_pool_start_l17[platform_index].position[2]+1.4f;
         vec_copy(vars->last_position, moby->position);
         vars->move.radius=g_snapper_init_value;
         vars->last_position[3]=moby->rot[2];
@@ -91,9 +94,9 @@ void snapper_init_state_check_hits(Moby *moby)
         if(vars->group_slot) *vars->group_slot=-1;
         vars->route_start=path_build_route_nodes(moby,vars->path,vars->route_nodes,32);
     }
-    if(moby->in_view && fast_vec_dist(moby->position,g_tether_origin_pos)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
+    if(moby->in_view && fast_vec_dist(moby->position,(char *)g_camera_l17.pos)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
     hit_record=moby_get_hit(moby,0x10000,1);
-    if (!(hit_record && hit_record->source && (hit_record->source->oclass==0x31a /* moby class 794 */ || hit_record->source->oclass==0x1256 /* moby class 4694 */ || hit_record->source->oclass==0x1305 /* moby class 4869 */))) {
+    if (!(hit_record && hit_record->source && (hit_record->source->oclass==0x31a /* moby class 794 */ || hit_record->source->oclass==MOBY_CLASS_LINKED_MOBY_CONTROLLER || hit_record->source->oclass==MOBY_CLASS_LINKED_MOBY_GROUP))) {
         if(moby->state!=1) moby_apply_damage_to_object(moby,&vars->reaction,0);
     } else if(hit_record) moby->hit_slot=255;
     vars->sees_target=weapon_select_aim_target(moby, vars->area, 0.0f, 0.0f, 0, 0);

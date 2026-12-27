@@ -22,6 +22,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "moby_classes.h"
 #include "structs/moby.h"
 #ifndef NULL
 #define NULL 0
@@ -37,7 +38,7 @@ void beam_restore_child_collision(Moby *object) {
     Moby *child;
 
     if (object != NULL) {
-        if (object->oclass == 0xFAE /* moby class 4014 */) {
+        if (object->oclass == MOBY_CLASS_SWEEPING_BEAM) {
             vars = object->pvars;
             ref_L12_0041BDF8_00(object);
             slot = (s8 **)(vars + 8);

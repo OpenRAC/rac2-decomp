@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
@@ -10,7 +11,7 @@
  * are re-read, not cached, and the -1 the result is compared with is a literal. */
 
 
-extern u32 g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 
 extern int path_step_along_entry(char *object, int index, void *out, int a, int b, float f);
 
@@ -42,7 +43,7 @@ int enemy_walk_to_next_path_point(Moby *object, int index)
     }
     step = idx + 1;
     if (path_get_entry_id(index) < step) {
-        float *rec = (float *)(g_path_l09_table[index] + step * 16);
+        float *rec = (float *)((u8 *)g_paths_l09[index] + (step) * 16);
 
         dist = fast_arc_tan(rec[4] - object->position[0],
                              rec[5] - object->position[1]);

@@ -1,20 +1,18 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/audio.h"
 
-
-extern u8 g_music_stream_state[];
 extern void DeleteMoby(void *);
-extern void *moby_get_hit(void *a0, int a1, int a2);
+extern Impact *moby_get_hit(void *a0, int a1, int a2);
 extern void part_spawn_explosion_with_sparks_pal(void *a0, void *a1, int a2, float f12, float f13);
 extern void part_spawn_masked_debris_pal(void *a0, int a1, void *a2, unsigned char a3,
                            float f12, float f13, float f14, float f15);
 extern void DeleteMoby(void *object);
-extern void moby_explode(u8 *a0, int a1, int a2);
 
 /* Blows the object up: plays a random sound, adds an effect and a burst of sparks, then removes it. (PAL copy) */
 void moby_explode_pal(u8 *moby, int arg1, int arg2) {
@@ -27,7 +25,7 @@ void moby_explode_pal(u8 *moby, int arg1, int arg2) {
     owned_slot = moby_get_hit(moby, -1, 0);
     if (owned_slot == 0)
         return;
-    if (obj->oclass == 0x1213) {
+    if (obj->oclass == MOBY_CLASS_TRIGGER_EXPLOSION) {
         sound_base = 0xB;
         sound_bank = 0xF7F;
     } else {

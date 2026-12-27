@@ -1,5 +1,7 @@
 /* chain_creature_follow_path_pal, the PAL copy of chain_creature_follow_path: the same C, where expr 0.016666668f becomes 0.020000001f; expr 0.0055555557f becomes 0.008f; rename func_3739C0 becomes snd_stop_voice. */
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -16,12 +18,10 @@ extern void func_32E480(char *, char *, int, float, float, float, int, int, int)
    and the path it follows. Only the fields these functions use are named. */
 /* A basis vector whose fourth word is cleared as an integer. */
 /* A rotor moby, and each 256-byte record of the level's table has the same layout. */
-extern PathEntryData *g_path_l11_table[];
 
 /* Spawns a class 0xD1B moby: its position is the first vector of its own state, which then
    takes the vectors at a (at +0x00) and b (at +0x20) and the float f (at +0x3C). */
 /* Hands two reads of the state's quadword to the two measured stage helpers. */
-extern char g_camera_l11_position[];
 /* Stops the object's sound if its slot still belongs to it, then forgets the slot. */
 
 /* Five-stage mover driven by the parent's state byte: when the parent reaches 2 it starts its
@@ -91,11 +91,11 @@ int chain_creature_follow_path_pal(Moby *object)
     speed = math_lerp_float(15.0f, 20.0f, (speed - 2.0f) / duration);
     ApproachValue(&state->speed, speed * (0.020000001f), 0.008f);
     FastVecSub(direction, target, object->position);
-    vec_scale_to_length((char *)direction, (char *)direction, state->speed);
-    FastVecAdd(object->position, object->position, (char *)direction);
+    vec_scale_to_length(direction, direction, state->speed);
+    FastVecAdd(object->position, object->position, direction);
     FastVecSub(old, state->aim.position, object->position);
-    vec_scale_to_length((char *)old, (char *)old, 1.0f);
-    vec_scale_to_length((char *)direction, (char *)direction, 1.0f);
+    vec_scale_to_length(old, old, 1.0f);
+    vec_scale_to_length(direction, direction, 1.0f);
     if (FastVecDot(direction, old) > 0.707f) {
         qcopy(aim, old);
         chain_creature_turn_to_face(object, (char *)aim, PAL_ACCEL(DEG(0.4f)),
@@ -121,12 +121,9 @@ int chain_creature_follow_path_pal(Moby *object)
 
 /* rotor_tick_timers: attempt kept in drafts (112 bytes, expected 116). */
 
-extern PathEntryData *g_path_l11_table[];
-
 /* Releases the object's measured slot and clears the six flags of its record. */
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */
 extern void drone_kill_with_effects(char *);
-extern char g_camera_l11_position[];
 
 extern void func_32E480(char *p, char *q, int a, float b, float c, float d, int e, int f, int g);
 

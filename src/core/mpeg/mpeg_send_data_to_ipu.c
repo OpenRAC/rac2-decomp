@@ -17,16 +17,16 @@ void mpeg_send_data_to_ipu(void *decoder, unsigned int address, int block_count)
 
     while (((int)IPU_CTRL) < 0) {
     }
-    intr_state = r1_func_0011D960();
+    intr_state = DIntr();
     D3_MADR = address & 0x0FFFFFFF;
     D3_QWC = (unsigned int)block_count << 6;
     D3_CHCR = 0x100;
     if (intr_state != 0) {
-        r1_func_0011D9A8();
+        EIntr();
     }
-    r1_func_00128560(decoder, block_count | 0x70000000);
+    mpeg_send_ipu_command(decoder, block_count | 0x70000000);
     event[0] = 4;
-    r1_func_0012BC78((int)dec->mpeg, event);
+    mpeg_dispatch_callback((int)dec->mpeg, event);
     while (((D3_CHCR >> 8) & 1) != 0) {
     }
     while (((int)IPU_CTRL) < 0) {
@@ -35,11 +35,8 @@ void mpeg_send_data_to_ipu(void *decoder, unsigned int address, int block_count)
 
 ASM_FUNC("asm/core", mpeg_send_chunk_to_ipu);
 
-extern void r1_func_0012C468_a(void *, void *) __asm__("r1_func_0012C468");
-extern int r1_func_00118AC0_2A558(int, void *, int, void *) __asm__("r1_func_00118AC0");
-extern void r1_func_00119460_2A558(int) __asm__("r1_func_00119460");
-extern void r1_func_0012A418_2A558(void) __asm__("r1_func_0012A418");
-extern char r1_D_00153AB0[];
+extern void mpeg_send_chunk_to_ipu(void);
+extern char csc_handler_error_msg[];
 typedef struct {
     volatile int done; /* 0x00: chunks finished (callback counts) */
     int err;           /* 0x04 */
@@ -67,10 +64,10 @@ void mpeg_send_data_to_ipu_chunked(void *decoder, unsigned int address, int byte
     progress_ptr = &progress;
     while (((int)IPU_CTRL) < 0) {
     }
-    handler_id = r1_func_00118AC0_2A558(3, (void *)r1_func_0012A418_2A558, 0, progress_ptr);
+    handler_id = AddDmacHandler2(3, mpeg_send_chunk_to_ipu, 0, progress_ptr);
     D_STAT = 8;
-    r1_func_00119460_2A558(3);
-    intr_state = r1_func_0011D960();
+    kernel_process_queue_entry_d(3);
+    intr_state = DIntr();
     {
         volatile unsigned int *madr = &D3_MADR;
         volatile unsigned int *qwc = &D3_QWC;
@@ -80,20 +77,20 @@ void mpeg_send_data_to_ipu_chunked(void *decoder, unsigned int address, int byte
         *chcr = 0x100;
     }
     if (intr_state != 0) {
-        r1_func_0011D9A8();
+        EIntr();
     }
     IPU_CMD = 0x700003FF;
     event[0] = 4;
-    r1_func_0012BC78(dec->mpeg, event);
+    mpeg_dispatch_callback(dec->mpeg, event);
     while (progress.done < progress.total) {
     }
     if (progress.err != 0) {
-        r1_func_0012C468_a(dec, r1_D_00153AB0);
+        mpeg_report_error(dec, csc_handler_error_msg);
     }
     while (((int)IPU_CTRL) < 0) {
     }
-    r1_func_001193F8(3);
-    r1_func_00118AD0(3, handler_id);
+    kernel_process_queue_entry_c(3);
+    RemoveDmacHandler(3, handler_id);
 }
 
 ASM_FUNC("asm/core", mpeg_wait_dma_chunks);
@@ -115,14 +112,14 @@ void mpeg_init_bit_stream(void *stream, int start_addr, int buffer_start, int bu
     *(int *)(bs + 0x20) = buffer_start;
     *(int *)(bs + 0x24) = buffer_start + buffer_size;
     *(int *)(bs + 0xC) = start_addr;
-    r1_func_0012AAC8(stream, 0);
+    sysbit_flush(stream, 0);
 }
 
-extern void *r1_func_0012BC78_result(void *, int *) __asm__("r1_func_0012BC78");
-extern void *r1_func_00118AC0(int, void *, int, void *);
-extern void r1_func_00119460(int);
-extern void r1_func_0012A558(void *, unsigned int, int);
-extern void r1_func_0012A718();
+extern void *mpeg_dispatch_callback_result(void *, int *) __asm__("func_0012FA98");
+extern void *AddDmacHandler2(int, void *, int, void *);
+extern void kernel_process_queue_entry_d(int);
+extern void mpeg_send_data_to_ipu_chunked(void *, unsigned int, int);
+extern void mpeg_wait_dma_chunks();
 
 /* rac1-decomp src/core/0012A2F0.c: func_0012E608 */
 /* Copies a decoded picture to the video chip with DMA, then converts its colors. */
@@ -136,14 +133,14 @@ void mpeg_store_reference_image(void *decoder, int *picture) {
 
     event[0] = 2;
     block_count = picture[3] * picture[4];
-    r1_func_0012BC78_result(dec->mpeg, event);
+    mpeg_dispatch_callback_result(dec->mpeg, event);
     if ((IPU_CTRL & 0x4000) != 0) {
         IPU_CTRL = 0x40000000;
     }
     is_small = block_count < 0x400;
     while (((int)IPU_CTRL) < 0) {
     }
-    r1_func_00128560(decoder, 0);
+    mpeg_send_ipu_command(decoder, 0);
     pic_addr = picture[0];
     while (((int)IPU_CTRL) < 0) {
     }
@@ -151,40 +148,40 @@ void mpeg_store_reference_image(void *decoder, int *picture) {
     transfer[1] = pic_addr & mask;
     transfer[0] = block_count * 0x18;
     if ((unsigned int)transfer[0] > 0xFFFF) {
-        handler_id = r1_func_00118AC0(4, (void *)r1_func_0012A718, 0, &transfer[0]);
+        handler_id = AddDmacHandler2(4, mpeg_wait_dma_chunks, 0, transfer);
         D_STAT = 0x10;
-        r1_func_00119460(4);
-        intr_state = r1_func_0011D960();
+        kernel_process_queue_entry_d(4);
+        intr_state = DIntr();
         D4_MADR = transfer[1];
         D4_QWC = 0xFFFF;
         D4_CHCR = 0x101;
         if (intr_state != 0) {
-            r1_func_0011D9A8();
+            EIntr();
         }
         transfer[1] = (transfer[1] + 0xFFFF0) & mask;
         transfer[0] = transfer[0] - 0xFFFF;
         if (is_small) {
-            r1_func_0012A2F0(decoder, dec->out_addr, block_count);
+            mpeg_send_data_to_ipu(decoder, dec->out_addr, block_count);
         } else {
-            r1_func_0012A558(decoder, dec->out_addr, block_count);
+            mpeg_send_data_to_ipu_chunked(decoder, dec->out_addr, block_count);
         }
-        r1_func_001193F8(4);
-        r1_func_00118AD0(4, (int)handler_id);
+        kernel_process_queue_entry_c(4);
+        RemoveDmacHandler(4, (int)handler_id);
     } else {
-        intr_state = r1_func_0011D960();
+        intr_state = DIntr();
         D4_MADR = picture[0] & mask;
         D4_QWC = transfer[0];
         D4_CHCR = 0x101;
         if (intr_state != 0) {
-            r1_func_0011D9A8();
+            EIntr();
         }
         transfer[0] = 0;
         if (is_small) {
-            r1_func_0012A2F0(decoder, dec->out_addr, block_count);
+            mpeg_send_data_to_ipu(decoder, dec->out_addr, block_count);
         } else {
-            r1_func_0012A558(decoder, dec->out_addr, block_count);
+            mpeg_send_data_to_ipu_chunked(decoder, dec->out_addr, block_count);
         }
     }
     event[0] = 3;
-    r1_func_0012BC78_result(dec->mpeg, event);
+    mpeg_dispatch_callback_result(dec->mpeg, event);
 }

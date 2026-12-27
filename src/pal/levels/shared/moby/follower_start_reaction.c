@@ -8,7 +8,7 @@ extern int moby_pick_random_matching_pal(void *, int, int *, float *, float *, f
                          float *, float *, float *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void gfx_start_color_fade_pal(void *, void *);
-extern int g_ground_check_inhibit;
+extern int g_spherical_world;
 extern int moby_steer_toward_nearby(void *, void *, void *, float, float, float);
 
 /* Select anim_a reaction animation and initialize its velocity and timers. */
@@ -114,7 +114,7 @@ play:
     if (reaction == 1)
         return 0;
     if (valid) {
-        if (g_ground_check_inhibit) {
+        if (g_spherical_world) {
             length = vec_get_vertical_offset(object, vector, 0);
             if (length < 1.0f)
                 length = 1.0f;

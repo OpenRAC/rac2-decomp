@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pal_units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "pvars/beam_endpoint_and_particles.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,7 +24,7 @@ extern float g_projectile_range __attribute__((sda));
 
 /* Creates a projectile moby at the given position, flying along the direction, and plays its launch sound. (PAL: 50 Hz speed scale) */
 u8 *projectile_l02_spawn_pal(u8 *position, int target_id, u8 *direction, float damage) {
-    Moby *projectile = CreateMoby(0xD08);
+    Moby *projectile = CreateMoby(MOBY_CLASS_BEAM_ENDPOINT_AND_PARTICLES);
     BeamEndpointAndParticlesVars *vars;
     int frame_count;
     float step;

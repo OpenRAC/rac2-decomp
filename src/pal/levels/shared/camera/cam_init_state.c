@@ -8,8 +8,8 @@
 
 extern int g_ship_state __attribute__((sda));
 
-extern char *g_path_l05_entry_table MACRO_ADDR;
-extern char *g_feltzin_target_mobys MACRO_ADDR;
+extern Moby *g_camera_defs_l05 MACRO_ADDR;
+extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 extern float g_cam_pitch_param_first __attribute__((sda));
 extern float g_cam_pitch_param_second __attribute__((sda));
 extern float g_cam_pitch_param_third __attribute__((sda));
@@ -73,11 +73,6 @@ typedef struct Entry {
     int f58;
 } Entry;
 
-typedef struct Slot {
-    char pad0[0x1C];
-    Entry *entry;
-} Slot;
-
 typedef struct ActorVars {
     char pad0[0x38];
     float rate;
@@ -103,7 +98,7 @@ void cam_init_state_pal(Object *object)
     Tail *tail;
     Entry *entry;
     ActorVars *vars;
-    Slot *table;
+    Moby *table;
     char *actors;
     float rate;
 
@@ -136,15 +131,15 @@ void cam_init_state_pal(Object *object)
     cam_load_entry_vectors(object);
     gfx_set_clamped_view_distance(4096.0f);
 
-    table = (Slot *)g_path_l05_entry_table;
-    actors = g_feltzin_target_mobys;
+    table = g_camera_defs_l05;
+    actors = g_moby_pool_start_l05;
     tail = &object->state->tail;
     tail->f06 = 0;
     tail->f0C = 0;
     tail->f10 = 0;
     tail->f04 = 0;
     rate = g_cam_chase_goal_rate * PAL_SPEED(PER_SEC(1));
-    entry = table[object->f84].entry;
+    entry = *(Entry **)&table->position[object->f84 * 8 + 3];
     entry->f58 = 0;
     vars = ((Moby *)(actors + (entry->index << 8)))->pvars;
     vars->rate = rate;

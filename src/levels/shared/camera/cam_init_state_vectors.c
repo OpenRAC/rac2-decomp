@@ -5,13 +5,13 @@
 #include "vector_math.h"
 #include "game/camera.h"
 
-extern char g_camera_move_state[];
+extern CameraSystem g_camera_l00;
 /* Projects the direction onto the fixed axes and initializes the linked vectors. */
 void cam_init_state_vectors(Camera *self)
 {
     float direction[4], projected[4], offset[4];
     FollowCameraState *data = self->state_buf;
-    char *base = g_camera_move_state;
+    char *base = (char *)g_camera_l00.follow.pos;
     char *axis = base + 0x30;
     FollowCameraTarget *position = &data->target;
     FollowCameraOrbit *end;

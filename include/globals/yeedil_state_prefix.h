@@ -2,7 +2,7 @@
 #define GLOBALS_YEEDIL_STATE_PREFIX_H
 #include "common.h"
 
-/* The record of g_yeedil_state_prefix: struct count mode refs. */
+/* The record of g_scene_playback_state_l20: struct count mode refs. */
 typedef struct YeedilStatePrefix {
     /* 0x000 */ u8 before_mode[48];
     /* 0x030 */ s32 mode;

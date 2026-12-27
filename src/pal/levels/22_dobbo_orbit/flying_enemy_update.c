@@ -15,6 +15,7 @@
  * 923), which keeps gcse's expression table at 463 buckets instead of 461. That table size puts the
  * spilled vars + 0x2A0 and &old the wrong way round in 0xC0($sp) and 0xC4($sp), the order USA v1.01 has.
  */
+#include "moby_classes.h"
 #include "pvars/flying_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -42,14 +43,14 @@ extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, 
 extern void ship_fire_trail_effects_pal(void *, void *, float), moby_steer_toward_point_pal(void *, void *, int, float);
 extern int moby_is_counter_below_limit(void);
 extern void stored_object_forward(void *, int);
-extern unsigned char *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
+extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
 extern void moby_fade_out_update(void);
 extern int math_is_value_within_step_pal(void *, float);
 
 void flying_l22_enemy_update_pal(Moby *moby) {
     Vec4 delta, temp, push, old, posx, negx, posy, negy, offset, scatter;
     FlyingEnemyVars *vars = moby->pvars;
-    unsigned char *part;
+    Moby *part;
     Moby *hit;
     int collision, facing, visible, flags, i, choice;
     unsigned int timer;
@@ -69,7 +70,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
         if (gravity_get_center_distance(moby->position) - g_planet_radius > 9.2f) {
             qcopy(&temp, moby->position);
             arena_push_point_out(&temp, 2.0f);
-            if (coll_test_point(&temp, 0, moby, 5.0f) && (hit = g_collision_l22_hit) && hit->oclass == 0xDCE) {
+            if (coll_test_point(&temp, 0, moby, 5.0f) && (hit = g_collision_l22_hit) && hit->oclass == MOBY_CLASS_TEXT_SHOW_MESSAGE_SOUND_CLEAR_FLAG) {
                 SpawnExplosion_pal(hit->position, 0, 0x19, 0x14, 0x14, 0xA, 0xF, 1, 1, 0, 0, 0, 1.5f, 20.0f);
                 DeleteMoby(hit);
             }
@@ -117,7 +118,7 @@ void flying_l22_enemy_update_pal(Moby *moby) {
                     delta.f[2] = math_fabs(delta.f[2]) * g_flyer_wander_z_scale;
                     matrix_mul_vec3(&delta, &delta, moby->rot_rows);
                     part = cam_moby_create_pal(moby, 1, moby->oclass, i, moby->position, moby->rot, &delta, 255, 30.0f, 15.0f);
-                    *(void **)(part + 0x64) = moby_fade_out_update;
+                    part->update = moby_fade_out_update;
                 }
                 FastVecSub(&temp, g_camera_l22_position, &delta);
                 vec_scale_to_length(&temp, &temp, 1.0f);

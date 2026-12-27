@@ -4,15 +4,15 @@
 #include "structs/camera.h"
 #include "game/camera.h"
 
-extern char g_camera_script_state[];
+extern CameraSystem g_camera_alt2;
 
 
 /* The levels' short form of the camera mode change SetCamera5Pose (src/game/animation/set_camera5_pose.c):
    mode 3 restarts the transition from g_hero_position, modes 2 and 3 set its duration. */
 void SetCamera5Mode(int mode, int duration)
 {
-    char *g = g_camera_script_state;
-    Camera *camera = *(char **)(g + 0x190);
+    CameraSystem *g = &g_camera_alt2;
+    Camera *camera = g->current;
     PoseCameraState *state = camera->state_buf;
     PoseCameraMove *transition = &state->move;
 
@@ -20,7 +20,7 @@ void SetCamera5Mode(int mode, int duration)
     switch (mode) {
     case 3:
         qcopy(state->move.center, g_hero.motion.pos);
-        cam_compute_direction_angles(state->move.polar, g + 0x140, g_hero.motion.pos);
+        cam_compute_direction_angles(state->move.polar, g->pos, g_hero.motion.pos);
         /* fall through */
     case 2:
         transition->frames = duration;

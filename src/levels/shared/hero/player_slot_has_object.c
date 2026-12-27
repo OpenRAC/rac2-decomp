@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "enums/game_mode.h"
 #include "pvars/barrier_pieces.h"
@@ -30,11 +31,10 @@ extern float g_space_ship_threshold __attribute__((sda));
 
 extern float g_ship_align_turn_threshold __attribute__((sda));
 
-
 /* Says whether the given player has an object in its slot. */
 s32 player_slot_has_object(u32 owner) {
-    u32 hero_moby = (u32)g_hero.moby;
-    int *slot_flag = (owner == hero_moby) ? &g_player_slot_flag_hero : &g_player_slot_flag_other;
+    Moby *hero_moby = g_hero.moby;
+    int *slot_flag = (owner == (u32)hero_moby) ? &g_player_slot_flag_hero : &g_player_slot_flag_other;
     return *slot_flag != 0;
 }
 
@@ -61,7 +61,6 @@ extern int g_player_slot_object_other __attribute__((sda));   /* the level-22 wo
 
 extern int g_player_slot_voice_other __attribute__((sda));   /* the level-22 word g_charge_voice_other */
 
-
 extern int g_charged_shot_active;
 extern int g_charged_shot_screen_effect;
 
@@ -72,11 +71,11 @@ extern int g_charged_shot_screen_effect;
 /* Removes the object held in a player's slot and cleans up what it was using. */
 void player_slot_clear_object(u32 owner)
 {
-    u32 hero_moby = (u32)g_hero.moby;
+    Moby *hero_moby = g_hero.moby;
     int *slot;
     Moby *object;
 
-    if (owner == hero_moby) {
+    if (owner == (u32)hero_moby) {
         slot = &g_player_slot_object_hero;
         if (g_player_slot_voice_hero != -1) {
             snd_stop_voice(g_player_slot_voice_hero);
@@ -92,7 +91,7 @@ void player_slot_clear_object(u32 owner)
     object = (char *)*slot;
     if (object == 0)
         return;
-    if (object->oclass != 0x5F3 /* moby class 1523 */) {
+    if (object->oclass != MOBY_CLASS_CHARGED_SHOT) {
         *slot = 0;
         return;
     }
@@ -118,15 +117,6 @@ void player_slot_clear_object(u32 owner)
  * second turned into radians per frame (pi / 180 / 60), and the amplitude is a level
  * value. The point and both values take per-program names.
  */
-
-typedef struct {
-    u8 pad[0xB0];
-    f32 heading;     /* 0xB0 */
-    u8 pad_b4[8];
-    f32 amplitude;   /* 0xBC */
-    f32 phase_step;  /* 0xC0 */
-    f32 phase;       /* 0xC4 */
-} SwayVars;
 
 extern char g_sway_heading_target_pos[];
 extern f32 g_sway_speed_degrees __attribute__((sda));
@@ -186,7 +176,6 @@ void sway_update_decaying(Moby *moby) {
     pvars->phase = phase;
     ApproachValue(&pvars->amplitude, 0.0f, decay_rate * (1.0f / 60.0f));
 }
-
 
 /* The resident object the point is derived from, the word that picks one of two threshold
    pairs, the four threshold words (read through $gp) and, for the two id lists, the table of
@@ -338,7 +327,7 @@ void gfx_draw_pulsing_ring(Moby *moby) {
     pvars->phase = FastAddRotations(pvars->phase, g_ring_phase_step);
 
     packet.state[1] = GetEffectTextureDescriptor(g_ring_l22_texture_id);
-    packet.state[2] = 0xFF9000000260UL;
+    packet.state[2] = GS_TEX1_SMOOTH;
     gs_bits = (unsigned long)g_ring_gs_bits_a | ((unsigned long)g_ring_gs_bits_b << 2);
     gs_bits |= (unsigned long)g_ring_gs_bits_c << 4;
     gs_bits |= (unsigned long)g_ring_gs_bits_d << 6;
@@ -353,7 +342,7 @@ void gfx_draw_pulsing_ring(Moby *moby) {
     matrix[3][3] = 1.0f;
     wave = FastSin(pvars->phase);
     FastVecScale(offset, moby->rot_rows[2], g_ring_base_scale + g_ring_pulse_amplitude * wave);
-    FastVecAdd((char *)matrix[3], (char *)matrix[3], (char *)offset);
+    FastVecAdd(matrix[3], matrix[3], offset);
     FastVecSub(to_camera, g_camera_l22_position, matrix[3]);
     vec_scale_to_length(matrix[0], to_camera, 1.0f);
     FastVecCross(matrix[1], matrix[0], moby->rot_rows[2]);
@@ -381,7 +370,7 @@ void gfx_draw_pulsing_ring(Moby *moby) {
     part_draw_glint_effect(36, &g_ring_vertices[254], &vertex_colors[254], g_ring_glint_params[254], 1);
 
     packet.state[1] = GetEffectTextureDescriptor(11);
-    packet.state[3] = 0x8000000048UL;
+    packet.state[3] = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     {
         int color = (FloatToInt(alpha * 64.0f + 128.0f) << 24) | g_ring_color_rgb;
         packet.colors[1] = color;

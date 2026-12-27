@@ -20,7 +20,7 @@ extern void turret_death_burst(char *);
 void turret_update_health_aim(Moby *moby) {
     YeedilTurretVars *state;
     Impact *hit;
-    u32 *hitter;
+    Moby *hitter;
     short hit_class;
     float damage;
 
@@ -40,8 +40,8 @@ void turret_update_health_aim(Moby *moby) {
     hit = moby_get_hit(moby, 0x10000, 0);
     if (hit != 0) {
         hitter = hit->source;
-        if (hitter != 0) {
-            hit_class = *(short *)((char *)hitter + 0xAA);
+        if ((unsigned int *)hitter != 0) {
+            hit_class = hitter->oclass;
             if (hit_class == 0x12F2 /* moby class 4850 */ || hit_class == 0x12EF /* moby class 4847 */) {
                 hit = 0;
             }
@@ -74,8 +74,8 @@ void turret_update_health_aim(Moby *moby) {
         return;
     }
     {
-        u32 *base = (u32 *)((u32 *)&g_hero);
-        *(u32 *)&state->aim.moby = base[0x8A4];
-        qcopy(state->aim.position, ((char *)base + 0xD0));
+        Hero *base = ((u32 *)&g_hero);
+        *(u32 *)&state->aim.moby = (u32)base->moby;
+        qcopy(state->aim.position, ((char *)base->motion.near_ground_point));
     }
 }

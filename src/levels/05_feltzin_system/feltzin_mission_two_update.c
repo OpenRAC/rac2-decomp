@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "moby_classes.h"
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -13,10 +15,10 @@ extern void UpdateFeltzinMissionReward(u8 *a0, s32 a1);
 extern void feltzin_mission_handle_failure(u8 *a0, s32 a1);
 
 extern s32 g_feltzin_challenge_active __attribute__((sda));
-extern s32 g_feltzin_mission_index __attribute__((sda));
-extern FeltzinChallengeState g_feltzin_challenge_state;
+extern s32 g_level_frame_count_l05 __attribute__((sda));
+extern FeltzinChallengeState g_level_challenge_state_l05;
 extern u8 g_feltzin_timer[] __attribute__((section(".sdata")));
-extern u8 *g_feltzin_enemy_table;
+extern Cuboid *g_spheres_l05;
 
 /* Controls the second Feltzin mission: sets up the scene once, then starts the reward when the
    timer is done or reports a failure when the time runs out. */
@@ -30,7 +32,7 @@ void feltzin_mission_two_update(Moby *moby)
 
     fast_dec_word_timer(g_feltzin_timer);
     if (g_feltzin_challenge_active == 0) {
-        g_feltzin_challenge_state.pending = 0;
+        g_level_challenge_state_l05.pending = 0;
         *(s32 *)g_feltzin_timer = 0x1C20;
         vars->delay = 0x1C20;
         g_feltzin_challenge_active = 1;
@@ -44,21 +46,21 @@ void feltzin_mission_two_update(Moby *moby)
             do {
                 Moby *object = *objects;
 
-                if (object->oclass == 0x10F5 /* moby class 4341 */) {
+                if (object->oclass == MOBY_CLASS_FELTZIN_ENEMY_C) {
                     f32 scale = 64.0f;
 
                     entry_spawn_list_objects_with_flag(object, 1);
-                    index = g_feltzin_challenge_state.count;
-                    moby_scatter_group_on_radius(*objects, (u8 *)g_feltzin_enemy_table + (index << 7) + 0x30, scale);
-                    index = g_feltzin_challenge_state.count;
-                    moby_set_group_random_push(*objects, (u8 *)g_feltzin_enemy_table + (index << 7) + 0x30, scale);
+                    index = g_level_challenge_state_l05.count;
+                    moby_scatter_group_on_radius(*objects, g_spheres_l05[index].position, scale);
+                    index = g_level_challenge_state_l05.count;
+                    moby_set_group_random_push(*objects, g_spheres_l05[index].position, scale);
                 }
                 count--;
                 objects++;
             } while (count != 0);
         }
     }
-    if (g_feltzin_challenge_state.objectives == 0 && g_feltzin_mission_index >= 6) {
+    if (g_level_challenge_state_l05.objectives == 0 && g_level_frame_count_l05 >= 6) {
         UpdateFeltzinMissionReward(moby, 1);
         return;
     }

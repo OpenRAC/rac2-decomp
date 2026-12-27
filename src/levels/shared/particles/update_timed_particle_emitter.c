@@ -24,7 +24,7 @@ extern void *part_spawn_spinning_particle(void *position, void *velocity, unsign
                                           float size, int life, int, int, int, int, float);
 /* KEPT: two floats come first, which sets up the arguments in retail's order. */
 extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float min_growth, float max_growth, int spin_speed, void *velocity, float size, unsigned color, int position_w);
-extern f32 g_default_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern float g_effect_spin_speed_a __attribute__((sda)); /* these four: degrees per frame */
 extern float g_effect_spin_speed_b __attribute__((sda));
 extern float g_effect_spin_speed_c __attribute__((sda));
@@ -67,7 +67,7 @@ void UpdateTimedParticleEmitter(Moby *moby)
         return;
     }
 
-    gfx_register_final_draw_callback((void *)draw_moby_glow_sprites, moby);
+    gfx_register_final_draw_callback(draw_moby_glow_sprites, moby);
 
     /* In the first frames: 20 trails in random directions, each 15 to 80 degrees off the moby's own. */
     if (emitter->second_time >= g_effect_timer_limit - 6) {
@@ -143,7 +143,7 @@ void UpdateTimedParticleEmitter(Moby *moby)
                 spin_speed = -spin_speed;
             }
             size = math_random_float_range(0.2f, 1.5f) * PARTICLE_SIZE_ONE;
-            spark = SpawnSpinningSparkParticle(spark_position, 0.3f, 1.0f, 0.9f, spin_speed, g_default_vector, size, 0x7F204080, 1);
+            spark = SpawnSpinningSparkParticle(spark_position, 0.3f, 1.0f, 0.9f, spin_speed, &g_zero_vector_l00, size, 0x7F204080, 1);
             FastVecAdd(spark_position, spark_position, line_step);
             if (spark) {
                 FadingPuff *puff = (FadingPuff *)spark->data;

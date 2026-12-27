@@ -17,7 +17,7 @@ extern int g_beam_packet_color_idle __attribute__((sda)), g_beam_packet_color_ac
 extern char g_sheepinator_ribbon_inner_points[], g_sheepinator_ribbon_outer_points[];
 extern float g_sheepinator_ribbon_surface_a[][20][4], g_sheepinator_ribbon_surface_b[][20][4];
 
-extern char g_weapon_active_index[], g_camera_l00_position[];
+extern char g_weapon_active_index[], g_camera_eye_l00[];
 
 extern void DrawScrollingRibbonWithHalo(void *, int, int, int, float, float, float, int);
 extern void DrawLightningArcSparks(void *), DrawTwoPassCameraQuad(void *);
@@ -39,10 +39,10 @@ void DrawScrollingRingMesh(char *moby)
     DrawScrollingRibbonWithHalo(g_sheepinator_ribbon_outer_points, g_beam_ribbon_param_a, g_beam_ribbon_param_b, 12, g_beam_ribbon_width_scale, g_beam_ribbon_halo_scale, g_beam_ribbon_scroll_speed, g_beam_ribbon_halo_color_active);
     DrawLightningArcSparks(moby);
     DrawTwoPassCameraQuad(moby);
-    color = g_weapon_l00_table[(unsigned char)g_weapon_active_index[0]].level ? g_beam_packet_color_active : g_beam_packet_color_idle;
+    color = g_weapon_table_l00[(unsigned char)g_weapon_active_index[0]].level ? g_beam_packet_color_active : g_beam_packet_color_idle;
     packet.tex0 = GetEffectTextureDescriptor(g_beam_packet_texture_id);
-    packet.tex1 = 0xff9000000260ULL;
-    packet.alpha = 0x8000000048ULL;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.clamp = GS_CLAMP_REPEAT;
     u_coord = g_sheepinator_beam_scroll_x;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
@@ -66,7 +66,7 @@ void DrawScrollingRingMesh(char *moby)
                 FastVecSub(edge_a, (Vec4A *)packet.corners[0], (Vec4A *)packet.corners[1]);
                 FastVecSub(edge_b, (Vec4A *)packet.corners[2], (Vec4A *)packet.corners[1]);
                 FastVecCross(face_normal, edge_b, edge_a);
-                FastVecSub(view_vector, (Vec4A *)packet.corners[1], g_camera_l00_position);
+                FastVecSub(view_vector, (Vec4A *)packet.corners[1], g_camera_eye_l00);
                 if (FastVecDot(face_normal, view_vector) >= 0.0f) {
                     v_coord += g_sheepinator_beam_uv_y_step;
                     v_coord_second += g_sheepinator_beam_uv_y_step;

@@ -7,10 +7,6 @@
 #define PER_SECOND (1.0f / 60.0f)
 
 /* The parts of the ship's own data that this file reads. */
-typedef struct {
-    u8 unk_000[0x1B0];
-    /* 0x1B0 */ f32 velocity[4]; /* each frame (assumed) */
-} ShipVars;
 
 extern float g_ship_thruster_spray_first_offset[4] __attribute__((sda));
 extern float g_ship_thruster_spray_second_offset[4] __attribute__((sda));

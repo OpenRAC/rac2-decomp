@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "pvars/damosel_effect_ring.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -7,7 +9,7 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 
-extern float g_camera_l18_position[];
+extern CameraSystem g_camera_l18;
 extern int g_ring_effect_count_table __attribute__((sda));
 extern int g_ring_effect_arg_a __attribute__((sda));
 extern int g_ring_effect_arg_b __attribute__((sda));
@@ -19,10 +21,10 @@ void effect_ring_update(Moby *moby) {
     DamoselEffectRingVars *vars;
     Moby *hero = g_hero.ship_moby;
     int effect_args[13], count;
-    if (hero && hero->oclass == 0x45 /* moby class 69 */ && hero->state != MOBY_FREE && hero->state != MOBY_DELETED && g_hero.state.current == HERO_STATE_RIDE) return;
+    if (hero && hero->oclass == MOBY_CLASS_FIGHTER_JET && hero->state != MOBY_FREE && hero->state != MOBY_DELETED && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
-    if (vars->count && moby->state && vars->region != -1 && !coll_point_inside_region(g_camera_l18_position, vars->region)) return;
+    if (vars->count && moby->state && vars->region != -1 && !coll_point_inside_region(g_camera_l18.pos, vars->region)) return;
     count = 1;
     if (vars->count_table_row != -1) count = (&g_ring_effect_count_table)[vars->count_table_row];
     count += vars->count;

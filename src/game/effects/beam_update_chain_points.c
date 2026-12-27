@@ -1,5 +1,6 @@
 /* beam_update_chain_points: beam chain update, the small cousin of the F4 family's chain loop. */
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "enums/level.h"
 #include "enums/game_mode.h"
@@ -20,18 +21,18 @@ typedef struct { char pad[0x10]; Vec4 pos; } Thing;
 typedef struct { char pad[0x10]; float height; } ThingInfo;
 
 extern int g_current_map_index;
-extern int g_game_l00_mode;
-extern BeamState g_beam_state_primary[], g_beam_state_secondary[];
-extern float g_chain_beam_length_scale __attribute__((sda));
+extern int g_current_game_mode_l00;
+extern BeamState g_beam_level_params_first_l00[], g_beam_level_params_second_l00[];
+extern float g_beam_reach_l00 __attribute__((sda));
 extern float g_chain_wave_phase_step __attribute__((sda)), g_chain_amp_start __attribute__((sda)), g_chain_amp_end __attribute__((sda));
-extern float g_chain_wave_phase __attribute__((sda)), g_chain_wave_phase_speed __attribute__((sda)), g_chain_swirl_phase __attribute__((sda));
+extern float g_beam_state_word_a_l00 __attribute__((sda)), g_chain_wave_phase_speed __attribute__((sda)), g_beam_state_word_b_l00 __attribute__((sda));
 extern float g_chain_swirl_phase_speed __attribute__((sda)), g_chain_swirl_phase_step __attribute__((sda)), g_chain_wave2_amp __attribute__((sda));
-extern float g_chain_radial_scale __attribute__((sda)), g_chain_wave2_phase __attribute__((sda)), g_chain_wave2_phase_speed __attribute__((sda));
+extern float g_chain_radial_scale __attribute__((sda)), g_beam_state_word_c_l00 __attribute__((sda)), g_chain_wave2_phase_speed __attribute__((sda));
 extern float g_chain_wave2_phase_step __attribute__((sda)), g_chain_jitter_min __attribute__((sda)), g_chain_jitter_max __attribute__((sda));
-extern float g_chain_tip_scale __attribute__((sda));
-extern Vec4 g_chain_beam_points[2][20], g_chain_beam_end[], g_chain_beam_deltas[];
-extern float g_chain_wave_offsets[], g_chain_wave_values[];
-extern char g_default_vector[] MACRO_ADDR;
+extern float g_beam_particle_speed_l00 __attribute__((sda));
+extern Vec4 g_beam_ribbon_points_l00[2][20], g_chain_beam_end[], g_beam_ribbon_vecs_l00[];
+extern float g_beam_ribbon_ints_a_l00[], g_beam_ribbon_ints_b_l00[];
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 extern unsigned int beam_get_glow_color(void);
@@ -53,36 +54,36 @@ void beam_update_chain_points(Moby *actor)
     float wave;
     int i;
     float sway;
-    void *hero_target;
+    Moby *hero_target;
     BeamState *beam = actor->pvars;
     float zero;
     Vec4 *last_ptr;
-    ThingInfo *info;
+    TargetInfo *info;
     float segments_left;
 
-    if (g_current_map_index == LEVEL_OOZLA && g_game_l00_mode == GAME_MODE_CUTSCENE)
-        beam = g_beam_state_primary;
-    if (g_current_map_index == LEVEL_YEEDIL && g_game_l00_mode == GAME_MODE_CUTSCENE)
-        beam = g_beam_state_secondary;
-    len = g_chain_beam_length_scale * 0.05f;
-    g_chain_wave_phase = FastAddRotations(g_chain_wave_phase, g_chain_wave_phase_speed);
-    g_chain_swirl_phase = fast_subtract_rotations(g_chain_swirl_phase, g_chain_swirl_phase_speed);
-    g_chain_wave2_phase = FastAddRotations(g_chain_wave2_phase, g_chain_wave2_phase_speed);
+    if (g_current_map_index == LEVEL_OOZLA && g_current_game_mode_l00 == GAME_MODE_CUTSCENE)
+        beam = g_beam_level_params_first_l00;
+    if (g_current_map_index == LEVEL_YEEDIL && g_current_game_mode_l00 == GAME_MODE_CUTSCENE)
+        beam = g_beam_level_params_second_l00;
+    len = g_beam_reach_l00 * 0.05f;
+    g_beam_state_word_a_l00 = FastAddRotations(g_beam_state_word_a_l00, g_chain_wave_phase_speed);
+    g_beam_state_word_b_l00 = fast_subtract_rotations(g_beam_state_word_b_l00, g_chain_swirl_phase_speed);
+    g_beam_state_word_c_l00 = FastAddRotations(g_beam_state_word_c_l00, g_chain_wave2_phase_speed);
     hero_target = 0;
     if (beam->target == 0)
         hero_target = g_hero.lock_moby;
-    if (hero_target != 0) {
+    if ((void *)hero_target != 0) {
         if (beam->target == 0)
             beam->target = hero_target;
     }
     target = beam->target;
     if (target != 0) {
         info = 0;
-        if (g_game_l00_mode != GAME_MODE_CUTSCENE)
+        if (g_current_game_mode_l00 != GAME_MODE_CUTSCENE)
             info = moby_get_target_info(target);
         qcopy(&goal, &((Thing *)beam->target)->pos);
-        if (info != 0)
-            goal.f[2] += info->height;
+        if ((ThingInfo *)info != 0)
+            goal.f[2] += info->aim_height;
         else
             goal.f[2] += 0.2f;
         len = fast_vec_dist(beam, &goal) * 0.05f;
@@ -95,35 +96,35 @@ void beam_update_chain_points(Moby *actor)
         math_apply_axis_rotation_to_quat(&dir, &dir, &side, DEG(10));
     }
     FastVecScale(&last, &dir, len);
-    qcopy(g_chain_beam_points[0], beam);
-    qcopy(g_chain_beam_points[1], beam);
+    qcopy(g_beam_ribbon_points_l00[0], beam);
+    qcopy(g_beam_ribbon_points_l00[1], beam);
     i = 1;
     do {
         float fi = i;
         byte_offset = i * 4;
         weight = IntToFloat(i) * 0.05f;
         wave = g_chain_amp_start + (g_chain_amp_end - g_chain_amp_start) * weight;
-        wave = wave * FastSin(math_wrap_angle_to_pi(g_chain_wave_phase + fi * g_chain_wave_phase_step));
+        wave = wave * FastSin(math_wrap_angle_to_pi(g_beam_state_word_a_l00 + fi * g_chain_wave_phase_step));
         wave = wave + math_random_signed_float_range(g_chain_jitter_min, g_chain_jitter_max);
-        wave_offset = (float *)(byte_offset + (char *)g_chain_wave_offsets);
+        wave_offset = (float *)(byte_offset + (char *)g_beam_ribbon_ints_a_l00);
         previous_wave = *wave_offset;
         *wave_offset = wave;
-        g_chain_beam_points[0][i].f[2] -= previous_wave;
-        FastVecSub(&side, &g_chain_beam_points[0][i], &g_chain_beam_points[0][i - 1]);
+        g_beam_ribbon_points_l00[0][i].f[2] -= previous_wave;
+        FastVecSub(&side, &g_beam_ribbon_points_l00[0][i], &g_beam_ribbon_points_l00[0][i - 1]);
         lerp_vector(&step, &side, &last, 0.85f);
         zero = 0.0f;
         step_length = FastVecLength(&step);
         if (step_length == zero) {
-            qcopy(&g_chain_beam_points[0][i], &g_chain_beam_points[0][i - 1]);
+            qcopy(&g_beam_ribbon_points_l00[0][i], &g_beam_ribbon_points_l00[0][i - 1]);
         } else {
             FastVecScale(&step, &step, len / step_length);
-            FastVecAdd(&g_chain_beam_points[0][i], &g_chain_beam_points[0][i - 1], &step);
+            FastVecAdd(&g_beam_ribbon_points_l00[0][i], &g_beam_ribbon_points_l00[0][i - 1], &step);
             qcopy(&last, &step);
         }
-        g_chain_beam_points[0][i].f[2] += wave;
-        FastVecSub(&side, &g_chain_beam_points[0][i], &g_chain_beam_points[0][i - 1]);
+        g_beam_ribbon_points_l00[0][i].f[2] += wave;
+        FastVecSub(&side, &g_beam_ribbon_points_l00[0][i], &g_beam_ribbon_points_l00[0][i - 1]);
         if (beam->target != 0) {
-            FastVecSub(&tip, &goal, &g_chain_beam_points[0][i]);
+            FastVecSub(&tip, &goal, &g_beam_ribbon_points_l00[0][i]);
             dist = FastVecLength(&tip);
             if (dist != zero) {
                 if (i == 0x13) {
@@ -142,12 +143,12 @@ void beam_update_chain_points(Moby *actor)
                 lerp_vector(last_ptr, last_ptr, &tip, sway);
             }
         }
-        angle = math_wrap_angle_to_pi(g_chain_swirl_phase + (float)i * g_chain_swirl_phase_step);
-        wave = g_chain_wave2_amp * FastSin(math_wrap_angle_to_pi(g_chain_wave2_phase + (float)i * g_chain_wave2_phase_step));
-        qcopy(&g_chain_beam_points[1][i], &g_chain_beam_points[0][i]);
+        angle = math_wrap_angle_to_pi(g_beam_state_word_b_l00 + (float)i * g_chain_swirl_phase_step);
+        wave = g_chain_wave2_amp * FastSin(math_wrap_angle_to_pi(g_beam_state_word_c_l00 + (float)i * g_chain_wave2_phase_step));
+        qcopy(&g_beam_ribbon_points_l00[1][i], &g_beam_ribbon_points_l00[0][i]);
         wave = wave * FastSin(angle);
-        g_chain_wave_values[i] = wave;
-        g_chain_beam_points[1][i].f[2] += wave;
+        g_beam_ribbon_ints_b_l00[i] = wave;
+        g_beam_ribbon_points_l00[1][i].f[2] += wave;
         wave = FastAddRotations(fast_arc_tan(side.f[0], side.f[1]), DEG(90));
         {
             float r2 = g_chain_radial_scale * FastCos(angle);
@@ -155,15 +156,15 @@ void beam_update_chain_points(Moby *actor)
             delta.f[1] = FastSin(wave) * r2;
         }
         delta.f[2] = 0.0f;
-        qcopy(&g_chain_beam_deltas[i], &delta);
-        FastVecAdd(&g_chain_beam_points[1][i], &g_chain_beam_points[1][i], &delta);
+        qcopy(&g_beam_ribbon_vecs_l00[i], &delta);
+        FastVecAdd(&g_beam_ribbon_points_l00[1][i], &g_beam_ribbon_points_l00[1][i], &delta);
         i++;
     } while (i < 0x14);
     qcopy(&beam->end, g_chain_beam_end);
     {
         float pitch = math_random_signed_float_range(DEG(30), DEG(60));
         float yaw = math_random_float_range(-DEG(30), DEG(60));
-        FastVecScale(&tip, &dir, g_chain_tip_scale);
+        FastVecScale(&tip, &dir, g_beam_particle_speed_l00);
         math_apply_axis_rotation_to_quat(&tip, &tip, g_hero.basis[1], yaw);
         math_apply_axis_rotation_to_quat(&tip, &tip, g_hero.basis[2], pitch);
     }
@@ -177,5 +178,5 @@ void beam_update_chain_points(Moby *actor)
     if (math_random_int_below(2))
         spin = -spin;
     wave = math_random_float_range(0.15f, 3.0f);
-    part_spawn_ground_effect(&beam->end, 0xC, wave * 0.1f, wave, beam_get_glow_color() | 0x7F000000, 0, spin, g_default_vector, 0.0f, 0);
+    part_spawn_ground_effect(&beam->end, 0xC, wave * 0.1f, wave, beam_get_glow_color() | 0x7F000000, 0, spin, &g_zero_vector_l00, 0.0f, 0);
 }

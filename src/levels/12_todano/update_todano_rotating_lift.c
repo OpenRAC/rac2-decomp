@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "structs/voice.h"
@@ -25,7 +26,7 @@ typedef struct {
     s32 timer;
 } LiftVars;
 
-extern u8 *g_path_waypoint_table MACRO_ADDR;
+extern Cuboid *g_cuboids_l12 MACRO_ADDR;
 
 
 
@@ -52,11 +53,11 @@ void UpdateTodanoRotatingLift(Moby *self)
         break;
     case 2:
         vars->targetHeight = vars->destination ?
-            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38) : vars->origin[2];
+            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38) : vars->origin[2];
         vars->targetAngle = vars->destination ?
-            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x78),
+            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x78),
                           DEG(270)) : vars->origin[3];
-        y = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38);
+        y = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38);
         if (g_hero.ground_moby == self && g_hero.grounded_frames) {
             TryClaimNotice(8, 0x279A, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
@@ -93,9 +94,9 @@ void UpdateTodanoRotatingLift(Moby *self)
             vars->speed = 0;
         }
         vars->targetHeight = vars->destination ?
-            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38) : vars->origin[2];
+            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38) : vars->origin[2];
         vars->targetAngle = vars->destination ?
-            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x78),
+            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x78),
                           DEG(270)) : vars->origin[3];
         target = vars->targetHeight;
         speed = PER_SEC_SQ(14);

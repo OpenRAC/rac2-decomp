@@ -1,5 +1,7 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/particle.h"
 #include "structs/weapon_row.h"
@@ -49,22 +51,21 @@ extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_projectile_model_id __attribute__((sda));
-extern int g_splash_ripple_param_a __attribute__((sda)), g_splash_ripple_param_b __attribute__((sda));
-extern CollisionHit g_collision_l17_result;
-extern WeaponRow g_weapon_l17_table[];
+extern int g_ripple_surfaces_l17 __attribute__((sda)), g_ripple_surface_count_l17 __attribute__((sda));
+extern CollisionHit g_collision_hit_l17;
+extern WeaponRow g_weapon_table_l17[];
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Read once as a GP macro load in a delay slot and otherwise as lui/lw, as at -G0 in retail. */
-extern int g_spark_effect_state __attribute__((sda));
-extern CutsceneStateData g_cutscene_l17_state;
-extern Moby *g_effect_moby_list __attribute__((sda));
+extern int g_current_game_mode_l17 __attribute__((sda));
+extern ScenePlaybackState g_scene_playback_state_l17;
+extern Moby *g_moby_list_head_l17 __attribute__((sda));
 typedef struct { char pad0[4]; int state; char pad1[2]; unsigned char opacity, age; } EffectTail;
-typedef struct { char pad0[8]; unsigned char color, size; short life; char pad1[0x14]; EffectTail tail; } CutsceneParticle;
 /* Each register bank keeps the callee's order (a0-t0: position, spin, axis, colour, count;
    f12-f15: jitter, lo, hi, size); the interleaving gives retail's argument setup order. */
-extern CutsceneParticle *SpawnSpinningSparkParticle(void *, int, float, float, void *, float, unsigned int, float, int);
+extern Particle *SpawnSpinningSparkParticle(void *, int, float, float, void *, float, unsigned int, float, int);
 
-extern char g_path_l17_table[];
+extern char g_paths_l17[];
 
 extern char g_path_point_template[];
 
@@ -83,12 +84,12 @@ int coll_find_clear_side_point(float *origin, float *target, void *out, void *ob
     left.f[0] = FastCos(angle) * radius;
     left.f[1] = FastSin(angle) * radius;
     left.f[2] = 0;
-    FastVecAdd((char *)&left, (char *)&left, (char *)origin);
+    FastVecAdd(&left, &left, origin);
     angle = fast_subtract_rotations(heading, DEG(90));
     right.f[0] = FastCos(angle) * radius;
     right.f[1] = FastSin(angle) * radius;
     right.f[2] = 0;
-    FastVecAdd((char *)&right, (char *)&right, (char *)origin);
+    FastVecAdd(&right, &right, origin);
     start.q = *(VecQuad *)origin;
     path_clamp_move_to_area(&start, &left, &left, object, height);
     start.q = *(VecQuad *)origin;
@@ -104,12 +105,12 @@ int coll_find_clear_side_point(float *origin, float *target, void *out, void *ob
     farLeft.f[0] = FastCos(angle) * 12.0f;
     farLeft.f[1] = FastSin(angle) * 12.0f;
     farLeft.f[2] = 0;
-    FastVecAdd((char *)&farLeft, (char *)&farLeft, (char *)origin);
+    FastVecAdd(&farLeft, &farLeft, origin);
     angle = fast_subtract_rotations(heading, DEG(45));
     farRight.f[0] = FastCos(angle) * 12.0f;
     farRight.f[1] = FastSin(angle) * 12.0f;
     farRight.f[2] = 0;
-    FastVecAdd((char *)&farRight, (char *)&farRight, (char *)origin);
+    FastVecAdd(&farRight, &farRight, origin);
     start.q = *(VecQuad *)origin;
     path_clamp_move_to_area(&start, &farLeft, &farLeft, object, height);
     start.q = *(VecQuad *)origin;
@@ -149,7 +150,8 @@ void part_update_fading(Particle *particle)
 void cutscene_update_spark_effects(Moby *self) {
     Vec4 velocity, point;
     Moby *obj;
-    CutsceneParticle *first, *second;
+    Particle *first;
+    Particle *second;
     EffectTail *detail;
     int amount, state;
 
@@ -159,22 +161,22 @@ void cutscene_update_spark_effects(Moby *self) {
         self->state = 1;
         break;
     case 1:
-        if (g_spark_effect_state != 2)
+        if (g_current_game_mode_l17 != 2)
             break;
-        if (g_cutscene_l17_state.phase == 6) {
+        if (g_scene_playback_state_l17.selected == 6) {
             Moby *effect_moby;
-            for (effect_moby = g_effect_moby_list; effect_moby; effect_moby = effect_moby->next) {
-                if (effect_moby->oclass == MOBY_CLASS_GRULCH || effect_moby->oclass == 0x1249) {
+            for (effect_moby = g_moby_list_head_l17; effect_moby; effect_moby = effect_moby->next) {
+                if (effect_moby->oclass == MOBY_CLASS_GRULCH || effect_moby->oclass == MOBY_CLASS_PROXIMITY_PICKUP) {
                     effect_moby->collision = 0;
                     effect_moby->flags = (effect_moby->flags | 0x43) & 0xEFFF;
                 }
             }
         }
-        state = g_spark_effect_state;
+        state = g_current_game_mode_l17;
         if (state != 2)
             break;
-        if (g_cutscene_l17_state.phase == 4 && (unsigned)(g_cutscene_l17_state.frame - 301) < 59) {
-            obj = g_cutscene_l17_state.actor;
+        if (g_scene_playback_state_l17.selected == 4 && (unsigned)(g_scene_playback_state_l17.frame - 301) < 59) {
+            obj = g_scene_playback_state_l17.objects[2];
             if (obj->oclass == 0x125E) {
                 moby_transform_joint_to_world(obj, 0, &point);
                 vec_scale_to_length(&velocity, obj->rot_rows[2], -0.05f);
@@ -183,32 +185,32 @@ void cutscene_update_spark_effects(Moby *self) {
                     amount = -amount;
                 first = SpawnSpinningSparkParticle(&point, amount, 0.1f, 1.0f, &velocity, 0.9f, 0x7F204080, 100000.0f, 0);
                 if (first) {
-                    first->life = 16;
-                    first->size = FloatToInt(4.0f) + 64;
-                    detail = &first->tail;
+                    first->timer = 16;
+                    first->draw_range = FloatToInt(4.0f) + 64;
+                    detail = (EffectTail *)first->data;
                     detail->opacity = 127;
                     detail->state = state;
-                    detail->age = (unsigned char)first->life;
+                    detail->age = (unsigned char)first->timer;
                 }
                 amount = 16;
                 second = SpawnSpinningSparkParticle(&point, amount, 0.05f, 1.0f, &velocity, 0.97f, 0x7FFFFFFF, 60000.0f, 0);
                 /* Retail tests the first spark again before writing the second. */
                 if (first) {
-                    detail = &second->tail;
-                    second->size = FloatToInt(4.0f) + 64;
-                    second->life = amount;
-                    second->color = math_random_int_below(255);
+                    detail = (EffectTail *)second->data;
+                    second->draw_range = FloatToInt(4.0f) + 64;
+                    second->timer = amount;
+                    second->spin = math_random_int_below(255);
                     detail->state = state;
                     detail->opacity = 127;
-                    detail->age = (unsigned char)first->life;
+                    detail->age = (unsigned char)first->timer;
                 }
-                state = g_spark_effect_state;
+                state = g_current_game_mode_l17;
             }
         }
         if (state != 2)
             break;
-        if (g_cutscene_l17_state.phase == 5 && g_cutscene_l17_state.frame >= 531) {
-            obj = g_cutscene_l17_state.actor;
+        if (g_scene_playback_state_l17.selected == 5 && g_scene_playback_state_l17.frame >= 531) {
+            obj = g_scene_playback_state_l17.objects[2];
             if (obj->oclass == 0x125E) {
                 moby_transform_joint_to_world(obj, 0, &point);
                 vec_scale_to_length(&velocity, obj->rot_rows[2], -0.05f);
@@ -217,23 +219,23 @@ void cutscene_update_spark_effects(Moby *self) {
                     amount = -amount;
                 first = SpawnSpinningSparkParticle(&point, amount, 0.1f, 1.0f, &velocity, 0.9f, 0x7F204080, 100000.0f, 0);
                 if (first) {
-                    first->life = 16;
-                    first->size = FloatToInt(4.0f) + 64;
-                    detail = &first->tail;
+                    first->timer = 16;
+                    first->draw_range = FloatToInt(4.0f) + 64;
+                    detail = (EffectTail *)first->data;
                     detail->opacity = 127;
                     detail->state = state;
-                    detail->age = (unsigned char)first->life;
+                    detail->age = (unsigned char)first->timer;
                 }
                 amount = 16;
                 second = SpawnSpinningSparkParticle(&point, amount, 0.05f, 1.0f, &velocity, 0.97f, 0x7FFFFFFF, 60000.0f, 0);
                 if (first) {
-                    detail = &second->tail;
-                    second->size = FloatToInt(4.0f) + 64;
-                    second->life = amount;
-                    second->color = math_random_int_below(255);
+                    detail = (EffectTail *)second->data;
+                    second->draw_range = FloatToInt(4.0f) + 64;
+                    second->timer = amount;
+                    second->spin = math_random_int_below(255);
                     detail->state = state;
                     detail->opacity = 127;
-                    detail->age = (unsigned char)first->life;
+                    detail->age = (unsigned char)first->timer;
                 }
             }
         }
@@ -271,7 +273,7 @@ void splash_projectile_update(Moby *obj) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_weapon_l17_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_table_l17[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -283,14 +285,14 @@ void splash_projectile_update(Moby *obj) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_splash_ripple_param_a, g_splash_ripple_param_b, 1,
+            RippleDisturb(g_ripple_surfaces_l17, g_ripple_surface_count_l17, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
             vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
-            frame.position.f[2] = g_collision_l17_result.point.f[2];
+            frame.position.f[2] = g_collision_hit_l17.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
                 effect[0x23] = 0x70;
@@ -307,36 +309,36 @@ void splash_projectile_update(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the &g_collision_l17_result record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_hit_l17 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Moby *model;
             Moby *hit;
-            hit = g_collision_l17_result.moby;
+            hit = g_collision_hit_l17.moby;
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    model = g_collision_l17_result.moby;
+                    model = g_collision_hit_l17.moby;
                     if (((int)model->update) != g_projectile_model_id || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &g_collision_l17_result.point);
-                        reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
+                        qcopy(obj->position, &g_collision_hit_l17.point);
+                        reflect_vector(&frame.velocity, vars, &g_collision_hit_l17.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                        vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_hit_l17.normal, 1.0f);
                     }
                 }
             } else {
-                if (g_collision_l17_result.surface >= 1) {
+                if (g_collision_hit_l17.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &g_collision_l17_result.point);
-                    reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
+                    qcopy(obj->position, &g_collision_hit_l17.point);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l17.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l17.normal, 1.0f);
                 }
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd(&frame.velocity, &frame.velocity, vars);
     }
     if (obj->command) {
         effect_slot_free(vars->unk_1C);
@@ -369,7 +371,7 @@ void aging_projectile_update(Moby *obj) {
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_weapon_l17_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_table_l17[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -379,35 +381,35 @@ void aging_projectile_update(Moby *obj) {
     frame.packet.strength = 1;
     vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        hit = g_collision_l17_result.moby;
+        hit = g_collision_hit_l17.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
-                model = g_collision_l17_result.moby;
+                model = g_collision_hit_l17.moby;
                 if (((int)model->update) != g_projectile_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &g_collision_l17_result.point;
+                        Vec4 *source = &g_collision_hit_l17.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l17.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l17.normal, 1.0f);
                 }
             }
         } else {
-            if (g_collision_l17_result.surface > 0) {
+            if (g_collision_hit_l17.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &g_collision_l17_result.point);
-                reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
+                qcopy(position, &g_collision_hit_l17.point);
+                reflect_vector(&frame.velocity, vars, &g_collision_hit_l17.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_hit_l17.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd(&frame.velocity, &frame.velocity, vars);
     }
     if (obj->command) {
         effect_slot_free(vars->unk_1C);
@@ -439,7 +441,7 @@ void platform_attach_path_to_lift(Moby *moby)
     path_ref = vars->path_ref_D0;
     if (path_ref == -1)
         return;
-    path_ref = *(int *)(g_path_l17_table + path_ref * 4);
+    path_ref = *(int *)(g_paths_l17 + path_ref * 4);
     if (*(int *)path_ref != 7)
         return;
     matrix = moby->rot_rows;
@@ -461,14 +463,14 @@ void platform_attach_path_to_lift(Moby *moby)
    0x929 one in its first state runs its own set-up. */
 void ride_platform_start(Moby *moby)
 {
-    if (moby->oclass == 0x920) {
+    if (moby->oclass == MOBY_CLASS_FALLING_BREAKABLE) {
         if (moby->state == 0) {
             moby->state = 1;
             anim_start_immediate(moby, 1, 0);
             return;
         }
     }
-    if (moby->oclass == 0x929) {
+    if (moby->oclass == MOBY_CLASS_FALLING_OBJECT) {
         if (moby->state == 0)
             falling_object_wake_up(moby);
     }
@@ -479,7 +481,7 @@ void ride_platform_start(Moby *moby)
    carrying the player along. */
 int ride_platform_is_carrying(Moby *moby)
 {
-    if (moby->oclass != 0x922)
+    if (moby->oclass != MOBY_CLASS_RIDE_PLATFORM)
         return 0;
     return moby->state - 2U < 5;
 }
@@ -519,7 +521,7 @@ void platform_attach_path_to_transform(Moby *moby)
     path_ref = vars->path_ref_128;
     if (path_ref == -1)
         return;
-    path_ref = *(int *)(g_path_l17_table + path_ref * 4);
+    path_ref = *(int *)(g_paths_l17 + path_ref * 4);
     if (*(int *)path_ref != 7)
         return;
     matrix = moby->rot_rows;

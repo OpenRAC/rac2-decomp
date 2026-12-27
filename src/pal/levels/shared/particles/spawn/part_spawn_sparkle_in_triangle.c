@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -13,7 +14,7 @@ extern int g_sparkle_lifetime_max[] __attribute__((sda));
 extern int g_sparkle_l16_color __attribute__((sda));
 extern int g_sparkle_field_b[] __attribute__((sda));
 extern SparkleTriangle g_sparkle_triangle;
-extern char g_particle_template[] __attribute__((sda));
+extern Vec4 g_zero_vector_l16 __attribute__((sda));
 /* Spawns one sparkle at a random point inside a triangle around the object (PAL: 50 Hz lifetime). */
 void part_spawn_sparkle_in_triangle_pal(char *object)
 {
@@ -22,7 +23,7 @@ void part_spawn_sparkle_in_triangle_pal(char *object)
     SparkleTriangle triangle;
     int lifetime;
     float amount,reciprocal;
-    char *effect;
+    Particle *effect;
     char *translation, *matrix;
     amount=-(math_random_float_range(g_sparkle_l16_speed_min,g_sparkle_l16_speed_max[0])*PAL_ACCEL(0.00027777778f));
     lifetime=PAL_FRAMES(math_random_int_range(g_sparkle_lifetime_min,g_sparkle_lifetime_max[0]));
@@ -49,9 +50,9 @@ void part_spawn_sparkle_in_triangle_pal(char *object)
     FastVecAdd(point,point,temporary);
     matrix_mul_vec3(point,point,matrix);
     FastVecAdd(point,point,translation);
-    effect=part_spawn_trail_2_pal(point,g_particle_template,lifetime,amount);
-    if(effect!=0) {
-        *(int *)(effect+4)=g_sparkle_l16_color;
-        *(int *)(effect+0xC)=g_sparkle_field_b[0];
+    effect=part_spawn_trail_2_pal(point,&g_zero_vector_l16,lifetime,amount);
+    if((char *)effect!=0) {
+        effect->color=g_sparkle_l16_color;
+        *(int *)&effect->size=g_sparkle_field_b[0];
     }
 }

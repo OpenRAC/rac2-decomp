@@ -12,7 +12,7 @@
 #include "game/save.h"
 
 
-extern int g_frame_counter_4;
+extern int g_level_frame_count_alt2;
 /* The same resident word has absolute and GP reads in the transition block. */
 extern int g_current_map_index __attribute__((section(".sdata")));
 extern float g_vendor_glow_phase __attribute__((sda));
@@ -63,7 +63,7 @@ case 0:
 case 1:
         if(vars->glow>0) vars->glow-=0.1f;
         if(vars->glow<=0) vars->child->flags|=1;
-        if(!(g_frame_counter_4&7)) {
+        if(!(g_level_frame_count_alt2&7)) {
             hero=&g_hero.motion;
             if(vec_distance_xy(moby->position,hero)<=16.0f && math_fabs(moby->position[2]-hero->pos[2])<=8.0f) {
                 moby->state=2;vars->child->flags&=0xFFFE;
@@ -88,7 +88,7 @@ case 2:
         nearHero=&g_hero.motion;
         distance=vec_distance_xy(moby->position,nearHero);
         height=math_fabs(moby->position[2]-nearHero->pos[2]);
-        if(!(g_frame_counter_4&7) && (distance>18.0f || height>10.0f)) {moby->state=1;return;}
+        if(!(g_level_frame_count_alt2&7) && (distance>18.0f || height>10.0f)) {moby->state=1;return;}
         if(vars->bit!=3) {
             ref_L01_003808C0_00(DrawVendorEffects,moby);
             build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);

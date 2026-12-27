@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -9,17 +12,10 @@
 #include "game/save.h"
 #include "game/ui.h"
 
-
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-extern u8 g_hero_prev_position[];
-extern u8 g_hero_l12_state_records[];
-extern s32 g_moby_list_start __attribute__((sda));
-extern s32 D_L12_001B2E9C_2;
-extern u16 *g_moby_l12_group_lists[];
-extern s32 g_current_map_index __attribute__((sda));
 typedef struct UpdateVars {
     u8 pad[0x100];
     float direction[4];
@@ -33,8 +29,8 @@ extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
 extern u32 g_object_state_flags_f;
 extern int g_partner_mode_words[] __attribute__((sda));
-extern int g_glow_resize_flags[] __attribute__((sda));
-extern u8 g_requirement_queue[];
+extern int g_weapon_wheel_slot_seven_l12[] __attribute__((sda));
+extern RequestQueue g_request_queue_l12;
 extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_us2(void *,int);
 extern void text_print_localized_formatted(int,int);
@@ -44,7 +40,6 @@ extern void value_set_entry_by_index_us2(int,int);
 static __inline__ void TurnJoint(void *self, void *joint, int index, float rate) {
     joint_turn_update(self,joint,index,rate,0.3f);
 }
-extern s32 *g_path_zone_table[];
 
 /* Updates the item trade NPC (moby class 2001). It spawns a partner object, talks to the hero, and keeps turning its head to follow the hero or look around. (USA v2.00) */
 void UpdateTodanoItemTradeNpc_us2(Moby *self) {
@@ -81,14 +76,14 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
     case 1:
         if (hero_is_reachable_for_count(self,10,2.5f)) {
             level_apply_index_for_key(self);
-            if (req_push_queue(g_requirement_queue,0x75)) {
-                req_launch_queued(g_requirement_queue);
+            if (req_push_queue(&g_request_queue_l12,0x75)) {
+                req_launch_queued(&g_request_queue_l12);
                 moby_set_state(self,2,-1);
             }
         }
         break;
     case 2:
-        g_glow_resize_flags[1] = 1;
+        g_weapon_wheel_slot_seven_l12[1] = 1;
         if (g_partner_mode_words[1] == 2) {
             self->in_view = 0;
             {
@@ -102,7 +97,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
             }
         }
         if (!game_is_either_mode_two()) {
-            g_glow_resize_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l12[1] = 0;
             self->in_view = 1;
             self->flags &= ~1;
             *(u16 *)(vars->partner+0x34) &= ~1;
@@ -123,14 +118,14 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
         else if (hero_is_reachable_for_count(self,10,2.5f)) {
             text_print_localized_formatted(0x1326,-1);
             level_apply_index_for_key(self);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_requirement_queue,0x76)) {
-                req_launch_queued(g_requirement_queue);
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l12,0x76)) {
+                req_launch_queued(&g_request_queue_l12);
                 moby_set_state(self,5,-1);
             }
         }
         break;
     case 5:
-        g_glow_resize_flags[1] = 1;
+        g_weapon_wheel_slot_seven_l12[1] = 1;
         if (g_partner_mode_words[1] == 2) {
             self->in_view = 0;
             {
@@ -144,7 +139,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
             }
         }
         if (!game_is_either_mode_two()) {
-            g_glow_resize_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l12[1] = 0;
             self->in_view = 1;
             self->flags &= ~1;
             DeleteMoby(vars->partner);

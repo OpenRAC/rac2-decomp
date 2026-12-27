@@ -13,7 +13,7 @@
 #include "structs/vector.h"
 
 extern void security_robot_deactivate(char *);
-extern int g_hero_l11_input_blocked;
+extern int g_hollow_world_l11;
 extern void turret_enemy_update_pal(char *);
 extern void security_robot_play_idle_pal(char *);
 extern void security_robot_finish_frame(char *);
@@ -49,7 +49,7 @@ void security_robot_update_pal(Moby *self)
     int flags = 0, i;
     state=self->pvars;
     if (self->state==1) return;
-    if (state->active && !g_hero_l11_input_blocked &&
+    if (state->active && !g_hollow_world_l11 &&
         self->state!=18 && self->state!=17) return;
     turret_enemy_update_pal(self);
     if (self->state==1) return;
@@ -59,7 +59,7 @@ void security_robot_update_pal(Moby *self)
         phase=self->behavior;
         if (phase!=0 && phase!=2 && phase!=1 && phase!=7 && phase!=8) security_robot_play_idle_pal(self);
     }
-    if (state->partner) *(VecQuad *)target=*(VecQuad *)(((char *)state->partner)+0x10);
+    if (state->partner) vec_copy(target, ((state->partner)+0x10));
     else vec_copy(target, &g_hero.motion);
     if (state->active) {
         FastVecSub(temp,target,self->position);
@@ -128,8 +128,8 @@ void security_robot_update_pal(Moby *self)
         break;
     case 7:
         flags=moby_dispatch_action_by_kind(self,&state->reaction.fade.timer);
-        if (state->info.health<=1.0f && (void *)state->child) {
-            *(VecQuad *)temp=*(VecQuad *)(((char *)(void *)state->child)+0x10);
+        if (state->info.health<=1.0f && state->child) {
+            vec_copy(temp, (((char *)state->child)+0x10));
             security_robot_destroy_held_item_pal(self,temp);
         }
         if (state->info.health<=0.0f && !state->part_2B0.attached) {

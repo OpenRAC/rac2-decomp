@@ -10,7 +10,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern int g_frame_l02_counter;
+extern int g_level_frame_count_l02;
 extern float g_chickenbot_wait_min __attribute__((sda));
 extern float D_L02_001B00F8_abs MACRO_ADDR;
 extern volatile float g_chickenbot_wait_max MACRO_ADDR;
@@ -242,7 +242,7 @@ void chickenbot_state_machine_update(Moby *moby)
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != 10)
                 anim_start_blended(moby, 10, 0, 5);
-            vars->move.last_frame = g_frame_l02_counter;
+            vars->move.last_frame = g_level_frame_count_l02;
         }
         vec_scale_to_length(&path_pos, vars->move.velocity, 1);
         moby_run_entry_hook_by_mode(moby, &path_pos, 0);

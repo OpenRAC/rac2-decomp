@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
 #include "structs/ui_us2.h"
@@ -7,7 +8,6 @@
 
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
-extern short g_sequence_active_flag;
 extern MenuGrid g_menu_cursor_object;
 extern MenuFlagTarget *g_menu_flag_target;
 extern int resident_gadget_screen_update(int first, void *second);
@@ -32,7 +32,7 @@ int gadgets_page_update_us2(void)
 
     if (g_ui[0] != 0) {
         int second = menu_get_setting_value();
-        if (first == second && g_sequence_active_flag == 0 &&
+        if (first == second && g_music_state.read_state == 0 &&
             ((g_menu_cursor_object.down == second && g_menu_cursor_object.cols == 2) ||
              (g_menu_cursor_object.left == second && g_menu_cursor_object.cols == 4))) {
             g_menu_flag_target->flags &= -5;

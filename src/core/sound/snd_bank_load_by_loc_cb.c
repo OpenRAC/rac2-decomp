@@ -37,7 +37,7 @@ void snd_BankLoadByLoc_CB(int bank, int offset, int callback, long callback_data
     }
     g_bank_rpc_arg_bank = bank;
     g_bank_rpc_arg_offset = offset;
-    g_bank_rpc_result = -1u;
+    g_bank_rpc_result = -1;
     g_snd_cd_read_callback = callback;
     g_snd_cd_read_record[1] = callback_data;
     while (sif_rpc_is_handle_valid(&g_bank_rpc_client)) {

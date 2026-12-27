@@ -1,6 +1,8 @@
+#include "names.h"
 /* cam_update_blend_angles_pal, the PAL copy of cam_update_blend_angles: the same C, where 0.05f becomes
    0.072000004f; 0.3f becomes 0.43200004f. */
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -11,7 +13,7 @@
 #ifndef RAC2_T_RESIDENTSTATE_FD160FB9C
 #endif
 
-extern void *g_hit_l00_result;
+extern CollisionHit g_collision_hit_l00;
 
 #ifndef RAC2_T_HEROBLOCK_2AB1D8
 #endif
@@ -45,8 +47,8 @@ void cam_update_blend_angles_pal(void)
     if (hero_test_reach_blend(0, g_hero.item_anim_active != 0 ? 0.7f : 0.57f, 1.3f) == 0)
         return;
 
-    if (g_hero.item_anim_active != 0 && g_hit_l00_result != 0) {
-        if (moby_is_in_special_class_range(g_hit_l00_result) != 0)
+    if (g_hero.item_anim_active != 0 && (void *)g_collision_hit_l00.moby != 0) {
+        if (moby_is_in_special_class_range((void *)g_collision_hit_l00.moby) != 0)
             return;
     }
 

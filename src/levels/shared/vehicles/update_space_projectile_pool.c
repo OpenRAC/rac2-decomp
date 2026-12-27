@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/voice.h"
@@ -16,15 +18,15 @@
 #include "structs/camera.h"
 #include "globals/projectile_entry.h"
 extern ProjectileEntry g_projectile_table[];
-extern int g_feltzin_challenge_state[];
+extern int g_level_challenge_state_l05[];
 extern void *g_level_object_list[];
 extern void (*g_level_object_callbacks[])(void *);
-extern int g_game_l05_mode;
+extern int g_current_game_mode_l05;
 extern int g_marker_sound_handle __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern CameraSystem g_camera_l05_state;
-extern CollisionHitPart g_hit_l05_result;
-extern u8 g_effect_direction_vec[] MACRO_ADDR;
+extern CameraSystem g_camera_l05;
+extern CollisionHit g_collision_hit_l05;
+extern Vec4 g_zero_vector_l05 MACRO_ADDR;
 extern void EmitParticlePairBurst(void *,int,int,int);
 extern void gfx_draw_glowing_strip(void *,void *,u32,int,float);
 /* Update active object callbacks, then advance and resolve the projectile pool. */
@@ -38,7 +40,7 @@ void UpdateSpaceProjectilePool(void *unused)
     ProjectileEntry *record; float *pos;
     int i,j;
     (void)unused;
-    if (g_game_l05_mode == GAME_MODE_CUTSCENE) return;
+    if (g_current_game_mode_l05 == GAME_MODE_CUTSCENE) return;
     for (i=0;i<level_get_saved_value();i++) {
         if (g_level_object_callbacks[i]) g_level_object_callbacks[i](g_level_object_list[i]);
     }
@@ -49,7 +51,7 @@ void UpdateSpaceProjectilePool(void *unused)
         if (!record->object) continue;
         pos = record->position;
         state = moby_get_motion_data(record->object);
-        if (g_feltzin_challenge_state[0x2C/4] == 1 || state->is_active == 0 || record->distance >= 350.0f) {
+        if (g_level_challenge_state_l05[0x2C/4] == 1 || state->is_active == 0 || record->distance >= 350.0f) {
             record->object = 0;
             continue;
         }
@@ -60,13 +62,13 @@ void UpdateSpaceProjectilePool(void *unused)
         FastVecAdd(record->previous,record->previous,step);
         record->distance += scale*speed;
         if (record->flags == 0 && record->mode && fast_vec_dist(record->position,*(u8 **)(&state->target)+0x10) < record->rate) {
-            g_camera_l05_state.shake[0].frames = 30;
-            g_camera_l05_state.shake[0].amplitude = 0.05f;
-            g_camera_l05_state.shake[0].frames_max = 0;
-            if (math_random_int_below(6) && (target=*(u8 **)(&state->target)) && target->oclass == 0xFBF) {
+            g_camera_l05.shake[0].frames = 30;
+            g_camera_l05.shake[0].amplitude = 0.05f;
+            g_camera_l05.shake[0].frames_max = 0;
+            if (math_random_int_below(6) && (target=*(u8 **)(&state->target)) && target->oclass == MOBY_CLASS_EQUIPMENT_HOLDER) {
                 sound = VOICE_ROW(g_marker_sound_handle);
                 if (((u8 *)sound->voice.moby != target || !sound->voice.state) && g_current_map_index != LEVEL_HRUGIS_CLOUD)
-                    g_marker_sound_handle = snd_play_from_class_bank(14,0,(char *)target,0xFBF);
+                    g_marker_sound_handle = snd_play_from_class_bank(14,0,target,0xFBF);
             }
             hero_apply_damage(1.0f);
             record->flags = 1;
@@ -76,9 +78,9 @@ void UpdateSpaceProjectilePool(void *unused)
             qcopy(check, pos);
             check[3] = 1.0f;
             if (fast_bsphere_check(check,256.0f) != -1 && CollLine(record->previous,record->position,0,0,0)) {
-                EmitParticlePairBurst(g_hit_l05_result.point,20,record->color,60);
-                if (g_hit_l05_result.moby)
-                    moby_queue_hit(*(u8 **)(&state->target),record->object,0x10000,g_hit_l05_result.point,g_effect_direction_vec,0.25f);
+                EmitParticlePairBurst(g_collision_hit_l05.point.f,20,record->color,60);
+                if ((Moby *)g_collision_hit_l05.moby)
+                    moby_queue_hit(*(u8 **)(&state->target),record->object,0x10000,g_collision_hit_l05.point.f,&g_zero_vector_l05,0.25f);
                 record->object = 0;
             }
         }

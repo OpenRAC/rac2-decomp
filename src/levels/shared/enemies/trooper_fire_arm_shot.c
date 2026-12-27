@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
@@ -34,7 +35,7 @@ void trooper_fire_arm_shot(Moby *obj)
         if (!enemy_check_line_of_sight(obj, 1, 0, state->shoots_up != 0))
             return;
         part = ((Parts9708 *)state)->parts[side];
-        if (!part || part->oclass != 0xD66 /* moby class 3430 */)
+        if (!part || part->oclass != MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2)
             return;
         if (part->state == MOBY_FREE)
             return;

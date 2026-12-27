@@ -83,7 +83,7 @@ void hud_bolt_counter_panel_draw_us2(void *arg)
     int foreground, shadow;
     int i, j, digits, n, apostrophe, yoffset, xoffset;
 
-    sprite_draw(&object->top[0]);
+    sprite_draw(object->top);
     sprite_draw(&object->top[1]);
     sprite_draw(&object->top[2]);
     icon_draw(object->panel148);
@@ -110,7 +110,7 @@ void hud_bolt_counter_panel_draw_us2(void *arg)
         sprite_draw(&object->b);
         *widget_get_colors(&object->b) = 0x70FFFEED;
     }
-    sprite_draw(&object->mid[0]);
+    sprite_draw(object->mid);
     sprite_draw(&object->mid[1]);
     label_draw_us2(&object->text);
     icon_draw(object->panel280);

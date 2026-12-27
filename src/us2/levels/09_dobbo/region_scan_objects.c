@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "moby_classes.h"
 #include "structs/usage_stat.h"
 /* region_scan_objects_us2, the USA v2.00 copy of region_scan_objects: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename subtitle_request_voice_line becomes subtitle_request_voice_line_us2. */
 #include "structs/moby.h"
@@ -17,13 +18,12 @@
 
 extern unsigned char g_game_flag_table[];
 extern UsageStat g_progress_statistics[];
-typedef struct { char pad[0x2c0]; int first; char pad2[0x11c]; int second; char pad3[0x20]; int third; char pad4[0x24]; unsigned short flag; } DobboDialogue;
 extern UsageStat g_subtitle_history[];
 extern int g_subtitle_pending_word;
 extern unsigned char g_item_enabled_flags[] __attribute__((sda)), g_status_flag_b[] __attribute__((sda));
 extern short g_player_state_shorts[] __attribute__((sda));
 extern unsigned int g_frame_counter MACRO_ADDR;
-extern int g_release_busy_flag[] __attribute__((sda)), g_region_scan_flag[] __attribute__((sda));
+extern int g_release_busy_flag[] __attribute__((sda)), g_scene_trigger_flag_l09[] __attribute__((sda));
 typedef struct {
     int region[4];
     int entered;
@@ -37,7 +37,7 @@ typedef struct {
     int count;
 } RegionState;
 typedef struct { char pad[0x3d6]; short busy; } ScanVars;
-extern Moby *g_moby_record_table MACRO_ADDR, *g_moby_record_table_end MACRO_ADDR;
+extern Moby *g_moby_pool_start_l09 MACRO_ADDR, *g_moby_pool_end_l09 MACRO_ADDR;
 extern int subtitle_request_voice_line_us2(int, int);
 extern void value_set_entry_by_index_us2(int, int);
 
@@ -69,9 +69,9 @@ void region_scan_objects_us2(Moby *object)
        player's position that play hint lines. */
     if (g_release_busy_flag[0] && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
         for (i = 0; i < 40; i++) {
-            m = &g_moby_record_table[s->scan];
-            if (m->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS || m->oclass == 0xd57 || m->oclass == 0xd30 ||
-                m->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK || m->oclass == 0xd90) {
+            m = &g_moby_pool_start_l09[s->scan];
+            if (m->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS || m->oclass == MOBY_CLASS_DOBBO_PATH_ENEMY || m->oclass == 0xd30 ||
+                m->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK || m->oclass == MOBY_CLASS_DOBBO_WANDERING) {
                 if (m->oclass == 0xd30 && ((ScanVars *)m->pvars)->busy) {
                     s->scan++;
                     continue;
@@ -90,12 +90,12 @@ void region_scan_objects_us2(Moby *object)
                 }
             }
             s->scan++;
-            if (&g_moby_record_table[s->scan] >= g_moby_record_table_end) {
+            if (&g_moby_pool_start_l09[s->scan] >= g_moby_pool_end_l09) {
                 if (!s->count && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
                     g_item_enabled_flags[ITEM_BOMB_GLOVE] = 1;
                     snd_play_from_global_bank(1, 0, 0);
                     value_set_entry_by_index_us2(0x1233, -1);
-                    g_region_scan_flag[0] = 1;
+                    g_scene_trigger_flag_l09[0] = 1;
                 }
                 s->scan = 0;
                 s->count = 0;

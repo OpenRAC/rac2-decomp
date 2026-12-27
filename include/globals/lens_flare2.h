@@ -2,7 +2,7 @@
 #define GLOBALS_LENS_FLARE2_H
 #include "common.h"
 
-/* The record of g_lens_flare_2: LensFlare struct. */
+/* The record of g_lens_flare_state_l08: LensFlare struct. */
 typedef struct LensFlare2 {
     /* 0x000 */ void *moby;
     /* 0x004 */ s32 state;

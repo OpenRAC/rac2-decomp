@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/tether.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,7 +12,7 @@
    (-frac2-qcopy), which gives retail's `lq`/`sq` with a register address. It reads $gp data,
    hence -G8. */
 
-extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
+extern unsigned char *g_moby_pool_start_l02[3] __attribute__((sda));
 
 /* Two plain words, tilts in degrees. Read as one array with `[1]` in the first arm, they keep the
    two arms apart (as two scalars the else load is hoisted above the test, 8 bytes shorter). */
@@ -28,7 +29,7 @@ extern float g_tether_swing_velocity_limit __attribute__((sda));
    product, the point is replaced by the velocity and the result is 1. */
 int tether_swing_entity(Moby *actor) {
     TetherVars *state = actor->pvars;
-    Moby *entity = g_moby_l02_pool[0] + (state->linked_moby << 8);
+    Moby *entity = g_moby_pool_start_l02[0] + (state->linked_moby << 8);
     float tilt;
     float heading;
     float wantedVel[4];
@@ -37,7 +38,7 @@ int tether_swing_entity(Moby *actor) {
     char *point;
     unsigned char *entityPos;
 
-    if (entity->oclass == 0x9C8 /* moby class 2504 */)
+    if (entity->oclass == MOBY_CLASS_COUNTDOWN_EXPLOSIVE)
         tilt = g_tether_swing_tilts[1];
     else
         tilt = g_tether_swing_tilts[0];

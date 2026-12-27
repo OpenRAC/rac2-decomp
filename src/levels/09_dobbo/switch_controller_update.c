@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/music.h"
 #include "structs/checkpoint.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -14,11 +16,10 @@ extern CheckpointState g_level_l09_checkpoint;
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern char *g_moby_record_table __attribute__((sda));
+extern char *g_moby_pool_start_l09 __attribute__((sda));
 extern char *D_L09_001B285C_1 MACRO_ADDR;
-extern char *g_dobbo_point_table __attribute__((sda));
-extern s32 g_frame_l09_counter;
-extern s16 g_current_music_id[] __attribute__((nosda));
+extern Cuboid *g_cuboids_l09 __attribute__((sda));
+extern s32 g_level_frame_count_l09;
 extern s32 g_current_map_index MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern s32 g_subtitle_pending_word __attribute__((nosda));
@@ -48,14 +49,14 @@ void switch_controller_update(Moby *obj)
     obj->update_dist = 0xFF;
     switch ((u8)obj->state) {
     case 0:
-        if (g_frame_l09_counter == 0) {
+        if (g_level_frame_count_l09 == 0) {
             index2 = data->linked_moby;
             if (index2 != -1) {
-                mode = (u8)g_moby_record_table[(index2 << 8)+0x20];
+                mode = (u8)g_moby_pool_start_l09[(index2 << 8)+0x20];
                 if (mode != 254) {
                     if (mode != 253) {
                         if (dobbo_check_hero_trigger(data->trigger_id_0C,-1)) {
-                            DeleteMoby(g_moby_record_table + (data->linked_moby << 8));
+                            DeleteMoby(g_moby_pool_start_l09 + (data->linked_moby << 8));
                             data->linked_moby = -1;
                         }
                     }
@@ -72,12 +73,12 @@ void switch_controller_update(Moby *obj)
             if ((u8)g_game_flag_table[0x1E]) {
                 index4 = data->first_switch;
                 if (index4 != -1 && data->first_value != -1)
-                    *(s32 *)(*(char **)(g_moby_record_table+(index4<<8)+0x68)) = data->first_value;
+                    *(s32 *)(*(char **)(g_moby_pool_start_l09+(index4<<8)+0x68)) = data->first_value;
             }
             index5 = data->linked_index_50;
             if (index5 == -1) goto inactive;
             {
-                id = *(u16 *)((index5<<8) + (u32)g_moby_record_table + 0xB2);
+                id = *(u16 *)((index5<<8) + (u32)g_moby_pool_start_l09 + 0xB2);
                 if (!g_level_l09_checkpoint.mobys.gone[(s16)id]) {
                     bits = g_moby_nibble_table[g_current_map_index][(s16)id>>1];
                     if (!((id & 1) ? ((bits>>4)&7) : (bits&7))) goto inactive;
@@ -95,7 +96,7 @@ after_active:
                 MemcardSave(0,-1);
             }
         }
-        if (g_frame_l09_counter < 6) break;
+        if (g_level_frame_count_l09 < 6) break;
         dobbo_activate_linked_if_valid(data->moby_index_30,0,0,-1);
         dobbo_activate_linked_if_valid(data->moby_index_34,0,0,-1);
         dobbo_activate_linked_if_valid(data->moby_index_38,0,-1,-1);
@@ -120,7 +121,7 @@ after_active:
             moby_set_flags_by_index(data->second_group,1,1,-1);
             moby_set_flags_by_index(data->linked_moby,1,1,1);
             index6 = data->second_group;
-            if (index6 != -1 && (u8)g_moby_record_table[(index6<<8)+0x20] >= 3) {
+            if (index6 != -1 && (u8)g_moby_pool_start_l09[(index6<<8)+0x20] >= 3) {
                 moby_set_flags_by_index(data->link_index,1,1,-1);
             } else {
                 moby_set_flags_by_index(data->link_index,0,0,-1);
@@ -145,7 +146,7 @@ after_active:
         dobbo_update_item_indicator(obj);
         break;
     case 1:
-        if (flag_set_first_pending(obj) && g_current_music_id[0] != data->request_key_78)
+        if (flag_set_first_pending(obj) && g_music_state.primary.track != data->request_key_78)
             script_queue_keyed_request(data->request_key_78,data->request);
         if (!dobbo_check_hero_trigger(data->trigger_id_04,data->moby_index_24)) break;
         dobbo_set_linked_state(data->slot,2);
@@ -154,19 +155,19 @@ after_active:
         moby_set_flags_by_index(data->linked_moby,1,1,1);
         moby_set_flags_by_index(data->link_index,0,0,-1);
         index7 = data->linked_moby;
-        if (index7 == -1 || (u8)g_moby_record_table[(index7<<8)+0x20] == 254 ||
-            (u8)g_moby_record_table[(index7<<8)+0x20] == 253) {
+        if (index7 == -1 || (u8)g_moby_pool_start_l09[(index7<<8)+0x20] == 254 ||
+            (u8)g_moby_pool_start_l09[(index7<<8)+0x20] == 253) {
             dobbo_activate_linked_if_valid(data->moby_index_3C,1,1,1);
             data->linked_moby = -1;
         }
         moby_set_state(obj,2,-1);
         break;
     case 2:
-        if (flag_set_first_pending(obj) && g_current_music_id[0] != data->request_key_70)
+        if (flag_set_first_pending(obj) && g_music_state.primary.track != data->request_key_70)
             script_queue_keyed_request(data->request_key_70,data->request);
         index8 = data->linked_moby;
         if (index8 == -1) goto after_release;
-        mode = (u8)g_moby_record_table[(index8<<8)+0x20];
+        mode = (u8)g_moby_pool_start_l09[(index8<<8)+0x20];
         if (mode != 254) {
             if (mode != 253) goto after_release;
         }
@@ -186,7 +187,7 @@ after_release:
             g_game_flag_table[0x1E] = 1;
             index10 = data->first_switch;
             if (index10 != -1 && data->first_value != -1)
-                *(s32 *)(*(char **)(g_moby_record_table+(index10<<8)+0x68)) = data->first_value;
+                *(s32 *)(*(char **)(g_moby_pool_start_l09+(index10<<8)+0x68)) = data->first_value;
             dobbo_update_item_indicator(obj);
             moby_set_state(obj,3,-1);
         }
@@ -194,7 +195,7 @@ after_release:
         /* State 3's common follow-up is also reached after the transition. */
     case 3:
         index11 = data->second_group;
-        if (index11 != -1 && (u8)g_moby_record_table[(index11<<8)+0x20] >= 3)
+        if (index11 != -1 && (u8)g_moby_pool_start_l09[(index11<<8)+0x20] >= 3)
             moby_set_flags_by_index(data->link_index,1,1,-1);
         if (!dobbo_release_linked_if_ready(obj) && g_subtitle_pending_word < 0) {
             moby_set_flags_by_index(data->linked_index_68,1,1,1);
@@ -222,8 +223,8 @@ after_release:
         dobbo_set_linked_state(data->moby_index_24,0);
         index12 = data->second_switch;
         if (index12 != -1) {
-            char *other = g_dobbo_point_table + (index12<<7);
-            hero_reset_position_and_direction(other+0x30,other+0x70,0,0);
+            Cuboid *other = &g_cuboids_l09[index12];
+            hero_reset_position_and_direction(other->position,other->rotation,0,0);
         }
         dobbo_release_linked_if_ready(obj);
         moby_set_state(obj,6,-1);

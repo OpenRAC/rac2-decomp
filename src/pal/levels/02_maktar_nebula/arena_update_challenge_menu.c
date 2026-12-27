@@ -25,8 +25,8 @@ extern void arena_draw_menu_panel(void *);
 extern int g_challenge_pad_flags[3];
 
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
-extern WeaponRow g_weapon_l02_table[];
-#define MENU ((WeaponRow *)g_weapon_l02_table)
+extern WeaponRow g_weapon_table_l02[];
+#define MENU ((WeaponRow *)D_L02_00264A70)
 extern int g_arena_challenge_table_2 __attribute__((sda));
 #define TABLE ((int **)&g_arena_challenge_table_2)
 
@@ -46,11 +46,11 @@ void arena_update_challenge_menu_pal(Moby *object)
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
                 if (i>=12 && !flag_is_byte_set()) continue;
                 if (i==7) {
-                    WeaponRow *choice = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->level) continue;
                 }
                 if (i==8) {
-                    WeaponRow *choice = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                     if (!choice->level) continue;
                 }
                 state->selected_challenge=i;
@@ -69,11 +69,11 @@ void arena_update_challenge_menu_pal(Moby *object)
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
                 if (i>=12 && !flag_is_byte_set()) continue;
                 if (i==7) {
-                    WeaponRow *choice = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->level) continue;
                 }
                 if (i==8) {
-                    WeaponRow *choice = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                     if (!choice->level) continue;
                 }
                 state->selected_challenge=i;
@@ -101,8 +101,8 @@ void arena_update_challenge_menu_pal(Moby *object)
         } else {
             if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[state->selected_challenge][2])]) return;
             if (state->selected_challenge>=12 && !flag_is_byte_set()) return;
-            if (state->selected_challenge==7 && !g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].level) return;
-            if (state->selected_challenge==8 && !g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].level) return;
+            if (state->selected_challenge==7 && !g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].level) return;
+            if (state->selected_challenge==8 && !g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].level) return;
         }
         state->challenge=(unsigned short)state->selected_challenge;
         state->wave=0;

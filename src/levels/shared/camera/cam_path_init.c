@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
@@ -12,9 +13,9 @@ typedef struct { float a, b; char pad[8]; float c; } PathLimits;
 typedef struct { int a, b, c, d, enabled; } PathFlags;
 /* A fixed sixteen-byte header followed by a variable number of vector records. */
 typedef struct { int count; int reserved[3]; float point[0][4]; } CameraPath;
-extern char *g_cam_settings_table;
-extern char *g_cam_route_table;
-extern CameraPath *g_guard_path_table[];
+extern char *g_camera_defs_l13;
+extern char *g_rails_l13;
+extern LevelPath *g_paths_l13[];
 
 /* Sets up the path camera: spring and speed settings, and for the two-route mode, works out where each marker sits along its route. */
 void cam_path_init(Camera *camera) {
@@ -22,10 +23,10 @@ void cam_path_init(Camera *camera) {
     int segment;
     float fraction;
     char *status;
-    char *settings = *(char **)(g_cam_settings_table + camera->def_index * 32 + 0x1C);
-    CameraPath *first;
-    CameraPath *route;
-    CameraPath *other;
+    char *settings = *(char **)(g_camera_defs_l13 + camera->def_index * 32 + 0x1C);
+    LevelPath *first;
+    LevelPath *route;
+    LevelPath *other;
     CameraPath *other_route;
     int i;
     int j;
@@ -81,7 +82,7 @@ void cam_path_init(Camera *camera) {
         *(int *)((char *)spring + 0x3C) = 0;
     }
     {
-        PathFlags *flags = (PathFlags *)(((char *)camera->state_buf) + 0x150);
+        PathFlags *flags = (PathFlags *)((camera->state_buf) + 0x150);
         flags->a = 0;
         flags->b = 0;
         flags->c = 0;
@@ -89,45 +90,45 @@ void cam_path_init(Camera *camera) {
         flags->enabled = 1;
     }
     if (*(int *)(settings + 0x30) == 2 && *(short *)(settings + 0x34) == 0) {
-        route = g_guard_path_table[*(int *)(settings + 0x20)];
-        other_route = *(CameraPath **)(g_cam_route_table + *(int *)(settings + 0x24) * 32 + 0x10);
-        first = g_guard_path_table[*(int *)(settings + 0x28)];
-        other = g_guard_path_table[*(int *)(settings + 0x2C)];
+        route = (CameraPath *)g_paths_l13[*(int *)(settings + 0x20)];
+        other_route = *(CameraPath **)(g_rails_l13 + *(int *)(settings + 0x24) * 32 + 0x10);
+        first = (CameraPath *)g_paths_l13[*(int *)(settings + 0x28)];
+        other = (CameraPath *)g_paths_l13[*(int *)(settings + 0x2C)];
         *(short *)(settings + 0x34) = 1;
         for (i = 0; i < first->count; i++) {
-            find_nearest_path_point(route, first->point[i], projected, &segment, &fraction, 0, 20.0f, 5.0f, 0.0f);
-            first->point[i][0] = *(float *)((char *)first + ((i) << 4) + 28);
-            *(float *)((char *)first + ((i) << 4) + 28) = (float)segment;
+            find_nearest_path_point((CameraPath *)route, &first->points[i], projected, &segment, &fraction, 0, 20.0f, 5.0f, 0.0f);
+            first->points[i].x = first->points[(i)].w;
+            first->points[(i)].w = (float)segment;
         }
         previous_index = first->count - 1;
         for (i = 0; i < first->count; i++) {
-            previous = FloatToInt(*(float *)((char *)first + ((previous_index) << 4) + 28));
-            current = FloatToInt(*(float *)((char *)first + ((i) << 4) + 28));
+            previous = FloatToInt(first->points[(previous_index)].w);
+            current = FloatToInt(first->points[(i)].w);
             steps = current - previous;
             if (steps < 0) steps += route->count;
             fraction = 0.0f;
             for (j = 0; j < steps; j++)
                 /* BUG: i where j was meant, so it adds the length of one piece again and again. */
-                fraction += *(float *)((char *)route + (((previous + i) % route->count) << 4) + 28);
-            *(float *)((char *)first + ((i) << 4) + 20) = fraction;
+                fraction += route->points[((previous + i) % route->count)].w;
+            first->points[(i)].y = fraction;
             previous_index = i;
         }
         for (i = 0; i < other->count; i++) {
-            find_nearest_path_point(other_route, other->point[i], projected, &segment, &fraction, 0, 20.0f, 5.0f, 0.0f);
-            other->point[i][0] = *(float *)((char *)other + ((i) << 4) + 28);
-            *(float *)((char *)other + ((i) << 4) + 28) = (float)segment;
+            find_nearest_path_point(other_route, &other->points[i], projected, &segment, &fraction, 0, 20.0f, 5.0f, 0.0f);
+            other->points[i].x = other->points[(i)].w;
+            other->points[(i)].w = (float)segment;
         }
         previous_index = other->count - 1;
         for (i = 0; i < other->count; i++) {
-            previous = FloatToInt(*(float *)((char *)other + ((previous_index) << 4) + 28));
-            current = FloatToInt(*(float *)((char *)other + ((i) << 4) + 28));
+            previous = FloatToInt(other->points[(previous_index)].w);
+            current = FloatToInt(other->points[(i)].w);
             steps = current - previous;
             if (steps < 0) steps += other_route->count;
             fraction = 0.0f;
             for (j = 0; j < steps; j++)
                 /* BUG: as above. */
                 fraction += *(float *)((char *)other_route + (((previous + i) % other_route->count) << 4) + 28);
-            *(float *)((char *)other + ((i) << 4) + 20) = fraction;
+            other->points[(i)].y = fraction;
             previous_index = i;
         }
     }

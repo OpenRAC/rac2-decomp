@@ -30,7 +30,3 @@ void part_spawn_goal_score_pal(void *unused, void *source)
     }
 }
 
-extern int g_goal_hit_state_min SDATA(D_L00_001AEE38);
-extern float g_goal_hit_speed_min SDATA(D_L00_001AEE10);
-extern float g_goal_hit_float_a SDATA(D_L00_001AEE20);
-extern unsigned int g_goal_hit_particle_table[4] SDATA(D_L00_001AEE28);

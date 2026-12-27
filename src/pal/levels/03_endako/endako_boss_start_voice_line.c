@@ -4,12 +4,6 @@
 #include "pvars/endako_boss.h"
 #include "game/moby.h"
 
-
-extern u8 *g_moby_record_base __attribute__((sda));
-extern u8 *g_entity_id_lists[];
-extern u8 g_status_flag_b[0x40] __attribute__((sda));
-extern s32 g_object_group_count[] __attribute__((sda));
-
 /* Picks the free voice slot the entity asks for, unless the engine is busy
    or already holds that slot. */
 void endako_boss_start_voice_line_pal(Moby *entity, s32 line) {

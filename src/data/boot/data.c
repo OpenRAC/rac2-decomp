@@ -355,6 +355,10 @@ CheatListEntry g_cheat_list[115] DATA_SECTION(D_0025FC90) = {
 #include "data_inc/D_0025FC90.inc"
 };
 
+s32 in_level_movie_lists[522] DATA_SECTION(D_00260590) = {
+#include "data_inc/D_00260590.inc"
+};
+
 char D_00260DB8[304] DATA_SECTION(D_00260DB8) = {
 #include "data_inc/D_00260DB8.inc"
 };
@@ -693,8 +697,4 @@ f32 g_water_base_texture_coords[92] DATA_SECTION(D_002A7BC0) = {
 
 s32 g_water_scroll_flags[68] DATA_SECTION(D_002A7D90) = {
 #include "data_inc/D_002A7D90.inc"
-};
-
-s32 r1_D_001D48A8[522] DATA_SECTION(r1_D_001D48A8) = {
-#include "data_inc/r1_D_001D48A8.inc"
 };

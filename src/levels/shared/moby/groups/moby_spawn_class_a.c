@@ -1,5 +1,6 @@
 /* Spawn setup; the cached class-0xFBF moby is accessed through $gp. */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -9,7 +10,7 @@
 /* The moby of class 0xFBF, found once. */
 extern Moby *g_glow_effect_target_moby __attribute__((sda));
 /* The head of the moby list. */
-extern Moby *g_moby_l05_list_head;
+extern Moby *g_moby_list_head_l05;
 
 extern void glow_l05_ring_init_state_3(Moby *);
 
@@ -29,8 +30,8 @@ Moby *moby_spawn_class_a(Moby *object)
         vec_clear_128(moby->rot);
         moby->rot[2] = math_random_angle();
         if (g_glow_effect_target_moby == 0) {
-            for (m = g_moby_l05_list_head; m != 0; m = m->next) {
-                if (m->oclass == 0xFBF)
+            for (m = g_moby_list_head_l05; m != 0; m = m->next) {
+                if (m->oclass == MOBY_CLASS_EQUIPMENT_HOLDER)
                     g_glow_effect_target_moby = m;
             }
         }

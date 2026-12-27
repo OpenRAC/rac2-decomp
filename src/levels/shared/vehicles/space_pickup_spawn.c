@@ -5,6 +5,7 @@
    through $gp. The list walk stores that global directly: the field accesses are struct
    references, so loop.c may keep the global in a register for the loop (retail's movz, the
    hoisted 0xFBF and the single store after the loop). */
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 /* The parts of a moby this unit touches. */
@@ -12,7 +13,7 @@
 /* The moby of class 0xFBF, found once. */
 extern Moby *g_active_effect_moby __attribute__((sda));
 /* The head of the moby list. */
-extern Moby *g_moby_l05_list_head;
+extern Moby *g_moby_list_head_l05;
 
 extern void space_pickup_init_glow(Moby *);
 
@@ -34,8 +35,8 @@ Moby *space_pickup_spawn(Moby *object)
         vec_clear_128(moby->rot);
         moby->rot[2] = math_random_angle();
         if (g_active_effect_moby == 0) {
-            for (m = g_moby_l05_list_head; m != 0; m = m->next) {
-                if (m->oclass == 0xFBF)
+            for (m = g_moby_list_head_l05; m != 0; m = m->next) {
+                if (m->oclass == MOBY_CLASS_EQUIPMENT_HOLDER)
                     g_active_effect_moby = m;
             }
         }

@@ -23,8 +23,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "pvars/falling_ride.h"
 #ifndef NULL
 #define NULL 0
 #endif
@@ -36,7 +38,7 @@ extern s32 ref_L17_003C5B68_00 __attribute__((sda));
    for a class 0x929 platform that is empty, stopped and whose trigger is finished. Returns 0
    otherwise. */
 s32 ride_platform_can_start(Moby *moby) {
-    void *vars;
+    FallingRideVars *vars;
     void *carried;
     s32 class_id;
     s32 carried_class;
@@ -48,21 +50,21 @@ s32 ride_platform_can_start(Moby *moby) {
         return 0;
     }
     class_id = moby->oclass;
-    if (class_id == 0x920) {
+    if (class_id == MOBY_CLASS_FALLING_BREAKABLE) {
 success:
         return 1;
     }
-    if (class_id != 0x929) {
+    if (class_id != MOBY_CLASS_FALLING_OBJECT) {
         goto fail;
     }
     vars = moby->pvars;
-    carried = (*(void **)((char *)vars + 0x9C));
+    carried = (*(void **)((char *)&vars->carried));
     if (carried != NULL) {
         carried_class = (*(u16 *)((char *)carried + 0xAA));
-        if ((u32) (carried_class - 0x920) < 2U || (s16) carried_class == class_id) goto fail;
+        if ((u32) (carried_class - 0x920) < 2 || (s16) carried_class == class_id) goto fail;
     }
-    if ((*(f32 *)((char *)vars + 0x98)) == 0.0f) {
-        trigger_index = (*(s32 *)((char *)vars + 0xA0));
+    if ((vars->fall_speed) == 0.0f) {
+        trigger_index = (vars->trigger_moby);
         if (trigger_index == -1) {
             return 1;
         }

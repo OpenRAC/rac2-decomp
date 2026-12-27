@@ -12,7 +12,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern char *g_moby_l14_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 extern int moby_count_used_child_slots(char *);
 extern void moby_wake_children(char *);
 extern void moby_place_from_group_matrices(char *, float);
@@ -72,7 +72,7 @@ void swinging_mover_update_pal(Moby *self)
            st+0xF0, so each one is read eight words back from its distance. */
         for (i = 3; i >= 0; i--) {
             if (*(int *)(dist - 8) > 0) {
-                *ent = g_moby_l14_pool + (*(int *)(dist - 8) << 8);
+                *ent = &g_moby_pool_start_l14[*(int *)(dist - 8)];
                 FastVecSub(d1, *ent + 0x10, vars->pivot);
                 length = FastVecLength(d1);
                 if ((unsigned char)(s8)self->state == 4) {

@@ -59,7 +59,7 @@ extern f32 g_orbit_enemy_start_z __attribute__((sda));
 /* Resets a Joba enemy to full health and its starting state, then puts it on the orbit circle
    in the arena (PAL: v1.01 joba_rail_reset). */
 void joba_rail_reset_pal(Moby *moby) {
-    L11Moby *m = (L11Moby *)moby;
+    Moby *m = moby;
     JobaRailResetVars *vars = moby->pvars;
     f32 *center;
     f32 trig_value;
@@ -67,15 +67,15 @@ void joba_rail_reset_pal(Moby *moby) {
     u32 model_value;
 
     vars->unk_20 = (f32)vars->unk_24;
-    model_value = *(u32 *)(m->model + 0x10);
+    model_value = *(u32 *)((u8 *)m->pclass + 0x10);
     m->flags &= 0xFFFE;
-    m->b31 = 1;
-    m->w98 = model_value;
+    m->in_view = 1;
+    m->collision = model_value;
     vars->unk_2E = 1;
-    m->b7F = 0;
+    m->unk_7F = 0;
     m->flags = (m->flags & 0xFFB9) | 0x1000;
     vars->unk_60 = 0;
-    part_spawn_damage_debris_pal((char *)m, vars->unk_50, &vars->unk_20);
+    part_spawn_damage_debris_pal(m, vars->unk_50, &vars->unk_20);
     if (vars->unk_70 != 0) {
         vars->unk_70 = 0;
         set_moby_color(m, vars->unk_280, vars->unk_284,
@@ -85,15 +85,15 @@ void joba_rail_reset_pal(Moby *moby) {
     moby_set_state(moby, 2, 2);
     vars->unk_250 = 0;
     trig_value = FastCos(vars->unk_250);
-    center = arena_get_center_point(m->slot);
-    m->x = g_joba_orbit_radius * trig_value + center[0];
+    center = arena_get_center_point((s32)m->parent);
+    m->position[0] = g_joba_orbit_radius * trig_value + center[0];
     trig_value = FastSin(vars->unk_250);
-    center = arena_get_center_point(m->slot);
+    center = arena_get_center_point((s32)m->parent);
     orbit_y = g_joba_orbit_radius * trig_value + center[1];
-    m->z = g_orbit_enemy_start_z;
-    m->rotX = -DEG(90);
-    m->rotW = 0;
-    m->y = orbit_y;
-    m->rotZ = FastAddRotations(PI, vars->unk_250);
-    euler_rotation_basis(m->mtx, &m->rotW);
+    m->position[2] = g_orbit_enemy_start_z;
+    m->rot[1] = -DEG(90);
+    *(s32 *)m->rot = 0;
+    m->position[1] = orbit_y;
+    m->rot[2] = FastAddRotations(PI, vars->unk_250);
+    euler_rotation_basis(m->rot_rows[0], m->rot);
 }

@@ -19,7 +19,7 @@ typedef struct DamoselEnemyHandleVars {
 
 extern float g_mothership_hit_damage_scale __attribute__((sda));
 extern float g_mothership_hit_damage_floor __attribute__((sda));
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 extern char g_camera_l23_state[];
 extern int mothership_is_held(void);
 extern void boss_start_fight_once_pal(void);
@@ -27,7 +27,7 @@ extern void gfx_start_color_fade_pal(char *, char *);
 extern void gfx_update_color_fade_pal(char *, char *);
 extern void part_l23_spawn_hit_sparks_pal(char *);
 extern void mothership_attach_hit_effect(char *);
-extern char *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, float, float, int);
+extern Moby *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, float, float, int);
 extern void moby_fade_out_update_pal(void);
 
 /* Updates the hit state of the object, and when its mask word still has bits set, spawns one
@@ -77,7 +77,7 @@ void enemy_handle_hit_sparks_pal(Moby *moby) {
 
                 if ((mask >> i) & 1) {
                     float angle, speed;
-                    char *spark;
+                    Moby *spark;
                     char *state_block = g_camera_l23_state;
                     float spread = 90.0f;
                     float per_tick = PAL_SPEED(PER_SEC(1));
@@ -93,8 +93,8 @@ void enemy_handle_hit_sparks_pal(Moby *moby) {
                     vec[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
                     spark = cam_moby_create_pal(moby, 1, moby->oclass, i, moby->position, moby->rot,
                                       vec, spread, 15.0f, 0xFF);
-                    if (spark != 0)
-                        *(void (**)(void))(spark + 0x64) = moby_fade_out_update_pal;
+                    if ((char *)spark != 0)
+                        spark->update = moby_fade_out_update_pal;
                 }
             }
         }

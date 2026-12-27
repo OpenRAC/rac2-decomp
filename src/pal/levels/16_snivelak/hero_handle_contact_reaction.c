@@ -3,6 +3,7 @@
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,8 +15,8 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-extern Impact g_impact_l16_queue[];
-extern s32 g_snivelak_state __attribute__((sda));
+extern Impact g_impact_queue_l16[];
+extern s32 g_current_game_mode_l16 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
@@ -40,7 +41,7 @@ s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
     if (g_hero.invulnerable_frames != 0) {
         return 0;
     }
-    if (g_snivelak_state != 0) {
+    if (g_current_game_mode_l16 != 0) {
         return 0;
     }
     g_hero.damage_source_moby = 0;
@@ -48,7 +49,7 @@ s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
     if (moby->hit_slot == MOBY_NO_HIT) {
         return 0;
     }
-    entry = &g_impact_l16_queue[moby->hit_slot];
+    entry = &g_impact_queue_l16[moby->hit_slot];
     if (entry->target != moby) {
         return 0;
     }
@@ -89,7 +90,7 @@ s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         hit_moby = g_hero.damage_source_moby;
-        if (hit_moby != 0 && (hit_moby->oclass == 0x4EB || hit_moby->oclass == 0x558)) {
+        if (hit_moby != 0 && (hit_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || hit_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             hero_l16_set_move_state_pal(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }

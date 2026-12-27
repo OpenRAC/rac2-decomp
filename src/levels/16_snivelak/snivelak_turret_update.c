@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/impact.h"
 #include "game/math.h"
@@ -30,12 +32,12 @@ typedef struct {
     char pad5[0x234];
     int flag;
 } Global;
-extern char g_turret_debris_vectors[];
+extern Vec4 g_camera_eye_alt2;
 extern int g_snivelak_voice_cue_count;
 extern unsigned short g_turret_stage_value __attribute__((nosda)), g_turret_target_id __attribute__((nosda));
-extern char *g_moby_instance_table;
-extern int g_snivelak_target, g_snivelak_turret_state;
-extern int g_snivelak_turret_timer __attribute__((sda));
+extern Moby *g_moby_pool_start_l16;
+extern int g_snivelak_target, g_notice_owner_l16;
+extern int g_notice_style_l16 __attribute__((sda));
 extern int g_turret_local_offset __attribute__((sda));
 extern float g_turret_angle_offset __attribute__((sda)), g_turret_hero_range __attribute__((sda));
 extern int subtitle_request_voice_line(int, int);
@@ -50,7 +52,7 @@ void snivelak_turret_update(Moby *self) {
     Impact *effect_slot;
     float angle;
     int state;
-    Global *hero;
+    Hero *hero;
     switch (self->state) {
     case 0:
         if (vars->target_index == -1) {
@@ -71,14 +73,14 @@ void snivelak_turret_update(Moby *self) {
         if (flag_set_first_pending(self))
             PlayMobySound(3, 0, self);
         state = self->state;
-        if ((state == 4 && g_hero.ground_moby != self) || ((hero = ((Global *)&g_hero)), *(short *)((u8 *)hero + 0x34e) >= 20))
+        if ((state == 4 && g_hero.ground_moby != self) || ((hero = ((Global *)&g_hero)), hero->air_frames >= 20))
             self->state = 1;
-        else if (state == 1 && hero->target == self && hero->active) {
-            matrix_mul_vec3(offset_pos, (char *)&g_turret_local_offset, self->rot_rows);
+        else if (state == 1 && (char *)hero->ground_moby == self && hero->grounded_frames) {
+            matrix_mul_vec3(offset_pos, &g_turret_local_offset, self->rot_rows);
             FastVecAdd(offset_pos, offset_pos, self->position);
             hero_reset_position_and_direction(offset_pos, self->rot, 0x31, 0);
             g_hero.ship_moby = self;
-            SetCamera5Pose(g_turret_debris_vectors, g_turret_debris_vectors + 0x10, 3, 60, 0);
+            SetCamera5Pose(&g_camera_eye_alt2, (char *)((u8 *)&g_camera_eye_alt2 + 0x10), 3, 60, 0);
             g_turret_target_id = 0xffff;
             g_snivelak_target = (int)self;
             moby_set_state(self, 2, -1);
@@ -96,7 +98,7 @@ void snivelak_turret_update(Moby *self) {
             PlayMobySound(3, 0, self);
             vars->turn_offset = 0;
         }
-        angle = fast_arc_tan(*(float *)((u8 *)((char *)((vars->second_index << 8) + (int)g_moby_instance_table)) + 0x10) - self->position[0], *(float *)((u8 *)((char *)((vars->second_index << 8) + (int)g_moby_instance_table)) + 0x14) - self->position[1]);
+        angle = fast_arc_tan(g_moby_pool_start_l16[vars->second_index].position[0] - self->position[0], g_moby_pool_start_l16[vars->second_index].position[1] - self->position[1]);
         math_step_value_toward_target(&self->position[2], &vars->height_speed, vars->home[2], PER_SEC_SQ(6), PER_SEC_SQ(6), PER_SEC(6));
         math_approach_target_with_direction_mode(&self->rot[2], (float *)(&vars->turn_velocity), angle, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)), 0);
         if (math_fabs(fast_subtract_rotations(self->rot[2], angle)) < DEG(10)) {
@@ -132,8 +134,8 @@ void snivelak_turret_update(Moby *self) {
                     snd_stop_voice(vars->handle);
             }
             vars->handle = -1;
-            g_snivelak_turret_state = 2;
-            g_snivelak_turret_timer = 30;
+            g_notice_owner_l16 = 2;
+            g_notice_style_l16 = 30;
         } else {
             UpdateSnivelakSteering(self);
             FireAlternatingMuzzleShot(self);
@@ -145,9 +147,9 @@ void snivelak_turret_update(Moby *self) {
     effect_slot = moby_get_hit(self, 1, 0);
     if (!effect_slot)
         return;
-    if (effect_slot->source && effect_slot->source->oclass == 0x12be)
+    if (effect_slot->source && effect_slot->source->oclass == MOBY_CLASS_FRAGMENT_SHOCKWAVE)
         ApproachValue(&vars->strength, 0.0f, 1.0f);
-    if (effect_slot->source && (effect_slot->source->oclass == 0xf79 || effect_slot->source->oclass == 0x9b0 || vars->strength == 0.0f)) {
+    if (effect_slot->source && (effect_slot->source->oclass == 0xf79 || effect_slot->source->oclass == MOBY_CLASS_LAMP_CONTROLLER || vars->strength == 0.0f)) {
         self->flags = (self->flags | 0x41) & 0xefff;
         self->collision = 0;
         if ((unsigned)(self->state - 2) < 2)
@@ -155,7 +157,7 @@ void snivelak_turret_update(Moby *self) {
         moby_set_state(self, 6, -1);
         self->hit_slot = 0xff;
         turret_explode_into_debris(self);
-    } else if ((!effect_slot->source || effect_slot->source->oclass != 0xea7) && self->state == 3 && g_hero.state.current == HERO_STATE_RIDE && g_hero.invulnerable_frames == 0) {
+    } else if ((!effect_slot->source || effect_slot->source->oclass != MOBY_CLASS_FLYING_PROJECTILE) && self->state == 3 && g_hero.state.current == HERO_STATE_RIDE && g_hero.invulnerable_frames == 0) {
         AdjustPlayerHealth(FloatToInt(effect_slot->damage));
         if (g_hero.health.hp == 0) {
             turret_reset_camera_state(self);

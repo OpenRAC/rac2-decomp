@@ -2,7 +2,6 @@
 
 #include "pvars/charging_weapon.h"
 #include "structs/moby.h"
-extern void func_002E6EF8(void (*f)(char *), char *arg);
 
 /* shared native body of family af5b3bc3a678ed5c */
 /* Sets the starting values of a new object the first time it runs. (PAL: 50 Hz values) */

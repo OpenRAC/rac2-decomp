@@ -29,7 +29,7 @@ void part_spawn_muzzle_spark_burst_pal(void *unused, void *position, void *direc
         math_random_int_below(2);
         speed = math_random_float_range(70000.0f, 150000.0f);
         shade = math_random_int_range(10, 127);
-        packed = (shade << 8) | 0x7f000000U;
+        packed = (shade << 8) | 0x7f000000;
         color = (shade << 16) | packed;
         shade = color | shade;
         vec_random_direction(velocity, PAL_SPEED(0.000016666669f),

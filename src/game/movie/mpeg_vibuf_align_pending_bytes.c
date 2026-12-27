@@ -3,27 +3,21 @@
 #include "structs/movie.h"
 
 extern int DIntr(void);
-extern void SignalSema(int);
+extern int SignalSema(int);
 extern int WaitSema(int);
 
 /* mpeg_vibuf_align_pending_bytes : rounds a field to a multiple of 2048 under a semaphore */
 
-
 /* mpeg_vibuf_get_queued_bytes : waits, then combines two fields shifted by 11 */
-
 
 extern int sceMpegAddStrCallback();
 
 extern void mpeg_vibuf_get_free_regions(int *owner, int *first_address, int *first_count,
                          int *second_address, int *second_count);
 
-
-
 extern int voBufIsFull(unsigned char *);
 
-
 extern void EIntr(void);
-
 
 /* Rounds the waiting byte count up to a whole 2048-byte sector. */
 /* rac1-decomp src/game/movie/vibuf.c: viBufFlush() */
@@ -35,10 +29,8 @@ void mpeg_vibuf_align_pending_bytes(ViBuf *buf) {
 
 typedef struct { unsigned long long first, second; int offset, count; } Transfer;
 
-
 /* a % b as a helper: once inlined, its zero-divisor check is tested against $0 */
 static inline int ring_mod(int a, int b) { return a % b; }
-
 
 /* viBufModifyPts : walks the transfer ring, trimming one message out of the slots */
 /* rac1-decomp src/game/movie/vibuf.c: viBufModifyPts() */
@@ -107,7 +99,6 @@ int mpeg_vibuf_add_timestamp(void *owner, Transfer *message, int unusedArg)
     return result;
 }
 
-
 /* Calls an engine helper and returns 1. */
 /* rac1-decomp src/game/movie/videodec.c: videoDecSetStream() */
 int mpeg_add_stream_callback(VideoDec *dec, int type, int number, int (*callback)(void *, void *, void *), void *arg) {
@@ -120,7 +111,6 @@ int mpeg_add_stream_callback(VideoDec *dec, int type, int number, int (*callback
 void mpeg_dec_get_free_regions(VideoDec *dec, unsigned char **first, int *first_size, unsigned char **second, int *second_size) {
     mpeg_vibuf_get_free_regions(&dec->input, first, first_size, second, second_size);
 }
-
 
 /* Forwards the byte count to the object's transfer buffer. */
 /* rac1-decomp src/game/movie/videodec.c: videoDecBeginPut() */
@@ -172,7 +162,6 @@ int mpeg_dec_get_queued_bytes(VideoDec *dec, unsigned char **first, int *first_s
     return mpeg_vibuf_get_queued_bytes(&dec->input, first, first_size, second, second_size);
 }
 
-
 /* mpeg_dec_send_packet : builds a 16-byte packet (a 4-byte header copied from g_mpeg_packet_header and a
    12-byte body), asks the object for the two memory ranges it holds, and moves them into
    the packet.  The two addresses are turned into 32-bit engine addresses. */
@@ -213,9 +202,6 @@ s32 mpeg_dec_send_packet(u8 *decoder)
     return 1;
 }
 
-extern int mpeg_has_no_pictures_decoded(void *);
-
-
 extern int mpeg_vibuf_reset(void *);
 extern void mpeg_vobuf_reset(u8 *);
 extern int mpeg_dec_run_loop(void *);
@@ -233,7 +219,6 @@ void mpeg_dec_start(unsigned char *object)
     }
     mpeg_dec_swap_state(object, 3);
 }
-
 
 extern void STUB_printf();
 extern char g_str_mpeg_dec_loop_message[];
@@ -362,7 +347,6 @@ void mpeg_vobuf_reset(u8 *pool) {
 s32 voBufIsFull(u8 *a0) {
     return (*(u32 *)(a0 + 0xC) ^ *(u32 *)(a0 + 0x10)) < 1;
 }
-
 
 /* Marks the next output frame as filled and moves to the following one. */
 /* rac1-decomp src/game/movie/vobuf.c: voBufIncCount() */

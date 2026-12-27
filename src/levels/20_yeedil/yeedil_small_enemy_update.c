@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
@@ -13,7 +14,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 
-extern int g_hero_vehicle_mode, g_frame_l20_counter;
+extern int g_current_game_mode_l20, g_level_frame_count_l20;
 extern int g_level_l20_progress_stage[];
 extern float g_yeedil_small_speed_a __attribute__((sda));
 extern float g_yeedil_small_speed_b __attribute__((sda));
@@ -40,7 +41,7 @@ void yeedil_small_enemy_update(Moby *moby) {
     int hit;
 
     yeedil_small_enemy_init_damage(moby);
-    if (g_hero_vehicle_mode == 2) {
+    if (g_current_game_mode_l20 == 2) {
         if (g_level_l20_progress_stage[0] >= 5) DeleteMoby(moby);
         return;
     }
@@ -75,7 +76,7 @@ void yeedil_small_enemy_update(Moby *moby) {
             st->turns_left = (st->turns_left + 1) & 1;
         }
         moby_turn_toward_target_and_step(moby, g_hero.motion.pos, st->turns_left ? st->turn_speed : - st->turn_speed);
-        if ((g_frame_l20_counter & 15) == (((int)moby >> 8) & 15) && yeedil_small_enemy_can_attack(moby)) {
+        if ((g_level_frame_count_l20 & 15) == (((int)moby >> 8) & 15) && yeedil_small_enemy_can_attack(moby)) {
             st->unk_280 = 1;
             moby_set_state(moby, 3, -1);
         }
@@ -168,7 +169,7 @@ void yeedil_small_enemy_update(Moby *moby) {
     moby_advance_frame_counter(moby);
 }
 
-extern float g_level_shared_float;
+extern float g_death_height_l20;
 extern int weapon_select_aim_target(char *, int, float, float, void *, int);
 
 /* Sets up the small enemy when it first appears. Each frame it also handles being hit, dying, and remembering the hero position. */
@@ -218,7 +219,7 @@ void yeedil_small_enemy_init_damage(char *moby) {
         }
     }
 
-    st->reaction.min_height = g_level_shared_float;
+    st->reaction.min_height = g_death_height_l20;
     if (((Moby *)moby)->state == 6) {
         return;
     }
@@ -230,7 +231,7 @@ void yeedil_small_enemy_init_damage(char *moby) {
     st->info.morph = 1;
 
     if (((Moby *)moby)->state == 7 && st->info.health > 0.0f) {
-        char *hit = moby_get_hit(moby, 0x10000, 0);
+        Impact *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength(moby, hit);
 
         ApproachValue(&st->info.health, 0.0f, damage);
@@ -258,12 +259,12 @@ void yeedil_small_enemy_init_damage(char *moby) {
 }
 
 extern int g_yeedil_small_group_limit __attribute__((sda));
-extern int g_group_count __attribute__((sda));
-extern unsigned short *g_group_l20_id_lists[];
-extern char *g_group_l20_member_table;
+extern int g_moby_group_count_l20 __attribute__((sda));
+extern unsigned short *g_moby_group_lists_l20[];
+extern Moby *g_moby_pool_start_l20;
 
 /* Returns 0 when g_yeedil_small_group_limit or more other objects of this object's group (the
-   0x7FFF-masked id list at g_group_l20_id_lists[obj[0x21]]) are busy (state +0x280) or are
+   0x7FFF-masked id list at g_moby_group_lists_l20[obj[0x21]]) are busy (state +0x280) or are
    closer to g_hero_position than it; 1 otherwise.  The loop is the group-iteration form used
    by group_sync_counter. */
 /* Decides whether this enemy may start attacking. It says no if too many others in its group are already attacking or are closer to the hero. */
@@ -275,11 +276,11 @@ int yeedil_small_enemy_can_attack(Moby *moby) {
     Moby *other;
 
     hero_distance = vec_distance_xy(moby->position, g_hero.motion.pos);
-    for (id_list = g_group_l20_id_lists[moby->group];
-         moby->group != 0xFF && moby->group <= g_group_count && id_list != 0 &&
-         ((id_list != 0 && (short)id_list[-1] >= 0) || id_list == g_group_l20_id_lists[moby->group]);
+    for (id_list = g_moby_group_lists_l20[moby->group];
+         moby->group != 0xFF && moby->group <= g_moby_group_count_l20 && id_list != 0 &&
+         ((id_list != 0 && (short)id_list[-1] >= 0) || id_list == g_moby_group_lists_l20[moby->group]);
          id_list++) {
-        other = g_group_l20_member_table + ((*id_list & 0x7FFF) << 8);
+        other = &g_moby_pool_start_l20[*id_list & 0x7FFF];
         if (other == 0)
             break;
         if (other != moby && other->state != 6) {

@@ -9,18 +9,14 @@ extern CheckpointState g_level_l17_checkpoint;
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern s32 g_moby_l17_pool __attribute__((sda));
-
 /* A 16-byte vector: the engine'vars helpers take and return these, and the copies between
    them are quadword moves. */
 
-extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
    expands absolute (`lui $r` / `lw $r,%lo($r)`), as retail has it in this -G0 unit; the limit
    word is loaded in a branch delay slot, so there it becomes the `$gp` form. The pool base is
-   the word g_moby_l17_pool declared above as an int, reached here as a pointer under a second
+   the word g_moby_pool_start_l17 declared above as an int, reached here as a pointer under a second
    name. */
-extern u8 *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
 /* The object'vars state record up to the group word and the word stored beside it. */
 /* Walks the id list of the state'vars group and sets the state'vars mode word to 0x57 for every id
    that has an entity, stopping at the first that has none. */
@@ -31,7 +27,7 @@ extern u8 *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
 
 extern unsigned char g_moby_nibble_table[], g_grulch_reachable_flag, g_game_flag_table[];
 extern int g_current_map_index SDATA(D_001A79F0);
-extern EntityBaseGp *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
+extern EntityBaseGp *g_moby_pool_start_l17 __attribute__((sda));
 extern EntityBaseGp *entity_base_gp SDATA(D_L17_001B2C1C);
 extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
 extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index_pal(int,int);
@@ -89,7 +85,7 @@ void proximity_pickup_update_pal(Moby *moby)
                         if(*(int *)vars!=-1) {
                             ((unsigned short *)moby)[0x1a]|=1;
                             moby->in_view=0;
-                            moby_set_flag_bit(&entity_base_ptr[*vars],1);
+                            moby_set_flag_bit(&g_moby_pool_start_l17[*vars],1);
                             moby_set_state(moby,1,-1);
                         } else goto remove_self;
                     }

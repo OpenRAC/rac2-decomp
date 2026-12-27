@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/path.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/pad.h"
 #include "pvars/trooper.h"
@@ -21,26 +25,23 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "structs/impact.h"
+#include "structs/voice.h"
 
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void guard_spray_flame_sprites(u8 *);
 
 typedef struct TodanoPartnerBlock { float x[12]; } TodanoPartnerBlock;
-extern Impact g_impact_l12_queue[];
-extern u8 g_hero_prev_position[];
+extern Impact g_impact_queue_l12[];
+extern CameraSystem g_camera_l12;
 extern void InitStateDataWithPartner(u8 *);
 extern void enemy_apply_stored_values_helper(u8 *);
 extern void path_hand_state_to_nearest(u8 *);
 extern void guard_update_aim_point(u8 *);
 extern int weapon_select_aim_target(u8 *, int, float, float, int, int);
 
-extern u8 g_hero_l12_state_records[];
+extern Moby *g_moby_pool_start_l12 __attribute__((sda));
 
-extern s32 g_moby_list_start __attribute__((sda));
-
-extern s32 D_L12_001B2E9C_2;
-
-extern u16 *g_moby_l12_group_lists[];
+extern u16 *g_moby_group_lists_l12[];
 
 extern s32 g_current_map_index __attribute__((sda));
 
@@ -59,8 +60,8 @@ extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
 extern u32 g_object_state_flags_f;
 extern int g_partner_mode_words[] __attribute__((sda));
-extern int g_glow_resize_flags[] __attribute__((sda));
-extern u8 g_requirement_queue[];
+extern int g_weapon_wheel_slot_seven_l12[] __attribute__((sda));
+extern RequestQueue g_request_queue_l12;
 extern char *GetLocalizedString(int);
 extern void text_print_localized_formatted(int,int);
 
@@ -132,14 +133,14 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
     case 1:
         if (hero_is_reachable_for_count(self,10,2.5f)) {
             level_apply_index_for_key(self);
-            if (req_push_queue(g_requirement_queue,0x75)) {
-                req_launch_queued(g_requirement_queue);
+            if (req_push_queue(&g_request_queue_l12,0x75)) {
+                req_launch_queued(&g_request_queue_l12);
                 moby_set_state(self,2,-1);
             }
         }
         break;
     case 2:
-        g_glow_resize_flags[1] = 1;
+        g_weapon_wheel_slot_seven_l12[1] = 1;
         if (g_partner_mode_words[1] == 2) {
             self->in_view = 0;
             {
@@ -153,7 +154,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
             }
         }
         if (!game_is_either_mode_two()) {
-            g_glow_resize_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l12[1] = 0;
             self->in_view = 1;
             self->flags &= ~1;
             *(u16 *)(vars->partner+0x34) &= ~1;
@@ -174,14 +175,14 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
         else if (hero_is_reachable_for_count(self,10,2.5f)) {
             text_print_localized_formatted(0x27D4,-1);
             level_apply_index_for_key(self);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_requirement_queue,0x76)) {
-                req_launch_queued(g_requirement_queue);
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l12,0x76)) {
+                req_launch_queued(&g_request_queue_l12);
                 moby_set_state(self,5,-1);
             }
         }
         break;
     case 5:
-        g_glow_resize_flags[1] = 1;
+        g_weapon_wheel_slot_seven_l12[1] = 1;
         if (g_partner_mode_words[1] == 2) {
             self->in_view = 0;
             {
@@ -195,7 +196,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
             }
         }
         if (!game_is_either_mode_two()) {
-            g_glow_resize_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l12[1] = 0;
             self->in_view = 1;
             self->flags &= ~1;
             DeleteMoby(vars->partner);
@@ -275,11 +276,11 @@ void squirrel_alert_group(Moby *object) {
 
     if (object->group == 0xFF)
         return;
-    table = g_moby_l12_group_lists[object->group];
+    table = g_moby_group_lists_l12[object->group];
     if (table == 0)
         return;
     entry = table;
-    moby_base = g_moby_list_start;
+    moby_base = g_moby_pool_start_l12;
     do {
         u32 offset = (*(u16 *)entry & 0x7FFF) << 8;
 
@@ -290,28 +291,28 @@ void squirrel_alert_group(Moby *object) {
     } while (*entry++ >= 0);
 }
 
-extern s32 *g_path_zone_table[];
+extern LevelPath *g_paths_l12[];
 
 /* Finds the Mutant Test-Squirrel in a group whose zone contains the given object, wakes it up
    and makes it go for that object. */
 u8 *squirrel_alert_for_object(s32 index, Moby *obj)
 {
-    u16 *list = g_moby_l12_group_lists[index];
+    u16 *list = g_moby_group_lists_l12[index];
     u16 *entry;
-    u8 *found = 0;
+    Moby *found = 0;
 
     if (list == 0) {
         return 0;
     }
     entry = list;
     do {
-        Moby *rec = (u8 *)g_moby_list_start + (*entry & 0x7FFF) * 0x100;
+        Moby *rec = &g_moby_pool_start_l12[*entry & 0x7FFF];
 
         if (rec->oclass == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
             u8 *vars = rec->pvars;
-            s32 *zone = g_path_zone_table[*(s32 *)(vars + 0x138)];
+            LevelPath *zone = g_paths_l12[*(s32 *)(vars + 0x138)];
 
-            if (point_in_path_xy(obj->position, zone + 4, zone[0]) != 0) {
+            if (point_in_path_xy(obj->position, zone->points, zone->count) != 0) {
                 if (rec->state == 9) {
                     rec->flags = (rec->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
                     rec->collision = rec->pclass->collision;
@@ -331,7 +332,7 @@ u8 *squirrel_alert_for_object(s32 index, Moby *obj)
             }
         }
     } while ((s16)*entry++ >= 0);
-    return found;
+    return (unsigned char *)found;
 }
 
 /* Handles the guard being hurt. When it is hit or dies, it hands its helper objects over to
@@ -342,10 +343,10 @@ void guard_handle_hit_handover(Moby *moby) {
     if (!moby->behavior) InitStateDataWithPartner(moby);
     if (moby->hit_slot == MOBY_NO_HIT) {
         Moby *partner=vars->torso;
-        if (partner && partner->oclass==0x114B /* moby class 4427 */ && partner->state!=MOBY_FREE && partner->state!=MOBY_DELETED) {
+        if (partner && partner->oclass==MOBY_CLASS_TROOPER_TORSO && partner->state!=MOBY_FREE && partner->state!=MOBY_DELETED) {
             int index;
             if (partner->hit_slot!=255) {
-                Impact *slots=g_impact_l12_queue;
+                Impact *slots=g_impact_queue_l12;
                 index=partner->hit_slot;
                 if (slots[index].target==partner) {
                     moby->hit_slot=index;
@@ -414,7 +415,7 @@ void guard_handle_hit_handover(Moby *moby) {
             }
         }
     }
-    if(moby->in_view && fast_vec_dist(moby->position,g_hero_prev_position)<24.0f) {
+    if(moby->in_view && fast_vec_dist(moby->position,g_camera_l12.pos)<24.0f) {
         moby_update_ground_check(moby); moby->shadow_range=22;
     }
     weapon_select_aim_target(moby, vars->area, 0, 0, 0, 0);
@@ -425,8 +426,8 @@ void guard_handle_hit_handover(Moby *moby) {
    randomly when the guard is stunned. */
 void guard_aim_partner_hands(Moby *moby) {
     TrooperVars *vars=moby->pvars; float offset[4]; int i;
-    u8 *p=vars->torso;
-    if(p && *(short *)(p+0xAA)==0x114B /* moby class 4427 */ && p[0x20]!=254 && p[0x20]!=253) {
+    Moby *p=vars->torso;
+    if(p && p->oclass==0x114B /* moby class 4427 */ && p->state!=254 && p->state!=253) {
         moby_copy_color(moby,p);
         moby_transform_joint_to_world(moby,0,vars->torso->position);
         math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8, vars->torso_yaw, &vars->torso_turn_velocity, vars->move.turn_accel, vars->move.turn_braking, vars->move.max_turn_speed, 0);
@@ -470,7 +471,7 @@ void guard_clear_hit_value(Moby *object) {
     object->collision = 0;
     tracked = state->torso;
     if (tracked != 0) {
-        if (tracked->oclass == 0x114B /* moby class 4427 */) {
+        if (tracked->oclass == MOBY_CLASS_TROOPER_TORSO) {
             if (tracked->state != MOBY_FREE) {
                 if (tracked->state != MOBY_DELETED)
                     tracked->collision = 0;
@@ -488,7 +489,7 @@ void guard_restore_hit_value(Moby *object) {
                 object->collision = object->pclass->collision;
                 tracked = *(u8 **)&((TrooperVars *)object->pvars)->torso;
                 if (tracked != 0) {
-                    if (tracked->oclass == 0x114B /* moby class 4427 */) {
+                    if (tracked->oclass == MOBY_CLASS_TROOPER_TORSO) {
                         if (tracked->state != MOBY_FREE) {
                             if (tracked->state != MOBY_DELETED)
                                 tracked->collision = tracked->pclass->collision;
@@ -565,8 +566,7 @@ void spinning_effect_update_todano(Moby *object) {
     }
     object->rot[2] = FastAddRotations(object->rot[2], DEG(1));
     index = state->slot;
-    record = g_hero_l12_state_records + index * 0x70;
-    if (*(u8 **)(record + 0x88) != object || *(u8 *)(record + 0x74) == 0)
+    if (g_sound_state.voices[index].moby != object || g_sound_state.voices[index].state == 0)
         state->slot = PlayMobySound(0, 4, object);
     if (moby_get_hit(object, 0x10000, 0) != 0)
         DeleteMoby(object);

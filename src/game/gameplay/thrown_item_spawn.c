@@ -1,11 +1,12 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
 /* thrown_item_spawn - 292 bytes, 28 places.  Needs -mno-split-addresses (the
- * absolute load of g_game_time reuses $v1) and -frac2-qcopy (register-address
+ * absolute load of g_level_frame_count reuses $v1) and -frac2-qcopy (register-address
  * lq/sq for the position copy).  The chained zero keeps one $f1 for the four
  * float clears; the store order below is what sched1 turns into retail's. */
 
@@ -27,11 +28,11 @@ typedef struct {
     int x78;
 } Vars;
 
-extern int g_game_time;
+extern int g_level_frame_count;
 
 /* Creates the object the hero throws, at the given spot, owned by the thrower and with a small random spin. */
 unsigned char *thrown_item_spawn(int owner, void *pos) {
-    Moby *obj = (unsigned char *)CreateMoby(0x81F /* moby class 2079 */);
+    Moby *obj = (unsigned char *)CreateMoby(MOBY_CLASS_HELD_BOT);
     Vars *data;
 
     if (obj) {
@@ -50,7 +51,7 @@ unsigned char *thrown_item_spawn(int owner, void *pos) {
         data->x3C = math_random_float_range(PER_SEC(DEG(60)), PER_SEC(DEG(180)));
         data->x6C = data->x70 = data->x60 = data->x64 = 0.0f;
         data->x74 = 0;
-        data->x5C = g_game_time;
+        data->x5C = g_level_frame_count;
         data->x68 = -1;
         obj->collision = 0;
         refresh_moby_spatial_bounds(obj);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -20,11 +21,11 @@ extern void gfx_append_draw_list_packet_c(void);
 #include "enums/item_id.h"
 
 
-extern u8 *g_arena_menu_base;
-extern float g_hud_label_scale;
-extern int g_frame_l02_counter;
+extern UiState *g_ui_l02;
+extern float g_hud_scale_l02;
+extern int g_level_frame_count_l02;
 extern u8 g_item_slot_to_record[], g_game_flag_table[];
-extern WeaponRow g_weapon_l02_table[];
+extern WeaponRow g_weapon_table_l02[];
 extern u8 *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
@@ -50,7 +51,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 {
     int mode = g_hud_l02_mode;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     void *copy;
 
     if (mode == active)
@@ -73,49 +74,49 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
     float x3, next_x, x, fy, pulse, sc, z;
     WeaponRow *entry_record;
 
-    if (g_arena_menu_base == 0) return;
+    if ((unsigned char *)g_ui_l02 == 0) return;
     gfx_append_draw_list_packet_c();
     entry = 0x8710;
     state = object->pvars;
-    label = (char *)image_table_find(g_arena_menu_base + entry, 0x49);
+    label = (char *)image_table_find((unsigned char *)((u8 *)g_ui_l02 + entry), 0x49);
     x = (float)g_help_prompt_x;
     one = 1;
-    fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_label_scale, 0.5f, one);
+    fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_scale_l02, 0.5f, one);
     sc = 1.0f;
     z = 0.0f;
     gfx_draw_scaled_object_two_axes(label, g_help_l02_prompt_color_b, x, fy, g_help_prompt_scale, sc, z);
-    label = (char *)image_table_find(g_arena_menu_base + entry, 0x48);
+    label = (char *)image_table_find((unsigned char *)((u8 *)g_ui_l02 + entry), 0x48);
     x = (float)g_help_prompt_x;
-    fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_label_scale, 0.5f, 1);
+    fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_scale_l02, 0.5f, 1);
     gfx_draw_scaled_object_two_axes(label, g_help_l02_prompt_color_a, x, fy, g_help_prompt_scale, sc, z);
-    phase = g_frame_l02_counter % 50;
+    phase = g_level_frame_count_l02 % 50;
     if (phase >= 25) pulse = sc - (float)(phase - 25) * 0.04f;
     else pulse = (float)phase * 0.04f;
     color = FastTweenColor(g_help_l02_prompt_color_a, g_help_l02_prompt_color_b, pulse);
     if (enabled) {
         if (state->selected_challenge != 0) {
-            label = (char *)image_table_find(g_arena_menu_base + 0x8710, 0x4b);
+            label = (char *)image_table_find(g_ui_l02->images, 0x4b);
             x3 = (float)g_help_prompt_button_x;
             if (g_pad_state.held & PAD_LEFT) button_color = g_help_prompt_pressed_color; else button_color = color;
-            fy = (float)label_y(label, (float)g_help_prompt_button_y, g_hud_label_scale, 0.5f, 1);
+            fy = (float)label_y(label, (float)g_help_prompt_button_y, g_hud_scale_l02, 0.5f, 1);
             gfx_draw_scaled_object_two_axes(label, button_color, x3, fy, g_help_prompt_scale, 1.0f, 0.0f);
         }
         for (i = state->selected_challenge + 1; i < 14; i++) {
             if (g_game_flag_table[arena_get_challenge_save_index(*(int *)(g_arena_challenge_table_2[i] + 8))] == 0) continue;
             if (i >= 12 && !flag_is_byte_set()) continue;
             if (i == 7) {
-                entry_record = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                entry_record = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (entry_record->level == 0) continue;
             }
             if (i == 8) {
-                entry_record = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
+                entry_record = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                 if (entry_record->level == 0) continue;
             }
-            label = (char *)image_table_find(g_arena_menu_base + 0x8710, 0x4a);
+            label = (char *)image_table_find(g_ui_l02->images, 0x4a);
             one = 1;
             button_color = (g_pad_state.held & PAD_RIGHT) ? g_help_prompt_alt_color : color;
             next_x = (float)g_help_l02_prompt_next_x;
-            fy = (float)label_y(label, (float)g_help_l02_prompt_next_y, g_hud_label_scale, 0.5f, one);
+            fy = (float)label_y(label, (float)g_help_l02_prompt_next_y, g_hud_scale_l02, 0.5f, one);
             gfx_draw_scaled_object_two_axes(label, button_color, next_x, fy, g_help_prompt_scale, 1.0f, 0.0f);
             break;
         }

@@ -18,7 +18,7 @@ void bobbing_l11_platform_update_pal(Moby *object) {
     }
     switch (object->state) {
     case 0:
-        PlayMobySound(0, 0, (char *)object);
+        PlayMobySound(0, 0, object);
         object->state = 2;
         vars->phase = PI;
         vars->pause_phase = 0;
@@ -38,7 +38,7 @@ void bobbing_l11_platform_update_pal(Moby *object) {
         vars->pause_phase += PAL_SPEED(PER_SEC(DEG(90)));
         vars->phase = FastAddRotations(vars->phase, PAL_SPEED(PER_SEC(DEG(90))));
         if (vars->pause_phase >= (2 * PI)) {
-            PlayMobySound(0, 0, (char *)object);
+            PlayMobySound(0, 0, object);
             object->state = 2;
             vars->phase = PI;
             vars->pause_phase = 0;

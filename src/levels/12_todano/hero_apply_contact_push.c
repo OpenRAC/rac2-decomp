@@ -1,6 +1,7 @@
 /* Contact response (the level-12 copy of hero_handle_contact_hit's routine): pushes the hero along the contact direction. */
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,8 +13,8 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-extern Impact g_impact_l12_queue[];
-extern s32 g_hero_l12_control_mode __attribute__((sda));
+extern Impact g_impact_queue_l12[];
+extern s32 g_current_game_mode_l12 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
@@ -37,7 +38,7 @@ s32 hero_l12_apply_contact_push(s32 apply_response) {
     if (g_hero.invulnerable_frames != 0) {
         return 0;
     }
-    if (g_hero_l12_control_mode != 0) {
+    if (g_current_game_mode_l12 != 0) {
         return 0;
     }
     g_hero.damage_source_moby = 0;
@@ -45,7 +46,7 @@ s32 hero_l12_apply_contact_push(s32 apply_response) {
     if (moby->hit_slot == MOBY_NO_HIT) {
         return 0;
     }
-    e = &g_impact_l12_queue[moby->hit_slot];
+    e = &g_impact_queue_l12[moby->hit_slot];
     if (e->target != moby) {
         return 0;
     }
@@ -81,7 +82,7 @@ s32 hero_l12_apply_contact_push(s32 apply_response) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other = g_hero.damage_source_moby;
-        if (other != 0 && (other->oclass == 0x4EB /* moby class */ || other->oclass == 0x558 /* moby class */)) {
+        if (other != 0 && (other->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT /* moby class */ || other->oclass == MOBY_CLASS_FLEET_TURRET_SHOT /* moby class */)) {
             hero_l12_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }

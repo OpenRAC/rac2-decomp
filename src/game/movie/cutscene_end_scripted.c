@@ -19,7 +19,7 @@ extern MenuSystem g_menu_system;
 extern DialogueTalkState g_dialogue_talk_state MACRO_ADDR;
 extern int g_cutscene_active_flag __attribute__((section(".sdata")));
 extern int g_cutscene_letterbox_progress __attribute__((section(".sdata")));
-extern float g_screen_fade __attribute__((sda));
+extern float g_black_fade __attribute__((sda));
 extern int sceGsSyncV(int);
 
 /* Scene teardown: puts the transition word back to 5 unless it is 6 or 7,
@@ -44,7 +44,7 @@ void cutscene_end_scripted(void)
     g_view_params.fov = 0.63f;
     g_cutscene_active_flag = 0;
     g_cutscene_letterbox_progress = 0;
-    g_screen_fade = 0.0f;
+    g_black_fade = 0.0f;
     UpdateViewContext();
     for (i = 0; i < g_scene_playback_state.count; i++) {
         obj = g_scene_playback_state.objects[i];
@@ -56,8 +56,8 @@ void cutscene_end_scripted(void)
             DeleteMoby(obj);
         }
     }
-    { SceneEndRoot *owner = ((SceneEndRoot *)&g_hero);
-    if (owner->object) { DeleteMoby(owner->object); owner->object = 0; } }
+    { Hero *owner = ((SceneEndRoot *)&g_hero);
+    if (owner->items[2].moby) { DeleteMoby(owner->items[2].moby); owner->items[2].moby = 0; } }
     if (g_dialogue_talk_state.moby) g_dialogue_talk_state.moby->flags &= ~1;
     obj = g_menu_system.scene_moby;
     if (obj) { obj->flags &= ~1; g_menu_system.scene_moby = 0; }

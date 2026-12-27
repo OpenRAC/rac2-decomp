@@ -3,7 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
-extern unsigned char *g_moby_list[];
+extern Moby *g_target_list_l04[];
 
 /* Looks through the moby list for the nearest visible enemy or bomb in front of the shooter and returns it with the angles to aim at it. */
 unsigned char *bike_find_aim_target(Moby *shooter, VecQuad *origin, VecQuad *direction, float *yaw, float *pitch, float *height, float angle, float range)
@@ -18,7 +18,7 @@ unsigned char *bike_find_aim_target(Moby *shooter, VecQuad *origin, VecQuad *dir
     *yaw=fast_arc_tan(dirp[0],dirp[1]);
     *pitch=-fast_arc_tan(vec_length_xy(dirp),dirp[2]);
     { int index;
-    for(index=0;(candidate=g_moby_list[index])!=0;index++) {
+    for(index=0;(candidate=g_target_list_l04[index])!=0;index++) {
         int type;
         if((signed char)candidate->state<0)continue;
         type=candidate->oclass;

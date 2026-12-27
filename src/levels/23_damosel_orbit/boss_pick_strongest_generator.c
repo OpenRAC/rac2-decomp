@@ -9,13 +9,13 @@
      stored -1 stay two registers and 0.0f is loaded after the test;
    - the slots are read by index: walking a pointer swaps the counter and pointer registers. */
 
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 
 extern float g_mothership_hit_damage_floor __attribute__((nosda));
 
 /* Stores the index of the live slot with the greatest measure above the threshold (or -1). */
 void boss_pick_strongest_generator(void) {
-    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    char *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     int index;
     float best;
     int i;

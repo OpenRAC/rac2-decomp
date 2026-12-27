@@ -3,8 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern u8 *g_moby_l11_table __attribute__((sda));
-extern u8 *g_group_id_lists[];
+extern Moby *g_moby_pool_start_l11 __attribute__((sda));
+extern u8 *g_moby_group_lists_l11[];
 extern s32 arena_place_and_start_fighter_pal(u8 *obj, u8 *record);
 extern s32 arena_add_fighter_to_squad(u8 *obj, u8 *record);
 
@@ -15,20 +15,20 @@ s32 arena_activate_fighter_of_class_pal(Moby *obj, s32 id, s32 flag) {
     s32 index = state->crowd_list;
     u16 *cursor;
     Moby *record;
-    u8 *base;
+    Moby *base;
     u8 *list;
 
     if (index == 0xFF) {
         return 0;
     }
-    list = g_group_id_lists[index];
+    list = g_moby_group_lists_l11[index];
     if (list == 0) {
         return 0;
     }
     cursor = (u16 *)list;
-    base = g_moby_l11_table;
+    base = g_moby_pool_start_l11;
     do {
-        record = base + ((*cursor & 0x7FFF) << 8);
+        record = (unsigned char *)&base->bsphere[((*cursor & 0x7FFF)) * 64];
 
         if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED &&
             record->oclass == id && record->state == 1) {

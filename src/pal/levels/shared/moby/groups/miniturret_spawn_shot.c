@@ -1,7 +1,7 @@
 #include "names.h"
 #include "game/particles.h"
 #include "structs/pad.h"
-/* miniturret_spawn_shot_pal, the PAL copy of miniturret_spawn_shot: the same C, where wrap g_miniturret_shot_value PAL_FRAMES({e}). */
+/* miniturret_spawn_shot_pal, the PAL copy of miniturret_spawn_shot: the same C, where wrap g_miniturret_shot_param_l00 PAL_FRAMES({e}). */
 #include "common.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -18,7 +18,7 @@
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
 
 extern unsigned char g_miniturret_weapon_index[];
-extern int g_miniturret_shot_value __attribute__((sda));
+extern int g_miniturret_shot_param_l00 __attribute__((sda));
 
 typedef struct {
     VecQuad velocity;
@@ -65,12 +65,12 @@ char *miniturret_spawn_shot_pal(Vec4 *position, Vec4 *velocity)
         quaternion_to_rotation_basis(&quaternion, rotation);
         multiply_matrix3x3(object->rot_rows, rotation, object->rot_rows);
         work->owner = 0;
-        work->f60 = (&g_weapon_l00_table[g_miniturret_weapon_index[0]])->unk_58;
+        work->f60 = (&g_weapon_table_l00[g_miniturret_weapon_index[0]])->unk_58;
         work->f64 = 0;
         work->f50 = 0;
         work->f44 = 0;
         work->f4C = 1;
-        work->f40 = PAL_FRAMES(g_miniturret_shot_value);
+        work->f40 = PAL_FRAMES(g_miniturret_shot_param_l00);
         vec_clear_128(work->basis);
         *(float *)work->basis = 1;
         work->basis[2] = work->basis[0];

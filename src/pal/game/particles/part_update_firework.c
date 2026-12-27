@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 
 extern void part_kill(void *);
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern char *part_spawn_firework_spark(void *,void *,int,int,int,int,int,float,int,float);
 extern float g_frame_time_scale MACRO_ADDR;
 /* Updates a firework rocket or burst particle: it rises and splits into sparks, fades its colour, and dies after its life runs out (PAL: 50 Hz timings). */
@@ -53,7 +54,7 @@ quadratic = duration * 3.0f;
                 first = (-linear + root) / (quadratic + quadratic);
 second = (-linear - root) / (quadratic + quadratic);
 *(float *)(p + 0xC) = first > second ? first : second;
-                b=fast_vec_dist(p+16,g_camera_eye_state);
+                b=fast_vec_dist(p+16,(char *)g_camera.pos);
                 if(b<10.0f) *(float *)(p+0xC)*=b*0.075f+0.25f;
             }
         }
@@ -170,7 +171,6 @@ void part_update_flash_pal(char *p)
 }
 
 
-extern char g_camera_eye_state[];
 extern void part_kill(void *);
 
 /* Particle tick: drift the position along its anchor, or fade out. */
@@ -181,7 +181,7 @@ void part_update_anchored_fade_pal(Particle *p)
     if (((int *)pl)[1] == 0) {
         float v[4] __attribute__((aligned(16)));
         qcopy(p->position, ((Particle *)((void **)pl)[2])->position);
-        FastVecSub(v, g_camera_eye_state, p->position);
+        FastVecSub(v, g_camera.pos, p->position);
         vec_scale_to_length(v, v, 0.01f);
         FastVecAdd(p->position, p->position, v);
     } else if (FastDecTimer(&p->timer)) {

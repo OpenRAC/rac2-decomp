@@ -14,6 +14,7 @@
  */
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "pvars/space_ship.h"
 
 extern u8 * g_hud_l22_sprite_base MACRO_ADDR;
 extern int g_hud_label_mode MACRO_ADDR;
@@ -119,7 +120,7 @@ int DrawSpaceCombatHud(void) {
     union { u64 d[2]; u32 w[4]; } gradient_colors;
     u8 text_window[32];
     Moby *ship = g_space_hud_ship_moby;
-    u8 *pvars = ship->pvars;
+    SpaceShipVars *pvars = ship->pvars;
     int bar_y;
     int frame_one, icon_frame_one;
     int text_color;
@@ -162,7 +163,7 @@ int DrawSpaceCombatHud(void) {
     hud_draw_sprite_gradient(sprite, g_space_hud_gauge_icon_b_x, label_y(sprite, (float)g_space_hud_gauge_icon_b_y, g_hud_l22_scale, 0.5f, 1), g_space_hud_gauge_icon_b_width, g_space_hud_gauge_icon_b_height, g_hud_sprite_gradient); }
 
     {
-        float ratio = (float)g_hero.vehicle_hud_time / (float)*(short *)(pvars + 0x324);
+        float ratio = (float)g_hero.vehicle_hud_time / (float)pvars->hud_time_max;
         int x, width;
         gradient_colors.d[0] = g_space_hud_progress_bar_color;
         width = g_space_hud_bar_width;
@@ -174,7 +175,7 @@ int DrawSpaceCombatHud(void) {
         gfx_draw_screen_rectangle(x, bar_y, x + (int)(ratio * (float)width), bar_y + g_space_hud_bar_height, 0xFFFFF1, &gradient_colors);
     }
     {
-        float ratio = *(float *)(pvars + 0x20) / (float)g_space_ship_max_health;
+        float ratio = pvars->info.health / (float)g_space_ship_max_health;
         int right, width, height;
         gradient_colors.d[0] = g_space_hud_health_bar_color;
         width = g_space_hud_bar_width;
@@ -228,7 +229,7 @@ int DrawSpaceCombatHud(void) {
     if (g_pickup_message_kind != -1 && ship->behavior != 10) {
         switch (g_pickup_message_kind) {
         case 0: level_l00_call_module_handler_with_arg_9((int)GetLocalizedString(0x2FA3), -1); break;
-        case 2: GetLocalizedString(0x1241); resident_msg_box_init_localized(0x1241, *(short *)(pvars + 0x32C), -1); break;
+        case 2: GetLocalizedString(0x1241); resident_msg_box_init_localized(0x1241, pvars->second_ammo_step, -1); break;
         case 1: GetLocalizedString(0x1240); resident_msg_box_init_localized(0x1240, g_pickup_message_amount, -1); break;
         }
         ref_L22_003A5018_05 = 0;

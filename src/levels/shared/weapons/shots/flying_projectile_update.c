@@ -15,7 +15,7 @@ extern char *part_l13_spawn_flash(char *, int, int, int, int, int, int, int, flo
 extern void ref_L13_0040D930_01(void *, char *);
 extern void ref_L13_0040D930_00(void);
 extern float g_projectile_spin_speed __attribute__((sda));
-extern CollisionHit g_collision_l13_result;
+extern CollisionHit g_collision_hit_l13;
 /* Updates the flying projectile moby of class 3751: it moves forward, damages what it hits, and disappears after 240 frames or on impact. */
 void flying_projectile_update(Moby *obj)
 {
@@ -32,8 +32,8 @@ void flying_projectile_update(Moby *obj)
         make_hit_descriptor(v.collision, obj, 1, s, s->damage);
         *(unsigned short *)(v.collision + 0x1A) = (u16)obj->oclass;
         if (CollLine(obj->position, &v.end, 0, obj, v.collision)) {
-            if ((char *)g_collision_l13_result.moby) {
-                if ((char *)g_collision_l13_result.moby != s->owner) {
+            if (g_collision_hit_l13.moby) {
+                if ((char *)g_collision_hit_l13.moby != s->owner) {
                     qcopy(&v.scaled, s);
                     FastVecScale(&v.scaled, &v.scaled, 2.0f);
                     ((float *)&v.scaled)[3] = HIT_PUSH_MARK;
@@ -41,7 +41,7 @@ void flying_projectile_update(Moby *obj)
                     v.damage[0x19] = 1;
                     *(unsigned short *)(v.damage + 0x1A) = (u16)obj->oclass;
                     v.damage[0x18] = 0;
-                    coll_process_hit(&g_collision_l13_result.point.q, 0.3f, 0, obj, v.damage);
+                    coll_process_hit(&g_collision_hit_l13.point.q, 0.3f, 0, obj, v.damage);
                     moby_set_state(obj, 1, -1);
                     return;
                 }
@@ -53,7 +53,7 @@ void flying_projectile_update(Moby *obj)
                 v.damage[0x19] = 1;
                 *(unsigned short *)(v.damage + 0x1A) = (u16)obj->oclass;
                 v.damage[0x18] = 0;
-                coll_process_hit(&g_collision_l13_result.point.q, 0.6f, 0, obj, v.damage);
+                coll_process_hit(&g_collision_hit_l13.point.q, 0.6f, 0, obj, v.damage);
                 moby_set_state(obj, 1, -1);
                 return;
             }

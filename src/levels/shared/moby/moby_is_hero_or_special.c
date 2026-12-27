@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/hover_tank.h"
 #include "pvars/projectile4.h"
@@ -12,6 +14,7 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "game/render.h"
+#include "structs/gs_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawnVars {
@@ -21,21 +24,6 @@ typedef struct PartSpawnVars {
     /* 0x30 */ u8 pad_30[0x20];
     /* 0x50 */ f32 unk_50;
 } PartSpawnVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct Projectile2Vars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ u8 pad_40[0x10];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ u8 pad_54[0x8];
-    /* 0x5C */ f32 angle;
-} Projectile2Vars;
 
 typedef struct {
     char b0[16];
@@ -55,11 +43,11 @@ typedef struct {
     float v208, f212, f216, v220;
 } LOC;
 
-extern unsigned int g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 
-extern unsigned int g_track_entry_table[];
+extern unsigned int g_moby_group_lists_l09[];
 
-extern char *g_moby_record_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l09 __attribute__((sda));
 
 extern int moby_get_kind_slot(u8 *object);
 
@@ -71,33 +59,9 @@ extern char g_projectile_draw_callback[];
 
 extern char D_L09_001BF98C0[];
 
-extern char g_camera_l09_state[];
-
-extern void func_003AEFD0(void *out);
-
-extern float func_00316AC0(float lo, float hi);
-
-extern void func_002EA4D0(char *dst, char *src, char *extra, float f);
-
-extern int func_002E2828(int id);
-
-extern int func_00316A68(int lo, int hi);
-
-extern float func_002EAB28(float a, float b);
-
-extern float func_00316B88(float f);
-
-extern void func_002EACF0(char *dst, char *src);
-
-extern void func_002E6C68(char *dst, char *src, int flag);
+extern CameraSystem g_camera_l09;
 
 extern void part_spawn_spark_strips(char *object, char *v);
-
-extern void func_0031F728(char *object, char *a1, char *a2, float f1, float f2, float f3);
-
-extern void func_0031F7E0(char *object, char *a1, char *a2, float f1, float f2, float f3);
-
-extern float func_002EB478(float a, float b);
 
 extern int func_L09_0033E8B0_1(char *object, int index, void *out, int a, int b, float f);
 
@@ -111,13 +75,7 @@ extern char *SpawnExplosion(void *p, float f1, int a1, int a2, int a3, int a4, i
 
 extern void moby_update_ground_check(void *object);
 
-extern char g_camera_l09_position[];
-
 extern void DeleteMoby(void *entry);
-
-extern int func_L09_0033E690_1(char *object, int index, float value);
-
-extern int func_L09_00329178_1(char *object, int index, int value, int flag);
 
 extern void ref_L09_003F8858_00(char *object, int value);
 
@@ -140,66 +98,66 @@ int moby_is_hero_or_special(u8 *object)
 /* Looks up the entry for an index in the level table and checks it against the object. Returns 0 if there is no entry. */
 int path_check_entry_for_moby(char *object, int index)
 {
-    unsigned int entry;
+    LevelPath *entry;
 
     if (index == -1)
         return 0;
-    entry = g_path_l09_table[index];
+    entry = (unsigned int)g_paths_l09[index];
     if (entry == 0)
         return 0;
-    return path_follow_nodes(object, entry);
+    return path_follow_nodes(object, (unsigned int)entry);
 }
 
 /* Looks up the entry for an index in the level table and applies a count and a value to it for the object. Returns 0 if there is no entry. */
 int path_apply_entry_to_moby(char *object, int index, int count, int value)
 {
-    unsigned int entry;
+    LevelPath *entry;
 
     if (index == -1)
         return 0;
-    entry = g_path_l09_table[index];
+    entry = (unsigned int)g_paths_l09[index];
     if (entry == 0)
         return 0;
-    return path_set_follower_nodes(object, (void *)entry, count, value);
+    return path_set_follower_nodes(object, entry, count, value);
 }
 
 /* Looks up the entry for an index in the level table and measures the object against it. Returns -1 if there is no entry. */
 int path_measure_moby_against_entry(char *object, int index, float base)
 {
-    unsigned int entry;
+    LevelPath *entry;
 
     if (index == -1)
         return -1;
-    entry = g_path_l09_table[index];
+    entry = (unsigned int)g_paths_l09[index];
     if (entry == 0)
         return -1;
-    return vec_find_point_nearest_wanted_distance(object, (char *)entry, base);
+    return vec_find_point_nearest_wanted_distance(object, entry, base);
 }
 
 /* Looks up the entry for an index in the level table and returns its length. Returns -1 if there is no entry. */
 float path_get_entry_length(int index)
 {
-    unsigned int entry;
+    LevelPath *entry;
 
     if (index == -1)
         return -1.0f;
-    entry = g_path_l09_table[index];
+    entry = (unsigned int)g_paths_l09[index];
     if (entry == 0)
         return -1.0f;
-    return path_l01_compute_segment_lengths((void *)entry);
+    return path_l01_compute_segment_lengths(entry);
 }
 
 /* Looks up the entry for an index in the level table and steps one point along it in the given direction. Returns -1 if there is no entry. */
 int path_step_along_entry(char *object, int index, void *out, int current, int direction, float step)
 {
-    unsigned int entry;
+    LevelPath *entry;
 
     if (index == -1)
         return -1;
-    entry = g_path_l09_table[index];
+    entry = (unsigned int)g_paths_l09[index];
     if (entry == 0)
         return -1;
-    return AdvancePointAlongPolyline(object, entry, out, current, direction, step);
+    return AdvancePointAlongPolyline(object, (unsigned int)entry, out, current, direction, step);
 }
 
 /* Sets up the starting direction and size of a new projectile. */
@@ -222,10 +180,10 @@ void projectile_update_orientation(Moby *object)
     char *position = object->position;
     char *basis = &vars->unk_10;
 
-    vec_scale_to_length((char *)matrix, vars->velocity, 1.0f);
+    vec_scale_to_length(matrix, vars->velocity, 1.0f);
     math_build_axis_angle_quat(matrix, matrix, vars->angle);
     FastVecScale(basis, vars, vars->blast_radius);
-    vec_rotate_by_quaternion(basis, basis, (char *)matrix);
+    vec_rotate_by_quaternion(basis, basis, matrix);
     vars->unk_20[0] = -vars->unk_10;
     vars->unk_20[1] = -vars->unk_14;
     vars->unk_20[2] = -vars->unk_18;
@@ -250,8 +208,8 @@ void part_spawn_targeted_spark_quad(Moby *object)
     frame = object->pvars;
     sprite_reset_large_record(&local);
     local.v120 = GetEffectTextureDescriptor(11);
-    local.v128 = 0xFF9000000260LL;
-    local.v136 = 0x0000008000000048LL;
+    local.v128 = GS_TEX1_SMOOTH;
+    local.v136 = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     local.v112 = 0;
     color = (math_random_int_range(0x20, 0x30) << 24) + 0x103080;
     local.k0 = local.k1 = local.k2 = local.k3 = color;
@@ -268,10 +226,10 @@ void part_spawn_targeted_spark_quad(Moby *object)
     local.v200 = object->position[2];
     local.v204 = 1.0f;
     scale = math_random_float_range(0.35f, 0.45f) * frame->unk_50;
-    FastVecScale((char *)&local.b0, (char *)&local.b0, scale);
-    FastVecScale((char *)&local.b1, (char *)&local.b1, scale);
-    FastVecScale((char *)&local.b2, (char *)&local.b2, scale);
-    FastVecScale((char *)&local.b3, (char *)&local.b3, scale);
+    FastVecScale(&local.b0, &local.b0, scale);
+    FastVecScale(&local.b1, &local.b1, scale);
+    FastVecScale(&local.b2, &local.b2, scale);
+    FastVecScale(&local.b3, &local.b3, scale);
     draw_world_quad(&local, &local.m00, 0);
 }
 
@@ -281,7 +239,7 @@ void part_spawn_targeted_trail_sparks(Moby *object)
     LOC local;
     float pos[3];
     PartSpawnVars *frame = object->pvars;
-    HoverTankVars *data;
+    CameraSystem *data;
     float len;
     float scale;
     int color;
@@ -292,17 +250,17 @@ void part_spawn_targeted_trail_sparks(Moby *object)
     pos[1] += math_random_float_range(-0.1f, 0.1f) * frame->unk_50;
     pos[2] += math_random_float_range(-0.1f, 0.1f) * frame->unk_50;
     local.v120 = GetEffectTextureDescriptor(11);
-    local.v128 = 0xFF9000000260LL;
+    local.v128 = GS_TEX1_SMOOTH;
     local.v112 = 0;
     local.v136 = 0x0000008000000040LL | ((long long)(rand() % 2 + 1) << 2);
     color = math_random_int_range(0x40, 0x7F) << 24;
     local.v220 = 0.0f;
     local.k0 = local.k1 = local.k2 = local.k3 = color + 0x103080;
-    data = g_camera_l09_state;     /* the level's target point: three floats at +0x140 */
-    local.f216 = fast_arc_tan(data->aim.position[0] - pos[0],
-                               data->aim.position[1] - pos[1]);
-    len = vec_distance_xy(pos, &data->aim);
-    local.f212 = -fast_arc_tan(len, data->aim.position[2] - pos[2]);
+    data = &g_camera_l09;     /* the level's target point: three floats at +0x140 */
+    local.f216 = fast_arc_tan(data->pos[0] - pos[0],
+                               data->pos[1] - pos[1]);
+    len = vec_distance_xy(pos, data->pos);
+    local.f212 = -fast_arc_tan(len, data->pos[2] - pos[2]);
     local.v208 = math_random_angle();
     euler_to_matrix(&local.m00, &local.v208);
     local.v192 = pos[0];
@@ -333,26 +291,26 @@ int path_advance_index_and_move(Moby *object, int index) {
     int dir = value < frame->move.path_goal ? 1 : -1;
     float distance;
     int off;
-    unsigned int base;
+    LevelPath *base;
 
     frame->move.path_point =
         func_L09_0033E8B0_1(object, index, buf, value, dir, frame->move.max_speed * 10.0f);
-    base = g_path_l09_table[index];
+    base = (unsigned int)g_paths_l09[index];
     off = (frame->move.path_goal << 4) + 0x10;
-    distance = fast_vec_dist(object->position, base + off);
+    distance = fast_vec_dist(object->position, (unsigned int)((u8 *)base + off));
     return path_move_moby_turn_speed(object, buf, distance);
 }
 
 /* Starts the object moving along the level table entry for an index. Returns the current point, or -1 if there is no entry. */
 int path_start_moby_on_entry(Moby *object, int index, int value)
 {
-    unsigned int entry = g_path_l09_table[index];
+    LevelPath *entry = g_paths_l09[index];
     HoverTankVars *vars = object->pvars;
     int result;
 
     if (entry != 0) {
-        result = vec_find_point_nearest_wanted_distance(object->position, entry, 0.0f);
-        result = path_set_follower_nodes(object, entry, value, result);
+        result = vec_find_point_nearest_wanted_distance(object->position, (unsigned int)entry, 0.0f);
+        result = path_set_follower_nodes(object, (unsigned int)entry, value, result);
         return vars->move.path_point;
     }
     vars->move.path_point = 0;
@@ -384,7 +342,7 @@ void moby_destroy_with_explosion(Moby *object)
 void trooper_torso_update(Moby *object)
 {
     if (object->in_view != 0) {
-        if (fast_vec_dist(object->position, g_camera_l09_position) < 24.0f) {
+        if (fast_vec_dist(object->position, g_camera_l09.pos) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 0x16;
         }
@@ -427,7 +385,7 @@ void trooper_clear_value_self_torso(Moby *object)
 
     vars = object->pvars;
     object->collision = 0;
-    parent = (void *)vars->torso;
+    parent = vars->torso;
     if (parent == 0)
         return;
     if (parent->oclass != MOBY_CLASS_MEGACORP_TROOPER_TORSO)
@@ -449,7 +407,7 @@ void trooper_copy_owner_value_self_torso(Moby *moby)
     MobyClass *owner;
     TrooperVars *vars;
     Moby *linked;
-    int linkedOwner;
+    MobyClass *linkedOwner;
 
     if (moby == 0)
         return;
@@ -462,7 +420,7 @@ void trooper_copy_owner_value_self_torso(Moby *moby)
     vars = moby->pvars;
     moby->collision = owner->collision;
 
-    linked = (void *)vars->torso;
+    linked = vars->torso;
     if (linked == 0)
         return;
     if (linked->oclass != MOBY_CLASS_MEGACORP_TROOPER_TORSO)
@@ -472,8 +430,8 @@ void trooper_copy_owner_value_self_torso(Moby *moby)
     if (linked->state == MOBY_DELETED)
         return;
 
-    linkedOwner = (int)linked->pclass;
-    linked->collision = *(int *)(linkedOwner + 0x10);
+    linkedOwner = linked->pclass;
+    linked->collision = linkedOwner->collision;
 }
 
 /* Copies the color of one object onto another. */
@@ -493,7 +451,7 @@ void moby_destroy_linked(Moby *object)
     int i;
 
     if (descriptor->torso != 0) {
-        DeleteMoby((void *)descriptor->torso);
+        DeleteMoby(descriptor->torso);
         descriptor->torso = 0;
     }
     slots = (char *)descriptor + 0x2F0;
@@ -513,7 +471,7 @@ int path_is_entry_reachable(Moby *object, int index) {
     if (entry == 0 && index != -1) {
         int off = (frame->move.path_goal << 4) + 0x10;
 
-        if (vec_distance_xy(object->position, g_path_l09_table[index] + off) <
+        if (vec_distance_xy(object->position, (unsigned int)((u8 *)g_paths_l09[index] + off)) <
             frame->move.arrive_distance)
             entry = 1;
     }
@@ -528,12 +486,12 @@ void trooper_flag_legs_in_group(char *unused, int index)
 
     if (index == 0xFF)
         return;
-    entry = g_track_entry_table[index];
+    entry = g_moby_group_lists_l09[index];
     if (entry == 0)
         return;
-    idList = (unsigned short *)entry;
+    idList = entry;
     do {
-        Moby *target = g_moby_record_table + ((idList[0] & 0x7FFF) << 8);
+        Moby *target = &g_moby_pool_start_l09[idList[0] & 0x7FFF];
 
         if ((signed char)target->state >= 0 && target->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS)
             *(unsigned char *)((int)target->pvars + 0x2EA) = 1;

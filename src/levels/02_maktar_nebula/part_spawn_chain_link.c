@@ -9,7 +9,7 @@
 
 #include "structs/vector.h"
 
-extern ChainLinkPalette g_chain_link_palette;
+extern ChainLinkPalette g_particle_texture_table_l02;
 
 /* Creates one link of the glowing chain, joins it to the previous link and returns it. */
 char *part_spawn_chain_link(VecQuad *pos, char *prev, int flag, float scale) {
@@ -35,11 +35,11 @@ char *part_spawn_chain_link(VecQuad *pos, char *prev, int flag, float scale) {
         }
         if (flag == 0)
             *(short *)(tail + 0x1E) = 0xFF;
-        node->texture = g_chain_link_palette.ids_078[0];
+        node->texture = g_particle_texture_table_l02.ids_078[0];
         if (prev != 0) {
             ptail = prev + 0x20;
             if (node->texture == *(u8 *)(prev + 2))
-                node->texture = g_chain_link_palette.ids_078[1];
+                node->texture = g_particle_texture_table_l02.ids_078[1];
             *(char **)(tail + 0x10) = prev;
             *(char **)(ptail + 0x14) = node;
         } else {

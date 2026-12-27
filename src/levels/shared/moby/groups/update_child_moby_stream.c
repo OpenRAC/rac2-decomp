@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -44,7 +45,7 @@ void UpdateChildMobyStream(Moby *moby)
     int i;
     VecQuad shift;
 
-    if (moby->oclass == 0xCEF /* moby class 3311 */) {
+    if (moby->oclass == MOBY_CLASS_CHILD_MOBY_STREAM) {
         first = -2;
         spacing = 0.85f;
         start = -2;

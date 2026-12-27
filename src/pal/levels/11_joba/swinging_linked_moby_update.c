@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "structs/hero.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -8,16 +10,9 @@
 
 #include "pvars/swinging_linked.h"
 #include "structs/moby.h"
-extern s32 joba_enemy_is_active(u8 *arg0);
-extern u8 g_sound_l11_slot_table[];
-extern u8 g_camera_l11_position[];
-extern s32 g_hero_control_locked __attribute__((sda));
-extern s32 g_hero_l11_input_blocked __attribute__((sda));
-extern u8 g_hero_l11_position[];
-extern u8 *g_moby_l11_table[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[][16];
-
 
 /* Steps a seven-state swing, easing the angle at 0xF0 between -90 and -75/-85 degrees, then
    places the linked table entity at this one's position, offset along two of its axes. */
@@ -25,7 +20,7 @@ void swinging_linked_moby_update_pal(u8 *moby) {
     f32 up_offset[4], side_offset[4];
     Moby *swing = moby;
     SwingingLinkedVars *vars = swing->pvars;
-    Moby *linked = g_moby_l11_table[0] + vars->linked_moby * 256;
+    Moby *linked = &g_moby_pool_start_l11[0][vars->linked_moby];
     u8 *linked_pos;
 
     switch (swing->state) {

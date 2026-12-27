@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
@@ -9,9 +10,9 @@
 #include "game/math.h"
 #include "globals/firefly_radius_record.h"
 
-extern char *g_path_l01_table[];
-extern int g_oozla_intro_stage;
-extern FireflyRadiusRecord *g_firefly_radius_record;
+extern LevelPath *g_paths_l01[];
+extern int g_level_frame_count_l01;
+extern FireflyRadiusRecord *g_areas_l01;
 extern char g_str_firefly_default[] SDATA(D_L01_001AFE38);
 extern void moby_update_floor_and_ceiling_heights(void *);
 
@@ -22,7 +23,7 @@ void mutant_firefly_init(Moby *moby)
     float radius_value;
     FireflyRadiusRecord *record;
 
-    if (!g_oozla_intro_stage) *(s32 *)vars->group_count = 0;
+    if (!g_level_frame_count_l01) *(s32 *)vars->group_count = 0;
     qcopy(vars->ground_point, moby->position);
     moby_update_floor_and_ceiling_heights(moby);
     radius_value = 0.0f;
@@ -30,20 +31,20 @@ void mutant_firefly_init(Moby *moby)
     vars->info.look_height = FloatToInt(4.0f);
     vars->update_distance = moby->update_dist;
     if (vars->near_record != -1) {
-        record = g_firefly_radius_record;
+        record = g_areas_l01;
         record += vars->near_record;
         radius_value = record->radius;
     }
     if (radius_value > 0.0f) moby->update_dist = FloatToInt(radius_value + 2.0f);
     vars->update_distance = vars->full_update_distance = moby->update_dist;
     if (vars->far_record != -1) {
-        record = g_firefly_radius_record;
+        record = g_areas_l01;
         record += vars->far_record;
         radius_value = record->radius;
     }
     if (radius_value > 0.0f) vars->update_distance = FloatToInt(radius_value + 2.0f);
-    if (vars->shape_index != -1) path_l01_compute_segment_lengths(g_path_l01_table[vars->shape_index]);
-    if (vars->chase_path != -1) path_l01_compute_segment_lengths(g_path_l01_table[vars->chase_path]);
+    if (vars->shape_index != -1) path_l01_compute_segment_lengths(g_paths_l01[vars->shape_index]);
+    if (vars->chase_path != -1) path_l01_compute_segment_lengths(g_paths_l01[vars->chase_path]);
     vars->blocks.reaction = ((char *)&vars->reaction.fade.timer);
     vars->reaction.state = 9;
     vars->reaction.radius = 0.3f;

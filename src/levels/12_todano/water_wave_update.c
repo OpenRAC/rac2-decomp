@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/collision.h"
@@ -40,9 +41,9 @@ typedef struct ThrownShardVars {
 extern Matrixgp g_water_wave_matrix __attribute__((sda));
 /* The initialization uses GP addressing; updates use absolute field addresses. */
 extern Matrixgp matrixGP SDATA(D_L12_001AEE40);
-extern int g_water_wave_state_id __attribute__((sda));
-extern int g_frame_l12_counter[] __attribute__((sda));
-extern float g_water_wave_position[4] __attribute__((aligned(16), sda));
+extern int g_height_plane_active_l12 __attribute__((sda));
+extern int g_level_frame_count_l12[] __attribute__((sda));
+extern float g_height_plane_l12[4] __attribute__((aligned(16), sda));
 extern float g_water_wave_speed_min SDATA(D_L12_001AEF4C);
 extern float g_water_wave_speed_max SDATA(D_L12_001AEF50);
 extern void gfx_draw_water_wave_strips(void *);
@@ -51,15 +52,9 @@ extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_shard_model_id __attribute__((sda));
-extern int g_water_l12_ripple_state __attribute__((sda)), g_water_l12_ripple_param __attribute__((sda));
-extern CollisionHit g_collision_l12_result;
-extern WeaponRow g_weapon_l12_table[];
-
-extern char *g_trail_slice_state;
-
-extern float g_scene_tuning_floats;
-
-extern float g_scene_tuning_float_extra;
+extern int g_ripple_surfaces_l12 __attribute__((sda)), g_ripple_surface_count_l12 __attribute__((sda));
+extern CollisionHit g_collision_hit_l12;
+extern WeaponRow g_weapon_table_l12[];
 
 /* Moby class 4944 update. Slowly shifts four wave offsets back and forth so the water surface
    drawing ripples, and drops the drawing when the hero gets close. */
@@ -97,11 +92,11 @@ void water_wave_update(Moby *object)
         break;
     case 1:
         gfx_add_draw_callback_first(gfx_draw_water_wave_strips, object);
-        g_water_wave_state_id = state_id;
-        qcopy(g_water_wave_position, g_hero.motion.pos);
+        g_height_plane_active_l12 = state_id;
+        qcopy(g_height_plane_l12, g_hero.motion.pos);
         g_hero.dive_lockout = 5;
-        g_water_wave_position[3] = 48.0f;
-        g_water_wave_position[2] = FastSin((float)(g_frame_l12_counter[0] % 360) * 0.017444445f - 3.14f) * 0.25f + 59.5f;
+        g_height_plane_l12[3] = 48.0f;
+        g_height_plane_l12[2] = FastSin((float)(g_level_frame_count_l12[0] % 360) * 0.017444445f - 3.14f) * 0.25f + 59.5f;
         state->offset += state->step;
         if (state->offset >= 8.0f) state->offset -= 8.0f;
         wave_a = FastSin(state->phase_a * 3.14159f) * 0.01f;
@@ -158,7 +153,7 @@ void falling_spark_update(Moby *obj) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_weapon_l12_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_table_l12[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -170,14 +165,14 @@ void falling_spark_update(Moby *obj) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_water_l12_ripple_state, g_water_l12_ripple_param, 1,
+            RippleDisturb(g_ripple_surfaces_l12, g_ripple_surface_count_l12, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
             vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
-            frame.position.f[2] = g_collision_l12_result.point.f[2];
+            frame.position.f[2] = g_collision_hit_l12.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
                 effect[0x23] = 0x70;
@@ -194,36 +189,36 @@ void falling_spark_update(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), life);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the &g_collision_l12_result record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_hit_l12 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Moby *model;
             Moby *hit;
-            hit = g_collision_l12_result.moby;
+            hit = g_collision_hit_l12.moby;
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    model = g_collision_l12_result.moby;
+                    model = g_collision_hit_l12.moby;
                     if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &g_collision_l12_result.point);
-                        reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
+                        qcopy(obj->position, &g_collision_hit_l12.point);
+                        reflect_vector(&frame.velocity, vars, &g_collision_hit_l12.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                        vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_hit_l12.normal, 1.0f);
                     }
                 }
             } else {
-                if (g_collision_l12_result.surface >= 1) {
+                if (g_collision_hit_l12.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &g_collision_l12_result.point);
-                    reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
+                    qcopy(obj->position, &g_collision_hit_l12.point);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l12.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l12.normal, 1.0f);
                 }
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
     }
     if (obj->command) {
         effect_slot_free(vars->unk_1C);
@@ -255,7 +250,7 @@ void thrown_shard_update(Moby *obj) {
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_weapon_l12_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_table_l12[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -265,35 +260,35 @@ void thrown_shard_update(Moby *obj) {
     frame.packet.strength = 1;
     vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        hit_moby = g_collision_l12_result.moby;
+        hit_moby = g_collision_hit_l12.moby;
         if (hit_moby) {
             Moby *model;
             if ((hit_moby != g_hero.moby && hit_moby->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
-                model = g_collision_l12_result.moby;
+                model = g_collision_hit_l12.moby;
                 if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &g_collision_l12_result.point;
+                        Vec4 *source = &g_collision_hit_l12.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l12.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l12.normal, 1.0f);
                 }
             }
         } else {
-            if (g_collision_l12_result.surface > 0) {
+            if (g_collision_hit_l12.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &g_collision_l12_result.point);
-                reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
+                qcopy(position, &g_collision_hit_l12.point);
+                reflect_vector(&frame.velocity, vars, &g_collision_hit_l12.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_hit_l12.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
     }
     if (obj->command) {
         effect_slot_free(vars->unk_1C);

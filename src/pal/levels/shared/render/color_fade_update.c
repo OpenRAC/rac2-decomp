@@ -8,14 +8,14 @@
 #include "pvars/color.h"
 #include "structs/moby.h"
 
-extern CameraSystem g_camera_l00_state;
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
+extern CameraSystem g_camera_l00;
 extern void set_shrub_color(char *, int, int, int);
 extern void ref_L00_003F3160_00(void *, void *);
 extern void gfx_draw_lit_group_points(char *);
 extern int g_tie_group_count __attribute__((sda));
-extern unsigned short **g_level_reloc_record __attribute__((sda));
-extern unsigned char *g_tie_table __attribute__((sda));
+extern unsigned short **g_instance_groups __attribute__((sda));
+extern unsigned char *g_tie_table_l00 __attribute__((sda));
 
 /* A three-state object whose record (the pointer at +0x68) carries a group index at +0, two
    RGB triples and two RGBA quadruples as separate bytes, a packed colour at +0x10 and a few
@@ -43,7 +43,7 @@ void color_l00_fade_update_pal(Moby *obj)
     switch (obj->state) {
     case 0:
         group = vars->group;
-        if (group >= g_tie_group_count || g_level_reloc_record[group] == 0 || group == -1) {
+        if (group >= g_tie_group_count || g_instance_groups[group] == 0 || group == -1) {
             DeleteMoby(obj);
             return;
         }
@@ -73,12 +73,12 @@ void color_l00_fade_update_pal(Moby *obj)
         if (vars->unk_40 == 0.0f && vars->unk_44 == 0.0f &&
             vars->unk_48 == 0.0f)
             vars->is_started = 1;
-        ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, obj);
+        ref_L00_003F3160_00(gfx_draw_lit_group_points, obj);
         obj->state = 2;
         return;
     case 1:
         if (vars->cuboid_index != -1) {
-            if (IsPointInCuboid(&g_camera_l00_state.pos[0], vars->cuboid_index) == 0)
+            if (IsPointInCuboid(g_camera_l00.pos, vars->cuboid_index) == 0)
                 return;
         }
         angle = FastAddRotations(vars->angle, vars->angle_speed);
@@ -95,19 +95,19 @@ void color_l00_fade_update_pal(Moby *obj)
         }
         if (vars->red == prev_color)
             return;
-        group_list = g_level_reloc_record[vars->group];
+        group_list = g_instance_groups[vars->group];
         r = vars->red & 0xFF;
         g = (vars->red >> 8) & 0xFF;
         b = (vars->red >> 16) & 0xFF;
-        for (; group_list != 0 && ((short)group_list[-1] >= 0 || group_list == g_level_reloc_record[vars->group]) &&
-               (tie = g_tie_table + ((*group_list & 0x7FFF) << 5)) != 0;
+        for (; group_list != 0 && ((short)group_list[-1] >= 0 || group_list == g_instance_groups[vars->group]) &&
+               (tie = g_tie_table_l00 + ((*group_list & 0x7FFF) << 5)) != 0;
              group_list++)
-            set_shrub_color((char *)tie, r, g, b);
+            set_shrub_color(tie, r, g, b);
         return;
     case 2:
         if (vars->cuboid_index == -1 ||
-            IsPointInCuboid(&g_camera_l00_state.pos[0], vars->cuboid_index) != 0)
-            ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, obj);
+            IsPointInCuboid(g_camera_l00.pos, vars->cuboid_index) != 0)
+            ref_L00_003F3160_00(gfx_draw_lit_group_points, obj);
         return;
     }
 }

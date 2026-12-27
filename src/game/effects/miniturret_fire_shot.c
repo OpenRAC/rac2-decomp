@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -21,7 +22,7 @@ void miniturret_fire_shot(Moby *moby)
 {
     V4_F305058 up_dir, target_pos, shot_velocity, muzzle_pos, target_motion;
     MiniturretVars *vars = moby->pvars;
-    char *target_info;
+    TargetInfo *target_info;
     Moby *target;
     float speed;
     WeaponRow *weapon_def;
@@ -31,11 +32,11 @@ void miniturret_fire_shot(Moby *moby)
     if (vars->timer_5C == 0.0f) {
         if (vars->recoil_frames != 0) {
             if ((void *)vars->target != 0) {
-                target_info = moby_get_target_info((void *)vars->target);
-                target = (void *)vars->target;
+                target_info = moby_get_target_info(vars->target);
+                target = vars->target;
                 qcopy(target_pos, target->position);
-                if (target_info != 0) {
-                    FastVecScale(target_motion, target->rot_rows[2], *(float *)(target_info + 0x10));
+                if ((char *)target_info != 0) {
+                    FastVecScale(target_motion, target->rot_rows[2], target_info->aim_height);
                     FastVecAdd(target_pos, target_pos, target_motion);
                 }
                 weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);

@@ -6,6 +6,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "structs/world_quad.h"
+#include "pvars/wavy_link.h"
 
 /* -g is the file's reason to exist: its line labels give the second division below the two nops
    retail has in front of it, so the first division must stay on one line with its multiply. */
@@ -26,7 +27,7 @@ void gfx_draw_wavy_link_strip(Moby *m)
     float wave[4] __attribute__((aligned(16)));
     float view[4] __attribute__((aligned(16)));
     float width[4] __attribute__((aligned(16)));
-    char *data;
+    WavyLinkVars *data;
     float distance, progress, step, phase, factor, timewave;
     float thickness = 0.05f;
     if (!m) return;
@@ -34,7 +35,7 @@ void gfx_draw_wavy_link_strip(Moby *m)
     if (!data) return;
     strip.tex0 = GetEffectTextureDescriptor(15);
     strip.colors[0] = strip.colors[1] = strip.colors[2] = strip.colors[3] = 0x80808080;
-    strip.tex1 = 0xFF9000000260UL;
+    strip.tex1 = GS_TEX1_SMOOTH;
     strip.clamp = GS_CLAMP_EDGE;
     strip.alpha = 0xFF00000044UL;
     strip.uv[0][0] = 0; strip.uv[0][1] = 0;
@@ -42,7 +43,7 @@ void gfx_draw_wavy_link_strip(Moby *m)
     strip.uv[2][0] = 0; strip.uv[2][1] = 1;
     strip.uv[3][0] = 1; strip.uv[3][1] = 1;
     moby_transform_joint_to_world(m, 0, origin);
-    qcopy(start, *(char **)(data + 0x14) + 0x10);
+    qcopy(start, *(char **)(&data->target) + 0x10);
     qcopy(current, start);
     FastVecSub(direction, origin, start);
     progress = 0;
@@ -55,18 +56,18 @@ void gfx_draw_wavy_link_strip(Moby *m)
     qcopy(strip.corners[2], start);
     strip.corners[0][2] -= thickness;
     strip.corners[2][2] += thickness;
-    factor = FastCos(FastNormalizeAngle(*(float *)(data + 0x18)));
+    factor = FastCos(FastNormalizeAngle(data->angle));
     while (progress < distance) {
         step = 0.2f;
         if (distance - progress < step) step = distance - progress;
         progress += step;
         phase = PI; phase = progress * phase; timewave = FastSin(phase / distance);
-        thickness = phase / *(float *)(data + 0x1C);
+        thickness = phase / data->length;
         thickness = FastNormalizeAngle(thickness);
         thickness = FastSin(thickness);
         thickness *= timewave;
         thickness *= factor;
-        thickness *= *(float *)(data + 0x20);
+        thickness *= data->thickness;
         vec_scale_to_length(direction, direction, step);
         FastVecAdd(current, current, direction);
         qcopy(strip.corners[1], current);

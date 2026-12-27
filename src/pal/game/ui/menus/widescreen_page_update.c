@@ -4,7 +4,6 @@
 #include "structs/pad.h"
 #include "game/gameplay.h"
 
-extern MenuSystem g_menu_system;
 extern int resident_widescreen_screen_update(int);
 
 /* Handles input for a menu page: confirms the selection, closes on a button press, otherwise passes the buttons on (PAL). */

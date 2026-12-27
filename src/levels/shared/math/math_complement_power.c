@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby_trail.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,25 +16,15 @@ extern void gfx_project_world_point_to_screen(void *screen_out, void *world_pos)
 #define RAC2_T_SRC_F66766F2B
 #define RAC2_T_LIST_F66766F2B
 
-
 typedef struct {
     Vec4f r[4];
 } M4;
 
 extern void euler_to_matrix(M4 *, Vec4f *);
 
-#ifndef RAC2_T_V4TI_F36D8A248
-#define RAC2_T_V4TI_F36D8A248
-#endif
-
 extern void multiply_matrix(M4 *, M4 *, Vec4f *);
 
 extern void mat_get_euler_angles(M4 *, Vec4f *);
-
-typedef int BatchA_A06_s32;
-
-typedef short BatchA_A06_BatchAs16;
-
 
 typedef struct {
     char pad0[256];       /* 0   */
@@ -53,7 +44,6 @@ typedef struct SmallSlotReset128Owner {
     int active_14c;
 } SmallSlotReset128Owner;
 
-
 typedef struct {
     u8 prefix[0x40];
     void *payload;
@@ -65,9 +55,7 @@ typedef struct {
     u8 tail[3];
 } GornRecordWrite64;
 
-
 extern float fast_subtract_rotations(float a, float b);
-
 
 extern void euler_to_matrix(M4 *, Vec4f *);
 
@@ -75,31 +63,22 @@ extern void multiply_matrix(M4 *, M4 *, Vec4f *);
 
 extern void mat_get_euler_angles(M4 *, Vec4f *);
 
-
 extern void DeleteMoby(void *object);
 
-extern u8 g_level_slot_table;
+extern u8 g_effect_record_table_2_l00;
 
 extern s32 g_double_buffer_index __attribute__((sda));
 
-
 extern void moby_update_ground_check(void);
 
-
 extern int moby_is_in_special_class_range(char *);
-
 
 extern int g_screen_offset_x __attribute__((sda));
 
 extern int g_screen_offset_y __attribute__((sda));
 
-
 extern void gravity_get_up_direction(char *, char *, int);
 
-extern int g_hero_height_zone_active;
-
-
-extern void func_L00_003252C8_1(u8 *) __asm__("func_L00_003252C8");
 
 extern void gravity_offset_position(void *, float *, float *, float);
 
@@ -108,7 +87,6 @@ extern void mat_align_to_dir(void *, void *, void *);
 extern void resident_msg_box_init_localized(void);
 
 extern unsigned char g_game_flag_table[];
-
 
 #ifndef RAC2_T_V4_F36D8A248
 #endif
@@ -123,7 +101,6 @@ extern unsigned char g_game_flag_table[];
 #endif
 
 /* Measured partial layouts; original type and game roles are unknown. */
-
 
 ASM_FUNC("asm/levels", compute_moby_joint_matrices_spr);
 
@@ -178,14 +155,12 @@ void math_blend_vec3_sine_ease(float *result, float *from, float *to, float phas
     result[2] = FastAddRotations(from[2], fast_subtract_rotations(to[2], from[2]) * weight);
 }
 
-
 /* True only when the pending object exists and its inner flag is set. */
 s32 level_has_pending_inner_flag(char *object) {
     if (*(s32 **)(object + 0x98) != 0 && *(s32 *)(*(char **)(object + 0x98) + 8) != 0)
         return 1;
     return 0;
 }
-
 
 /* Calls the engine routine that resets the shared effect state. */
 void part_reset_state(void)
@@ -199,12 +174,10 @@ int math_lerp_int_fraction(int from, int to, float fraction)
     return FastTweenColor(from, to, fraction);
 }
 
-
 /* Moves a whole number part of the way toward another one. */
 int math_lerp_int(int from, int to, float fraction) {
     return from + FloatToInt((float)(to - from) * fraction);
 }
-
 
 /* Blends three components of a vector into a second one: for every component that is
    negative the two vectors are mixed through a helper, scaled by the angle between them
@@ -234,13 +207,12 @@ void coll_push_vector_from_negative_axes(VecQuad *basis, VecQuad *vec)
     }
 }
 
-
 /* Tells if an object is missing or has the class 502 identity; objects that fail the engine check count as true. */
 int moby_is_missing_or_class_502(Moby *moby) {
     if (moby == 0)
         return 0;
     if (moby_is_in_special_class_range((char *)moby) != 0)
-        return *(const signed short *)&moby->oclass == 0x1F6 /* moby class 502 */;
+        return *(const signed short *)&moby->oclass == MOBY_CLASS_METAL_CRATE;
     return 1;
 }
 
@@ -251,10 +223,8 @@ int moby_is_ammo(Moby *moby) {
     return *(const signed short *)&moby->oclass == MOBY_CLASS_AMMO;
 }
 
-
 /* coll_point_inside_record_volume only matches when this unit is built -G8 (its object table load comes
    out of $gp there), so its body lives in level_clear_counter_list.c. */
-
 
 /* builds two 64-byte blocks from a 3-float vector and from a vector inside the caller object, combines them, then scales one block again from the same source vector */
 void mat_apply_offset_to_object(Moby *object, f32 x, f32 y, f32 z) {
@@ -307,7 +277,7 @@ void moby_trail_add_copy(List *list, int color, int slot, float weight)
     newItem->flags = 2058;
     newItem->update_dist = 0;
     newItem->collision = 0;
-    if (itemKind == 0)
+    if (itemKind == MOBY_CLASS_RATCHET)
         newItem->lod_dist = 0;
     newItem->alpha = color;
 
@@ -332,7 +302,6 @@ void moby_trail_end(SmallSlotReset128Owner *owner)
         owner->active_14c = 0;
     }
 }
-
 
 /* Write a payload pointer in the first selector/key record before the list terminator */
 void level_set_record_payload_by_key(GornRecordWrite64 *entry, u32 wantedSelector,
@@ -385,7 +354,6 @@ Lzero:
     return 0;
 }
 
-
 extern u8 *moby_get_or_find_target(void *, void *, f32, f32, f32, f32, f32, int);
 
 /* Returns the current target, or searches for a new one with the given cone and range, starting
@@ -398,12 +366,11 @@ u8 *part_start_effect_in_front_of_hero(void *direction, int allow_special, f32 c
     return moby_get_or_find_target(origin, direction, cone_angle, vertical_angle, range, vertical_min, angle_min, allow_special);
 }
 
-
 /* Turns a local offset into a world position for an object. */
-void vec_local_offset_to_world(Moby *object, char *out, float x, float y, float z) {
-    *(float *)out = x;
-    *(float *)(out + 4) = y;
-    *(float *)(out + 8) = z;
+void vec_local_offset_to_world(Moby *object, float *out, float x, float y, float z) {
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
     matrix_mul_vec3(out, out, object->rot_rows);
     FastVecScale(out, out, object->scale);
     FastVecAdd(out, out, object->position);
@@ -412,7 +379,7 @@ void vec_local_offset_to_world(Moby *object, char *out, float x, float y, float 
 /* Passes an object's position area on to an engine routine. */
 void moby_forward_position_call(Moby *object, void *output, int mode)
 {
-    gravity_get_up_direction(object->position, (char *)output, mode);
+    gravity_get_up_direction(object->position, output, mode);
 }
 
 /* vec_clear_or_compute (flag-routed handler, reads the caller's a1) is a near miss:
@@ -420,7 +387,7 @@ void moby_forward_position_call(Moby *object, void *output, int mode)
 /* Calls the flag-routed handler on an object's inner data. */
 void moby_call_handler_on_inner_data(u8 *object)
 {
-    func_L00_003252C8_1(object + 0x10);
+    vec_clear_or_compute(object + 0x10);
 }
 
 /* Mixes two things on an object's inner data by a given amount. */
@@ -429,14 +396,12 @@ void moby_mix_on_inner_data(Moby *object, float *first, float *second, float amo
     gravity_offset_position(object->position, first, second, amount);
 }
 
-
 /* Flips a vector around and passes it on with another one. */
 void vec_negate_and_forward(void *dest, void *vec, void *other) {
     int negated[4];
     FastVecScale(negated, vec, -1.0f);
     mat_align_to_dir(dest, negated, other);
 }
-
 
 /* stores a wrapped angle back into the caller field and forwards its [0,1] rescaled value (x*0.5+0.5) with two pointer arguments to a second callee */
 int math_update_angle_and_blend(f32 *angle, s32 argA, s32 argB, f32 delta) {
@@ -450,7 +415,6 @@ int math_update_angle_and_blend(f32 *angle, s32 argA, s32 argB, f32 delta) {
 void math_store_angle_update_result(Moby *object, f32 *angle, s32 argA, s32 argB, f32 delta) {
     object->glow_color = math_update_angle_and_blend(angle, argA, argB, delta);
 }
-
 
 /* Calls the engine routine that resets effects. */
 void part_reset_effects(void)
@@ -481,10 +445,9 @@ void moby_set_flag_bit(Moby *object, int enable) {
         object->pending_flags &= 0xFB;
 }
 
-
 /* Clears every entry in a big table of slots so each one is empty. */
 void level_clear_slot_table(void) {
-    u8 *slot = &g_level_slot_table;
+    u8 *slot = &g_effect_record_table_2_l00;
     u8 *limit = slot + 0x14860;
 
     g_double_buffer_index = 0;

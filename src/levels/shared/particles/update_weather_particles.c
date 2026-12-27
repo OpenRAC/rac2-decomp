@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -19,10 +20,10 @@ enum WeatherType { WEATHER_RAIN = 0, WEATHER_LIGHT = 1 }; /* light: probably sno
 #define PER_SECOND PER_SEC(1) /* 1 / 60 */
 #define TWO_PI (2 * PI)
 #define NEAR_DISTANCE 8.0f /* within this distance the drops fall at full speed */
-#define CAMERA ((CameraSystem *)(g_camera_l01_position - 0x140))
+#define CAMERA ((CameraSystem *)(D_L01_001B94C0 - 0x140))
 
 extern int g_current_map_index[] __attribute__((sda));
-extern int g_weather_saved_word NOT_SDA;
+extern LevelChunks g_level_chunks_l01 NOT_SDA;
 extern int g_weather_hero_ptr SDATA(D_L01_001A94C0);
 extern float g_weather_min_value SDATA(D_L01_001AF62C); /* the lowest speed of rain */
 extern float g_weather_height_offset SDATA(D_L01_001AF630); /* the drops start this far above the camera */
@@ -39,9 +40,9 @@ extern int g_wind_particle_count;
 extern float g_wind_x[] __attribute__((sda));
 extern float g_wind_y[] __attribute__((sda));
 /* From 0 to 1, how much of the screen something fills (assumed): fewer drops fall then. */
-extern float g_breakable_alpha_check_b[] __attribute__((sda));
-extern float g_breakable_alpha_check_a[] __attribute__((sda));
-extern char g_camera_l01_position[];
+extern float g_frame_time_scale_l01[] __attribute__((sda));
+extern float g_draw_frame_time_ratio_l01[] __attribute__((sda));
+extern char g_camera_eye_l01[];
 extern WeatherCameraStep g_weather_l01_camera_step __attribute__((sda)); /* how the camera moved in this frame */
 extern void part_pick_random_wind_and_count(int weather_type);
 extern void part_spawn_ground_impact_effect(void *position);
@@ -59,7 +60,7 @@ void UpdateWeatherParticles(Moby *moby)
     if (!moby_is_in_selected_zone(moby->position)) {
         return;
     }
-    g_weather_hero_ptr = g_weather_saved_word;
+    g_weather_hero_ptr = g_level_chunks_l01.current;
     level = g_current_map_index[0];
     switch (level) {
     case LEVEL_TODANO:
@@ -105,10 +106,10 @@ void UpdateWeatherParticles(Moby *moby)
         if (fast_dec_float_timer(g_wind_change_delay)) {
             part_pick_random_wind_and_count(weather_type);
         }
-        FastVecSub(delta, g_camera_l01_position, vars + LAST_CAMERA_POSITION);
+        FastVecSub(delta, g_camera_eye_l01, vars + LAST_CAMERA_POSITION);
         g_weather_l01_camera_step.vec = *(VecQuad *)delta;
-        cover_a = g_breakable_alpha_check_a[0] - g_weather_fade_start;
-        cover_b = g_breakable_alpha_check_b[0] - g_weather_blend_start;
+        cover_a = g_draw_frame_time_ratio_l01[0] - g_weather_fade_start;
+        cover_b = g_frame_time_scale_l01[0] - g_weather_blend_start;
         count = g_wind_particle_count;
         if (cover_a < 0.0f) {
             cover_a = 0.0f;
@@ -212,7 +213,7 @@ void UpdateWeatherParticles(Moby *moby)
 
     /* Splashes: some around a place 30 units before the camera and some closer by. */
     if (has_splashes) {
-        vec_copy(center, g_camera_l01_position);
+        vec_copy(center, g_camera_eye_l01);
         vec_add_offset(center, center, 30.0f, CAMERA->rot[2], CAMERA->rot[1]);
         center[2] = CAMERA->pos[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
@@ -227,7 +228,7 @@ void UpdateWeatherParticles(Moby *moby)
             position[1] += offset;
             part_spawn_ground_impact_effect(position);
         }
-        vec_copy(center, g_camera_l01_position);
+        vec_copy(center, g_camera_eye_l01);
         vec_add_offset(center, center, 4.0f, CAMERA->rot[2], CAMERA->rot[1]);
         center[2] = CAMERA->pos[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
@@ -246,5 +247,5 @@ void UpdateWeatherParticles(Moby *moby)
 finish:
     /* KEPT: the pointer is moved on; an index compiles to another order. */
     vars += LAST_CAMERA_POSITION;
-    vec_copy(vars, g_camera_l01_position);
+    vec_copy(vars, g_camera_eye_l01);
 }

@@ -41,7 +41,7 @@ extern float g_mothership_hit_damage_scale __attribute__((sda));
 
 extern float g_mothership_hit_damage_floor __attribute__((sda));
 
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 
 extern char g_camera_l23_state[];
 
@@ -54,7 +54,7 @@ extern void boss_start_fight_once(void);
 extern void mothership_attach_hit_effect(char *);
 
 
-extern char *cam_moby_create(char *, int, int, int, char *, char *, float *, float, float, int);
+extern Moby *cam_moby_create(char *, int, int, int, char *, char *, float *, float, float, int);
 
 extern void moby_fade_out_update(void);
 
@@ -105,7 +105,7 @@ void enemy_handle_hit_sparks(Moby *moby) {
 
                 if ((mask >> i) & 1) {
                     float angle, speed;
-                    char *particle;
+                    Moby *particle;
                     char *base = g_camera_l23_state;
                     float spread = 90.0f;
                     float per_tick = PER_SEC(1);
@@ -121,8 +121,8 @@ void enemy_handle_hit_sparks(Moby *moby) {
                     velocity[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
                     particle = cam_moby_create(moby, 1, moby->oclass, i, moby->position, moby->rot,
                                       velocity, spread, 15.0f, 0xFF);
-                    if (particle != 0)
-                        *(void (**)(void))(particle + 0x64) = moby_fade_out_update;
+                    if ((char *)particle != 0)
+                        particle->update = moby_fade_out_update;
                 }
             }
         }

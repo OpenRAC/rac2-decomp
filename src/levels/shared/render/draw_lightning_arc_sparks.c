@@ -36,12 +36,12 @@ void DrawLightningArcSparks(void)
     int i, j;
 
     packet.tex0 = GetEffectTextureDescriptor(8);
-    packet.alpha = 0x8000000048ULL;
-    packet.tex1 = 0xFF9000000260ULL;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_REPEAT;
     packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
     packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
-    color = g_weapon_l00_table[g_weapon_active_index].level ? g_sheepinator_beam_color_active : g_sheepinator_beam_color_idle;
+    color = g_weapon_table_l00[g_weapon_active_index].level ? g_sheepinator_beam_color_active : g_sheepinator_beam_color_idle;
     for (i = 0; i < 3; i++) {
         if (g_sheepinator_spark_active[i]) {
             c = (color & 0xFFFFFF) | (FloatToInt(g_sheepinator_spark_alphas[i]) << 24);

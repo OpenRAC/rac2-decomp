@@ -4,7 +4,7 @@
 #include "globals/r1_d0015b640.h"
 #include "core/mc/pad2.h"
 
-extern R1D0015b640 r1_D_0015B640[];
+extern R1D0015b640 pad2_sockets[];
 
 extern int scePad2LinkDriver(int);
 
@@ -14,7 +14,7 @@ extern void *pad_select_newer_buffer(int);
 
 extern int scePad2CheckDma(int);
 
-extern int r1_D_00132ED8[];
+extern int pad2_last_dma_counters[];
 
 extern int pad_expand_button_mask(unsigned char *, int *);
 
@@ -29,17 +29,17 @@ int scePad2LinkDriver(int port) {
     if (handle < 0) {
         return handle;
     }
-    r1_D_0015B640[port].link_handle = handle;
-    r1_D_0015B640[port].is_linked = 1;
+    pad2_sockets[port].link_handle = handle;
+    pad2_sockets[port].is_linked = 1;
     return handle;
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00125078 */
 /*
  * Close, not exact (3/100), same size. Logic confirmed: take entry
- * arg0 of the 0x330-stride table r1_D_0015B640, follow its +0xC pointer,
+ * arg0 of the 0x330-stride table pad2_sockets, follow its +0xC pointer,
  * record that pointer and pointer+0x80 in a two-slot stack array, call
- * r1_func_00119288(p, p+0x100), then return whichever slot has the smaller
+ * kernel_process_request_b(p, p+0x100), then return whichever slot has the smaller
  * +0x7C field -- retail indexes the array with the `slt` result
  * directly, which plain C reproduces.
  *
@@ -53,38 +53,38 @@ int scePad2LinkDriver(int port) {
  */
 /* Returns whichever of the two controller data buffers was written most recently. */
 void *pad_select_newer_buffer(int port) {
-    char *pad_buf = r1_D_0015B640[port].dma_buffer;
+    char *pad_buf = pad2_sockets[port].dma_buffer;
     char *slot[2];
 
     slot[0] = pad_buf;
     slot[1] = pad_buf + 0x80;
-    r1_func_00119288(pad_buf, pad_buf + 0x100);
+    kernel_process_request_b(pad_buf, pad_buf + 0x100);
     return slot[*(int *)(slot[0] + 0x7C) < *(int *)(slot[1] + 0x7C)];
 }
 
 /* rac1-decomp src/core/001236F0.c: func_001250E0 */
 /* Has entry arg0's current pair changed? Follow entry arg0 of the
    0x330-stride table to its buffer p; the pair is p+0x7C and p+0x80+0x7C.
-   If the first is zero, or both equal the cached pair r1_D_00132ED8[0..1],
+   If the first is zero, or both equal the cached pair pad2_last_dma_counters[0..1],
    report 0; otherwise cache them and report 1. The two-slot stack array
    is retail's (the same idiom as pad_select_newer_buffer). Exact under this file's
    2.9-ee; under 2.95.3 it was a word long. */
 /* The old note's decode, exact since 001236F0.c builds with 2.9-ee. */
 /* Returns 1 if the controller data has changed since the last check, otherwise 0. */
 int scePad2CheckDma(int port) {
-    char *pad_buf = r1_D_0015B640[port].dma_buffer;
+    char *pad_buf = pad2_sockets[port].dma_buffer;
     char *slot[2];
 
     slot[0] = pad_buf;
     slot[1] = pad_buf + 0x80;
     /* BUG: one pair of counts for all sockets, so with two of them each would hide the other's news. */
     if (*(int *)(pad_buf + 0x7C) == 0 ||
-        (r1_D_00132ED8[0] == *(int *)(pad_buf + 0x7C) &&
-         r1_D_00132ED8[1] == *(int *)(slot[1] + 0x7C))) {
+        (pad2_last_dma_counters[0] == *(int *)(pad_buf + 0x7C) &&
+         pad2_last_dma_counters[1] == *(int *)(slot[1] + 0x7C))) {
         return 0;
     }
-    r1_D_00132ED8[0] = *(int *)(slot[0] + 0x7C);
-    r1_D_00132ED8[1] = *(int *)(slot[1] + 0x7C);
+    pad2_last_dma_counters[0] = *(int *)(slot[0] + 0x7C);
+    pad2_last_dma_counters[1] = *(int *)(slot[1] + 0x7C);
     return 1;
 }
 
@@ -145,10 +145,10 @@ typedef struct {
     unsigned long d : 8;
 } Mode;
 
-extern int r1_func_00124A70(int, Mode, int *, int);
+extern int dbc_send_command(int, Mode, int *, int);
 
 /* rac1-decomp src/core/00125218.c: func_00125218 */
-/* Builds a mode word from bitfields and runs the r1_func_00124A70 round
+/* Builds a mode word from bitfields and runs the dbc_send_command round
    trip. The fields are 64-bit, so each insert is a doubleword and/or,
    and the struct is passed by value. `if (r >= 0) return out;` keeps
    retail's two returns; an `r = out` spelling becomes slt/movz. */
@@ -162,7 +162,7 @@ int pad_send_command(int port, int dst) {
     m.b = 2;
     m.c = 3;
     m.d = 1;
-    status = r1_func_00124A70(port, m, &out, dst);
+    status = dbc_send_command(port, m, &out, dst);
     if (status >= 0) {
         return out;
     }

@@ -14,7 +14,7 @@
 extern void hero_reset_for_area_start(int);
 
 extern unsigned char g_cheat_mirrored_hero;
-extern int g_camera_lock_flag;
+extern int g_cutscene_active_flag_l01;
 /* Starts the hero arriving from a teleporter: places the hero in front of the moby, sets the camera and a sound, and moves the moby to its next state. */
 void teleporter_start_arrival(Moby *moby) {
     float arrive_pos[4], arrive_rot[4], cam_pos[4], cam_rot[4];
@@ -47,7 +47,7 @@ void teleporter_start_arrival(Moby *moby) {
     set_hero_animation(0x7B, 0, 0.0f);
     if (g_cheat_mirrored_hero) moby->flags |= MOBY_MIRRORED;
     g_hero.hide_item = 1;
-    g_camera_lock_flag = 1;
+    g_cutscene_active_flag_l01 = 1;
     moby->state = 2;
     vars->glint_delay = 60;
 }

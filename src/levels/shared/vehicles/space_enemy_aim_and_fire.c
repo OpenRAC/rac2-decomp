@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/flight_motion.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -12,21 +13,9 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-/* The record moby_get_motion_data hands back for an object (moby_check_player_in_view_and_range sets 0x104 and 0x108
-   from its tests on the target). */
-typedef struct Sub {
-    /* 0x000 */ char pad000[0x104];
-    /* 0x104 */ int f104;
-    /* 0x108 */ int f108;
-    /* 0x10C */ int pad10C;
-    /* 0x110 */ int mode;
-    /* 0x114 */ int pad114[2];
-    /* 0x11C */ int targetMode;
-    /* 0x120 */ char *target;
-} Sub;
 
 /* The table of live objects, 0x100 bytes each. */
-extern char *g_feltzin_target_mobys MACRO_ADDR;
+extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 /* The sound records, 0x70 bytes each. */
 
 extern void *state_get_stored_pointer_value(char *);
@@ -45,7 +34,7 @@ extern void space_draw_exhaust_trails(char *);
 void space_enemy_aim_and_fire(Moby *obj)
 {
     SpaceEnemyVars *state = obj->pvars;
-    Sub *sub;
+    FlightMotion *sub;
     float tmp[4];
     int one, mode;
 
@@ -62,18 +51,18 @@ void space_enemy_aim_and_fire(Moby *obj)
         return;
     }
     sub = moby_get_motion_data(obj);
-    if (!sub->mode)
+    if (!sub->is_active)
         return;
     one = 1;
     moby_update_movement_state(obj);
     moby_process_collision_hit(obj, 0, 0, 0);
     moby_check_player_in_view_and_range(obj, 1, 32.0f);
-    mode = sub->mode;
+    mode = sub->is_active;
     if (mode == one) {
         if (state->target_index != -1) {
-            sub->targetMode = mode;
-            sub->target = g_feltzin_target_mobys + (state->target_index << 8);
-            if (fast_vec_dist(sub->target + 0x10, obj->position) < 10.0f) {
+            sub->wants_side_offset = mode;
+            sub->target = &g_moby_pool_start_l05[state->target_index];
+            if (fast_vec_dist((char *)sub->target + 0x10, obj->position) < 10.0f) {
                 VoicePoolRow *sound1 = VOICE_ROW(state->sound_2F4);
 
                 if (((char *)sound1->voice.moby != obj || !sound1->voice.state)
@@ -88,11 +77,11 @@ void space_enemy_aim_and_fire(Moby *obj)
             state->joint2_part.quat.f[3] = FastCos(DEG(45));
             state->joint3_part.quat.f[1] = FastSin(DEG(45));
             state->joint3_part.quat.f[3] = FastCos(DEG(45));
-            if (sub->f108)
+            if (sub->is_on_screen)
                 moby_spawn_effect_after_guards(obj);
         } else {
             state->joint3_part.quat.f[3] = state->joint2_part.quat.f[3] = 1.0f;
-            if (sub->f108 && sub->f104)
+            if (sub->is_on_screen && sub->sees_target)
                 moby_spawn_effect_after_guards(obj);
         }
         if (moby_can_take_next_step(obj)) {

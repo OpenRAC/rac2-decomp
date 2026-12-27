@@ -43,8 +43,8 @@ void keyframes_update(UiKeyframes *anim, int advance)
  if(!anim->running) {
   switch(anim->loop) {
    case 0:break;
-   case 1:keyframes_start((u8 *)anim,anim->direction);break;
-   case 2:anim->direction=anim->direction==1?-1:1;keyframes_start((u8 *)anim,anim->direction);break;
+   case 1:keyframes_start(anim,anim->direction);break;
+   case 2:anim->direction=anim->direction==1?-1:1;keyframes_start(anim,anim->direction);break;
   }
  }
 }

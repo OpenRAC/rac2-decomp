@@ -2,6 +2,7 @@
  * src/overlays/shared/hero_idle_and_animation.c (GPL-3.0). */
 
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -22,7 +23,7 @@ typedef struct {
     unsigned char pad30[0x10];
     Vec4 normal;
 } WallContactHit;
-extern CollisionHit g_collision_result;
+extern CollisionHit g_collision_hit_l00;
 extern int hero_test_reach_blend(float *, float, float);
 /* EE argument banks: a0 = output, a1 = flag, f12/f13/f14 = scale/angle/height.
  * The floating arguments retain their order independently of the integer bank. */
@@ -31,7 +32,7 @@ extern void hero_build_relative_offset(float *output, float scale, float angle, 
 void ProbeHeroAirborneWallContact(void)
 {
     Vec4 predicted, probeEnd, localNormal;
-    unsigned char *state;
+    MobyRide *state;
     int contact;
     int ticks;
     float steps;
@@ -61,19 +62,19 @@ void ProbeHeroAirborneWallContact(void)
     }
     if (!hero_test_reach_blend(0, 0.3f, 1.0f)) return;
     state = 0;
-    if (g_collision_result.moby) state = (unsigned char *)moby_get_ride(g_collision_result.moby);
+    if (g_collision_hit_l00.moby) state = (unsigned char *)moby_get_ride(g_collision_hit_l00.moby);
     height = 1.7f;
-    if (state && (*(unsigned int *)(state + 0x3C) & 0x20)) height = 0.5f;
+    if (state && ((unsigned int)state->flags & 0x20)) height = 0.5f;
     else if (g_hero.state.current != HERO_STATE_WALL_JUMP && (!g_hero.wall_is_moby || g_hero.wall_is_crate)) height = 3.0f;
     hero_build_relative_offset(predicted.f, 0.0f, 0.0f, height, 1);
     hero_build_relative_offset(probeEnd.f, g_hero.capsule_radius + 1.4f, 0.0f, height, 1);
     if (!CollLine(&predicted, &probeEnd, 2, 0, 0)) return;
     contact = GetCollHitMaterial();
     if (contact == 10 || contact == 12) return;
-    g_hero.wall_moby = g_collision_result.moby;
-    angle = cam_get_view_space_angle((WallContactHit *)&g_collision_result.normal);
+    g_hero.wall_moby = g_collision_hit_l00.moby;
+    angle = cam_get_view_space_angle((WallContactHit *)&g_collision_hit_l00.normal);
     if (angle < DEG(75)) return;
-    transform_vector(&localNormal, (WallContactHit *)&g_collision_result.normal, g_hero.inv_rot_matrix);
+    transform_vector(&localNormal, &g_collision_hit_l00.normal, g_hero.inv_rot_matrix);
     angle = fast_arc_tan(localNormal.f[0], localNormal.f[1]);
     angle = FastDiffRots(angle, PI);
     if (DEG(50) < angle) return;
@@ -81,10 +82,10 @@ void ProbeHeroAirborneWallContact(void)
     hero_build_relative_offset(predicted.f, 0.0f, 0.0f, 0.2f, 1);
     hero_build_relative_offset(probeEnd.f, g_hero.capsule_radius + 1.4f, 0.0f, 0.2f, 1);
     if (!CollLine(&predicted, &probeEnd, 2, 0, 0)) return;
-    distance = vec_distance_xy((WallContactHit *)&g_collision_result.point, &predicted);
+    distance = vec_distance_xy((WallContactHit *)&g_collision_hit_l00.point, &predicted);
     if (limit < distance) return;
-    *(VecQuad *)g_hero.wall_plane = (VecQuad)g_collision_result.normal.q;
-    g_hero.wall_plane[3] = fast_arc_tan(g_collision_result.normal.f[0], g_collision_result.normal.f[1]);
+    *(VecQuad *)g_hero.wall_plane = (VecQuad)g_collision_hit_l00.normal.q;
+    g_hero.wall_plane[3] = fast_arc_tan(g_collision_hit_l00.normal.f[0], g_collision_hit_l00.normal.f[1]);
     if (g_hero.state.control_mode != HERO_MODE_JUMP && g_hero.state.prev_control_mode != HERO_MODE_JUMP && g_hero.state.prev2_control_mode != HERO_MODE_JUMP) return;
     if (g_hero.wall_jump_used && FastDiffRots(g_hero.wall_jump_plane[3], g_hero.wall_plane[3]) < DEG(170)) return;
     g_hero.low_wall_jumps = 0;

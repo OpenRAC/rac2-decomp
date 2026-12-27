@@ -28,11 +28,11 @@ void platform_init(char *moby_arg) {
     vars->unk_08 = 3;
     vars->unk_10 = 0;
     moby->flags &= ~MOBY_IS_TARGET;
-    moby_set_state((u8 *)moby, 2, -1);
+    moby_set_state(moby, 2, -1);
     rotation[1] = 0;
     *(float *)&rotation[1] = g_platform_rotation_speed_degrees * 0.00029088825f;
     rotation[0] = rotation[1];
-    euler_rotation_basis((char *)vars->local_rotation, (char *)rotation);
+    euler_rotation_basis(vars->local_rotation, rotation);
     seconds = 180.0f / g_platform_rotation_speed_degrees;
     moby->flags |= MOBY_OWN_MATRIX;
     g_snd_emitter_cooldown = (int)(seconds * 60.0f);

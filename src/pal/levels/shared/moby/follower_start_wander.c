@@ -5,8 +5,8 @@
 #include "structs/flight_motion.h"
 #include "game/math.h"
 
-extern int g_feltzin_challenge_state[];
-extern int g_feltzin_challenge_state[];
+extern int g_level_challenge_state_l05[];
+extern int g_level_challenge_state_l05[];
 
 /* looks up an object, then sets flags, arms a stored value and calls one of two helper pairs before building a timer */
 void follower_start_wander_pal(char *obj)
@@ -19,7 +19,7 @@ void follower_start_wander_pal(char *obj)
     if (vars->target == 0)
         return;
     if (vars->wants_side_offset != 0) {
-        int *p = g_feltzin_challenge_state;
+        int *p = g_level_challenge_state_l05;
         int one = 1;
 
         vars->is_attacking = one;
@@ -39,7 +39,7 @@ void follower_start_wander_pal(char *obj)
         }
         vars->state_timer = PAL_FRAMES(math_random_int_range(120, 500));
     } else {
-        int *p = g_feltzin_challenge_state;
+        int *p = g_level_challenge_state_l05;
 
         vars->is_attacking = 1;
         p[3] += 1;

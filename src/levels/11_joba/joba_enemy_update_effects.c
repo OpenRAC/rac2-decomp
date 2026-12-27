@@ -75,7 +75,7 @@ loop_setup:
     } while (countdown >= 0);
 
     frame_count = moby->state_time;
-    if (frame_count <= 0xFFFEU) {
+    if (frame_count <= 0xFFFE) {
         moby->state_time = frame_count + 1;
     }
     ref_L11_003F2C28_03(moby, call_buffer, 0xC, 1, ref_L11_003F2C28_05);

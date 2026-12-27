@@ -19,7 +19,7 @@ extern float math_random_float_range(float,float);
 extern int math_random_int_range(int,int);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern PartTexByType g_part_tex_l00_by_type;
+extern PartTexByType g_particle_texture_table_l00;
 extern char *part_spawn_cloud_pal(void *,void *,int,int,int,int,float,float,float,float,float);
 /* Emits randomized smoke particles along the moby's motion since its previous position (PAL: lifetimes at 50 Hz). */
 void part_emit_shot_trail_pal(Moby *moby,void *previous)
@@ -52,7 +52,7 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous)
  cursor=position;
  particle=part_spawn_cloud_pal(cursor,vel,PAL_FRAMES(time),flags,color,type,21000.0f,speed,1.0f,0,0);
  FastVecAdd(cursor,cursor,step);
- if(particle) {particle->texture=g_part_tex_l00_by_type.texture[0];particle->blend=flags==64?0x48:0x44;}
+ if(particle) {particle->texture=g_particle_texture_table_l00.texture[0];particle->blend=flags==64?0x48:0x44;}
  n--;
  } while(n);
 }

@@ -29,8 +29,8 @@ void gfx_draw_beam_quad_between_points(Moby *moby)
     end_point = pvars + 0x360;
     start_point = pvars + 0x350;
     work.width_offset = 0;
-    work.packet.tex1 = 0x0000ff9000000260UL;
-    work.packet.alpha = 0x0000008000000048UL;
+    work.packet.tex1 = GS_TEX1_SMOOTH;
+    work.packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     work.packet.clamp = GS_CLAMP_REPEAT;
     work.packet.colors[1] = 0x1F7F7F7F;
     work.packet.colors[0] = 0x1F7F7F7F;

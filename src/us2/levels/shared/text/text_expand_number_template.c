@@ -47,7 +47,7 @@ void text_expand_number_template_us2(char *out, char *src, int *nums)
                 value = text_in[1] - '0';
                 text_in += 3;
             }
-            text_format_number_separators((char *)digits, values[value], g_display_mode_index);
+            text_format_number_separators(digits, values[value], g_display_mode_index);
             len = 0;
             if (*digits != 0) {
                 while (digits[len] != 0 && len < 32) {

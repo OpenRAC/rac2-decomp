@@ -2,71 +2,54 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-extern int sceCdSyncS(int);
-
-extern int r1_D_001313E8;
-
+extern int cd_ncmd_sema;
 
 typedef struct {
     char pad[0x24];
     void *serve;
 } SifRpcClientData;
 
-extern int r1_func_00120B28(void);
+extern void cd_create_semaphores(void);
 
+extern int ReferThreadStatus(int, void *);
 
-extern int r1_func_00118BF0(int, void *);
+extern int cd_debug;
 
+extern int cd_ncmd_rpc_bound;
 
-extern int r1_D_001313DC;
+extern int cd_thread_id;
 
-extern int r1_D_001313D0;
+extern char cd_thread_status[];
 
-extern int r1_D_001313F8;
+extern int cd_scmd_sema;
 
-extern int r1_D_00159850;
+extern void cd_create_semaphores(void);
 
-extern char r1_D_00159858[];
+extern int PollSema(int);
 
-extern char r1_D_00152FB0[];
+extern void printf_to_deci2_console();
 
-extern char r1_D_00152FD8[];
+extern int cd_debug;
 
-extern char r1_D_00132590[];
+extern int D_00136398;
 
-extern int r1_D_001363AC;
+extern int cd_thread_id;
 
-extern int r1_func_00124780(void);
+extern char cd_thread_status[];
 
-extern int r1_func_0011AC70(int);
+extern int sceCdSync(int);
 
-extern void r1_func_0011C820();
+extern int SignalSema(int);
 
-extern int r1_D_00136390;
+extern void sceSifInitRpc(int);
 
-extern int r1_D_00136398;
+extern int D_001363C8;
 
-extern void r1_func_0011AB20(int, void *);
+extern char D_0013B228[];
 
-extern int r1_D_00141850;
+extern char D_0013B250[];
 
-extern char r1_D_00141858[];
-
-extern int r1_func_00124C28(int);
-
-extern void r1_func_0011AC40(int);
-
-extern void r1_func_0011CF78(int);
-
-extern int r1_D_001363C8;
-
-extern int r1_func_0011D450(void *, unsigned int, int);
-
-extern char r1_D_0013B228[];
-
-extern char r1_D_0013B250[];
-
-extern char r1_D_00137DC8[];
+extern char cd_scmd_client[];
 
 /* rac1-decomp src/core/libgcc/eh_find_handler.c: func_00121040 */
 /* _sceCd_ncmd_prechk (libcdvd.a cdvd000.o): take the command semaphore,
@@ -76,86 +59,83 @@ extern char r1_D_00137DC8[];
 /* Checks that a CD read command can start. Takes the lock and connects to the CD server, retrying until it answers. */
 int cd_ncmd_check_ready(int cmd_id) {
     int spin;
-    volatile int *sem = &r1_D_001363AC;
+    volatile int *sem = &cd_scmd_sema;
 
-    r1_func_00124780();
-    if (*sem != r1_func_0011AC70(*sem)) {
-        if (r1_D_00136390 > 0) {
-            r1_func_0011C820(r1_D_0013B228, cmd_id, r1_D_00136398);
+    cd_create_semaphores();
+    if (*sem != PollSema(*sem)) {
+        if (cd_debug > 0) {
+            printf_to_deci2_console(D_0013B228, cmd_id, D_00136398);
         }
         return 0;
     }
-    r1_D_00136398 = cmd_id;
-    r1_func_0011AB20(r1_D_00141850, r1_D_00141858);
-    if (r1_func_00124C28(1) != 0) {
-        r1_func_0011AC40(*sem);
+    D_00136398 = cmd_id;
+    ReferThreadStatus(cd_thread_id, cd_thread_status);
+    if (sceCdSync(1) != 0) {
+        SignalSema(*sem);
         return 0;
     }
-    r1_func_0011CF78(0);
-    if (r1_D_001363C8 >= 0) {
+    sceSifInitRpc(0);
+    if (D_001363C8 >= 0) {
         return 1;
     }
     while (1) {
-        if (r1_func_0011D450(r1_D_00137DC8, 0x80000593, 0) < 0) {
-            if (r1_D_00136390 > 0) {
-                r1_func_0011C820(r1_D_0013B250);
+        if (sceSifBindRpc(cd_scmd_client, 0x80000593, 0) < 0) {
+            if (cd_debug > 0) {
+                printf_to_deci2_console(D_0013B250);
             }
             for (spin = 0x100000; spin != -1; spin--)
                 ;
         } else {
-            if (((SifRpcClientData *)r1_D_00137DC8)->serve != 0) {
+            if (((SifRpcClientData *)cd_scmd_client)->serve != 0) {
                 break;
             }
             for (spin = 0x100000; spin != -1; spin--)
                 ;
         }
     }
-    r1_D_001363C8 = 0;
+    D_001363C8 = 0;
     return 1;
 }
 
+extern int GetThreadId(void);
 
-extern int r1_func_0011AB10(void);
+extern void sif_process_cmd_queue_b(void *, int);
 
-extern void r1_func_0011CEC8(void *, int);
+extern void cd_shutdown(void);
 
-extern int r1_func_0011D620(void *, unsigned int, int, void *, int, void *, int, void *, int);
+extern int cd_install_command_handler(void);
 
-extern void r1_func_00124818(void);
+extern int D_001363D0;
 
-extern int r1_func_001248F8(void);
+extern volatile int g_cd_callback_saved;
 
-extern int r1_D_001363D0;
+extern volatile int cd_read_mode_flags;
 
-extern volatile int r1_D_001363A4;
+extern int cd_ncmd_rpc_bound;
 
-extern volatile int r1_D_001363B4;
+extern int cd_poweroff_installed;
 
-extern int r1_D_001363B8;
+extern int D_001363C0;
 
-extern int r1_D_001363BC;
+extern int cd_disk_ready_rpc_bound;
 
-extern int r1_D_001363C0;
+extern int D_001363CC;
 
-extern int r1_D_001363C4;
+extern volatile int cd_callback_sema;
 
-extern int r1_D_001363CC;
+extern volatile int cd_ncmd_sema;
 
-extern volatile int r1_D_001363A0;
+extern volatile int cd_scmd_sema_v __asm__("D_001363AC");
 
-extern volatile int r1_D_001363A8;
+extern int help_records;
 
-extern volatile int r1_D_001363AC_v __asm__("r1_D_001363AC");
+extern int D_00141AC0;
 
-extern int r1_D_00141A68;
+extern char cd_scmd_result[];
 
-extern int r1_D_00141AC0;
+extern char D_0013B268[];
 
-extern char r1_D_00137580[];
-
-extern char r1_D_0013B268[];
-
-extern char r1_D_0013B288[];
+extern char D_0013B288[];
 
 /* sceCdInit (libcdvd cdvd000.o): reset the RPC bind states, bind the
    0x80000592 init server (retrying until it answers), send init_mode and
@@ -175,38 +155,38 @@ int sceCdInit(int init_mode) {
     int thread_id;
     char *reply_buf;
 
-    if (r1_func_00124C28(1) != 0) {
+    if (sceCdSync(1) != 0) {
         return 0;
     }
-    r1_func_0011CF78(0);
-    thread_id = r1_func_0011AB10();
-    r1_D_001363A4 = 1;
-    r1_D_00141850 = thread_id;
-    r1_D_001363C0 = -1;
-    r1_D_001363B8 = -1;
-    r1_D_001363C8 = -1;
-    r1_D_001363C4 = -1;
-    r1_D_001363CC = -1;
-    r1_D_001363BC = -1;
-    r1_D_001363B4 = 0;
-    r1_D_001363D0++;
+    sceSifInitRpc(0);
+    thread_id = GetThreadId();
+    g_cd_callback_saved = 1;
+    cd_thread_id = thread_id;
+    D_001363C0 = -1;
+    cd_ncmd_rpc_bound = -1;
+    D_001363C8 = -1;
+    cd_disk_ready_rpc_bound = -1;
+    D_001363CC = -1;
+    cd_poweroff_installed = -1;
+    cd_read_mode_flags = 0;
+    D_001363D0++;
     while (1) {
-        rpc_result = r1_func_0011D450(&r1_D_00141A68, 0x80000592, 0);
+        rpc_result = sceSifBindRpc(&help_records, 0x80000592, 0);
         if (rpc_result < 0) {
-            if (r1_D_00136390 > 0) {
-                r1_func_0011C820(r1_D_0013B268, rpc_result, r1_D_001363D0);
+            if (cd_debug > 0) {
+                printf_to_deci2_console(D_0013B268, rpc_result, D_001363D0);
             }
             for (spin = 0x100000; spin != -1; spin--) {
             }
             continue;
         }
-        if (((SifRpcClientData *)&r1_D_00141A68)->serve != 0) {
-            r1_D_00141AC0 = init_mode;
-            r1_D_001363CC = 0;
-            r1_func_0011CEC8(&r1_D_00141AC0, 4);
-            reply_buf = r1_D_00137580;
-            if (r1_func_0011D620(&r1_D_00141A68, 0, 0, &r1_D_00141AC0, 4, reply_buf, 0x10, 0, 0) < 0) {
-                r1_D_001363A4 = 0;
+        if (((SifRpcClientData *)&help_records)->serve != 0) {
+            D_00141AC0 = init_mode;
+            D_001363CC = 0;
+            sif_process_cmd_queue_b(&D_00141AC0, 4);
+            reply_buf = cd_scmd_result;
+            if (sceSifCallRpc(&help_records, 0, 0, &D_00141AC0, 4, reply_buf, 0x10, 0, 0) < 0) {
+                g_cd_callback_saved = 0;
                 return 0;
             }
             break;
@@ -220,33 +200,32 @@ int sceCdInit(int init_mode) {
     result = 1;
     if (status == 0xFF) {
     } else if (status == 0xFE) {
-        r1_D_00136390 = result;
+        cd_debug = result;
     } else {
         if (ver1 / 256 < 2 || ver2 / 256 < 2) {
             result = 2;
         }
     }
-    r1_D_001363A4 = 0;
+    g_cd_callback_saved = 0;
     switch (init_mode) {
     case 5:
-        if (r1_D_00136390 > 0) {
-            r1_func_0011C820(r1_D_0013B288);
+        if (cd_debug > 0) {
+            printf_to_deci2_console(D_0013B288);
         }
-        r1_func_00124818();
-        r1_D_001363A8 = -1;
-        r1_D_001363AC_v = -1;
-        r1_D_001363A0 = -1;
+        cd_shutdown();
+        cd_ncmd_sema = -1;
+        cd_scmd_sema_v = -1;
+        cd_callback_sema = -1;
         break;
     case 0:
     case 1:
     default:
-        r1_func_00124780();
-        r1_func_001248F8();
+        cd_create_semaphores();
+        cd_install_command_handler();
         break;
     }
     return result;
 }
-
 
 struct sceSifRpcData {
     void *paddr; /* 0x0: packet in flight; released by _request_end */
@@ -265,31 +244,27 @@ struct sceSifClientData {
     void *serve; /* 0x24: server bound by sceSifBindRpc; 0 until bound */
 };
 
-extern s32 r1_D_001313D0_21490[] __asm__("r1_D_001313D0");
+extern s32 cd_debug_21490[] __asm__("D_00136390");
 
-extern volatile s32 r1_D_001313EC_21490[] __asm__("r1_D_001313EC");
+extern volatile s32 cd_scmd_sema_21490[] __asm__("D_001363AC");
 
-extern s32 r1_D_00131404[];
+extern s32 cd_disk_ready_rpc_bound_21490[] __asm__("D_001363C4");
 
-extern struct sceSifClientData r1_D_00159A90;
+extern struct sceSifClientData cd_disk_ready_rpc_client;
 
-extern s32 r1_D_00159AD0[];
-
-extern u8 r1_D_001325C0_21490[] __asm__("r1_D_001325C0");
-
-extern u8 r1_D_00153080[];
-
-extern u8 r1_D_00153090[];
-
-extern u8 r1_D_001530B0[];
+extern s32 cd_disk_ready_send_buffer[];
 
 
-extern void r1_func_00120B28_21490() __asm__("r1_func_00120B28");
+extern u8 cd_disk_ready_entry_message[];
 
-extern s32 r1_func_00120FD0();
+extern u8 cd_disk_ready_bind_error_message[];
+
+extern u8 cd_disk_ready_completion_message[];
 
 
-extern int r1_func_00120FD0();
+extern s32 sceCdSync();
+
+extern int sceCdSync();
 
 /* rac1-decomp src/core/libgcc/eh_find_handler.c: func_00121490 */
 /* libcdvd disk-ready query (the sceCdDiskReady pattern): take the S-command semaphore, bind the 0x8000059A server once, send mode and return the server's status word. Mode 8 reports -1 on failure, every other mode 6.
@@ -299,86 +274,81 @@ s32 sce_cd_disk_ready(s32 mode) {
     s32 response;
     s32 spin;
 
-    if (r1_D_001313D0_21490[0] > 0) {
-        r1_func_0011A6C8(r1_D_00153080);
+    if (cd_debug_21490[0] > 0) {
+        printf_to_deci2_console(cd_disk_ready_entry_message);
     }
-    r1_func_00120B28_21490();
-    if (r1_D_001313EC_21490[0] != r1_func_00118CC0(r1_D_001313EC_21490[0])) {
+    cd_create_semaphores();
+    if (cd_scmd_sema_21490[0] != PollSema(cd_scmd_sema_21490[0])) {
         return 6;
     }
-    if (r1_func_00120FD0(1) != 0) {
-        r1_func_00118C90(r1_D_001313EC_21490[0]);
+    if (sceCdSync(1) != 0) {
+        SignalSema(cd_scmd_sema_21490[0]);
         if (mode == 8) {
             return -1;
         }
         return 6;
     }
-    r1_func_0011AE20(0);
-    if (r1_D_00131404[0] < 0) {
+    sceSifInitRpc(0);
+    if (cd_disk_ready_rpc_bound_21490[0] < 0) {
         for (;;) {
-            if (r1_func_0011B2F8(&r1_D_00159A90, 0x8000059A, 0) < 0) {
-                if (r1_D_001313D0_21490[0] > 0) {
-                    r1_func_0011A6C8(r1_D_00153090);
+            if (sceSifBindRpc(&cd_disk_ready_rpc_client, 0x8000059A, 0) < 0) {
+                if (cd_debug_21490[0] > 0) {
+                    printf_to_deci2_console(cd_disk_ready_bind_error_message);
                 }
                 for (spin = 0x100000; spin != -1; spin--) {
                 }
                 continue;
             }
-            if (r1_D_00159A90.serve != 0) {
-                r1_D_00131404[0] = 0;
+            if (cd_disk_ready_rpc_client.serve != 0) {
+                cd_disk_ready_rpc_bound_21490[0] = 0;
                 break;
             }
             for (spin = 0x100000; spin != -1; spin--) {
             }
         }
     }
-    r1_D_00159AD0[0] = mode;
-    r1_func_0011AD70(r1_D_00159AD0, 4);
-    if (r1_func_0011B4C8(&r1_D_00159A90, 0, 0, r1_D_00159AD0, 4, r1_D_001325C0_21490, 4, 0, 0) < 0) {
-        r1_func_00118C90(r1_D_001313EC_21490[0]);
+    cd_disk_ready_send_buffer[0] = mode;
+    sif_process_cmd_queue_b(cd_disk_ready_send_buffer, 4);
+    if (sceSifCallRpc(&cd_disk_ready_rpc_client, 0, 0, cd_disk_ready_send_buffer, 4, cd_scmd_result, 4, 0, 0) < 0) {
+        SignalSema(cd_scmd_sema_21490[0]);
         if (mode == 8) {
             return -1;
         }
         return 6;
     }
-    if (r1_D_001313D0_21490[0] > 0) {
-        r1_func_0011A6C8(r1_D_001530B0);
+    if (cd_debug_21490[0] > 0) {
+        printf_to_deci2_console(cd_disk_ready_completion_message);
     }
-    response = *(s32 *)((u32)r1_D_001325C0_21490 | 0x20000000);
-    r1_func_00118C90(r1_D_001313EC_21490[0]);
+    response = *(s32 *)((u32)cd_scmd_result | 0x20000000);
+    SignalSema(cd_scmd_sema_21490[0]);
     return response;
 }
 
+extern int cd_media_mode_request;
 
-extern int r1_D_00132A00;
+extern int cd_scmd_sema;
 
+extern int cd_scmd_sema;
 
-extern int r1_D_001313EC;
-
-extern int r1_D_001313EC;
-
-
-extern int r1_D_001325C0;
-
-extern char r1_D_00132E08[];
+extern char cd_scmd_client[];
 
 /* rac1-decomp src/core/libgcc/eh_find_handler.c: func_00121688 */
 /* sceCdMmode */
 /* Sets the CD media mode and returns the drive reply. */
 int sceCdMmode(int media_mode) {
-    int *mode_buf = &r1_D_00132A00;
+    int *mode_buf = &cd_media_mode_request;
     int result;
 
-    if (r1_func_00121040(0x22) == 0) {
+    if (cd_ncmd_check_ready(0x22) == 0) {
         return 0;
     }
-    r1_D_00132A00 = media_mode;
-    r1_func_0011AD70(mode_buf, 4);
-    if (r1_func_0011B4C8(r1_D_00132E08, 0x22, 0, mode_buf, 4, &r1_D_001325C0, 4, 0, 0) < 0) {
-        r1_func_00118C90(r1_D_001313EC);
+    cd_media_mode_request = media_mode;
+    sif_process_cmd_queue_b(mode_buf, 4);
+    if (sceSifCallRpc(cd_scmd_client, 0x22, 0, mode_buf, 4, &cd_scmd_result, 4, 0, 0) < 0) {
+        SignalSema(cd_scmd_sema);
         return 0;
     }
-    result = *(int *)((unsigned int)&r1_D_001325C0 | 0x20000000);
-    r1_func_00118C90(r1_D_001313EC);
+    result = *(int *)((unsigned int)&cd_scmd_result | 0x20000000);
+    SignalSema(cd_scmd_sema);
     return result;
 }

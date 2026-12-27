@@ -1,18 +1,19 @@
+#include "names.h"
 /* arena_get_challenge_title_text_id_us2, the USA v2.00 copy of arena_get_challenge_title_text_id: the same C. */
 #include "common.h"
+#include "structs/path.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "globals/path_entry_data.h"
-
-extern PathEntryData *g_path_l11_table[];
 
 /* Consumes one positive counter selected by the measured class identifier. */
 /* bumps the 0xFFFF-saturated counter, then starts the state's timer and reports the object */
 /* clears the state's six-word block and its counters, then restarts the object */
 /* Finds the class entry the identifier names and hands it to that class's handler. */
-extern u8 *g_group_id_lists[];
+extern u8 *g_moby_group_lists_l11[];
 
-extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
+extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
 
 /* Hands a target point to the first free class-0xD37 moby (state 1) in this moby's
    group: records the caller as its owner, places it at the target facing -pi/2, sets
@@ -31,16 +32,14 @@ extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
 /* Walks the state's 0x120 slots in order and renews each live entry through the two shared helpers. */
 /* Clears the state's 0x120 slot table once every live entry has been accepted. */
 /* hands every entry of the class list to its measured handler */
-extern u8 *g_group_id_lists[];
+extern u8 *g_moby_group_lists_l11[];
 
-extern u8 *g_moby_l11_table;
+extern Moby *g_moby_pool_start_l11;
 
 /* The class table base read through an incomplete `sda` array: cc1 emits the one-instruction
    load, which the assembler expands absolute (`lui $r` / `lw $r,%lo($r)`) and which is not
    hoisted out of the loop, as retail has it (docs/build/compiler-notes.md). */
 /* arena_mark_nearest_fighters_to_attack lives below, after the id-list macros it uses. */
-
-extern CameraSystem g_camera_l11_state;
 
 /* returns the 128-byte entry selected by the state index, at its 0x30-byte payload */
 /* returns zero for a missing state polygon index or dispatches its point query to the integrated crossing-parity helper */
@@ -48,10 +47,10 @@ extern CameraSystem g_camera_l11_state;
 /* consumes one positive signed state counter selected by a measured class identifier and reports success */
 /* increments one signed state counter selected by a measured class identifier */
 /* Increments the state counter selected by the measured class identifier. */
-/* Each group word of the object's state names an id list in g_group_id_lists: halfwords whose low
-   15 bits index the 256-byte records of g_moby_l11_table, the last one with its sign bit set. A
+/* Each group word of the object's state names an id list in g_moby_group_lists_l11: halfwords whose low
+   15 bits index the 256-byte records of g_moby_pool_start_l11, the last one with its sign bit set. A
    walk stops when the group word (re-read after every callback) is 0xFF or above the limit
-   kept at g_tribe_group_limit. */
+   kept at g_moby_group_count_l11. */
 /* Counts the entities of the object's group (state word 0xC8) for which moby_get_vars_counter
    holds, then sets (moby_set_vars_counter_to_1) or clears (moby_clear_vars_counter) entities until the count
    equals the second argument. */

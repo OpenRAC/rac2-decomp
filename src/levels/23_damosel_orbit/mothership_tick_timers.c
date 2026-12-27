@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
 #include "structs/vector.h"
@@ -9,13 +10,6 @@
 #include "structs/movie.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct DamoselPartResetVars {
-    /* 0x00 */ u8 pad_00[0x2FA];
-    /* 0x2FA */ s16 unk_2FA;
-    /* 0x2FC */ u8 pad_2FC[0x2];
-    /* 0x2FE */ s16 unk_2FE;
-} DamoselPartResetVars;
-
 
 /* Refreshes two measured state pairs and advances the two counters under their limits. */
 void mothership_tick_timers(Moby *moby) {
@@ -114,7 +108,6 @@ s32 mothership_is_single_rejected_bit(u64 mask) {
     return 0;
 }
 
-
 /* Calls the measured shared helper and reports success. */
 /* Does nothing but call a shared helper and report that it worked. */
 /* rac1-decomp src/game/movie/videodec.c: videoDecSetStream() */
@@ -122,7 +115,6 @@ int mothership_call_helper_return_true(VideoDec *dec, int type, int number, int 
     module_l00_call_handler(dec, type, number, (int)callback, (int)arg);
     return 1;
 }
-
 
 /* Relatches the first measure when the incoming one has moved at least a tenth away. */
 void mothership_relatch_first_measure(Moby *moby, float *newMeasure) {
@@ -272,11 +264,11 @@ void part_reset_effect_pools(Moby *moby) {
 /* Returns a size value from the moby private data, picked by its object class. */
 float moby_get_scale_by_class(Moby *moby) {
     switch (moby->oclass) {
-    case 0xE3A: /* moby class 3642 */
+    case MOBY_CLASS_SPINNING_EFFECT: /* moby class 3642 */
         return *(float *)(moby->pvars + 0x2C);
-    case 0xE3B: /* moby class 3643 */
+    case MOBY_CLASS_SPIN_SHRINK: /* moby class 3643 */
         return *(float *)(moby->pvars + 0x44);
-    case 0xE3C: /* moby class 3644 */
+    case MOBY_CLASS_SPINNING_PATH: /* moby class 3644 */
     default:
         return *(float *)(moby->pvars + 0x44);
     }

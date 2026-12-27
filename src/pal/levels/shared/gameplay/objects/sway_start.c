@@ -34,15 +34,6 @@
  * value. The point and both values take per-program names.
  */
 
-typedef struct {
-    u8 pad[0xB0];
-    f32 heading;     /* 0xB0 */
-    u8 pad_b4[8];
-    f32 amplitude;   /* 0xBC */
-    f32 phase_step;  /* 0xC0 */
-    f32 phase;       /* 0xC4 */
-} SwayVars;
-
 extern char g_sway_heading_target_pos[];
 extern f32 g_sway_speed_degrees __attribute__((sda));
 extern f32 g_sway_start_amplitude __attribute__((sda));
@@ -83,4 +74,3 @@ void sway_start_pal(Moby *obj) {
  * mesh is scaled, transformed by a basis built from the object's axis and
  * written to the shared vertex buffer as three strips; then 32 quads are drawn
  * from the ring's index table, the outer two corners pushed out by a factor. */
-extern Vec3f g_ring_vertices[];

@@ -4,7 +4,6 @@
 
 extern int D_L05_00231E40_1[][4];
 
-
 typedef struct {
     u32 field00,field04;
     s32 field08;
@@ -12,9 +11,6 @@ typedef struct {
 } OrbitalPairTableView16;
 
 extern u8 g_owner_key_table[];
-
-extern u8 g_fade_timer[];
-
 
 extern void moby_find_nearest_pool_entry(void);
 

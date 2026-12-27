@@ -1,3 +1,4 @@
+#include "names.h"
 /* part_update_spark_shedder_pal, the PAL copy of part_update_spark_shedder: the same C, where rename part_spawn_spark becomes part_spawn_spark_pal; scale math_random_int_range(15,30). */
 #include "common.h"
 #include "pal_frames.h"
@@ -8,7 +9,7 @@
 
 extern void part_kill(void *);
 extern void *part_spawn_spark_pal(void *,void *,int,int,int,int,int,int,float,int);
-extern int g_frame_l00_counter MACRO_ADDR;
+extern int g_level_frame_count_l00 MACRO_ADDR;
 /* Updates a spark shedder: fades it and, every other frame, sheds a new spark (PAL). */
 void part_update_spark_shedder_pal(Particle *particle)
 {
@@ -31,7 +32,7 @@ void part_update_spark_shedder_pal(Particle *particle)
         if (particle->position[3]==2.0f) vec_transform_or_copy(pos,pos);
         particle->position[3]=2.0f;
     }
-    if (*(short *)((u8 *)motion + 0x1A) && (g_frame_l00_counter&1)) {
+    if (*(short *)((u8 *)motion + 0x1A) && (g_level_frame_count_l00&1)) {
         *(VecQuad *)random=0;
         random[0]=math_random_float_range(-1.0f,1.0f);
         random[1]=math_random_float_range(-1.0f,1.0f);

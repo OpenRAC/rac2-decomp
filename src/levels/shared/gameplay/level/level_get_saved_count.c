@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "pvars/lock_on_target_tracker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -25,7 +27,7 @@ s32 level_get_saved_count(void)
 {
     s32 first = moby_count_of_class(MOBY_CLASS_DESERT_CRYSTAL_SHELL);
     s32 second = moby_count_of_class(MOBY_CLASS_DESERT_DUNE_MONSTER);
-    s32 sum = first + second + moby_count_of_class(0x8C4 /* moby class 2244 */);
+    s32 sum = first + second + moby_count_of_class(MOBY_CLASS_ORB);
 
     g_saved_entity_count = sum;
     return sum;
@@ -40,8 +42,8 @@ extern float g_lock_on_marker_x_a __attribute__((sda));
 extern float g_lock_on_marker_x_b __attribute__((sda));
 extern float g_lock_on_marker_xc __attribute__((sda));
 extern float g_lock_on_marker_x8 __attribute__((sda));
-extern VecQuad g_hero_position_vec;
-extern s32 g_lock_on_state MACRO_ADDR;
+extern CameraSystem g_camera_l08;
+extern s32 g_occl_fallback_mode_l08 MACRO_ADDR;
 
 /* Copies a 0x30-byte lock-on target record as three quadwords. */
 static __inline__ void CopyTarget(LockOnTargets *dst, LockOnTargets *src)
@@ -85,8 +87,8 @@ void lock_on_target_tracker_update(Moby *moby)
     default:
         return;
     }
-    if (vars->cuboid_index != -1 && IsPointInCuboid(&g_hero_position_vec, vars->cuboid_index))
-        g_lock_on_state = 2;
+    if (vars->cuboid_index != -1 && IsPointInCuboid((VecQuad *)g_camera_l08.pos, vars->cuboid_index))
+        g_occl_fallback_mode_l08 = 2;
     if (g_hero.state.current == HERO_STATE_RIDE && (vehicle = g_hero.ship_moby) != 0) {
         vec_build_spherical_offset(offset, g_lock_on_offset_radius, vehicle->rot[2], -vehicle->rot[1] * 0.5f);
         FastVecAdd(&g_lock_on_targets[0].pos, offset, g_hero.ship_moby->position);
@@ -105,7 +107,7 @@ void lock_on_target_tracker_update(Moby *moby)
             g_lock_on_marker->unk_008 = g_lock_on_marker_x8;
         }
         g_lock_on_marker->x1_f = 1;
-        FastVecSub(g_lock_on_marker->pos, &g_lock_on_targets[0].pos, &g_hero_position_vec);
+        FastVecSub(g_lock_on_marker->pos, &g_lock_on_targets[0].pos, g_camera_l08.pos);
         goto shift;
     }
     if (g_lock_on_targets[2].owner == g_lock_on_targets[1].owner)
@@ -131,7 +133,7 @@ void lock_on_target_tracker_update(Moby *moby)
         }
         g_lock_on_marker->unk_000 = 7.0f;
         g_lock_on_marker->x1_f = 1;
-        FastVecSub(g_lock_on_marker->pos, &g_lock_on_targets[0].pos, &g_hero_position_vec);
+        FastVecSub(g_lock_on_marker->pos, &g_lock_on_targets[0].pos, g_camera_l08.pos);
     } else if (g_lock_on_marker != 0) {
         cam_end_override(g_lock_on_marker);
         g_lock_on_marker = 0;

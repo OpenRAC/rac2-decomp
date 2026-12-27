@@ -13,16 +13,14 @@
 extern Matrixgp g_water_wave_matrix __attribute__((sda));
 /* The initialization uses GP addressing; updates use absolute field addresses. */
 extern Matrixgp matrixGP SDATA(D_L12_001AEE40);
-extern int g_water_wave_state_id __attribute__((sda));
-extern int g_frame_l12_counter[] __attribute__((sda));
-extern float g_water_wave_position[4] __attribute__((aligned(16), sda));
+extern int g_height_plane_active_l12 __attribute__((sda));
+extern int g_level_frame_count_l12[] __attribute__((sda));
+extern float g_height_plane_l12[4] __attribute__((aligned(16), sda));
 extern float g_water_wave_speed_min SDATA(D_L12_001AEF4C);
 extern float g_water_wave_speed_max SDATA(D_L12_001AEF50);
 extern void gfx_draw_water_wave_strips(void *);
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern CollisionHit g_collision_l12_result;
-extern WeaponRow g_weapon_l12_table[];
 /* Updates the Todano water surface: sets up the wave offsets, then animates the wave matrix and draws it when the hero is near. */
 void water_wave_update_pal(Moby *moby)
 {
@@ -58,11 +56,11 @@ void water_wave_update_pal(Moby *moby)
         break;
     case 1:
         gfx_add_draw_callback_first(gfx_draw_water_wave_strips, moby);
-        g_water_wave_state_id = state_id;
-        qcopy(g_water_wave_position, g_hero.motion.pos);
+        g_height_plane_active_l12 = state_id;
+        qcopy(g_height_plane_l12, g_hero.motion.pos);
         g_hero.dive_lockout = 5;
-        g_water_wave_position[3] = 48.0f;
-        g_water_wave_position[2] = FastSin((float)(g_frame_l12_counter[0] % 360) * 0.017444445f - 3.14f) * 0.25f + 59.5f;
+        g_height_plane_l12[3] = 48.0f;
+        g_height_plane_l12[2] = FastSin((float)(g_level_frame_count_l12[0] % 360) * 0.017444445f - 3.14f) * 0.25f + 59.5f;
         wave_state->offset += (wave_state->step * 1.2f);
         if (wave_state->offset >= 8.0f) wave_state->offset -= 8.0f;
         wave_a = FastSin(wave_state->phase_a * 3.14159f) * 0.01f;

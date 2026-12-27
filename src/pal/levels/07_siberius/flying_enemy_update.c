@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "structs/impact.h"
@@ -18,7 +19,6 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
  */
 #include "structs/voice.h"
 #include "structs/moby.h"
-#include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingL07L00EnemyUpdateVars {
@@ -60,8 +60,8 @@ typedef struct FlyingL07L00EnemyUpdateVars {
 } FlyingL07L00EnemyUpdateVars;
 
 
-extern int g_game_l00_mode MACRO_ADDR;
-extern char g_default_vector[] __attribute__((sda));
+extern int g_current_game_mode_l00 MACRO_ADDR;
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern char g_str_flying_enemy_debug[];
 
 extern int robot_init_check_health_pal(char *);
@@ -92,7 +92,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         return;
     }
 
-    if (g_game_l00_mode == GAME_MODE_CUTSCENE) {
+    if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
         moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         moby->flags &= ~MOBY_IS_TARGET;
         moby->collision = 0;
@@ -108,7 +108,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if (vars->unk_258 == 1 && vars->unk_294 != 0
-            && math_fabs(moby->position[2] - vars->unk_238) < 2.0f && g_game_l00_mode != GAME_MODE_CUTSCENE) {
+            && math_fabs(moby->position[2] - vars->unk_238) < 2.0f && g_current_game_mode_l00 != GAME_MODE_CUTSCENE) {
             moby_set_state(moby, 0xB, 4);
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 3);
@@ -143,7 +143,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         effect_slot = moby_get_hit(vars->child, 0x10000, 0);
         if (effect_slot != 0 && vars->unk_26 <= 0) {
             vars->unk_20 -= effect_slot->damage;
-            *(u8 *)(((char *)vars->child) + 0xA8) = 0xFF;
+            *(u8 *)((vars->child) + 0xA8) = 0xFF;
             vars->unk_26 = 0xC;
             if (vars->unk_2B0 == 0) {
                 moby_set_state(moby, 5, -1);
@@ -154,7 +154,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
             if (vars->unk_20 <= 0.0f)
                 moby_set_state(moby, 0xF, 5);
         }
-        qcopy(((char *)vars->child) + 0x10, moby->position);
+        qcopy((vars->child) + 0x10, moby->position);
         break;
     }
     case 3:
@@ -360,11 +360,11 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         break;
     case 12:
         moby_set_controller_speed_limits(moby, 0.0016000001f, 0.040000003f, 0.0016755164f, 0.12566373f);
-        if (vec_distance_xy(moby->position, ((char *)vars->target) + 0x10) < 2.8f
+        if (vec_distance_xy(moby->position, (vars->target) + 0x10) < 2.8f
             && FastDiffRots(moby->rot[2],
                              fast_arc_tan(vars->unk_230 - moby->position[0],
                                            vars->unk_234 - moby->position[1])) < 0.38397247f) {
-        } else if (vec_distance_xy(moby->position, ((char *)vars->target) + 0x10) > 2.8f) {
+        } else if (vec_distance_xy(moby->position, (vars->target) + 0x10) > 2.8f) {
             moby_turn_toward_target_and_step_pal(moby, &vars->unk_230, vars->unk_284);
         } else {
             char *target = vars->target;
@@ -373,7 +373,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
                                         *(float *)(target + 0x14) - moby->position[1]));
         }
         if (moby->seq == 0x1C)
-            part_spawn_joint_hit_effects_pal(vars->unk_298, moby, g_default_vector, 4);
+            part_spawn_joint_hit_effects_pal(vars->unk_298, moby, &g_zero_vector_l00, 4);
         break;
     case 13: {
         char *target;
@@ -387,7 +387,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
     }
     case 14:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            if (vec_distance_xy(moby->position, ((char *)vars->target) + 0x10) > 4.0f) {
+            if (vec_distance_xy(moby->position, (vars->target) + 0x10) > 4.0f) {
                 moby_set_controller_speed_limits(moby, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
                 moby_set_state(moby, 0xC, -1);
                 if (moby->next_seq != 0x1C)

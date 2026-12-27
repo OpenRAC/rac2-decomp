@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
@@ -21,7 +22,7 @@ typedef unsigned long DispatchFlags;
 extern void moby_fade_out_update(void *);
 extern char *part_l13_spawn_flash(void *, int, int, int, int, int, int, int, float, int, int);
 extern u8 *snivelak_spawn_spark_projectile(void *, void *, void *, int, float);
-extern float g_particle_template[] __attribute__((sda));
+extern Vec4 g_zero_vector_l16 __attribute__((sda));
 /* Partial view of the shared effect controls: retail forms this base once. */
 extern struct {
     u8 pad000[0x160];
@@ -32,7 +33,7 @@ extern struct {
     float damping;
     u8 pad184[4];
     int lifetime;
-} g_camera_l16_state;
+} D_L16_001B99C0;
 
 /* Updates the object's activation states, death debris and timed aiming sequence. */
 void UpdateSnivelakActivationAndDebris(Moby *moby)
@@ -77,7 +78,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
                 vec_random_direction(velocity, PER_SEC(8), PER_SEC(12));
                 velocity[2] = math_fabs(velocity[2]);
                 velocity[2] *= 1.5f;
-                FastVecAdd(velocity, velocity, g_particle_template);
+                FastVecAdd(velocity, velocity, &g_zero_vector_l16);
                 child = cam_moby_create(moby, 1, moby->oclass, i,
                     moby->position, moby->rot, velocity, 255, 30.0f, 15.0f);
                 child->update = moby_fade_out_update;
@@ -87,17 +88,17 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
             child->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             moby_copy_hero_light(child);
             part_l13_spawn_flash(moby->position, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
-            g_camera_l16_state.lifetime = 90;
-            g_camera_l16_state.strength = 0.2f;
-            g_camera_l16_state.duration = 60;
-            g_camera_l16_state.damping = 0.1f;
-            g_camera_l16_state.timer = 0;
+            g_camera_l16.lifetime = 90;
+            g_camera_l16.strength = 0.2f;
+            g_camera_l16.duration = 60;
+            g_camera_l16.damping = 0.1f;
+            g_camera_l16.timer = 0;
             velocity[0] = math_random_signed_float_range(0.5f, 4.0f) * PER_SEC(1);
             velocity[1] = math_random_signed_float_range(0.0f, 4.0f) * PER_SEC(1);
             velocity[2] = math_random_float_range(7.0f, 9.0f) * PER_SEC(1);
             velocity[2] = math_fabs(velocity[2]);
             velocity[2] *= 3.0f;
-            FastVecAdd(velocity, velocity, g_particle_template);
+            FastVecAdd(velocity, velocity, &g_zero_vector_l16);
             child = cam_moby_create(moby, 3, 0xecb, 0, moby->position,
                 moby->rot, velocity, 255, 180.0f, 25.0f);
             moby_copy_hero_light(child);
@@ -123,13 +124,13 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
         break;
     case 3:
         if (math_is_value_within_step(moby, 1.0f)) {
-            moby_transform_joint_to_world((char *)moby, 2, (char *)velocity);
+            moby_transform_joint_to_world(moby, 2, velocity);
             FastVecSub(aim, state->aim.position, velocity);
             vec_scale_to_length(aim, aim, PER_SEC(25));
             snivelak_spawn_spark_projectile(moby, aim, velocity, 0, 2.0f);
         }
         if (state->path != -1)
-            path_check_entry_for_moby((char *)moby, state->path);
+            path_check_entry_for_moby(moby, state->path);
         if (moby->state_time > 180) {
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             moby_set_state(moby, 4, -1);
@@ -137,7 +138,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
         break;
     case 4:
         if (state->path != -1)
-            path_check_entry_for_moby((char *)moby, state->path);
+            path_check_entry_for_moby(moby, state->path);
         if (moby->state_time > 180) {
             if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
             moby_set_state(moby, 3, -1);

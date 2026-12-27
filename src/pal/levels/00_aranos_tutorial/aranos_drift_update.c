@@ -45,7 +45,6 @@ typedef struct AranosMoby {
     char matrix[0x30];
     Vec4 rotation;
 } AranosMoby;
-extern AranosMoby *g_launch_moby_list[];
 typedef struct {
     unsigned int flag;
     int frames;
@@ -81,7 +80,6 @@ void aranos_drift_update_pal(AranosMoby *obj) {
     DeleteMoby(obj);
 }
 
-
 /* Slowly turns the object to random angles and pauses between turns (PAL copy). */
 void random_turner_update_pal(Moby *obj) {
     RandomTurnerVars *ctx;
@@ -100,7 +98,7 @@ void random_turner_update_pal(Moby *obj) {
     }
     if (obj->state != 1) return;
     limit = ctx->turn_limit * DEG(1);
-    math_spring_float_to_goal(obj->rot, (float *)ctx, limit,
+    math_spring_float_to_goal(obj->rot, ctx, limit,
         PAL_SPEED(DEG_PER_SEC(3)), PAL_SPEED(DEG_PER_SEC(3)), 0.0052359886f);
     euler_rotation_basis(obj->rot_rows, obj->rot);
     if (fast_dec_word_timer(&ctx->timer) != 0) {
@@ -110,9 +108,9 @@ void random_turner_update_pal(Moby *obj) {
     }
 }
 
-extern float g_frame_time_used __attribute__((sda));
-extern float g_effect_fade_value_b __attribute__((sda));
-extern AranosMoby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
+extern float g_frame_time_scale_l00 __attribute__((sda));
+extern float g_draw_frame_time_ratio_l00 __attribute__((sda));
+extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void glow_fade_update_pal(void *);
 typedef struct {
     AranosMoby *sparks[16];
@@ -127,7 +125,7 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
         Vec4 velocity, offset, position;
     } frame;
     AranosSparkerCtx *ctx = obj->ctx;
-    AranosMoby *child;
+    Moby *child;
     Moby *childctx;
     int type, i;
     float life;
@@ -151,7 +149,7 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
         unsigned char alpha;
         int count = 5, n;
 
-        if (g_frame_time_used < 0.85f && g_effect_fade_value_b < 0.85f)
+        if (g_frame_time_scale_l00 < 0.85f && g_draw_frame_time_ratio_l00 < 0.85f)
             count = 14;
         for (n = 0; n < count; n++) {
             vec_random_direction(&frame.offset, 0.85f, 1.95f);
@@ -172,9 +170,9 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
             }
             child = cam_moby_create_pal(obj, type, 0x43E, math_random_int_below(4), &frame.offset, &obj->rotation, &frame.velocity,
                                   0xFF, 180.0f, life);
-            ctx->sparks[n] = child;
+            ctx->sparks[n] = (AranosMoby *)child;
             if (child) {
-                child->hook = glow_fade_update_pal;
+                child->update = glow_fade_update_pal;
                 life = math_random_float_range(0.75f, 5.0f);
                 ctx->sparks[n]->f2C = ctx->sparks[n]->model->f24 * life;
                 childctx = ctx->sparks[n]->ctx;

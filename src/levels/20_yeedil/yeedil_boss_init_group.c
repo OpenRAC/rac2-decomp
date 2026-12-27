@@ -3,16 +3,16 @@
 #include "pvars/yeedil_boss.h"
 #include "game/moby.h"
 
-/* Own -G8 unit: yeedil_boss_init_group reads g_group_count through $gp, and the -G8 sibling
+/* Own -G8 unit: yeedil_boss_init_group reads g_moby_group_count_l20 through $gp, and the -G8 sibling
    moby_set_motion_limits.c is built with -mno-split-addresses, which this function does not want. */
 
-extern u16 *g_group_l20_id_lists[];
-extern char *g_group_l20_member_table[] __attribute__((sda));
-extern int g_group_count __attribute__((sda));
+extern u16 *g_moby_group_lists_l20[];
+extern Moby *g_moby_pool_start_l20[] __attribute__((sda));
+extern int g_moby_group_count_l20 __attribute__((sda));
 
 
 /* Runs moby_finish_release_child on every entity of the object's group (state word 0x218, the id
-   list g_group_l20_id_lists[group], ids masked with 0x7FFF, 0x100-byte records at g_group_l20_member_table),
+   list g_moby_group_lists_l20[group], ids masked with 0x7FFF, 0x100-byte records at g_moby_pool_start_l20),
    after setting each entity's halfword at +0x36 to 0x7F80.  The loop is the usual group
    walk with its doubled p test (see arena_run_scenery_setup in sway_update_piece_mask.c): the second test
    leaves the exit test at the bottom of the loop, which gives retail's `b test` entry.
@@ -24,12 +24,12 @@ void yeedil_boss_init_group(Moby *moby) {
     u16 *p;
     Moby *e;
 
-    for (p = g_group_l20_id_lists[state->wave_group];
-         (state->wave_group & 0xFF) != 0xFF && state->wave_group <= g_group_count &&
+    for (p = g_moby_group_lists_l20[state->wave_group];
+         (state->wave_group & 0xFF) != 0xFF && state->wave_group <= g_moby_group_count_l20 &&
          p != 0 &&
-         ((p != 0 && (s16)p[-1] >= 0) || p == g_group_l20_id_lists[state->wave_group]);
+         ((p != 0 && (s16)p[-1] >= 0) || p == g_moby_group_lists_l20[state->wave_group]);
          p++) {
-        e = g_group_l20_member_table[0] + ((*p & 0x7FFF) << 8);
+        e = &g_moby_pool_start_l20[0][*p & 0x7FFF];
         if (e == 0)
             break;
         e->occlusion = 0x7F80;

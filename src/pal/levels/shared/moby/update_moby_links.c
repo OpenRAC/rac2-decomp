@@ -5,17 +5,18 @@
 #include "game/render.h"
 #include "game/collision.h"
 /* UpdateMobyLinks_pal, the PAL copy of UpdateMobyLinks: the same C, where rename part_spawn_sparks_between_mobys becomes part_spawn_sparks_between_mobys_pal; rename anim_start_blended becomes anim_start_blended_pal; lit 7 becomes 6; swap locals i n. */
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
+#include "pvars/linked_moby.h"
 
 /* Small-data sibling of spawn_projectile.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
 
 /* Builds the local vector {scale, 0, 0, 1}, transforms its copy, then adds the object position. */
 /* Resets the two slot cursors, then releases the 256-entry slot table. */
-extern int g_frame_l00_counter MACRO_ADDR;
 /* One 28-byte entry of the slot table (layout as in node_free_slot.c): used holds the frame it was taken. */
 /* Releases slot-table entries taken 480 or more frames ago, steps the moby's state 0, 1, 2, and in
    state 2 spawns a particle at the hero when the hero's button word has a bit of g_pad_state.held set
@@ -24,7 +25,7 @@ extern int g_frame_l00_counter MACRO_ADDR;
 /* Moby index list: entry 0 is the count, entries 1..count index the 256-byte moby array. */
 extern short g_moby_link_index_list[];
 /* Base of the moby array. */
-extern char *g_moby_link_moby_array MACRO_ADDR;
+extern Moby *g_moby_link_moby_array MACRO_ADDR;
 /* Frame counter: an absolute macro load in ordinary flow, a $gp load in a delay slot. */
 extern int g_moby_link_frame MACRO_ADDR;
 /* Per-row links drawn by DrawMobyLinkQuads: up to eight mobys and a null terminator. */
@@ -43,11 +44,11 @@ void UpdateMobyLinks_pal(void)
     int n, j, i, row;
     Moby *moby;
     Moby *other;
-    char *vars;
+    LinkedMobyVars *vars;
     Moby *hit;
 
     for (i = 1; i <= g_moby_link_index_list[0]; i++) {
-        moby = g_moby_link_moby_array + (g_moby_link_index_list[i] << 8);
+        moby = &g_moby_link_moby_array[g_moby_link_index_list[i]];
         {
             char *first = moby->pvars;
 
@@ -63,8 +64,8 @@ void UpdateMobyLinks_pal(void)
             continue;
         n = 0;
         for (j = 1; j <= g_moby_link_index_list[0]; j++) {
-            other = g_moby_link_moby_array + (g_moby_link_index_list[j] << 8);
-            if (other->state != 6 || other == moby || other->oclass != 0x81F)
+            other = &g_moby_link_moby_array[g_moby_link_index_list[j]];
+            if (other->state != 6 || other == moby || other->oclass != MOBY_CLASS_HELD_BOT)
                 continue;
             if (!(fast_vec_dist(moby->position, other->position) < 12.0f))
                 continue;
@@ -89,11 +90,11 @@ void UpdateMobyLinks_pal(void)
             vars = other->pvars;
             anim_start_blended_pal(other, 1, 0, 2);
             PlayMobySound(0, 0, other);
-            *(char **)(vars + 0x54) = hit;
-            *(int *)(vars + 0x58) = 500;
-            *(short *)(vars + 0x52) = 1;
-            *(short *)(vars + 0x48) = 6;
-            *(int *)(vars + 0x40) = 0;
+            *(char **)(&vars->linked) = hit;
+            vars->frames = 500;
+            vars->is_linked = 1;
+            vars->count = 6;
+            vars->progress = 0;
         }
         if (n)
             gfx_add_draw_callback_first(DrawMobyLinkQuads, moby);

@@ -34,17 +34,17 @@ void part_update_color_changing_pal(char *p)
         *(int *)(p + 4) = FastTweenColor(0x103080, color, inverse) | (alpha << 24);
         *(float *)(p + 0xC) = size0 + (size1 - size0) * inverse;
         speed0 += (speed1 - speed0) * inverse;
-        FastVecScale((char *)scaled, (char *)w, scale * math_square(inverse));
+        FastVecScale(scaled, w, scale * math_square(inverse));
     } else {
         speed0 = speed1;
         a = IntToFloat(alpha); b = IntToFloat(alpha);
         b *= math_square(inverse);
         *(int *)(p + 4) = color | (FloatToInt(a - b) << 24);
-        FastVecScale((char *)scaled, (char *)w, scale);
+        FastVecScale(scaled, w, scale);
     }
     vec_scale_to_length(tmp, v, speed0);
-    FastVecAdd(p + 16, p + 16, (char *)tmp);
-    FastVecAdd(p + 16, (char *)scaled, p + 16);
+    FastVecAdd(p + 16, p + 16, tmp);
+    FastVecAdd(p + 16, scaled, p + 16);
     *(unsigned char *)(p + 8) += spin;
     if (FastDecTimer(p + 10)) {
         if (!fading) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "pvars/space_shot.h"
@@ -9,8 +10,8 @@
 #include "game/gameplay.h"
 extern float g_hit_damage_b __attribute__((sda));
 extern float g_hit_damage_a __attribute__((sda));
-extern char g_collision_l05_result[];
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+extern CollisionHit g_collision_hit_l05;
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 /* Applies damage to the thing a shot hit and makes a small spray of sparks when the target is
    a special one. */
 void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_position)
@@ -19,7 +20,7 @@ void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_po
     float center[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     int i;
-    char *collision;
+    CollisionHit *collision;
     impact.flags = 0x810000;
     impact.source = moby;
     if (shot_pvars->is_large)
@@ -29,15 +30,15 @@ void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_po
     impact.has_push = 1;
     qcopy(impact.push.f, shot_pvars);
     vec_scale_to_length(&impact, &impact, 1.0f);
-    collision = g_collision_l05_result;
+    collision = &g_collision_hit_l05;
     impact.push.f[3] = HIT_PUSH_MARK;
     impact.kind = 3;
     impact.strength = 2;
     impact.source_class = (u16)moby->oclass;
-    if (*(char **)(collision + 0x18))
-        QueueMobyImpact(*(char **)(collision + 0x18), &impact);
+    if ((char *)collision->moby)
+        QueueMobyImpact((char *)collision->moby, &impact);
     space_explosion_allocate_slot(moby->position, 0, 0);
-    if (*(char **)(collision + 0x18) && *(short *)(*(char **)(collision + 0x18) + 0xAA) == 0x956) {
+    if ((char *)collision->moby && *(short *)((char *)collision->moby + 0xAA) == 0x956) {
         float count = 20.0f, size = 3.0f, spread = 2.0f;
         qcopy(center, moby->position);
         for (i = 0; (float)i < count; i++) {

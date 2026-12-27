@@ -11,16 +11,16 @@ extern float g_list_menu_input_threshold __attribute__((sda));
 int direction_list_update_pal(char *object)
 {
     float x, y, magnitude, angle;
-    char *pad;
+    PadState *pad;
     int old_selection, i;
     unsigned int buttons;
 
     if (--((UiDirectionList *)object)->wait < 0)
         ((UiDirectionList *)object)->wait = 0;
     if (((UiDirectionList *)object)->wait == 0) {
-        pad = (char *)&g_pad_state;
-        x = *(float *)(pad + 0x148);
-        y = *(float *)(pad + 0x14C);
+        pad = &g_pad_state;
+        x = pad->analog_unmasked[2];
+        y = pad->analog_unmasked[3];
         magnitude = square_root(x*x + y*y);
         if (magnitude != 0.0f) {
             x /= magnitude;
@@ -57,7 +57,7 @@ int direction_list_update_pal(char *object)
                 ++i;
             }
         } else {
-            buttons = *(unsigned int *)(pad + 0x1C0);
+            buttons = pad->held_unmasked;
             if (buttons & 0x1000) {
                 ((UiDirectionList *)object)->selected = 3;
                 ((UiDirectionList *)object)->is_chosen = 1;

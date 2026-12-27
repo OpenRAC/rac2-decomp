@@ -23,9 +23,9 @@ extern int coll_sweep_from_object(char *, float, void *, int, float, float, int,
 extern void part_spawn_masked_debris_pal(char *, int, float, void *, float, float, float, unsigned char);
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
 extern char *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
-extern CameraSystem g_camera_l06_state;
+extern CameraSystem g_camera_l06;
 
-extern unsigned char *g_particle_l06_byte_ptr;
+extern unsigned char *g_part_tex_trail_l06;
 typedef struct { int timer; float speed, height; int handle; Vec4 velocity; } UpdateState;
 void hit_reaction_burst_update_pal(char *obj) {
     struct { Vec4 pos, direction, random; } frame;
@@ -67,14 +67,14 @@ void hit_reaction_burst_update_pal(char *obj) {
             PlayMobySound(0,0,obj);
             frame.random.q=0;
             frame.random.f[2]=0.060000002f;
-            FastVecSub(&frame.direction,g_camera_l06_state.pos,&frame.pos);
+            FastVecSub(&frame.direction,g_camera_l06.pos,&frame.pos);
             vec_scale_to_length(&frame.direction,&frame.direction,unit);
             part_spawn_blast_effect_moby_pal(obj,obj+0x10,&frame.direction,5.0f);
-            g_camera_l06_state.shake[2].amplitude=0.1f;
-            g_camera_l06_state.shake[2].frames=75;
-            g_camera_l06_state.shake[0].amplitude=0.2f;
-            g_camera_l06_state.shake[0].frames=50;
-            g_camera_l06_state.shake[0].frames_max=0;
+            g_camera_l06.shake[2].amplitude=0.1f;
+            g_camera_l06.shake[2].frames=75;
+            g_camera_l06.shake[0].amplitude=0.2f;
+            g_camera_l06.shake[0].frames=50;
+            g_camera_l06.shake[0].frames_max=0;
             coll_sweep_from_object(obj,3.0f,obj+0x10,0x10000,3.0f,1.0f,0,1,0);
             part_spawn_masked_debris_pal(obj,0xEF,3.0f,&frame.random,6.0f,3.0f,6.0f,255);
             DeleteMoby(obj);
@@ -107,7 +107,7 @@ void hit_reaction_burst_update_pal(char *obj) {
     FastVecAdd(&frame.pos,&frame.pos,position);
     particle=part_spawn_cloud_pal(&frame.pos,&frame.direction,17,60,0x606060,3,80000.0f,40000.0f,1.0f,-0.0002f,0.0f);
     if (particle) {
-        particle->texture=*g_particle_l06_byte_ptr;
+        particle->texture=*g_part_tex_trail_l06;
         particle->blend=0x44;
         if (math_random_int_range(0,1)) {
             particle->blend=0x48;

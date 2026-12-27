@@ -1,19 +1,10 @@
 #include "common.h"
 #include "game/moby.h"
 
+#include "moby_classes.h"
 #include "pvars/projectile3.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern u8  *g_moby_record_base;
-extern u8   g_clank_scene_done_flag;
-extern u8   g_remote_view_done_flag;
-extern u8   g_barlow_hint_inside_flag;
-extern u8   g_unused_byte_c;
-extern u8   g_unused_byte_a;
-extern u8   g_unused_byte_d;
-extern u8   g_unused_byte_b;
-extern u8   g_unused_byte_e;
-extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
 
 /* Spawns a kind-0xB1B object owned by OWNER at POSITION: opaque, a 0.015 rate, its state
    taking the two vectors, the three floats (in reverse order), a 0x10E word and the
@@ -24,7 +15,7 @@ u8 *object_spawn_and_init_pal(char *owner, void *position, void *first, void *se
     Moby *object;
     Projectile3Vars *state;
 
-    object = CreateMoby(0xB1B);
+    object = CreateMoby(MOBY_CLASS_PROJECTILE);
     if (object != 0) {
         qcopy(object->position, position);
         object->update_dist = object->draw_dist = 0xFF;

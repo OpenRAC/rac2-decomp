@@ -8,7 +8,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-extern char *g_path_list[];
+extern char *g_paths_l06[];
 extern u8 g_sound_flag_bytes[];
 extern float g_path_wait_seconds __attribute__((sda));
 extern float g_path_speed_scale __attribute__((sda));
@@ -24,7 +24,7 @@ int moby_move_along_path(Moby *moby, int path, int *sound)
 {
     Vec4 target, delta;
     float height;
-    char **route = &g_path_list[path];
+    char **route = &g_paths_l06[path];
     TaxiVars *st = moby->pvars;
     int done = 0;
     float limit, angle;

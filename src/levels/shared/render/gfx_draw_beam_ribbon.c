@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -7,7 +8,7 @@
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void ref_L00_003E9B90_00(Vec4f *, int);
 extern void blast_reset_record_large(char *);
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 /* Draw a two-layer ribbon along a sequence of sampled beam points. */
 /* Draws a glowing flat ribbon through a list of points. */
@@ -21,12 +22,12 @@ void gfx_l00_draw_beam_ribbon(void *owner, unsigned int opacity, float points[][
     unsigned int innerColor = 0x7FFF0000;
     outer.tex0 = GetEffectTextureDescriptor(43);
     outer.alpha = ((u64)opacity << 32) | 0x68;
-    outer.tex1 = 0xFF9000000260ULL;
+    outer.tex1 = GS_TEX1_SMOOTH;
     outer.clamp = GS_CLAMP_REPEAT;
     outer.colors[1] = 0x7F7F7F7F;
     outer.colors[0] = 0x7F7F7F7F;
     inner.tex0 = GetEffectTextureDescriptor(14);
-    inner.tex1 = 0xFF9000000260ULL;
+    inner.tex1 = GS_TEX1_SMOOTH;
     inner.clamp = GS_CLAMP_REPEAT;
     inner.alpha = ((u64)((int)opacity / 3) << 32) | 0x68;
     outerWidth.q = 0;
@@ -50,10 +51,10 @@ void gfx_l00_draw_beam_ribbon(void *owner, unsigned int opacity, float points[][
     inner.uv[3][0] = 0.33f; inner.uv[3][1] = 1.0f;
     FastVecSub(frame[0], initial, points[0]);
     vec_scale_to_length(frame[0], frame[0], 1.0f);
-    FastVecSub(frame[1], g_camera_l00_position, points[0]);
-    FastVecCross((char *)frame[2], (char *)frame[1], (char *)frame[0]);
+    FastVecSub(frame[1], g_camera_l00.pos, points[0]);
+    FastVecCross(frame[2], frame[1], frame[0]);
     vec_scale_to_length(frame[2], frame[2], 1.0f);
-    FastVecCross((char *)frame[1], (char *)frame[0], (char *)frame[2]);
+    FastVecCross(frame[1], frame[0], frame[2]);
     qcopy(frame[3], points[0]);
     qcopy(outer.corners[0], &outerWidth);
     FastVecScale(outer.corners[1], outer.corners[0], -1.0f);
@@ -70,10 +71,10 @@ void gfx_l00_draw_beam_ribbon(void *owner, unsigned int opacity, float points[][
         FastVecScale(inner.corners[3], inner.corners[2], -1.0f);
         FastVecSub(frame[0], points[index + 1], points[index]);
         vec_scale_to_length(frame[0], frame[0], 1.0f);
-        FastVecSub(frame[1], g_camera_l00_position, points[index]);
-        FastVecCross((char *)frame[2], (char *)frame[1], (char *)frame[0]);
+        FastVecSub(frame[1], g_camera_l00.pos, points[index]);
+        FastVecCross(frame[2], frame[1], frame[0]);
         vec_scale_to_length(frame[2], frame[2], 1.0f);
-        FastVecCross((char *)frame[1], (char *)frame[0], (char *)frame[2]);
+        FastVecCross(frame[1], frame[0], frame[2]);
         qcopy(frame[3], points[index]);
         transform_vector(outer.corners[2], outer.corners[2], frame);
         transform_vector(outer.corners[3], outer.corners[3], frame);

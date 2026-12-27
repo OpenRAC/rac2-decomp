@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/gameplay.h"
@@ -49,7 +50,7 @@ extern void DrawFadingField(char *self);
 extern void part_l14_spawn_flash(void *);
 
 /* The level's entity array, read as a bare symbol (lui/lw) as in the level's other units. */
-extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));
+extern unsigned char *g_moby_pool_start_l14[3] __attribute__((sda));
 extern int g_emitter_color_blue __attribute__((sda));
 extern int g_emitter_color_green __attribute__((sda));
 extern int g_emitter_color_red __attribute__((sda));
@@ -74,7 +75,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         get_moby_color(self, &red, &green, &blue);
         field->color = (long long)(int)(0x80000000 + (blue << 16) + (green << 8)) + red;
         if (field->mobIndex != -1) {
-            field->linked = D_L14_001B259C_base[0] + (field->mobIndex << 8);
+            field->linked = g_moby_pool_start_l14[0] + (field->mobIndex << 8);
         } else {
             field->linked = 0;
         }
@@ -110,7 +111,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         moby_copy_pos_rot(self, position, rotation);
         moby_rebuild_matrix_scaled(self);
         moby_record_ride(self, position, rotation);
-        gfx_add_draw_callback_third(DrawFadingField, (char *)self);
+        gfx_add_draw_callback_third(DrawFadingField, self);
         break;
     case 1:
         if (flag_set_first_pending(self)) {
@@ -143,7 +144,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         moby_copy_pos_rot(self, position, rotation);
         moby_rebuild_matrix_scaled(self);
         moby_record_ride(self, position, rotation);
-        gfx_add_draw_callback_third(DrawFadingField, (char *)self);
+        gfx_add_draw_callback_third(DrawFadingField, self);
         break;
     case 3:
         if (flag_set_first_pending(self)) {
@@ -158,7 +159,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         }
         if ((hero_is_current_selected_id(self) && !field->contact) || (g_hero.wall_moby == self && field->contact)) {
             linked_entity = field->linked;
-            if (linked_entity != 0 && linked_entity->oclass == 0xAFE /* moby class 2814 */) {
+            if (linked_entity != 0 && linked_entity->oclass == MOBY_CLASS_PRISON_ENERGY_FIELD) {
                 *(int *)(linked_entity->pvars + 0x80) = 1;
             }
         }

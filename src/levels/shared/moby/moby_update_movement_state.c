@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,7 +10,7 @@
 
 extern void follower_clamp_range_spawn_sparks(char *), follower_check_hazard_contact(char *), follower_move_toward_target(char *), follower_limit_speed(char *), UpdateBankedOrientation(char *);
 extern s64 follower_try_place_at_saved_spot(char *);
-extern char *g_hero_l05_moby;
+extern CameraSystem g_camera_l05;
 
 
 /* Moves a follower by its velocity, runs the shared follower updates and picks its target point
@@ -22,7 +23,8 @@ void moby_update_movement_state(Moby *moby)
     VecQuad axes[2];
     float basis_rows[4], basis_side[4], basis_up[4], bounds[4], rotated_offset[4];
     FlightMotion *motion = moby_get_motion_data(moby);
-    char *hero, *leader;
+    Camera *hero;
+    char *leader;
     float direction;
     if (!motion) return;
     axes[0] = 0;
@@ -36,7 +38,7 @@ void moby_update_movement_state(Moby *moby)
     follower_move_toward_target(moby);
     follower_limit_speed(moby);
     UpdateBankedOrientation(moby);
-    hero = g_hero_l05_moby;
+    hero = g_camera_l05.current;
     switch (follower_get_state(moby)) {
     case 7:
         vec_scale_to_length(target_point, *(char **)(&motion->target) + 0xC0, -50.0f);
@@ -58,7 +60,7 @@ void moby_update_movement_state(Moby *moby)
             target_point[1] = -FastCos(motion->circle_angle) * motion->circle_radius;
             target_point[3] = 0;
             motion->circle_angle = FastAddRotations(motion->circle_angle, motion->circle_direction * PER_SEC(DEG(45)));
-            qcopy(basis_up, hero + 0x20);
+            qcopy(basis_up, hero->basis[2]);
             basis = basis_rows;
             FastVecCross(basis_side, &axes[1], basis_up);
             vec_scale_to_length(basis_side, basis_side, 1.0f);

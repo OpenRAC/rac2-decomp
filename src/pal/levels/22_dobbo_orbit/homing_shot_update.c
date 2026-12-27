@@ -78,9 +78,9 @@ void homing_l22_shot_update_pal(Moby *moby) {
             FastVecScale(vel, moby->rot_rows, vars->speed);
         } else if (vars->chase_flag != 0) {
             if (vars->timer < 0x79) {
-                FastVecSub(vec_a, moby->position, (void *)vars->target_2C);
+                FastVecSub(vec_a, moby->position, vars->target_2C);
                 if (FastVecDot(vec_a, vel) < 0.0f) {
-                    vec_turn_toward_target(moby->position, moby->rot_rows, (void *)vars->target_2C, &vars->turn_speed, up, vec_b,
+                    vec_turn_toward_target(moby->position, moby->rot_rows, vars->target_2C, &vars->turn_speed, up, vec_b,
                                       g_homing_shot_turn_a, g_homing_shot_turn_b, 0.0f, g_homing_shot_limit_a);
                     vec_scale_to_length(moby->rot_rows, moby->rot_rows, 1.0f);
                     FastVecScale(vel, moby->rot_rows, vars->speed);

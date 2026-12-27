@@ -34,7 +34,7 @@ extern int Help_FindIndex(int);
 }
 #define RECORD_SUBTITLE_LEVEL() \
     (g_subtitle_history[g_subtitle_state.selection].level_mask = \
-        (g_subtitle_history[g_subtitle_state.selection].level_mask | (1u << g_current_map_index[0])) | 0x80000000u)
+        (g_subtitle_history[g_subtitle_state.selection].level_mask | (1 << g_current_map_index[0])) | 0x80000000)
 
 /* Runs the subtitle state machine each frame: opens, shows and closes subtitle boxes and records how long each was seen. */
 void subtitle_update_state_machine_pal(void)

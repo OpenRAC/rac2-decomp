@@ -7,11 +7,6 @@
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 
-extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg);
-extern u32 g_contact_moby_list[];
-extern u8 *g_camera_path_configs __attribute__((sda));
-extern s32 cam_is_hero_in_trigger(void *);
-
 /* Ticks the Muckdweller's colour fade, age counter and countdown timers (PAL copy). */
 void muckdweller_tick_timers_pal(Moby *moby)
 {

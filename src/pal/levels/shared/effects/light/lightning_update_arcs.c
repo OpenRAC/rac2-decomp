@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -15,8 +17,7 @@ extern short g_lightning_arc_periods[] MACRO_ADDR;
 extern short g_lightning_arc_midpoints[] MACRO_ADDR;
 /* Six strips of five points; _1 names the same table where a loop reads the point before j. */
 extern Vec4 g_lightning_arc_points[][5], D_L00_00247310_1[][5];
-extern char g_camera_l00_position[];
-extern Vec4 g_arc_axis_table[];
+extern CameraSystem g_camera_l00;
 extern float g_lightning_arc_scale __attribute__((sda));
 void lightning_update_arcs_pal(Moby *object)
 {
@@ -38,13 +39,13 @@ void lightning_update_arcs_pal(Moby *object)
                 turn = math_random_signed_float_range(DEG(20), DEG(80));
                 angle = math_random_float_range(-DEG(60), DEG(10));
                 FastVecScale(&local, &direction, scale);
-                math_apply_axis_rotation_to_quat(&local, &local, g_arc_axis_table, angle);
-                math_apply_axis_rotation_to_quat(&local, &local, g_arc_axis_table + 1, turn);
+                math_apply_axis_rotation_to_quat(&local, &local, g_hero.basis[1], angle);
+                math_apply_axis_rotation_to_quat(&local, &local, g_hero.basis[2], turn);
                 qcopy(g_lightning_arc_points[i], &position);
                 FastVecAdd(&g_lightning_arc_points[i][1], &position, &local);
                 sign = 1.0f;
                 for (j = 2; j < 5; j++) {
-                    FastVecSub(&eye, &D_L00_00247310_1[i][j - 1], g_camera_l00_position);
+                    FastVecSub(&eye, &D_L00_00247310_1[i][j - 1], g_camera_l00.pos);
                     angle = math_random_float_range(DEG(10), DEG(55)) * sign;
                     sign = -sign;
                     math_apply_axis_rotation_to_quat(&local, &local, &eye, angle);

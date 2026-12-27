@@ -366,8 +366,8 @@ The [source layout](../contributing/layout.md) groups boot objects in
 `src/levels/NN_name/`. The original object boundaries still apply.
 
 A file is compiled one way (`config/cflags.txt`), so a file ends where the next C needs another
-compiler profile. Names carried from rac1-decomp with no rac2 counterpart yet keep an `r1_`
-prefix: they state no address, and the build reads their values.
+compiler profile. Data that lies somewhere else in every level and has no `D_LNN_` name of its own, such as
+`first_draw_callback_count`, has a name that states no address, and the build reads its value.
 
 A function's name says where it goes; `tools/build.py` links it at every place the
 catalogue gives it. What it refers to is named by what it is: other functions by their

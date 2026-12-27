@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -13,20 +14,20 @@ extern void cam_moby_init_tracking_pal(void *, int, int, void *, void *, float, 
 extern void moby_fade_out_update_pal(void);
 
 /* Creates a camera object, inherits the parent's settings and initializes tracking. */
-char *cam_moby_create_pal(Moby *parent, int mode, int type, int index,
+Moby *cam_moby_create_pal(Moby *parent, int mode, int type, int index,
                   void *position, void *rotation, void *target,
                   unsigned char tag, float spread, float speed)
 {
     float vector[4];
     Moby *obj;
-    unsigned char *color;
+    HitReaction *color;
     unsigned int packed = 0;
     obj = CreateMoby(type);
     color = moby_get_hit_reaction(parent);
     if (color) {
-        int green = (color[5] << 8) | (-2147483647 - 1);
-        int blue = color[6] << 16;
-        packed = blue | green | color[4];
+        int green = (color->fade.normal[1] << 8) | (-2147483647 - 1);
+        int blue = color->fade.normal[2] << 16;
+        packed = blue | green | color->fade.normal[0];
     }
     if (obj) {
         moby_init_child_from_parent(obj, parent);
@@ -34,7 +35,7 @@ char *cam_moby_create_pal(Moby *parent, int mode, int type, int index,
             moby_set_light_color(obj, packed);
         vec_copy(obj->position, position);
         {
-            void *orientation = (char *)obj->rot;
+            void *orientation = obj->rot;
             qcopy(orientation, rotation);
             euler_rotation_basis(obj->rot_rows, orientation);
         }

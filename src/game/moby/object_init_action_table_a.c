@@ -39,7 +39,7 @@ void object_init_action_table_b(void *object) {
     F7242f0a4_FUN_00335AE0(object);
 }
 
-extern float g_screen_element_scale_y __attribute__((sda));
+extern float g_menu_alpha_scale_l00 __attribute__((sda));
 
 /* Draws a screen element at its stored place and size, unless it is switched off. */
 void sprite_draw(UiSprite *object)
@@ -53,7 +53,7 @@ void sprite_draw(UiSprite *object)
     first = object->base.position;
     second = object->base.scale;
     gfx_draw_scaled_object_two_axes(object->image, *(int *)object->base.colors, first[0], first[1],
-                 second[0], second[1] * g_screen_element_scale_y, *object->frame);
+                 second[0], second[1] * g_menu_alpha_scale_l00, *object->frame);
 }
 
 extern void gfx_draw_shockwave_ring(void *);
@@ -71,8 +71,8 @@ void part_draw_ring_effect_and_trail(Moby *owner)
         part_draw_spinning_billboard_pair(0.2f, data->origin, data->unk_40, 0);
 }
 
-extern int g_game_time;
-extern char *g_moby_list_head;
+extern int g_level_frame_count;
+extern Moby *g_moby_list_head;
 extern float g_pickup_attract_radius __attribute__((sda));
 extern int pickup_start_fly_if_idle(void *, void *);
 
@@ -80,7 +80,7 @@ extern int pickup_start_fly_if_idle(void *, void *);
 void moby_push_nearby_away(Moby *object)
 {
     Moby *cursor;
-    if (g_game_time & 1) {
+    if (g_level_frame_count & 1) {
         cursor = g_moby_list_head;
         while (cursor) {
             int kind = cursor->state;

@@ -5,9 +5,9 @@
 #include "vector_math.h"
 
 extern unsigned int moby_get_targeted_flag(char *);
-extern char *g_group_l20_member_table;
-extern unsigned short *g_group_l20_id_lists[];
-extern int g_group_count __attribute__((sda));
+extern Moby *g_moby_pool_start_l20;
+extern unsigned short *g_moby_group_lists_l20[];
+extern int g_moby_group_count_l20 __attribute__((sda));
 
 /* Returns the object at state+0x238 unless moby_is_first_state or moby_get_targeted_flag rejects
    it; then the member of the group at state+0x218 nearest to this object (within 200,
@@ -17,31 +17,31 @@ extern int g_group_count __attribute__((sda));
 char *yeedil_boss_find_group_target(Moby *object)
 {
     YeedilBossVars *state = object->pvars;
-    char *candidate = g_group_l20_member_table + (state->child_index << 8);
-    char *best;
+    Moby *candidate = &g_moby_pool_start_l20[state->child_index];
+    Moby *best;
     unsigned short *p;
-    char *e;
+    Moby *e;
     float closest;
 
     if (!moby_is_first_state(candidate) && !moby_get_targeted_flag(candidate)) {
-        return candidate;
+        return (char *)candidate;
     }
     best = 0;
     closest = 200.0f;
-    for (p = g_group_l20_id_lists[state->wave_group];
-         (state->wave_group & 0xFF) != 0xFF && state->wave_group <= g_group_count && p != 0 &&
-         ((p != 0 && (short)p[-1] >= 0) || p == g_group_l20_id_lists[state->wave_group]);
+    for (p = g_moby_group_lists_l20[state->wave_group];
+         (state->wave_group & 0xFF) != 0xFF && state->wave_group <= g_moby_group_count_l20 && p != 0 &&
+         ((p != 0 && (short)p[-1] >= 0) || p == g_moby_group_lists_l20[state->wave_group]);
          p++) {
-        e = g_group_l20_member_table + ((*p & 0x7FFF) << 8);
+        e = &g_moby_pool_start_l20[*p & 0x7FFF];
         if (e == 0)
             break;
         if (!moby_is_state_six(e)) {
-            float distance = vec_distance_xy(e + 0x10, object->position);
+            float distance = vec_distance_xy(e->position, object->position);
             if (distance < closest) {
                 closest = distance;
                 best = e;
             }
         }
     }
-    return best;
+    return (char *)best;
 }

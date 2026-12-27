@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -23,7 +24,7 @@ extern void SetDeathBits_pal(void *, int, int);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers_pal(char *);
-extern char *g_launch_path_table[];
+extern LevelPath *g_paths_l00[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
@@ -34,7 +35,7 @@ void path_walker_update_pal(Moby *self)
     PathWalkerVars *vars = self->pvars;
     int flags, voice, i;
     VoicePoolRow *sound;
-    char *path;
+    LevelPath *path;
     float target[4], delta[4];
     float bob, height, saved_height;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
@@ -123,18 +124,18 @@ void path_walker_update_pal(Moby *self)
         }
         break;
     case 4:
-        path=g_launch_path_table[vars->launch_path];
-        if (vars->path_point>=*(int *)path) {
+        path=(char *)g_paths_l00[vars->launch_path];
+        if (vars->path_point>=path->count) {
             vars->launch_path=-1;
             vars->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
         } else {
-            qcopy(target,path+0x10+vars->path_point*16);
+            qcopy(target,&path->points[vars->path_point]);
             FastVecSub(delta,target,self->position);
             vec_scale_to_length(delta,delta,vars->move.speed);
             FastVecAdd(self->position,self->position,delta);
             if (vec_distance_xy(self->position,target)<0.5f) vars->path_point++;
-            if (vars->path_point>=*(int *)path-6 && vars->move.speed>=0.120000005f)
+            if (vars->path_point>=path->count-6 && vars->move.speed>=0.120000005f)
                 vars->move.speed-=PAL_ACCEL(PER_SEC_SQ(8));
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;

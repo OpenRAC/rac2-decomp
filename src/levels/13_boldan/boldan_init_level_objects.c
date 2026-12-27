@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "enums/level.h"
@@ -21,14 +22,10 @@
 #include "game/moby.h"
 #include "game/animation.h"
 
-extern char g_hero_position[];
-extern f32 g_hero_l13_height_limit __attribute__((sda));
-extern u32 g_object_table_base[] __attribute__((sda));
+extern f32 g_death_height_l13 __attribute__((sda));
+extern u32 g_moby_pool_start_l13[] __attribute__((sda));
 extern u8 g_str_rising_platform_sound[];
-extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 *g_moby_slot_table __attribute__((sda));
-extern u8 *D_L13_001B291C_2;
 
 extern MobList ref_L13_00306F38_00;
 extern int g_current_map_index __attribute__((sda));
@@ -75,13 +72,13 @@ void toggle_switch_trigger_boxes_update(Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero_position, vars->first_cuboid) != 0) {
+        if (IsPointInCuboid((char *)g_hero.motion.pos, vars->first_cuboid) != 0) {
             script_queue_keyed_request(vars->first_group, vars->first_state);
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (IsPointInCuboid(g_hero_position, vars->second_cuboid) != 0) {
+        if (IsPointInCuboid((char *)g_hero.motion.pos, vars->second_cuboid) != 0) {
             script_queue_keyed_request(vars->second_group, vars->second_state);
             moby_set_state(moby, 1, -1);
         }
@@ -125,15 +122,15 @@ void lift_arm_tilt_down_update(Moby *moby) {
     f32 step[4];
 
     if (vars->unk_00 != 0) {
-        if (vec_distance_xy(moby->position, g_hero_position) < 8.0f) {
+        if (vec_distance_xy(moby->position, (char *)g_hero.motion.pos) < 8.0f) {
             if (moby->state == 0) {
                 moby->state = 1;
             }
         }
     } else if (vars->unk_08 != 0) {
-        if (fast_vec_dist(moby->position, g_hero_position) < 8.0f) {
+        if (fast_vec_dist(moby->position, (char *)g_hero.motion.pos) < 8.0f) {
             if (moby->state == 0) {
-                if (*(s16 *)(g_hero_position + 0x2C8) == 1) {
+                if (g_hero.magnet_mode == 1) {
                     moby->state = 2;
                 }
             }
@@ -185,15 +182,15 @@ void lift_arm_tilt_up_update(Moby *moby) {
     f32 step[4];
 
     if (vars->unk_00 != 0) {
-        if (vec_distance_xy(moby->position, g_hero_position) < 8.0f) {
+        if (vec_distance_xy(moby->position, (char *)g_hero.motion.pos) < 8.0f) {
             if (moby->state == 0) {
                 moby->state = 1;
             }
         }
     } else if (vars->unk_08 != 0) {
-        if (fast_vec_dist(moby->position, g_hero_position) < 8.0f) {
+        if (fast_vec_dist(moby->position, (char *)g_hero.motion.pos) < 8.0f) {
             if (moby->state == 0) {
-                if (*(s16 *)(g_hero_position + 0x2C8) == 1) {
+                if (g_hero.magnet_mode == 1) {
                     moby->state = 2;
                 }
             }
@@ -242,16 +239,16 @@ void lift_arm_tilt_up_update(Moby *moby) {
 /* Sets a camera distance value depending on which of two trigger boxes the player is in. */
 void cam_set_value_from_trigger_boxes(Moby *moby) {
     CamValueFromTriggerBoxesVars *vars = moby->pvars;
-    u8 *base = g_hero_position;
-    if (IsPointInCuboid(base, vars->low_cuboid) != 0) g_hero_l13_height_limit = 30.0f;
-    if (IsPointInCuboid(base, vars->high_cuboid) != 0) g_hero_l13_height_limit = 95.0f;
+    u8 *base = (char *)g_hero.motion.pos;
+    if (IsPointInCuboid(base, vars->low_cuboid) != 0) g_death_height_l13 = 30.0f;
+    if (IsPointInCuboid(base, vars->high_cuboid) != 0) g_death_height_l13 = 95.0f;
 }
 
 /* The object's five states, state 0 to 4. */
 extern u8 g_str_linked_door_msg_a[];
 extern u8 g_str_linked_door_msg_b[];
-extern u16 *g_door_list_table[];
-extern s32 g_level_l13_progress_stage __attribute__((sda));
+extern u16 *g_moby_group_lists_l13[];
+extern s32 g_moby_group_count_l13 __attribute__((sda));
 extern void STUB_printf(void *);
 
 /* Controls a door-like object: moves between its open and closed states and switches other objects on or off as it goes. */
@@ -268,7 +265,7 @@ void linked_l13_door_update(Moby *moby) {
     switch (stateIndex) {
     case 0:
         vars->sound_index = -1;
-        if (g_door_list_table[vars->door_list] == 0) {
+        if (g_moby_group_lists_l13[vars->door_list] == 0) {
             STUB_printf(g_str_linked_door_msg_a);
             DeleteMoby(moby);
             return;
@@ -285,7 +282,7 @@ void linked_l13_door_update(Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index) != 0)
+        if (IsPointInCuboid((char *)g_hero.motion.pos, vars->cuboid_index) != 0)
             moby_set_state(moby, 3, -1);
         soundIndex = vars->sound_index;
         if (soundIndex != -1) {
@@ -301,20 +298,20 @@ void linked_l13_door_update(Moby *moby) {
         if (soundId == -1 || *(u8 **)((soundSlot = VOICE_ROW(soundId)) + 0x88) != moby || ((VoicePoolRow *)soundSlot)->voice.state == VOICE_FREE)
             vars->sound_index = snd_start_in_slot(0x13, 4, moby);
         if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->first_is_open == 0) {
-            for (listEntry = g_door_list_table[vars->door_list];
-                 (vars->door_list & 0xFF) != 0xFF && vars->door_list <= g_level_l13_progress_stage && listEntry != 0 &&
-                 ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->door_list]);
+            for (listEntry = g_moby_group_lists_l13[vars->door_list];
+                 (vars->door_list & 0xFF) != 0xFF && vars->door_list <= g_moby_group_count_l13 && listEntry != 0 &&
+                 ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_moby_group_lists_l13[vars->door_list]);
                  listEntry++) {
-                target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
+                target = (u8 *)g_moby_pool_start_l13[0] + ((*listEntry & 0x7FFF) << 8);
                 if (target == 0)
                     break;
-                if (target->oclass == 0xEE7)
+                if (target->oclass == MOBY_CLASS_LIGHTNING_BEAM_MACHINE)
                     *(s32 *)(target->pvars + 0x628) = 1;
             }
             vars->first_is_open = 1;
         }
         if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->second_is_open == 0) {
-            *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->linked_moby << 8) + 0x68) + 0x3C) = 1;
+            *(s32 *)(*(u8 **)((u8 *)g_moby_pool_start_l13[0] + (vars->linked_moby << 8) + 0x68) + 0x3C) = 1;
             vars->second_is_open = 1;
         }
         if (vars->second_is_open != 0 && vars->first_is_open != 0) {
@@ -325,20 +322,20 @@ void linked_l13_door_update(Moby *moby) {
         break;
     case 4:
         if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->first_is_open != 0) {
-            for (listEntry = g_door_list_table[vars->door_list];
-                 (vars->door_list & 0xFF) != 0xFF && vars->door_list <= g_level_l13_progress_stage && listEntry != 0 &&
-                 ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->door_list]);
+            for (listEntry = g_moby_group_lists_l13[vars->door_list];
+                 (vars->door_list & 0xFF) != 0xFF && vars->door_list <= g_moby_group_count_l13 && listEntry != 0 &&
+                 ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_moby_group_lists_l13[vars->door_list]);
                  listEntry++) {
-                target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
+                target = (u8 *)g_moby_pool_start_l13[0] + ((*listEntry & 0x7FFF) << 8);
                 if (target == 0)
                     break;
-                if (target->oclass == 0xEE7)
+                if (target->oclass == MOBY_CLASS_LIGHTNING_BEAM_MACHINE)
                     *(s32 *)(target->pvars + 0x628) = 0;
             }
             vars->first_is_open = 0;
         }
         if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->second_is_open != 0) {
-            *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->linked_moby << 8) + 0x68) + 0x3C) = 0;
+            *(s32 *)(*(u8 **)((u8 *)g_moby_pool_start_l13[0] + (vars->linked_moby << 8) + 0x68) + 0x3C) = 0;
             vars->second_is_open = 0;
         }
         if (vars->second_is_open == 0 && vars->first_is_open == 0) {
@@ -357,27 +354,27 @@ extern u8 g_game_flag_table[];
 /* Marks five progress flags when the player enters four trigger boxes or another object reaches a certain state. */
 void boldan_set_progress_flags_from_triggers(Moby *moby) {
     BoldanProgressFlagsFromTriggersVars *vars = moby->pvars;
-    if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index_08) != 0) {
+    if (IsPointInCuboid((char *)g_hero.motion.pos, vars->cuboid_index_08) != 0) {
         if (g_game_flag_table[0x25] == 0) {
             g_game_flag_table[0x25] = 1;
         }
     }
-    if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index_0C) != 0) {
+    if (IsPointInCuboid((char *)g_hero.motion.pos, vars->cuboid_index_0C) != 0) {
         if (g_game_flag_table[0x24] == 0) {
             g_game_flag_table[0x24] = 1;
         }
     }
-    if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index_00) != 0) {
+    if (IsPointInCuboid((char *)g_hero.motion.pos, vars->cuboid_index_00) != 0) {
         if (g_game_flag_table[0x27] == 0) {
             g_game_flag_table[0x27] = 1;
         }
     }
-    if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index_04) != 0) {
+    if (IsPointInCuboid((char *)g_hero.motion.pos, vars->cuboid_index_04) != 0) {
         if (g_game_flag_table[0x28] == 0) {
             g_game_flag_table[0x28] = 1;
         }
     }
-    if (*((u8 *)g_object_table_base[0] + (vars->trigger_moby << 8) + 0x20) == 2) {
+    if (*((u8 *)g_moby_pool_start_l13[0] + (vars->trigger_moby << 8) + 0x20) == 2) {
         if (g_game_flag_table[0x26] == 0) {
             g_game_flag_table[0x26] = 1;
         }
@@ -397,7 +394,7 @@ void rising_l13_platform_update(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 v = *((u8 *)g_object_table_base[0] + (vars->trigger_index << 8) + 0x20);
+        u8 v = *((u8 *)g_moby_pool_start_l13[0] + (vars->trigger_index << 8) + 0x20);
         if (v == 2) {
             PlayMobySound(0, 0, moby);
             moby->state = v;
@@ -421,7 +418,7 @@ void rising_platform_sound_update(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 v = *((u8 *)g_object_table_base[0] + (vars->trigger_index << 8) + 0x20);
+        u8 v = *((u8 *)g_moby_pool_start_l13[0] + (vars->trigger_index << 8) + 0x20);
         if (v == 2) {
             moby->state = v;
             STUB_printf(g_str_rising_platform_sound);

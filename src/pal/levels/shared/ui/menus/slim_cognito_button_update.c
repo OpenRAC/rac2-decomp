@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "pal_units.h"
 #include "enums/level.h"
 #include "structs/pad.h"
@@ -15,13 +16,13 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 
-extern u8 *g_moby_record_base[] MACRO_ADDR;
-extern u8 *g_moby_record_base_gp SDATA(D_L03_001B2A1C);
+extern Moby *g_moby_pool_start_l03[] MACRO_ADDR;
+extern Moby *g_moby_record_base_gp SDATA(D_L03_001B2A1C);
 extern u8 g_game_flag_table[];
 extern int g_current_map_index[] MACRO_ADDR;
-extern int g_game_l03_mode[] MACRO_ADDR;
-extern u8 g_str_clank_scene_key[];
-extern CameraSystem g_camera_l03_state;
+extern int g_current_game_mode_l03[] MACRO_ADDR;
+extern RequestQueue g_request_queue_l03;
+extern CameraSystem g_camera_l03;
 extern void level_set_bit_in_flag_table(int,int);
 extern float math_approach_target_with_direction_mode(float *,float,float *,int,float,float,float);
 extern void moby_start_drop_pal(u8 *,int);
@@ -31,15 +32,16 @@ extern int moby_is_at_stored_height(u8 *);
 void slim_cognito_button_update_pal(Moby *moby) {
  float offset[4], angle, delta, interpolated[4];
  SlimCognitoVars *vars=moby->pvars;
- u8 *other, *camera_vars, *camera;
+ Moby *other;
+ u8 *camera_vars, *camera;
  int number;
  switch(moby->state) {
  case 0:
   if (vars->is_pressed) {moby_set_state(moby,3,-1);break;}
   moby_set_state(moby,1,-1);
-  {u8 *base=g_moby_record_base[0]; Moby *child;
+  {Moby *base=g_moby_pool_start_l03[0]; Moby *child;
   moby->collision=0; moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
-  child=base+(vars->linked_moby<<8);
+  child=(unsigned char *)&base->bsphere[vars->linked_moby * 64];
   child->collision=0; child->flags=(child->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;}
   break;
  case 1:
@@ -52,7 +54,7 @@ void slim_cognito_button_update_pal(Moby *moby) {
    if(!g_game_flag_table[0x8c] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_0C)) {
     number=-1;
     switch(g_current_map_index[0]) {case LEVEL_ENDAKO:number=0x35;break;case LEVEL_TABORA:number=0x5c;break;case LEVEL_BOLDAN:number=0x79;break;}
-    if(number!=-1 && req_push_queue(g_str_clank_scene_key,number)) {req_launch_queued(g_str_clank_scene_key);g_game_flag_table[0x8c]=1;moby_set_state(moby,4,-1);}
+    if(number!=-1 && req_push_queue(&g_request_queue_l03,number)) {req_launch_queued(&g_request_queue_l03);g_game_flag_table[0x8c]=1;moby_set_state(moby,4,-1);}
    }
   }
   moby->collision=0; moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
@@ -62,14 +64,14 @@ void slim_cognito_button_update_pal(Moby *moby) {
    vec_scale_to_length(offset,moby->rot_rows,3.0f);FastVecAdd(offset,offset,moby->position);
    angle=FastAddRotations(moby->rot[2],PI);hero_start_target_state(offset,0,angle);
   }
-  camera=g_camera_l03_state.current->state_buf;camera_vars=camera+0x1c0;
+  camera=g_camera_l03.current->state_buf;camera_vars=camera+0x1c0;
   *(int *)(camera_vars+0x10)|=3;
   angle=fast_arc_tan(*(float *)(camera+0x160),*(float *)(camera+0x164));
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
   math_approach_target_with_direction_mode(interpolated,0.0f,&vars->camera_turn,0,PAL_ACCEL(DEG_PER_SEC_SQ(200)),PAL_ACCEL(DEG_PER_SEC_SQ(200)),0.06981318f);
   *(float *)(camera_vars+0x1c)=1.0f;*(float *)(camera_vars+0x14)=-vars->camera_turn;
-  delta=FastDiffRots(g_camera_l03_state.rot[2],moby->rot[2]);
-  other=g_moby_record_base[0]+(vars->linked_moby<<8);
+  delta=FastDiffRots(g_camera_l03.rot[2],moby->rot[2]);
+  other=&g_moby_pool_start_l03[0][vars->linked_moby];
   if(delta>(PI / 2))moby_start_drop_pal(other,0);
   if(hero_get_target_state_kind()==2 && delta>3.135f && moby_is_at_stored_height(other)) {
    moby_set_state(moby,1,-1);hero_start_loader_state(0);game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,moby,0,0);
@@ -78,17 +80,17 @@ void slim_cognito_button_update_pal(Moby *moby) {
  case 4:
   {unsigned timer=moby->state_time,old=timer++;
   moby->state_time=timer;
-  if(old>17 && !g_game_l03_mode[0]) {
-   moby_start_drop_pal(g_moby_record_base[0]+(vars->linked_moby<<8),1);game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,moby,0,0);
+  if(old>17 && !g_current_game_mode_l03[0]) {
+   moby_start_drop_pal(&g_moby_pool_start_l03[0][vars->linked_moby],1);game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,moby,0,0);
   }}break;
  case 3:
-  if(g_game_l03_mode[0]==GAME_MODE_CUTSCENE){moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
+  if(g_current_game_mode_l03[0]==GAME_MODE_CUTSCENE){moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
   else {moby->in_view=1;moby->flags&=~MOBY_HIDDEN;}
   break;
  }
  number=vars->link_index;
  if(number!=-1 && g_hero.state.current!=HERO_STATE_RIDE) {
-  other=g_moby_record_base_gp+(number<<8)+0x10;
+  other=g_moby_record_base_gp[number].position;
   FastVecSub(offset,other,moby->position);
   if(FastVecLength(offset)<20.0f){if(offset[0]!=0.0f)offset[0]=20.0f/offset[0];if(offset[1]!=0.0f)offset[1]=20.0f/offset[1];offset[2]=0.0f;clamp_vector_length(offset,offset,0.20000002f);FastVecAdd(other,other,offset);}
  }

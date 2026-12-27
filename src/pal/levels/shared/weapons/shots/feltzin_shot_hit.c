@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -12,7 +13,7 @@ extern struct Particle *part_spawn_object_relative_particle(struct Moby *owner, 
 #include "structs/hit_info.h"
 extern float g_hit_damage_b __attribute__((sda));
 extern float g_hit_damage_a __attribute__((sda));
-extern char g_collision_l05_result[];
+extern CollisionHit g_collision_hit_l05;
 extern char *part_spawn_spinning_spark_pal(void *, int, float, float, float, void *, int, int, float);
 
 /* Applies damage to the thing a shot hit and makes a small spray of sparks when the target is a special one (PAL). */
@@ -22,7 +23,7 @@ void feltzin_shot_hit_pal(Moby *obj, char *input, float *output)
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     int i;
-    char *table;
+    CollisionHit *table;
     hit.flags = 0x810000;
     hit.source = obj;
     if (*(int *)(input + 0x24))
@@ -32,15 +33,15 @@ void feltzin_shot_hit_pal(Moby *obj, char *input, float *output)
     hit.has_push = 1;
     qcopy(hit.push.f, input);
     vec_scale_to_length(&hit, &hit, 1.0f);
-    table = g_collision_l05_result;
+    table = &g_collision_hit_l05;
     hit.push.f[3] = HIT_PUSH_MARK;
     hit.kind = 3;
     hit.strength = 2;
     hit.source_class = (u16)obj->oclass;
-    if (*(char **)(table + 0x18))
-        QueueMobyImpact(*(char **)(table + 0x18), &hit);
+    if ((char *)table->moby)
+        QueueMobyImpact((char *)table->moby, &hit);
     space_explosion_allocate_slot(obj->position, 0, 0);
-    if (*(char **)(table + 0x18) && *(short *)(*(char **)(table + 0x18) + 0xAA) == 0x956) {
+    if ((char *)table->moby && *(short *)((char *)table->moby + 0xAA) == 0x956) {
         float count = 20.0f, scale = 3.0f, spread = 2.0f;
         qcopy(pos, obj->position);
         for (i = 0; (float)i < count; i++) {

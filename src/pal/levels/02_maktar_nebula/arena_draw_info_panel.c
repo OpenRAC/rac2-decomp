@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/player_stats.h"
 #include "structs/pad.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -104,30 +105,23 @@ void arena_draw_info_panel_pal(Moby *moby) {
 
 extern char *g_arena_challenge_table_2[] __attribute__((sda));
 extern char *g_arena_challenge_table_2[2] __attribute__((sda));
-extern s32 g_group_max_index[] __attribute__((sda));
-extern s32 moby_is_state_one_cleared_vars(char *);
-extern s32 arena_is_entity_far_from_hero(char *);
 extern unsigned char g_game_flag_table[0x100];
 extern int arena_get_challenge_save_index(int);
 extern int arena_start_announcer_message(char *, int);
-extern s32 g_frame_l02_counter;
 extern s32 arena_start_announcer_message(char *, s32);
 extern u8 g_game_flag_table[];
-extern WeaponRow g_weapon_l02_table[];
+extern WeaponRow g_weapon_table_l02[];
 extern s32 hero_l00_set_move_state_pal(s32, s32);
 extern s32 arena_get_challenge_save_index(s32);
 extern void arena_cancel_challenge_menu_pal(char *);
 extern void arena_draw_info_panel_pal(Moby *);
-extern const s32 g_actor_idle_message_count_limit __attribute__((sda));
-extern s32 g_actor_message_delay_base __attribute__((sda));
-extern s32 g_player_stats;
 
 /* Calls hero_l00_set_move_state_pal(0x6F, 1) unless *(s32 *)g_hero.state.current already is 0x6F.  When the input test
    PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
    12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
-   g_weapon_l02_table that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
+   g_weapon_table_l02 that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
    g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu_pal
    runs; if neither test holds the callback arena_draw_info_panel_pal is registered for the object. */
 void menu_select_next_usable_pal(Moby *moby) {
@@ -145,12 +139,12 @@ void menu_select_next_usable_pal(Moby *moby) {
             if (i >= 0xC && flag_is_byte_set() == 0)
                 continue;
             if (i == 7) {
-                r = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                r = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (r->level == 0)
                     continue;
             }
             if (i == 8) {
-                r = (WeaponRow *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
+                r = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                 if (r->level == 0)
                     continue;
             }

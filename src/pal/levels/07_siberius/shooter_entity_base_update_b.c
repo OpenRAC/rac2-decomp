@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -17,9 +19,9 @@ extern void entity_spawn_death_effects_b_pal(void *);
 extern float g_shooter_alt_turn_rate __attribute__((sda));
 extern int g_shooter_alt_timer_init __attribute__((sda));
 extern int g_shooter_alt_timer_table[] __attribute__((sda));
-extern int g_cutscene_l07_active_flag NOT_SDA;
-extern char *g_shooter_path_table[] __attribute__((sda));
-extern char g_hero_position_block[];
+extern LevelChunks g_level_chunks_l07 NOT_SDA;
+extern char *g_areas_l07[] __attribute__((sda));
+extern CameraSystem g_camera_l07;
 
 /* Initialize the entity, handle nearby collision targets, and update its animation. */
 void shooter_entity_base_update_b_pal(Moby *moby)
@@ -53,19 +55,19 @@ void shooter_entity_base_update_b_pal(Moby *moby)
         vars->move.weave_max_frames=PAL_FRAMES(g_shooter_alt_timer_table[0]);
         vars->move.gravity=0.008f;
         if (vars->unk_2B0!=-1) {
-            char *entry=g_shooter_path_table[0]+vars->unk_2B0*0x30;
+            char *entry=g_areas_l07[0]+vars->unk_2B0*0x30;
             if (*(short *)(entry+0x30)) vars->move.area_path=**(int **)(entry+0x3C);
             else vars->move.area_path=-1;
         }
         qcopy(vars->home,moby->position);
-        if (moby->position[2]>*(float *)(((char *)&g_cutscene_l07_active_flag) + 0x28)) {
+        if (moby->position[2]>g_level_chunks_l07.plane_points[0][2]) {
             moby->update_dist=255;
             vars->needed_cutscene=1;
         }
         moby->position[2]+=0.5f;
         coll_get_ground_distance_below(moby->position,moby,moby->position);
         if (vars->unk_2B0!=-1) {
-            char *entry=g_shooter_path_table[0]+vars->unk_2B0*0x30;
+            char *entry=g_areas_l07[0]+vars->unk_2B0*0x30;
             if (*(short *)(entry+0x30)) vars->move.area_path=**(int **)(entry+0x3C);
             else vars->move.area_path=-1;
         }
@@ -82,7 +84,7 @@ void shooter_entity_base_update_b_pal(Moby *moby)
             if (moby->next_seq) anim_start_blended_pal(moby,0,0,0);
         }
     }
-    if (moby->in_view && fast_vec_dist(moby->position,g_hero_position_block)<24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position,(char *)g_camera_l07.pos)<24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range=22;
     }

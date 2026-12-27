@@ -10,7 +10,7 @@
 
 extern float g_creature_wander_time_a __attribute__((sda));
 extern float g_creature_wander_time_b __attribute__((sda));
-extern int g_game_l06_frame_counter;
+extern int g_level_frame_count_l06;
 extern void notak_enemy_update(char *);
 extern void moby_l06_explode_and_remove(char *);
 extern int actor_set_glow_effect(char *, char *, int);
@@ -141,7 +141,7 @@ void wandering_l06_creature_update(Moby *obj)
     case 10:
         if (flag_set_first_pending(obj)) {
             if (obj->next_seq!=10) anim_start_blended(obj,10,0,5);
-            vars->move.last_frame = g_game_l06_frame_counter;
+            vars->move.last_frame = g_level_frame_count_l06;
         }
         vec_scale_to_length(aim_vec,vars->move.velocity,1.0f);
         actor_set_glow_effect(obj,aim_vec,0);

@@ -31,7 +31,7 @@ void synthenoid_l00_update_movement_pal(Moby *object, KilonoidVars *state)
     float difference[4], offset[4];
     float distance, angle, correction, speed;
     int hit;
-    char *target;
+    Moby *target;
     ref_L00_003EBC68_00(difference, state, object->position);
     distance = ref_L00_003EBC68_01(object->position, g_hero.motion.pos);
     ref_L00_003EBC68_01(object->position, state);
@@ -42,12 +42,12 @@ void synthenoid_l00_update_movement_pal(Moby *object, KilonoidVars *state)
         object->command = 2;
         break;
     case 2:
-        target = (char *)state->target;
+        target = state->target;
         if (!target)
             ref_L00_003EBC68_02(object, state, &state->unk_30,
                                0.0025132746f, 0.0012566373f, 0.2303835f);
         else
-            ref_L00_003EBC68_02(object, target + 0x10, &state->unk_30,
+            ref_L00_003EBC68_02(object, target->position, &state->unk_30,
                                g_synthenoid_yaw_rate * 6.981318e-6f,
                                g_synthenoid_pitch_rate * 6.981318e-6f,
                                g_synthenoid_turn_rate * 0.0003490659f);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
@@ -15,16 +17,16 @@
  * record's stores as retail does. */
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,u8);
-extern u8 *g_path_l03_entry_table[] NOT_SDA;
+extern LevelPath *g_paths_l03[] NOT_SDA;
 extern float g_robot_speed_scale __attribute__((sda));
 extern float g_robot_turn_scale __attribute__((sda));
 extern float g_laser_bot_damage_scale __attribute__((sda));
 extern float g_laser_bot_beam_point[4] SDATA(D_L03_001B1C30) __attribute__((sda));
 extern int g_bot_hit_count[] NOT_SDA __attribute__((sda));
 extern int g_bot_hit_count_gp SDATA(D_L03_001A9044) __attribute__((sda));
-extern int g_bot_hit_flag[] __attribute__((sda));
+extern int g_scene_trigger_flag_l03[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern float g_camera_pose_buffer[] NOT_SDA;
+extern CameraSystem g_camera_l03 NOT_SDA;
 typedef struct {
     u8 pad0[0x20];
     float f20;
@@ -105,7 +107,7 @@ void laser_bot_init_check_hit(Moby *entity) {
                 DeleteMoby(entity);
                 return;
             }
-            qcopy(entity->position,g_path_l03_entry_table[pathIndex]+16);
+            qcopy(entity->position,(unsigned char *)g_paths_l03[pathIndex]->points);
             st->f148|=0x210;
             st->f32C=1;
             if(st->f28C) {
@@ -162,7 +164,7 @@ void laser_bot_init_check_hit(Moby *entity) {
                 g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
                 snd_play_from_global_bank(1,0,0);
                 msg_box_show_short_text_id(0x1233,-1);
-                g_bot_hit_flag[0]=1;
+                g_scene_trigger_flag_l03[0]=1;
             }
         }
         PlayMobySound(3,0,entity);
@@ -174,7 +176,7 @@ void laser_bot_init_check_hit(Moby *entity) {
         DeleteMoby(entity);
         return;
     }
-    if(entity->in_view && fast_vec_dist(entity->position,g_camera_pose_buffer)<24) {
+    if(entity->in_view && fast_vec_dist(entity->position,g_camera_l03.pos)<24) {
         moby_update_ground_check(entity);
         entity->shadow_range=22;
     }

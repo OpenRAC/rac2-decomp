@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/voice.h"
@@ -10,7 +11,7 @@
 #include "game/math.h"
 
 
-extern float g_camera_l11_position[];
+extern CameraSystem g_camera_l11;
 
 
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
@@ -40,7 +41,7 @@ void part_spawn_beam_hit_sparks(char *pos, int count) {
 
     *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
-    FastVecSub(direction, g_camera_l11_position, (float *)pos);
+    FastVecSub(direction, g_camera_l11.pos, (float *)pos);
     direction[2] = 0.0f;
     for (i = 0; i < count; i++) {
         size = math_random_float_range(g_joba_spark_size_min, g_joba_spark_size_max);
@@ -50,7 +51,7 @@ void part_spawn_beam_hit_sparks(char *pos, int count) {
         angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
         speed = math_random_float_range(g_joba_spark_speed_min, g_joba_spark_speed_max) * (1.0f / 60.0f);
-        vec_scale_to_length((char *)velocity, (char *)velocity, speed);
+        vec_scale_to_length(velocity, velocity, speed);
         velocity[2] = math_random_float_range(g_joba_spark_velocity_z_min, g_joba_spark_velocity_z_max) * (1.0f / 60.0f);
         qcopy(point, pos);
         point[0] += math_random_signed_float_range(0.0f, 0.15f);
@@ -63,9 +64,9 @@ void part_spawn_beam_hit_sparks(char *pos, int count) {
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
             particle = part_spawn_ground_effect(point, 60, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, g_joba_spark_ground_effect_param, 0);
         } else {
-            FastVecSub(extra, g_camera_l11_position, point);
-            vec_scale_to_length((char *)extra, (char *)extra, speed);
-            FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
+            FastVecSub(extra, g_camera_l11.pos, point);
+            vec_scale_to_length(extra, extra, speed);
+            FastVecAdd(velocity, velocity, extra);
             particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, g_joba_spark_ground_effect_param, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;

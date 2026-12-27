@@ -10,11 +10,6 @@
 /* hud_init_us2 (6,048 bytes): USA v2.00 copy of hud_init (src/game/ui/display/hud_init.c). */
 #include "structs/ui_us2.h"
 
-typedef union {
-    s32 i;
-    f32 f;
-} HudBits;
-
 extern char g_hud_ammo_bolt_widget_data_a[];
 extern char g_hud_ammo_bolt_widget_data_b[];
 extern char g_hud_ammo_bolt_widget_data_c[];

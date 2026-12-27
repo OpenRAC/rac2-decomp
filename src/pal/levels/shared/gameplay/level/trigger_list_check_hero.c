@@ -6,7 +6,6 @@
 #include "game/hero.h"
 #include "globals/recorded_moby_classes.h"
 
-extern RecordedMobyClasses g_recorded_moby_classes;
 extern void ref_L13_0038C1B8_00(int, int);
 
 /* The state byte at +0x20 drives the work: state 0 clears the flag at +0x30 and moves the

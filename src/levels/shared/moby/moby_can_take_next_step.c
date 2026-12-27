@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "pvars/homing_projectile4467.h"
 #include "pvars/space_debris.h"
@@ -19,12 +21,12 @@
 extern void DeleteMoby(void *object);
 extern unsigned int follower_get_state(void *owner);
 extern int moby_class_id_to_table_index(int class_id);
-extern void *moby_get_motion_data(struct Moby *);
+extern FlightMotion *moby_get_motion_data(struct Moby *);
 
 /* The gate's word at $gp-0x2B14 is a small index into a table of live sub-objects. */
-extern int g_level_random_object_index __attribute__((sda));
+extern int g_level_random_object_index_l05 __attribute__((sda));
 
-extern char g_feltzin_challenge_state[];
+extern char g_level_challenge_state_l05[];
 extern char g_level_object_list[];
 
 /* The reach table the object's id indexes, at $gp+0xB78. */
@@ -41,17 +43,17 @@ extern void SpawnSpaceProjectile(char *, int, int, float, int, float, float, flo
 int moby_can_take_next_step(char *moby_arg)
 {
     Moby *moby = moby_arg;
-    char *motion = moby_get_motion_data(moby_arg);
-    char *challenge_state = g_feltzin_challenge_state;
+    FlightMotion *motion = moby_get_motion_data(moby_arg);
+    char *challenge_state = g_level_challenge_state_l05;
     int can_step = 1;
 
     if (*(int *)(challenge_state + 0x2C) == 1)
         return 0;
     if (motion == 0)
         return 0;
-    if (moby->oclass != *(short *)(((char **)g_level_object_list)[g_level_random_object_index] + 0xAA))
+    if (moby->oclass != *(short *)(((char **)g_level_object_list)[g_level_random_object_index_l05] + 0xAA))
         return 0;
-    if (*(int *)(motion + 0x118) == 1)
+    if (motion->is_attacking == 1)
         return 0;
     if (*(int *)(challenge_state + 0xC) >= *(int *)(challenge_state + 0x20))
         return 0;
@@ -122,7 +124,7 @@ void moby_spawn_effect_once(Moby *moby)
 
 extern void space_apply_hit_record(char *, char *);
 
-extern CameraSystem g_camera_l05_state;
+extern CameraSystem g_camera_l05;
 
 /* When the camera is within the object's reach and the object is not class 0x956, passes the
  * camera position to space_apply_hit_record, calls snd_play_from_class_bank and starts a camera shake (weaker
@@ -132,17 +134,17 @@ void cam_shake_if_object_near(Moby *moby)
 {
     float radius = *(float *)((char *)&g_shot_reach_table + 4 * moby_class_id_to_table_index(moby->oclass));
 
-    if (fast_vec_dist(moby->position, g_camera_l05_state.pos) <= radius && moby->oclass != 0x956) {
-        space_apply_hit_record(moby, (char *)g_camera_l05_state.pos);
+    if (fast_vec_dist(moby->position, g_camera_l05.pos) <= radius && moby->oclass != MOBY_CLASS_SPACE_DEBRIS_PIECE_3) {
+        space_apply_hit_record(moby, (char *)g_camera_l05.pos);
         snd_play_from_class_bank(7, 0, moby, 0xFBF);
-        if (moby->oclass == 0x955) {
-            g_camera_l05_state.shake[0].amplitude = 0.05f;
-            g_camera_l05_state.shake[0].frames = 0x1E;
-            g_camera_l05_state.shake[0].frames_max = 0;
+        if (moby->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE_2) {
+            g_camera_l05.shake[0].amplitude = 0.05f;
+            g_camera_l05.shake[0].frames = 0x1E;
+            g_camera_l05.shake[0].frames_max = 0;
         } else {
-            g_camera_l05_state.shake[0].amplitude = 0.15f;
-            g_camera_l05_state.shake[0].frames = 0x3C;
-            g_camera_l05_state.shake[0].frames_max = 0;
+            g_camera_l05.shake[0].amplitude = 0.15f;
+            g_camera_l05.shake[0].frames = 0x3C;
+            g_camera_l05.shake[0].frames_max = 0;
         }
     }
 }
@@ -150,8 +152,7 @@ void cam_shake_if_object_near(Moby *moby)
 /* The hit record coll_process_hit submits (SubmitFlightStateHitRecord builds the same one). */
 
 extern EffectEntry g_effect_records[24];
-extern char g_projectile_target_pos[];
-extern char g_projectile_pos_scratch[];
+extern CollisionHit g_collision_hit_l05;
 extern float g_homing_hit_value_b __attribute__((sda));
 extern float g_homing_hit_value_a __attribute__((sda));
 extern float g_homing_speed_alt __attribute__((sda));
@@ -211,7 +212,7 @@ void homing_l05_projectile_update(Moby *moby)
         vec_build_spherical_offset(target_point, 21.0f, math_random_angle(), math_random_angle());
         FastVecAdd(target_point, target_point, moby->position);
         if (CollLine(moby->position, target_point, 0, moby, 0))
-            qcopy(target_point, g_projectile_target_pos);
+            qcopy(target_point, g_collision_hit_l05.point.i);
         space_debris_init_spin(moby, target_point, 1);
         record_animate_owned(moby);
         gfx_add_draw_callback_third(record_update_owned_effects, moby);
@@ -240,10 +241,10 @@ void homing_l05_projectile_update(Moby *moby)
         hit_point_found = 0;
         if (coll_test_point(moby->position, 1.0f, 16, pvars->owner)) {
             hit_point_found = 1;
-            qcopy(moby->position, g_projectile_pos_scratch);
+            qcopy(moby->position, g_collision_hit_l05.pushed.i);
         }
         if (hit_point_found || CollLine(previous_position, moby->position, 16, pvars->owner, 0)) {
-            qcopy(moby->position, g_projectile_target_pos);
+            qcopy(moby->position, g_collision_hit_l05.point.i);
             SubmitFlightStateHitRecord(moby, pvars, moby->position);
             if (pvars->is_fast)
                 part_spawn_shockwave_burst(moby->position, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);

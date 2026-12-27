@@ -1,5 +1,6 @@
 /* KEPT: built with -fno-gcse, because retail keeps the position in a second pointer for the collision call. */
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -7,7 +8,6 @@
 #include "game/particles.h"
 #include "structs/vector.h"
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* The type's own data. */
 typedef struct {
@@ -23,13 +23,13 @@ typedef struct {
     u8 draw_range;
     s16 timer;
     f32 size;
-    TI128 position;
+    VecQuad position;
     CollidingData data;
 } CollidingParticle;
 
 /* The direction of gravity at a position (assumed). */
-extern Vec4 g_coll_hit_position;
-extern int g_ground_check_inhibit __attribute__((sda));
+extern CollisionHit g_collision_hit;
+extern int g_spherical_world __attribute__((sda));
 
 /* Updates a flash that falls, shrinks and changes colour. Where it hits something it stops and doubles its size. */
 void UpdateCollidingParticle(CollidingParticle *particle)
@@ -61,17 +61,17 @@ void UpdateCollidingParticle(CollidingParticle *particle)
     collision_position = position;
     if ((data->velocity.f[0] != 0.0f) || (data->velocity.f[1] != 0.0f) || (data->velocity.f[2] != 0.0f)) {
         if (CollLine(collision_position, &next_position, 2, (int)g_hero.moby, 0)) {
-            particle->position = *(TI128 *)&g_coll_hit_position;
+            particle->position = *(VecQuad *)((u8 *)&g_collision_hit + 0x20);
             vec_clear_128(&data->velocity);
             particle->size += particle->size;
         } else {
-            particle->position = *(TI128 *)&next_position;
+            particle->position = *(VecQuad *)&next_position;
             /* In this mode down is not along z but depends on the place. */
-            if (g_ground_check_inhibit) {
+            if (g_spherical_world) {
                 float gravity;
 
                 pull_out = &pull;
-                gravity_get_up_direction((char *)collision_position, (char *)pull_out, 0);
+                gravity_get_up_direction(collision_position, pull_out, 0);
                 gravity = data->velocity.f[3];
                 /* Its own gravity is negative, as it is made for z. The direction here points down (assumed). */
                 if (gravity != 0.0f) {

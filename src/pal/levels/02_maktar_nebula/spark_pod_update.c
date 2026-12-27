@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "pal_units.h"
 #include "pvars/spark_pod.h"
 #include "structs/moby.h"
@@ -7,11 +8,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-extern u8 g_unlock_flag_c __attribute__((sda));
-extern u8 g_message_sequence_flags[];
-extern u8 g_message_queue[];
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
 typedef struct Pair {
     float size_a;
     float size_b;
@@ -23,10 +20,9 @@ extern s32 g_hovering_object_count __attribute__((sda));
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, unsigned char, s32);
 extern void *part_spawn_object_following_effect(void *, void *, int, int, int, int, int, int, float, float);
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
-extern void *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
+extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
 extern void part_spawn_glow_fade_effects_pal(void *,void *,int,int,void *,u32,void *,float,float,float,float);
 extern void part_throw_spark_fan_pal(u8 *, float, float);
-extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 
 /* Updates a spark pod: spawns its glow effects, then on destruction explodes into pieces, bolts and sparks. */

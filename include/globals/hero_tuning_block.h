@@ -2,7 +2,7 @@
 #define GLOBALS_HERO_TUNING_BLOCK_H
 #include "common.h"
 
-/* The record of g_hero_tuning_block: FLD floats. */
+/* The record of g_hero_joint_eases_l22: FLD floats. */
 typedef struct HeroTuningBlock {
     /* 0x000 */ u8 pad_000[0x11DC];
     /* 0x11DC */ f32 rate;

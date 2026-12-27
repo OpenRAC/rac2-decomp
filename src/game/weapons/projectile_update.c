@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/move_query.h"
 #include "vector_math.h"
@@ -26,9 +27,9 @@ typedef struct ProjectileVars {
     /* 0x40 */ s32 unk_40;
 } ProjectileVars;
 
-extern int g_hero_effect_inhibit MACRO_ADDR;
-extern Vec4 g_coll_hit_normal;
-extern u16 g_projectile_moby_index_list[] MACRO_ADDR;
+extern int g_hollow_world MACRO_ADDR;
+extern CollisionHit g_collision_hit;
+extern u16 g_decoy_moby_index_list[] MACRO_ADDR;
 extern void moby_spring_away_from_player(char *), moby_apply_hit_damage(char *);
 /* Retail returns a boolean, despite a legacy caller declaring this helper void. */
 /* Steers a moving projectile, resolves its collision, then follows a struck actor. */
@@ -82,7 +83,7 @@ void projectile_update(Moby *actor) {
         collision = CollideSweptSphere(&scratch.phase.query);
         qcopy(actor->position, &scratch.phase.query.end);
         qcopy(vars->destination, &scratch.phase.query.velocity);
-        if (g_hero_effect_inhibit && actor->position[2] < 462.43f) {
+        if (g_hollow_world && actor->position[2] < 462.43f) {
             vec_add_random_offset(scratch.scatter.f, 0.5f);
             SpawnExplosionEffects(actor, &scratch.scatter, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
@@ -96,7 +97,7 @@ void projectile_update(Moby *actor) {
             vars->unk_38 = hit;
         }
         {
-            FastVecScale(&scratch.desired, &g_coll_hit_normal, 0.0009765625f);
+            FastVecScale(&scratch.desired, g_collision_hit.normal.i, 0.0009765625f);
             vec_scale_to_length(&scratch.desired, &scratch.desired, 1);
             vec_scale_to_length(&scratch.forward, actor->rot_rows[2], 1);
             FastVecCross(&scratch.axis, &scratch.forward, &scratch.desired);
@@ -136,7 +137,7 @@ response_done:
         break;
     case 6:
         effect_slot_free(vars->unk_20);
-        if (!vars->unk_40) RemoveMobyFromIndexList((int)actor, g_projectile_moby_index_list);
+        if (!vars->unk_40) RemoveMobyFromIndexList((int)actor, g_decoy_moby_index_list);
         DeleteMoby(actor);
         return;
     }

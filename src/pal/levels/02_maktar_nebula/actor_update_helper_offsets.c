@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/player_stats.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,22 +10,12 @@
 #include "game/math.h"
 #include "game/camera.h"
 
-extern s32 g_group_max_index[] __attribute__((sda));
-extern f32 g_cutscene_camera_time __attribute__((sda));
-extern f32 g_cutscene_camera_angle __attribute__((sda));
-extern s32 moby_is_state_one_cleared_vars(char *);
-extern s32 arena_is_entity_far_from_hero(char *);
 extern unsigned char g_game_flag_table[0x100];
 extern int arena_get_challenge_save_index(int);
 extern int arena_start_announcer_message(char *, int);
-extern s32 g_frame_l02_counter;
 extern s32 arena_start_announcer_message(char *, s32);
 extern u8 g_game_flag_table[];
-extern u8 g_item_slot_to_record[];
 extern s32 arena_get_challenge_save_index(s32);
-extern const s32 g_actor_idle_message_count_limit __attribute__((sda));
-extern s32 g_actor_message_delay_base __attribute__((sda));
-extern s32 g_player_stats;
 extern void *cam_alloc_override_slot_pal(s32);
 extern f32 g_helper_offset_a_x __attribute__((sda));
 extern f32 g_helper_offset_a_y __attribute__((sda));

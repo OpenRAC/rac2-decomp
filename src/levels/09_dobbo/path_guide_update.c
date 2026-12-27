@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/point_light.h"
 #include "units.h"
 #include "pvars/dobbo_path_guide.h"
 #include "structs/moby.h"
@@ -23,8 +25,8 @@ typedef struct DobboPath {
     char pad[12];
     float points[0][4];
 } DobboPath;
-extern DobboPath *g_path_l09_table[];
-extern SoundEffectEntry g_sound_effect_table[];
+extern LevelPath *g_paths_l09[];
+extern PointLight g_point_lights_l09[];
 /* Per-frame update of a guide creature (moby class 3610): it rides along a path once the hero gets on a glider, looks at the hero and watches where he aims. */
 void path_guide_update(Moby *obj)
 {
@@ -35,7 +37,7 @@ void path_guide_update(Moby *obj)
     switch (obj->state) {
     case 0: {
         DobboPath *path;
-        path = g_path_l09_table[vars->guide_path];
+        path = (DobboPath *)g_paths_l09[vars->guide_path];
         vars->distance=0;
         vars->path=path;
         distance = fast_vec_dist(path->points[0],path->points[1]);
@@ -86,7 +88,7 @@ void path_guide_update(Moby *obj)
             vars->smooth_speed+=((inverse*PER_SEC(1))*vars->speed-vars->smooth_speed)*0.05f;
         }
         vars->distance+=vars->smooth_speed;
-        effect=&g_sound_effect_table[vars->light];
+        effect=(SoundEffectEntry *)&g_point_lights_l09[vars->light];
         qcopy(effect->position,obj->position);
         effect->position[3]=vars->radius;
         effect->dimensions[0]=vars->red;

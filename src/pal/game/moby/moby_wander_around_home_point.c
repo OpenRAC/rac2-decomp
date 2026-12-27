@@ -40,8 +40,8 @@ void moby_wander_around_home_point_pal(char *moby, char *home, float speed, floa
     v[0] = v[0] + FastCos(obj->rot[2]) * st->speed;
     v[1] = v[1] + FastSin(obj->rot[2]) * st->speed;
     r = moby_move_over_ground(obj, (char *)pos, v, 0, speed, st->height, max_step, DEG(30));
-    obj->position[2] = coll_probe_ground_height_below((char *)pos, 0, 0.5f);
-    f = vec_distance_xy((char *)pos, st);
+    obj->position[2] = coll_probe_ground_height_below(pos, 0, 0.5f);
+    f = vec_distance_xy(pos, st);
     if (r == 0 || st->home_radius < f) {
         st->yaw = fast_arc_tan(st->home[0] - obj->position[0],
                                               st->home[1] - obj->position[1]);
@@ -50,7 +50,7 @@ void moby_wander_around_home_point_pal(char *moby, char *home, float speed, floa
     } else {
         float t;
 
-        f = vec_distance_xy((char *)pos, g_hero.motion.pos);
+        f = vec_distance_xy(pos, g_hero.motion.pos);
         limit = st->hero_radius;
         if (f < limit) {
             t = f / limit;

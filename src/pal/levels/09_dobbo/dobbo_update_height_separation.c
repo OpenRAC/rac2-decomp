@@ -5,13 +5,14 @@
 #include "game/math.h"
 /* dobbo_update_height_separation_pal, the PAL copy of dobbo_update_height_separation: the same delta, where 0.033333335f becomes
    0.040000003f; 0.087266475f becomes 0.10471977f; 0.026179943f becomes 0.031415932f. */
+#include "moby_classes.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern s32 g_max_l09_group_id __attribute__((sda));
-extern u8 *g_moby_record_table MACRO_ADDR;
-extern u16 *g_track_entry_table[];
+extern s32 g_moby_group_count_l09 __attribute__((sda));
+extern Moby *g_moby_pool_start_l09 MACRO_ADDR;
+extern u16 *g_moby_group_lists_l09[];
 
 extern f32 g_dobbo_height_limit_offset __attribute__((sda));
 extern f32 g_dobbo_height_base_offset __attribute__((sda));
@@ -30,7 +31,7 @@ void dobbo_update_height_separation_pal(Moby *moby)
     f32 delta[4] __attribute__((aligned(16)));
     Moby *target_moby;
     u16 *track_ids;
-    u8 *other;
+    Moby *other;
     f32 goal_height, cur_height, len, weight;
     f32 height;
 
@@ -41,7 +42,7 @@ void dobbo_update_height_separation_pal(Moby *moby)
         qcopy(probe_pos, moby->position);
         probe_pos[2] = height + (g_dobbo_height_top_offset - g_dobbo_height_base_offset);
         target_moby = (void *)state->move.ground_moby;
-        if (target_moby == 0 || (target_moby != g_hero.moby && target_moby->oclass != 0xD57 &&
+        if (target_moby == 0 || (target_moby != g_hero.moby && target_moby->oclass != MOBY_CLASS_DOBBO_PATH_ENEMY &&
                        target_moby->pclass->type >= 11)) {
             goal_height = state->start_z + g_dobbo_height_base_offset;
             cur_height = state->height;
@@ -60,15 +61,15 @@ void dobbo_update_height_separation_pal(Moby *moby)
         }
         moby->position[2] = state->height;
         qzero_nc(push);
-        track_ids = g_track_entry_table[moby->group];
+        track_ids = g_moby_group_lists_l09[moby->group];
         for (;
-             moby->group != MOBY_NO_GROUP && moby->group <= g_max_l09_group_id && track_ids != 0 &&
-             ((track_ids != 0 && (s16)track_ids[-1] >= 0) || track_ids == g_track_entry_table[moby->group]);
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l09 && track_ids != 0 &&
+             ((track_ids != 0 && (s16)track_ids[-1] >= 0) || track_ids == g_moby_group_lists_l09[moby->group]);
              track_ids++) {
-            other = g_moby_record_table + ((*track_ids & 0x7FFF) << 8);
+            other = &g_moby_pool_start_l09[*track_ids & 0x7FFF];
             if (other == 0)
                 break;
-            FastVecSub(delta, moby->position, other + 0x10);
+            FastVecSub(delta, moby->position, other->position);
             len = FastVecLength(delta);
             if (len > g_dobbo_separation_range)
                 len = g_dobbo_separation_range;

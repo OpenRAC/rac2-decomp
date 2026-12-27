@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "enums/level.h"
 #include "structs/checkpoint.h"
@@ -34,8 +35,7 @@ typedef struct TileTextureFadeDrawVars {
    moby into $a0 takes the issue slot beside `sd $s3` and is deleted after scheduling
    ($a0 already holds it). That puts `li $s2,1` after `sd $s4`. */
 typedef struct { Vec4 forward[4]; Vec4 inverse[4]; } MotionPath;
-extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
-extern char g_camera_l01_position[];
+extern MotionPath *g_cuboids_l01[] __attribute__((sda));
 extern void cutscene_scale_big_heads(void *); /* the parameter is unused */
 
 typedef struct {
@@ -52,12 +52,12 @@ extern u8 g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 extern int ref_L01_00394240_00 MACRO_ADDR;
-extern int g_camera_lock_flag[] __attribute__((sda));
+extern int g_cutscene_active_flag_l01[] __attribute__((sda));
 extern struct {
     s16 f0, f2, f4, pad6;
     s32 busy;
-} g_cutscene_trigger_state MACRO_ADDR;
-extern int g_camera_reset_flag NOT_SDA;
+} D_L01_001B22A0 MACRO_ADDR;
+extern CameraSystem g_camera_l01 NOT_SDA;
 extern char g_str_moby_debug_format[];
 extern void STUB_printf(void *, int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
@@ -98,39 +98,39 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
         }
         if ((IsPointInCuboid(g_hero.motion.pos, vars->trigger) || moby->active == 1) &&
             (!vars->require_hero || g_hero.grounded_frames)) {
-            qcopy(&position, g_camera_l01_position);
-            qcopy(&rotation, g_camera_l01_position + 16);
+            qcopy(&position, g_camera_l01.pos);
+            qcopy(&rotation, g_camera_l01.rot);
             if (vars->source == -1) hero_reset_position_and_direction_pal(g_hero.motion.pos, g_hero.motion.rot, 0x6F, 1);
-            else hero_reset_position_and_direction_pal(&g_swamp_patrol_positions[0][vars->source].forward[3],
-                                  &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
+            else hero_reset_position_and_direction_pal(&g_cuboids_l01[0][vars->source].forward[3],
+                                  &g_cuboids_l01[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
-            else SetCamera5Pose(&g_swamp_patrol_positions[0][vars->camera].forward[3],
-                              &g_swamp_patrol_positions[0][vars->camera].inverse[3], 0, 0, 0);
-            g_camera_lock_flag[0] = 1;
+            else SetCamera5Pose(&g_cuboids_l01[0][vars->camera].forward[3],
+                              &g_cuboids_l01[0][vars->camera].inverse[3], 0, 0, 0);
+            g_cutscene_active_flag_l01[0] = 1;
             moby->state = 2;
             moby->active = 1;
-            if (vars->lock) g_cutscene_trigger_state.busy = 1;
-            { int camera = vars->camera; MotionPath *base = g_swamp_patrol_positions[0];
+            if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 1;
+            { int camera = vars->camera; MotionPath *base = g_cuboids_l01[0];
             qcopy(&vars->position, &base[camera].forward[3]);
             qcopy(&vars->rotation, &base[camera].inverse[3]); }
         }
         if (g_current_map_index[0] == LEVEL_GRELBIN &&
             (IsPointInCuboid(g_hero.motion.pos, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
             (!vars->require_hero || g_hero.grounded_frames)) {
-            qcopy(&position, g_camera_l01_position);
-            qcopy(&rotation, g_camera_l01_position + 16);
+            qcopy(&position, g_camera_l01.pos);
+            qcopy(&rotation, g_camera_l01.rot);
             if (vars->source == -1) hero_reset_position_and_direction_pal(g_hero.motion.pos, g_hero.motion.rot, 0x6F, 1);
-            else hero_reset_position_and_direction_pal(&g_swamp_patrol_positions[0][vars->source].forward[3],
-                                  &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
+            else hero_reset_position_and_direction_pal(&g_cuboids_l01[0][vars->source].forward[3],
+                                  &g_cuboids_l01[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
-            else if (g_current_map_index[0] == LEVEL_GRELBIN) SetCamera5Pose(&g_swamp_patrol_positions[0][vars->camera].forward[3],
-                                                 &g_swamp_patrol_positions[0][vars->camera].inverse[3], 1, 0, 0);
-            else SetCamera5Pose(&g_swamp_patrol_positions[0][vars->camera].forward[3],
-                              &g_swamp_patrol_positions[0][vars->camera].inverse[3], 0, 0, 0);
+            else if (g_current_map_index[0] == LEVEL_GRELBIN) SetCamera5Pose(&g_cuboids_l01[0][vars->camera].forward[3],
+                                                 &g_cuboids_l01[0][vars->camera].inverse[3], 1, 0, 0);
+            else SetCamera5Pose(&g_cuboids_l01[0][vars->camera].forward[3],
+                              &g_cuboids_l01[0][vars->camera].inverse[3], 0, 0, 0);
             { unsigned int save_index = moby->save_index;
             u8 *nibble_ptr;
             u8 nibble;
-            g_camera_lock_flag[0] = 1;
+            g_cutscene_active_flag_l01[0] = 1;
             moby->active = 1;
             moby->state = 2;
             if (save_index & 1) {
@@ -143,8 +143,8 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
                 if ((nibble & 7) != 7) *nibble_ptr = nibble + 1;
             } }
             ref_PAL_L01_00397578_00(0x6F, 1);
-            if (vars->lock) g_cutscene_trigger_state.busy = 1;
-            { int camera = vars->camera; MotionPath *base = g_swamp_patrol_positions[0];
+            if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 1;
+            { int camera = vars->camera; MotionPath *base = g_cuboids_l01[0];
             qcopy(&vars->position, &base[camera].forward[3]);
             qcopy(&vars->rotation, &base[camera].inverse[3]); }
         }
@@ -154,13 +154,13 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
             if (vars->mode) cam_set_mode_state(2);
             else cam_set_mode_state(0);
             ref_L01_00394240_01(0);
-            if (vars->lock) g_cutscene_trigger_state.busy = 0;
-            g_camera_lock_flag[0] = 0;
-            g_camera_reset_flag = 0;
+            if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 0;
+            g_cutscene_active_flag_l01[0] = 0;
+            g_camera_l01.in_water = 0;
             moby->state = 3;
             moby->active = 0;
         } else {
-            if (vars->lock) g_cutscene_trigger_state.busy = 1;
+            if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 1;
             ref_PAL_L01_00397578_00(0x6F, 1);
             object_copy_vector_to_selected(&vars->position);
             cam_set_state_rotation(&vars->rotation);

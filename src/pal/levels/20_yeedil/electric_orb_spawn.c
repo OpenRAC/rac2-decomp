@@ -2,6 +2,7 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/electric_orb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,7 +17,7 @@ extern Vec4 g_electric_orb_basis_vectors[8];
 
 /* Creates the electric orb at a position and sets up the directions of its eight arms. */
 unsigned char *electric_orb_spawn_pal(unsigned char *owner, const Vec4 *position) {
-    Moby *object = CreateMoby(0x1316);
+    Moby *object = CreateMoby(MOBY_CLASS_ELECTRIC_ORB);
     ElectricOrbVars *state;
     Vec4 *x, *y, *z;
     int i, j, k;

@@ -5,9 +5,7 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 
-typedef struct { char reserved00[0x1C4]; int flags; } MenuGameState;
 typedef struct { short reserved00, key; int value; } MenuMessage;
-extern MenuSystem g_menu_system;
 extern UiState *g_ui[] __attribute__((sda));
 extern int resident_tab_screen_update_alt(int);
 
@@ -16,7 +14,7 @@ int options_page_update_pal(void)
 {
     MenuMessage message;
     int result = 0;
-    MenuGameState *state;
+    PadState *state;
     int flags;
     if (menu_get_counter() == 2 && menu_get_mode() == 9) {
         menu_clear_counter();
@@ -24,8 +22,8 @@ int options_page_update_pal(void)
         return 1;
     }
     menu_clear_counter();
-    state = (MenuGameState *)&g_pad_state;
-    flags = state->flags;
+    state = &g_pad_state;
+    flags = state->pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
     }
@@ -33,7 +31,7 @@ int options_page_update_pal(void)
         result = 1;
     else {
         resident_tab_screen_update_alt(flags);
-        if ((state->flags & 0x40) && g_ui[0] != 0) {
+        if (((int)state->pressed_unmasked & 0x40) && g_ui[0] != 0) {
             char *data = tab_screen_get_selected_entry(&g_ui[0]->tab_screen);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);

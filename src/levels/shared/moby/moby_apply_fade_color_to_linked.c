@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "pvars/spark_burst2.h"
@@ -26,7 +27,7 @@ void moby_apply_fade_color_to_linked(Moby *moby)
 
     linked = vars->linked;
     linked->flags &= 0xFFFE;
-    *(u8 *)(((char *)vars->linked) + 0x31) = 1;
+    *(u8 *)((vars->linked) + 0x31) = 1;
     linked2 = vars->linked;
     linked2->collision = linked2->pclass->collision;
     linked3 = vars->linked;
@@ -40,7 +41,7 @@ void moby_apply_fade_color_to_linked(Moby *moby)
     refresh_moby_spatial_bounds_from_basis(vars->linked);
 }
 
-extern char g_camera_l04_position[];
+extern CameraSystem g_camera_l04;
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
@@ -50,8 +51,8 @@ void part_l04_spawn_spinning_pairs(float *pos, int count) {
     int i;
     int sign;
     Particle *particle;
-    FastVecSub(direction, (float *)g_camera_l04_position, pos);
-    vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
+    FastVecSub(direction, g_camera_l04.pos, pos);
+    vec_scale_to_length(offset, direction, 0.3f);
     direction[2] = 0;
     axis[0] = 0;
     axis[1] = 0;
@@ -63,7 +64,7 @@ void part_l04_spawn_spinning_pairs(float *pos, int count) {
         if (!sign) sign--;
         angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * PER_SEC(1));
+        vec_scale_to_length(velocity, velocity, math_random_float_range(0.05f, 3.0f) * PER_SEC(1));
         velocity[2] = math_random_float_range(1.0f, 5.0f) * PER_SEC(1);
         FastVecAdd(origin, pos, offset);
         pos[0] += math_random_signed_float_range(0, 0.15f);
@@ -113,21 +114,21 @@ void triggered_effect_update(Moby *moby)
 }
 
 /* rac1-decomp src/game/stub.c: func_001E97C8 */
-/* Takes an argument (callers pass one, e.g. r1_func_001EC210) and ignores
+/* Takes an argument (callers pass one, e.g. cam_push_hero_collision) and ignores
    it -- the unused parameter costs no codegen, still 0/8. */
 int stub_l04_return_zero(void *unused) {
     return 0;
 }
 
-extern s32 g_moby_definition_table __attribute__((sda));
+extern s32 g_camera_defs_l04 __attribute__((sda));
 
-extern s32 g_moby_l04_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 
 /* Tells whether the object linked to this one is in state 2 or 3. */
 int moby_is_linked_in_state_two_or_three(u8 *moby)
 {
-    s32 entryAddr = (*(s16 *)(moby + 0x84) << 5) + g_moby_definition_table;
-    Moby *linked = (u8 *)(g_moby_l04_pool + (*(s32 *)(*(s32 *)(entryAddr + 0x1C) + 0x60) << 8));
+    s32 entryAddr = (*(s16 *)(moby + 0x84) << 5) + g_camera_defs_l04;
+    Moby *linked = &g_moby_pool_start_l04[*(s32 *)(*(s32 *)(entryAddr + 0x1C) + 0x60)];
     return (u32)(linked->state - 2) < 2;
 }
 

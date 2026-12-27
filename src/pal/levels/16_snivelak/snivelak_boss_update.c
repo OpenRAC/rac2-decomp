@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "structs/hero.h"
 #include "pal_units.h"
 #include "enums/level.h"
 #include "structs/impact.h"
@@ -8,22 +10,15 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern s32 g_snivelak_attach_rotation __attribute__((sda));
-extern s32 g_snivelak_attach_offset __attribute__((sda));
-extern s32 g_snivelak_voice_cue_count __attribute__((sda));
 extern void anim_start_blended_pal(void *, s32, s32, void *);
 extern u32 g_current_map_index[1];
 extern float g_snivelak_angle_limit __attribute__((sda));
 extern float g_snivelak_angle_rate __attribute__((sda));
-extern char g_camera_l16_position[];
 extern void gfx_update_color_fade_pal(void *, void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern void SetDeathBits_pal(void *, s32, s32);
-extern u8 *g_linked_node_state_ptr __attribute__((nosda));
-extern s32 g_frame_l16_counter[] __attribute__((sda));
-extern u8 g_snivelak_shot_origin[] __attribute__((nosda));
-extern u8 g_turret_aim_vector[] __attribute__((nosda));
+extern CameraSystem g_camera_l16 __attribute__((nosda));
 
 /* Arms the object the level has just spawned: the entry latch, the two measured speed
    ratios, the object's own timer, then the two children and the hero sensor. */
@@ -72,7 +67,7 @@ s32 snivelak_boss_update_pal(Moby *moby)
         vars->info.look_height = FloatToInt(32.0f);
     }
     if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, g_camera_l16_position) < 24.0f) {
+        if (fast_vec_dist(moby->position, g_camera_l16.pos) < 24.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 0x16;
         }

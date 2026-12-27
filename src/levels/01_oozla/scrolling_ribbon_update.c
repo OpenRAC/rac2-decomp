@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "units.h"
 #include "pvars/scrolling_ribbon.h"
 #include "structs/moby.h"
@@ -12,8 +13,8 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern float FastCos(float);
-extern SwampPatrolPositions *g_swamp_patrol_positions;
-extern char g_dynamic_light_table[];
+extern SwampPatrolPositions *g_cuboids_l01;
+extern PointLight g_point_lights_l01[];
 extern float fast_vec_dist(void *);
 extern void DrawFiveLayerScrollingRibbons(void *);
 
@@ -32,7 +33,7 @@ void scrolling_ribbon_update(Moby *moby)
         vars->unk_74 = 0.0f;
         moby->collision = 0;
         qcopy(vars->last_position, moby->position);
-        vars->goal_distance = fast_vec_dist(g_swamp_patrol_positions[vars->goal_index].position);
+        vars->goal_distance = fast_vec_dist(g_cuboids_l01[vars->goal_index].position);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -50,7 +51,7 @@ void scrolling_ribbon_update(Moby *moby)
             vec_scale_to_length(vec, moby->rot_rows, blend * 10.0f);
             FastVecSub(moby->position, vars->last_position, vec);
         } else {
-            FastVecSub(vec, g_swamp_patrol_positions[vars->goal_index].position, vars->last_position);
+            FastVecSub(vec, g_cuboids_l01[vars->goal_index].position, vars->last_position);
             vec_scale_to_length(vec, vec, vars->goal_distance * blend);
             FastVecAdd(moby->position, vars->last_position, vec);
         }
@@ -72,7 +73,7 @@ void scrolling_ribbon_update(Moby *moby)
             vec_scale_to_length(vec, moby->rot_rows, blend * 10.0f);
             FastVecSub(moby->position, vars->last_position, vec);
         } else {
-            FastVecSub(vec, g_swamp_patrol_positions[vars->goal_index].position, vars->last_position);
+            FastVecSub(vec, g_cuboids_l01[vars->goal_index].position, vars->last_position);
             vec_scale_to_length(vec, vec, vars->goal_distance * blend);
             FastVecAdd(moby->position, vars->last_position, vec);
         }
@@ -95,10 +96,10 @@ void scrolling_ribbon_update(Moby *moby)
         if (vars->light == -1) {
             vars->light = part_l00_alloc_effect_slot_2(vars->last_position, 10.0f, 0.0f, blend * 0.8f, blend * 0.9f, blend * 1.1f);
         } else {
-            char *light = g_dynamic_light_table + vars->light * 32;
-            *(float *)light = blend * 0.8f;
-            *(float *)(light + 4) = blend * 0.9f;
-            *(float *)(light + 8) = blend * 1.1f;
+            PointLight *light = &g_point_lights_l01[vars->light];
+            light->red = blend * 0.8f;
+            light->green = blend * 0.9f;
+            light->blue = blend * 1.1f;
         }
     } else if (vars->light != -1) {
         gfx_free_point_light(vars->light);

@@ -76,16 +76,16 @@ void save_menu_choose_screen_on_buttons(void)
         g_save_menu_screen_button_step = 3;
         return;
     }
-    if ((g_save_menu_flags_button_step & 0x20u) != 0) {
-        g_save_menu_flags_button_step ^= 0x20u;
+    if ((g_save_menu_flags_button_step & 0x20) != 0) {
+        g_save_menu_flags_button_step ^= 0x20;
         if (ref_L00_00309688_01 != 0)
             g_save_menu_screen_button_step = 23;
         else
             g_save_menu_screen_button_step = 5;
         return;
     }
-    if ((g_save_menu_flags_button_step & 0x8u) != 0) {
-        g_save_menu_flags_button_step ^= 0x8u;
+    if ((g_save_menu_flags_button_step & 0x8) != 0) {
+        g_save_menu_flags_button_step ^= 0x8;
         g_save_menu_screen_button_step = 7;
     }
 }
@@ -108,7 +108,7 @@ void save_menu_choose_screen_on_card_error(void)
         return;
     if (g_memcard_state_card_error_step.error != 0) {
         g_save_menu_screen_card_error_step = 17;
-        g_save_menu_flags_card_error_step |= 0x40u;
+        g_save_menu_flags_card_error_step |= 0x40;
         return;
     }
     g_save_menu_screen_card_error_step = 14;
@@ -121,10 +121,10 @@ void save_menu_choose_screen_on_selection_buttons(void)
         g_save_menu_screen_selection_button_step = 3;
         return;
     }
-    if ((g_save_menu_flags_selection_button_step & 6u) != 0) {
+    if ((g_save_menu_flags_selection_button_step & 6) != 0) {
         g_save_menu_screen_selection_button_step = 10;
         return;
     }
-    if ((g_save_menu_flags_selection_button_step & 0x200u) != 0)
+    if ((g_save_menu_flags_selection_button_step & 0x200) != 0)
         g_save_menu_screen_selection_button_step = 25;
 }

@@ -7,7 +7,7 @@
 #include "game/camera.h"
 extern HeroEase g_hero_joint_eases[];
 extern int g_hero_tilt_spot_check_enabled __attribute__((sda));
-extern int g_hero_action_blocked_flag;
+extern int g_hollow_world_l00;
 
 /* Tilts the hero's head, spine and arms toward where the stick or aim points, with limits that depend on what the hero is doing. */
 void UpdateHeroTiltPoseTargets(void)
@@ -74,7 +74,7 @@ void UpdateHeroTiltPoseTargets(void)
         flag = 0;
         if (fast_vec_dist(g_hero.motion.pos, &vector) < 35.0f)
             flag = 1;
-        if (g_hero_action_blocked_flag) flag = 1;
+        if (g_hollow_world_l00) flag = 1;
         if (g_hero.item_hands && flag) {
             g_hero_joint_eases[HERO_JOINT_ARM_2].accel = 0.05f;
             g_hero_joint_eases[HERO_JOINT_ARM_2].max_speed = 0.3f;

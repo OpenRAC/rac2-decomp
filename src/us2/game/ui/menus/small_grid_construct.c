@@ -18,8 +18,6 @@ u8 *small_grid_construct_us2(UiSmallGrid *self)
     return self;
 }
 
-extern D001fce0 D_001FCE0[];
-
 /* Moves the selection of a menu grid and keeps the selected entry's value at
    0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
    count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A

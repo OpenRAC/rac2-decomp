@@ -6,9 +6,7 @@
 #include "game/ui.h"
 #include "game/text.h"
 
-extern u8 g_save_baseline_count;
 extern u8 g_cheat_big_head_enemies __attribute__((sda));
-extern u8 g_item_enabled_flags[] __attribute__((sda));
 
 /* Stores the value (or 1.0f) in the object's float at 0x70, and, when the fifth argument
    is set and that float differs from the one at 0x20, calls joint_turn_update with the object's two
@@ -27,13 +25,11 @@ void value_set_and_smooth_pal(void *moby, float *vars, float value, int target, 
     }
 }
 
-
 /* Looks up a text string by number and passes it with a second value to the first menu panel (PAL). */
 void value_set_entry_by_index_pal(int first, int second)
 {
     resident_msg_box_init_short_alt(GetLocalizedString(first), second);
 }
-
 
 /* Passes three values on to the first menu panel (PAL). */
 void value_forward_three_args_pal(int first, int second, int third) {
@@ -41,7 +37,7 @@ void value_forward_three_args_pal(int first, int second, int third) {
 }
 
 extern int D_L00_001A8FF0_1 __attribute__((sda));
-extern char *cam_moby_create_pal(char *self, int a1, int a2, int a3, char *p4, char *p5,
+extern Moby *cam_moby_create_pal(char *self, int a1, int a2, int a3, char *p4, char *p5,
                     float *buf, int b3, float fa, float fb);
 
 /* Walks selected mask bits, evaluates three stored curve components, optionally transforms the vector, and dispatches one object operation per selected bit. */

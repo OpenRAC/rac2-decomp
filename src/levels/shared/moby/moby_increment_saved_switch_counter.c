@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/impact.h"
@@ -136,10 +137,10 @@ void moby_release_and_reset_impact_slot(Moby *moby)
     Impact *owner = (char *)moby_get_hit(moby, 0x10000, 0);
 
     if (owner != 0) {
-        char *owner_target = owner->source;
+        Moby *owner_target = owner->source;
 
-        if (owner_target != 0) {
-            if (*(short *)(owner_target + 0xAA) == MOBY_CLASS_DYNAMO) {
+        if ((char *)owner_target != 0) {
+            if (owner_target->oclass == MOBY_CLASS_DYNAMO) {
                 if (moby->group != 0xFF)
                     moby_set_byte_on_group(moby->group, 2);
             }
@@ -250,7 +251,7 @@ void activation_trigger_update(Moby *moby)
 
 extern void math_store_angle_update_result(char *, char *, int, int, float);
 
-extern int g_hero_l01_control_mode __attribute__((sda));
+extern int g_current_game_mode_l01 __attribute__((sda));
 
 /* Updates a TV Screens moby: starts it, then keeps its screen effect running. */
 void tv_l01_screens_update(Moby *moby)
@@ -265,10 +266,10 @@ void tv_l01_screens_update(Moby *moby)
     case 1:
         if (vars == 0)
             break;
-        if (g_hero_l01_control_mode == 2)
-            math_store_angle_update_result(moby, vars + 0xC, (int)0x80AABED2u, (int)0x80466464u, DEG_PER_SEC(190));
+        if (g_current_game_mode_l01 == 2)
+            math_store_angle_update_result(moby, vars + 0xC, (int)0x80AABED2, (int)0x80466464, DEG_PER_SEC(190));
         else
-            math_store_angle_update_result(moby, vars + 0xC, (int)0x8096AAAAu, (int)0x80466464u, PER_SEC(DEG(130)));
+            math_store_angle_update_result(moby, vars + 0xC, (int)0x8096AAAA, (int)0x80466464, PER_SEC(DEG(130)));
         break;
     }
 }
@@ -282,8 +283,8 @@ extern int rand(void);
 extern int coll_process_hit(void *, float, int, void *, int);
 extern int fast_dec_float_timer(void *);
 extern int fast_dec_word_timer(void *);
-extern ParticleEffectSlots g_particle_l01_effect_slots[];
-extern char *g_contact_moby_list[];
+extern ParticleEffectSlots g_health_drain_slots_l01[];
+extern char *g_nearby_mobys_l01[];
 
 /* Updates up to 30 glow effects attached to other mobys: pulses their colour, throws sparks near them and frees them when the target is gone. */
 void part_update_attached_glow_effects(Moby *moby) {
@@ -292,29 +293,29 @@ void part_update_attached_glow_effects(Moby *moby) {
 
     qcopy_nc(moby->position, &g_hero);
     for (i = 0; i < 30; i++) {
-        char *slot;
+        ParticleEffectSlots *slot;
         Moby *other;
         int dead;
 
-        if (!g_particle_l01_effect_slots[i].target)
+        if (!g_health_drain_slots_l01[i].target)
             continue;
-        slot = (char *)&g_particle_l01_effect_slots[i];
-        *(float *)(slot + 0xC) = FastAddRotations(*(float *)(slot + 0xC), 0.20943955f);
+        slot = &g_health_drain_slots_l01[i];
+        *(float *)&slot->unk_000[12] = FastAddRotations(*(float *)&slot->unk_000[12], 0.20943955f);
         dead = 0;
-        if (*(signed char *)(*(char **)(slot + 0x18) + 0x20) < 0)
+        if (*(signed char *)(slot->target + 0x20) < 0)
             dead = 1;
-        if (!*(int *)(*(char **)(slot + 0x18) + 0x98))
+        if (!*(int *)(slot->target + 0x98))
             dead = 1;
         if (fast_dec_word_timer(slot))
             dead = 1;
-        if (fast_dec_float_timer(slot + 0x1C)) {
+        if (fast_dec_float_timer(slot->end)) {
             int count, j;
-            char *target = *(char **)(slot + 0x18);
+            char *target = slot->target;
 
-            *(float *)(slot + 0x1C) = *(float *)(slot + 0x14);
+            *(float *)slot->end = *(float *)&slot->unk_000[20];
             count = coll_process_hit(target + 0x10, 8.0f, 0, target, 0);
             for (j = 0; j < count; j++) {
-                other = g_contact_moby_list[j];
+                other = g_nearby_mobys_l01[j];
                 if ((other->flags & MOBY_IS_TARGET) && other &&
                     other->state != MOBY_FREE && other->state != MOBY_DELETED &&
                     other->pclass->type == MOBY_TYPE_CREATURE)
@@ -327,7 +328,7 @@ void part_update_attached_glow_effects(Moby *moby) {
 
             {
                 float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
-                float x = *(float *)(*(char **)(slot + 0x18) + 0xC) * scale;
+                float x = *(float *)(slot->target + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
 
@@ -335,7 +336,7 @@ void part_update_attached_glow_effects(Moby *moby) {
             }
             {
                 float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
-                float x = *(float *)(*(char **)(slot + 0x18) + 0xC) * scale;
+                float x = *(float *)(slot->target + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
 
@@ -343,35 +344,31 @@ void part_update_attached_glow_effects(Moby *moby) {
             }
             j = math_random_int_range(5, 15);
             count = math_random_int_range(15, 30);
-            tumbling_piece_spawn(moby, *(char **)(slot + 0x18), *(char **)(slot + 0x18), spark_a, spark_b, 0, j, count, slot, 0.0f);
+            tumbling_piece_spawn(moby, slot->target, slot->target, spark_a, spark_b, 0, j, count, slot, 0.0f);
         }
         if (dead) {
             target_apply_slot_color(slot);
-            *(char **)(slot + 0x18) = 0;
+            slot->target = 0;
             continue;
         }
         goto timer;
     collide:
         vec_clear_128(spark_a);
-        tumbling_piece_spawn(moby, *(char **)(slot + 0x18), other, spark_a, spark_a, 1, 10, 30, slot, *(float *)(slot + 0x10));
-        tumbling_piece_spawn(moby, *(char **)(slot + 0x18), other, spark_a, spark_a, 0, 10, 30, slot, 0.0f);
+        tumbling_piece_spawn(moby, slot->target, other, spark_a, spark_a, 1, 10, 30, slot, *(float *)&slot->unk_000[16]);
+        tumbling_piece_spawn(moby, slot->target, other, spark_a, spark_a, 0, 10, 30, slot, 0.0f);
         goto random_particles;
     timer:
-        if (*(int *)(slot + 0x24) == 0) {
-            int c = FastTweenColor(*(int *)(slot + 4), *(int *)(slot + 8),
-                                  (FastCos(*(float *)(slot + 0xC)) + 1.0f) * 0.5f);
+        if (*(int *)&slot->end[8] == 0) {
+            int c = FastTweenColor(*(int *)&slot->unk_000[4], *(int *)&slot->unk_000[8],
+                                  (FastCos(*(float *)&slot->unk_000[12]) + 1.0f) * 0.5f);
 
-            set_moby_color(*(char **)(slot + 0x18), c & 255, (c >> 8) & 255, (c >> 16) & 255);
+            set_moby_color(slot->target, c & 255, (c >> 8) & 255, (c >> 16) & 255);
         } else
-            --*(int *)(slot + 0x24);
+            --*(int *)&slot->end[8];
     }
     tumbling_pieces_update(moby);
     ref_L01_004132D8_00(tracked_target_offsets_update, moby);
 }
-
-extern char *g_unused_pointer;
-
-extern char g_camera_script_state[];
 
 extern int ref_L01_004480C8_00;
 

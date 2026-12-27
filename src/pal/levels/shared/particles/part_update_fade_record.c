@@ -9,14 +9,14 @@ void part_update_fade_record_pal(u8 *object)
     u8 *rec = object;
     u8 *extra = object + 0x20;
 
-    if (fast_dec_word_timer((char *)extra) != 0) {
-        part_kill((char *)rec);
+    if (fast_dec_word_timer(extra) != 0) {
+        part_kill(rec);
         return;
     }
     {
         u8 *vec_ptr = rec + 0x10;
 
-        vec_transform_or_copy((char *)vec_ptr, (char *)vec_ptr);
+        vec_transform_or_copy(vec_ptr, vec_ptr);
     }
     *(f32 *)(rec + 0xC) = *(f32 *)(rec + 0xC) + *(f32 *)(extra + 4);
     if (*(s32 *)extra < 5) {

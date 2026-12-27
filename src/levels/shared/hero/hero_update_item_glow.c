@@ -18,7 +18,7 @@
 
 #define F(b, T, o) (((struct { u8 pad[o]; T v; } *)(b))->v)
 #define HERO(T, o) F(((u8 *)&g_hero), T, o)
-#define NULL ((void *)0)
+#define NULL (0)
 
 
 extern void hero_queue_glow_point(void *, int, float, float);
@@ -97,7 +97,7 @@ void hero_update_item_glow(void)
         break;
     }
     case 42:
-        if ((g_weapon_l00_table[g_item_slot_to_record[42]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[42]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, DEG_PER_SEC(140));
             *phase = wave;
@@ -124,7 +124,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 30:
-        if ((g_weapon_l00_table[g_item_slot_to_record[30]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[30]].level != 0)) {
             if (HERO(u8, 0x22B8) != 0) {
                 f32 wave;
                 wave = FastAddRotations(*phase, DEG_PER_SEC(700));
@@ -179,7 +179,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 29:
-        if ((g_weapon_l00_table[g_item_slot_to_record[29]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[29]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, DEG_PER_SEC(140));
             *phase = wave;
@@ -220,7 +220,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 16:
-        if ((g_weapon_l00_table[g_item_slot_to_record[16]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[16]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, DEG_PER_SEC(140));
             *phase = wave;
@@ -261,7 +261,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 22:
-        if ((g_weapon_l00_table[g_item_slot_to_record[22]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[22]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, DEG_PER_SEC(140));
             *phase = wave;
@@ -274,7 +274,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 24:
-        if ((g_weapon_l00_table[g_item_slot_to_record[24]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[24]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, PER_SEC(DEG(160)));
             *phase = wave;
@@ -315,7 +315,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 25:
-        if ((g_weapon_l00_table[g_item_slot_to_record[25]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[25]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, PER_SEC(DEG(160)));
             *phase = wave;
@@ -356,7 +356,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 26:
-        if ((g_weapon_l00_table[g_item_slot_to_record[26]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[26]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, DEG_PER_SEC(150));
             *phase = wave;
@@ -369,7 +369,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 27:
-        if ((g_weapon_l00_table[g_item_slot_to_record[27]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[27]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, DEG_PER_SEC(140));
             *phase = wave;
@@ -377,7 +377,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 28:
-        if ((g_weapon_l00_table[g_item_slot_to_record[28]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[28]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, DEG_PER_SEC(140));
             *phase = wave;
@@ -390,7 +390,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 32:
-        if ((g_weapon_l00_table[g_item_slot_to_record[32]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[32]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, DEG_PER_SEC(140));
             *phase = wave;
@@ -403,7 +403,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 41:
-        if ((g_weapon_l00_table[g_item_slot_to_record[41]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[41]].level != 0)) {
             f32 wave;
             wave = FastAddRotations(*phase, DEG_PER_SEC(140));
             *phase = wave;
@@ -416,7 +416,7 @@ void hero_update_item_glow(void)
         }
         break;
     case 23:
-        if ((g_weapon_l00_table[g_item_slot_to_record[23]].level != 0)) {
+        if ((g_weapon_table_l00[g_item_slot_to_record[23]].level != 0)) {
             moby_transform_joint_to_world(moby, 1, glow_pos);
             hero_queue_glow_point(glow_pos, 0x7F1010FF, 0.14f, 0.03f);
             *(VecQuad *)glow_pos2 = 0;

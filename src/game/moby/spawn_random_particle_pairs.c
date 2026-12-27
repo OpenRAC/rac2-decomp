@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -10,7 +11,7 @@ typedef struct Gparticle {
 } Gparticle;
 
 extern ParticleTextureTable g_particle_texture_table;
-extern char g_default_effect_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector __attribute__((sda));
 
 /* The size is set once ahead of the loop, so gcse's constant propagation writes it directly
  * into both calls and it is not hoisted into a callee-saved register. */
@@ -22,7 +23,7 @@ void SpawnRandomParticlePairs(VecQuad *a0, void *velocity)
     float pos[3];
     int i;
     int rnd;
-    Gparticle *p;
+    Particle *p;
     float size = 35700.0f;
 
     qcopy(&base, a0);
@@ -35,11 +36,11 @@ void SpawnRandomParticlePairs(VecQuad *a0, void *velocity)
         pos[1] = base.f[1] + math_random_signed_float_range(0.005f, 0.035f);
         pos[2] = base.f[2] + math_random_signed_float_range(0.005f, 0.035f);
         rnd = math_random_int_below(0xFF);
-        p = part_spawn_gravity_fade(pos, g_default_effect_vector, 4, 0x808080, rnd, 0x7F, 0x3F, size, size, 0.0f, 1);
+        p = part_spawn_gravity_fade(pos, &g_zero_vector, 4, 0x808080, rnd, 0x7F, 0x3F, size, size, 0.0f, 1);
         if (p != 0)
-            p->f2 = g_particle_texture_table.f16_c[1];
-        p = part_spawn_gravity_fade(pos, g_default_effect_vector, 4, 0x406080, rnd, 0x10, 8, size, size, 0.0f, 1);
+            p->texture = g_particle_texture_table.f16_c[1];
+        p = part_spawn_gravity_fade(pos, &g_zero_vector, 4, 0x406080, rnd, 0x10, 8, size, size, 0.0f, 1);
         if (p != 0)
-            p->f2 = *g_particle_texture_table.unk_0D4;
+            p->texture = *g_particle_texture_table.unk_0D4;
     } while (i >= 0);
 }

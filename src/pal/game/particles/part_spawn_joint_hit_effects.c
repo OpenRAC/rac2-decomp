@@ -38,7 +38,7 @@ void part_spawn_joint_hit_effects_pal(char *object, float *position, int joint, 
 
     moby_transform_joint_point(object, joint, matrix);
     qcopy(axis, matrix + 4);
-    FastVecSub(base, matrix + 12, (char *)position);
+    FastVecSub(base, matrix + 12, position);
     vec_scale_to_length(near, axis, 0.85f);
     vec_scale_to_length(far, axis, 1.6f);
     FastVecAdd(near, near, base);

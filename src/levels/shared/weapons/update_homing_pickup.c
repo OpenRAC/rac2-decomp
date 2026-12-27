@@ -13,7 +13,7 @@
 
 extern PlayerBolts g_player_bolts __attribute__((sda));
 
-extern int g_homing_pickup_target __attribute__((sda));
+extern Moby *g_homing_pickup_target __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned short g_map_flag_word __attribute__((nosda));
 extern void glow_l05_ring_draw_2(char *);
@@ -27,23 +27,23 @@ void UpdateHomingPickup(Moby *object)
     float distance;
 
     if (g_homing_pickup_target != 0) {
-        distance = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object->position);
+        distance = fast_vec_dist((void *)g_homing_pickup_target->position, object->position);
 
         if (g_current_map_index[0] == LEVEL_YEEDIL) {
-            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
+            vec_spring_to_target(object->position, g_homing_pickup_target->position, state->velocity,
                          PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (distance < 60.0f) {
-            float *class_data = object->pclass;
-            float new_scale = class_data[9] * PER_SEC_SQ(80) * distance;
+            MobyClass *class_data = object->pclass;
+            float new_scale = class_data->scale * PER_SEC_SQ(80) * distance;
 
             object->scale = new_scale;
             {
-                float min_scale = class_data[9] * 0.3f;
+                float min_scale = class_data->scale * 0.3f;
 
                 if (new_scale < min_scale)
                     object->scale = min_scale;
             }
-            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
+            vec_spring_to_target(object->position, g_homing_pickup_target->position, state->velocity,
                          PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (distance < 0.5f) {

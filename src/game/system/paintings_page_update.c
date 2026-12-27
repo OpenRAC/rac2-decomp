@@ -9,7 +9,6 @@
 typedef struct { char reserved00[0x34]; int text; int f38; int timer; } MenuPanel;
 typedef struct { short text; short pad; } MenuText;
 
-extern MenuSystem g_menu_system;
 extern int g_page_viewer_short_cursor __attribute__((sda));
 extern MenuPanel g_page_viewer_panel[];
 extern int g_page_viewer_short_index[];

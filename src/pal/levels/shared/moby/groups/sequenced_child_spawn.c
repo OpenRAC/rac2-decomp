@@ -6,13 +6,6 @@
 #include "pvars/megarocket_cannon.h"
 
 typedef struct {
-    int count0;
-    int pad4;
-    float f8;
-    char padC[0x28 - 0xC];
-    int n;
-} Node;
-typedef struct {
     char pad0[0x20];
     float f20;
 } Sub;

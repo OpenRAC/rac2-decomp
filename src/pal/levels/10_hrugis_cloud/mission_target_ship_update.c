@@ -8,9 +8,9 @@
 #include "pvars/mission_target.h"
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
+#include "structs/voice.h"
 
-extern u8 *g_moby_pool_base __attribute__((sda));
-extern u8 g_effect_l10_record_table[];
+extern Moby *g_moby_pool_start_l10 __attribute__((sda));
 extern void *state_get_stored_pointer_value(u8 *arg0);
 extern void hrugis_init_flying_piece_pal(u8 *arg0);
 extern void level_append_object(u8 *arg0, s32 a1, s32 a2, s32 a3);
@@ -34,7 +34,7 @@ void mission_target_ship_update_pal(Moby *moby) {
         if (state_get_stored_pointer_value(moby) == 0)
             return;
         hrugis_init_flying_piece_pal(moby);
-        vec_clear_128((u8 *)zero);
+        vec_clear_128(zero);
         if (vars->unk_264 != 0)
             level_append_object(moby, (s32)snd_stop_moby_effect, 0, 0);
         return;
@@ -47,8 +47,7 @@ void mission_target_ship_update_pal(Moby *moby) {
     if (moby_process_collision_hit(moby, 0, 0, 0) == one) {
         voice = vars->effect_id;
         if (voice != -1) {
-            sound = g_effect_l10_record_table + voice * 0x70;
-            if (*(u8 **)(sound + 0x88) == moby && sound[0x74] != 0)
+            if (g_sound_state.voices[voice].moby == moby && g_sound_state.voices[voice].state != 0)
                 snd_stop_voice(voice);
         }
         vars->effect_id = -1;
@@ -58,7 +57,7 @@ void mission_target_ship_update_pal(Moby *moby) {
     if (motion->is_active == 1) {
         if (vars->linked_moby != -1) {
             motion->wants_side_offset = motion->is_active;
-            *(u8 **)(&motion->target) = g_moby_pool_base + (vars->linked_moby << 8);
+            *(u8 **)(&motion->target) = &g_moby_pool_start_l10[vars->linked_moby];
         }
         if (motion->sees_target != 0)
             hrugis_start_timed_effect_pal(moby);
@@ -67,7 +66,6 @@ void mission_target_ship_update_pal(Moby *moby) {
         fast_dec_word_timer(&vars->sound);
         part_spawn_small_tail_trail_pal(moby);
     }
-    sound = g_effect_l10_record_table + vars->effect_id * 0x70;
-    if (*(u8 **)(sound + 0x88) != moby || sound[0x74] == 0)
+    if (g_sound_state.voices[vars->effect_id].moby != moby || g_sound_state.voices[vars->effect_id].state == 0)
         vars->effect_id = snd_play_from_class_bank(0, 6, moby, 0xF8E);
 }

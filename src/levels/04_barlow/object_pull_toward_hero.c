@@ -8,7 +8,7 @@
 
 
 extern u8 g_pull_anim_index;
-extern u8 *g_hero_l04_moby;
+extern u8 *g_active_orb_l04;
 extern f32 g_pull_step_speed __attribute__((sda));
 extern f32 g_pull_side_speed __attribute__((sda));
 extern f32 g_pull_base_scale __attribute__((sda));
@@ -24,14 +24,14 @@ int object_pull_toward_hero(Moby *object) {
     int result;
     if (object->next_seq != g_pull_anim_index)
         anim_start_blended(object, g_pull_anim_index, 0, 10);
-    if (g_hero_l04_moby) {
-        heading = fast_arc_tan(object->position[0] - ((Moby *)g_hero_l04_moby)->position[0],
-                               object->position[1] - ((Moby *)g_hero_l04_moby)->position[1]);
+    if (g_active_orb_l04) {
+        heading = fast_arc_tan(object->position[0] - ((Moby *)g_active_orb_l04)->position[0],
+                               object->position[1] - ((Moby *)g_active_orb_l04)->position[1]);
         angle = FastAddRotations(object->rot[2],
             fast_subtract_rotations(heading, object->rot[2]) * 0.1f);
-        target = g_hero_l04_moby + 0x10;
+        target = g_active_orb_l04 + 0x10;
         object->rot[2] = angle;
-        FastVecSub((char *)delta, (char *)target, object->position);
+        FastVecSub(delta, target, object->position);
         delta[2] -= data->fall_speed;
         length = FastVecLength(delta);
         if (length != 0.0f) {
@@ -57,7 +57,7 @@ int object_pull_toward_hero(Moby *object) {
             ratio = 1.0f;
         scale = g_pull_base_scale + (data->info.aim_height - g_pull_base_scale) * ratio;
         {
-            u8 *hero = g_hero_l04_moby;
+            u8 *hero = g_active_orb_l04;
             data->fall_speed = scale;
             if (!hero || hero[0x20] == 0x5A || (s8)hero[0x20] < 0)
                 result = 1;

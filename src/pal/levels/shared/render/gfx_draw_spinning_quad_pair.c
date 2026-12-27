@@ -15,8 +15,8 @@ typedef struct {
     char reserved00[0x10];
     Vec4A position, direction;
 } RotorStatePrefix;
-extern int g_game_l00_mode MACRO_ADDR;
-extern int g_frame_l00_counter MACRO_ADDR;
+extern int g_current_game_mode_l00 MACRO_ADDR;
+extern int g_level_frame_count_l00 MACRO_ADDR;
 extern Vec4A g_spinning_quad_rotors[] MACRO_ADDR;
 extern Vec4A g_spinning_quad_rotors_gp[] SDATA(D_L00_001AF7C0) __attribute__((sda));
 
@@ -29,7 +29,7 @@ void gfx_draw_spinning_quad_pair_pal(Moby *object)
     RotorStatePrefix *state = object->pvars;
     int i;
     float minus;
-    if (g_game_l00_mode == GAME_MODE_CUTSCENE)
+    if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE)
         return;
     minus = -1.0f;
     for (i = 0; i < 2; i++) {
@@ -43,24 +43,24 @@ void gfx_draw_spinning_quad_pair_pal(Moby *object)
         angles.z = 0.0f;
         angles.w = 0.0f;
         g_spinning_quad_rotors_gp[0].x = 0.0f;
-        phase = FastNormalizeAngle(IntToFloat(g_frame_l00_counter % 150) * 0.041795027f);
+        phase = FastNormalizeAngle(IntToFloat(g_level_frame_count_l00 % 150) * 0.041795027f);
         if (side)
             phase = -phase;
         g_spinning_quad_rotors[0].y = phase;
         g_spinning_quad_rotors[0].z = 0.0f;
         g_spinning_quad_rotors[0].w = 0.0f;
-        euler_to_matrix(&phaseMatrix, &g_spinning_quad_rotors_gp[0]);
+        euler_to_matrix(&phaseMatrix, g_spinning_quad_rotors_gp);
         euler_to_matrix(&model, &angles);
         multiply_matrix(&model, &model, &phaseMatrix);
         qcopy(&model.rows[3], &state->position);
-        quad.colors[0] = 0x80808080U;
-        quad.colors[1] = 0x80808080U;
-        quad.colors[2] = 0x80808080U;
-        quad.colors[3] = 0x80808080U;
+        quad.colors[0] = 0x80808080;
+        quad.colors[1] = 0x80808080;
+        quad.colors[2] = 0x80808080;
+        quad.colors[3] = 0x80808080;
         texture = GetEffectTextureDescriptor(side ? 18 : 17);
-        quad.tex1 = 0xFF9000000260UL;
+        quad.tex1 = GS_TEX1_SMOOTH;
         quad.tex0 = texture;
-        quad.alpha = 0x8000000048UL;
+        quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
         quad.clamp = GS_CLAMP_REPEAT;
         quad.corners[0][0] = minus; quad.corners[0][1] = 0.0f;
         quad.corners[0][2] = 1.0f; quad.corners[0][3] = 1.0f;

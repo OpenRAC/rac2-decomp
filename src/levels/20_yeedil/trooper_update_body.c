@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "pvars/scripted_pickup.h"
@@ -20,27 +23,19 @@ typedef union {
     struct { Vec4 corners[4]; unsigned int colours[4]; float uv[8]; } geometry;
 } RenderQuad;
 
+extern char *g_moby_group_lists_l20[];
 
-extern void EmitJitteredParticleTrail(char *);
-
-extern void part_l20_spawn_spark_burst(char *, int, int);
-
-extern char g_spark_position[];
-
-extern char *g_group_l20_id_lists[];
-
-extern char *g_group_l20_member_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l20 __attribute__((sda));
 
 extern float g_group_saved_heights[];
 
-extern int g_frame_l20_counter __attribute__((sda));
+extern int g_level_frame_count_l20 __attribute__((sda));
 
 extern int trooper_spawn_parts(char *, int);
 
 extern void SpawnHealthThresholdEffects(char *);
 
 extern void trooper_count_closer_mates(char *);
-
 
 extern float math_approach_target_with_direction_mode(char *, float, char *, float, float, float, int);
 
@@ -56,7 +51,7 @@ void trooper_update_body(char *moby_in) {
     vars = moby->pvars;
     trooper_spawn_parts(moby, 0);
     SpawnHealthThresholdEffects(moby);
-    if ((g_frame_l20_counter & 7) == (((s32)moby >> 8) & 7)) {
+    if ((g_level_frame_count_l20 & 7) == (((s32)moby >> 8) & 7)) {
         trooper_count_closer_mates(moby);
     }
     turn_rate = DEG_PER_SEC_SQ(2000);
@@ -67,11 +62,10 @@ void trooper_update_body(char *moby_in) {
     }
     vars->gun_yaw = moby->rot[2];
     age = moby->state_time;
-    if ((u32)age <= 0xFFFEu) {
+    if ((u32)age <= 0xFFFE) {
         moby->state_time = age + 1;
     }
 }
-
 
 /* Plays one animation on the trooper and on its torso part. */
 void trooper_play_anim_with_torso(Moby *moby, int anim_id, int blend_time, float frame) {
@@ -80,9 +74,8 @@ void trooper_play_anim_with_torso(Moby *moby, int anim_id, int blend_time, float
     if (moby->next_seq != anim_id) {
         anim_start_blended(moby, anim_id, (int)frame, blend_time);
     }
-    anim_start_blended((void *)state->child_254, anim_id, (int)frame, blend_time);
+    anim_start_blended(state->child_254, anim_id, (int)frame, blend_time);
 }
-
 
 /* Takes the trooper apart: resets it and deletes its torso and leg parts. */
 void trooper_destroy_parts(Moby *moby) {
@@ -94,7 +87,7 @@ void trooper_destroy_parts(Moby *moby) {
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby->collision = 0;
     if ((int)(void *)state->child_254 != 0) {
-        DeleteMoby((int)(void *)state->child_254);
+        DeleteMoby((int)state->child_254);
         state->child_254 = 0;
     }
     slot_ptr = (char **)&state->child_258;
@@ -107,10 +100,9 @@ void trooper_destroy_parts(Moby *moby) {
     }
 }
 
-
 /* Creates the torso and leg parts if asked, then puts them on the trooper pose. Returns 0 if a part cannot be made. */
 int trooper_spawn_parts(char *moby_in, int create_parts) {
-    char *part;
+    Moby *part;
     char *leg_slot;
     Moby *moby = moby_in;
     YeedilTrooperVars *vars;
@@ -129,20 +121,20 @@ int trooper_spawn_parts(char *moby_in, int create_parts) {
                 return result;
             }
             moby_init_child_from_parent(part, moby);
-            *(u16 *)(part + 0x7C) = 0x3FF;
+            part->parts_left = 0x3FF;
             vars->child_254 = part;
         }
         work = 0;
         leg_slot = ((char *)&vars->child_258);
         while ((int)work < 2) {
             if (*(u32 *)leg_slot == 0) {
-                part = (char *)CreateMoby(0xD66);
+                part = (char *)CreateMoby(MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2);
                 if (part == 0) {
                     result = 0;
                     return result;
                 }
                 moby_init_child_from_parent(part, moby);
-                *(u32 *)leg_slot = (u32)part;
+                *(u32 *)leg_slot = part;
             }
             work++;
             leg_slot += 4;
@@ -152,10 +144,10 @@ int trooper_spawn_parts(char *moby_in, int create_parts) {
     if ((char *)vars->child_254 != 0) {
         moby_transform_joint_to_world(moby, 0, vars->child_254->position);
         vars->child_254->rot[2] = FastAddRotations(moby->rot[2], vars->gun_turn);
-        refresh_moby_spatial_bounds((char *)vars->child_254);
-        moby_set_light_color((char *)vars->child_254, work);
+        refresh_moby_spatial_bounds(vars->child_254);
+        moby_set_light_color(vars->child_254, work);
         if (vars->child_254->next_seq != moby->next_seq) {
-            anim_start_blended((char *)vars->child_254, moby->next_seq, moby->next_frame, 0xA);
+            anim_start_blended(vars->child_254, moby->next_seq, moby->next_frame, 0xA);
         }
     }
     leg_index = 0;
@@ -163,7 +155,7 @@ int trooper_spawn_parts(char *moby_in, int create_parts) {
     leg_slot_ptr = ((char *)&vars->child_258);
     while (leg_index < 2) {
         if (*(u32 *)leg_slot_ptr != 0) {
-            moby_copy_joint_transform_to_object((char *)vars->child_254, *(u32 *)leg_slot_ptr, leg_index, (leg_index == 1) ? leg_blend : 0);
+            moby_copy_joint_transform_to_object(vars->child_254, *(u32 *)leg_slot_ptr, leg_index, (leg_index == 1) ? leg_blend : 0);
             moby_set_light_color(*(u32 *)leg_slot_ptr, work);
         }
         leg_index++;
@@ -173,18 +165,12 @@ int trooper_spawn_parts(char *moby_in, int create_parts) {
     return result;
 }
 
-extern int g_group_count;
-
-extern int weapon_select_aim_target(char *, int, float, float, int, int);
-
-extern char *FindLastGroupMemberInRange(char *, char *);
-
-extern float g_camera_l20_yaw;
+extern CameraSystem g_camera_l20;
 
 /* trooper_choose_stand_point: picks a point state[0x260] 8 to 12 units (in xy) from a target.
  * When the target at state[0x200] is the hero's moby g_hero.moby, the point
  * is placed around the hero's position g_hero.motion.pos at an angle within 45
- * degrees of g_camera_l20_yaw.  Otherwise it is the offset from the target to this
+ * degrees of g_camera_yaw_l20.  Otherwise it is the offset from the target to this
  * moby, shortened to that distance when longer, added back to the target's position.
  * state + 0x260 and arg0 + 0x10 are written at each use rather than kept in variables:
  * that is what gives retail's copy of the pointer in a register live after the if. */
@@ -197,7 +183,7 @@ void trooper_choose_stand_point(Moby *moby) {
     dist = math_random_float_range(8.0f, 12.0f);
     if ((void *)state->aim.moby == g_hero.moby) {
         angle = math_random_float_range(-45.0f, 45.0f);
-        angle = FastAddRotations(angle * DEG(1), g_camera_l20_yaw);
+        angle = FastAddRotations(angle * DEG(1), g_camera_l20.rot[2]);
         state->side_x = FastCos(angle) * dist;
         state->side_y = FastSin(angle) * dist;
         state->unk_268 = 0;
@@ -228,16 +214,16 @@ void electric_orb_draw(char *moby) {
 /* Lowers every object of a group by 20 units, hides them, and remembers their old heights. */
 void group_lower_save_heights(Moby *moby) {
     s32 index = ((ScriptedPickupVars *)moby->pvars)->group;
-    u16 *id_list = (u16 *)g_group_l20_id_lists[index];
+    u16 *id_list = (u16 *)g_moby_group_lists_l20[index];
 
     if (id_list != 0) {
-        char *base = g_group_l20_member_table;
+        Moby *base = g_moby_pool_start_l20;
         f32 twenty = 20.0f;
         f32 *saved_z = g_group_saved_heights;
 
         do {
             u16 entry = *id_list;
-            Moby *member = base + ((entry & 0x7FFF) << 8);
+            Moby *member = (char *)&base->bsphere[((entry & 0x7FFF)) * 64];
 
             *saved_z = member->position[2];
             saved_z++;
@@ -247,13 +233,12 @@ void group_lower_save_heights(Moby *moby) {
     }
 }
 
-
 /* Lifts a group of objects back from their lowered height as a timer runs, then shows them again. */
 void group_raise_from_saved_heights(Moby *moby) {
     ScriptedPickupVars *vars = moby->pvars;
-    u16 *id_list = (u16 *)g_group_l20_id_lists[vars->group];
+    u16 *id_list = (u16 *)g_moby_group_lists_l20[vars->group];
     f32 *saved_z;
-    char *base;
+    Moby *base;
     f32 scale;
 
     if (id_list == 0) {
@@ -264,11 +249,11 @@ void group_raise_from_saved_heights(Moby *moby) {
         scale = cubic_hermite_scalar(-1.0f, 0.0f, 1.0f, 0.0f, 1.0f - progress);
     }
     saved_z = g_group_saved_heights;
-    base = g_group_l20_member_table;
+    base = g_moby_pool_start_l20;
     do {
         f32 old_z = *saved_z;
         u16 entry = *id_list;
-        Moby *member = base + ((entry & 0x7FFF) << 8);
+        Moby *member = (char *)&base->bsphere[((entry & 0x7FFF)) * 64];
         f32 low_z = old_z - 20.0f;
 
         saved_z++;
@@ -277,8 +262,7 @@ void group_raise_from_saved_heights(Moby *moby) {
     } while (*(s16 *)id_list++ >= 0);
 }
 
-
-extern char *g_path_point_tables[];
+extern LevelPath *g_paths_l20[];
 
 /* Tells whether this object is done or close enough to its goal point. */
 s32 moby_is_near_goal_point(char *moby_in, s32 table_id) {
@@ -293,7 +277,7 @@ s32 moby_is_near_goal_point(char *moby_in, s32 table_id) {
     if (result == 0) {
         if (id != -1) {
             distance = vec_distance_xy(moby->position,
-                               g_path_point_tables[id] + ((*(s16 *)(vars + 0x1CA) << 4) + 0x10));
+                               (char *)&g_paths_l20[id]->points[*(s16 *)(vars + 0x1CA)].x);
             if (!(*(f32 *)(vars + 0x134) > distance)) {
             } else {
                 result = 1;

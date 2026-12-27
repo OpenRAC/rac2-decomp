@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "globals/scene_playback_state.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 #include "structs/disc_table.h"
 
 extern unsigned int g_scene_played_bits[];
@@ -16,9 +16,9 @@ extern ScenePlaybackState g_scene_playback_state;
 typedef struct { unsigned long long texture; unsigned short image, palette; short width,height; } Texture;
 typedef struct { char pad[0x20]; Texture desc; } Graphics;
 extern Graphics g_texture_upload_params;
-extern int g_current_game_mode MACRO_ADDR, g_frame_counter_3 MACRO_ADDR, g_vram_frame_base MACRO_ADDR;
-extern char *g_texture_data_base;
-extern LoaderMemory g_loader_memory;
+extern int g_current_game_mode MACRO_ADDR, g_play_frame_count MACRO_ADDR, g_vram_frame_base MACRO_ADDR;
+extern char *g_effect_texture_data;
+extern LevelMemory g_level_memory;
 extern unsigned char g_language;
 extern int sceGsSyncVCallback(void *);
 extern int sceGsSyncV(int);
@@ -54,7 +54,7 @@ int mpeg_play_movie_by_id(unsigned int id) {
     snd_set_reverb_ex(2, 0, 0, 0, 0);
     VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
-    g_frame_counter_3 = 1+g_frame_counter_3;
+    g_play_frame_count = 1+g_play_frame_count;
     VU1_sendChain();
     VU1_swapChain();
     FlushCache(0);
@@ -65,7 +65,7 @@ int mpeg_play_movie_by_id(unsigned int id) {
     snd_clear_all_voices();
     snd_wait_for_music_idle();
     snd_CheckLoadInProgress(0);
-    arena = (char *)(g_loader_memory.arena-0x2C0000);
+    arena = (char *)(g_level_memory.classes-0x2C0000);
     work = arena-0xE0000;
     buffer = work-0x4000;
     bytes = *(int *)((index<<4)+(int)sizes);
@@ -76,11 +76,11 @@ int mpeg_play_movie_by_id(unsigned int id) {
     g_scene_playback_state.frame = 0;
     sceGsSetDefLoadImage(&image, ((g_vram_frame_base+0x400)<<8)>>16, (short)((result<<desc->width)>>6), 0x13, 0, 0, result<<desc->width, result<<desc->height);
     FlushCache(0);
-    sceGsExecLoadImage(&image, g_texture_data_base+(desc->image<<4));
+    sceGsExecLoadImage(&image, g_effect_texture_data+(desc->image<<4));
     gfx_wait_paths_idle(0, 0);
     sceGsSetDefLoadImage(&image, (g_vram_frame_base<<8)>>16, 1, 0, 0, 0, 16, 16);
     FlushCache(0);
-    sceGsExecLoadImage(&image, g_texture_data_base+(desc->palette<<4));
+    sceGsExecLoadImage(&image, g_effect_texture_data+(desc->palette<<4));
     gfx_wait_paths_idle(0, 0);
     low = ((long)((result<<desc->width)>>6)<<14) | (long)((g_vram_frame_base+0x400)>>8);
     dimensions = ((long)desc->width<<26) | 0x1300000L;
@@ -93,7 +93,7 @@ int mpeg_play_movie_by_id(unsigned int id) {
     sceGsSyncV(0);
     gfx_wait_paths_idle(0, 0);
     sceGsSyncVCallback(g_str_movie_name);
-    sceGsExecLoadImage(&image, g_texture_data_base+(graphics->desc.palette<<4));
+    sceGsExecLoadImage(&image, g_effect_texture_data+(graphics->desc.palette<<4));
     gfx_wait_paths_idle(0, 0);
     graphics->desc.texture = 0;
     VU1_initChain();

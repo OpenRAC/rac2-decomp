@@ -4,11 +4,11 @@
 extern int snd_Pump(void);
 extern void snd_release_command_batches(void);
 
-extern int r1_D_0015EDC4 __attribute__((sda));
+extern int g_snd_dma_busy __attribute__((sda));
 
 /* Lets the command batches go and sends them. */
 void snd_release_command_batches(void) {
-    r1_D_0015EDC4 = 0;
+    g_snd_dma_busy = 0;
     snd_Pump();
 }
 
@@ -16,7 +16,6 @@ extern int g_snd_quiet_flag __attribute__((sda));
 extern char g_str_snd_busy_message[];
 extern void printf(const void *, ...);
 extern int sif_rpc_is_handle_valid(const void *);
-extern int sceSifCallRpc(const void *, int, int, int *, int, int *, int, int, int);
 extern int *g_snd_command_buffers[2] __attribute__((sda));
 extern int g_snd_command_space_left[2] __attribute__((sda));
 extern int *g_snd_reply_buffers[2] __attribute__((sda));
@@ -61,7 +60,7 @@ void snd_BankLoadFromEE_CB(int bank, int callback, long data) {
     do {
         g_bank_rpc_arg_bank = bank;
         g_snd_cd_read_callback = callback;
-        g_bank_rpc_result = -1u;
+        g_bank_rpc_result = -1;
         g_snd_cd_read_callback_arg = data;
     } while (0);
     while (sif_rpc_is_handle_valid(&g_bank_rpc_client)) {

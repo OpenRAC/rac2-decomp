@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,19 +12,11 @@
 #include "game/moby.h"
 #include "game/collision.h"
 
-#ifndef RAC2_T_V4_F0FBA48D3
-#define RAC2_T_V4_F0FBA48D3
-#endif
-
-
 extern char D_L00_001BF220_1[];
 
-
-extern float g_follow_cam_lerp_factor __attribute__((sda));
-
+extern float g_follow_cam_lerp_factor_l00 __attribute__((sda));
 
 extern char *g_weapon_view_state;
-
 
 extern void follow_camera_turn_to_point(Camera *a0, char *a1, float t);
 
@@ -34,17 +28,16 @@ typedef struct {
     Matrix basis;
     Vec4f difference;
 } CameraScratch;
-extern char *g_follow_camera_object;
-extern int g_cam_collision_line_mask MACRO_ADDR;
-extern Vec4f g_hero_l00_position;
-extern Vec4f g_camera_up_vector;
+extern int g_cam_collision_mask_l00 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l00;
+extern CameraSystem g_camera_l00;
 
 /* Places the follow camera and rebuilds its direction vectors. When asked, it first moves the camera to its spot behind the hero, pulling it in if a wall is in the way. */
 void cam_follow_update_orientation(int reposition)
 {
     CameraScratch scratch;
-    char *object = g_follow_camera_object;
-    FollowCameraState *state = *(char **)(object + 0x70);
+    Camera *object = g_camera_l00.current;
+    FollowCameraState *state = object->state_buf;
     FollowCameraOrbit *movement = &state->orbit;
     FollowCameraTarget *transform = &state->target;
     char *position;
@@ -57,12 +50,12 @@ void cam_follow_update_orientation(int reposition)
         scratch.offset.w = 0.0f;
         copy_matrix3x4(&scratch.basis, &g_hero);
         matrix_mul_vec3(&scratch.transformed, &scratch.offset, transform->moby->rot_rows);
-        target = object + 0x30;
+        target = object->pos;
         FastVecAdd(target, transform, &scratch.transformed);
         FastVecScale(&scratch.scaled, transform->moby->rot_rows[2], transform->look_height);
         FastVecAdd(&scratch.endpoint, transform, &scratch.scaled);
-        if (CollLine(&scratch.endpoint, target, g_cam_collision_line_mask, g_hero.moby, 0)) {
-            FastVecSub(&scratch.difference, &g_hero_l00_position, &scratch.endpoint);
+        if (CollLine(&scratch.endpoint, target, g_cam_collision_mask_l00, g_hero.moby, 0)) {
+            FastVecSub(&scratch.difference, g_collision_hit_l00.point.i, &scratch.endpoint);
             length = FastVecLength(&scratch.difference);
             if (length == 0.0f) {
                 qcopy(target, &scratch.endpoint);
@@ -72,27 +65,26 @@ void cam_follow_update_orientation(int reposition)
             }
         }
     }
-    position = object + 0x30;
+    position = object->pos;
     {
-        float *previous = (float *)(object + 0x64);
+        float *previous = object->prev_pos;
         previous[0] = *(float *)position;
         previous[1] = *(float *)(position + 4);
         previous[2] = *(float *)(position + 8);
     }
-    qcopy(&scratch.up, &g_camera_up_vector);
+    qcopy(&scratch.up, g_camera_l00.follow.up_target);
     vec_scale_to_length(&scratch.scaled, &scratch.up, transform->look_height);
     FastVecAdd(&scratch.endpoint, &scratch.scaled, transform);
     FastVecSub(&scratch.delta, &scratch.endpoint, position);
     vec_scale_to_length(object, &scratch.delta, 1.0f);
-    qcopy(object + 0x20, &scratch.up);
-    FastVecCross(object + 0x10, object, object + 0x20);
-    vec_scale_to_length(object + 0x10, object + 0x10, 1.0f);
-    FastVecCross(object + 0x20, object + 0x10, object);
-    qcopy(object + 0x40, object);
+    qcopy(object->basis[2], &scratch.up);
+    FastVecCross(object->basis[1], object, object->basis[2]);
+    vec_scale_to_length(object->basis[1], object->basis[1], 1.0f);
+    FastVecCross(object->basis[2], object->basis[1], object);
+    qcopy(object->type_data, object);
 }
 
 /* cam_follow_update_orientation is in a separate compilation unit. */
-
 
 /* cam_follow_constrain_distance is in a separate compilation unit. */
 
@@ -134,17 +126,15 @@ int cam_is_step_behind_plane(int camera, int index)
     } else {
         movement_ptr = *(int *)(camera + 0x70) + 352;
         ((void (*)(char *local, char *data))FastVecSub)(vec, D_L00_001BF220_1);
-        result = FastVecDot(vec, (char *)movement_ptr) < 0.0f ? 1 : 0;
+        result = FastVecDot(vec, movement_ptr) < 0.0f ? 1 : 0;
     }
     return result;
 }
 
-extern char *g_follow_camera_object;
-
 /* Checks whether the camera request slot holds this request and, if so, clears it. Returns -1 if the camera is not in the normal mode. */
 int cam_release_request_slot(int request)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
     FollowCameraState *state;
 
     if (camera->id != 0) {
@@ -161,7 +151,7 @@ int cam_release_request_slot(int request)
 /* Sets a new camera goal value and its speed, and can also set the current value straight away. */
 void follow_camera_set_distance(int also_set_current, float goal, float rate)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -179,7 +169,7 @@ void follow_camera_set_distance(int also_set_current, float goal, float rate)
 /* Stores the two incoming floats and a flag into the block at +352 of the owner object. */
 void follow_camera_set_height(float first_value, float second_value)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -194,7 +184,7 @@ void follow_camera_set_height(float first_value, float second_value)
 /* Sets a flag and a value on the block at +96; the value is offset by a shared float when a0 is set. */
 void follow_camera_set_look_height(int add_base, float offset, float speed)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -213,7 +203,7 @@ void follow_camera_set_look_height(int add_base, float offset, float speed)
 /* Stores one float and two scaled by an arcsecond-sized constant into the block at +32. */
 void follow_camera_set_view_offset(float distance, float yaw, float pitch)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -228,7 +218,7 @@ void follow_camera_set_view_offset(float distance, float yaw, float pitch)
 /* Sets one camera tuning value. */
 void follow_camera_set_auto_pitch(float value)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -239,7 +229,7 @@ void follow_camera_set_auto_pitch(float value)
 /* Sets the camera's on/off value. */
 void set_follow_camera_orbit_clamp_mode(int value)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -250,7 +240,7 @@ void set_follow_camera_orbit_clamp_mode(int value)
 /* Stores each incoming float only when it is not zero. */
 void follow_camera_set_lateral_spring(float first, float second)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -268,7 +258,7 @@ void follow_camera_set_lateral_spring(float first, float second)
 /* Sets two camera speed values, skipping any that are zero. */
 void follow_camera_set_up_spring(float first, float second)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -286,7 +276,7 @@ void follow_camera_set_up_spring(float first, float second)
 /* Turns on a camera flag. */
 void follow_camera_no_pull_back(void)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -297,7 +287,7 @@ void follow_camera_no_pull_back(void)
 /* Turns on a camera lock flag. */
 void follow_camera_start_slide(void)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -308,7 +298,7 @@ void follow_camera_start_slide(void)
 /* Turns on two input flags for the camera. */
 void follow_camera_lock_stick(void)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -317,8 +307,6 @@ void follow_camera_lock_stick(void)
         block->flags |= 3;
     }
 }
-
-extern char g_camera_move_state[];
 
 /* Turns the camera sideways to face a direction. It works out the signed angle between the camera and the target and stores a steering amount. */
 float follow_camera_turn_to_direction(Camera *object, char *vector, float threshold)
@@ -330,7 +318,7 @@ float follow_camera_turn_to_direction(Camera *object, char *vector, float thresh
     FollowCameraState *state = object->state_buf;
     FollowCameraTurn *output = &state->turn;
     FollowCameraOrbit *direction = &state->orbit;
-    CameraFollow *camera = g_camera_move_state;
+    CameraFollow *camera = g_camera_l00.follow.pos;
     char *up = camera->up;
     float dot;
     float length;
@@ -364,14 +352,14 @@ void follow_camera_turn_to_point(Camera *camera, char *target, float threshold)
 {
     char direction[16];
 
-    FastVecSub(direction, target, ((char *)camera->state_buf) + 96);
+    FastVecSub(direction, target, (camera->state_buf) + 96);
     follow_camera_turn_to_direction(camera, direction, threshold);
 }
 
 /* Stores a non-zero value, then hands it to the inner routine. */
 void follow_camera_turn_to_direction_at(char *target, float strength, float threshold)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0 && strength != 0.0f) {
         FollowCameraState *state = camera->state_buf;
@@ -384,7 +372,7 @@ void follow_camera_turn_to_direction_at(char *target, float strength, float thre
 /* Stores the value, then builds a vector and hands it to the inner routine. */
 void follow_camera_turn_to_point_at(char *target, float strength, float threshold)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *state = camera->state_buf;
@@ -393,7 +381,6 @@ void follow_camera_turn_to_point_at(char *target, float strength, float threshol
         follow_camera_turn_to_point(camera, target, threshold);
     }
 }
-
 
 /* Builds three vectors from an owner block, blends the stored value toward the closest of the sampled vector length and the stored reference gap, and writes the remaining gap back. */
 void follow_camera_keep_reach(Camera *camera)
@@ -406,18 +393,18 @@ void follow_camera_keep_reach(Camera *camera)
 
     if (state->keep_orbit <= 0) return;
     FastVecSub(offset, state, state->target.origin);
-    lerp_vector((float *)movement, movement, (char *)offset, g_follow_cam_lerp_factor);
-    reach = FastVecLength((float *)movement);
+    lerp_vector(movement, movement, offset, g_follow_cam_lerp_factor_l00);
+    reach = FastVecLength(movement);
     max_reach = movement->distance;
     if (max_reach < reach) {
         reach = max_reach;
-        vec_scale_to_length((float *)movement, (float *)movement, reach);
+        vec_scale_to_length(movement, movement, reach);
         current = movement->distance;
     } else {
         float min_reach = max_reach - follow->pull_in;
         if (reach < min_reach) {
             reach = min_reach;
-            vec_scale_to_length((float *)movement, (float *)movement, reach);
+            vec_scale_to_length(movement, movement, reach);
         }
         current = movement->distance;
     }
@@ -428,7 +415,7 @@ void follow_camera_keep_reach(Camera *camera)
 
 /* Walks the 64x64 owner table and dispatches every type-5 entry of each populated block. */
 /* One 0x30-byte entry of a collision-grid cell (layout as in find_intersecting_grid_primitive.c);
- * entries of type 5 carry an index into the 0x80-byte records at g_collision_sphere_table. */
+ * entries of type 5 carry an index into the 0x80-byte records at g_spheres_l00. */
 typedef struct GridCellEntry {
     unsigned char unknown_00[16];
     int type;
@@ -437,8 +424,8 @@ typedef struct GridCellEntry {
 } GridCellEntry;
 
 /* The grid base pointer uses the measured absolute macro-address form. */
-extern char *g_collision_grid_data[] __attribute__((sda));
-extern char *g_collision_sphere_table[] __attribute__((sda));
+extern char *g_camera_collision_grid[] __attribute__((sda));
+extern Cuboid *g_spheres_l00[] __attribute__((sda));
 
 /* Visits every cell of the 64x64 collision grid and passes each type-5 entry's record to FastVecLength. */
 void coll_visit_grid_entries(void)
@@ -448,7 +435,7 @@ void coll_visit_grid_entries(void)
     for (y = 0; y < 64; y++) {
         for (x = 0; x < 64; x++) {
             int idx = y * 64 + x;
-            char *base = g_collision_grid_data[0];
+            char *base = g_camera_collision_grid[0];
             int cell = ((int *)base)[idx];
 
             if (cell == 0) {
@@ -459,7 +446,7 @@ void coll_visit_grid_entries(void)
                 GridCellEntry *entry = (GridCellEntry *)((char *)cell + 0x10) + k;
 
                 if (entry->type == 5) {
-                    FastVecLength(g_collision_sphere_table[0] + (entry->index << 7));
+                    FastVecLength(&g_spheres_l00[0][entry->index]);
                 }
             }
         }

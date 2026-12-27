@@ -68,7 +68,7 @@ int special_page_enter_pal(void)
                             value = 0;
                             break;
                         }
-                        if (value && !((unsigned long)g_weapon_mods_owned[i] & ((1U << (j * 2)) & 255UL))) {
+                        if (value && !((unsigned long)g_weapon_mods_owned[i] & ((1 << (j * 2)) & 255UL))) {
                             g_extras_unlock_flag_b = 0;
                             g_special_items_unlock_flag = 0;
                         }

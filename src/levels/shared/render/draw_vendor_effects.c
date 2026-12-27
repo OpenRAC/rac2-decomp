@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/render.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -30,7 +31,7 @@ typedef struct {
 } BeamQuad;
 typedef float BeamVec[4] __attribute__((aligned(16)));
 
-extern char g_camera_l01_state[];
+extern CameraSystem g_camera_l01;
 extern float g_scroll_phase __attribute__((sda));
 extern float g_glow_phase __attribute__((sda));
 extern int g_quad_vertex_index_a[][4] SDATA(D_L01_001AEEE0);
@@ -52,13 +53,14 @@ void DrawVendorEffects(Moby *moby)
     float corner_points[4][4];
     float euler[4];
     float mtx[3][4];
-    char *cam_block, *cam_block_again;
+    CameraSystem *cam_block;
+    CameraSystem *cam_block_again;
     float scroll;
     int k, vertex0, vertex1, vertex2, vertex3, glow_color;
     float *q0, *q1, *q2, *q3;
 
-    cam_block = g_camera_l01_state;
-    euler[2] = *(float *)(cam_block + 0x158);
+    cam_block = &g_camera_l01;
+    euler[2] = cam_block->rot[2];
     euler[0] = 0.0f;
     euler[1] = 0.0f;
     euler_rotation_basis(mtx, euler);
@@ -176,8 +178,8 @@ void DrawVendorEffects(Moby *moby)
         glow_corners[2].q = t2.q;
         glow_corners[3].q = t3.q;
 
-        cam_block_again = g_camera_l01_state;
-        rz = *(float *)(cam_block_again + 0x158);
+        cam_block_again = &g_camera_l01;
+        rz = cam_block_again->rot[2];
         euler[0] = 0.0f;
         euler[2] = rz;
         euler[1] = 0.0f;

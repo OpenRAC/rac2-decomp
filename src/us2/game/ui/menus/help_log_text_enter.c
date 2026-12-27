@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/music.h"
+#include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "game/gameplay.h"
 #include "game/render.h"
@@ -10,7 +12,6 @@
 
 extern DiscTable g_disc_table;
 extern DiscHeldItem g_menu_chunk_table[] MACRO_ADDR;
-extern int g_block_load_disc_handle;
 extern MenuSystem g_menu_system;
 
 /* Starts the block load: clears the loader's saved values and marks the chunk slots whose key is below the limit. */
@@ -26,7 +27,7 @@ int help_log_text_enter_us2(char *menu)
     flags = &g_menu_chunk_table[0].model.sector;
     key = &g_menu_chunk_table[0].oclass;
     for (i = 0; i < 5; i++) {
-        if (*key != 0 && *key < g_menu_system.picture_buffer)
+        if (*key != MOBY_CLASS_RATCHET && *key < g_menu_system.picture_buffer)
             *flags |= 2;
         flags += 2;
         key += 2;
@@ -35,14 +36,13 @@ int help_log_text_enter_us2(char *menu)
     *(int *)(menu + 0x10) |= 4;
     return 0;
 }
-extern short g_sequence_active_flag;
 extern int g_subtitle_entries __attribute__((sda));
 extern int g_block_load_object_word;
 
 /* Finishes the loader: stops a running read, then stores the loaded block values. */
 int help_log_text_leave_us2(char *menu)
 {
-    if (g_sequence_active_flag != 0 && *(int *)(menu + 0x50) == 3)
+    if (g_music_state.read_state != 0 && *(int *)(menu + 0x50) == 3)
         load_request_disc_read_break();
     menu_stream_chunk_table_init(1);
     {
@@ -83,21 +83,21 @@ int help_log_text_update_us2(char *menu)
         break;
     case 0:
         g_data_header_offset = 0;
-        if (g_sequence_active_flag == 0) {
+        if (g_music_state.read_state == 0) {
 
-            if (load_start_disc_read(g_block_load_disc_handle, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, 1))
+            if (load_start_disc_read(g_menu_system.help_text_buffer, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, 1))
                 loader->state = 1;
             else
                 loader->state = 5;
         }
         break;
     case 1:
-        if (g_sequence_active_flag == 0)
+        if (g_music_state.read_state == 0)
             loader->state = 2;
         break;
     case 2:
-        if (g_sequence_active_flag == 0) {
-            int data = g_block_load_disc_handle;
+        if (g_music_state.read_state == 0) {
+            int data = g_menu_system.help_text_buffer;
             int offset = ((int *)data)[g_language];
 
             g_data_header_offset = offset % 0x800;
@@ -108,7 +108,7 @@ int help_log_text_update_us2(char *menu)
         }
         break;
     case 3:
-        if (g_sequence_active_flag == 0) {
+        if (g_music_state.read_state == 0) {
             char *data = g_menu_system.help_text_buffer;
             int *header = (int *)(data + g_data_header_offset);
             int count = *header++;
@@ -136,7 +136,6 @@ int help_log_text_update_us2(char *menu)
 }
 
 typedef struct { short fields[12]; } MenuTextRectangle;
-extern char *g_active_menu_object;
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern int g_initial_field_value SDATA(D_US2_001ABB3C);
@@ -153,7 +152,7 @@ int menu_list_draw_us2(char *menu)
     short *row;
     int height = 12, texture = 1, line_height, top;
     int count, index, selected, enabled, text;
-    int active = *(char **)(g_active_menu_object + 0xE8) == menu;
+    int active = *(char **)((char *)g_menu_system.current + 0xE8) == menu;
     char *font = g_font_glyphs_small;
     int spacing;
     unsigned long texture_word;
@@ -187,9 +186,9 @@ int menu_list_draw_us2(char *menu)
     for (index = 0; (*(short **)(menu + 0x34))[index * 6]; index++) {
         selected = active && *(int *)(menu + 0x40) == index;
         enabled = (*(short **)(menu + 0x34))[index * 6 + 1] != 0;
-        if (*(int *)(menu + 0x30) & 2) colour = (int)0x80F0F0F0u;
-        else if (selected) colour = enabled ? (int)0x8020FFFFu : (int)0x80006060u;
-        else colour = enabled ? (int)0x80F0F0F0u : (int)0x80303030u;
+        if (*(int *)(menu + 0x30) & 2) colour = (int)0x80F0F0F0;
+        else if (selected) colour = enabled ? (int)0x8020FFFF : (int)0x80006060;
+        else colour = enabled ? (int)0x80F0F0F0 : (int)0x80303030;
         if (!(*(int *)(menu + 0x30) & 0x10000) && selected && rectangle.fields[5] < top) {
             int delta = top - rectangle.fields[5];
             if (delta > 4) delta = 4;

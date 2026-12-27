@@ -1,28 +1,23 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
-
 
 #include "pvars/mutant_squirrel.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern u8 *g_moby_list_start __attribute__((sda));
-extern u16 *g_moby_l12_group_lists[];
-extern u16 g_slot_timer_reset_value __attribute__((sda));
-extern u8 *g_tracked_object_ptr __attribute__((sda));
-extern u8 *g_second_tracked_object __attribute__((sda));
 extern void anim_start_blended_pal(void *,int,int,int);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void squirrel_alert_group(void *);
 extern int weapon_select_aim_target(void *,int,int,int,float,float);
 extern int point_in_path_xy(void *,void *,int,float);
 extern void value_set_and_smooth_pal(void *,void *,int,int,float);
-extern u8 g_hero_prev_position[];
-extern u8 *g_path_zone_table[];
+extern CameraSystem g_camera_l12;
+extern LevelPath *g_paths_l12[];
 extern float g_guard_zone_range __attribute__((sda));
-extern u8 g_item_owned_flags[] __attribute__((sda));
 
 /* Sets up the object's AI parameters on its first update, then refreshes its target state and
    clears it when the target leaves the object's zone. */
@@ -61,15 +56,15 @@ void guard_creature_update_pal(Moby *moby) {
             moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
         }
     }
-    if(moby->in_view && fast_vec_dist(moby->position,g_hero_prev_position)<24) {moby_update_ground_check(moby);moby->shadow_range=22;}
+    if(moby->in_view && fast_vec_dist(moby->position,g_camera_l12.pos)<24) {moby_update_ground_check(moby);moby->shadow_range=22;}
     if(moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0)) squirrel_alert_group(moby);
     vars->sees_target=weapon_select_aim_target(moby,-1,0,0,vars->range,3);
-    if((void *)vars->aim.moby) vars->target_368=(void *)vars->aim.moby; else vars->target_368=g_hero.moby;
+    if(vars->aim.moby) vars->target_368=(void *)vars->aim.moby; else vars->target_368=g_hero.moby;
     if(vars->sees_target==1) {
         float range=g_guard_zone_range;
         if(vars->zone!=-1) {
-            u8 *zone=g_path_zone_table[vars->zone];
-            if(!point_in_path_xy(vars->aim.moby->position,zone+0x10,*(int *)zone,range)) vars->sees_target=0;
+            LevelPath *zone=g_paths_l12[vars->zone];
+            if(!point_in_path_xy(vars->aim.moby->position,zone->points,zone->count,range)) vars->sees_target=0;
         }
     }
     value_set_and_smooth_pal(moby,&vars->aim_turn,1,1,g_guard_zone_range);

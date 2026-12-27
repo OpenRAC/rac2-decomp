@@ -24,6 +24,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "moby_classes.h"
 #include "pvars/siberius_beam.h"
 #include "structs/moby.h"
 /* Copy both complete vectors, retaining the new object's support record. */
@@ -34,7 +35,7 @@ u8 *beam_spawn(Moby *owner, Moby *support, void *first, void *second, float scal
     SiberiusBeamVars *vars;
     u8 *next;
     u8 *supportPosition;
-    Moby *beam = CreateMoby(0xE28 /* moby class 3624 */);
+    Moby *beam = CreateMoby(MOBY_CLASS_BEAM);
     if (beam != 0) {
         qcopy(beam->position, owner->position);
         vars = beam->pvars;

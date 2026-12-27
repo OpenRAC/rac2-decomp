@@ -6,7 +6,7 @@ What the program does in a frame, and the things around it: modes, checkpoints, 
 ## Game modes
 
 One number says what the game does now: `g_current_game_mode` (`enum GameMode`,
-[`enums/game_mode.h`](../../include/enums/game_mode.h)). A level reads the same word as `g_game_lNN_mode`. The main loop of
+[`enums/game_mode.h`](../../include/enums/game_mode.h)). A level reads the same word as `g_current_game_mode_lNN`. The main loop of
 a level, [`RunLevelLoop`](../../src/levels/shared/gameplay/level/run_level_loop.c), looks at it once a frame and calls an
 update and a draw function:
 
@@ -77,9 +77,10 @@ A weapon does not take health by itself. It fills in a hit and queues it for a m
 [`Impact`](../../include/structs/impact.h) goes in one of 64 places of `g_impact_queue` and the number of the place in
 `Moby.hit_slot`. The moby reads it in its own update (`moby_get_hit`), knows then who sent it, from where and how strong
 it was, and decides itself. The hero does the same: `hero_l03_apply_contact_push` and its copies in the levels look at
-`g_impact_lNN_queue[hero->hit_slot]`, take the health and choose the hurt animation.
+`g_impact_queue_lNN[hero->hit_slot]`, take the health and choose the hurt animation.
 
-## Floors
+## Parts of a level
 
-Dobbo, Tabora and Todano are cut by height ([`LevelFloors`](../../include/structs/level_floors.h), `g_level_lNN_floors`).
-Enemies and herds that are not on the floor of now do nothing.
+The ground of Dobbo, Tabora and Todano has up to three parts ([`LevelChunks`](../../include/structs/level_chunks.h),
+`g_level_chunks_lNN`), and only one of them is loaded. Planes from the level file cut the level into these parts. Enemies
+and herds that are not in the part of now do nothing.

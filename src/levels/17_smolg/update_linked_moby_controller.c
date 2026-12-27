@@ -12,7 +12,7 @@
 /* A linked-entity row: entity index, the UID it had when linked, and an optional state that
    breaks the link. */
 typedef struct { int index; short uid; signed char state; unsigned char pad; } Link;
-extern char *entity_base_abs[] __asm__("D_L17_001B2C1C") __attribute__((sda));
+extern char *g_moby_pool_start_l17[] __attribute__((sda));
 extern int g_current_map_index SDATA(D_001A79F0);
 extern char *entity_base_gp SDATA(D_L17_001B2C1C);
 extern unsigned char g_moby_group_flags[],g_moby_nibble_table[];
@@ -30,7 +30,7 @@ void UpdateLinkedMobyController(Moby *moby)
     int active,id,bits,half;
     float factor;
     if(vars->sound!=-1) {
-        Moby *linked=entity_base_abs[0]+(vars->target_index<<8);
+        Moby *linked=g_moby_pool_start_l17[0]+(vars->target_index<<8);
         linked->state=2;
         if(!flag_is_third_pending_set(moby)) {
             unsigned short flags=moby->flags;
@@ -45,7 +45,7 @@ void UpdateLinkedMobyController(Moby *moby)
     }
     active=0;
     target=0;
-    if(vars->target_index!=-1)target=(unsigned char *)entity_base_abs[0]+(vars->target_index<<8);
+    if(vars->target_index!=-1)target=(unsigned char *)g_moby_pool_start_l17[0]+(vars->target_index<<8);
     if((moby->mission==MISSION_NONE || !(g_moby_group_flags[moby->mission+(g_current_map_index<<4)]&0x80)) && moby->state!=0) {
         int i;
         link=row;
@@ -82,12 +82,12 @@ void UpdateLinkedMobyController(Moby *moby)
         { int i; unsigned char *diag;
         for(diag=(unsigned char *)row,i=0;i<5;++i,diag+=8) {
             if(*(int *)diag!=-1) {
-                char *base=entity_base_abs[0];
+                char *base=g_moby_pool_start_l17[0];
                 unsigned int offset=*(int *)diag<<8;
                 Moby *linked=(offset+(unsigned int)base);
                 *(unsigned short *)(diag+4)=(unsigned short)linked->oclass;
                 STUB_printf(g_str_l17_link_debug_b,((char *)moby-base)>>8,i,*(int *)diag,*(short *)(diag+4));
-            } else STUB_printf(g_str_l17_link_debug_c,((char *)moby-entity_base_abs[0])>>8,i);
+            } else STUB_printf(g_str_l17_link_debug_c,((char *)moby-g_moby_pool_start_l17[0])>>8,i);
         }
         }
         { float factor=moby->pclass->scale;

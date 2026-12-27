@@ -26,7 +26,7 @@ void weapon_screen_update_detail_us2(UiWeaponScreen *menu)
  Vec2i pos=g_item_detail_icon_position[0];
  int id=g_item_grid_entries[menu->column+menu->row*4].item;
  float *origin;
- { char *icon=(char *)&menu->icon,*label_a=(char *)&menu->extra_sprites[1],*label_b=(char *)&menu->extra_sprites[2];
+ { UiIcon *icon=&menu->icon; UiSprite *label_a=&menu->extra_sprites[1]; UiSprite *label_b=&menu->extra_sprites[2];
  widget_set_visible(icon,0);widget_set_visible(label_a,0);widget_set_visible(label_b,0);
  origin=menu->position;widget_set_position(label_a,origin[0]+g_item_detail_first_sprite_x,origin[1]+g_item_detail_first_sprite_y,0.0f,0.0f);
  origin=menu->position;widget_set_position(label_b,origin[0]+g_item_detail_second_sprite_x,origin[1]+g_item_detail_second_sprite_y,0.0f,0.0f);
@@ -50,7 +50,9 @@ void weapon_screen_update_detail_us2(UiWeaponScreen *menu)
  }
  if(g_weapon_mods_owned[id]&0x10) {
   int x,y;
-  char *icon=(char *)&menu->icon,*label_a=(char *)&menu->extra_sprites[1],*label_b=(char *)&menu->extra_sprites[2];
+  UiIcon *icon=&menu->icon;
+  UiSprite *label_a=&menu->extra_sprites[1];
+  UiSprite *label_b=&menu->extra_sprites[2];
   icon_set(icon,0xea98,2);
   widget_set_position(icon,(float)pos.x,(float)(pos.y+45),0.0f,0.0f);
   widget_set_visible(icon,1);widget_set_visible(label_a,1);widget_set_visible(label_b,1);

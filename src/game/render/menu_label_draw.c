@@ -24,13 +24,11 @@ extern int g_label_line_height __attribute__((sda));
 extern int g_label_centered_flag __attribute__((sda));
 extern int g_label_origin_y __attribute__((sda));
 extern int g_label_outline_flag __attribute__((sda));
-extern MenuPage *g_active_menu_object NOT_SDA;
 extern MenuPage g_page_map_missions;
 extern int text_find_pair_in_table(short, int, unsigned short *);
 extern int sprintf(char *, const char *, ...);
 extern void SetupGifPaging(int);
 extern void gfx_draw_box_outline(int, int, int, int, int);
-#define FOCUS(type) ((type *)g_active_menu_object->focus)
 #define TEXT(id) GetLocalizedString(id)
 #define DRAW(c,t) FontPrintWindow(&win,c,t,-1,tex,glyphs)
 /* Returns the far edge of a span that starts at origin and is extent long. */
@@ -89,14 +87,14 @@ int menu_label_draw(MenuLabel *label) {
         label->cached_value = 0;
         label->value_variant = 0;
     } else if (content_flags & LABEL_OF_LIST_ENTRY) {
-        content = FOCUS(MenuList)->selected;
+        content = ((MenuList *)g_menu_system.current->focus)->selected;
         if (content_flags & LABEL_BY_VIDEO_MODE) {
             variant = g_is_pal_video[0] != 0;
         }
     } else if (content_flags & LABEL_OF_GRID_CELL) {
         MenuGridCell *cell;
-        content = FOCUS(MenuGrid)->selected_cell;
-        cell = FOCUS(MenuGrid)->cells + content;
+        content = ((MenuGrid *)g_menu_system.current->focus)->selected_cell;
+        cell = ((MenuGrid *)g_menu_system.current->focus)->cells + content;
         if (cell->kind == 0) {
             id = g_item_owned_flags[cell->item];
         } else {
@@ -107,13 +105,13 @@ int menu_label_draw(MenuLabel *label) {
             limit = 0;
         }
     } else if (content_flags & LABEL_HELP) {
-        MenuList *list = FOCUS(MenuList);
+        MenuList *list = ((MenuList *)g_menu_system.current->focus);
         content = list->selected;
         id = list->items[content].text;
         label->text_id = 0xFFFF;
         text_find_pair_in_table(id, 0, (unsigned short *)&label->text_id);
     } else {
-        MenuGridCell *cell = (MenuGridCell *)(FOCUS(MenuGrid)->selected_cell * sizeof(MenuGridCell) + (int)FOCUS(MenuGrid)->cells);
+        MenuGridCell *cell = (MenuGridCell *)(((MenuGrid *)g_menu_system.current->focus)->selected_cell * sizeof(MenuGridCell) + (int)((MenuGrid *)g_menu_system.current->focus)->cells);
         int item = cell->item;
         variant = 0;
         if (cell->kind == 0)
@@ -208,7 +206,7 @@ int menu_label_draw(MenuLabel *label) {
 
     SetupGifPaging(0);
     tex = GetEffectTextureDescriptor(font);
-    if (g_active_menu_object == &g_page_map_missions || g_label_centered_flag != 0) { originY = center_y; originX = center_x + 1; } else { originX = 1; originY = g_label_origin_y; }
+    if (g_menu_system.current == &g_page_map_missions || g_label_centered_flag != 0) { originY = center_y; originX = center_x + 1; } else { originX = 1; originY = g_label_origin_y; }
     memset(&tmp, 0, 0x18);
     tmp.top = originY;
     tmp.bottom = (u16)label->screen.height + originY;

@@ -2,6 +2,7 @@
    acquisition limits and the g_frame_counter records scaled by PAL_FRAMES(x), and the length
    blend and light fade rescaled by 6/5 and 5/4. */
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/point_light.h"
@@ -30,7 +31,7 @@ typedef struct {
 } DualBeamState;
 extern float g_beam_scale_factor NOT_SDA;
 extern u8 g_tesla_claw_weapon_index[];
-extern PointLight g_dynamic_lights[];
+extern PointLight g_point_lights[];
 extern int g_tether_reset_flag __attribute__((sda)), g_tether_timer __attribute__((sda));
 extern u32 g_frame_counter, g_current_map_index;
 extern UsageStat g_statistics_table[], g_progress_statistics[];
@@ -45,7 +46,7 @@ void tesla_claw_update_pal(Moby *actor) {
     Vec4 direction, offset;
     float local[4] __attribute__((aligned(16)));
     DualBeamState *beam;
-    char *entry;
+    TargetInfo *entry;
     VoicePoolRow *sound;
     int stopping, active, permitted, ammo, limit;
     float fade;
@@ -101,7 +102,7 @@ void tesla_claw_update_pal(Moby *actor) {
                 limit = 50;
                 beam->target_age++;
                 entry = moby_get_target_info(beam->target);
-                if (entry && *(short *)(entry + 4) == 1) limit = 5;
+                if (entry && entry->max_health == 1) limit = 5;
                 if (beam->target_age >= PAL_FRAMES(limit)) {
                     beam->target = 0;
                     beam->target_ready = 0;
@@ -111,7 +112,7 @@ void tesla_claw_update_pal(Moby *actor) {
                 limit = 50;
                 beam->secondary_age++;
                 entry = moby_get_target_info(beam->secondary);
-                if (entry && *(short *)(entry + 4) == 1) limit = 5;
+                if (entry && entry->max_health == 1) limit = 5;
                 if (beam->secondary_age >= PAL_FRAMES(limit)) {
                     beam->secondary = 0;
                     beam->secondary_ready = 0;
@@ -191,7 +192,7 @@ void tesla_claw_update_pal(Moby *actor) {
             if (active) {
                 if (g_statistics_table[18].count < 0xFFFF) g_statistics_table[18].count++;
                 if (g_statistics_table[18].last_time < PAL_FRAMES(g_frame_counter)) g_statistics_table[18].last_time = PAL_FRAMES(g_frame_counter);
-                g_statistics_table[18].level_mask = (g_statistics_table[18].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+                g_statistics_table[18].level_mask = (g_statistics_table[18].level_mask | (1 << g_current_map_index)) | 0x80000000;
                 stub_empty_10();
                 actor->state = 3;
             } else {
@@ -211,7 +212,7 @@ void tesla_claw_update_pal(Moby *actor) {
             if (g_progress_statistics[26].count < 0xFFFF) g_progress_statistics[26].count++;
         }
         if (g_progress_statistics[26].last_time < PAL_FRAMES(g_frame_counter)) g_progress_statistics[26].last_time = PAL_FRAMES(g_frame_counter);
-        g_progress_statistics[26].level_mask = (g_progress_statistics[26].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+        g_progress_statistics[26].level_mask = (g_progress_statistics[26].level_mask | (1 << g_current_map_index)) | 0x80000000;
         if (g_hero.item_anim_frames < 25) g_hero.short_beam_count++;
         else g_hero.short_beam_count = 0;
         beam->target = 0;
@@ -232,14 +233,14 @@ void tesla_claw_update_pal(Moby *actor) {
         direction.f[0] = 2;
         direction.f[2] = 2;
         matrix_mul_vec3(&direction, &direction, g_hero.basis);
-        (g_dynamic_lights + beam->light)->position[0] = g_hero.motion.pos[0] + direction.f[0];
-        (g_dynamic_lights + beam->light)->position[1] = g_hero.motion.pos[1] + direction.f[1];
-        (g_dynamic_lights + beam->light)->position[2] = g_hero.motion.pos[2] + direction.f[2];
-        (g_dynamic_lights + beam->light)->radius = 7.5f;
+        (g_point_lights + beam->light)->position[0] = g_hero.motion.pos[0] + direction.f[0];
+        (g_point_lights + beam->light)->position[1] = g_hero.motion.pos[1] + direction.f[1];
+        (g_point_lights + beam->light)->position[2] = g_hero.motion.pos[2] + direction.f[2];
+        (g_point_lights + beam->light)->radius = 7.5f;
         fade = IntToFloat(beam->fade) * 0.125f;
-        (g_dynamic_lights + beam->light)->blue = fade;
-        (g_dynamic_lights + beam->light)->green = fade * 0.7f;
-        (g_dynamic_lights + beam->light)->red = (g_dynamic_lights + beam->light)->green;
+        (g_point_lights + beam->light)->blue = fade;
+        (g_point_lights + beam->light)->green = fade * 0.7f;
+        (g_point_lights + beam->light)->red = (g_point_lights + beam->light)->green;
         if (stopping && beam->light != -1) {
             gfx_free_point_light(beam->light);
             beam->light = -1;

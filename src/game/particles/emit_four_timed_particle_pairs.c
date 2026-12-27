@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pvars/nanotech_ball.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -9,7 +10,7 @@
 
 extern Particle *part_spawn_fading(float *position, int color, int spin, int color_index, int unk_flag, int timer,
                                    int mode, float size);
-extern float g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern int g_nanotech_duration __attribute__((sda)); /* what the timers start with */
 extern unsigned int g_spark_color_a_from __attribute__((sda));
 extern unsigned int g_spark_color_a_to __attribute__((sda));
@@ -62,7 +63,7 @@ int EmitFourTimedParticlePairs(Moby *moby)
     int alpha;
     Particle *particle;
 
-    FastVecSub(position, g_camera_eye_state, moby->position);
+    FastVecSub(position, g_camera.pos, moby->position);
     vec_scale_to_length(position, position, -0.3f);
     vec_scale_to_length(step, position, 0.1f);
     count = 3;

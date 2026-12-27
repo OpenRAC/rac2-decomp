@@ -4,7 +4,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
-extern int g_hero_locked_flag __attribute__((sda));
+extern int g_spherical_world_l00 __attribute__((sda));
 
 extern int D_L00_001A8FF4_1 __attribute__((sda));
 
@@ -16,7 +16,7 @@ void gravity_get_up_direction(char *origin, char *outDir, int flag)
 {
     float sign;
 
-    if (g_hero_locked_flag == 0) {
+    if (g_spherical_world_l00 == 0) {
         set_vector_unit_z(outDir);
     } else if (D_L00_001A8FF4_1 != 0) {
         vec_compute_flat_direction_from_point(origin, outDir, 1);

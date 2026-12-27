@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
@@ -18,12 +19,12 @@ extern struct Particle *part_spawn_short_lived(void *position, void *velocity, i
 
 typedef struct SparkOutput { char pad00[16]; float inverse; int pad14; unsigned color; } SparkOutput;
 
-extern Vec4 g_camera_l09_position[];
+extern CameraSystem g_camera_l09;
 extern Vec4 g_sound_slot_positions[], g_sound_slot_matrices[][4];
 extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern float g_glow_size_peak __attribute__((sda)), g_glow_size_base __attribute__((sda));
 extern float g_glow_width_scale __attribute__((sda));
-extern SparkBank g_spark_bank;
+extern SparkBank g_particle_texture_table_l09;
 extern void *g_sound_slot_ptrs[16][2];
 
 /* Draws one glowing beam link between two points, with a bright core and a soft glow, and sometimes throws sparks. */
@@ -43,8 +44,8 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
     SparkOutput *output;
 
     packets[0].tex0 = GetEffectTextureDescriptor(tex0);
-    packets[0].alpha = 0x8000000048ULL;
-    packets[0].tex1 = 0xFF9000000260ULL;
+    packets[0].alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    packets[0].tex1 = GS_TEX1_SMOOTH;
     packets[0].clamp = GS_CLAMP_REPEAT;
     packets[0].colors[0] = packets[0].colors[1] = packets[0].colors[2] = packets[0].colors[3] = (core_color << 24) | 0x7F3F40;
     packets[1].tex0 = GetEffectTextureDescriptor(tex1);
@@ -94,7 +95,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
         transform_vector(&prev_point, path, axis);
         FastVecSub(mat, &next_point, &prev_point);
         vec_scale_to_length(mat, mat, 1.0f);
-        FastVecSub(&mat[1], g_camera_l09_position, &next_point);
+        FastVecSub(&mat[1], g_camera_l09.pos, &next_point);
         FastVecCross(&mat[2], &mat[1], mat);
         vec_scale_to_length(&mat[2], &mat[2], 1.0f);
         FastVecCross(&mat[1], mat, &mat[2]);
@@ -112,7 +113,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
             transform_vector(&prev_point, &path[i - 1], axis);
             FastVecSub(mat, &next_point, &prev_point);
             vec_scale_to_length(mat, mat, 1.0f);
-            FastVecSub(&mat[1], g_camera_l09_position, &next_point);
+            FastVecSub(&mat[1], g_camera_l09.pos, &next_point);
             FastVecCross(&mat[2], &mat[1], mat);
             vec_scale_to_length(&mat[2], &mat[2], 1.0f);
             FastVecCross(&mat[1], mat, &mat[2]);
@@ -153,7 +154,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
                 particle = part_spawn_short_lived(packets[0].corners[rand() & 3], spark_velocity, alpha * 64 / 100,
                                              g_sound_slot_ptrs[slot][0]);
                 if (particle) {
-                    particle->texture = *g_spark_bank.bank;
+                    particle->texture = *g_particle_texture_table_l09.bank;
                     output = (SparkOutput *)particle->data;
                     output->inverse = 1.0f / IntToFloat(particle->timer);
                     output->color = 0x7F3F20;
@@ -161,7 +162,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
                     particle = part_spawn_short_lived(packets[0].corners[rand() & 3], spark_velocity, alpha * 127 / 100,
                                                  g_sound_slot_ptrs[slot][0]);
                     if (particle) {
-                        particle->texture = *g_spark_bank.bank;
+                        particle->texture = *g_particle_texture_table_l09.bank;
                         output = (SparkOutput *)particle->data;
                         output->inverse = 1.0f / IntToFloat(particle->timer);
                         output->color = 0xFFFFFF;

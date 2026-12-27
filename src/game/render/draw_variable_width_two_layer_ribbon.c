@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -9,7 +10,7 @@ typedef float Vector[4] __attribute__((aligned(16)));
 /* One GS quad: four corners, vertex colors, texture coordinates and the GIF registers. */
 extern void gfx_extrapolate_ribbon_point(Vec4f *, int);
 extern void gfx_init_small_quad_packet(char *);
-extern float g_camera_eye_state[4];
+extern CameraSystem g_camera;
 
 /* Draw a two-layer (outer and textured inner) ribbon along sampled beam points. */
 void DrawVariableWidthTwoLayerRibbon(void *owner, unsigned int opacity, float points[][4], int count)
@@ -23,13 +24,13 @@ void DrawVariableWidthTwoLayerRibbon(void *owner, unsigned int opacity, float po
 
     outer.tex0 = GetEffectTextureDescriptor(43);
     outer.alpha = ((u64)opacity << 32) | 0x68;
-    outer.tex1 = 0xFF9000000260ULL;
+    outer.tex1 = GS_TEX1_SMOOTH;
     outer.clamp = GS_CLAMP_REPEAT;
     outer.colors[1] = 0x7FAFAFAF;
     outer.colors[0] = 0x7FAFAFAF;
 
     inner.tex0 = GetEffectTextureDescriptor(43);
-    inner.tex1 = 0xFF9000000260ULL;
+    inner.tex1 = GS_TEX1_SMOOTH;
     inner.clamp = GS_CLAMP_REPEAT;
     inner.alpha = ((u64)((int)opacity / 3) << 32) | 0x68;
 
@@ -66,10 +67,10 @@ void DrawVariableWidthTwoLayerRibbon(void *owner, unsigned int opacity, float po
 
     FastVecSub(frame[0], initial, points[0]);
     vec_scale_to_length(frame[0], frame[0], 1.0f);
-    FastVecSub(frame[1], g_camera_eye_state, points[0]);
-    FastVecCross((char *)frame[2], (char *)frame[1], (char *)frame[0]);
+    FastVecSub(frame[1], g_camera.pos, points[0]);
+    FastVecCross(frame[2], frame[1], frame[0]);
     vec_scale_to_length(frame[2], frame[2], 1.0f);
-    FastVecCross((char *)frame[1], (char *)frame[0], (char *)frame[2]);
+    FastVecCross(frame[1], frame[0], frame[2]);
     qcopy(frame[3], points[0]);
 
     qcopy(outer.corners[0], &outerWidth);
@@ -91,10 +92,10 @@ void DrawVariableWidthTwoLayerRibbon(void *owner, unsigned int opacity, float po
 
         FastVecSub(frame[0], points[index + 1], points[index]);
         vec_scale_to_length(frame[0], frame[0], 1.0f);
-        FastVecSub(frame[1], g_camera_eye_state, points[index]);
-        FastVecCross((char *)frame[2], (char *)frame[1], (char *)frame[0]);
+        FastVecSub(frame[1], g_camera.pos, points[index]);
+        FastVecCross(frame[2], frame[1], frame[0]);
         vec_scale_to_length(frame[2], frame[2], 1.0f);
-        FastVecCross((char *)frame[1], (char *)frame[0], (char *)frame[2]);
+        FastVecCross(frame[1], frame[0], frame[2]);
         qcopy(frame[3], points[index]);
 
         transform_vector(outer.corners[2], outer.corners[2], frame);

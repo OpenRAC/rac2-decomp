@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "structs/checkpoint.h"
@@ -27,9 +29,8 @@ extern void level_capture_checkpoint_state(void *vec_a, void *vec_b);
 extern char g_moby_nibble_table[], g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_cheat_mirrored_hero;
-extern HeroPosition g_hero_l06_position;
-extern char *g_region_table MACRO_ADDR, *g_target_l06_list[];
-extern int g_camera_l06_state_ptr[];
+extern Cuboid *g_cuboids_l06 MACRO_ADDR, *g_target_list_l06[];
+extern CameraSystem g_camera_l06;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern float g_hero_spring_distance SDATA(D_L06_001B06E8);
 extern char *g_region_table_sda SDATA(D_L06_001B290C);
@@ -48,12 +49,12 @@ void UpdateBoltCrank(Moby *obj)
     int i, clear;
     unsigned short id;
     unsigned char *save;
-    char *nearby;
+    Cuboid *nearby;
     int packed;
     if (!ctx) { obj->rot[2]=FastAddRotations(obj->rot[2],PER_SEC(DEG(360))); return; }
     if (g_hero.state.current!=HERO_STATE_CRANK && obj->state==3) {
         obj->state=1;
-        if (g_camera_l06_state_ptr[0]) cam_set_mode_state(4);
+        if ((int)g_camera_l06.current) cam_set_mode_state(4);
         return;
     }
     switch (obj->state) {
@@ -73,14 +74,14 @@ used:
             && (int)g_hero.items[0].moby && PadPressedWithin(PAD_SQUARE,7,0) && (unsigned)ctx->frames>=31
             && obj->position[2]==ctx->start_z && ctx->progress<1.0f) {
             ctx->frames=0; clear=1; g_hero_spring_distance=0;
-            for(i=0,nearby=g_target_l06_list[0]; nearby; nearby=g_target_l06_list[++i]) {
-                if(fast_vec_dist(obj->position,nearby+0x10)<3.25f) {clear=0;break;}
+            for(i=0,nearby=g_target_list_l06[0]; (char *)nearby; nearby=g_target_list_l06[++i]) {
+                if(fast_vec_dist(obj->position,nearby->axes[1])<3.25f) {clear=0;break;}
             }
             if(clear) {
                 hero_l00_set_move_state(HERO_STATE_CRANK,1);
-                SetCamera5Pose(g_hero_l06_position.position,g_hero_l06_position.rotation,3,0xB4,0);
-                cam_set_state_rotation(g_region_table+(ctx->cuboid<<7)+0x70);
-                object_copy_vector_to_selected(g_region_table+(ctx->cuboid<<7)+0x30);
+                SetCamera5Pose(g_camera_l06.pos,g_camera_l06.rot,3,0xB4,0);
+                cam_set_state_rotation(g_cuboids_l06[ctx->cuboid].rotation);
+                object_copy_vector_to_selected(g_cuboids_l06[ctx->cuboid].position);
                 object_set_kind_five_settings(ctx->camera_distance,ctx->camera_height);
                 obj->state=3; ctx->fall_speed=0; ctx->angle=ctx->progress*(2 * PI)*ctx->turns;
             }
@@ -95,14 +96,14 @@ used:
         } else if(ctx->is_done) {
             if(ctx->checkpoint_cuboid!=-1 && !(*(unsigned char *)((u8 *)g_moby_group_flags + (obj->mission+(g_current_map_index_gp<<4)))&0x80)) {
                 save_moby_bytes(ctx,4,obj,2,&g_level_l06_state_mobys); moby_mark_table_entry_flagged(obj->mission);
-                if(ctx->checkpoint_cuboid!=-1) level_capture_checkpoint_state(g_region_table+(ctx->checkpoint_cuboid<<7)+0x30,g_region_table+(ctx->checkpoint_cuboid<<7)+0x70);
+                if(ctx->checkpoint_cuboid!=-1) level_capture_checkpoint_state(g_cuboids_l06[ctx->checkpoint_cuboid].position,g_cuboids_l06[ctx->checkpoint_cuboid].rotation);
             }
             obj->position[2]-=PER_SEC_SQ(30);
             if(obj->position[2]<=ctx->start_z-0.5f) obj->position[2]=ctx->start_z-0.5f;
         }
         break;
     case 3:
-        temp.q=0; temp.f[2]=g_hero_l06_position.rotation[2]; axis.q=temp.q;
+        temp.q=0; temp.f[2]=g_camera_l06.rot[2]; axis.q=temp.q;
         angle=fast_arc_tan(g_hero.motion.pos[0]-obj->position[0],g_hero.motion.pos[1]-obj->position[1]);
         if((PadPressedWithin(PAD_SQUARE,7,0) && g_hero.state_timer>=61) || ctx->progress==1.0f) {
             hero_l00_set_move_state(HERO_STATE_IDLE,1);

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "pvars/hoverbomb_gun.h"
@@ -30,26 +32,19 @@ typedef struct SparkDrawVars {
     /* 0x4C */ f32 unk_4C;
 } SparkDrawVars;
 
-extern char *g_hit_l00_result;
-extern char g_collision_position[];
+extern CollisionHit g_collision_hit_l00;
 typedef struct { float x, y, z; int unused; float position[4]; } EffectLightRecord;
-extern PointLight g_light_table[];
+extern PointLight g_point_lights_l00[];
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
 extern void spark_spawn_orbit(Moby *, char *);
 
 extern void ref_L00_003C1FC8_00(char *p);
 
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 
 /* The 128-bit unit four of these bodies copy whole. */
 
 extern void target_lock_on_update(Moby *owner, void *context);
-
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
-
-extern char g_hero_l00_velocity[];
 
 typedef struct AnalysisConditionalContext {
     unsigned char prefix_00[0x10];
@@ -61,7 +56,7 @@ typedef struct AnalysisConditionalContext {
 extern void part_draw_spinning_billboard_pair(float scale, AnalysisConditionalContext *context,
                                     float *vector, int mode);
 
-extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int z, char *local, float fd, unsigned int v, int one);
+extern Particle *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int z, char *local, float fd, unsigned int v, int one);
 
 /* Pass the owner and its pointer at offset 0x68 to the explicitly bound helper; original game role is unknown. */
 /* Updates the Hypnomatic moby by passing it and its private data to a helper. */
@@ -88,7 +83,7 @@ char *spark_move_projectile(Moby *moby)
     float projection[4] __attribute__((aligned(16)));
     float remainder[4] __attribute__((aligned(16)));
     MovingEffectVars *ctx = moby->pvars;
-    char *hit = 0;
+    Moby *hit = 0;
     Moby *hit_object;
     EffectLightRecord *light;
     int light_index;
@@ -105,26 +100,26 @@ char *spark_move_projectile(Moby *moby)
     if (FastVecLength(ctx) != 0.0f && FastVecLength(ctx->velocity) != 0.0f)
         mat_build_rotation_toward_vector(ctx, ctx, ctx->velocity, 0, 0.075f);
     if (coll_test_point(moby->position, 0, moby, ctx->radius)) {
-        hit_object = g_hit_l00_result;
+        hit_object = g_collision_hit_l00.moby;
         if (hit_object && hit_object != g_hero.moby && hit_object->oclass != MOBY_CLASS_PLASMA_STORM)
             hit = (hit_object->flags & MOBY_IS_TARGET) ? hit_object : 0;
-        qcopy(moby->position, g_collision_position);
-        FastVecScale((char *)normal, g_collision_position + 0x10, 0.0009765625f);
+        qcopy(moby->position, g_collision_hit_l00.pushed.i);
+        FastVecScale(normal, g_collision_hit_l00.normal.i, 0.0009765625f);
         vec_scale_to_length(normal, normal, 1.0f);
         reflect_vector(ctx, ctx, normal);
         dot = FastVecDot(ctx, normal);
-        FastVecScale((char *)projection, (char *)normal, dot);
-        FastVecSub(remainder, (float *)ctx, (char *)projection);
-        FastVecScale(ctx, (char *)projection, 0.85f);
+        FastVecScale(projection, normal, dot);
+        FastVecSub(remainder, ctx, projection);
+        FastVecScale(ctx, projection, 0.85f);
         FastVecAdd(ctx, remainder, ctx);
         FastVecScale(ctx->velocity, ctx->velocity, 0.95f);
-        part_l00_spawn_spark_burst_2(g_collision_position - 0x10, normal, 6, 0x72FF);
-        part_l00_spawn_spark_burst_2(g_collision_position - 0x10, normal, 6, 0xFF0000);
+        part_l00_spawn_spark_burst_2((char *)g_collision_hit_l00.point.i, normal, 6, 0x72FF);
+        part_l00_spawn_spark_burst_2((char *)g_collision_hit_l00.point.i, normal, 6, 0xFF0000);
         PlayMobySound(1, 0, moby);
     }
     light_index = ctx->light_index;
     if (light_index != -1) {
-        light = ((EffectLightRecord *)&g_light_table) + light_index;
+        light = ((EffectLightRecord *)&g_point_lights_l00) + light_index;
         qcopy(light->position, moby->position);
         light->position[3] = 4.0f;
         light->x = 0.25f;
@@ -144,7 +139,7 @@ char *spark_move_projectile(Moby *moby)
     }
     if (ctx->trail_count < 8)
         spark_spawn_orbit(moby, (char *)math_random_int_range(8, 20));
-    return hit;
+    return (char *)hit;
 }
 
 extern void effect_draw_slot_sprites(char *a0);
@@ -376,10 +371,6 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
     }
 }
 
-extern void lightning_build_and_draw_ribbon(char *a0, char *a1);
-
-extern char g_unused_data_buffer[];
-
 /* Near miss: nonmatching/levels/func_L00_003BCDC0.c - every instruction present but the
    loop test is `sltu` here against retail's `slt`, and the base is derived from the end
    pointer instead of being materialised on its own. */
@@ -451,7 +442,7 @@ void coll_compute_surface_direction(char *moby, char *out_vector, int keep_sign)
     FastVecAdd(b, b, moby + 16);
 
     if (CollLine(a, b, 2, moby, 0))
-        vec_scale_to_length(out_vector, g_hero_l00_velocity, 1.0f);
+        vec_scale_to_length(out_vector, g_collision_hit_l00.normal.i, 1.0f);
     else
         vec_scale_to_length(out_vector, moby + 224, -1.0f);
 
@@ -486,7 +477,7 @@ float moby_aim_at_target(Moby *moby, char *state, char *start_block, char *extra
     float angle;
 
     vec_copy(scratch, start_block);
-    angle = vec_get_heading_angle(moby, (float *)scratch, extra);
+    angle = vec_get_heading_angle(moby, scratch, extra);
     *(int *)(scratch + 0x40) = 0;
     math_approach_target_with_direction_mode(scratch + 0x40, angle, state + 0xB4, *(float *)(state + 0x14), *(float *)(state + 0x18), PI, 0);
     *(VecQuad *)scratch = 0;
@@ -529,61 +520,61 @@ void sprite_reset_large_record(WorldQuad *record)
 }
 
 /* Draws two glowing flat sprites between a point and the camera, one big and one half as big. */
-void gfx_l00_draw_facing_glow_sprite(int unused, char *pos, int color, int first, int second, float scale)
+void gfx_l00_draw_facing_glow_sprite(int unused, float *pos, int color, int first, int second, float scale)
 {
-    char packet[144];
+    WorldQuad packet;
     float matrix[16];
     float quat[4];
     float off[4];
     long long texture;
     float dx, dy;
 
-    ref_L00_003C1FC8_00(packet);
-    *(int *)(packet + 0x50) = 0;
-    *(float *)(packet + 0x5C) = 1.0f;
-    *(float *)(packet + 0x60) = 1.0f;
-    *(float *)(packet + 0x68) = 1.0f;
-    *(float *)(packet + 0x6C) = 1.0f;
-    *(int *)(packet + 0x54) = 0;
-    *(int *)(packet + 0x58) = 0;
-    *(int *)(packet + 0x64) = 0;
+    ref_L00_003C1FC8_00(&packet);
+    packet.uv[0][0] = 0;
+    packet.uv[1][1] = 1.0f;
+    packet.uv[2][0] = 1.0f;
+    packet.uv[3][0] = 1.0f;
+    packet.uv[3][1] = 1.0f;
+    packet.uv[0][1] = 0;
+    packet.uv[1][0] = 0;
+    packet.uv[2][1] = 0;
     texture = GetEffectTextureDescriptor(11);
-    *(long long *)(packet + 112) = 0;
-    *(long long *)(packet + 120) = texture;
-    *(long long *)(packet + 128) = 0xFF9000000260LL;
-    *(long long *)(packet + 136) = 0x8000000048LL;
-    dx = g_camera_l00_state.pos[0] - *(float *)pos;
-    dy = g_camera_l00_state.pos[1] - *(float *)(pos + 4);
-    *(int *)(packet + 0x4C) = color + first;
-    *(int *)(packet + 0x48) = color + first;
-    *(int *)(packet + 0x44) = color + first;
-    *(int *)(packet + 0x40) = color + first;
+    packet.clamp = 0;
+    packet.tex0 = texture;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    dx = g_camera_l00.pos[0] - pos[0];
+    dy = g_camera_l00.pos[1] - pos[1];
+    packet.colors[3] = color + first;
+    packet.colors[2] = color + first;
+    packet.colors[1] = color + first;
+    packet.colors[0] = color + first;
     quat[3] = 0;
     quat[2] = fast_arc_tan(dx, dy);
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.pos[0]),
-                              g_camera_l00_state.pos[2] - *(float *)(pos + 8));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, g_camera_l00.pos),
+                              g_camera_l00.pos[2] - pos[2]);
     quat[0] = math_random_angle();
     euler_to_matrix(matrix, quat);
-    FastVecSub(off, &g_camera_l00_state.pos[0], pos);
+    FastVecSub(off, g_camera_l00.pos, pos);
     vec_scale_to_length(off, off, 0.5f);
-    matrix[12] = *(float *)pos + off[0];
-    matrix[13] = *(float *)(pos + 4) + off[1];
-    matrix[14] = *(float *)(pos + 8) + off[2];
+    matrix[12] = pos[0] + off[0];
+    matrix[13] = pos[1] + off[1];
+    matrix[14] = pos[2] + off[2];
     matrix[15] = 1.0f;
-    FastVecScale(packet, packet, scale);
-    FastVecScale(packet + 16, packet + 16, scale);
-    FastVecScale(packet + 32, packet + 32, scale);
-    FastVecScale(packet + 48, packet + 48, scale);
-    draw_world_quad(packet, matrix, 0);
-    *(int *)(packet + 0x4C) = color + second;
-    *(int *)(packet + 0x48) = color + second;
-    *(int *)(packet + 0x44) = color + second;
-    *(int *)(packet + 0x40) = color + second;
-    FastVecScale(packet, packet, 0.5f);
-    FastVecScale(packet + 16, packet + 16, 0.5f);
-    FastVecScale(packet + 32, packet + 32, 0.5f);
-    FastVecScale(packet + 48, packet + 48, 0.5f);
-    draw_world_quad(packet, matrix, 0);
+    FastVecScale(&packet, &packet, scale);
+    FastVecScale(packet.corners[1], packet.corners[1], scale);
+    FastVecScale(packet.corners[2], packet.corners[2], scale);
+    FastVecScale(packet.corners[3], packet.corners[3], scale);
+    draw_world_quad(&packet, matrix, 0);
+    packet.colors[3] = color + second;
+    packet.colors[2] = color + second;
+    packet.colors[1] = color + second;
+    packet.colors[0] = color + second;
+    FastVecScale(&packet, &packet, 0.5f);
+    FastVecScale(packet.corners[1], packet.corners[1], 0.5f);
+    FastVecScale(packet.corners[2], packet.corners[2], 0.5f);
+    FastVecScale(packet.corners[3], packet.corners[3], 0.5f);
+    draw_world_quad(&packet, matrix, 0);
 }
 
 extern void SpawnTintedEffects(char *a, char *b, float h, int c, int d, char *e, float i, float j, int f, float k, int g);
@@ -686,7 +677,7 @@ void part_l00_spawn_spark_shower(char *unused, char *position)
         math_random_int_below(2);
         speed = math_random_float_range(70000.0f, 150000.0f);
         shade = math_random_int_range(10, 127);
-        shade_high = (shade << 8) | 0x7f000000U;
+        shade_high = (shade << 8) | 0x7f000000;
         color_bits = (shade << 16) | shade_high;
         shade = color_bits | shade;
         vec_random_direction(local, 0.000016666669f,
@@ -711,7 +702,7 @@ int weapon_can_use_held(float value)
 {
 
     if (!(value <= 0.0f)) {
-        if (g_hero.moby->oclass == 0 && g_hero.vehicle_mode == HERO_AS_RATCHET) {
+        if (g_hero.moby->oclass == MOBY_CLASS_RATCHET && g_hero.vehicle_mode == HERO_AS_RATCHET) {
             if (g_hero.state.current != HERO_STATE_RIDE && g_hero.state.control_mode != HERO_MODE_DYING) {
                 if (g_hero.health.hp > 0)
                     goto ok;

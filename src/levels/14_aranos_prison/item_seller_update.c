@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "pvars/item_seller.h"
@@ -17,14 +18,14 @@
 
 extern u8 g_item_seller_busy MACRO_ADDR, g_item_seller_flags[] MACRO_ADDR, g_item_seller_done_flag MACRO_ADDR;
 #define g_item_seller_bought_flag g_item_seller_flags[1]
-extern u8 g_shop_flags[] MACRO_ADDR, g_cheats MACRO_ADDR;
-#define D_L14_001A7C8F g_shop_flags[7]
-extern s32 g_seller_state_words[] MACRO_ADDR;
-#define BUSY g_seller_state_words[1]
+extern u8 g_str_debug_message_l14[] MACRO_ADDR, g_cheats MACRO_ADDR;
+#define D_L14_001A7C8F D_L14_001A7C88[7]
+extern s32 g_weapon_wheel_slot_seven_l14[] MACRO_ADDR;
+#define BUSY D_L14_001B22E4[1]
 
 extern s32 g_player_bolts MACRO_ADDR; /* the player's bolts */
-extern s32 g_shop_mode MACRO_ADDR;
-extern u8 g_item_request_queue[];
+extern s32 g_current_game_mode_l14 MACRO_ADDR;
+extern RequestQueue g_request_queue_l14;
 extern char g_scene_played_bits[];
 
 extern ItemPriceTable g_item_l14_price_table;
@@ -64,15 +65,15 @@ void item_seller_update(Moby *obj) {
     case 1:
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             level_apply_index_for_key(obj);
-            if (req_push_queue(g_item_request_queue, 0x7E)) {
-                req_launch_queued(g_item_request_queue);
+            if (req_push_queue(&g_request_queue_l14, 0x7E)) {
+                req_launch_queued(&g_request_queue_l14);
                 moby_set_state(obj, 2, -1);
             }
         }
         break;
     case 2:
         BUSY = 1;
-        if (g_shop_mode == 2) {
+        if (g_current_game_mode_l14 == 2) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
@@ -123,8 +124,8 @@ void item_seller_update(Moby *obj) {
                     s32 bolts = g_player_bolts;
                     g_player_bolts = bolts - (D_L14_001A7C8F ? g_item_l14_price_table.price_high : g_item_l14_price_table.price);
                 }
-                if (req_push_queue(g_item_request_queue, 0x7f)) {
-                    req_launch_queued(g_item_request_queue);
+                if (req_push_queue(&g_request_queue_l14, 0x7f)) {
+                    req_launch_queued(&g_request_queue_l14);
                     moby_set_state(obj, 5, -1);
                 }
             }
@@ -132,11 +133,11 @@ void item_seller_update(Moby *obj) {
         break;
     case 5:
         BUSY = 1;
-        if (g_shop_mode == 2) {
+        if (g_current_game_mode_l14 == 2) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
-        if (((ItemSellerVars *)data)->existing && g_shop_mode == 2) {
+        if (((ItemSellerVars *)data)->existing && g_current_game_mode_l14 == 2) {
             *(u16 *)(((ItemSellerVars *)data)->existing + 0x34) |= 1;
             *(u8 *)(((ItemSellerVars *)data)->existing + 0x31) = 0;
         }
@@ -191,7 +192,7 @@ void item_seller_update(Moby *obj) {
     } else {
         qcopy(&target, (void *)((ItemSellerVars *)data)->unk_100);
     }
-    qcopy(&raised, (void *)obj->position);
+    qcopy(&raised, obj->position);
     raised.f[2] += 2.f;
     FastVecSub(&delta, &target, &raised);
     yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), obj->rot[2]);

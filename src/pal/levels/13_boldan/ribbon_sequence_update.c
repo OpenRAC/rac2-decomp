@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -19,7 +20,7 @@ typedef struct {
 extern Sequence g_ribbon_sequence;
 extern int g_current_map_index;
 extern float g_ribbon_duration __attribute__((sda));
-extern char g_hero_l06_position[];
+extern CameraSystem g_camera_l06;
 extern void STUB_printf(char *, ...);
 extern void gfx_draw_ripple_grid_pal(void);
 typedef struct {
@@ -31,7 +32,6 @@ typedef struct {
     int effect;
     int timer;
 } Data;
-extern Sequence g_ribbon_variant_sequence;
 
 /* Ribbon sequence object: shuffles a random order of its steps, then while the hero is in range it draws the ribbon and loops its sound. */
 void ribbon_sequence_update_pal(Moby *obj) {
@@ -83,7 +83,7 @@ void ribbon_sequence_update_pal(Moby *obj) {
         vec_copy(sphere, obj->position);
         sphere[2] += half_height;
         sphere[3] = square_root(half_height * half_height + radius * radius);
-        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {
+        if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f) {
             if ((float)fast_bsphere_check(sphere, 80.0f) >= 0.0f)
                 gfx_add_draw_callback_third(gfx_draw_ripple_grid_pal, obj);
         }
@@ -107,7 +107,7 @@ void ribbon_sequence_update_pal(Moby *obj) {
         buffer.q = *(VecQuad *)obj->position;
         buffer.f[2] += half_height;
         buffer.f[3] = square_root(half_height * half_height + radius * radius);
-        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f &&
+        if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f &&
             (float)fast_bsphere_check(&buffer, 80.0f) >= 0.0f)
             gfx_add_draw_callback_third(gfx_draw_ripple_grid_pal, obj);
         break;

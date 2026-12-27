@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "game/math.h"
@@ -14,16 +15,9 @@ extern CheckpointState g_level_l01_checkpoint;
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern MobyEntry *g_moby_l01_table __attribute__((sda));
-extern u8 *g_path_l01_table[] NOT_SDA;
-extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
-extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
-extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg);
-extern u32 g_contact_moby_list[];
+extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern u8 *g_camera_path_configs __attribute__((sda));
-extern s32 cam_is_hero_in_trigger(void *);
 
 /* Pulses the object's grey colour until the player touches it (save nibble counter at
    g_moby_nibble_table) or its id is already collected; then marks it and its linked record active
@@ -61,7 +55,7 @@ void collectible_marker_update_pal(Moby *moby) {
 activate:
                 moby->state = 1;
                 moby->command = 1;
-                if (vars->unk_00 != -1) g_moby_l01_table[vars->unk_00].bytes[0xBC] = 1;
+                if (vars->unk_00 != -1) g_moby_pool_start_l01[vars->unk_00].bytes[0xBC] = 1;
             }
         }
         shade = FloatToInt((FastSin(vars->glow_phase) * 4.0f - 3.0f) * 128.0f);

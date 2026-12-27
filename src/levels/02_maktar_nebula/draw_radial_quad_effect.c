@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -17,7 +18,7 @@ extern void *arena_get_camera_point(char *);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void draw_world_quad(void *, int, int);
 extern void gfx_draw_aimed_effect_packet(void *, int, float, int, float, int, int);
-extern float g_camera_l02_position[4];
+extern CameraSystem g_camera_l02;
 extern float g_spark_quad_uv_v_table[];
 extern float g_spark_alpha_max[];
 extern int g_spark_base_color __attribute__((sda));
@@ -59,8 +60,8 @@ void DrawRadialQuadEffect(Moby *actor) {
         outer[0]+=g_spark_outer_radius*FastCos(angle);
         outer[1]+=g_spark_outer_radius*FastSin(angle);
         FastVecSub(axis, inner, outer);
-        FastVecSub(ni, inner, g_camera_l02_position);
-        FastVecSub(no, outer, g_camera_l02_position);
+        FastVecSub(ni, inner, g_camera_l02.pos);
+        FastVecSub(no, outer, g_camera_l02.pos);
         FastVecCross(ni, ni, axis);
         FastVecCross(no, no, axis);
         vec_scale_to_length(ni, ni, g_spark_inner_normal_length);

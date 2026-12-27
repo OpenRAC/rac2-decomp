@@ -3,9 +3,9 @@
 
 #include "structs/moby.h"
 extern int g_oozla_intro_timer __attribute__((sda));
-extern int g_oozla_intro_stage MACRO_ADDR;
+extern int g_level_frame_count_l01 MACRO_ADDR;
 extern unsigned char g_oozla_intro_done __attribute__((nosda));
-extern int g_flying_path_mode MACRO_ADDR;
+extern int g_scene_trigger_flag_l01 MACRO_ADDR;
 extern void value_set_entry_by_index_us2(int, int);
 
 /* Once the level's mode word reaches 6 and the timer at g_oozla_intro_timer has run out, raises the
@@ -14,9 +14,9 @@ extern void value_set_entry_by_index_us2(int, int);
 void oozla_intro_sequence_trigger_us2(Moby *moby) {
     if (moby->state == 0)
         moby->update_dist = 0xFF;
-    if (g_oozla_intro_stage == 2)
+    if (g_level_frame_count_l01 == 2)
         g_oozla_intro_timer = 0x42;
-    if (g_oozla_intro_stage < 6)
+    if (g_level_frame_count_l01 < 6)
         return;
     if (g_oozla_intro_timer > 0)
         return;
@@ -25,5 +25,5 @@ void oozla_intro_sequence_trigger_us2(Moby *moby) {
     g_oozla_intro_done = 1;
     snd_play_from_global_bank(1, 0, 0);
     value_set_entry_by_index_us2(0x1233, -1);
-    g_flying_path_mode = 1;
+    g_scene_trigger_flag_l01 = 1;
 }

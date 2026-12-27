@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -7,12 +8,10 @@
 #include "pvars/spinning_target.h"
 #include "structs/moby.h"
 
-extern int g_color_effect_freed_flag;
+extern LevelChunks g_level_chunks_l18;
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
-extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern int g_color_effect_freed_flag;
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
@@ -23,7 +22,7 @@ void spinning_target_update_pal(Moby *obj) {
     u8 *hit_flash;
     float damage;
 
-    if (g_color_effect_freed_flag != 0) return;
+    if (g_level_chunks_l18.current != 0) return;
     state = obj->pvars;
     switch (obj->state) {
     case 0:

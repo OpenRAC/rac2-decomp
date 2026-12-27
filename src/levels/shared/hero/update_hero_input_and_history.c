@@ -11,27 +11,6 @@ typedef struct {
     short timer;
 } TimerState;
 
-typedef struct {
-    char pad0[0x98];
-    float yaw;
-    char pad9c[0x270 - 0x9c];
-    int field270;
-    char pad274[0x1454 - 0x274];
-    short timer;
-    char pad1456[0x1d90 - 0x1456];
-    VecQuad positions[32];
-    char pad1f90[0x1fb0 - 0x1f90];
-    float stick_x, stick_y;
-    char pad1fb8[0x2294 - 0x1fb8];
-    int state;
-    char pad2298[0x22c3 - 0x2298];
-    unsigned char gravity_mode;
-    char pad22c4[0x233c - 0x22c4];
-    float yaws[32];
-    int yaw_index, yaw_count, position_index, position_count;
-    char pad23cc[0x24b8 - 0x23cc];
-    float speed, raw_speed;
-} HeroFrame;
 
 
 extern int hero_get_movement_mode(void);
@@ -44,7 +23,7 @@ extern float hero_get_stick_magnitude(void);
 /* Updates input and history rings, then refreshes the hero's movement matrices. */
 void UpdateHeroInputAndHistory(void)
 {
-    HeroFrame *p;
+    Hero *p;
     int bits;
 
     qcopy(g_hero.saved_pos, ((char *)&g_hero + 0x2030) - 0x1fb0);
@@ -54,17 +33,17 @@ void UpdateHeroInputAndHistory(void)
     } else {
         FastDecTimer(((char *)&g_hero + 0x2030) - 0xbdc);
     }
-    p = ((HeroFrame *)&g_hero);
-    if (p->state == 16)
-        p->timer = 0;
+    p = ((Hero *)&g_hero);
+    if (p->state.current == 16)
+        p->locked_on = 0;
     {
         int active = hero_get_movement_mode();
         p->stick_x = g_pad_state.analog[2];
         p->gravity_mode = active;
         p->stick_y = g_pad_state.analog[3];
     }
-    p->field270 = 0;
-    p->raw_speed = hero_get_stick_magnitude();
+    p->moby_ahead = 0;
+    p->raw_stick_magnitude = hero_get_stick_magnitude();
     if (vec_length_xy(&p->stick_x) < 0.25f) {
         bits = g_pad_state.raw_held;
         {
@@ -78,20 +57,20 @@ void UpdateHeroInputAndHistory(void)
             p->stick_y = up;
         }
     }
-    p->speed = hero_get_stick_magnitude();
+    p->stick_magnitude = hero_get_stick_magnitude();
     hero_l00_update_state_machine();
-    p->yaws[p->yaw_index] = p->yaw;
-    p->yaw_index = (p->yaw_index + 1) % 32;
-    if (++p->yaw_count > 32)
-        p->yaw_count = 32;
+    p->yaw_history[p->yaw_history_index] = p->motion.rot[2];
+    p->yaw_history_index = (p->yaw_history_index + 1) % 32;
+    if (++p->yaw_history_count > 32)
+        p->yaw_history_count = 32;
     {
-        VecQuad *history = p->positions;
+        VecQuad *history = ((VecQuad *)&p->pos_history[0][0]);
         /* The next accesses update the ring counters, outside the copied vector. */
-        qcopy_nc(&history[p->position_index], (char *)p + 0x80);
+        qcopy_nc(&history[p->pos_history_index], (char *)p + 0x80);
     }
-    p->position_index = (p->position_index + 1) % 32;
-    if (++p->position_count > 32)
-        p->position_count = 32;
+    p->pos_history_index = (p->pos_history_index + 1) % 32;
+    if (++p->pos_history_count > 32)
+        p->pos_history_count = 32;
     euler_to_matrix(p, (char *)p + 0x90);
     set_identity_matrix((char *)p + 0x40);
     matrix_from_basis_rows((char *)p + 0x40, p);

@@ -2,7 +2,7 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "globals/scene_playback_state.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 
 /* The loading-scene state: the variant drawn at random and a counter. */
 typedef struct { char pad[0x64]; int variant; int counter; } SceneState;
@@ -14,11 +14,11 @@ extern int g_packet_buffer_size MACRO_ADDR;
 /* The loaded level archive and its header, after RAC1 space.c initialize_level_runtime. */
 typedef struct { int pad0; int data_offset; char pad[0x48]; int scenes[5]; } SceneHeader;
 typedef struct { int offset; int size; } SceneChunk;
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 extern unsigned int ref_L00_003646F8_00 __attribute__((sda));
 extern unsigned int ref_L00_003646F8_01 __attribute__((sda));
-extern char g_cutscene_scratch_a[] MACRO_ADDR;
-extern char g_cutscene_scratch_b[] MACRO_ADDR;
+extern char g_big_head_manipulator[] MACRO_ADDR;
+extern char g_pulsing_glow_record_default[] MACRO_ADDR;
 
 /* Draws one of four loading-scene variants, clears the scene context, moves the
    scene arena cursor down by 0x60000 and lists the variant's archive chunks (at most
@@ -36,13 +36,13 @@ void load_init_random_scene(void) {
     g_hero_moby_default.counter = 0;
     qcopy(&ref_L00_003646F8_00, &ref_L00_003646F8_01);
     FastMemSet(&g_scene_playback_state, 0, 0x1D0);
-    FastMemSet(g_cutscene_scratch_a, 0, 0x40);
-    FastMemSet(g_cutscene_scratch_b, 0, 0x40);
+    FastMemSet(g_big_head_manipulator, 0, 0x40);
+    FastMemSet(g_pulsing_glow_record_default, 0, 0x40);
     workspace_offset = g_packet_buffer_size - 0x60000;
-    g_scene_playback_state.start = g_loader_memory.start + workspace_offset;
-    g_scene_playback_state.destination = g_loader_memory.end + workspace_offset;
+    g_scene_playback_state.start = g_level_memory.draw_lists[0] + workspace_offset;
+    g_scene_playback_state.destination = g_level_memory.draw_lists[1] + workspace_offset;
     g_packet_buffer_size = workspace_offset;
-    header = g_loader_memory.archive;
+    header = g_level_memory.assets;
     data_base = (int)header + header->data_offset;
     scene_chunk = (SceneChunk *)(data_base + header->scenes[g_hero_moby_default.variant]);
     for (k = 0; k < 70 && scene_chunk->size != 0; k++) {

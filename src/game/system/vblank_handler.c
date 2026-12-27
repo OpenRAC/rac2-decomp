@@ -8,7 +8,7 @@ extern int g_movie_buffer_base[] __attribute__((sda));
 extern void BuildFrameDmaChain(void *, int);
 extern int sceDmaGetChan(int);
 /* The catalogue retains the legacy name; its measured entry is 00127220. */
-extern void dma_reset_channel_state(int *, int) __asm__("func_00127220");
+extern void func_00127220(int *, int);
 extern char *mpeg_get_ring_buffer_position(volatile int *);
 extern volatile int g_mpeg_field_wait_flag[] __attribute__((sda));
 extern volatile int g_mpeg_vblank_count[] __attribute__((sda));
@@ -38,7 +38,7 @@ int vblankHandler(void) {
                 gfx_wait_paths_idle(0, 0);
                 off = (buf[1] << 14) + 0x1C81C0;
                 BuildFrameDmaChain((void *)(g_movie_buffer_base[0] + off), 0);
-                dma_reset_channel_state(h, (int)buf + 0x40);
+                func_00127220(h, (int)buf + 0x40);
                 buf[0] = 1;
             } else if (g_gs_field_parity[0] == 1) {
                 int st = buf[0];
@@ -47,7 +47,7 @@ int vblankHandler(void) {
                     gfx_wait_paths_idle(0, 0);
                     off = (buf[1] << 14) + 0x1C81C0;
                     BuildFrameDmaChain((void *)(g_movie_buffer_base[0] + off), 0);
-                    dma_reset_channel_state(h, (int)buf + 0x13880);
+                    func_00127220(h, (int)buf + 0x13880);
                     buf[0] = 0;
                     g_mpeg_video_frame_state[0] = st;
                 }

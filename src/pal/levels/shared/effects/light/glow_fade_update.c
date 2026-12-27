@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -6,8 +7,8 @@
 #include "pvars/glow.h"
 #include "structs/moby.h"
 
-extern float g_effect_fade_value_b;
-extern char g_cam_follow_matrix[];
+extern float g_draw_frame_time_ratio_l00;
+extern CameraSystem g_camera_l00;
 extern int cam_moby_update_pal(char *);
 
 /* Fades the glow object in and out: opens it when its trigger fires, retires it after two ticks of its counter, and keeps its colour pulsing. */
@@ -20,7 +21,7 @@ void glow_fade_update_pal(Moby *obj)
 
     switch (obj->state) {
     case 0:
-        if (cam_moby_update_pal(obj) != 0 || (g_effect_fade_value_b > 0.8f && math_random_int_below(10) == 0)) {
+        if (cam_moby_update_pal(obj) != 0 || (g_draw_frame_time_ratio_l00 > 0.8f && math_random_int_below(10) == 0)) {
             moby_set_state(obj, 1, -1);
             obj->flags |= 0x2800;
         }
@@ -34,7 +35,7 @@ void glow_fade_update_pal(Moby *obj)
         obj->alpha -= 2;
         break;
     }
-    shade = math_fabs(FastVecDot(obj->rot_rows, g_cam_follow_matrix));
+    shade = math_fabs(FastVecDot(obj->rot_rows, g_camera_l00.matrix[0]));
     shade = shade * (shade * shade * shade * shade);
     if (obj->state_time != 0) {
         shade = (float)(10 - subtract_integer_with_clamp(obj->state_time - 10)) * 0.1f;

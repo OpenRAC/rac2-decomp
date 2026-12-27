@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -16,7 +18,7 @@
  * option flow keeps $fp live after reload and reorg annuls the slot of the branch at 004147A8
  * (bnel where retail has bne, same slot `addiu $fp,$s7,0x10`; docs/COMPILER-NOTES.md).
  * g_race_bike_mode and g_hoverboard_debug_flag are sda ($gp); *(float *)g_hero.motion.move_yaw and g_pad_state.held are NOT_SDA (absolute);
- * g_moby_l04_pool is plain (unsplit -G8 macro load); g_effect_default_params is MACRO_ADDR (unsplit la).
+ * g_moby_pool_start_l04 is plain (unsplit -G8 macro load); g_zero_vector_l04 is MACRO_ADDR (unsplit la).
  * Source notes:
  *  - x is one float reused for the sink factor, the saved object->rot[0] and the case-2 pitch (all retail
  *    $f21); yaw stays a separate block-local.
@@ -36,14 +38,14 @@
 #include "structs/vector.h"
 #include "pvars/hoverbike_racer.h"
 
-extern u8 g_hover_config[];
-extern u8 g_hover_target_buffer[];
+extern CameraSystem g_camera_alt3;
+extern CollisionHit g_collision_hit_alt;
 extern VecQuad g_hover_debug_quad;
 extern int g_hoverboard_debug_flag __attribute__((sda));
 extern int g_race_bike_mode __attribute__((sda));
-extern u8 *g_moby_l04_pool;
-extern float g_hover_direction_vec[];
-extern char g_effect_default_params[] MACRO_ADDR;
+extern Moby *g_moby_pool_start_l04;
+extern Vec4 g_coll_hit_normal_alt;
+extern Vec4 g_zero_vector_l04 MACRO_ADDR;
 extern void hoverbike_update_route_steering_pal(u8 *, u8 *);
 extern void part_spawn_impact_smoke_and_sparks(Vec4 *, int, int, float, float);
 extern void *part_spawn_sparkle_pal(void *, void *, u32, float);
@@ -58,10 +60,6 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern void * SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void * debris_spawn_pal(u8 *, int, Vec4 *, u8 *, int, int, Vec4 *, char *, char *, float, float);
 extern void Hero_ProbeGround(VecQuad);
-typedef struct { u8 pad000[0x158]; float unk_158; u8 pad15C[4]; float unk_160; u8 pad164[4]; int unk_168; int unk_16C;
-                 u8 pad170[0x10]; float unk_180; u8 pad184[4]; int unk_188; } L04_HoverCfg;
-typedef struct { u8 pad00[0x40]; float v[4]; } L04_HoverTarget;
-#define I(o) (*(s32 *)(st + (o)))
 
 #define SPAWN(id, a, b) { float r = math_random_angle(); vec_build_spherical_offset(dir->f, 0.10000001f, r, math_random_float_range(0.78539824f, 1.5707965f)); add_vectors(&vec_80, dir, &vec_50); debris_spawn_pal(object, id, (Vec4 *)((u8 *)object + 0x10), (u8 *)object + 0xF0, 0, 0, dir, tag, tag, a, b); }
 
@@ -83,7 +81,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
     if (object->command == 5) {
         if (object->state != 3) {
             pad_clamp_stick_to_unit_range(&vec_20, st->stick_input, 0.1728f);
-            g_hero.motion.move_yaw = FastAddRotations(((L04_HoverCfg *)g_hover_config)->unk_158,
+            g_hero.motion.move_yaw = FastAddRotations(g_camera_alt3.rot[2],
                                        fast_arc_tan(math_fabs(vec_20.f[1]), vec_20.f[0]));
         } else {
             float t = fast_arc_tan(st->route_point[0] - object->position[0], st->route_point[1] - object->position[1]);
@@ -267,7 +265,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
         fast_dec_word_timer(&st->landing_frames);
         if (st->landing_frames == 0) st->is_landing = 0;
     } else if (st->is_airborne == 0) {
-        vec_scale_to_length(st->up, g_hover_direction_vec, 1.0f);
+        vec_scale_to_length(st->up, &g_coll_hit_normal_alt, 1.0f);
         mat_aim_with_spring(object->rot_rows, object->rot, &st->tilt_change, st->up, 0.03f, 0.3f, 0.0f);
     } else {
         vec_build_spherical_offset(st->up, 1.0f, FastAddRotations(object->rot[2], PI), DEG(57));
@@ -289,7 +287,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
         switch (result) {
         case 1:
             if (st->linked_moby != -1) {
-                u8 *target = g_moby_l04_pool + (st->linked_moby << 8);
+                Moby *target = &g_moby_pool_start_l04[st->linked_moby];
                 float a = fast_subtract_rotations(object->rot[2], fast_arc_tan(vec_30.f[0] - object->position[0], vec_30.f[1] - object->position[1]));
                 int dir;
                 if (a > DEG(30) && a < DEG(150)) {
@@ -347,12 +345,12 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
                     char *tag;
                     Vec4 *dir;
                     racer_release_sound_handles(object, st);
-                    ((L04_HoverCfg *)g_hover_config)->unk_188 = 0x4b;
-                    ((L04_HoverCfg *)g_hover_config)->unk_168 = 0x32;
-                    ((L04_HoverCfg *)g_hover_config)->unk_160 = 0.2f;
-                    ((L04_HoverCfg *)g_hover_config)->unk_180 = 0.1f;
-                    tag = g_effect_default_params;
-                    ((L04_HoverCfg *)g_hover_config)->unk_16C = 0;
+                    g_camera_alt3.shake[2].frames = 0x4b;
+                    g_camera_alt3.shake[0].frames = 0x32;
+                    g_camera_alt3.shake[0].amplitude = 0.2f;
+                    g_camera_alt3.shake[2].amplitude = 0.1f;
+                    tag = (char *)&g_zero_vector_l04;
+                    g_camera_alt3.shake[0].frames_max = 0;
                     actuator_play_pattern(0x1C);
                     SpawnExplosion_pal(object->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.666f, 20.0f, 1, 1, 0, 0);
                     moby_trail_end(st->trail.pos);
@@ -376,10 +374,10 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
                         add_vectors(&vec_A0, &vec_80, &vec_90);
                         if (CollLine(&vec_90, &vec_80, 2, 0, 0) != 0) {
                             if (GetCollHitMaterial() != result) {
-                                L04_HoverTarget *hit = (L04_HoverTarget *)g_hover_target_buffer;
+                                CollisionHit *hit = &g_collision_hit_alt;
                                 float hit_angle;
-                                x = fast_arc_tan(hit->v[2], vec_length_xy(hit->v));
-                                hit_angle = FastAddRotations(fast_arc_tan(hit->v[0], hit->v[1]), PI);
+                                x = fast_arc_tan(hit->normal.f[2], vec_length_xy(hit->normal.f));
+                                hit_angle = FastAddRotations(fast_arc_tan(hit->normal.f[0], hit->normal.f[1]), PI);
                                 FastDiffRots(fast_arc_tan(vec_80.f[0], vec_80.f[1]), hit_angle);
                                 if (x > DEG(70)) height = 0.0f;
                             }

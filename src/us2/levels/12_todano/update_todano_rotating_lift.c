@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -23,7 +24,7 @@ typedef struct {
     f32 targetAngle;
     s32 timer;
 } LiftVars;
-extern u8 *g_path_waypoint_table MACRO_ADDR;
+extern Cuboid *g_cuboids_l12 MACRO_ADDR;
 extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
 
 /* Moves a lift up and down while turning it, when the hero stands on it and asks, or walks up to it. (USA v2.00) */
@@ -46,11 +47,11 @@ void UpdateTodanoRotatingLift_us2(Moby *self)
         break;
     case 2:
         vars->targetHeight = vars->destination ?
-            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38) : vars->origin[2];
+            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38) : vars->origin[2];
         vars->targetAngle = vars->destination ?
-            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x78),
+            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x78),
                           DEG(270)) : vars->origin[3];
-        y = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38);
+        y = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38);
         if (g_hero.ground_moby == self && g_hero.grounded_frames) {
             TryClaimNotice(8, 0x12EC, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
@@ -87,9 +88,9 @@ void UpdateTodanoRotatingLift_us2(Moby *self)
             vars->speed = 0;
         }
         vars->targetHeight = vars->destination ?
-            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38) : vars->origin[2];
+            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38) : vars->origin[2];
         vars->targetAngle = vars->destination ?
-            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x78),
+            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x78),
                           DEG(270)) : vars->origin[3];
         target = vars->targetHeight;
         speed = PER_SEC_SQ(14);

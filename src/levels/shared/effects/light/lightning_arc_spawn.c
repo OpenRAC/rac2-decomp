@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/spark_records.h"
 #include "pvars/wave_line.h"
 #include "structs/moby.h"
@@ -29,7 +30,7 @@ extern char g_spark_burst_particle_def_d __attribute__((sda));
 /* Creates a lightning arc object for an owner and gives it one of four reusable sets of points. */
 char *lightning_arc_spawn(char *owner)
 {
-    Moby *moby = CreateMoby(0x1195 /* moby class 4501 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_WAVE_LINE);
     WaveLineVars *vars;
     int counter;
     float offset[4];

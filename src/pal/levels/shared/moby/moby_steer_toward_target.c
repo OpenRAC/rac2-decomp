@@ -25,7 +25,7 @@ void moby_l02_steer_toward_target_pal(Moby *object, MoveController *data, void *
     float vertical;
     float heading, distance, speed, height, drop;
     if (!(data->flags & 0x10))
-        moby_aim_at_target(object, data, (char *)input, (int)transform);
+        moby_aim_at_target(object, data, input, (int)transform);
     heading = 0.0f;
     if (!(data->flags & 0x10))
         heading = moby_measure_step_angle(object, input, transform);
@@ -57,7 +57,7 @@ void moby_l02_steer_toward_target_pal(Moby *object, MoveController *data, void *
     if (!(data->flags & 4)) {
         height = gravity_get_center_distance(object->position);
         if (data->ground_height < height) {
-            moby_mix_on_inner_data((u8 *)object, (float *)data->velocity, (float *)data->velocity, data->gravity);
+            moby_mix_on_inner_data(object, (float *)data->velocity, (float *)data->velocity, data->gravity);
             if (data->ground_frames == 0)
                 data->result |= 0x20;
         } else {

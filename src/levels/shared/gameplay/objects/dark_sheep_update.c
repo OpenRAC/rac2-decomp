@@ -16,9 +16,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int g_active_tether_object;
-extern int g_hero_locked_flag, g_hero_action_blocked_flag;
-extern CollisionHit g_collision_result;
+extern int g_turret_target_moby_l00;
+extern int g_spherical_world_l00, g_hollow_world_l00;
+extern CollisionHit g_collision_hit_l00;
 extern void *FindBestTargetByReach(void *, float, float, float, float);
 extern void MobySpringTurn(void *, float, void *, float, float, float);
 
@@ -31,10 +31,10 @@ void dark_sheep_update(Moby *object)
     char *position;
     float angle, choice;
     int hit;
-    if (object->state && g_active_tether_object) {
+    if (object->state && g_turret_target_moby_l00) {
         copy_matrix_rotation(scratch,object->rot_rows);
         mat_get_euler_angles(scratch,end);
-        moby_transform_point_and_rotation_by_parent(object,g_active_tether_object,object->position,end,object->position,offset);
+        moby_transform_point_and_rotation_by_parent(object,g_turret_target_moby_l00,object->position,end,object->position,offset);
         euler_rotation_basis(object->rot_rows,offset);
         qcopy(object->rot,offset);
     }
@@ -52,24 +52,24 @@ void dark_sheep_update(Moby *object)
             if (choice>=0.0f && choice<25.0f) anim_start_blended(object,0,0,10);
             if (choice>=25.0f && choice<50.0f) anim_start_blended(object,4,0,10);
             if (choice>=50.0f && choice<75.0f) anim_start_blended(object,1,0,10);
-            if (choice>=75.0f && choice<100.0f && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
+            if (choice>=75.0f && choice<100.0f && !g_hollow_world_l00 && !g_spherical_world_l00) {
                 vec_copy(scratch, object->position);
                 state->target=FindBestTargetByReach(scratch,DEG(90),999.0f,-1.0f,-1.0f);
-                if ((char *)state->target) {
+                if (state->target) {
                     moby_set_state(object,8,-1);
                     anim_start_blended(object,5,0,1);
                     object->anim_speed=1.7f;
                 }
             }
         }
-        if (vec_distance_xy(object->position,g_hero.motion.pos)<2.0f && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
+        if (vec_distance_xy(object->position,g_hero.motion.pos)<2.0f && !g_hollow_world_l00 && !g_spherical_world_l00) {
             moby_set_state(object,2,-1);
             anim_start_blended(object,5,0,1);
             object->anim_speed=1.7f;
         }
         if (fast_dec_word_timer(&state->idle_delay)) {
-            if (g_hero_action_blocked_flag) return;
-            if (!g_hero_locked_flag) {
+            if (g_hollow_world_l00) return;
+            if (!g_spherical_world_l00) {
                 if (math_random_int_below(2)) {
                     moby_set_state(object,5,-1);
                     state->idle_delay=math_random_int_range(400,600);
@@ -139,14 +139,14 @@ void dark_sheep_update(Moby *object)
         vec_scale_to_length(scratch,scratch,-1.0f);
         FastVecAdd(back,object->position,scratch);
         if (CollLine(back,front,0,object,0)) {
-            if (g_collision_result.moby!=(int)g_hero.moby) qcopy(object->position,g_collision_result.point.f);
+            if (g_collision_hit_l00.moby!=(int)g_hero.moby) qcopy(object->position,g_collision_hit_l00.point.f);
         }
         hit=GetCollHitMaterial();
-        if (hit>0 && hit!=10 && !g_hero_action_blocked_flag) {moby_explode_and_hurt_nearby(object);return;}
+        if (hit>0 && hit!=10 && !g_hollow_world_l00) {moby_explode_and_hurt_nearby(object);return;}
         moby_set_state(object,1,-1);
         break;
     }
-    if (!g_hero_action_blocked_flag && !g_hero_locked_flag) {
+    if (!g_hollow_world_l00 && !g_spherical_world_l00) {
         qcopy(scratch,object->position);
         scratch[2]+=0.5f;
         object->position[2]=coll_probe_ground_height_below(scratch,0,0.5f);

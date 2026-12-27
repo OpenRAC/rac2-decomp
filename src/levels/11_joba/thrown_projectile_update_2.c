@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/collision.h"
 #include "pvars/thrown_projectile3707.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,15 +14,15 @@ extern int coll_sweep_from_object(void *, void *, float, int, float, float, int,
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_two_glow_effects(void);
 extern float g_projectile_coll_radius __attribute__((sda));
-extern int g_spark_l11_puff_color __attribute__((sda));
-extern char *g_hit_l11_result NOT_SDA;
+extern int g_spark_puff_color __attribute__((sda));
+extern CollisionHit g_collision_hit_l11 NOT_SDA;
 
 /* Updates a thrown projectile moby: it flies forward leaving a particle trail, then explodes on hitting something, running out of range, or when the level changes. Moby class 3707. */
 void thrown_l11_projectile_update_2(Moby *moby)
 {
     float next[4], velocity[4], zero[4];
     ThrownProjectile3707Vars *vars = moby->pvars;
-    Moby *target;
+    Impact *target;
     float spread_a, spread_b;
     switch (moby->state) {
     case 0:
@@ -29,7 +31,7 @@ void thrown_l11_projectile_update_2(Moby *moby)
         moby->rot[2] = FastAddRotations(moby->rot[2], vars->spin);
         FastVecAdd(next, moby->position, vars);
         if (coll_test_point(next, 0, moby, g_projectile_coll_radius) &&
-            g_hit_l11_result && g_hit_l11_result != vars->owner) {
+            (char *)g_collision_hit_l11.moby && (char *)g_collision_hit_l11.moby != vars->owner) {
             moby_set_state(moby, 1, -1);
             return;
         }
@@ -38,12 +40,12 @@ void thrown_l11_projectile_update_2(Moby *moby)
         vec_clear_128(zero);
         spread_a = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         spread_b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
-        part_spawn_gravity_fade(moby->position, velocity, 15, g_spark_l11_puff_color, 3, 80, 0, spread_a, spread_b, 0.0f, 0);
+        part_spawn_gravity_fade(moby->position, velocity, 15, g_spark_puff_color, 3, 80, 0, spread_a, spread_b, 0.0f, 0);
         if (vars->split_height < moby->position[2] && vars->split_height > 0.0f)
             moby_set_state(moby, 2, -1);
         target = moby_get_hit(moby, 0x10000, 0);
         if (target) {
-            vars->health -= target->scale;
+            vars->health -= target->damage;
             if (vars->health <= 0.0f) moby_set_state(moby, 1, -1);
         }
         if (g_hero.state.current == HERO_STATE_STAND_STILL) moby_set_state(moby, 2, -1);

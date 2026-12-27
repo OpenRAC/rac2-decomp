@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/path_walker.h"
 #include "pvars/hover_enemy.h"
 #include "pvars/three_part_turret.h"
@@ -29,23 +32,14 @@ typedef struct PartSpawn4Vars {
 } PartSpawn4Vars;
 
 extern int g_spark_slot_pool MACRO_ADDR;
-extern char *moby_get_target_info(void *);
+extern TargetInfo *moby_get_target_info(void *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void moby_set_state(void *, int, int);
-extern float g_coll_ground_height;
+extern CollisionHit g_collision_hit;
 
-extern char g_default_effect_vector[16] MACRO_ADDR;
-extern char g_str_hover_enemy_debug[];
-extern void STUB_printf(const char *, ...);
 extern void DeleteMoby(void *);
-extern float moby_get_anim_value(void *);
 extern void SetDeathBits(void *, int, int);
-extern float moby_turn_toward_position(void *, void *, void *, float, float, float);
-extern int group_claim_lead_token(char *);
-extern int group_pass_lead_token(char *);
 extern int group_is_moby_member(unsigned char *);
-extern int moby_is_target_outside_turn_limit(char *, float);
-extern void moby_turn_toward_target(char *);
 extern void moby_wobble(char *, char *, char *, float, float, float);
 
 /* One of the twelve 0xA0-byte records at *g_spark_slot_pool that spark_update_targeted steps for their
@@ -94,22 +88,13 @@ extern float F5a19df7a_FUN_002A7940(void);
 
 extern void F5a19df7a_FUN_0031EB00(char *a, int b, float e, char *c, float f, int d, int g);
 
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
-
 /* The four 16-byte blocks the record carries and scales. */
-#ifndef RAC2_T_BLOCK_0031A340
-#define RAC2_T_BLOCK_0031A340
 typedef struct {
     float q[4];
 } Block;
-#endif
 
 /* The 240-byte record gfx_draw_facing_glow_quad builds: a scaled matrix, a colour, the
    looked-up handle, the fixed fields and the two computed vectors. */
-#ifndef RAC2_T_LOC_0031A340
-#define RAC2_T_LOC_0031A340
 typedef struct {
     Block b0;
     Block b1;
@@ -156,14 +141,10 @@ typedef struct {
     float e2;
     float e3;
 } Loc;
-#endif
 
 /* The state block whose +0x140 holds the position the record is built around. */
-#ifndef RAC2_T_STATE_001B5200
-#define RAC2_T_STATE_001B5200
-#endif
 
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 
 extern int moby_dispatch_action_by_kind(char *, char *);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
@@ -171,7 +152,7 @@ extern void SetDeathBits(void *, int, int);
 extern void DeleteMoby(void *);
 extern int moby_turn_toward_target_and_step(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-extern char *g_path_table[];
+extern LevelPath *g_paths[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
@@ -182,7 +163,7 @@ void flyer_update_states(Moby *self)
     PathWalkerVars *vars = self->pvars;
     int flags, n, i;
     VoicePoolRow *sound;
-    char *path;
+    LevelPath *path;
     float target[4], delta[4];
     float f, height, savedHeight;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
@@ -271,18 +252,18 @@ void flyer_update_states(Moby *self)
         }
         break;
     case 4:
-        path=g_path_table[vars->launch_path];
-        if (vars->path_point>=*(int *)path) {
+        path=(char *)g_paths[vars->launch_path];
+        if (vars->path_point>=path->count) {
             vars->launch_path=-1;
             vars->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
         } else {
-            qcopy(target,path+0x10+vars->path_point*16);
+            qcopy(target,&path->points[vars->path_point]);
             FastVecSub(delta,target,self->position);
             vec_scale_to_length(delta,delta,vars->move.speed);
             FastVecAdd(self->position,self->position,delta);
             if (vec_distance_xy(self->position,target)<0.5f) vars->path_point++;
-            if (vars->path_point>=*(int *)path-6 && vars->move.speed>=PER_SEC(6))
+            if (vars->path_point>=path->count-6 && vars->move.speed>=PER_SEC(6))
                 vars->move.speed-=PER_SEC_SQ(8);
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
@@ -416,7 +397,7 @@ void hover_enemy_init(Moby *self)
     qcopy(d->joint_0,&d->unk_2E4[12]);
     *(f32 *)&d->unk_2E4[20]+=20.0f;
     if (CollLine(d->joint_0,&d->unk_2E4[12],0,self,0))
-        *(f32 *)&d->unk_2E4[20]=g_coll_ground_height;
+        *(f32 *)&d->unk_2E4[20]=g_collision_hit.point.f[2];
     d->move.flags|=4;
     self->flags|=0x100;
     d->move.max_slope=DEG(720);
@@ -478,16 +459,16 @@ void gfx_draw_facing_glow_quad(char *unused, char *p1, float scale, int col0, in
     local.k2 = col0 + col1;
     local.k1 = col0 + col1;
     local.k0 = col0 + col1;
-    local.v136 = 0x0000008000000048LL;
+    local.v136 = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     local.v220 = 0.0f;
-    local.f216 = fast_arc_tan(g_active_camera.pos[0] - *(float *)p1,
-                                g_active_camera.pos[1] - *(float *)(p1 + 4));
-    x = fast_arc_tan(vec_distance_xy(p1, &g_active_camera.pos),
-                      g_active_camera.pos[2] - *(float *)(p1 + 8));
+    local.f216 = fast_arc_tan(g_camera.pos[0] - *(float *)p1,
+                                g_camera.pos[1] - *(float *)(p1 + 4));
+    x = fast_arc_tan(vec_distance_xy(p1, &g_camera.pos),
+                      g_camera.pos[2] - *(float *)(p1 + 8));
     local.f212 = -x;
     local.v208 = math_random_angle();
     euler_to_matrix(&local.m00, &local.v208);
-    FastVecSub(&local.e0, &g_active_camera.pos, p1);
+    FastVecSub(&local.e0, &g_camera.pos, p1);
     vec_scale_to_length(&local.e0, &local.e0, 0.5f);
     local.v192 = *(float *)p1 + local.e0;
     local.v196 = *(float *)(p1 + 4) + local.e1;
@@ -515,7 +496,7 @@ int group_is_moby_member(unsigned char *object) {
 }
 
 extern short *g_moby_group_lists[];
-extern u8 *g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 
 /* Picks the nearest live moby on the object's list (skipping 0x9B4 ones) that is closer than
    the hero, and records it as the object's target. */
@@ -531,8 +512,8 @@ void group_pick_nearest_target(Moby *self)
         return;
     list = g_moby_group_lists[self->group];
     do {
-        moby = g_moby_pool_start + ((*list & 0x7FFF) << 8);
-        if ((s8)moby->state >= 0 && moby->oclass != 0x9B4 /* moby class 2484 */) {
+        moby = &g_moby_pool_start[*list & 0x7FFF];
+        if ((s8)moby->state >= 0 && moby->oclass != MOBY_CLASS_SHOOTING_ENEMY) {
             if (fast_vec_dist(self->position, moby->position) < best) {
                 vars->aim.moby = moby;
                 best = fast_vec_dist(self->position, moby->position);
@@ -562,7 +543,6 @@ void moby_compute_push_direction(char *self, char *out_dir, int flip)
 }
 
 extern unsigned int moby_get_motion_params(unsigned int);
-extern float moby_turn_toward_direction(void *, unsigned int, void *, int);
 
 /* Gets the movement settings the object keeps in its private data. */
 unsigned int moby_get_motion_params(unsigned int moby)
@@ -721,7 +701,7 @@ void spark_update_targeted(Moby *owner)
     } packet;
     ThrownShotVars *ctx = owner->pvars;
     Slot *slot;
-    char *other;
+    TargetInfo *other;
     float ratio;
     float damage;
     float boost = 100.0f;
@@ -757,7 +737,7 @@ void spark_update_targeted(Moby *owner)
             other = moby_get_target_info(slot->target);
             if (other) {
                 gravity_get_dir_at_object(slot->target, v, 1);
-                FastVecScale(v, v, *(float *)(other + 0x10));
+                FastVecScale(v, v, other->aim_height);
                 FastVecAdd(slot->pos, v, slot->target + 0x10);
             } else {
                 qcopy(slot->pos, slot->target + 0x10);
@@ -891,7 +871,7 @@ void part_spawn_spark_burst(Moby *moby)
 extern float D_FLT_001B5200[];
 
 /* Draws one glowing sprite at a position, turned to face the hero. */
-void gfx_draw_glow_sprite(char *position, int color, float scale, char *opacity, float roll, int texture_id, int flag)
+void gfx_draw_glow_sprite(float *position, int color, float scale, char *opacity, float roll, int texture_id, int flag)
 {
     unsigned char work[0xE0];
     unsigned int rgba;
@@ -900,12 +880,12 @@ void gfx_draw_glow_sprite(char *position, int color, float scale, char *opacity,
     float second_angle;
     float distance;
 
-    gfx_init_small_quad_packet((char *)work);
+    gfx_init_small_quad_packet(work);
     *(long long *)(work + 0x78) = GetEffectTextureDescriptor(texture_id);
 
     mode_bits = ((unsigned long long)flag << 2) | 0x0000008000000040ULL;
     *(long long *)(work + 0x88) = mode_bits;
-    *(long long *)(work + 0x80) = 0x0000FF9000000260ULL;
+    *(long long *)(work + 0x80) = GS_TEX1_SMOOTH;
 
     rgba = (unsigned int)color + ((unsigned int)opacity << 24);
     *(int *)(work + 0x4C) = rgba;
@@ -915,21 +895,21 @@ void gfx_draw_glow_sprite(char *position, int color, float scale, char *opacity,
     *(long long *)(work + 0x70) = 0;
 
     *(int *)(work + 0xDC) = 0;
-    first_angle = fast_arc_tan(D_FLT_001B5200[0x140 / 4] - *(float *)position,
-                                D_FLT_001B5200[0x144 / 4] - *(float *)(position + 4));
+    first_angle = fast_arc_tan(D_FLT_001B5200[0x140 / 4] - position[0],
+                                D_FLT_001B5200[0x144 / 4] - position[1]);
     *(float *)(work + 0xD8) = first_angle;
 
     distance = vec_distance_xy(position, &D_FLT_001B5200[0x140 / 4]);
-    second_angle = fast_arc_tan(distance, D_FLT_001B5200[0x148 / 4] - *(float *)(position + 8));
+    second_angle = fast_arc_tan(distance, D_FLT_001B5200[0x148 / 4] - position[2]);
     *(float *)(work + 0xD0) = roll;
     *(float *)(work + 0xD4) = -second_angle;
 
     euler_to_matrix(work + 0x90, work + 0xD0);
-    *(float *)(work + 0xC0) = *(float *)position;
-    *(float *)(work + 0xC4) = *(float *)(position + 4);
-    *(float *)(work + 0xC8) = *(float *)(position + 8);
+    *(float *)(work + 0xC0) = position[0];
+    *(float *)(work + 0xC4) = position[1];
+    *(float *)(work + 0xC8) = position[2];
     *(float *)(work + 0xCC) = 1.0f;
-    gfx_scale_quad_corners((char *)work, scale);
+    gfx_scale_quad_corners(work, scale);
     draw_world_quad(work, work + 0x90, 0);
 }
 

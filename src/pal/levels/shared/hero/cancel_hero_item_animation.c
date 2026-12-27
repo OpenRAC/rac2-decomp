@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pal_units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -69,7 +70,7 @@ void update_hero_held_items_and_orientation_pal(void)
         (*slot)->secondMatrices = g_item_matrix_buffers[i].second;
         item = hero_slot_item_id(0);
         if (item == slotOwner->item_anim_item_id) {
-            WeaponRow *definition = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
+            WeaponRow *definition = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]].is_weapon;
             animation = definition->fire_anim_arms;
             if (slotOwner->state.control_mode == HERO_MODE_CROUCH)
                 animation = definition->fire_anim_arms_crouch;
@@ -103,11 +104,11 @@ void update_hero_held_items_and_orientation_pal(void)
         }
     }
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        float *target = g_hero.grind_look_moby;
-        if (target != 0) {
+        Moby *target = g_hero.grind_look_moby;
+        if ((float *)target != 0) {
             vec_copy(g_hero.held_pose_rot, g_hero.motion.rot);
-            g_hero.held_pose_rot[2] = fast_arc_tan(target[4] - g_hero.motion.pos[0],
-                                                 target[5] - g_hero.motion.pos[1]);
+            g_hero.held_pose_rot[2] = fast_arc_tan(target->position[0] - g_hero.motion.pos[0],
+                                                 target->position[1] - g_hero.motion.pos[1]);
             g_hero.held_pose_rot[1] = -g_hero.rail_pitch;
         } else {
             vec_copy(g_hero.held_pose_rot, g_hero.motion.rot);
@@ -122,12 +123,12 @@ void update_hero_held_items_and_orientation_pal(void)
             matrix_mul_vec3(basis + 0x30, basis + 0x30, basis);
         }
     } else {
-        unsigned char *moby = g_hero.moby;
+        Moby *moby = g_hero.moby;
         Vec4 *basis = g_hero.basis;
         float *offset = g_hero.facing;
-        basis[0].q = *(VecQuad *)(moby + 0xC0);
-        basis[1].q = *(VecQuad *)(moby + 0xD0);
-        basis[2].q = *(VecQuad *)(moby + 0xE0);
+        basis[0].q = *(VecQuad *)moby->rot_rows[0];
+        basis[1].q = *(VecQuad *)moby->rot_rows[1];
+        basis[2].q = *(VecQuad *)moby->rot_rows[2];
         vec_clear_128(offset);
         g_hero.facing[0] = 1.0f;
         matrix_mul_vec3(offset, offset, basis);

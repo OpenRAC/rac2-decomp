@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -39,7 +40,7 @@ unsigned char *shield_dome_spawn_pal(Moby *entity, VecQuad *position)
     int i;
 
     *(VecQuad *)pos = *position;
-    if (entity == 0 || entity->oclass != 0xBBC)
+    if (entity == 0 || entity->oclass != MOBY_CLASS_HOVERBIKE_RACE)
         return 0;
     object = ref_L04_003FBD80_00(0xABE);
     if (object != 0) {

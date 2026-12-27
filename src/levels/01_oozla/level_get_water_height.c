@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "pvars/oozla_path_flying.h"
@@ -26,11 +29,11 @@ float level_get_water_height(void) {
     return g_water_l01_height;
 }
 
-extern char *g_moby_l01_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l01 __attribute__((sda));
 
-extern char g_collision_hit_offset[];
+extern CollisionHit g_collision_hit_l01;
 
-extern u8 *g_group_list_table[];
+extern u8 *g_moby_group_lists_l01[];
 
 
 /* Moves the object by its speed for one frame and pushes it back along the surface if it hits something. */
@@ -40,26 +43,26 @@ void moby_move_with_collision(Moby *object) {
     vec_scale_to_length(buf, object->rot_rows[2], g_moby_probe_length);
     FastVecAdd(buf, buf, object->position);
     if (coll_test_point(buf, 0, object, g_moby_probe_length) != 0) {
-        FastVecSub(buf, g_collision_hit_offset, buf);
+        FastVecSub(buf, g_collision_hit_l01.pushed.i, buf);
         FastVecAdd(object->position, object->position, buf);
     }
 }
 
 /* Wakes up every swamp beast in the same group as this object, so they all notice the player. */
 void swamp_beast_alert_group(Moby *object) {
-    char *moby_base;
+    Moby *moby_base;
     u8 *entry;
     u8 *group_list;
 
     if (object->group == 0xFF)
         return;
-    group_list = g_group_list_table[object->group];
+    group_list = g_moby_group_lists_l01[object->group];
     if (group_list == 0)
         return;
     entry = group_list;
-    moby_base = g_moby_l01_table;
+    moby_base = g_moby_pool_start_l01;
     for (;;) {
-        Moby *other = moby_base + ((*(unsigned short *)entry & 0x7FFF) << 8);
+        Moby *other = (char *)&moby_base->bsphere[((*(unsigned short *)entry & 0x7FFF)) * 64];
 
         if ((signed char)other->state >= 0) {
             if (other->oclass == MOBY_CLASS_MUTANT_SWAMP_BEAST) {
@@ -72,13 +75,13 @@ void swamp_beast_alert_group(Moby *object) {
     }
 }
 
-extern void *g_path_l01_table[];
+extern LevelPath *g_paths_l01[];
 extern float g_flying_target_speed_scale __attribute__((sda));
 extern float g_flying_target_damping __attribute__((sda));
 extern int g_flying_target_tick_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern int g_flying_path_mode;
+extern int g_scene_trigger_flag_l01;
 extern void path_sample_position(float,void *,int,void *,void *,int);
 extern void part_spawn_explosion_with_sparks(void *,void *,int,float,float);
 extern void OozlaSpawnSplashParticles(void *);
@@ -87,18 +90,18 @@ extern void part_spawn_scaled_bolts(void *,int,float);
 void path_flying_target_update(Moby *object)
 {
     OozlaPathFlyingVars *state = object->pvars;
-    u8 *path = g_path_l01_table[state->path];
+    LevelPath *path = g_paths_l01[state->path];
     float first, last, oldHeight;
     int mode, count;
     switch (object->state) {
     case 0:
         if (state->path == -1) { DeleteMoby(object); return; }
         g_flying_target_tick_count = 0;
-        first = fast_vec_dist(path + 0x10,path + 0x20);
-        last = fast_vec_dist(path + 0x10,path + *(int *)((u8 *)path)*16);
+        first = fast_vec_dist((unsigned char *)path->points,&path->points[1]);
+        last = fast_vec_dist((unsigned char *)path->points,(unsigned char *)((u8 *)path + (path->count) * 16));
         state->speed = (g_flying_target_speed_scale * PER_SEC(1)) / first;
         state->is_loop = math_fabs(first-last) < 0.1f;
-        state->path_distance = state->start_amount * *(int *)((u8 *)path);
+        state->path_distance = state->start_amount * path->count;
         object->state = 1;
         object->scale *= g_flying_target_damping;
         object->update_dist = 255;
@@ -108,7 +111,7 @@ void path_flying_target_update(Moby *object)
         object->rot[1] *= 0.5f;
         object->position[2] += state->bob;
         state->path_distance += state->speed;
-        if (state->path_distance > *(int *)((u8 *)path)) state->path_distance -= *(int *)((u8 *)path);
+        if (state->path_distance > path->count) state->path_distance -= path->count;
         if (object->anim_flags & 2) {
             if (oldHeight < object->position[2]) {
                 if (object->next_seq != 0) anim_start_blended(object,0,0,10);
@@ -123,7 +126,7 @@ void path_flying_target_update(Moby *object)
             g_item_enabled_flags[ITEM_SWINGSHOT] = 1;
             snd_play_from_global_bank(1,0,0);
             msg_box_show_short_text_id(0x1233,-1);
-            g_flying_path_mode = mode;
+            g_scene_trigger_flag_l01 = mode;
         }
         moby_set_state(object,2,-1);
         break;
@@ -157,8 +160,8 @@ void path_flying_target_update(Moby *object)
     }
 }
 
-extern float g_camera_l01_position[];
-extern int g_oozla_intro_stage MACRO_ADDR;
+extern CameraSystem g_camera_l01;
+extern int g_level_frame_count_l01 MACRO_ADDR;
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void swamp_beast_release_group_slot(void *);
 extern void swamp_beast_spawn_bubbles(void *);
@@ -172,7 +175,7 @@ void swamp_beast_update_awareness(Moby *object)
     TargetInfo *detail;
     Moby *target;
     float angle, distance, best;
-    if (object->in_view && fast_vec_dist(object->position,g_camera_l01_position) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position,g_camera_l01.pos) < 24.0f) {
         moby_update_ground_check(object);
         object->shadow_range = 22;
     }
@@ -183,7 +186,7 @@ void swamp_beast_update_awareness(Moby *object)
         if (target && target->state != MOBY_FREE && target->state != MOBY_DELETED && vec_distance_xy(object->position,target->position) < state->attack_distance) {
             *(VecQuad *)state->aim.position = saved[0];
             *(VecQuad *)&state->aim.moby = saved[1];
-            target = (void *)state->aim.moby;
+            target = state->aim.moby;
             if (target == g_hero.moby) {
                 qcopy(state->aim.position, g_hero.motion.near_ground_point);
             } else {
@@ -207,15 +210,15 @@ void swamp_beast_update_awareness(Moby *object)
         }
     }
     if (object->in_view) {
-        Moby *goal = (void *)state->aim.moby;
+        Moby *goal = state->aim.moby;
         angle = fast_arc_tan(goal->position[0]-object->position[0],goal->position[1]-object->position[1]);
         state->joint6_turn.goal[2] = fast_subtract_rotations(angle,object->rot[2]);
         joint_turn_update(object,&state->joint6_turn,4,0.03f,0.3f);
         if (object->position[2] <= level_get_water_height()+0.3f && (object->behavior >= 2 || math_random_int_below(9) == 0))
             swamp_beast_spawn_bubbles(object);
     }
-    if (object->group != 255 && *((int *)state->group_stage) != g_oozla_intro_stage) {
-        if (*((int *)state->next_stage) == -1 || *((int *)state->group_stage) < g_oozla_intro_stage-10) {
+    if (object->group != 255 && *((int *)state->group_stage) != g_level_frame_count_l01) {
+        if (*((int *)state->next_stage) == -1 || *((int *)state->group_stage) < g_level_frame_count_l01-10) {
             *(s32 *)state->next_stage = -1;
             *(s32 *)state->group_leader = -1;
             best = 100000.0f;
@@ -231,7 +234,7 @@ void swamp_beast_update_awareness(Moby *object)
                 }
                 GetNextMobyInGroup(&iterator,iterator,0,0);
             }
-            *(s32 *)state->group_stage = g_oozla_intro_stage;
+            *(s32 *)state->group_stage = g_level_frame_count_l01;
         }
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/guard.h"
 #include "pvars/levitator_pad.h"
 #include "structs/moby.h"
@@ -12,14 +13,6 @@
 #include "game/camera.h"
 #include "game/audio.h"
 #include "globals/recorded_moby_classes.h"
-
-#ifndef RAC2_T_TABLE_389848
-#define RAC2_T_TABLE_389848
-#endif
-
-#ifndef RAC2_T_OBJ_389848
-#define RAC2_T_OBJ_389848
-#endif
 
 extern RecordedMobyClasses g_recorded_moby_classes;
 
@@ -191,7 +184,7 @@ void enemy_update_explode(Moby *moby)
     pvars->b61 = 0xFF;
     pvars->b62 = 0xFF;
     if (moby_apply_damage_to_object(moby, pvars->sub50, 0) != 0) {
-        PlayMobySound(0, 0, (char *)moby);
+        PlayMobySound(0, 0, moby);
     }
     if (pvars->health <= 0.0f) {
         qcopy(explosion_pos, moby->position);
@@ -205,7 +198,7 @@ void enemy_update_explode(Moby *moby)
 }
 
 /* The level's entity table: 0x100 bytes an entry. */
-extern char *g_object_table_base __attribute__((section(".sdata")));
+extern Moby *g_moby_pool_start_l13 __attribute__((section(".sdata")));
 
 /* Compares the choice (0, 1 or 2) at +0x2CC of the object's state with its opponent's:
  * the entity the state names at +0x2C8 decides the opponent by its kind at +0xAA (0xEA3
@@ -215,14 +208,14 @@ extern char *g_object_table_base __attribute__((section(".sdata")));
 int rps_judge(Moby *object)
 {
     GuardVars *state = object->pvars;
-    Moby *entity = g_object_table_base + (state->rps_opponent << 8);
+    Moby *entity = &g_moby_pool_start_l13[state->rps_opponent];
     int mine;
     int other;
 
-    if (entity->oclass == 0xEA3 /* moby class 3747 */) {
+    if (entity->oclass == MOBY_CLASS_GUARD) {
         mine = state->rps_hand;
         other = *(int *)(entity->pvars + 0x2CC);
-    } else if (entity->oclass == 0xEA4 /* moby class 3748 */) {
+    } else if (entity->oclass == MOBY_CLASS_GUARD_ALT) {
         mine = state->rps_hand;
         other = *(int *)(entity->pvars + 0x2C4);
     } else {

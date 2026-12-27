@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "pvars/bobbing_spinning_object.h"
@@ -31,10 +32,6 @@ extern void transform_vector(float *, float *, float *);
 
 /* lot14 -- measured bodies with sizes recorded in the catalogue. */
 
-#ifndef RAC2_T_V4_F876460D6
-#define RAC2_T_V4_F876460D6
-#endif
-
 extern void vec_clear_128(char *p);
 
 extern float fast_arc_tan(float a, float b);
@@ -51,14 +48,11 @@ extern int F500f9762_FUN_00283CF0(float value);
 
 extern void F500f9762_FUN_002A04B8(int first, char *a, char *b, char *c);
 
-extern int g_moby_l02_pool __attribute__((sda));
+extern int g_moby_pool_start_l02 __attribute__((sda));
 
 extern float math_random_float_range(float, float);
 
-#ifndef RAC2_T_V4_F904CC63B
-#define RAC2_T_V4_F904CC63B
 typedef __attribute__((mode(TI))) int V4_F904cc63b;
-#endif
 
 extern char *F904cc63b_FUN_002AD0B0(char *p);
 
@@ -255,14 +249,14 @@ void vec_add_along_axis(float *out, float *vector, float *axis, float amount)
 }
 
 /* Returns the first value stored in the object's private data, or 0 if it has none. */
-char *moby_get_target_info(Moby *moby) {
+TargetInfo *moby_get_target_info(Moby *moby) {
  if(moby==0) return 0;
  if((moby->flags&0x20)!=0) return (((s32 *)moby->pvars))[0];
  return 0;
 }
 
 /* Returns the fifth value stored in the object's private data, or 0 if it has none. */
-char *moby_get_hit_reaction(Moby *moby) {
+HitReaction *moby_get_hit_reaction(Moby *moby) {
  if(moby==0) return 0;
  if((moby->flags&0x20)!=0) return (((s32 *)moby->pvars))[4];
  return 0;
@@ -297,7 +291,7 @@ void part_spawn_sparks_around_moby(void *moby, char *base_velocity, void *shape_
             F904cc63b_FUN_00282CC0((V4_F904cc63b *)velocity_ptr, (V4_F904cc63b *)velocity_ptr, base_velocity);
             velocity[2] += PER_SEC(0.9f);
             first = math_random_int_range(20, 35);
-            part_spawn_scaling(spawn_point, velocity_ptr, 0x7000A0FFu, 255, first, 30, math_random_int_range(40, 60), 1);
+            part_spawn_scaling(spawn_point, velocity_ptr, 0x7000A0FF, 255, first, 30, math_random_int_range(40, 60), 1);
             spawn_point += 16;
         } while (--remaining != 0);
     }
@@ -514,7 +508,7 @@ extern float FastVecLength(float *);
 /* Shortens a vector to the given length if it is longer than that. */
 void vec_clamp_length(float *vector, float max_length) { if (max_length < FastVecLength(vector)) vec_scale_to_length(vector, vector, max_length); }
 
-extern int g_moby_l02_pool;
+extern int g_moby_pool_start_l02;
 
 /* Adds a moby, stored as its slot number in the moby table, to a list whose first element is the
    count. Does nothing if it is already listed or the list is full. */
@@ -522,7 +516,7 @@ void AddMobyToIndexList(int moby, short *list, short capacity)
 {
     int i;
 
-    moby = (moby - g_moby_l02_pool) << 8 >> 16;
+    moby = (moby - g_moby_pool_start_l02) << 8 >> 16;
     for (i = 1; i <= list[0]; i++) {
         if (list[i] == moby) return;
     }
@@ -539,7 +533,7 @@ void RemoveMobyFromIndexList(int moby, unsigned short *list)
     int i;
 
     for (i = 1; i <= (short)list[0]; i++) {
-        if (g_moby_l02_pool + ((short)list[i] << 8) == moby) {
+        if (g_moby_pool_start_l02 + ((short)list[i] << 8) == moby) {
             list[i] = list[(short)list[0]];
             list[0] = list[0] - 1;
             return;
@@ -557,7 +551,7 @@ void vec_add_random_offset(float *vector, float scale)
     vector[2] = vector[2] + math_random_float_range(min_offset, scale);
 }
 
-extern char *g_vec_record_table __attribute__((sda));
+extern Cuboid *g_cuboids __attribute__((sda));
 extern void matrix_mul_vec3(char *, char *, char *);
 
 /* Returns 1 if the point lies inside the cuboid with the given index, testing it in the cuboid's
@@ -566,13 +560,13 @@ int IsPointInCuboid(void *point, int cuboid_index)
 {
     float offset[4];
     float local_point[4];
-    char *cuboid;
+    Cuboid *cuboid;
 
     if (cuboid_index != -1) {
-        cuboid = g_vec_record_table + (cuboid_index << 7);
-        FastVecSub(offset, point, cuboid + 0x30);
+        cuboid = &g_cuboids[cuboid_index];
+        FastVecSub(offset, point, cuboid->position);
         offset[3] = 0.0f;
-        matrix_mul_vec3((char *)local_point, (char *)offset, cuboid + 0x40);
+        matrix_mul_vec3((char *)local_point, (char *)offset, cuboid->inverse);
         if (local_point[0] >= -1.0f && local_point[0] <= 1.0f &&
             local_point[1] >= -1.0f && local_point[1] <= 1.0f &&
             local_point[2] >= -1.0f && local_point[2] <= 1.0f)
@@ -581,7 +575,7 @@ int IsPointInCuboid(void *point, int cuboid_index)
     return 0;
 }
 
-extern char *g_follower_tuning_table __attribute__((sda));
+extern Cuboid *g_spheres __attribute__((sda));
 
 /* A box of the level (level_cuboids), or a place with a direction. */
 typedef struct LevelCuboid {
@@ -599,7 +593,7 @@ int coll_is_point_inside_unit_sphere(void *pos, int number)
     float in_shape[4] __attribute__((aligned(16)));
     LevelCuboid *shape;
     if (number >= 0) {
-        shape = (char *)g_follower_tuning_table + number * sizeof(LevelCuboid);
+        shape = (char *)g_spheres + number * sizeof(LevelCuboid);
         FastVecSub(offset, pos, &shape->pos);
         offset[3] = 0;
         matrix_mul_vec3(in_shape, offset, shape->inverse);
@@ -636,7 +630,7 @@ extern float square_root(float x);
 void vec_set_direction_with_complement(float *out, float *dir, float length) { vec_scale_to_length(out, dir, length); out[3] = square_root(1.0f - length * length); }
 
 /* Returns the third value stored in the object's private data, or 0 if it has none. */
-char *moby_get_ride(Moby *moby) {
+MobyRide *moby_get_ride(Moby *moby) {
  if(moby==0) return 0;
  if((moby->flags&0x20)==0) return 0;
  return (((s32 *)moby->pvars))[2];
@@ -739,30 +733,30 @@ s32 moby_get_kind_slot(Moby *moby) {
 
     switch (moby->oclass) {
     case 0xA66: /* moby class 2662 */
-    case 0xA82: /* moby class 2690 */
+    case MOBY_CLASS_TARGET_SEEKING_PROJECTILE: /* moby class 2690 */
         return 0x29;
     case MOBY_CLASS_MINI_NUKE_PROJECTILE: /* Mini Nuke Projectile */
-    case 0xCE4: /* moby class 3300 */
-    case 0xCE5: /* moby class 3301 */
+    case MOBY_CLASS_GRAVITY_BOMB_PROJECTILE: /* moby class 3300 */
+    case MOBY_CLASS_BLAST: /* moby class 3301 */
         return 0x2A;
-    case 0x87A: /* moby class 2170 */
+    case MOBY_CLASS_GUIDED_ROCKET: /* moby class 2170 */
         return 0x16;
-    case 0xD01: /* moby class 3329 */
+    case MOBY_CLASS_HOMING_PROJECTILE: /* moby class 3329 */
         return 0x18;
     case 0xB2E: /* moby class 2862 */
         return 0x1D;
-    case 0xE64: /* moby class 3684 */
-    case 0xECE: /* moby class 3790 */
+    case MOBY_CLASS_BOUNCING_SHOT: /* moby class 3684 */
+    case MOBY_CLASS_BOUNCING_BLAST_PROJECTILE: /* moby class 3790 */
         return 0x25;
     case 0x5DA: /* moby class 1498 */
         return 0x1B;
-    case 0x9A9: /* moby class 2473 */
-    case 0xA9B: /* moby class 2715 */
+    case MOBY_CLASS_MOVING_EFFECT_STATE: /* moby class 2473 */
+    case MOBY_CLASS_THROWN_SHOT: /* moby class 2715 */
         return 0x1C;
     case MOBY_CLASS_SPIDER_BOT: /* Spider Bot */
     case MOBY_CLASS_TURRET_SPIDER_BOT: /* Turret Spider Bot */
         return 0x20;
-    case 0x79: /* moby class 121 */
+    case MOBY_CLASS_BOMB: /* moby class 121 */
         return 0xC;
     case MOBY_CLASS_VISIBOMB_MISSILE: /* Visibomb Missile */
         return 0xE;

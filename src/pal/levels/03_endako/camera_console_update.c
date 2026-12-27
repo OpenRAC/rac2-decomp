@@ -1,3 +1,4 @@
+#include "names.h"
 /* camera_console_update_pal, the PAL copy of camera_console_update: the same C, where 0x27BE becomes
    0x1310; 0x27A8 becomes 0x12FA; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; level_clear_table_entry
    becomes level_clear_table_entry_pal; entity_prepare_shot becomes entity_prepare_shot_pal; level_set_table_entry
@@ -24,9 +25,9 @@ extern void level_clear_table_entry_pal(int);
 extern int entity_prepare_shot_pal(void *);
 extern int level_set_table_entry_pal(void *, void *, int);
 extern int menu_draw_two_line_panel(void);
-extern char *g_moby_record_base MACRO_ADDR;
-extern char *g_moby_record_base_gp SDATA(D_L03_001B2A1C);
-extern CameraSystem g_camera_l03_state;
+extern Moby *g_moby_pool_start_l03 MACRO_ADDR;
+extern Moby *g_moby_record_base_gp SDATA(D_L03_001B2A1C);
+extern CameraSystem g_camera_l03;
 extern char g_str_camera_console_entry[];
 /* Updates a camera console: when the hero stands in front and presses the button, switches to the remote camera view, and back again. (PAL) */
 void camera_console_update_pal(Moby *moby)
@@ -73,10 +74,10 @@ void camera_console_update_pal(Moby *moby)
                     vec_clear_128(rot);
                     rot[2] = FastAddRotations(moby->rot[2], 3.14159f);
                     hero_reset_position_and_direction_pal(pos, rot, 0x31, 1);
-                    g_hero.ship_moby = g_moby_record_base + (vars->linked_moby << 8);
+                    g_hero.ship_moby = &g_moby_pool_start_l03[vars->linked_moby];
                     camera_select_remote_view(moby, cam1, cam2);
                     SetCamera5Pose(cam1, cam2, 1, 0, 0);
-                    console_start_remote_view(g_moby_record_base + (vars->linked_moby << 8));
+                    console_start_remote_view(&g_moby_pool_start_l03[vars->linked_moby]);
                 }
             }
         }
@@ -87,10 +88,10 @@ void camera_console_update_pal(Moby *moby)
             cam_set_mode_state(0);
             hero_reset_position_and_direction_pal(g_hero.motion.pos, g_hero.motion.rot, 0, 1);
             g_hero.ship_moby = 0;
-            console_end_remote_view(g_moby_record_base + (vars->linked_moby << 8));
-            g_camera_l03_state.unk_3D4 = 64.42f;
-            g_camera_l03_state.active = 1;
-            g_camera_l03_state.mode = 0;
+            console_end_remote_view(&g_moby_pool_start_l03[vars->linked_moby]);
+            g_camera_l03.unk_3D4 = 64.42f;
+            g_camera_l03.active = 1;
+            g_camera_l03.mode = 0;
             moby_set_state(moby, 2, -1);
             level_clear_table_entry_pal(0);
         } else {
@@ -98,9 +99,9 @@ void camera_console_update_pal(Moby *moby)
             object_copy_vector_to_selected(mat);
             cam_set_state_rotation(mat + 0x10);
             if (vars->shot_moby != -1
-                && entity_prepare_shot_pal(g_moby_record_base_gp + (vars->shot_moby << 8))) {
+                && entity_prepare_shot_pal(&g_moby_record_base_gp[vars->shot_moby])) {
                 if (vars->moby_to_flag != -1)
-                    moby_set_flag_bit(g_moby_record_base_gp + (vars->moby_to_flag << 8), 1);
+                    moby_set_flag_bit(&g_moby_record_base_gp[vars->moby_to_flag], 1);
             }
             level_set_table_entry_pal(g_str_camera_console_entry, menu_draw_two_line_panel, 0);
         }

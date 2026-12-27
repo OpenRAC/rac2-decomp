@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
@@ -9,7 +10,6 @@
 /* turret_l16_aim_at_hero_pal, the PAL copy of turret_l16_aim_at_hero: the same C, where the lead doubling
    becomes 2 * 5/6 and the turn rates take a 6/5 squared correction at 50 Hz. */
 
-extern u8 g_turret_aim_vector[] __attribute__((nosda));
 extern float g_turret_ease_rate_a __attribute__((sda));
 extern float g_turret_ease_rate_b __attribute__((sda));
 
@@ -31,7 +31,7 @@ void turret_l16_aim_at_hero_pal(Moby *moby)
     if (moby->state != 4) {
         origin = ((u8 *)state->aim.position);
         value = fast_vec_dist(joint_pos, origin) - 1.0f;
-        FastVecScale(target, g_turret_aim_vector, value * 1.6666666f);
+        FastVecScale(target, (unsigned char *)g_hero.motion.displacement, value * 1.6666666f);
         target[2] = 0.0f;
         FastVecAdd(target, target, origin);
         FastVecSub(joint_pos, target, joint_pos);

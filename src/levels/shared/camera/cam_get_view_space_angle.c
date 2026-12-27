@@ -16,5 +16,5 @@ float cam_get_view_space_angle(char *vec)
         return 0.0f;
     qcopy(rotated, vec);
     transform_vector(rotated, rotated, g_hero.inv_rot_matrix);
-    return fast_arc_tan(rotated[2], vec_length_xy((char *)rotated));
+    return fast_arc_tan(rotated[2], vec_length_xy(rotated));
 }

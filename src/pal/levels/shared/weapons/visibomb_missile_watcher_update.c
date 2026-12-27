@@ -1,13 +1,14 @@
 #include "common.h"
+#include "structs/path.h"
 #include "moby_classes.h"
 #include "pvars/visibomb_missile.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/math.h"
 
-extern char *g_moby_l00_list_head[] __attribute__((sda));
-extern char *g_object_pointer_table[];
-extern int g_visibomb_watcher_flag __attribute__((sda));
+extern char *g_moby_list_head_l00[] __attribute__((sda));
+extern LevelPath *g_paths_alt[];
+extern int g_underwater_alt __attribute__((sda));
 extern char g_visibomb_script_data[];
 extern void ref_L00_003A0C00_00(char *a, char *b);
 extern void tether_release(char *a, char *b);
@@ -28,7 +29,7 @@ void visibomb_missile_watcher_update_pal(Moby *object)
     state = object->pvars;
     if (g_hero.state.current != HERO_STATE_VISIBOMB)
         goto reset;
-    for (p = g_moby_l00_list_head[0]; p != 0; p = *(char **)(p + 0x28)) {
+    for (p = g_moby_list_head_l00[0]; p != 0; p = *(char **)(p + 0x28)) {
         if (*(short *)(p + 0xAA) == 0xAC) {
             target = p;
             break;
@@ -46,8 +47,8 @@ reset:
     do {
         if (*(int *)e != none && target->position[2] > *(float *)(e + 4) &&
             target->position[2] < *(float *)(e + 8)) {
-            char *t = g_object_pointer_table[*(int *)e];
-            if (point_in_path_xy(pos, t + 0x10, *(int *)t) != 0) {
+            LevelPath *t = g_paths_alt[*(int *)e];
+            if (point_in_path_xy(pos, t->points, t->count) != 0) {
                 state->frames = 0;
                 break;
             }
@@ -59,7 +60,7 @@ reset:
         e += 0x10;
     } while ((int)e < (int)&state->frames);
     if (state->frames > 0) {
-        if (g_visibomb_watcher_flag != 0)
+        if (g_underwater_alt != 0)
             ref_L00_003A0C00_00(g_visibomb_script_data, object);
         if (state->frames >= 0x4C)
             tether_release(target, target->pvars);

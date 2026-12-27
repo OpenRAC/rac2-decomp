@@ -8,13 +8,13 @@ extern void debug_print_stub(void *, ...);
 /*
  * Reverted: size mismatch (ours=72, retail=60 -- 12 bytes over).
  *
- *   extern int r1_D_00132ED0;
- *   extern char r1_D_0015B640_b[] __asm__("r1_D_0015B640");
+ *   extern int pad2_initialized;
+ *   extern char pad2_sockets_b[] __asm__("D_00143640");
  *
  *   int pad_init_socket_table(void) {
- *       int p = (int)r1_D_0015B640_b;
+ *       int p = (int)pad2_sockets_b;
  *       int end = p + 0x3300;
- *       r1_D_00132ED0 = 1;
+ *       pad2_initialized = 1;
  *       do {
  *           *(int *)(p + 0) = 0;
  *           *(int *)(p + 4) = 0;
@@ -25,7 +25,7 @@ extern void debug_print_stub(void *, ...);
  *   }
  *
  * Zeroes the +0x00/+0x04/+0x08 fields of all 16 entries in the
- * 0x330-stride table r1_D_0015B640, then marks it initialized. Semantics
+ * 0x330-stride table pad2_sockets, then marks it initialized. Semantics
  * certain; retail's loop is a plain ascending `bnez` with the
  * comparison as `slt` (signed) and no duplicated body. Because
  * end-start (0x3300) is an exact multiple of the stride (0x330) --
@@ -37,21 +37,21 @@ extern void debug_print_stub(void *, ...);
  * recovers retail's `slt`, but the reversal itself doesn't go away).
  * A different case from the established "unsigned loop counter blocks
  * reversal" lever ([[rac1-64bit-field-type]]'s sibling precedent,
- * e.g. r1_func_0011DCB8) -- that lever stops reversal driven by a small
+ * e.g. kernel_install_entries) -- that lever stops reversal driven by a small
  * loop-counter comparison, not one driven by a statically-divisible
  * address range.
  */
-extern int r1_D_00132ED0;
+extern int pad2_initialized;
 
-extern R1D0015b640 r1_D_0015B640[];
+extern R1D0015b640 pad2_sockets[];
 
-extern void r1_func_001153FC(void *, int, int);
+extern void *memset(void *, int, int);
 
 extern void *memcpy(void *, const void *, unsigned int);
 
 extern int sceDbcCreateSocket(void *, int, int);
 
-extern char r1_D_0015B640_b[] __asm__("r1_D_0015B640");
+extern char pad2_sockets_b[] __asm__("D_00143640");
 
 typedef struct {
     int w0;
@@ -109,8 +109,8 @@ int pad_init_socket_table(void) {
     int p;
     int end;
 
-    r1_D_00132ED0 = 1;
-    p = (int)r1_D_0015B640;
+    pad2_initialized = 1;
+    p = (int)pad2_sockets;
     end = p + 0x3300;
     do {
         *(int *)(p + 0) = 0;
@@ -155,8 +155,8 @@ int scePad2CreateSocket(void *param, char *buf) {
     if (socket_id < 0) {
         return socket_id;
     }
-    *(int *)(r1_D_0015B640_b + socket_id * 0x330) = 1;
-    *(char **)(r1_D_0015B640_b + socket_id * 0x330 + 0xC) = buf;
+    *(int *)(pad2_sockets_b + socket_id * 0x330) = 1;
+    *(char **)(pad2_sockets_b + socket_id * 0x330 + 0xC) = buf;
     slot_buf = buf;
     for (i = 1; i >= 0; i--) {
         slot_buf[0] = 0;
@@ -165,13 +165,13 @@ int scePad2CreateSocket(void *param, char *buf) {
         slot_buf[3] = 0;
         slot_buf[2] = 0;
         *(int *)(slot_buf + 4) = 0;
-        r1_func_001153FC(slot_buf + 0x1C, 0xFF, 0x20);
+        memset(slot_buf + 0x1C, 0xFF, 0x20);
         slot_buf += 0x80;
     }
     return socket_id;
 }
 
-extern char r1_D_0015B650[];
+extern char pad2_sockets_button_slots[];
 
 extern int scePad2LinkDriver(int);
 
@@ -189,10 +189,10 @@ extern void *func_001153D4(void *, const void *, unsigned int);
 int pad_read_record(int id, void *dst) {
     unsigned char *record;
 
-    if (*(int *)((char *)r1_D_0015B640 + id * 0x330) == 0) {
+    if (*(int *)((char *)pad2_sockets + id * 0x330) == 0) {
         return -1;
     }
-    if (r1_D_0015B640[id].is_linked == 0) {
+    if (pad2_sockets[id].is_linked == 0) {
         if (scePad2LinkDriver(id) < 0) {
             return -1;
         }
@@ -203,7 +203,7 @@ int pad_read_record(int id, void *dst) {
 
         if (src != 0) {
             func_001153D4(dst, src, record[2]);
-            pad_expand_button_mask(record + 0x1C + record[2], (int *)(r1_D_0015B650 + id * 0x330));
+            pad_expand_button_mask(record + 0x1C + record[2], (int *)(pad2_sockets_button_slots + id * 0x330));
         }
     }
     if (*(int *)(record + 4) == 0) {
@@ -223,7 +223,7 @@ int pad_read_button_mask(int port, void *reply_bytes) {
     int result;
     int status;
 
-    if (r1_D_0015B640[port].is_linked == 0) {
+    if (pad2_sockets[port].is_linked == 0) {
         if (scePad2LinkDriver(port) < 0) {
             return -1;
         }
@@ -236,7 +236,7 @@ int pad_read_button_mask(int port, void *reply_bytes) {
     if (status < 0) {
         return status;
     }
-    pad_expand_button_mask(reply_bytes, (int *)r1_D_0015B640[port].button_slots);
+    pad_expand_button_mask(reply_bytes, (int *)pad2_sockets[port].button_slots);
     return result;
 }
 
@@ -257,7 +257,7 @@ int scePad2GetState(int port) {
     char *side;
     McCmd cmd;
 
-    if (r1_D_0015B640[port].is_linked == 0) {
+    if (pad2_sockets[port].is_linked == 0) {
         if (scePad2LinkDriver(port) < 0) {
             return 0;
         }
@@ -269,7 +269,7 @@ int scePad2GetState(int port) {
         } else if (scePad2LinkDriver(port) >= 0) {
             buf.state = side[0];
         } else {
-            r1_D_0015B640[port].is_linked = 0;
+            pad2_sockets[port].is_linked = 0;
             return 0;
         }
         return buf.state;

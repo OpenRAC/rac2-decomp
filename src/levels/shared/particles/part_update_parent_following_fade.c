@@ -1,10 +1,11 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
 #include "game/math.h"
 
-extern int g_hero_mode_state[] __attribute__((sda)); /* 0: normal play (assumed) */
+extern int g_current_game_mode_alt[] __attribute__((sda)); /* 0: normal play (assumed) */
 
 /* Updates a spark that slows down, grows and changes colour. In normal play it moves with its owner and goes when
    the owner does; else it drifts freely. */
@@ -23,7 +24,7 @@ void part_update_parent_following_fade(Particle *particle)
     spark->velocity[0] = velocity[0];
     spark->velocity[1] = velocity[1];
     spark->velocity[2] = velocity[2];
-    if (!g_hero_mode_state[0]) {
+    if (!g_current_game_mode_alt[0]) {
         Moby *owner = spark->owner;
 
         if (owner && (owner->state != MOBY_FREE) && (owner->state != MOBY_DELETED)) {

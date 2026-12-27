@@ -8,7 +8,7 @@
 #include "game/collision.h"
 
 
-extern unsigned char *g_moby_l00_list_head __attribute__((sda));
+extern unsigned char *g_moby_list_head_l00 __attribute__((sda));
 extern float hero_score_target_by_heading(void *, int *, float, float, float, float);
 
 /* Finds the nearest Swingshot Node that is switched on and in front of the hero. It also copies
@@ -25,7 +25,7 @@ int hero_find_active_swingshot_node(void)
         best = 0;
         closest = 100000000.0f;
         g_hero.grapple_target_in_sight = 0;
-        for (node = g_moby_l00_list_head; node; node = node->next) {
+        for (node = g_moby_list_head_l00; node; node = node->next) {
             char *data;
             float horizontal, vertical, heading, range, score;
             if (node->oclass != MOBY_CLASS_SWINGSHOT_NODE) continue;

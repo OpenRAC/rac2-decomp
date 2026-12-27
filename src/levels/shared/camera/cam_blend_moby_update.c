@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,7 +9,7 @@
 #include "vector_math.h"
 #include "game/camera.h"
 
-extern char *g_swamp_patrol_positions __attribute__((sda));
+extern Cuboid *g_cuboids_l01 __attribute__((sda));
 
 /* Blend the configured cameras, or orbit the player when either endpoint is absent. */
 /* Same body as gold_bolt_cam_update, with this function's own callees. */
@@ -33,9 +34,9 @@ void cam_blend_moby_update(Moby *object)
         rotation.f[2] = FastAddRotations(heading, 3.14159f);
         rotation.f[1] = weight * -0.17f;
     } else {
-        lerp_vector(&position, g_swamp_patrol_positions + state[1] * 0x80 + 0x30, g_swamp_patrol_positions + state[2] * 0x80 + 0x30, weight);
-        first.q = ((Vec4 *)(g_swamp_patrol_positions + state[1] * 0x80 + 0x70))->q;
-        second.q = ((Vec4 *)(g_swamp_patrol_positions + state[2] * 0x80 + 0x70))->q;
+        lerp_vector(&position, g_cuboids_l01[state[1]].position, g_cuboids_l01[state[2]].position, weight);
+        first.q = ((Vec4 *)g_cuboids_l01[state[1]].rotation)->q;
+        second.q = ((Vec4 *)g_cuboids_l01[state[2]].rotation)->q;
         rotation.f[2] = FastAddRotations(fast_subtract_rotations(second.f[2], first.f[2]) * weight, first.f[2]);
         rotation.f[1] = FastAddRotations(fast_subtract_rotations(second.f[1], first.f[1]) * weight, first.f[1]);
         rotation.f[0] = FastAddRotations(fast_subtract_rotations(second.f[0], first.f[0]) * weight, first.f[0]);

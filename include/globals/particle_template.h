@@ -2,7 +2,7 @@
 #define GLOBALS_PARTICLE_TEMPLATE_H
 #include "common.h"
 
-/* The record of g_particle_template: particle spawn arg. */
+/* The record of g_zero_vector_l16: particle spawn arg. */
 typedef struct ParticleTemplate {
     /* 0x000 */ s32 unk_000;
     /* 0x004 */ s32 unk_004;

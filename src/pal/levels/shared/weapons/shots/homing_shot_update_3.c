@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -15,11 +17,11 @@
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-extern float g_camera_l00_position[4];
+extern CameraSystem g_camera_l00;
 extern char g_shot_history_points[];
 extern unsigned short g_homing_moby_index_list[] MACRO_ADDR;
-extern CollisionHit g_collision_result;
-extern void *g_active_tether_object MACRO_ADDR;
+extern CollisionHit g_collision_hit_l00;
+extern void *g_turret_target_moby_l00 MACRO_ADDR;
 extern void moby_get_offset_point(void *, void *);
 extern void moby_draw_glow_beam(void *);
 extern void ref_L00_0040A4A8_00(void (*)(void *), void *);
@@ -52,17 +54,17 @@ void homing_l00_shot_update_3_pal(Moby *object)
     union { HitInfo record; float v[3][4]; } scratch __attribute__((aligned(16)));
     float axis[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
-    void *hit_object = 0;
+    Moby *hit_object = 0;
     ProjectileStateA4A8 *state = object->pvars;
     Moby *target = state->target;
-    float *health;
+    TargetInfo *health;
     float length, distance, angle, turn;
     int target_status;
     char *history;
     int i, explode;
 
     qcopy(old, object->position);
-    gravity_get_up_direction((char *)object->position, up, 1);
+    gravity_get_up_direction(object->position, up, 1);
     {
         VoicePoolRow *sound = VOICE_ROW(state->sound);
         if (sound->voice.moby != object || sound->voice.state == VOICE_FREE)
@@ -74,7 +76,7 @@ void homing_l00_shot_update_3_pal(Moby *object)
             target_status = (unsigned char)(signed char)target->state;
             if (target_status == 0xfe) goto target_lost;
             if (target_status == 0xfd) goto target_lost;
-            if (health != 0 && *health <= 0.0f) {
+            if ((float *)health != 0 && health->health <= 0.0f) {
             target_lost:
                 state->target = 0;
                 target = 0;
@@ -166,11 +168,11 @@ void homing_l00_shot_update_3_pal(Moby *object)
             FastVecAdd(direction, object->position, direction);
             if (CollLine(desired, direction, 2, 0, 0)) {
                 FastVecScale(desired, up, 0.3f);
-                FastVecAdd(object->position, g_collision_result.point.f, desired);
+                FastVecAdd(object->position, g_collision_hit_l00.point.f, desired);
             }
             {
                 int settings_index = g_item_slot_to_record[ITEM_RYNO_II];
-                WeaponRow *settings = (WeaponRow *)&g_weapon_l00_table[settings_index].is_weapon;
+                WeaponRow *settings = (WeaponRow *)&g_weapon_table_l00[settings_index].is_weapon;
                 scratch.record.damage = settings->damage;
             }
             scratch.record.flags = 0x830000;
@@ -183,16 +185,16 @@ void homing_l00_shot_update_3_pal(Moby *object)
             scratch.record.strength = 1;
             scratch.record.source_class = (unsigned short)object->oclass;
             if (CollLine(old, object->position, 0, g_hero.moby, &scratch.record)) {
-                if ((void *)g_collision_result.moby != 0) {
-                    if ((void *)g_collision_result.moby != g_hero.moby &&
-                        (void *)g_collision_result.moby != state->owner) {
+                if ((void *)g_collision_hit_l00.moby != 0) {
+                    if ((void *)g_collision_hit_l00.moby != g_hero.moby &&
+                        (void *)g_collision_hit_l00.moby != state->owner) {
                         object->command = 2;
-                        qcopy(object->position, g_collision_result.point.f);
+                        qcopy(object->position, g_collision_hit_l00.point.f);
                         hit_object = object;
                     }
-                } else if (g_collision_result.surface > 0) {
+                } else if (g_collision_hit_l00.surface > 0) {
                     object->command = 1;
-                    qcopy(object->position, g_collision_result.point.f);
+                    qcopy(object->position, g_collision_hit_l00.point.f);
                 }
             }
             if (object->command != 0) {
@@ -205,20 +207,20 @@ void homing_l00_shot_update_3_pal(Moby *object)
                 }
                 state->sound = -1;
                 PlayMobySound(0, 0, object);
-                qcopy(object->position, g_collision_result.point.f);
-                gravity_get_up_direction((char *)object->position, axis, 1);
+                qcopy(object->position, g_collision_hit_l00.point.f);
+                gravity_get_up_direction(object->position, axis, 1);
                 explode = 1;
-                if ((void *)g_collision_result.moby != 0 && g_collision_result.surface <= 0) {
-                    FastVecSub(normal, g_camera_l00_position, object->position);
+                if ((void *)g_collision_hit_l00.moby != 0 && g_collision_hit_l00.surface <= 0) {
+                    FastVecSub(normal, g_camera_l00.pos, object->position);
                     vec_scale_to_length(normal, normal, 1.0f);
                 } else {
-                    vec_scale_to_length(normal, g_collision_result.normal.f, 1.0f);
+                    vec_scale_to_length(normal, g_collision_hit_l00.normal.f, 1.0f);
                     if (math_fabs(FastVecDot(normal, axis)) >= 0.1f) explode = 0;
                 }
                 if (explode) coll_probe_ground_height_below(object->position, 0, 0.5f);
                 {
                     int draw_effect = math_random_int_below(5) == 0;
-                    parented_explosion_spawn_pal(object->position, 0.5f, 1, 15, 0, 0, 8, 15, 0, 1, 0, draw_effect, g_active_tether_object);
+                    parented_explosion_spawn_pal(object->position, 0.5f, 1, 15, 0, 0, 8, 15, 0, 1, 0, draw_effect, g_turret_target_moby_l00);
                 }
                 shot_draw_impact_beam(object, axis, hit_object);
                 RemoveMobyFromIndexList(object, g_homing_moby_index_list);

@@ -27,12 +27,12 @@ void glow_l05_ring_update_pal(Moby *object)
             vec_spring_to_target(object->position, (void *)(g_target_object + 0x10), state + 0x40,
                          0.012800001f, 0.0048f, 1.2800001f);
         } else if (scale < 60.0f) {
-            float *params = object->pclass;
-            float value = params[9] * 0.022222223f * scale;
+            MobyClass *params = object->pclass;
+            float value = params->scale * 0.022222223f * scale;
 
             object->scale = value;
             {
-                float cap = params[9] * 0.3f;
+                float cap = params->scale * 0.3f;
 
                 if (value < cap)
                     object->scale = cap;

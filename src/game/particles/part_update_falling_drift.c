@@ -168,7 +168,7 @@ int menu_update_page_input(void)
 extern CollisionHit g_collision_hit;
 extern int g_menu_choice_table[] __attribute__((sda)); /* what the hero had before the menu */
 extern HudGroupSizeEntry *g_hud_group_size_table;
-extern int g_vram_frame_base __attribute__((sda));
+extern Moby *g_vram_frame_base __attribute__((sda));
 extern void Hud_SendResidentBank(int bank, int base, int immediate);
 extern void hud_unlink_bank_group(int bank);
 

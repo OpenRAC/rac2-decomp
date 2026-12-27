@@ -17,7 +17,7 @@
    shape as part_spawn_yellow_spark_burst_pal. */
 
 
-extern char *g_moby_l02_pool[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[] __attribute__((sda));
 
 /* Throws bursts of green glitter particles out from a part of the actor,
    drifting outward and upward. */
@@ -32,7 +32,7 @@ void part_spawn_green_glitter_pal(Moby *actor, char *base_velocity) {
     float z;
 
     for (n = 0; n < 30; n++) {
-        moby_transform_joint_to_world(g_moby_l02_pool[0] + (((BrawlerLegsVars *)actor->pvars)->body << 8), 4, position);
+        moby_transform_joint_to_world(&g_moby_pool_start_l02[0][((BrawlerLegsVars *)actor->pvars)->body], 4, position);
         vec_add_random_offset(position, 0.5f);
         position[2] += 0.25f;
         angle = math_random_angle();

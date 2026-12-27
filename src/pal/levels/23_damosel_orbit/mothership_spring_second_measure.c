@@ -5,14 +5,11 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern s32 mothership_is_value_not_in_slots(s32 boss);
-extern s32 math_get_mask_bit(u64, s32);
 extern s32 g_effect_pool_total __attribute__((sda));
 extern s32 g_effect_pool_counts[3] __attribute__((sda));
 extern s32 g_effect_pools[3][60];
 extern s32 g_effect_pool_total __attribute__((sda));
 extern s32 g_effect_pool_counts[3] __attribute__((sda));
-extern s32 g_effect_pool_limits[4];
 extern s32 g_effect_pools[3][60];
 
 /* Springs the second measure toward its target, doubles the word at +0x74, and latches the

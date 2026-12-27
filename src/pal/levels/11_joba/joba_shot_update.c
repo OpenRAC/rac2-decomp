@@ -30,14 +30,14 @@ extern Particle *SpawnSpinningSparkParticle(void *,int,float,float,float,void *,
 extern char *arena_get_center_point(void *);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 extern void joba_shot_spawn_smoke(void *);
-extern CollisionHit g_collision_l11_result;
+extern CollisionHit g_collision_hit_l11;
 /* Whether the moby hit belongs to the same class as this one's owner. */
 static inline int func_IsOwnerClass(Moby *hit,JobaShot2Vars *vars) {
  int same=0;
- if(hit && vars->unbreakable)same=hit->oclass==*(s16 *)(((char *)vars->unbreakable)+0xAA);
+ if(hit && vars->unbreakable)same=hit->oclass==*(s16 *)((vars->unbreakable)+0xAA);
  return same;
 }
-extern VecQuad g_identity_l11_matrix;
+extern Vec4 g_zero_vector_l11;
 extern float g_joba_shot_probe_distance SDATA(D_L11_001B1F80);
 extern float g_joba_shot_speed_scale SDATA(D_L11_001B1F88);
 extern float g_joba_shot_bounce_scale SDATA(D_L11_001B1F8C);
@@ -78,7 +78,7 @@ void joba_shot_update_pal(Moby *p) {
   if(p->state==3 && q->move.velocity[2]<0) p->state=2;
   FastDecTimer(&q->lifetime);
   if(q->lifetime) {
-   VecQuad *axis=&g_identity_l11_matrix;
+   Vec4 *axis=&g_zero_vector_l11;
    for(i=0;i<3;i++) {float third=0.3333f,scale=45000; /* FAKEMATCH: set-once copies so loop pass 1 hoists both */
     {VecQuad *c=(VecQuad *)scratch.v.c;*c=*(VecQuad *)p->position;LerpVector4(scratch.v.b,c,scratch.v.a,(float)i*third);}
     n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
@@ -91,15 +91,15 @@ void joba_shot_update_pal(Moby *p) {
     }
    }
   }
-  if(CollLine(p->position,scratch.v.a,0,p,0) && !func_IsOwnerClass((char *)g_collision_l11_result.moby,q)) qcopy(p->position,g_collision_l11_result.point.f);
+  if(CollLine(p->position,scratch.v.a,0,p,0) && !func_IsOwnerClass(g_collision_hit_l11.moby,q)) qcopy(p->position,g_collision_hit_l11.point.f);
   else qcopy(p->position,scratch.v.a);
   if(!coll_test_point(p->position,0,p,g_joba_shot_probe_distance))break;
-  if(p->state!=2) {if(!(p->position[2]-g_collision_l11_result.point.f[2]<0))break;}
+  if(p->state!=2) {if(!(p->position[2]-g_collision_hit_l11.point.f[2]<0))break;}
   {
-  if(func_IsOwnerClass((char *)g_collision_l11_result.moby,q))break;}
-  vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal.f,g_joba_shot_probe_distance);
-  FastVecAdd(p->position,g_collision_l11_result.point.f,scratch.v.b);
-  reflect_vector(q->move.velocity,q->move.velocity,g_collision_l11_result.normal.f);
+  if(func_IsOwnerClass(g_collision_hit_l11.moby,q))break;}
+  vec_scale_to_length(scratch.v.b,g_collision_hit_l11.normal.f,g_joba_shot_probe_distance);
+  FastVecAdd(p->position,g_collision_hit_l11.point.f,scratch.v.b);
+  reflect_vector(q->move.velocity,q->move.velocity,g_collision_hit_l11.normal.f);
   PlayMobySound(1,0,p);
   if(p->state==2) {float bounce;p->state=3;bounce=g_joba_shot_bounce_scale;q->bounces++;FastVecScale(q->move.velocity,q->move.velocity,bounce);}
   if((s16)q->bounces>=g_joba_shot_max_bounces) p->state=5;
@@ -132,9 +132,9 @@ void joba_shot_update_pal(Moby *p) {
     math_step_value_toward_target(height,&q->move.velocity[2],*(float *)(other+8)+g_joba_shot_height_offset,q->move.accel,q->move.accel,q->move.max_speed);
    }else p->command=1;
   }else if(p->command==1) {
-   if(p->in_view)moby_turn_toward_target_and_step(p,((char *)q->target)+16,q->swerve);
+   if(p->in_view)moby_turn_toward_target_and_step(p,(q->target)+16,q->swerve);
    other=arena_get_center_point(p->parent);p->position[2]=*(float *)(other+8)+g_joba_shot_height_offset;
-   if(p->in_view) {f=vec_distance_squared_xy(p->position,((char *)q->target)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(p,4,-1);}
+   if(p->in_view) {f=vec_distance_squared_xy(p->position,(q->target)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(p,4,-1);}
   }
   if(!snd_is_voice_playing_for_owner(p,q->sound)) q->sound=PlayMobySound(2,4,p);
   break;

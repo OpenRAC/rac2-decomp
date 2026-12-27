@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/ui.h"
 
 /* cinematics_page_enter: a -G8 unit, so a word load of a global gives the base and the value one
@@ -8,7 +9,6 @@
 
 extern UiState *g_ui;
 
-extern int g_menu_unlock_flags[];
 
 extern short g_movie_availability_table[];
 
@@ -30,7 +30,7 @@ int cinematics_page_enter(void)
     int one;
 
     if (g_ui != 0) {
-        g_menu_unlock_flags[0] = 1;
+        g_menu_system.opened_as = 1;
         entry_table = (char *)g_movie_availability_table;
         seen_mask = g_scene_played_bits;
         all_unlocked = g_extras_unlocked_flag;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/voice.h"
@@ -11,8 +12,8 @@
 #include "game/math.h"
 #include "structs/impact.h"
 
-extern float g_spark_burst_threshold __attribute__((sda));
-extern float g_level_float_param __attribute__((sda));
+extern float g_frame_time_scale_l06 __attribute__((sda));
+extern float g_draw_frame_time_ratio_alt __attribute__((sda));
 extern void part_l01_spawn_ring_of_sparks(char *, int, float, float, float, float);
 
 /* When hit, bursts into a spray of pieces and removes itself. */
@@ -29,7 +30,7 @@ void burst_on_hit_update_pal(Moby *moby)
     hit = moby_get_hit(moby, 0x4010000, 0);
     if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
         ring_count = 3;
-        if (g_spark_burst_threshold < 0.9f && g_level_float_param < 0.9f)
+        if (g_frame_time_scale_l06 < 0.9f && g_draw_frame_time_ratio_alt < 0.9f)
             ring_count = 0xE;
 
         part_l01_spawn_ring_of_sparks(moby, ring_count, 0.0f, 3.263f, 1.974f,
@@ -41,25 +42,22 @@ void burst_on_hit_update_pal(Moby *moby)
     }
 }
 
-
 #include "structs/hero.h"
-#include "structs/vector.h"
-extern void flying_fragment_update(unsigned char *);
 
 /* A fragment flying through the air; it fades out and is removed. */
 void flying_fragment_update_pal(Moby *moby)
 {
     switch (moby->state) {
     case 0:
-        if (cam_moby_update((char *)moby) != 0) {
-            moby_set_state((char *)moby, 1, -1);
+        if (cam_moby_update(moby) != 0) {
+            moby_set_state(moby, 1, -1);
             moby->flags |= 0x2800;
         }
         break;
     case 1:
-        cam_moby_update((char *)moby);
+        cam_moby_update(moby);
         if (moby->alpha < 2) {
-            DeleteMoby((char *)moby);
+            DeleteMoby(moby);
         } else {
             moby->alpha -= 2;
         }
@@ -68,7 +66,7 @@ void flying_fragment_update_pal(Moby *moby)
 }
 
 /* Keep this absolute address as one assembler macro under -G0. */
-extern char g_effect_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l06 __attribute__((sda));
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                                    float, float, int, int, int, int);
 extern void part_spawn_masked_debris_pal(char *, int, void *, int, float, float, float, float);
@@ -80,14 +78,14 @@ extern void part_emit_facing_pal(char *);
 void particle_l06_emitter_update_pal(Moby *moby)
 {
     ParticleEmitter4075Vars *vars = moby->pvars;
-    char *hit;
+    Impact *hit;
     float pos[4];
     moby->alpha = 0x80;
     if (!vars) {
         return;
     }
     hit = (char *)moby_get_hit(moby, 0x4010000, 0);
-    if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
+    if (hit && *(short *)((char *)hit->source + 0xAA) != 0xFE5) {
         if (moby->state == 1) {
             moby_set_byte_on_group(moby->group, 0);
         }
@@ -96,7 +94,7 @@ void particle_l06_emitter_update_pal(Moby *moby)
         pos[2] = 1.0f;
         FastVecAdd(pos, pos, moby->position);
         SpawnExplosion_pal(pos, 1, 25, 20, 20, 20, 45, 1, 1.25f, 20.0f, 1, 1, 0, 0);
-        part_spawn_masked_debris_pal(moby, 0x7F, g_effect_vector, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+        part_spawn_masked_debris_pal(moby, 0x7F, &g_zero_vector_l06, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
         DeleteMoby(moby);
     }

@@ -1,5 +1,7 @@
+#include "names.h"
 /* draw_timed_quad_effects_pal, the PAL copy of DrawTimedQuadEffects: the same C, where rename MeshDrawFourSigns becomes mesh_draw_four_signs_pal; scale age; scale g_effect_lifetime_frames - 30; rewrap g_effect_lifetime_frames. */
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +16,7 @@
 /* A textured quad as draw_world_quad draws it (gfx_init_quad_packet_state fills the same layout). */
 extern RingEntry g_ring_table[10];
 /* These vectors are outside small data even in this unit's G64 profile. */
-extern Vec4 g_camera_l00_position __attribute__((section(".data")));    /* the point the quads face */
+extern CameraSystem g_camera_l00 __attribute__((section(".data")));
 extern float g_ring_growth_rate[] __attribute__((sda));     /* [0]: 1 / ring growth time */
 extern int g_effect_lifetime_frames __attribute__((sda));         /* effect lifetime, frames */
 extern int g_ring_start_alpha __attribute__((sda));         /* ring start alpha */
@@ -40,7 +42,7 @@ extern void mesh_draw_four_signs_pal(Moby *moby, float fade);
 extern void jitter_trail_draw(void);
 
 /* Draws the active rings, growing and fading with age, and a flickering core quad, all
-   facing g_camera_l00_position; the effect fades out over the last 30 frames of its life. */
+   facing g_camera_eye_l00; the effect fades out over the last 30 frames of its life. */
 void draw_timed_quad_effects_pal(Moby *moby)
 {
     WorldQuad quad;
@@ -67,8 +69,8 @@ void draw_timed_quad_effects_pal(Moby *moby)
             fade = 1.0f;
 
         quad.tex0 = GetEffectTextureDescriptor(8);
-        quad.alpha = 0x8000000048ULL;
-        quad.tex1 = 0xFF9000000260ULL;
+        quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+        quad.tex1 = GS_TEX1_SMOOTH;
         quad.clamp = GS_CLAMP_REPEAT;
         quad.uv[0][0] = 0.0f;
         quad.uv[0][1] = 0.0f;
@@ -79,8 +81,8 @@ void draw_timed_quad_effects_pal(Moby *moby)
         quad.uv[3][0] = 1.0f;
         quad.uv[3][1] = 1.0f;
 
-        /* A matrix facing g_camera_l00_position, placed at the moby. */
-        FastVecSub(billboard, &g_camera_l00_position, moby->position);
+        /* A matrix facing g_camera_eye_l00, placed at the moby. */
+        FastVecSub(billboard, g_camera_l00.pos, moby->position);
         vec_scale_to_length(billboard, billboard, 1.0f);
         billboard[3].q = (*(VecQuad *)moby->position);
         FastVecScale(&billboard[2], -1.0f, g_hero.gravity_dir);
@@ -109,7 +111,7 @@ void draw_timed_quad_effects_pal(Moby *moby)
 
         /* The core, normally blended and a little nearer the viewer. */
         quad.tex0 = GetEffectTextureDescriptor(11);
-        quad.alpha = 0x8000000044ULL;
+        quad.alpha = GS_BLEND_MIX | GS_BLEND_FIXED(128);
         quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3]
             = (g_ring_core_color & 0xFFFFFF) | g_ring_core_alpha_bits;
         vec_scale_to_length(&billboard[3], billboard, g_ring_core_view_offset);

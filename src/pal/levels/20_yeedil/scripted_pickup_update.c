@@ -14,15 +14,9 @@ extern CheckpointState g_level_l20_checkpoint;
 extern void group_raise_from_saved_heights(void *);
 extern void hero_exit_vehicle_mode_pal(void *);
 extern void group_lower_save_heights(void *);
-extern char *g_group_l20_member_table;
+extern Moby *g_moby_pool_start_l20;
 extern u8 g_moby_nibble_table[] NOT_SDA;
 extern s32 g_current_map_index[] __attribute__((sda));
-typedef struct {
-    s32 group, timer;
-    f32 inverse_duration;
-    s32 target, parameter;
-    u8 expected_state, flag15, exit_vehicle, flag17;
-} ScriptState;
 
 /* Updates moby class 1352: a scripted pickup. It waits for a linked moby to reach a state, records it in the save data, plays a sound, and finishes after two seconds. */
 void scripted_pickup_update_pal(Moby *self) {
@@ -54,7 +48,7 @@ void scripted_pickup_update_pal(Moby *self) {
     case 1: {
         u16 uid;
 
-        if (*(u8 *)((state->target << 8) + (s32)g_group_l20_member_table + 0x20) == state->expected_state) {
+        if (g_moby_pool_start_l20[state->target].state == state->expected_state) {
             uid = (u16)self->uid;
         } else {
             if (!state->unk_15 || !flag_is_third_pending_set(self))

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
@@ -11,27 +13,12 @@
 #include "game/audio.h"
 #include "game/camera.h"
 
-extern CheckpointState g_level_l17_checkpoint;
 /* switch_l17_update_pal, the PAL copy of switch_l17_update: the same C. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
-
-extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
-
-extern f32 g_effect_spawner_seconds __attribute__((sda));
-
-extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-
-extern s32 g_hit_burst_piece_param __attribute__((sda));
-
-extern s32 g_hit_burst_piece_table_c __attribute__((sda));
-
-extern s32 g_hit_burst_piece_table_b __attribute__((sda));
-
-extern s32 g_hit_burst_piece_table_a __attribute__((sda));
 
 /* Counts the record's own timer down once, then hands the sub-object's four packed
    colour bytes and the measured scale to the level's own setter. */
@@ -41,39 +28,24 @@ void effect_l17_spawner_update(s32 a0);
    gives up its handle, the second one only releases the handle. */
 void hit_l17_burst_update(s32 a0);
 
-extern char *g_moby_l17_pool __attribute__((sda));
-
 /* The 0x30-byte record MoveCtl_Init fills with its defaults. */
 
 /* The object's state record, as far as grulch_init_state_check_hits uses it. Its stores are struct
    members, so the sda float g_grulch_frame_scalar (a fixed scalar) is read ahead of them. */
 
-extern float g_grulch_frame_scalar __attribute__((sda));
-extern u8 g_grulch_init_bytes[4] __attribute__((sda));
-extern u8 g_tether_origin_pos[];
-extern char g_str_returned_null[]; /* "returned null\n" */
-extern void MoveCtl_Init(void *);
-extern void moby_l17_set_group_alert_flag(void *);
-extern int weapon_select_aim_target(void *, int, int, int, float, float);
-extern void STUB_printf(void *, ...);
-
 /* Sets the state record up on the first update (the tuning block in field order), then
    handles damage and keeps a target, falling back to *(u8 * *)g_hero.moby when the record has none. */
 void grulch_init_state_check_hits(u8 *obj);
-
 
 /* The current level, read with the lw macro: absolute in ordinary flow, $gp in a
    delay slot. */
 extern s32 g_current_map_index MACRO_ADDR;
 /* Per-level save nibbles, 0x400 bytes a level, two object ids a byte. */
-extern u8 g_moby_nibble_table[];
 /* Per-level object flags, 16 bytes a level. */
 extern u8 g_moby_group_flags[];
 
 /* Paths: a count, then 16-byte points from 0x10. */
-extern u8 *g_path_l17_table[];
-
-extern s32 hero_l13_set_move_state(s32, s32);
+extern LevelPath *g_paths_l17[];
 
 /* target_pad_update's state record. */
 
@@ -86,14 +58,11 @@ void target_pad_update(u8 *obj);
 
 /* switch_l17_update_pal's state record. */
 typedef struct {
-    s32 path;                   /* 0x0: index into g_path_l17_table, -1 for none */
+    s32 path;                   /* 0x0: index into g_paths_l17, -1 for none */
     f32 marker;                 /* 0x4: point w values equal to it are cleared */
     s32 trigger;                /* 0x8: nonzero activates the object as well */
     f32 phase;                  /* 0xC: colour pulse angle */
 } L17SwitchVars;
-
-/* A path seen from its i-th point, i * 16 bytes in: the points follow a 16-byte header. */
-typedef struct { u8 header[0x10]; f32 x, y, z, w; } L17PathPoint;
 
 /* Starts at a random phase and goes straight to the active state when its level flag
    (g_moby_group_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
@@ -119,9 +88,9 @@ void switch_l17_update_pal(Moby *obj)
             if (vars->path != -1) {
                 s32 i;
 
-                for (i = 0; i < *(s32 *)g_path_l17_table[vars->path]; i++) {
-                    if (((L17PathPoint *)(g_path_l17_table[vars->path] + (i << 4)))->w == vars->marker)
-                        ((L17PathPoint *)(g_path_l17_table[vars->path] + (i << 4)))->w = 0;
+                for (i = 0; i < g_paths_l17[vars->path]->count; i++) {
+                    if (g_paths_l17[vars->path]->points[i].w == vars->marker)
+                        g_paths_l17[vars->path]->points[i].w = 0;
                 }
             }
         } else
@@ -149,9 +118,9 @@ void switch_l17_update_pal(Moby *obj)
             if (vars->path != -1) {
                 s32 i;
 
-                for (i = 0; i < *(s32 *)g_path_l17_table[vars->path]; i++) {
-                    if (((L17PathPoint *)(g_path_l17_table[vars->path] + (i << 4)))->w == vars->marker)
-                        ((L17PathPoint *)(g_path_l17_table[vars->path] + (i << 4)))->w = 0;
+                for (i = 0; i < g_paths_l17[vars->path]->count; i++) {
+                    if (g_paths_l17[vars->path]->points[i].w == vars->marker)
+                        g_paths_l17[vars->path]->points[i].w = 0;
                 }
             }
         }

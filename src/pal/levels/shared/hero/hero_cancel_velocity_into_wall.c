@@ -32,8 +32,8 @@ void hero_cancel_velocity_into_wall_pal(void)
     sceVu0Normalize((int *)vector, (int *)vector);
     value = -g_hero.motion.velocity[0] * vector[0] - g_hero.motion.velocity[1] * vector[1];
     if (value > 0.0f) {
-        FastVecScale((char *)vector, (char *)vector, value);
-        FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, (char *)vector);
+        FastVecScale(vector, vector, value);
+        FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, vector);
         g_hero.motion.velocity[2] -= 0.0432f;
     }
 }

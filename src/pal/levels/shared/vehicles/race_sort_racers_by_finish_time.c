@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -14,8 +15,8 @@ typedef struct RaceSortRacersByFinishTimeVars {
     /* 0x3A0 */ void *unk_3A0;
 } RaceSortRacersByFinishTimeVars;
 
-extern u8 *g_moby_l04_pool;
-extern u8 *g_route_path_table[];
+extern Moby *g_moby_pool_start_l04;
+extern LevelPath *g_paths_l04[];
 extern int g_current_lap[] __attribute__((sda));
 extern int g_race_time_ticks[] __attribute__((sda));
 
@@ -25,7 +26,8 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
     u8 *list[24], **out;
     RaceSortRacersByFinishTimeVars *state = object->pvars;
     Moby *obj;
-    u8 *p, *route;
+    u8 *p;
+    LevelPath *route;
     int *slot = (int *)((u8 *)state + 0x1E4);
     int i, j, n = 1, a, b, k;
     float length, distance;
@@ -35,13 +37,13 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
     list[0] = object;
     for (k = 19; k >= 0; k--, slot++) {
         if (*slot != -1) {
-            obj = g_moby_l04_pool + (*slot << 8);
+            obj = &g_moby_pool_start_l04[*slot];
             p = obj->pvars;
             *out++ = obj;
             n++;
             if (*(int *)(p + 0x1A0) == 0) {
-                route = g_route_path_table[state->unk_1A8];
-                length = (float)*(int *)route * *(float *)(route + 0x1C);
+                route = g_paths_l04[state->unk_1A8];
+                length = (float)route->count * route->points[0].w;
                 distance = length - *(float *)(p + 0x11C) +
                            length * (float)(g_current_lap[0] - *(int *)(p + 0x160));
                 if (distance <= 0.0f) {
@@ -63,7 +65,7 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
                 b = 0;
                 {
                     Moby *obj = list[j];
-                    if (obj->oclass == 0xBBC) {
+                    if (obj->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
                         a = g_race_time_ticks[0];
                     } else if (obj->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) /* moby class 2861: enemy hoverbike */ {
                         a = *(int *)(obj->pvars + 0x1A0);
@@ -71,14 +73,14 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
                 }
                 {
                     Moby *obj = list[j + 1];
-                    if (obj->oclass == 0xBBC) {
+                    if (obj->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
                         b = g_race_time_ticks[0];
                     } else if (obj->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) /* moby class 2861: enemy hoverbike */ {
                         b = *(int *)(obj->pvars + 0x1A0);
                     }
                 }
                 if (b < a) {
-                    u8 *obj = list[j];
+                    Moby *obj = list[j];
                     list[j] = list[j + 1];
                     list[j + 1] = obj;
                 }
@@ -90,7 +92,7 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
         Moby *obj;
         u8 *p;
         obj = list[i];
-        if (obj->oclass == 0xBBC) {
+        if (obj->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             state->unk_320 = i + 1;
             if (i == n - 1) {
                 state->unk_3A0 = 0;

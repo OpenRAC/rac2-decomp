@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "game/gameplay.h"
 #include "game/save.h"
@@ -13,15 +14,15 @@
 #include "pvars/coin_gated.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern char g_request_l06_queue[];
+extern RequestQueue g_request_queue_l06;
 extern char g_str_coin_door_message[];
 extern unsigned char g_door_destroy_flag, g_challenge_mode_flag, g_cheats;
 extern unsigned char g_coin_door_flag NOT_SDA;
-extern int g_object_state_flags_c NOT_SDA, g_coin_door_state;
+extern int g_object_state_flags_c NOT_SDA, g_current_game_mode_l06;
 extern int g_player_bolts MACRO_ADDR;
-extern struct { int pad; int flag; } g_coin_door_flags MACRO_ADDR;
+extern struct { int pad; int flag; } g_weapon_wheel_slot_seven_l06 MACRO_ADDR;
 extern struct { int normal, challenge; } g_coin_door_costs NOT_SDA;
-extern char *g_moby_l06_table;
+extern Moby *g_moby_pool_start_l06;
 extern void STUB_printf(char *);
 extern void snd_play_indexed_us2(int);
 static __inline__ void joint_step(char *obj,char *joint,int index,float speed,float limit)
@@ -47,16 +48,16 @@ void coin_gated_door_update_us2(Moby *obj)
     case 1:
         if(IsPointInCuboid(g_hero.motion.pos,s->cuboid_index)) {
             level_apply_index_for_key(obj);
-            req_push_queue(g_request_l06_queue,0x4a);
-            req_launch_queued(g_request_l06_queue);
+            req_push_queue(&g_request_queue_l06,0x4a);
+            req_launch_queued(&g_request_queue_l06);
             moby_set_state(obj,2,-1);
         }
         break;
     case 2: {
-        g_coin_door_flags.flag=1;
-        if(g_coin_door_state==2) {obj->in_view=0;obj->flags|=1;}
+        g_weapon_wheel_slot_seven_l06.flag=1;
+        if(g_current_game_mode_l06==2) {obj->in_view=0;obj->flags|=1;}
         if(game_is_either_mode_two()) break;
-        g_coin_door_flags.flag=0;
+        g_weapon_wheel_slot_seven_l06.flag=0;
         obj->flags&=0xfffe; obj->in_view=1;
         target[0]=456.0800f;target[1]=251.2400f;target[2]=68.9200f;
         origin[2]=-DEG(120);
@@ -97,16 +98,16 @@ void coin_gated_door_update_us2(Moby *obj)
             text_print_localized_formatted(0x1321,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
             level_apply_index_for_key(obj);
             if(g_pad_state.pressed&PAD_TRIANGLE) {
-                req_push_queue(g_request_l06_queue,0x4b);req_push_queue(g_request_l06_queue,7);req_push_queue(g_request_l06_queue,0x4c);req_launch_queued(g_request_l06_queue);moby_set_state(obj,5,-1);
+                req_push_queue(&g_request_queue_l06,0x4b);req_push_queue(&g_request_queue_l06,7);req_push_queue(&g_request_queue_l06,0x4c);req_launch_queued(&g_request_queue_l06);moby_set_state(obj,5,-1);
             }
         }
         break;
     }
     case 5:
-        g_coin_door_flags.flag=1;
-        if(g_coin_door_state==2) {obj->in_view=0;obj->flags|=1;}
+        g_weapon_wheel_slot_seven_l06.flag=1;
+        if(g_current_game_mode_l06==2) {obj->in_view=0;obj->flags|=1;}
         if(game_is_either_mode_two()) break;
-        g_coin_door_flags.flag=0;obj->in_view=1;obj->flags&=0xfffe;
+        g_weapon_wheel_slot_seven_l06.flag=0;obj->in_view=1;obj->flags&=0xfffe;
         if(obj->group!=255) moby_set_byte_on_group(obj->group,1);
         STUB_printf(g_str_coin_door_message);
         g_coin_door_flag=1;
@@ -122,12 +123,12 @@ void coin_gated_door_update_us2(Moby *obj)
             }
             module_call_table_handler(180);
         }
-        if(s->linked_moby!=-1) *(unsigned char *)(g_moby_l06_table + ((s->linked_moby<<8)+0xbc))=1;
+        if(s->linked_moby!=-1) *(unsigned char *)((u8 *)g_moby_pool_start_l06 + ((s->linked_moby<<8)+0xbc))=1;
         MemcardSave(0,-1);
         DeleteMoby(obj);
         return;
     case 6:
-        if(g_coin_door_state==2) {obj->in_view=0;obj->flags|=1;}
+        if(g_current_game_mode_l06==2) {obj->in_view=0;obj->flags|=1;}
         else {obj->in_view=1;obj->flags&=0xfffe;}
         if(g_door_destroy_flag) {destroy:DeleteMoby(obj);return;}
         break;
@@ -160,9 +161,9 @@ void coin_gated_door_update_us2(Moby *obj)
     }
     if(active) {
         qcopy(origin,obj->position);origin[2]+=2;
-        FastVecSub((char *)delta,(char *)target,(char *)origin);
+        FastVecSub(delta,target,origin);
         yaw=fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),obj->rot[2]);
-        pitch=-fast_arc_tan(vec_length_xy((char *)delta),delta[2]);
+        pitch=-fast_arc_tan(vec_length_xy(delta),delta[2]);
         if(yaw>DEG(90)) yaw=DEG(90);
         else if(yaw< -DEG(90)) yaw= -DEG(90);
         if(pitch>DEG(30)) pitch=DEG(30);

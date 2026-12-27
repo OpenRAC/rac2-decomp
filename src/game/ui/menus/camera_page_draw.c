@@ -16,7 +16,6 @@
  */
 extern void SetupGifPaging(long);
 
-
 void SetupGifPaging(long);
 
 void DoGifPaging(void);
@@ -54,8 +53,6 @@ unsigned long long camera_page_draw(void)
     DoGifPaging();
     return 0;
 }
-
-extern MenuSystem g_menu_system;
 
 extern int resident_helpdesk_screen_update(int);
 

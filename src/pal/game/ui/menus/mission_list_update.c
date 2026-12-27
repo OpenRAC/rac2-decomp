@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "structs/pad.h"
@@ -24,7 +25,7 @@ extern int g_level_page_entry_value[];
 extern int g_loader_state_word;
 extern int g_current_map_index __attribute__((sda));
 extern int g_vram_frame_base __attribute__((sda));
-extern char g_loader_movie[];
+extern RequestQueue g_request_queue;
 
 /* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */
 int mission_list_update_pal(PageMenu *menu)
@@ -125,8 +126,8 @@ int mission_list_update_pal(PageMenu *menu)
                 g_menu_system.action_value = g_map_overlay_state.level;
                 g_menu_system.return_kind = g_menu_system.opened_as;
                 g_loader_state_word = 2;
-                req_push_queue(g_loader_movie, mapped);
-                req_launch_queued(g_loader_movie);
+                req_push_queue(&g_request_queue, mapped);
+                req_launch_queued(&g_request_queue);
                 return 1;
             }
         }

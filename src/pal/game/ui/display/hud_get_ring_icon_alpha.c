@@ -10,7 +10,7 @@
 unsigned int hud_get_ring_icon_alpha_pal(UiHud *owner)
 {
     unsigned int address = (unsigned int)widget_get_colors(owner->ring_slots);
-    return *(unsigned int *)address & 0xff000000u;
+    return *(unsigned int *)address & 0xff000000;
 }
 
 

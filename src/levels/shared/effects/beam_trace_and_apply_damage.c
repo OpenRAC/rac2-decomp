@@ -11,7 +11,7 @@
 
 extern char *spark_trail_create(char *, char *, char *, int);
 extern unsigned char g_ray_weapon_index;
-extern CollisionHit g_collision_result;
+extern CollisionHit g_collision_hit_l00;
 
 /* Shoots a beam from start to end. Whatever it hits takes less damage the farther the hit is from the start. */
 char *beam_trace_and_apply_damage(char *source, char *start, char *end, HitInfo *impactInfo)
@@ -27,11 +27,11 @@ char *beam_trace_and_apply_damage(char *source, char *start, char *end, HitInfo 
     if (CollLine(start, end, 0x10, (int)g_hero.moby, 0) != 0) {
         FastVecSub(ray, end, start);
         vec_scale_to_length(ray, ray, 1.0f);
-        FastVecSub(ray, (char *)g_collision_result.point.f, start);
-        spark_trail_create(start, ray, (char *)g_collision_result.point.f, 1);
-        if (g_collision_result.moby != 0) {
-            baseDamage = (&g_weapon_l00_table[g_ray_weapon_index])->damage;
-            distance = fast_vec_dist((char *)g_collision_result.point.f, start);
+        FastVecSub(ray, g_collision_hit_l00.point.f, start);
+        spark_trail_create(start, ray, (char *)g_collision_hit_l00.point.f, 1);
+        if (g_collision_hit_l00.moby != 0) {
+            baseDamage = (&g_weapon_table_l00[g_ray_weapon_index])->damage;
+            distance = fast_vec_dist(g_collision_hit_l00.point.f, start);
             if (distance < 10.0f) {
                 impactInfo->damage = baseDamage;
             } else if (distance < 14.0f) {
@@ -41,10 +41,10 @@ char *beam_trace_and_apply_damage(char *source, char *start, char *end, HitInfo 
             } else {
                 impactInfo->damage = baseDamage * 0.125f;
             }
-            QueueMobyImpact(g_collision_result.moby, impactInfo);
-            StartAttachedEffect(g_collision_result.moby, 26, source);
+            QueueMobyImpact(g_collision_hit_l00.moby, impactInfo);
+            StartAttachedEffect(g_collision_hit_l00.moby, 26, source);
         }
-        hitObject = g_collision_result.moby;
+        hitObject = g_collision_hit_l00.moby;
     } else {
     FastVecSub(ray, end, start);
     spark_trail_create(start, ray, end, 0);

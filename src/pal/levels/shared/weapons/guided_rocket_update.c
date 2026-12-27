@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -19,10 +21,10 @@
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 
-extern CollisionHit g_collision_result __attribute__((aligned(16)));
-extern char g_camera_l00_position[];
+extern CollisionHit g_collision_hit_l00 __attribute__((aligned(16)));
+extern CameraSystem g_camera_l00;
 extern f32 g_guided_rocket_turn_rate __attribute__((sda));
-extern char *SelectBestTargetInCone(void *, void *, int *, float, float, int, int, int,
+extern Moby *SelectBestTargetInCone(void *, void *, int *, float, float, int, int, int,
                            float, float, float, int, int);
 extern void part_l00_spawn_hit_sparks_pal(void *, int, int);
 extern int StartAttachedEffect_pal(char *, int, int);
@@ -56,8 +58,8 @@ void guided_rocket_update_pal(Moby *rocket)
     Moby *split_rocket;
     GuidedRocketVars *split_vars;
     float *info;
-    float *target_health;
-    float *target_info;
+    TargetInfo *target_health;
+    TargetInfo *target_info;
     float range;
     WeaponRow *cls;
     int lim;
@@ -72,7 +74,7 @@ void guided_rocket_update_pal(Moby *rocket)
     float rnd;
     int ok;
     int bad;
-    int b8;
+    Moby *b8;
     int j1, j2, j3, j5, j6, n;
     VoicePoolRow *se1;
     VoicePoolRow *se2;
@@ -80,7 +82,7 @@ void guided_rocket_update_pal(Moby *rocket)
     int c0;
     int c1;
     int fl;
-    void *cq;
+    HitInfo *cq;
 
     vars = rocket->pvars;
     base = (char *)level_get_slot_body(vars->key, vars->slot_handle);
@@ -127,17 +129,17 @@ void guided_rocket_update_pal(Moby *rocket)
         target = vars->info;
         if (target == 0 || target->state == MOBY_FREE || target->state == MOBY_DELETED
             || target->draw_dist == 0 || !(target->flags & MOBY_IS_TARGET)
-            || ((target_health = moby_get_target_info(target)) != 0 && *target_health <= dist)) {
+            || ((target_health = moby_get_target_info(target)) != 0 && target_health->health <= dist)) {
             bad = 1;
         }
         if (vars->info != 0 && bad == 0) {
             if (vars->timer_18 == 0) {
                 target_info = moby_get_target_info(vars->info);
-                if (target_info != 0) {
-                    FastVecScale(vec_b, fwd, target_info[4]);
-                    FastVecAdd(vec_a, ((char *)vars->info) + 0x10, vec_b);
+                if ((float *)target_info != 0) {
+                    FastVecScale(vec_b, fwd, target_info->aim_height);
+                    FastVecAdd(vec_a, (vars->info) + 0x10, vec_b);
                 } else {
-                    qcopy(vec_a, ((char *)vars->info) + 0x10);
+                    qcopy(vec_a, (vars->info) + 0x10);
                 }
                 dist = missile_steer_toward_target(rocket, vec_a, fwd);
             }
@@ -156,7 +158,7 @@ void guided_rocket_update_pal(Moby *rocket)
         q.flags = 0x10000;
         q.source = rocket;
         q.has_push = 1;
-        q.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->damage;
+        q.damage = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->damage;
         qcopy(q.push.f, vars);
         vec_scale_to_length(q.push.f, q.push.f, 1.0f);
         q.kind = 1;
@@ -191,15 +193,15 @@ void guided_rocket_update_pal(Moby *rocket)
             fl = 0;
         }
         if (CollLine(npos, rocket->position, fl | 0x10, g_hero.moby, cq) != 0) {
-            qcopy(rocket->position, g_collision_result.point.f);
-            part_l00_spawn_hit_sparks_pal(g_collision_result.point.f, 10, vars->bounces_left == 0);
+            qcopy(rocket->position, g_collision_hit_l00.point.f);
+            part_l00_spawn_hit_sparks_pal(g_collision_hit_l00.point.f, 10, vars->bounces_left == 0);
             vars->wants_smoke = 0;
             ok = 0;
-            if ((char *)g_collision_result.moby != 0) {
-                ok = g_collision_result.surface < 1;
+            if ((char *)g_collision_hit_l00.moby != 0) {
+                ok = g_collision_hit_l00.surface < 1;
             }
             if (ok != 0) {
-                info = moby_get_target_info((char *)g_collision_result.moby);
+                info = moby_get_target_info(g_collision_hit_l00.moby);
                 if (info != 0) {
                     if (*(u8 *)((char *)info + 9) == 1) {
                         PlayMobySound(3, 0, rocket);
@@ -209,8 +211,8 @@ void guided_rocket_update_pal(Moby *rocket)
                 } else {
                     PlayMobySound(2, 0, rocket);
                 }
-                if ((char *)g_collision_result.moby == vars->info) {
-                    cls = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]];
+                if ((char *)g_collision_hit_l00.moby == vars->info) {
+                    cls = &g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]];
                     range = cls->damage;
                     if (info != 0 && info[0] <= range) {
                         vars->info = 0;
@@ -218,14 +220,14 @@ void guided_rocket_update_pal(Moby *rocket)
                     }
                 }
                 vars->bounces += 1;
-                lim = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level ? 2 : 3;
+                lim = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level ? 2 : 3;
                 if (vars->bounces >= lim) {
                     rocket->state = 1;
                 }
-                if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
-                    StartAttachedEffect_pal((char *)g_collision_result.moby, 0x41, (int)rocket->parent);
+                if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
+                    StartAttachedEffect_pal((char *)g_collision_hit_l00.moby, 0x41, (int)rocket->parent);
                 } else {
-                    StartAttachedEffect_pal((char *)g_collision_result.moby, 0x16, (int)rocket->parent);
+                    StartAttachedEffect_pal((char *)g_collision_hit_l00.moby, 0x16, (int)rocket->parent);
                 }
             } else {
                 PlayMobySound(2, 0, rocket);
@@ -236,9 +238,9 @@ void guided_rocket_update_pal(Moby *rocket)
                 vars->boost = 2.0f;
             } else {
                 if (ok != 0) {
-                    qcopy(vec_a, (char *)g_collision_result.moby + 0xE0);
+                    qcopy(vec_a, (char *)g_collision_hit_l00.moby + 0xE0);
                 } else {
-                    FastVecScale(vec_a, g_collision_result.normal.f, 0.0009765625f);
+                    FastVecScale(vec_a, g_collision_hit_l00.normal.f, 0.0009765625f);
                     vec_scale_to_length(vec_a, vec_a, 1.0f);
                 }
                 reflect_vector(vars, vars, vec_a);
@@ -253,7 +255,7 @@ void guided_rocket_update_pal(Moby *rocket)
                 vars->timer_18 = 8;
                 vars->is_controlled = 1;
                 vars->frames = 0;
-                if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0 && vars->bounces_left != 0) {
+                if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0 && vars->bounces_left != 0) {
                     vars->bounces_left = 0;
                     gravity_get_up_direction(rocket->position, vec_a, 1);
                     ang = math_random_signed_float_range(DEG(45), DEG(80));
@@ -283,7 +285,7 @@ void guided_rocket_update_pal(Moby *rocket)
                             }
                         }
                         qcopy(split_rocket->position, rocket->position);
-                        b8 = (int)rocket->parent;
+                        b8 = rocket->parent;
                         for (j3 = 0; j3 < 3; j3++) {
                             qcopy((char *)split_rocket + 0xC0 + j3 * 16, (char *)rocket + 0xC0 + j3 * 16);
                         }
@@ -301,14 +303,14 @@ void guided_rocket_update_pal(Moby *rocket)
             if (vars->info == 0) {
                 vars->is_controlled = 0;
             } else {
-                FastVecSub(vec_a, ((char *)vars->info) + 0x10, rocket->position);
+                FastVecSub(vec_a, (vars->info) + 0x10, rocket->position);
                 if (FastVecDot(vars, vec_a) >= 0.0f) {
                     vars->is_controlled = 0;
                 }
             }
         }
         if (vars->info != 0 && (state_bits2 = *(u32 *)&vars->timer_18) == 0) {
-            FastVecSub(vec_a, ((char *)vars->info) + 0x10, rocket->position);
+            FastVecSub(vec_a, (vars->info) + 0x10, rocket->position);
             if (FastVecDot(vars, vec_a) < 0.0f) {
                 vars->is_controlled = 1;
                 vars->timer_18 = 8;
@@ -338,7 +340,7 @@ void guided_rocket_update_pal(Moby *rocket)
             vec_rotate_by_quaternion(rocket->rot_rows[1], rocket->rot_rows[1], vec_a);
         }
         rocket->rot_rows[0][3] = rocket->rot_rows[1][3] = rocket->rot_rows[2][3] = 0.0f;
-        spd = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * PAL_SPEED(PER_SEC(1));
+        spd = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * PAL_SPEED(PER_SEC(1));
         vec_scale_to_length(vars, vars, spd + (0.3f - spd) * dist);
         if (vars->trail_index >= 0) {
             for (n = vars->trail_length - 1; n > 0; n--) {
@@ -355,7 +357,7 @@ void guided_rocket_update_pal(Moby *rocket)
                 if (vars->bounces_left == 0) {
                     sc = 0.25f;
                 }
-                FastVecSub(vec_a, rocket->position, g_camera_l00_position);
+                FastVecSub(vec_a, rocket->position, g_camera_l00.pos);
                 FastVecCross(vec_b, vec_a, rocket->rot_rows[2]);
                 vec_scale_to_length(vec_b, vec_b, sc);
                 FastVecSub(((char **)segs)[vars->trail_index], rocket->position, vec_b);
@@ -401,7 +403,7 @@ void guided_rocket_update_pal(Moby *rocket)
         }
         vars->spin = FastAddRotations(vars->spin, g_guided_rocket_turn_rate * PAL_SPEED(DEG_PER_SEC(1)));
         glow = FastSin(vars->spin) * 0.5f + 0.5f;
-        if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
+        if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
             if (vars->bounces_left != 0) {
                 c0 = 0xFF0A0A;
                 c1 = 0xFF7F7F;

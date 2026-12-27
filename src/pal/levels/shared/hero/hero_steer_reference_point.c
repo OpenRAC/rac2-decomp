@@ -6,16 +6,6 @@
 #include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#ifndef RAC2_T_TI_F41EB487E
-#define RAC2_T_TI_F41EB487E
-#endif
-
-#ifndef RAC2_T_VEC4_F41EB487E
-#define RAC2_T_VEC4_F41EB487E
-#endif
-#ifndef RAC2_T_RESIDENTSTATE_F41EB487E
-#define RAC2_T_RESIDENTSTATE_F41EB487E
-#endif
 
 extern void ref_L00_002B9598_0(int);
 /* initialises three 16-byte records, folds a resident 32-byte quad into the first of them, then for the stored mode 2 runs a four-argument fallback and for mode 1 with a short or low field re-copies the resident quad; finally scales and copies the two remaining records through three more calls */

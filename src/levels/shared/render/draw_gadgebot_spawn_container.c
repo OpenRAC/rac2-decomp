@@ -6,7 +6,6 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "structs/camera.h"
-extern char g_camera_pose_buffer[];
 typedef float ReflectUV[2];
 extern ReflectUV g_reflect_uvs[57];
 extern float g_reflect_vertices[57][4];
@@ -14,7 +13,7 @@ extern float g_reflect_source_vertices[57][4],g_reflect_normals[57][4],g_reflect
 extern short g_reflect_index_table[42][4][2];
 extern int g_effect_l03_texture_id __attribute__((sda)),g_effect_mode_field_a __attribute__((sda)),g_effect_mode_field_b __attribute__((sda)),g_effect_mode_field_c __attribute__((sda)),g_effect_mode_field_d __attribute__((sda)),g_effect_mode_field_e __attribute__((sda)),g_effect_packet_color __attribute__((sda));
 extern float g_reflect_vector_length __attribute__((sda));
-extern CameraSystem g_camera_l03_state;
+extern CameraSystem g_camera_l03;
 
 /* Transform src by the matrix into dst (RAC1 TransformPoint). */
 static inline void TransformPoint(float *dst,void *src,void *m)
@@ -34,13 +33,13 @@ void DrawGadgebotSpawnContainer(Moby *moby){
  scale=moby->scale/ moby->pclass->scale;
  vec_scale_to_length(transform.row[0].f,moby->rot_rows,scale);vec_scale_to_length(transform.row[1].f,moby->rot_rows[1],scale);vec_scale_to_length(transform.row[2].f,moby->rot_rows[2],scale);
  transform.row[3].f[0]=moby->position[0];transform.row[3].f[1]=moby->position[1];transform.row[3].f[2]=moby->position[2];transform.row[3].f[3]=1;
- if(math_fabs(g_camera_l03_state.pos[0]-moby->position[0])<16&&math_fabs(g_camera_l03_state.pos[1]-moby->position[1])<16)near=1;
+ if(math_fabs(g_camera_l03.pos[0]-moby->position[0])<16&&math_fabs(g_camera_l03.pos[1]-moby->position[1])<16)near=1;
  if(near!=0){
  ReflectUV *uv=g_reflect_uvs;
  for(i=0;i<57;i++,uv++){
  verts=g_reflect_vertices;
  transform_vector(verts[i],g_reflect_source_vertices[i],&transform);
- FastVecSub(view_dir.f,verts[i],g_camera_pose_buffer);vec_scale_to_length(view_dir.f,view_dir.f,1);
+ FastVecSub(view_dir.f,verts[i],(char *)g_camera_l03.pos);vec_scale_to_length(view_dir.f,view_dir.f,1);
  transform_vector(vertex_normal.f,g_reflect_normals[i],&transform);
  vec_scale_to_length(vertex_normal.f,vertex_normal.f,g_reflect_vector_length);
  denom=FastVecDot(vertex_normal.f,view_dir.f);FastVecScale(reflection.f,vertex_normal.f,denom+denom);
@@ -64,7 +63,7 @@ void DrawGadgebotSpawnContainer(Moby *moby){
  flags|=(u64)g_effect_mode_field_c<<4;
  flags|=(u64)g_effect_mode_field_d<<6;
  flags|=(u64)g_effect_mode_field_e<<32;
- packet.tex0=texture;packet.tex1=0x0000ff9000000260ULL;packet.alpha=flags;}
+ packet.tex0=texture;packet.tex1=GS_TEX1_SMOOTH;packet.alpha=flags;}
  packet.clamp=0;
  packet.colors[3]=g_effect_packet_color;
  packet.colors[2]=g_effect_packet_color;
@@ -74,7 +73,7 @@ void DrawGadgebotSpawnContainer(Moby *moby){
  do{
  float *center=face_normal.f;
  TransformPoint(center,g_reflect_points[i],&transform);
- FastVecSub(view_dir.f,center,g_camera_pose_buffer);vec_scale_to_length(view_dir.f,view_dir.f,1);
+ FastVecSub(view_dir.f,center,(char *)g_camera_l03.pos);vec_scale_to_length(view_dir.f,view_dir.f,1);
  matrix_mul_vec3(center,g_reflect_centers[i],&transform);
  if(!(0.0f<FastVecDot(view_dir.f,center))){
  short *idx=g_reflect_index_table[i][0];

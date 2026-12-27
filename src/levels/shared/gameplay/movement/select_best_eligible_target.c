@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -7,8 +8,8 @@
 #include "structs/moby_blocks.h"
 #include "game/collision.h"
 
-extern char *g_target_l00_list[];
-extern unsigned char g_cam_follow_matrix[];
+extern Moby *g_target_list_l00[];
+extern CameraSystem g_camera_l00;
 
 extern float hero_score_target_by_heading(char *, float, float, float, float, int *);
 extern float hero_score_target_by_aim_axis(char *, void *, float, float, float, int *, void *);
@@ -21,15 +22,15 @@ char *SelectBestEligibleTarget(void *axis, int type, int occlusion, float range,
     float start[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
     int blocked;
-    char *best = 0;
+    Moby *best = 0;
     Moby *object;
     int index;
     float score, bestScore = 100000000.0f;
 
     if ((char)g_hero.gravity_mode)
-        matrix_from_basis_rows(matrix, g_cam_follow_matrix);
+        matrix_from_basis_rows(matrix, g_camera_l00.matrix[0]);
 
-    for (index = 0; (object = g_target_l00_list[index]) != 0; index++) {
+    for (index = 0; (object = g_target_list_l00[index]) != 0; index++) {
         if (type != -1 && object->pclass->type != type)
             continue;
         if (type == 5) {
@@ -57,5 +58,5 @@ char *SelectBestEligibleTarget(void *axis, int type, int occlusion, float range,
         bestScore = score;
         best = object;
     }
-    return best;
+    return (char *)best;
 }

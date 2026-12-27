@@ -23,7 +23,7 @@ typedef struct {
     float targetAngle;
 } Private8010;
 
-extern char *g_moby_l04_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern char g_str_debug_stub_message[];
 /* Integer and FP parameters retain their order within each EE argument bank. */
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
@@ -58,7 +58,7 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
             for (i = 0; i < 4; i++) {
                 Moby *part;
                 char *part_vars;
-                part = g_moby_l04_pool + (vars->ids[i] << 8);
+                part = &g_moby_pool_start_l04[vars->ids[i]];
                 part_vars = part->pvars;
                 *(int *)(part_vars + 0x5C) |= 1;
                 part->update_dist = 128;
@@ -89,7 +89,7 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
             int i;
             for (i = 0; i < 4; i++) {
                 char *part, *part_vars;
-                part = g_moby_l04_pool + (vars->ids[i] << 8);
+                part = &g_moby_pool_start_l04[vars->ids[i]];
                 part_vars = *(char **)(part + 0x68);
                 /* oldPos is a separate stack vector; subsequent accesses use part. */
                 qcopy_nc(old_pos, part + 0x10);
@@ -147,7 +147,7 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
             int i;
             for (i = 0; i < 4; i++) {
                 char *part, *part_vars;
-                part = g_moby_l04_pool + (vars->ids[i] << 8);
+                part = &g_moby_pool_start_l04[vars->ids[i]];
                 part_vars = *(char **)(part + 0x68);
                 qcopy_nc(old_pos, part + 0x10);
                 moby_transform_joint_to_world(moby_ptr, i, part_pos);

@@ -6,8 +6,6 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "game/save.h"
-extern s32 g_group_max_index[] __attribute__((sda));
-extern s32 moby_is_state_one_cleared_vars(char *);
 extern unsigned char g_game_flag_table[0x100];
 extern int g_challenge_score_words[2];
 extern int g_player_bolts;

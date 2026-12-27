@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
@@ -9,7 +11,7 @@
 
 extern int g_chainblade_story_active __attribute__((sda));
 extern int g_boss_damage_totals[];
-extern float g_camera_l02_position[4];
+extern CameraSystem g_camera_l02;
 extern void brawler_advance_damage_stage(char *);
 extern void arena_set_current_boss(void *, void *);
 extern void chainblade_reset_to_idle(char *);
@@ -48,7 +50,7 @@ void chainblade_handle_hits(Moby *self) {
         chainblade_reset_to_idle(self);
     }
     if (self->in_view) {
-        if (fast_vec_dist(self->position, g_camera_l02_position) < 60.0f) {
+        if (fast_vec_dist(self->position, g_camera_l02.pos) < 60.0f) {
             moby_update_ground_check(self);
             self->shadow_range = 0x38;
         }
@@ -62,7 +64,7 @@ void chainblade_handle_hits(Moby *self) {
             {
                 Moby *source = damage->source;
                 if (source) {
-                    if (source->oclass == 0xC89 /* moby class 3209 */ || source->oclass == 0xBFE /* moby class 3070 */)
+                    if (source->oclass == MOBY_CLASS_HOMING_SHOT_2 || source->oclass == MOBY_CLASS_HOMING_MISSILE)
                         damage->damage *= 0.3f;
                 }
             }
@@ -73,7 +75,7 @@ void chainblade_handle_hits(Moby *self) {
                 self->collision = self->pclass->collision;
             {
                 Moby *source = (void *)state->info.attacker;
-                if (source && source->oclass != 0x47 /* moby class 71 */ && source->oclass != 0)
+                if (source && source->oclass != MOBY_CLASS_WRENCH && source->oclass != MOBY_CLASS_RATCHET)
                     g_chainblade_story_active = 0;
             }
             if (self->behavior == 4) {
@@ -90,7 +92,7 @@ void chainblade_handle_hits(Moby *self) {
             if (source && source->state != MOBY_FREE &&
                 source->state != MOBY_DELETED && source->state >= 3) {
                 brawler_advance_damage_stage(source);
-                arena_set_current_boss(self->parent, (void *)state->boss);
+                arena_set_current_boss(self->parent, state->boss);
             }
             chainblade_reset_to_idle(self);
         }

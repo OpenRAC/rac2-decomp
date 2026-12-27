@@ -13,8 +13,8 @@ extern float math_step_spring_damper_stored(float, float, char *, float, float, 
 extern f32 ApproachValue(char *,float,float);
 extern int FastDecTimer(char *);
 extern int g_current_map_index MACRO_ADDR;
-extern short *g_turn_state_table[];
-extern char *g_moby_array_base MACRO_ADDR;
+extern short *g_moby_group_lists_l00[];
+extern Moby *g_moby_pool_start_l00 MACRO_ADDR;
 
 /* Per-frame swing shot update: eases the height and distance, turns the camera toward the next swing
    node (or the hero's facing) with a spring and places the camera behind it. */
@@ -29,7 +29,7 @@ void cam_swingshot_update_pal(char *moby)
  TargetCameraFollow *part=&vars->follow;
  char *angle=&vars->yaw;
  Moby *swing_moby;
- char *best;
+ Moby *best;
  Moby *candidate;
  char *turn;
  float height,dist,v,score,closest;
@@ -50,20 +50,20 @@ void cam_swingshot_update_pal(char *moby)
   } else {
    turn=angle+4; best=0; closest=1000.0f;
    swing_moby=g_hero.swing_target_moby;
-   list=g_turn_state_table[swing_moby->group];
+   list=g_moby_group_lists_l00[swing_moby->group];
    if(list) do {
-    candidate=g_moby_array_base+(*list&0x7FFF)*0x100;
+    candidate=&g_moby_pool_start_l00[*list&0x7FFF];
     if(candidate!=swing_moby && (candidate->oclass==MOBY_CLASS_SWINGSHOT_NODE_2 || candidate->oclass==MOBY_CLASS_SWINGSHOT_NODE)) {
      FastVecSub(diff,candidate->position,swing_moby->position);
      vec_scale_to_length(unit,diff,1.0f);
      axis[0]=FastCos(g_hero.motion.rot[2]);
      axis[1]=FastSin(g_hero.motion.rot[2]);axis[2]=0.0f;
-     v=FastVecDot(unit,(char *)axis);
+     v=FastVecDot(unit,axis);
      if(v>0.0f) {score=FastVecLength(diff)-v*10.0f;if(score<closest){best=candidate;closest=score;}}
     }
    } while(*list++>=0);
    if(best) {
-    FastVecSub(diff,best+0x10,swing_moby->position);
+    FastVecSub(diff,best->position,swing_moby->position);
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,fast_arc_tan(*(float *)diff,*(float *)(diff+4)),turn,0.00125f,0.175f,0.0f);
    } else if(part->use_hero_moby_yaw==1)
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,part->hero_moby->rot[2],turn,0.00125f,0.175f,0.0f);

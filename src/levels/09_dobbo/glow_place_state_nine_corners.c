@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "structs/camera.h"
 #include "enums/level.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -6,9 +8,9 @@
 #include "globals/glow_context.h"
 
 extern int g_current_map_index[] __attribute__((sda));
-extern GlowContext g_glow_context;
+extern ScenePlaybackState g_scene_playback_state_l09;
 extern char g_glow_dest_buffer[];
-extern Vec4f g_camera_l09_position __attribute__((nosda));
+extern CameraSystem g_camera_l09 __attribute__((nosda));
 extern float g_glow_rotation __attribute__((sda));
 extern Vec4f g_glow_corner_vectors[4] __attribute__((sda));
 
@@ -23,29 +25,29 @@ void glow_place_state_nine_corners(void) {
         return;
     minimum = -1;
     index = 0;
-    if (g_glow_context.mode == 3) {
+    if (g_scene_playback_state_l09.selected == 3) {
         minimum = 1;
         index = 2;
     }
-    object = g_glow_context.object;
+    object = g_scene_playback_state_l09.objects[3];
     if (minimum != -1) {
-        if (g_glow_context.frame >= minimum && maximum >= g_glow_context.frame) {
+        if (g_scene_playback_state_l09.frame >= minimum && maximum >= g_scene_playback_state_l09.frame) {
             {
-                g_glow_context.dest = g_glow_dest_buffer;
+                g_scene_playback_state_l09.capture = g_glow_dest_buffer;
                 qzero_nc(&rotation);
                 rotation.z = g_glow_rotation;
                 euler_rotation_basis(matrix, &rotation);
                 for (i = 0; i < 4; i++) {
-                    matrix_mul_vec3(g_glow_context.dest + 0x20 + i * 16, &g_glow_corner_vectors[i], matrix);
-                    FastVecAdd(g_glow_context.dest + 0x20 + i * 16, g_glow_context.dest + 0x20 + i * 16, object + 0x10);
-                    FastVecSub(&temp, &g_camera_l09_position, g_glow_context.dest + 0x20 + i * 16);
+                    matrix_mul_vec3(g_scene_playback_state_l09.capture + 0x20 + i * 16, &g_glow_corner_vectors[i], matrix);
+                    FastVecAdd(g_scene_playback_state_l09.capture + 0x20 + i * 16, g_scene_playback_state_l09.capture + 0x20 + i * 16, object + 0x10);
+                    FastVecSub(&temp, g_camera_l09.pos, g_scene_playback_state_l09.capture + 0x20 + i * 16);
                     vec_scale_to_length(&temp, &temp, 0.05f);
-                    FastVecAdd(g_glow_context.dest + 0x20 + i * 16, g_glow_context.dest + 0x20 + i * 16, &temp);
+                    FastVecAdd(g_scene_playback_state_l09.capture + 0x20 + i * 16, g_scene_playback_state_l09.capture + 0x20 + i * 16, &temp);
                 }
-                *(int *)(g_glow_context.dest + 0x68) = g_glow_context.values[index];
+                *(int *)(g_scene_playback_state_l09.capture + 0x68) = (s32)g_scene_playback_state_l09.objects[index];
             }
             return;
         }
-        g_glow_context.dest = 0;
+        g_scene_playback_state_l09.capture = 0;
     }
 }

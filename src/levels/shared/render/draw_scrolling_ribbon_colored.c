@@ -1,14 +1,16 @@
+#include "names.h"
 /* Adapted from OpenRAC/rac1-decomp walloper_and_beam_effects.c (GPL-3.0):
  * draw_scrolling_ribbon_colored, after func_L00_003973E8 in this repository.
  */
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern float g_ribbon_core_scroll_u __attribute__((sda));
 extern float g_ribbon_width_scale __attribute__((sda));
 extern int g_ribbon_l00_core_texture_2 __attribute__((sda));
@@ -29,8 +31,8 @@ void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, floa
 
     core.tex0 = GetEffectTextureDescriptor(g_ribbon_l00_core_texture_2);
     coreColor = g_ribbon_l00_core_color_3 | (coreAlpha << 24);
-    core.alpha = 0x8000000048ULL;
-    core.tex1 = 0xFF9000000260ULL;
+    core.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    core.tex1 = GS_TEX1_SMOOTH;
     core.clamp = GS_CLAMP_REPEAT;
     core.colors[3] = coreColor;
     core.colors[2] = coreColor;
@@ -64,7 +66,7 @@ void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, floa
     core.uv[3][0] = g_ribbon_core_scroll_u + 1.0f;
     core.uv[3][1] = 1;
 
-    FastVecSub(&eye, points, g_camera_l00_position);
+    FastVecSub(&eye, points, g_camera_l00.pos);
     FastVecSub(&tangent, points + 1, points);
     FastVecCross(&normal, &tangent, &eye);
     initialLength = FastVecLength(&normal);
@@ -75,7 +77,7 @@ void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, floa
     FastVecSub(core.corners[1], points, &normal);
 
     for (i = 1; i < count - 1; i++) {
-        FastVecSub(&eye, points + i, g_camera_l00_position);
+        FastVecSub(&eye, points + i, g_camera_l00.pos);
         FastVecSub(&tangent, points + i + 1, points + i);
         FastVecCross(&normal, &tangent, &eye);
         length = FastVecLength(&normal);
@@ -100,8 +102,8 @@ void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, floa
     }
 
     for (i = 0; i < count - 1; i++) {
-        FastVecSub(&firstRay, points + i, g_camera_l00_position);
-        FastVecSub(&lastRay, points + i + 1, g_camera_l00_position);
+        FastVecSub(&firstRay, points + i, g_camera_l00.pos);
+        FastVecSub(&lastRay, points + i + 1, g_camera_l00.pos);
         firstLength = FastVecLength(&firstRay);
         lastLength = FastVecLength(&lastRay);
         if (lastLength < firstLength) {
@@ -114,13 +116,13 @@ void DrawScrollingRibbonColored(Vec4 *points, int coreAlpha, int haloAlpha, floa
         } else {
             FastVecScale(&firstRay, &firstRay, lastLength / firstLength);
         }
-        FastVecAdd(&first, g_camera_l00_position, &firstRay);
-        FastVecAdd(&last, g_camera_l00_position, &lastRay);
+        FastVecAdd(&first, g_camera_l00.pos, &firstRay);
+        FastVecAdd(&last, g_camera_l00.pos, &lastRay);
         FastVecSub(&tangent, &last, &first);
         FastVecScale(&extension, &tangent, extend);
         FastVecSub(&first, &first, &extension);
         FastVecAdd(&last, &last, &extension);
-        FastVecSub(&toEye, g_camera_l00_position, &first);
+        FastVecSub(&toEye, g_camera_l00.pos, &first);
         FastVecCross(&normal, &toEye, &tangent);
         haloLength = FastVecLength(&normal);
         if (haloLength != 0)

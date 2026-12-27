@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
 #include "game/audio.h"
@@ -6,10 +7,10 @@
 
 extern int g_moby_array_cursor __attribute__((sda));
 extern int g_moby_spawn_counter __attribute__((sda));
-extern Moby *g_moby_l19_array MACRO_ADDR;
+extern Moby *g_moby_pool_start_l19 MACRO_ADDR;
 extern Moby *g_moby_array_limit MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern int g_warp_triggered_flags[] MACRO_ADDR;
+extern int g_scene_trigger_flag_l19[] MACRO_ADDR;
 extern void value_set_entry_by_index_us2(int, int);
 
 /* USA v2.00's own function, no v1.01 twin: walks the moby list 40 entries per call, counting live
@@ -22,19 +23,19 @@ int moby_scan_award_when_cleared_us2(void)
 
     if (g_item_enabled_flags[ITEM_COMMANDO_SUIT] == 0) {
         for (i = 0; i < 40; i++) {
-            moby = g_moby_l19_array + g_moby_array_cursor;
-            if (moby->oclass == 0x11C7 || moby->oclass == 0x1266 || moby->oclass == MOBY_CLASS_ARCTIC_LEVIATHAN) {
+            moby = g_moby_pool_start_l19 + g_moby_array_cursor;
+            if (moby->oclass == MOBY_CLASS_BREAKABLE_PICKUP_SPAWNER || moby->oclass == MOBY_CLASS_HOMING_COLLECTIBLE || moby->oclass == MOBY_CLASS_ARCTIC_LEVIATHAN) {
                 if (moby != 0 && moby->state != MOBY_FREE && moby->state != MOBY_DELETED)
                     g_moby_spawn_counter++;
             }
             g_moby_array_cursor++;
-            if (g_moby_l19_array + g_moby_array_cursor >= g_moby_array_limit) {
+            if (g_moby_pool_start_l19 + g_moby_array_cursor >= g_moby_array_limit) {
                 if (g_moby_spawn_counter == 0) {
                     if (g_item_enabled_flags[ITEM_COMMANDO_SUIT] == 0) {
                         g_item_enabled_flags[ITEM_COMMANDO_SUIT] = 1;
                         snd_play_from_global_bank(1, 0, 0);
                         value_set_entry_by_index_us2(0x1233, -1);
-                        g_warp_triggered_flags[0] = 1;
+                        g_scene_trigger_flag_l19[0] = 1;
                     }
                     return 1;
                 }

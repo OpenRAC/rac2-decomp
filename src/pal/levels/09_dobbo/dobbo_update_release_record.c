@@ -1,25 +1,20 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "enums/level.h"
 #include "pvars/wandering.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
-extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
-extern s32 g_release_effect_state __attribute__((sda));
 extern s32 g_release_busy_flag __attribute__((sda));
-extern char *g_moby_record_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l09 __attribute__((sda));
 extern s32 g_current_map_index;
 extern void dobbo_wandering_init_vars(void);
 extern void dobbo_alert_wandering_group(char *moby);
 extern void dobbo_destroy_with_debris(char *moby);
 extern s32 weapon_select_aim_target(char *moby, s32 a1, s32 a2, s32 a3, f32 f12, f32 f13);
-extern char g_camera_l09_position[];
-extern s32 g_max_l09_group_id;
-extern u8 *D_L09_001B285C_1;
-extern s32 g_dobbo_glow_colors[2];
-extern s32 g_frame_l09_counter;
+extern CameraSystem g_camera_l09;
 
 /* Releases the record the sub-object holds once the resident mode word says 9, then
    rebuilds the sub-object's effect. */
@@ -33,7 +28,7 @@ void dobbo_update_release_record_pal(char *moby) {
         dobbo_wandering_init_vars();
     }
     if (self->in_view != 0) {
-        if (fast_vec_dist(self->position, g_camera_l09_position) < 24.0f) {
+        if (fast_vec_dist(self->position, g_camera_l09.pos) < 24.0f) {
             moby_update_ground_check(self);
             self->shadow_range = 0x16;
         }
@@ -42,7 +37,7 @@ void dobbo_update_release_record_pal(char *moby) {
     if (g_current_map_index == LEVEL_DOBBO) {
         idx = vars->reaction.attacker_slot;
         if (idx != -1) {
-            if (moby_is_hero_or_special(g_moby_record_table + (idx << 8)) == 0) {
+            if (moby_is_hero_or_special(&g_moby_pool_start_l09[idx]) == 0) {
                 g_release_busy_flag = 0;
             }
             vars->reaction.attacker_slot = -1;

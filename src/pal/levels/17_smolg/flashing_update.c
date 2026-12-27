@@ -10,14 +10,14 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 
-extern s32 g_flashing_frame;
+extern s32 g_level_frame_count_alt3;
 
 /* Scales the level's shared word by the object's own signed halfword, takes it modulo
    sixty and paints the object with 0x80FFFFFF when the remainder is under fifteen and
    with 0x80404040 otherwise; then it sets the sub-object's two flag words. */
 void flashing_update_pal(Moby *moby)
 {
-    s32 counter = g_flashing_frame;
+    s32 counter = g_level_frame_count_alt3;
     s32 period = 50;
     s32 value = moby->uid;
     s32 dark_color = 0x80404040;

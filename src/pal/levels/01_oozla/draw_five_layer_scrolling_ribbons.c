@@ -29,8 +29,8 @@ void draw_five_layer_scrolling_ribbons_pal(Moby *moby)
     float step_scale = 2.0f;
     float increment;
     q.tex0 = GetEffectTextureDescriptor(vars->unk_78 + 63);
-    q.tex1 = 0xFF9000000260UL;
-    q.alpha = 0x8000000044UL;
+    q.tex1 = GS_TEX1_SMOOTH;
+    q.alpha = GS_BLEND_MIX | GS_BLEND_FIXED(128);
     q.clamp = GS_CLAMP_REPEAT;
     scale = moby->scale / moby->pclass->scale;
     vars->unk_74 -= (vars->unk_68 * 0.020000001f) / step_scale;

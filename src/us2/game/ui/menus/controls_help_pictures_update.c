@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "game/gameplay.h"
 #include "structs/disc_table.h"
 
@@ -11,7 +12,6 @@ typedef struct {
     unsigned int first, second;
     int index, pending;
 } Handles;
-extern short g_sequence_active_flag;
 extern int g_menu_selection_input_state;
 extern DiscTable g_disc_table;
 
@@ -21,7 +21,7 @@ int controls_help_pictures_update_us2(Handles *handles)
     switch (handles->state) {
     case 0:
         if (handles->first != 0) {
-            if (g_sequence_active_flag != 0)
+            if (g_music_state.read_state != 0)
                 break;
             {
                 int offset = g_disc_table.menu_base;
@@ -36,13 +36,13 @@ int controls_help_pictures_update_us2(Handles *handles)
         }
         break;
     case 1:
-        if (g_sequence_active_flag != 0)
+        if (g_music_state.read_state != 0)
             break;
         handles->state = 2;
         break;
     case 2:
         if (handles->second != 0) {
-            if (g_sequence_active_flag != 0)
+            if (g_music_state.read_state != 0)
                 break;
             {
                 int offset = g_disc_table.menu_base;
@@ -57,7 +57,7 @@ int controls_help_pictures_update_us2(Handles *handles)
         }
         break;
     case 3:
-        if (g_sequence_active_flag != 0)
+        if (g_music_state.read_state != 0)
             break;
         handles->state = 4;
         break;

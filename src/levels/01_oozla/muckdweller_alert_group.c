@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
@@ -11,9 +13,9 @@
 #include "game/hero.h"
 #include "game/animation.h"
 
-extern char *g_moby_l01_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l01 __attribute__((sda));
 
-extern u16 *g_group_list_table[];
+extern u16 *g_moby_group_lists_l01[];
 
 /* Raises the measured flag on every record of the table the object's selector names. */
 /* Sets a flag on every Mutant Muckdweller in this object's group. */
@@ -24,11 +26,11 @@ void muckdweller_alert_group(Moby *moby) {
 
     if (moby->group == 0xFF)
         return;
-    group_list = g_group_list_table[moby->group];
+    group_list = g_moby_group_lists_l01[moby->group];
     if (group_list == 0)
         return;
     member = group_list;
-    moby_base = (s32)g_moby_l01_table;
+    moby_base = (s32)g_moby_pool_start_l01;
     do {
         u32 offset = (*(u16 *)member & 0x7FFF) << 8;
 
@@ -39,9 +41,7 @@ void muckdweller_alert_group(Moby *moby) {
     } while (*member++ >= 0);
 }
 
-
-extern u8 *g_swamp_patrol_positions __attribute__((sda));
-
+extern Cuboid *g_cuboids_l01 __attribute__((sda));
 
 /* Picks the farthest of up to three points from the hero and gives its position and ground height. */
 void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
@@ -55,9 +55,9 @@ void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
         s32 index = *index_ptr;
 
         if (index != -1) {
-            u8 *base = g_swamp_patrol_positions;
+            Cuboid *base = g_cuboids_l01;
 
-            qcopy_nc(&point, base + index * 128 + 0x30);
+            qcopy_nc(&point, (unsigned char *)&base->position[index * 32]);
             distance = vec_distance_xy(&point, g_hero.motion.pos);
             if (*(f32 *)(out + 0xC) < distance) {
                 qcopy_nc(out, &point);
@@ -73,8 +73,6 @@ extern f32 level_get_water_height(void);
 extern f32 g_muckdweller_ease_offset __attribute__((sda));
 extern f32 g_muckdweller_back_speed __attribute__((sda));
 extern f32 g_muckdweller_forward_speed __attribute__((sda));
-extern f32 g_muckdweller_unused_float_a __attribute__((sda));
-extern f32 g_muckdweller_unused_float_b __attribute__((sda));
 extern f32 g_muckdweller_scale_param __attribute__((sda));
 extern f32 g_muckdweller_angle_x_degrees __attribute__((sda));
 extern f32 g_muckdweller_angle_y_degrees __attribute__((sda));
@@ -203,7 +201,7 @@ void UpdateOozlaTiltingLift(Object *obj) {
  }
 }
 
-extern u8 *g_path_l01_table[] NOT_SDA;
+extern LevelPath *g_paths_l01[] NOT_SDA;
 extern u8 g_muckdweller_init_data[] SDATA(D_L01_001B0900);
 
 /* Sets up the Muckdweller when it appears: its speeds, timers and path points, and its first animation. */
@@ -241,11 +239,11 @@ void muckdweller_init(Moby *obj) {
     vec_copy(vars->home, obj->position);
     vars->timer_3D8 = 0;
     if (vars->chase_path != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[vars->chase_path]);
+        path_l01_compute_segment_lengths(g_paths_l01[vars->chase_path]);
     }
     idx = vars->start_path;
     if (idx != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[idx]);
+        path_l01_compute_segment_lengths(g_paths_l01[idx]);
     }
     qcopy(vars->target_2B0, obj->position);
     vars->unk_2C0 = 0.3f;

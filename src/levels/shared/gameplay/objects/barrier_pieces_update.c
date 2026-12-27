@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "enums/level.h"
 #include "pvars/barrier_pieces.h"
@@ -140,15 +141,17 @@ void barrier_pieces_update(Moby *obj) {
             u16 *list;
             u8 *entity,*inst;
             Moby *created;
-            u8 *scan, *rec, *found, *end;
-            Moby *hit;
+            u8 *scan, *rec;
+            Impact *found;
+            u8 *end;
+            Impact *hit;
             hit=0;
             for(i=0;i<ctl->piece_count;i++) {
                 if(!((ControllerPrefix *)ctl)->children[i]) continue;
                 found=moby_get_hit(((ControllerPrefix *)ctl)->children[i],0x80000,0);
                 if(!found) continue;
-                hit=found;
-                if(ctl->timer || !(hit->scale<ctl->hits_left)) continue;
+                hit=(unsigned char *)found;
+                if(ctl->timer || !(hit->damage<ctl->hits_left)) continue;
                 for(list=g_barrier_tie_group_table[ctl->nearest];list && ((s16)list[-1]>=0 || list==g_barrier_tie_group_table[ctl->nearest]);list++) {
                     index=*list&0x7fff;
                     entity=g_barrier_tie_matrix_table+index*64;
@@ -253,7 +256,7 @@ void barrier_pieces_update(Moby *obj) {
                 }
             }
             if(fast_dec_word_timer(&ctl->timer) && hit) {
-                ApproachValue(&ctl->hits_left,0.0f,hit->scale);
+                ApproachValue(&ctl->hits_left,0.0f,hit->damage);
                 if(ctl->hits_left==0.0f) {
                     obj->state=2;
                     break;

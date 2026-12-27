@@ -4,7 +4,7 @@
 #include "game/save.h"
 #include "game/moby.h"
 
-extern int g_collection_progress_flag;
+extern int g_scene_trigger_flag_l00;
 extern int g_voice_line_cooldown __attribute__((sda));
 extern u8 g_progress_flag;
 extern u8 g_item_enabled_flags[] __attribute__((sda));
@@ -17,7 +17,7 @@ void hero_play_voice_line_for_progress(void)
     int selector;
     int flag;
 
-    if (g_collection_progress_flag == 0)
+    if (g_scene_trigger_flag_l00 == 0)
         return;
     if (fast_dec_word_timer((char *)&g_voice_line_cooldown) == 0)
         return;
@@ -34,6 +34,6 @@ void hero_play_voice_line_for_progress(void)
         msg_box_show_short_text_id(0x1B8F, -1);
     if (g_item_enabled_flags[ITEM_NONE] != 0)
         msg_box_show_short_text_id(0x1B8F, -1);
-    g_collection_progress_flag = 0;
+    g_scene_trigger_flag_l00 = 0;
     g_voice_line_cooldown = 300;
 }

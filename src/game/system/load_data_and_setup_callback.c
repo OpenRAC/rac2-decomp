@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/request_queue.h"
+#include "structs/memcard.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "enums/game_mode.h"
@@ -16,47 +18,43 @@
 #include "vector_math.h"
 #include "globals/scene_playback_state.h"
 #include "globals/view_params.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 #include "globals/dialogue_talk_state.h"
 
-extern char g_loader_movie[];
+extern RequestQueue g_request_queue;
 extern int g_loader_state_word __attribute__((sda));
 extern short g_load_slot_flags[];
-extern int g_modal_state_word[];
 extern void game_set_stored_value_pair(void (*)(void), int);
 extern void menu_flag_current_entry(void);
 
 /* Loads a data file into the shared buffer and sets up a callback and two flags for the next screen. */
 void load_data_and_setup_callback(void)
 {
-    char *buffer = g_loader_movie;
+    RequestQueue *buffer = &g_request_queue;
     g_loader_state_word = 1;
     req_push_queue(buffer, 21);
     req_launch_queued(buffer);
     game_set_stored_value_pair(menu_flag_current_entry, 0);
     g_load_slot_flags[0] = 1;
-    g_modal_state_word[0] = 0;
+    g_memcard_state.save_requests = 0;
 }
 
 /* Cutscene state: cleared whole when a cutscene starts. */
 typedef struct { char pad[0xC]; unsigned char n; char padD[0x3B]; int slots[1]; } CutsceneParts;
 typedef struct { char pad[0x24]; CutsceneParts *parts; } CutsceneMoby;
-/* Retail never puts the moby or data load in a delay slot: both are read at an
-   offset from an earlier small-data name, taken here as the word before them. */
-typedef struct { int unk0; char *moby; void *data; } CutsceneTalk;
 
 extern ScenePlaybackState g_scene_playback_state;
 extern ViewParams g_view_params;
 extern MenuSystem g_menu_system;
 extern DialogueTalkState g_dialogue_talk_state MACRO_ADDR;
-extern LoaderMemory g_loader_memory;
-extern float g_cutscene_camera_scale, g_cutscene_camera_blend, g_mode_fade_scale, g_screen_fade;
-extern int g_current_map_index, g_current_game_mode, g_screen_flash_alpha, g_cutscene_active_flag, g_cutscene_letterbox_progress;
+extern LevelMemory g_level_memory;
+extern float g_cutscene_camera_scale, g_cutscene_camera_blend, g_mode_fade_scale, g_black_fade;
+extern int g_current_map_index, g_current_game_mode, g_white_fade, g_cutscene_active_flag, g_cutscene_letterbox_progress;
 extern int g_packet_buffer_size[] __attribute__((sda));
-extern char *g_moby_pool_end;
+extern Moby *g_moby_pool_end;
 extern int g_scene_played_bits[];
-extern char g_cutscene_scratch_d[] MACRO_ADDR, g_cutscene_scratch_a[] MACRO_ADDR, g_cutscene_scratch_b[] MACRO_ADDR, g_cutscene_scratch_c[] MACRO_ADDR;
-extern char g_cutscene_scratch_state[], g_cutscene_buffer[];
+extern char g_cutscene_scratch_d[] MACRO_ADDR, g_big_head_manipulator[] MACRO_ADDR, g_pulsing_glow_record_default[] MACRO_ADDR, g_pulsing_glow_record_alt[] MACRO_ADDR;
+extern char g_glow_records[], g_startup_anim_slots[];
 extern void (*g_cutscene_end_callback)(int);
 extern int g_cutscene_end_callback_arg, g_requested_game_mode;
 extern int g_movie_state_flags[];
@@ -80,7 +78,7 @@ void cutscene_start(int cutscene_id)
 
     if ((unsigned)cutscene_id < 0xB1)
         *(g_scene_played_bits + ((unsigned)cutscene_id >> 2)) |= 1 << (cutscene_id & 31);
-    req_mark_queued_in_flag_table(g_loader_movie);
+    req_mark_queued_in_flag_table(&g_request_queue);
     index = cutscene_map_id_to_index(cutscene_id);
     if (index < 0)
         return;
@@ -88,12 +86,12 @@ void cutscene_start(int cutscene_id)
     snd_pump_music_and_disc_read(0);
     FastMemSet(&g_scene_playback_state, 0, 0x1D0);
     FastMemSet(g_cutscene_scratch_d, 0, 0x40);
-    FastMemSet(g_cutscene_scratch_a, 0, 0x40);
-    FastMemSet(g_cutscene_scratch_state, 0, 0x40);
-    FastMemSet(g_cutscene_scratch_state + 0x40, 0, 0x40);
-    FastMemSet(g_cutscene_scratch_b, 0, 0x40);
-    FastMemSet(g_cutscene_scratch_c, 0, 0x40);
-    buffer_ptr = g_cutscene_buffer;
+    FastMemSet(g_big_head_manipulator, 0, 0x40);
+    FastMemSet(g_glow_records, 0, 0x40);
+    FastMemSet(g_glow_records + 0x40, 0, 0x40);
+    FastMemSet(g_pulsing_glow_record_default, 0, 0x40);
+    FastMemSet(g_pulsing_glow_record_alt, 0, 0x40);
+    buffer_ptr = g_startup_anim_slots;
     for (i = 0; i < 7; i++) {
         char *entry = buffer_ptr;
         buffer_ptr += 0x40;
@@ -109,12 +107,12 @@ void cutscene_start(int cutscene_id)
     else
         mem_top = g_packet_buffer_size[0] - 0x40000;
     g_packet_buffer_size[0] = mem_top;
-    g_scene_playback_state.start = g_loader_memory.start + mem_top;
-    g_scene_playback_state.destination = g_loader_memory.end + mem_top;
+    g_scene_playback_state.start = g_level_memory.draw_lists[0] + mem_top;
+    g_scene_playback_state.destination = g_level_memory.draw_lists[1] + mem_top;
     subtitle_clear_state();
-    g_screen_fade = 1.0f;
+    g_black_fade = 1.0f;
     g_current_game_mode = GAME_MODE_CUTSCENE;
-    g_screen_flash_alpha = 0;
+    g_white_fade = 0;
     g_mode_fade_scale = 0;
     if ((int)g_hero.moby) {
         stub_empty_8(0x61, 2);
@@ -123,7 +121,7 @@ void cutscene_start(int cutscene_id)
     }
     if (g_dialogue_talk_state.moby)
         ((Moby *)g_dialogue_talk_state.moby)->flags |= 1;
-    if ((char *)g_menu_system.scene_moby)
+    if (g_menu_system.scene_moby)
         ((Moby *)g_menu_system.scene_moby)->flags |= 1;
     g_cutscene_active_flag = 1;
     g_cutscene_letterbox_progress = 52;
@@ -172,7 +170,7 @@ void cutscene_end(void)
     FadeToBlack(6);
     g_cutscene_active_flag = 0;
     g_cutscene_letterbox_progress = 0;
-    g_screen_flash_alpha = 0;
+    g_white_fade = 0;
     g_mode_fade_scale = 0;
     cam_set_transition_frames(6.0f);
     game_reset_frame_counters();
@@ -208,12 +206,12 @@ void cutscene_end(void)
     }
     if (g_dialogue_talk_state.moby)
         ((Moby *)g_dialogue_talk_state.moby)->flags &= 0xFFFE;
-    if ((char *)g_menu_system.scene_moby) {
+    if (g_menu_system.scene_moby) {
         ((Moby *)g_menu_system.scene_moby)->flags &= 0xFFFE;
         g_menu_system.scene_moby = 0;
     }
     if (g_dialogue_talk_state.moby) {
-        char *moby = g_dialogue_talk_state.moby;
+        Moby *moby = g_dialogue_talk_state.moby;
         void *data = g_dialogue_talk_state.dialog;
         g_dialogue_talk_state.moby = 0;
         g_dialogue_talk_state.dialog = 0;

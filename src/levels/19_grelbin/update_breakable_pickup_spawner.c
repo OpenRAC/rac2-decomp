@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/collision.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "structs/moby_blocks.h"
 #include "pvars/breakable_pickup_spawner.h"
@@ -17,7 +20,7 @@ extern CheckpointState g_level_l19_checkpoint;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index SDATA(D_001A79F0);
 extern int g_moby_default_word __attribute__((sda));
-extern char g_hit_matrix_buf[];
+extern CollisionHit g_collision_hit_l19;
 extern void EmitGrelbinGlowSprites(void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 /* Remove the object when its persistence state says so; otherwise apply hit damage
@@ -26,7 +29,7 @@ extern void part_spawn_masked_debris(void *, int, void *, float, float, float, f
 void UpdateBreakablePickupSpawner(Moby *moby)
 {
  BreakablePickupSpawnerVars *vars;
- char *hit_info;
+ Impact *hit_info;
  Moby *drop_moby;
  float *health; ColorFade *color;
  float scratch_a[4] __attribute__((aligned(16))), scratch_b[4] __attribute__((aligned(16)));
@@ -44,7 +47,7 @@ void UpdateBreakablePickupSpawner(Moby *moby)
   moby->in_view=1; moby->flags|=MOBY_OWN_MATRIX; moby->anim_speed=0;
   qcopy(scratch_a,moby->position); qcopy(scratch_b,moby->position); scratch_a[2]+=1; scratch_b[2]-=10;
   CollLine(scratch_a,scratch_b,2,moby,0);
-  mat_align_to_dir(moby->rot_rows,g_hit_matrix_buf,0); moby_set_state(moby,1,0);
+  mat_align_to_dir(moby->rot_rows,g_collision_hit_l19.normal.i,0); moby_set_state(moby,1,0);
  }
  if (moby->in_view) EmitGrelbinGlowSprites(moby);
  if (moby->state!=1) return;
@@ -64,7 +67,7 @@ void UpdateBreakablePickupSpawner(Moby *moby)
   if(hit_info)qcopy(scratch_b,hit_info);else {qcopy(scratch_b,moby->position); scratch_b[2]+=2;}
   qzero(scratch_a);scratch_a[2]=0.15f;
   part_spawn_masked_debris(moby, 15, scratch_a, 3, 6, 3, 6, 255);
-  drop_moby=CreateMoby(0x1266 /* moby class 4710 */);
+  drop_moby=CreateMoby(MOBY_CLASS_HOMING_COLLECTIBLE);
   if(drop_moby) {
    drop_moby->alpha=0x50;drop_moby->flags|=0x800;
    drop_moby->scale=drop_moby->pclass->scale*0.65f;

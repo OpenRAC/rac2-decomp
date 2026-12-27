@@ -5,7 +5,7 @@
 /* Clamp the listener position to the emitter box and update its sound slot. */
 #include "structs/voice.h"
 extern char D_L00_001B8C80_1[];
-extern char (*g_slot_table)[32] __attribute__((section(".sdata")));
+extern char (*g_level_sounds_l00)[32] __attribute__((section(".sdata")));
 /* Updates a box-shaped sound emitter: the sound plays from the point of the box nearest the
    listener (the listener's own position when inside), measured in the box's local space where
    each half-extent is 1. When its slot is free it restarts the sound once the delay has run out
@@ -17,9 +17,9 @@ void snd_update_emitter_box(char *emitter)
     int *params = *(int **)(emitter + 8);
     int play_flags = 8;
     VoicePoolRow *slot_data;
-    FastVecSub((char *)sound_position, D_L00_001B8C80_1 + 0x140, emitter + 0x40);
+    FastVecSub(sound_position, D_L00_001B8C80_1 + 0x140, emitter + 0x40);
     sound_position[3] = 0;
-    matrix_mul_vec3((char *)local_position, (char *)sound_position, emitter + 0x50);
+    matrix_mul_vec3(local_position, sound_position, emitter + 0x50);
     if (math_fabs(local_position[0]) <= 1.0f && math_fabs(local_position[1]) <= 1.0f && math_fabs(local_position[2]) <= 1.0f) {
         qcopy(sound_position, D_L00_001B8C80_1 + 0x140);
     } else {
@@ -29,11 +29,11 @@ void snd_update_emitter_box(char *emitter)
         else if (local_position[1] < -1.0f) local_position[1] = -1.0f;
         if (local_position[2] > 1.0f) local_position[2] = 1.0f;
         else if (local_position[2] < -1.0f) local_position[2] = -1.0f;
-        matrix_mul_vec3((char *)sound_position, (char *)local_position, emitter + 0x10);
-        FastVecAdd((char *)sound_position, (char *)sound_position, emitter + 0x40);
+        matrix_mul_vec3(sound_position, local_position, emitter + 0x10);
+        FastVecAdd(sound_position, sound_position, emitter + 0x40);
     }
     slot_data = VOICE_ROW(params[4]);
-    if (*(unsigned char *)(g_slot_table[params[0]] + 0x18)) play_flags = 12;
+    if (*(unsigned char *)(g_level_sounds_l00[params[0]] + 0x18)) play_flags = 12;
     if ((char *)slot_data->voice.owner_context != emitter || slot_data->voice.state == VOICE_FREE) {
         if (fast_dec_word_timer((char *)&params[3])) {
             params[4] = snd_start_from_table_entry(params[0], play_flags, emitter, 0x400);

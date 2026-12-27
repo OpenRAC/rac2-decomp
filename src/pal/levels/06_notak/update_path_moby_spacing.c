@@ -50,12 +50,12 @@ void update_path_moby_spacing_pal(Moby *moby)
                 state->next_speed = next_speed;
             }
         }
-        if (*(unsigned char *)(((char *)state->neighbour) + 0x20) == 2 &&
+        if (*(unsigned char *)((state->neighbour) + 0x20) == 2 &&
             gap < state->margin * 3.0f) {
             state->start_speed = state->next_speed;
             state->next_speed = 0;
         }
-        if (*(unsigned char *)(((char *)state->neighbour) + 0x20) == 3) {
+        if (*(unsigned char *)((state->neighbour) + 0x20) == 3) {
             state->next_speed = state->start_speed;
             state->neighbour = *(char **)(other + 0x34);
         }

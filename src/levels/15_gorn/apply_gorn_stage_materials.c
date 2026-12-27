@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -8,10 +9,10 @@
 
 extern void gorn_finish_challenge_stage(u8 *a0, s32 a1);
 
-extern s32 g_cutscene_l15_started_flag __attribute__((sda));
-extern GornChallengeVars g_gorn_challenge_vars;
-extern s32 g_gorn_challenge_count;
-extern u8 *g_scene_object_base;
+extern s32 g_mission_initialized_l15 __attribute__((sda));
+extern GornChallengeVars g_level_challenge_state_l15;
+extern s32 g_level_frame_count_l15;
+extern Cuboid *g_spheres_l15;
 
 /* Applies both material passes to matching objects once, then advances the stage. */
 void ApplyGornStageMaterials(u8 *moby) {
@@ -19,9 +20,9 @@ void ApplyGornStageMaterials(u8 *moby) {
     s32 count;
     u8 **listPtr;
 
-    if (g_cutscene_l15_started_flag == 0) {
-        g_gorn_challenge_vars.timer = 0;
-        g_cutscene_l15_started_flag = 1;
+    if (g_mission_initialized_l15 == 0) {
+        g_level_challenge_state_l15.timer = 0;
+        g_mission_initialized_l15 = 1;
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
@@ -32,14 +33,14 @@ void ApplyGornStageMaterials(u8 *moby) {
             do {
                 if (*(s16 *)(*listPtr + 0xAA) == 0xF93 /* moby class 3987 */) {
                     entry_spawn_list_objects_with_flag(*listPtr, 1);
-                    moby_scatter_group_on_radius(*listPtr, (u8 *)g_scene_object_base + (g_gorn_challenge_vars.initial << 7) + 0x30, 64.0f);
-                    moby_set_group_random_push(*listPtr, (u8 *)g_scene_object_base + (g_gorn_challenge_vars.initial << 7) + 0x30, 64.0f);
+                    moby_scatter_group_on_radius(*listPtr, g_spheres_l15[g_level_challenge_state_l15.initial].position, 64.0f);
+                    moby_set_group_random_push(*listPtr, g_spheres_l15[g_level_challenge_state_l15.initial].position, 64.0f);
                 }
                 remaining--;
                 listPtr++;
             } while (remaining);
         }
     }
-    if (g_gorn_challenge_vars.active == 0 && g_gorn_challenge_count >= 6)
+    if (g_level_challenge_state_l15.active == 0 && g_level_frame_count_l15 >= 6)
         gorn_finish_challenge_stage(moby, 1);
 }

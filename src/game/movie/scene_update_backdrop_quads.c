@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "globals/scene_playback_state.h"
 extern ScenePlaybackState g_scene_playback_state;
@@ -8,7 +9,7 @@ extern ScenePlaybackState g_scene_playback_state;
 extern int g_backdrop_quad_offsets __attribute__((sda));
 extern char g_backdrop_quad_data[];
 extern char g_backdrop_quad_base[];
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 
 /* Moves the four backdrop quads of the scene to follow a special object. */
 void scene_update_backdrop_quads(void)
@@ -47,7 +48,7 @@ void scene_update_backdrop_quads(void)
         for (j = 0; j < 4; j++) {
             matrix_mul_vec3(base, (char *)&g_backdrop_quad_offsets + j * 0x10, record + 0xC0);
             FastVecAdd((unsigned char *)base, (unsigned char *)base, (unsigned char *)(record + 0x10));
-            FastVecSub(buf, g_camera_eye_state, base);
+            FastVecSub(buf, g_camera.pos, base);
             vec_scale_to_length(buf, buf, 0.15f);
             FastVecAdd((unsigned char *)base, (unsigned char *)base, (unsigned char *)buf);
             base += 0x10;

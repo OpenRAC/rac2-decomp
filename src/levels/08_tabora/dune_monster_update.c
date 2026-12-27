@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "pvars/desert_dune_monster.h"
@@ -13,11 +14,10 @@
 extern CheckpointState g_level_l08_state;
 extern CheckpointState g_level_l08_checkpoint;
 
-extern int g_moby_array __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_nibble_table[];
-extern char g_hero_position_vec[];
-extern CameraSystem g_camera_l08_state;
+extern CameraSystem g_camera_l08;
 extern void hover_init_defaults(char *);
 extern void creature_update_hit_reaction(char *);
 extern int SelectNearestListedMoby(char *, char *, float, float, int, int, int, int);
@@ -63,7 +63,7 @@ void dune_monster_update(Moby *actor) {
         }
         hover_init_defaults(actor);
     }
-    if (vec_distance_xy(actor->position, g_hero_position_vec) > (float)actor->update_dist) return;
+    if (vec_distance_xy(actor->position, g_camera_l08.pos) > (float)actor->update_dist) return;
     creature_update_hit_reaction(actor);
     switch (actor->state) {
     case 0: break;
@@ -106,12 +106,12 @@ ready_nonzero:
             actor->in_view = 1;
             actor->flags &= 0xFFFE;
             moby_set_state(actor, 2, -1);
-            g_camera_l08_state.shake[0].amplitude = 0.25f;
-            g_camera_l08_state.shake[0].frames = 38;
-            g_camera_l08_state.shake[0].frames_max = 0;
-            if (((char *)vars->child)) {
+            g_camera_l08.shake[0].amplitude = 0.25f;
+            g_camera_l08.shake[0].frames = 38;
+            g_camera_l08.shake[0].frames_max = 0;
+            if ((vars->child)) {
                 vars->child->command = 1;
-                ((char *)vars->child) = 0;
+                (vars->child) = 0;
             }
         }
         break;
@@ -385,7 +385,7 @@ patrol_heading:
         u16 id;
         u8 *bits;
         slot_release_by_key(actor);
-        child = CreateMoby(0x8C4 /* moby class 2244 */);
+        child = CreateMoby(MOBY_CLASS_ORB);
         if (!child) break;
         child->alpha = 80;
         child->flags |= 0x800;
@@ -424,7 +424,7 @@ patrol_heading:
     if ((unsigned int)((actor->state) - 2) < 4 && actor->in_view) {
         int index = vars->handle_1E8;
         if (index != -1 && (*(int *)((vars->group_size)))) {
-            Moby *target = (char *)(g_moby_array + (index << 8));
+            Moby *target = &g_moby_pool_start_l08[index];
             if (!target || target->state == MOBY_FREE || target->state == MOBY_DELETED)
                 UpdateNearestTarget(actor, actor->position);
             else UpdateNearestTarget(actor, target->position);

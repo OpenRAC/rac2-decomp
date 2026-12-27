@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
@@ -8,7 +9,7 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 extern void part_spawn_explosion_burst_with_drift_pal(char *, char *, char *);
-extern char g_camera_l00_state[];
+extern CameraSystem g_camera_l00;
 typedef struct ParentedSpawnState {
     short life;
     short timer;
@@ -18,7 +19,6 @@ typedef struct ParentedSpawnState {
     int flags, control, kind, red, green, blue, enabled, extra, extra2;
     char *parent;
 } ParentedSpawnState;
-extern VecQuad g_hero_l00_position;
 
 /* Creates an explosion effect (moby class 5020) that can be attached to a parent. It sets up the sizes and timers and shakes the camera when close. (PAL copy used by the shared level code) */
 char *parented_explosion_spawn_l02_pal(float size, char *position, int trigger, int kind, int red, int green,
@@ -37,9 +37,9 @@ char *parented_explosion_spawn_l02_pal(float size, char *position, int trigger, 
         state = (ParentedSpawnState *)self->pvars;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        FastVecSub(direction, g_camera_l00_state + 0x140, object->position);
+        FastVecSub(direction, g_camera_l00.pos, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object->position, (char *)up, 1);
+        gravity_get_up_direction(object->position, up, 1);
         qcopy(object->rot_rows, direction);
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
@@ -62,22 +62,22 @@ char *parented_explosion_spawn_l02_pal(float size, char *position, int trigger, 
         state->parent = parent;
         qzero_nc(attachment);
         if (parent)
-            moby_transform_point_by_attachment(object, parent, object->position, (char *)attachment);
+            moby_transform_point_by_attachment(object, parent, object->position, attachment);
         qcopy(sphere, object->position);
         ((float *)sphere)[3] = size*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 8;
             state->fade = 0.125f;
-            if (fast_vec_dist(position, g_camera_l00_state + 0x140) < 48.0f && trigger != 0) {
-                CameraSystem *manager = g_camera_l00_state;
+            if (fast_vec_dist(position, g_camera_l00.pos) < 48.0f && trigger != 0) {
+                CameraSystem *manager = (char *)&g_camera_l00;
                 manager->shake[0].frames_max = 0;
                 manager->shake[0].frames = 17;
                 manager->shake[0].amplitude = 0.075f;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
-                if (1.5707964f - FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370)) < 0.45378566f)
+                if (1.5707964f - FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0])) < 0.45378566f)
                     state->flags = 1;
                 else
                     state->flags = 0;

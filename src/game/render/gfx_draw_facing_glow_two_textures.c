@@ -5,7 +5,7 @@
 #include "structs/camera.h"
 #include "structs/world_quad.h"
 
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern void gfx_init_large_quad_packet(char *);
 
 typedef char WorldQuadExtent[(sizeof(WorldQuad) == 0x90) ? 1 : -1];
@@ -13,7 +13,7 @@ typedef char WorldQuadExtent[(sizeof(WorldQuad) == 0x90) ? 1 : -1];
 /* The qualified 0031CB78 sibling uses the same packet and camera-facing
  * construction. This variant draws textures 5/42 with its own two colors. */
 /* Draws a two-layer glow at a position, turned to face the camera, using two different textures and colors. */
-void gfx_draw_facing_glow_two_textures(char *unused, char *pos, float scale, int first, int second)
+void gfx_draw_facing_glow_two_textures(char *unused, float *pos, float scale, int first, int second)
 {
     WorldQuad packet;
     float matrix[16] __attribute__((aligned(16)));
@@ -34,25 +34,25 @@ void gfx_draw_facing_glow_two_textures(char *unused, char *pos, float scale, int
     texture = GetEffectTextureDescriptor(5);
     packet.clamp = GS_CLAMP_REPEAT;
     packet.tex0 = texture;
-    packet.tex1 = 0xFF9000000260ULL;
-    packet.alpha = 0x8000000048ULL;
-    dx = g_active_camera.pos[0] - *(float *)pos;
-    dy = g_active_camera.pos[1] - *(float *)(pos + 4);
-    packet.colors[3] = (u32)first + 0x30000000u;
-    packet.colors[2] = (u32)first + 0x30000000u;
-    packet.colors[1] = (u32)first + 0x30000000u;
-    packet.colors[0] = (u32)first + 0x30000000u;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    dx = g_camera.pos[0] - pos[0];
+    dy = g_camera.pos[1] - pos[1];
+    packet.colors[3] = (u32)first + 0x30000000;
+    packet.colors[2] = (u32)first + 0x30000000;
+    packet.colors[1] = (u32)first + 0x30000000;
+    packet.colors[0] = (u32)first + 0x30000000;
     euler[3] = 0.0f;
     euler[2] = fast_arc_tan(dx, dy);
-    euler[1] = -fast_arc_tan(vec_distance_xy(pos, g_active_camera.pos),
-                              g_active_camera.pos[2] - *(float *)(pos + 8));
+    euler[1] = -fast_arc_tan(vec_distance_xy(pos, g_camera.pos),
+                              g_camera.pos[2] - pos[2]);
     euler[0] = math_random_angle();
     euler_to_matrix(matrix, euler);
-    FastVecSub(offset, g_active_camera.pos, pos);
+    FastVecSub(offset, g_camera.pos, pos);
     vec_scale_to_length(offset, offset, 0.5f);
-    matrix[12] = *(float *)pos + offset[0];
-    matrix[13] = *(float *)(pos + 4) + offset[1];
-    matrix[14] = *(float *)(pos + 8) + offset[2];
+    matrix[12] = pos[0] + offset[0];
+    matrix[13] = pos[1] + offset[1];
+    matrix[14] = pos[2] + offset[2];
     matrix[15] = 1.0f;
     FastVecScale(packet.corners[0], packet.corners[0], scale);
     FastVecScale(packet.corners[1], packet.corners[1], scale);
@@ -60,10 +60,10 @@ void gfx_draw_facing_glow_two_textures(char *unused, char *pos, float scale, int
     FastVecScale(packet.corners[3], packet.corners[3], scale);
     draw_world_quad(&packet, matrix, 0);
     packet.tex0 = GetEffectTextureDescriptor(42);
-    packet.colors[3] = (u32)second + 0x20000000u;
-    packet.colors[2] = (u32)second + 0x20000000u;
-    packet.colors[1] = (u32)second + 0x20000000u;
-    packet.colors[0] = (u32)second + 0x20000000u;
+    packet.colors[3] = (u32)second + 0x20000000;
+    packet.colors[2] = (u32)second + 0x20000000;
+    packet.colors[1] = (u32)second + 0x20000000;
+    packet.colors[0] = (u32)second + 0x20000000;
     FastVecScale(packet.corners[0], packet.corners[0], 1.0f);
     FastVecScale(packet.corners[1], packet.corners[1], 1.0f);
     FastVecScale(packet.corners[2], packet.corners[2], 1.0f);

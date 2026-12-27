@@ -28,3 +28,10 @@ func_PAL_002EE490	void	void prototypes in PAL L10/L15 units: the callers ignore 
 func_PAL_L00_0030FBC0	void	void prototypes in PAL L14_0042C5AC-g8.c: the callers ignore the result, and they match only with a call that has no value (a value-returning prototype changes their register allocation)
 func_PAL_L12_0042D200	int32	void definition that passes the movement helper's flags through in $v0, which the L12 callers test (&0x80); every int form tried (returns, result variable) reorders its blocks: needs a rematch
 func_US2_L00_0030EFB8	void	void prototypes in v2.00 L14_004284F4-g8.c: the callers ignore the result, and they match only with a call that has no value (a value-returning prototype changes their register allocation)
+func_0011AC30	int32	int prototype in cd_sleep_with_alarm.c: the last call of the function matches only with a call that has a value
+func_0012E9D0	void	void prototype in mpeg_skip_system_header.c: the caller ignores the result, and it matches only with a call that has no value
+func_00278EB0	int32	the wrappers in level_set_flag_c_true.c return the value of this call: a void call would become a bare jump, and the original has a real call
+func_00278F80	int32	the wrappers in level_set_flag_c_true.c return the value of this call: a void call would become a bare jump, and the original has a real call
+func_00278FC0	int32	the wrappers in level_set_flag_c_true.c return the value of this call: a void call would become a bare jump, and the original has a real call
+func_L00_002E2958	int32	the wrappers in level_set_flag_c_true.c return the value of this call: a void call would become a bare jump, and the original has a real call
+func_0028BA88	int32	the wrappers in level_no_op_hook.c and its PAL copy return the value of this call: a void call would become a bare jump, and the original has a real call

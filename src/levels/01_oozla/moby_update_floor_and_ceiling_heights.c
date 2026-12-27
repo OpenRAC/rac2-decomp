@@ -4,18 +4,6 @@
 #include "structs/vector.h"
 #include "pvars/mutant_firefly.h"
 
-typedef struct Mount {
-    u8 pad00[0x1D8];
-    f32 f1D8;
-    u8 pad1DC[0x224 - 0x1DC];
-    f32 f224;
-    f32 f228;
-    u8 pad22C[0x27C - 0x22C];
-    f32 f27C;
-    u8 pad280[8];
-    f32 f288;
-} Mount;
-
 extern f32 coll_get_ground_height_with_limit(void *, f32, f32, f32, f32);
 
 /* The mount's floor under the entry, raised to its minimum, and the ceiling over the hero. */

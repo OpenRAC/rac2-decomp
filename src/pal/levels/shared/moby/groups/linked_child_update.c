@@ -1,12 +1,14 @@
+#include "names.h"
 /* linked_child_update_pal, the PAL copy of linked_child_update: the same C, where 300 becomes 250. */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/ranged_enemy.h"
 
-extern char g_camera_l02_position[];
-extern int g_frame_l02_counter MACRO_ADDR;
+extern CameraSystem g_camera_l02;
+extern int g_level_frame_count_l02 MACRO_ADDR;
 extern int g_linked_child_frame_counter __attribute__((sda));
 extern int ref_L02_003CC7B0_01(float);
 extern char *ref_L02_003CC7B0_02(int);
@@ -26,72 +28,6 @@ extern int ref_L02_003CC7B0_15(int,int);
 extern void ref_L02_003CC7B0_16(void *,int,int,int,float,float);
 extern float ref_L02_003CC7B0_17(float,float);
 extern float ref_L02_003CC7B0_18(float,float);
-typedef struct CC7Data {
-    char pad0[0x28];
-    unsigned char kind;
-    unsigned char init;
-    char pad2a[0x4];
-    unsigned char mode;
-    char pad2f[0x1];
-    float f30;
-    char pad34[0x14];
-    unsigned char b48;
-    char pad49[0x1];
-    unsigned char b4a;
-    char pad4b[0x15];
-    unsigned char b60;
-    char pad61[0x4];
-    unsigned char b65;
-    char pad66[0x3];
-    unsigned char b69;
-    char pad6a[0x16];
-    float f80;
-    float f84;
-    char pad88[0x4];
-    float f8c;
-    float f90;
-    char pad94[0x4];
-    int w98;
-    char pad9c[0x30];
-    int wcc;
-    char padd0[0x30];
-    float f100;
-    float f104;
-    float f108;
-    float f10c;
-    float f110;
-    char pad114[0x1c];
-    float f130;
-    float f134;
-    char pad138[0x4];
-    int w13c;
-    char pad140[0xc];
-    char * p14c;
-    char pad150[0xb0];
-    int w200;
-    int w204;
-    char pad208[0x108];
-    short h310;
-    short h312;
-    int w314;
-    int w318;
-    int w31c;
-    int w320;
-    int w324;
-    int w328;
-    char pad32c[0x4];
-    int w330;
-    char pad334[0x8];
-    int w33c;
-    char pad340[0x30];
-    char *other;
-    char pad374[0x6];
-    short h37a;
-    char pad37c[0xa];
-    short h386;
-    float f388;
-    float f38c;
-} CC7Data;
 /* Updates a chained enemy and the child moby linked to it: sets both up in state 0, keeps the
    child on the parent's matrix, checks hits and tracks the hero (PAL: 50 Hz timings). */
 int linked_child_update_pal(Moby *obj) {
@@ -135,7 +71,7 @@ int linked_child_update_pal(Moby *obj) {
             else ref_L02_003CC7B0_06(obj,1,0);
         }
     }
-    if (obj->in_view && ref_L02_003CC7B0_07(obj->position,g_camera_l02_position)<24.0f) {
+    if (obj->in_view && ref_L02_003CC7B0_07(obj->position,(char *)g_camera_l02.pos)<24.0f) {
         ref_L02_003CC7B0_08(obj); obj->shadow_range=22;
     }
     ref_L02_003CC7B0_09(obj,0,mat);
@@ -150,7 +86,7 @@ int linked_child_update_pal(Moby *obj) {
         if (value<data->unk_37A) data->timer_386=250;
         data->unk_37A=value;
     }
-    if (((unsigned char)obj->behavior!=3 && (unsigned char)obj->state!=23) || !(g_frame_l02_counter&15))
+    if (((unsigned char)obj->behavior!=3 && (unsigned char)obj->state!=23) || !(g_level_frame_count_l02&15))
         ref_L02_003CC7B0_16(obj,data->unk_31C,0,0,16.0f,0.0f);
     if (data->aim.found==1) {
         if (data->was_called) {

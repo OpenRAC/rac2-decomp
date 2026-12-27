@@ -10,7 +10,7 @@
  * index: loop.c turns links[j] into a pointer giv and reverses j into a countdown
  * whose init follows the hoisted -1/0xFE/0xFD constants, as in retail; that order
  * gives the state value a3 and the shared -1 t0. */
-extern u8 *g_moby_l17_pool;
+extern Moby *g_moby_pool_start_l17;
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 g_str_linked_group_debug_a[],g_str_linked_group_debug_b[],g_str_linked_group_debug_c[];
@@ -26,13 +26,13 @@ void linked_moby_group_update(Moby *obj)
     Moby *other;
     SmolgLinkedMobyVars *vars=obj->pvars;
     Link *links=(Link *)vars->links,*link;
-    if(vars->linked_moby!=-1) target=g_moby_l17_pool+vars->linked_moby*256;
+    if(vars->linked_moby!=-1) target=&g_moby_pool_start_l17[vars->linked_moby];
     if (obj->mission == MISSION_NONE || !(g_moby_group_flags[obj->mission+g_current_map_index*16]&0x80)) {
         if(obj->state!=0) {
             int j;
             for(j=0;j<5;j++) {
                 if(links[j].index!=-1) {
-                    other=g_moby_l17_pool+links[j].index*256;
+                    other=&g_moby_pool_start_l17[links[j].index];
                     if(other && other->oclass==links[j].uid && other->state!=MOBY_FREE && other->state!=MOBY_DELETED) {
                         if(links[j].state==-1 || other->state!=links[j].state) count++;
                     }
@@ -52,9 +52,9 @@ void linked_moby_group_update(Moby *obj)
         } else STUB_printf(g_str_linked_group_debug_a);
         for(i=0,link=links;i<5;i++,link++) {
             if(link->index!=-1) {
-                link->uid=*(short *)((u8 *)(g_moby_l17_pool+link->index*256) + 0xAA);
-                STUB_printf(g_str_linked_group_debug_b,((u8 *)obj-g_moby_l17_pool)>>8,i,link->index,(int)link->uid);
-            } else STUB_printf(g_str_linked_group_debug_c,((u8 *)obj-g_moby_l17_pool)>>8,i);
+                link->uid=g_moby_pool_start_l17[link->index].oclass;
+                STUB_printf(g_str_linked_group_debug_b,((u8 *)obj-(u8 *)g_moby_pool_start_l17)>>8,i,link->index,(int)link->uid);
+            } else STUB_printf(g_str_linked_group_debug_c,((u8 *)obj-(u8 *)g_moby_pool_start_l17)>>8,i);
         }
         obj->scale=(vars->width<vars->height?vars->height:vars->width)*obj->pclass->scale;
         obj->state=1;

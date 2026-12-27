@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -8,7 +9,7 @@
 
 /* Creates a new effect moby at a position and sets its type. */
 u8 *moby_create_effect_at_position(VecQuad *position, int type) {
-    Moby *object = CreateMoby(0x326 /* moby class 806 */);
+    Moby *object = CreateMoby(MOBY_CLASS_NANOTECH_BALL);
     NanotechBallVars *data;
     if (object) {
         data = object->pvars;

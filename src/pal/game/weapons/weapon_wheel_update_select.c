@@ -1,5 +1,6 @@
 /* weapon_wheel_update_select_pal, the PAL copy of weapon_wheel_update_select: the same C, where the timeout becomes 150 and the frame record is scaled to 50 Hz. */
 #include "common.h"
+#include "structs/music.h"
 #include "units.h"
 #include "pal_frames.h"
 #include "structs/ui_pal.h"
@@ -28,13 +29,12 @@ extern RadialMenuPages **g_radial_menu_pages;
 extern float g_wheel_angle_delta;
 extern int g_weapon_wheel_selected;
 extern int g_weapon_wheel_state;
-extern int g_frame_counter_3, g_weapon_wheel_open_frame;
+extern int g_play_frame_count, g_weapon_wheel_open_frame;
 extern int g_item_ammo_counts[];
 extern char g_str_wheel_debug[];
 extern UsageStat g_progress_statistics[];
 extern unsigned int g_frame_counter;
 extern int g_current_map_index;
-extern short g_sequence_active_flag NOT_SDA;
 extern int menu_is_state_seven(void);
 extern void hud_request_open(void);
 extern void hud_show_ring_pal(void *, int);
@@ -153,7 +153,7 @@ void weapon_wheel_update_select_pal(Selector *selector)
     if (selector->selected >= 0 && !load_is_class_cached(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].item)->moby_class[0])) {
         LoadClassIntoFreeCacheSlot(InfoOf(g_radial_menu_pages[g_radial_menu_page_index][selector->selected].item)->moby_class[0]);
     } else {
-        if (!(g_pad_state.held_unmasked & PAD_TRIANGLE) && !g_sequence_active_flag) {
+        if (!(g_pad_state.held_unmasked & PAD_TRIANGLE) && !g_music_state.read_state) {
             if (fade[0]) fade[0]--;
             if (fade[0] == 0 && selector->selected >= 0 && (weapon_id = g_radial_menu_pages[g_radial_menu_page_index][selector->selected].item) != 0) {
                 WeaponRow *info;
@@ -179,6 +179,6 @@ void weapon_wheel_update_select_pal(Selector *selector)
         }
         hud_close_element_by_key(selector->handle);
         selector->timer = -6;
-        g_weapon_wheel_open_frame = g_frame_counter_3;
+        g_weapon_wheel_open_frame = g_play_frame_count;
     }
 }

@@ -27,7 +27,7 @@ void gfx_draw_beam_quad_packets(char *object)
     WorldQuad packets[4];
     int i, j;
     float alpha;
-    moby_transform_joint_point(object, 7, (char *)matrix);
+    moby_transform_joint_point(object, 7, matrix);
     FillQuadPacket(packets, g_beam_l03_quad_texture_a, g_beam_quad_mode_a, g_beam_l03_quad_uvs, g_beam_quad_shape_a, 1);
     FillQuadPacket(&packets[1], g_beam_l03_quad_texture_a, g_beam_quad_mode_a, g_beam_l03_quad_uvs, g_beam_quad_shape_a, 1);
     FillQuadPacket(&packets[2], g_beam_l03_quad_texture_b, g_beam_quad_mode_b, g_beam_l03_quad_uvs, g_beam_quad_shape_b, 1);

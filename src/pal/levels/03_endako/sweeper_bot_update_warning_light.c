@@ -7,7 +7,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 
-extern int g_frame_l03_counter;
+extern int g_level_frame_count_l03;
 extern void *part_spawn_object_following_effect(float *, u8 *, int, int, int, int, int, int, float, float);
 extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 
@@ -23,7 +23,7 @@ void sweeper_bot_update_warning_light_pal(Moby *moby)
     FastDecTimer((short *)(&state->timer_2D2));
     timer = moby->state_time;
     if (timer <= 0xFFFE) moby->state_time = timer + 1;
-    if (!moby->in_view && g_frame_l03_counter >= 2) return;
+    if (!moby->in_view && g_level_frame_count_l03 >= 2) return;
 
     switch (moby->behavior) {
     case 2:
@@ -39,7 +39,7 @@ void sweeper_bot_update_warning_light_pal(Moby *moby)
         state->phase = FastAddRotations(state->phase, PAL_SPEED(DEG_PER_SEC(230)));
         break;
     }
-    if (g_frame_l03_counter < 2) moby->glow_color = color;
+    if (g_level_frame_count_l03 < 2) moby->glow_color = color;
     else moby->glow_color = FastTweenColor(moby->glow_color, color, 0.2f);
 
     if (moby && moby->state != MOBY_FREE && moby->state != MOBY_DELETED) {

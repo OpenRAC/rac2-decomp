@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/particle.h"
 #include "pvars/museum_particle_tester.h"
@@ -14,7 +15,7 @@ extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
 
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
-extern unsigned char *g_particle_l30_texture_table[];
+extern unsigned char *g_particle_texture_table_l30[];
 extern char g_str_effect_pos_x[];
 extern char g_str_effect_pos_y[];
 extern char g_str_effect_pos_z[];
@@ -60,29 +61,29 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
     case 2:
         if (flag_set_first_pending(obj)) {
             vars->child = museum_tweak_menu_spawn(obj);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->velocity_z, g_str_effect_pos_z, 1, -1000, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->start_size, g_str_effect_scale, 0, 1, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_14, g_str_effect_color_red, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_18, g_str_effect_color_green, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_1C, g_str_effect_color_blue, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_20, g_str_effect_offset, 0, -1000, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->life, g_str_effect_alpha_a, 0, 0, 127);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->color, g_str_effect_alpha_b, 0, 0, 127);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_2C, g_str_effect_size_a, 1, 0, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_30, g_str_effect_size_b, 1, 0, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->end_alpha, g_str_effect_gravity, 1, -1000, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_40, g_str_effect_particle_type, 0, 0, 103);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->unk_44, g_str_effect_particle_frame, 0, 0, 20);
-            MuseumTweakMenuAddItem((void *)vars->child, vars->pad_4C, g_str_effect_angle_a, 3, 0, 1000);
-            MuseumTweakMenuAddItem((void *)vars->child, &vars->pad_4C[2], g_str_effect_angle_b, 3, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->velocity_z, g_str_effect_pos_z, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->start_size, g_str_effect_scale, 0, 1, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_14, g_str_effect_color_red, 0, 0, 255);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_18, g_str_effect_color_green, 0, 0, 255);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_1C, g_str_effect_color_blue, 0, 0, 255);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_20, g_str_effect_offset, 0, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->life, g_str_effect_alpha_a, 0, 0, 127);
+            MuseumTweakMenuAddItem(vars->child, &vars->color, g_str_effect_alpha_b, 0, 0, 127);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_2C, g_str_effect_size_a, 1, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_30, g_str_effect_size_b, 1, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->end_alpha, g_str_effect_gravity, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_40, g_str_effect_particle_type, 0, 0, 103);
+            MuseumTweakMenuAddItem(vars->child, &vars->unk_44, g_str_effect_particle_frame, 0, 0, 20);
+            MuseumTweakMenuAddItem(vars->child, vars->pad_4C, g_str_effect_angle_a, 3, 0, 1000);
+            MuseumTweakMenuAddItem(vars->child, &vars->pad_4C[2], g_str_effect_angle_b, 3, 0, 1000);
         }
         ForceClaimNotice(1, 0, 1);
         if ((void *)vars->child == 0
-            || vars->child->oclass != 0x118A
-            || (unsigned char)(((char *)(void *)vars->child))[0x20] == 0xFE
-            || (unsigned char)(((char *)(void *)vars->child))[0x20] == 0xFD) {
+            || vars->child->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU
+            || (unsigned char)(((char *)vars->child))[0x20] == 0xFE
+            || (unsigned char)(((char *)vars->child))[0x20] == 0xFD) {
             moby_set_state(obj, 1, -1);
         }
         break;
@@ -100,7 +101,7 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
                                  vars->end_alpha, vars->position_w);
         if (particle) {
             particle->draw_range = 0xFF;
-            particle->texture = g_particle_l30_texture_table[vars->unk_40][vars->unk_44];
+            particle->texture = g_particle_texture_table_l30[vars->unk_40][vars->unk_44];
         }
     }
 }

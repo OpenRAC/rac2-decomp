@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/view_params.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -27,10 +28,10 @@ typedef struct {
     u32 unused;
     float altitude, depth;
 } GridSettings;
-extern int g_hero_l01_lock_flag __attribute__((section(".sdata")));
-extern RenderScales g_render_scales;
-extern float g_water_view_matrix[16], g_camera_l01_position[4];
-extern CameraSystem g_camera_l01_state;
+extern int g_underwater_tint_default_l01 __attribute__((section(".sdata")));
+extern ViewParams g_view_params_l01;
+extern float g_camera_basis_vectors_l01[16], g_camera_eye_l01[4];
+extern CameraSystem g_camera_l01;
 extern float g_water_l01_height __attribute__((sda));
 extern float g_wave_layer_uv_scales[2] __attribute__((sda));
 
@@ -50,11 +51,11 @@ void DrawWaterSheet(Moby *object)
     float grid_start;
     int i, layer, count, start;
     int color, lower_color, upper_color;
-    saved0 = g_render_scales.scale0;
-    saved1 = g_render_scales.scale1;
-    if (g_hero.state.current != HERO_STATE_VISIBOMB && g_hero_l01_lock_flag == 0) {
-        g_render_scales.scale0 = 255.0f;
-        g_render_scales.scale1 = 249.9f;
+    saved0 = g_view_params_l01.fog_near_value;
+    saved1 = g_view_params_l01.fog_far_value;
+    if (g_hero.state.current != HERO_STATE_VISIBOMB && g_underwater_tint_default_l01 == 0) {
+        g_view_params_l01.fog_near_value = 255.0f;
+        g_view_params_l01.fog_far_value = 249.9f;
     }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(50));
     VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
@@ -64,10 +65,10 @@ void DrawWaterSheet(Moby *object)
     font_queue_vu_state();
     right.f[0] = 1.0f; right.f[1] = 0.0f;
     right.f[2] = 0.0f; right.f[3] = 1.0f;
-    matrix_mul_vec3(&right, &right, g_water_view_matrix);
+    matrix_mul_vec3(&right, &right, g_camera_l01.matrix[0]);
     up.f[0] = 0.0f; up.f[1] = 1.0f;
     up.f[2] = 0.0f; up.f[3] = 1.0f;
-    matrix_mul_vec3(&up, &up, g_water_view_matrix);
+    matrix_mul_vec3(&up, &up, g_camera_l01.matrix[0]);
     right.f[2] = 0.0f;
     vec_scale_to_length(&right, &right, 1.0f);
     up.f[2] = 0.0f;
@@ -83,7 +84,7 @@ void DrawWaterSheet(Moby *object)
     vec_scale_to_length(&scratch, &up, 750.0f);
     FastVecAdd(&corners[3], &point, &scratch);
     for (i = 0; i < 4; ++i) {
-        FastVecAdd(&corners[i], &corners[i], g_camera_l01_position);
+        FastVecAdd(&corners[i], &corners[i], g_camera_l01.pos);
         corners[i].f[2] = g_water_l01_height;
     }
     FastVecSub(&along_left, &corners[1], corners);
@@ -111,11 +112,11 @@ void DrawWaterSheet(Moby *object)
     }
     part_draw_glint_effect(12, g_water_glint_positions_a, g_water_glint_colors_a, g_water_glint_uvs_a, 1);
     packet.tex0 = GetEffectTextureDescriptor(0x16);
-    packet.tex1 = 0xFF9000000260ULL;
-    packet.alpha = 0x8000000044ULL;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_MIX | GS_BLEND_FIXED(128);
     packet.clamp = GS_CLAMP_REPEAT;
-    if (settings->threshold < g_camera_l01_state.pos[2] - settings->altitude &&
-        g_hero.state.current != HERO_STATE_VISIBOMB && g_hero_l01_lock_flag == 0) {
+    if (settings->threshold < g_camera_l01.pos[2] - settings->altitude &&
+        g_hero.state.current != HERO_STATE_VISIBOMB && g_underwater_tint_default_l01 == 0) {
         packet.uv[0][0] = 0;
         packet.uv[0][1] = 0;
         packet.uv[1][0] = 0;
@@ -130,10 +131,10 @@ void DrawWaterSheet(Moby *object)
         packet.colors[3] = packet.colors[1];
         *(VecQuad *)packet.corners[0] = corners[1].q;
         *(VecQuad *)packet.corners[1] = corners[1].q;
-        packet.corners[1][2] = g_camera_l01_state.pos[2] - settings->altitude;
+        packet.corners[1][2] = g_camera_l01.pos[2] - settings->altitude;
         *(VecQuad *)packet.corners[2] = corners[3].q;
         *(VecQuad *)packet.corners[3] = corners[3].q;
-        packet.corners[3][2] = g_camera_l01_state.pos[2] - settings->altitude;
+        packet.corners[3][2] = g_camera_l01.pos[2] - settings->altitude;
         draw_world_quad(&packet, 0, 0);
     }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
@@ -157,31 +158,31 @@ void DrawWaterSheet(Moby *object)
                 start = count;
                 g_water_glint_uvs_b[count].u = x / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[count].v = y / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
-                g_water_glint_positions_b[count].x = x + g_camera_l01_state.pos[0] + 1.0f;
-                g_water_glint_positions_b[count].y = y + g_camera_l01_state.pos[1] + 1.0f;
+                g_water_glint_positions_b[count].x = x + g_camera_l01.pos[0] + 1.0f;
+                g_water_glint_positions_b[count].y = y + g_camera_l01.pos[1] + 1.0f;
                 g_water_glint_positions_b[count].z = g_water_l01_height;
                 i = count + 1;
                 g_water_glint_uvs_b[i].u = x / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[i].v = (y + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
-                g_water_glint_positions_b[i].x = x + g_camera_l01_state.pos[0] + 1.0f;
-                g_water_glint_positions_b[i].y = y + settings->spacing + g_camera_l01_state.pos[1] + 1.0f;
+                g_water_glint_positions_b[i].x = x + g_camera_l01.pos[0] + 1.0f;
+                g_water_glint_positions_b[i].y = y + settings->spacing + g_camera_l01.pos[1] + 1.0f;
                 g_water_glint_positions_b[i].z = g_water_l01_height;
                 i = count + 2;
                 g_water_glint_uvs_b[i].u = (x + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[i].v = y / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
-                g_water_glint_positions_b[i].x = x + settings->spacing + g_camera_l01_state.pos[0] + 1.0f;
-                g_water_glint_positions_b[i].y = y + g_camera_l01_state.pos[1] + 1.0f;
+                g_water_glint_positions_b[i].x = x + settings->spacing + g_camera_l01.pos[0] + 1.0f;
+                g_water_glint_positions_b[i].y = y + g_camera_l01.pos[1] + 1.0f;
                 g_water_glint_positions_b[i].z = g_water_l01_height;
                 i = count + 3;
                 g_water_glint_uvs_b[i].u = (x + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].u;
                 g_water_glint_uvs_b[i].v = (y + settings->spacing) / (settings->spacing * 2.0f) * g_wave_layer_uv_scales[layer] + g_water_uv_offsets[layer].v;
-                g_water_glint_positions_b[i].x = x + settings->spacing + g_camera_l01_state.pos[0] + 1.0f;
-                g_water_glint_positions_b[i].y = y + settings->spacing + g_camera_l01_state.pos[1] + 1.0f;
+                g_water_glint_positions_b[i].x = x + settings->spacing + g_camera_l01.pos[0] + 1.0f;
+                g_water_glint_positions_b[i].y = y + settings->spacing + g_camera_l01.pos[1] + 1.0f;
                 g_water_glint_positions_b[i].z = g_water_l01_height;
                 for (i = start; i < start + 4; ++i) {
-                    point.f[0] = g_water_glint_positions_b[i].x - g_camera_l01_state.pos[0];
-                    point.f[1] = g_water_glint_positions_b[i].y - g_camera_l01_state.pos[1];
-                    point.f[2] = g_water_glint_positions_b[i].z - g_camera_l01_state.pos[2];
+                    point.f[0] = g_water_glint_positions_b[i].x - g_camera_l01.pos[0];
+                    point.f[1] = g_water_glint_positions_b[i].y - g_camera_l01.pos[1];
+                    point.f[2] = g_water_glint_positions_b[i].z - g_camera_l01.pos[2];
                     point.f[3] = 1.0f;
                     t = vec_length_xy(&point) / (settings->spacing * 2.0f);
                     if (t > 1.0f) t = 1.0f;
@@ -193,6 +194,6 @@ void DrawWaterSheet(Moby *object)
             part_draw_glint_effect(count, g_water_glint_positions_b, g_water_glint_colors_b, g_water_glint_uvs_b, 1);
         }
     }
-    g_render_scales.scale0 = saved0; g_render_scales.scale1 = saved1;
+    g_view_params_l01.fog_near_value = saved0; g_view_params_l01.fog_far_value = saved1;
     VU1_addGSregister(GS_REG_TEST, 0x5360A);
 }

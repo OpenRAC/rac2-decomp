@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -137,15 +138,17 @@ void barrier_pieces_update_pal(Moby *obj) {
             u16 *list;
             u8 *entity,*inst;
             Moby *created;
-            u8 *scan, *rec, *found, *end;
-            Moby *hit;
+            u8 *scan, *rec;
+            Impact *found;
+            u8 *end;
+            Impact *hit;
             hit=0;
             for(i=0;i<vars->piece_count;i++) {
                 if(!((ControllerPrefix *)vars)->children[i]) continue;
                 found=moby_get_hit(((ControllerPrefix *)vars)->children[i],0x80000,0);
                 if(!found) continue;
-                hit=found;
-                if(vars->timer || !(hit->scale<vars->hits_left)) continue;
+                hit=(unsigned char *)found;
+                if(vars->timer || !(hit->damage<vars->hits_left)) continue;
                 for(list=g_barrier_tie_group_table[vars->nearest];list && ((s16)list[-1]>=0 || list==g_barrier_tie_group_table[vars->nearest]);list++) {
                     index=*list&0x7fff;
                     entity=g_barrier_tie_matrix_table+index*64;
@@ -250,7 +253,7 @@ void barrier_pieces_update_pal(Moby *obj) {
                 }
             }
             if(fast_dec_word_timer(&vars->timer) && hit) {
-                ApproachValue(&vars->hits_left,0.0f,hit->scale);
+                ApproachValue(&vars->hits_left,0.0f,hit->damage);
                 if(vars->hits_left==0.0f) {
                     obj->state=2;
                     break;

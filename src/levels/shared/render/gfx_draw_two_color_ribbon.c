@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 extern void ref_L00_003BC468_00(void *, int);
 extern void ref_L00_003BC468_01(char *);
@@ -18,7 +19,7 @@ void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int cou
     float halo_edge[4] __attribute__((aligned(16)));
     int i;
     int halo_color = 0x400072FF;
-    unsigned long long texture_state = 0xFF9000000260ULL;
+    unsigned long long texture_state = GS_TEX1_SMOOTH;
     float fraction, tex_start, tex_end;
     core_quad.tex0 = GetEffectTextureDescriptor(43);
     core_quad.tex1 = texture_state;
@@ -43,29 +44,29 @@ void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int cou
     core_quad.uv[2][0] = 1; core_quad.uv[2][1] = 0; core_quad.uv[3][0] = 1; core_quad.uv[3][1] = 1;
     halo_quad.uv[0][0] = 0; halo_quad.uv[0][1] = 0; halo_quad.uv[1][0] = 0; halo_quad.uv[1][1] = 1;
     halo_quad.uv[2][0] = 0.33f; halo_quad.uv[2][1] = 0; halo_quad.uv[3][0] = 0.33f; halo_quad.uv[3][1] = 1;
-    FastVecSub(basis[0], (float *)&points[1], (char *)points);
+    FastVecSub(basis[0], (float *)&points[1], points);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
-    FastVecSub(basis[1], (float *)g_camera_l00_position, (char *)points);
+    FastVecSub(basis[1], g_camera_l00.pos, points);
     FastVecCross(basis[2], basis[1], basis[0]);
     vec_scale_to_length(basis[2], basis[2], 1.0f);
     FastVecCross(basis[1], basis[0], basis[2]);
     qcopy(basis[3], points);
     qcopy(core_quad.corners[0], core_edge);
-    FastVecScale((char *)core_quad.corners[1], (char *)core_quad.corners[0], -1.0f);
+    FastVecScale(core_quad.corners[1], core_quad.corners[0], -1.0f);
     transform_vector(core_quad.corners[0], core_quad.corners[0], basis[0]);
     transform_vector(core_quad.corners[1], core_quad.corners[1], basis[0]);
     qcopy(halo_quad.corners[0], halo_edge);
-    FastVecScale((char *)halo_quad.corners[1], (char *)halo_quad.corners[0], -1.0f);
+    FastVecScale(halo_quad.corners[1], halo_quad.corners[0], -1.0f);
     transform_vector(halo_quad.corners[0], halo_quad.corners[0], basis[0]);
     transform_vector(halo_quad.corners[1], halo_quad.corners[1], basis[0]);
     for (i = 1; i < count - 1; i++) {
         qcopy(core_quad.corners[2], core_edge);
-        FastVecScale((char *)core_quad.corners[3], (char *)core_quad.corners[2], -1.0f);
+        FastVecScale(core_quad.corners[3], core_quad.corners[2], -1.0f);
         qcopy(halo_quad.corners[2], halo_edge);
-        FastVecScale((char *)halo_quad.corners[3], (char *)halo_quad.corners[2], -1.0f);
+        FastVecScale(halo_quad.corners[3], halo_quad.corners[2], -1.0f);
         FastVecSub(basis[0], (float *)&points[i + 1], (char *)&points[i]);
         vec_scale_to_length(basis[0], basis[0], 1.0f);
-        FastVecSub(basis[1], (float *)g_camera_l00_position, (char *)&points[i]);
+        FastVecSub(basis[1], g_camera_l00.pos, (char *)&points[i]);
         FastVecCross(basis[2], basis[1], basis[0]);
         vec_scale_to_length(basis[2], basis[2], 1.0f);
         FastVecCross(basis[1], basis[0], basis[2]);
@@ -109,7 +110,7 @@ void DrawTaperedTwoLayerRibbon(int unused, int intensity, Vec4f *points, int cou
     float halo_edge[4] __attribute__((aligned(16)));
     int i;
     int halo_color = 0x400072FF;
-    unsigned long long texture_state = 0xFF9000000260ULL;
+    unsigned long long texture_state = GS_TEX1_SMOOTH;
     float fraction, tex_start, tex_end;
     core_quad.tex0 = GetEffectTextureDescriptor(43);
     core_quad.tex1 = texture_state;
@@ -134,29 +135,29 @@ void DrawTaperedTwoLayerRibbon(int unused, int intensity, Vec4f *points, int cou
     core_quad.uv[2][0] = 1; core_quad.uv[2][1] = 0; core_quad.uv[3][0] = 1; core_quad.uv[3][1] = 1;
     halo_quad.uv[0][0] = 0; halo_quad.uv[0][1] = 0; halo_quad.uv[1][0] = 0; halo_quad.uv[1][1] = 1;
     halo_quad.uv[2][0] = 0.33f; halo_quad.uv[2][1] = 0; halo_quad.uv[3][0] = 0.33f; halo_quad.uv[3][1] = 1;
-    FastVecSub(basis[0], (float *)&points[1], (char *)points);
+    FastVecSub(basis[0], (float *)&points[1], points);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
-    FastVecSub(basis[1], (float *)g_camera_l00_position, (char *)points);
+    FastVecSub(basis[1], g_camera_l00.pos, points);
     FastVecCross(basis[2], basis[1], basis[0]);
     vec_scale_to_length(basis[2], basis[2], 1.0f);
     FastVecCross(basis[1], basis[0], basis[2]);
     qcopy(basis[3], points);
     qcopy(core_quad.corners[0], core_edge);
-    FastVecScale((char *)core_quad.corners[1], (char *)core_quad.corners[0], -1.0f);
+    FastVecScale(core_quad.corners[1], core_quad.corners[0], -1.0f);
     transform_vector(core_quad.corners[0], core_quad.corners[0], basis[0]);
     transform_vector(core_quad.corners[1], core_quad.corners[1], basis[0]);
     qcopy(halo_quad.corners[0], halo_edge);
-    FastVecScale((char *)halo_quad.corners[1], (char *)halo_quad.corners[0], -1.0f);
+    FastVecScale(halo_quad.corners[1], halo_quad.corners[0], -1.0f);
     transform_vector(halo_quad.corners[0], halo_quad.corners[0], basis[0]);
     transform_vector(halo_quad.corners[1], halo_quad.corners[1], basis[0]);
     for (i = 1; i < count - 1; i++) {
         qcopy(core_quad.corners[2], core_edge);
-        FastVecScale((char *)core_quad.corners[3], (char *)core_quad.corners[2], -1.0f);
+        FastVecScale(core_quad.corners[3], core_quad.corners[2], -1.0f);
         qcopy(halo_quad.corners[2], halo_edge);
-        FastVecScale((char *)halo_quad.corners[3], (char *)halo_quad.corners[2], -1.0f);
+        FastVecScale(halo_quad.corners[3], halo_quad.corners[2], -1.0f);
         FastVecSub(basis[0], (float *)&points[i + 1], (char *)&points[i]);
         vec_scale_to_length(basis[0], basis[0], 1.0f);
-        FastVecSub(basis[1], (float *)g_camera_l00_position, (char *)&points[i]);
+        FastVecSub(basis[1], g_camera_l00.pos, (char *)&points[i]);
         FastVecCross(basis[2], basis[1], basis[0]);
         vec_scale_to_length(basis[2], basis[2], 1.0f);
         FastVecCross(basis[1], basis[0], basis[2]);

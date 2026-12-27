@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/particles.h"
 
 #include "structs/moby.h"
-extern char g_camera_l01_position[];
+extern CameraSystem g_camera_l01;
 extern int g_bolt_glow_ring_color_a __attribute__((sda));
 extern int g_bolt_glow_ring_color_b __attribute__((sda));
 extern int g_bolt_glow_ring_blend_flag __attribute__((sda));
@@ -27,7 +28,7 @@ void gold_bolt_glow_rings_update_pal(Moby *moby) {
         scale = (160.0f - moby_get_anim_value(moby)) * 0.1f;
         if (scale > 1.0f) scale = 1.0f;
     }
-    FastVecSub(ring_pos, g_camera_l01_position, center);
+    FastVecSub(ring_pos, g_camera_l01.pos, center);
     vec_scale_to_length(ring_pos, ring_pos, -0.3f);
     vec_scale_to_length(step, ring_pos, 0.1f);
     FastVecAdd(ring_pos, ring_pos, center);

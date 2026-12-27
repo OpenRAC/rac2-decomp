@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -17,8 +18,8 @@ typedef struct GfxDraw17Vars {
     /* 0x34 */ s32 unk_34;
 } GfxDraw17Vars;
 
-extern char *g_moby_l06_table;
-extern char g_hero_l06_position[];
+extern Moby *g_moby_pool_start_l06;
+extern CameraSystem g_camera_l06;
 extern float g_ripple_uv_init_table[] MACRO_ADDR;
 extern s32 g_ripple_blend_a __attribute__((sda));
 extern s32 g_ripple_blend_b __attribute__((sda));
@@ -41,7 +42,7 @@ void gfx_draw_ripple_grid(Moby *moby)
     WorldQuad quad[2];
     Vec4A rotation[4];
     GfxDraw17Vars *vars = moby->pvars;
-    char *mesh = *(char **)(g_moby_l06_table + vars->unk_0C*256+0x68);
+    char *mesh = g_moby_pool_start_l06[vars->unk_0C].pvars;
     char *matrices = __builtin_alloca((u32)(vars->unk_04<<9)>>3);
     float fade;
     float distance;
@@ -60,7 +61,7 @@ void gfx_draw_ripple_grid(Moby *moby)
     u32 color;
     s32 opacity;
 
-    distance = fast_vec_dist(moby->position,g_hero_l06_position);
+    distance = fast_vec_dist(moby->position,(char *)g_camera_l06.pos);
     if (distance>48.0f) fade=(80.0f-distance)*0.03125f;
     else fade=1.0f;
     set_scale_matrix(rotation,vars->unk_00*0.5f);
@@ -82,8 +83,8 @@ void gfx_draw_ripple_grid(Moby *moby)
     blend |= 0x8000000000ULL;
     quad[1].tex0=texture;
     quad[0].tex0=texture;
-    quad[1].tex1=0xFF9000000260ULL;
-    quad[0].tex1=0xFF9000000260ULL;
+    quad[1].tex1=GS_TEX1_SMOOTH;
+    quad[0].tex1=GS_TEX1_SMOOTH;
     quad[0].clamp=quad[1].clamp=0;
     quad[0].alpha=quad[1].alpha=blend;
     {

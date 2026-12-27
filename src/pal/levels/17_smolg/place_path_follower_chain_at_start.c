@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "game/animation.h"
 #include "game/math.h"
@@ -9,8 +10,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern char *g_path_l17_table[];
-extern int g_flash_frame_counter[] __attribute__((sda));
+extern LevelPath *g_paths_l17[];
+extern int g_level_frame_count_l17[] __attribute__((sda));
 extern void func_PAL_002A0F68(void *);
 typedef struct {
     int count;                   
@@ -57,15 +58,15 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
     int flash;
     ChainVars *vars = moby->vars;
     ChainMoby *link = vars->next;
-    ChainPath *path;
+    LevelPath *path;
     ChainVars *link_vars;
 
     if (vars->path == -1)
         return 0;
-    path = (ChainPath *)g_path_l17_table[vars->path];
-    start.q = path->points[0].q;
-    angle = fast_arc_tan(path->points[1].f[0] - path->points[0].f[0],
-                          path->points[1].f[1] - path->points[0].f[1]);
+    path = g_paths_l17[vars->path];
+    start.q = *(VecQuad *)path->points;
+    angle = fast_arc_tan(path->points[1].x - path->points[0].x,
+                          path->points[1].y - path->points[0].y);
     moby->position.q = start.q;
     qzero_nc(&moby->rotation);
     moby->rotation.f[2] = FastAddRotations(angle, DEG(90));
@@ -79,7 +80,7 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
     FastVecAdd(&rear, &rear, &moby->position);
 
     while (link) {
-        flash = (g_flash_frame_counter[0] + link->uid) % 50 < 12;
+        flash = (g_level_frame_count_l17[0] + link->uid) % 50 < 12;
         link->color = flash ? 0x80FFFFFF : 0x80404040;
         link_vars = link->vars;
 
@@ -128,21 +129,22 @@ int UpdatePathFollowerChain_pal(Moby *obj)
     float low, middle, high;
     PathHazardVars *ctx = obj->pvars;
     Moby *next = ctx->link;
-    char *path, *next_ctx;
+    LevelPath *path;
+    char *next_ctx;
 
     if (ctx->path == -1)
         return 0;
-    path = g_path_l17_table[ctx->path];
-    length = IntToFloat(*(int *)path) * *(float *)(path + 0x1C);
+    path = g_paths_l17[ctx->path];
+    length = IntToFloat(path->count) * path->points[0].w;
     ctx->phase += ctx->phase_speed * PAL_SPEED(PER_SEC(1));
     if (length < ctx->phase)
         ctx->phase = length - ctx->phase;
-    anim_sample_key_track(ctx->phase, *(float *)(path + 0x1C),
+    anim_sample_key_track(ctx->phase, path->points[0].w,
                  path, &index, &fraction, obj->position);
     phase = ctx->phase + ctx->phase_offset;
     if (length < phase)
         phase -= length;
-    anim_sample_key_track(phase, *(float *)(path + 0x1C), path, &index, &fraction, &target);
+    anim_sample_key_track(phase, path->points[0].w, path, &index, &fraction, &target);
     heading = &obj->rot[2];
     pitch = &obj->rot[1];
     low = PAL_ACCEL(DEG_PER_SEC_SQ(90));
@@ -164,7 +166,7 @@ int UpdatePathFollowerChain_pal(Moby *obj)
         low = PAL_ACCEL(DEG_PER_SEC(3));
         middle = PAL_ACCEL(DEG_PER_SEC(6));
         high = PAL_SPEED(PER_SEC(DEG(360)));
-        flash = (g_flash_frame_counter[0] + next->uid) % 50 < 12;
+        flash = (g_level_frame_count_l17[0] + next->uid) % 50 < 12;
         next->glow_color = flash ? 0x80FFFFFF : 0x80404040;
         next_ctx = next->pvars;
         qzero(&other);

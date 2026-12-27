@@ -4,6 +4,7 @@
 #include "game/animation.h"
 #include "game/audio.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
@@ -26,7 +27,7 @@ void death_sequence_update_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby->oclass == 0x852 /* moby class 2130 */) {
+        if (moby->oclass == MOBY_CLASS_DEATH_SEQUENCE) {
             if (moby_get_hit(moby, 0x4010000, 0)) {
                 PlayMobySound(0, 0, moby);
                 moby_set_state(moby, 2, -1);

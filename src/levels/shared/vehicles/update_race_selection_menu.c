@@ -17,7 +17,7 @@ extern int g_race_select_initialized __attribute__((sda)), g_selected_race_index
    retail's two-word $at store, which never takes a call's delay slot. */
 extern int g_race_state_flags[] MACRO_ADDR;
 extern PadState g_pad_state NOT_SDA;
-extern char *g_moby_l04_pool, *g_race_bike_child_moby __attribute__((sda));
+extern Moby *g_moby_pool_start_l04, *g_race_bike_child_moby __attribute__((sda));
 /* Five 64-byte entries; a set bit 28 in flags lets the entry be chosen. The
    entries are members of one object, so the row address adds base first. */
 typedef struct { int head; int flags; char rest[56]; } SelectEntry;
@@ -31,7 +31,10 @@ void UpdateRaceSelectionMenu(Moby *controller, HoverbikeRacerVars *vars)
 {
     int done = 0;
     int *slot, i;
-    char *obj, *extra, *child, *base;
+    Moby *obj;
+    Moby *extra;
+    char *child;
+    Moby *base;
     if (!g_race_select_initialized) {
         g_race_state_flags[5] = 1;
         snd_PauseAllSoundsInGroup(0x5d); music_Pause(0); snd_Pump();
@@ -43,16 +46,16 @@ void UpdateRaceSelectionMenu(Moby *controller, HoverbikeRacerVars *vars)
     if (S32_AT((char *)&g_hero,0x2294) != 0x31) hero_l04_set_move_state(HERO_STATE_RIDE,1);
     controller->flags |= 0x41;
     if (vars->linked_moby != -1) {
-        obj = g_moby_l04_pool + (vars->linked_moby << 8);
+        obj = &g_moby_pool_start_l04[vars->linked_moby];
         extra = g_race_bike_child_moby;
         U16_AT(obj,0x34) |= 0x41;
-        if (extra) U16_AT(extra,0x34) |= 0x41;
+        if (extra) extra->flags |= 0x41;
     }
-    base=g_moby_l04_pool;
+    base=g_moby_pool_start_l04;
     slot=(int *)vars->slots_1E4;
     for (i=0;i<21;i++) {
         if (slot[i] != -1) {
-            obj=base+(slot[i]<<8);
+            obj=(char *)&base->bsphere[(slot[i]) * 64];
             U16_AT(obj,0x34)|=0x41;
             child=PTR_AT(PTR_AT(obj,0x68),0x8c);
             if (child) U16_AT(child,0x34)|=0x41;

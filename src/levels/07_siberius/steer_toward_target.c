@@ -27,9 +27,9 @@ f32 SteerTowardTarget(Moby *object)
     support = state->support;
     if (support) {
         FastVecAdd(state->offset, state->offset, (u8 *)moby_get_ride(support) + 0x10);
-        matrix_mul_vec3(&target, state->anchor, ((u8 *)state->support) + 0xC0);
-        FastVecAdd(&target, &target, ((u8 *)state->support) + 0x10);
-        state->rotation[2] = *(f32 *)((u8 *)((u8 *)state->support) + 0xF8);
+        matrix_mul_vec3(&target, state->anchor, (state->support) + 0xC0);
+        FastVecAdd(&target, &target, (state->support) + 0x10);
+        state->rotation[2] = *(f32 *)((u8 *)(state->support) + 0xF8);
     } else qcopy(&target, state->anchor);
     FastVecSub(&difference, &target, state->offset);
     rate = g_motion_rate * (1.0f / 3600.0f);

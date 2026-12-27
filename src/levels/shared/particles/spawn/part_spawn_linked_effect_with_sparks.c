@@ -1,4 +1,5 @@
 #include "structs/weapon_row.h"
+#include "names.h"
 #include "structs/moby.h"
 
 
@@ -9,7 +10,7 @@ typedef struct {
 } OwnerVars;
 
 extern u8 g_hoverbomb_weapon_index[]; /* which row */
-extern WeaponRow g_weapon_l00_table[];
+extern WeaponRow g_weapon_table_l00[];
 extern float g_linked_effect_scale __attribute__((sda));
 
 /* The linker's names for four functions that have another address in each level. */
@@ -31,7 +32,7 @@ void part_spawn_linked_effect_with_sparks(Moby *owner, void *position, void *dir
     Moby *spawned;
 
     qcopy(direction_copy, direction);
-    row = g_weapon_l00_table + g_hoverbomb_weapon_index[0];
+    row = g_weapon_table_l00 + g_hoverbomb_weapon_index[0];
     scale = row->damage;
     ref_L00_003FEAC8_00(owner, position, direction);
     length = ref_L00_003FEAC8_01(direction_copy);

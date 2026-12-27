@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -9,12 +10,6 @@
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 extern void part_spawn_masked_debris_pal(void *, s32, void *, f32, f32, f32, f32, s32);
-extern s32 *g_path_zone_table[];
-extern s32 *g_path_zone_table[];
-extern s32 *g_path_zone_table[];
-extern s32 g_spark_timer_min __attribute__((sda));
-extern u8 g_zone_event_flag;
-extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
 /* Sets off the moby: spawns a small burst, adds one to the saved progress counter and plays a sound (PAL: 50 Hz timings). */
 void linked_moby_trigger_burst_pal(u8 *moby) {
@@ -23,7 +18,7 @@ void linked_moby_trigger_burst_pal(u8 *moby) {
     u16 object_id;
 
     FastVecSub(push_vec, self->position, g_hero.motion.pos);
-    vec_transform_and_set_height((char *)self, (char *)push_vec, (char *)push_vec, 0, 0.0f);
+    vec_transform_and_set_height(self, push_vec, push_vec, 0, 0.0f);
     vec_scale_to_length(push_vec, push_vec, 0.120000005f);
     part_spawn_masked_debris_pal(self, 31, push_vec, 6.0f, 12.0f, 6.0f, 12.0f, 255);
 

@@ -28,7 +28,7 @@ extern Impact g_impact_queue[];
 
 /* Gives the hit that waits for a moby when it has one of the flags, or 0. Without keep_hit a hit with none of them is
    forgotten. */
-void *moby_get_hit(Moby *moby, u32 flag_mask, s32 keep_hit) {
+Impact *moby_get_hit(Moby *moby, u32 flag_mask, s32 keep_hit) {
     u8 hit_slot;
     Impact *impact;
     Moby *target;

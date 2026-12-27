@@ -9,10 +9,10 @@
 extern u16 g_level_id_word NOT_SDA;
 extern u16 g_level_flag_word NOT_SDA;
 extern u16 g_arena_flag_word NOT_SDA;
-extern s32 g_arena_progress_level __attribute__((sda));
+extern s32 g_level_frame_count_l11 __attribute__((sda));
 /* g_inventoryOwned: 0x38 item ownership flags (public USA v2 symbol map). */
 extern u8 g_inventory_have_flags[0x38] __attribute__((sda));
-extern s32 g_arena_l11_active_flag[] __attribute__((sda));
+extern s32 g_arena_active_l11[] __attribute__((sda));
 
 /* Queues Joba subtitles when inventory and cuboid gates permit, with retry timers. */
 void UpdateJobaSubtitleTriggers(Moby *object) {
@@ -30,7 +30,7 @@ void UpdateJobaSubtitleTriggers(Moby *object) {
     if (g_inventory_have_flags[0]) {
         TriggerSubtitleInCuboid(0x9FF, 0x56, 3, state->area_04, -1);
     }
-    if (g_arena_l11_active_flag[0] != 0 && g_arena_progress_level >= 3) {
+    if (g_arena_active_l11[0] != 0 && g_level_frame_count_l11 >= 3) {
         g_level_id_word = 0xFFFF;
     }
     if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {

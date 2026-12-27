@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -19,9 +20,9 @@ extern f32 g_beam_targets[3][4] MACRO_ADDR;
 extern s32 g_beam_slot_state[3] MACRO_ADDR,g_beam_slot_key[3] MACRO_ADDR,g_beam_modes[3] MACRO_ADDR,g_beam_light_masks[3] MACRO_ADDR;
 extern s32 g_beam_start_light_ids[3] MACRO_ADDR,g_beam_end_light_ids[3] MACRO_ADDR;
 extern f32 g_beam_wave_angles[3] MACRO_ADDR,g_beam_twist_angles[3] MACRO_ADDR,g_beam_sway_angles[3] MACRO_ADDR,g_beam_end_positions[3][4] MACRO_ADDR;
-extern f32 g_str_effect_name[] MACRO_ADDR;
-extern CollisionHit g_collision_l08_result;
-extern char g_effect_l08_light_table[];
+extern Vec4 g_zero_vector_l08 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l08;
+extern PointLight g_point_lights_l08[];
 extern f32 g_ground_probe_height_offset __attribute__((sda)),g_beam_light_radius __attribute__((sda));
 /* Per-frame update of one beam slot: lays out the two 20-point strips between the slot's ends
    (a sine wave and a noisy one on top of it), spawns sparks at both ends and keeps the two
@@ -76,7 +77,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
         if(i>0){
             height=coll_probe_ground_height_below(point,0,0.5f)+g_ground_probe_height_offset;
             owner=g_hero.ship_moby;
-            if(owner && g_collision_l08_result.moby==owner) height=owner->position[2];
+            if(owner && g_collision_hit_l08.moby==owner) height=owner->position[2];
             height=point[2]-height;
             if(previous+half<height) height=previous+half;
             else if(height>0) height=(height+previous)*0.5f;
@@ -130,7 +131,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     if(!math_random_int_below(3)){
         FastVecScale(temp,g_slot_pane_matrices[index],0.3f);
         FastVecAdd(temp,temp,g_slot_pane_matrices[index][3]);
-        effect=part_spawn_short_lived(temp,g_str_effect_name,127,g_beam_slot_key[index]);
+        effect=part_spawn_short_lived(temp,(float *)&g_zero_vector_l08,127,g_beam_slot_key[index]);
         if(effect){
             effect->timer=4;
             effect->size=120000.0f;
@@ -144,7 +145,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     part_spawn_random_direction_effect(velocity,0.01f,0.05f);
     part_spawn_short_lived(end,velocity,127,g_beam_slot_key[index]);
     if(!math_random_int_below(3)){
-        effect=part_spawn_short_lived(end,g_str_effect_name,127,g_beam_slot_key[index]);
+        effect=part_spawn_short_lived(end,(float *)&g_zero_vector_l08,127,g_beam_slot_key[index]);
         if(effect){
             effect->timer=4;
             effect->size=120000.0f;
@@ -161,7 +162,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
             if(g_beam_start_light_ids[index]==-1) g_beam_start_light_ids[index]=part_l00_alloc_effect_slot_2(temp,g_beam_light_radius,0,2,1,2);
             light=g_beam_start_light_ids[index];
             if(light>=0){
-                light_data=g_effect_l08_light_table+light*32;
+                light_data=(char *)&g_point_lights_l08[light];
                 vec_copy(light_data+0x10, (temp));
                 *(f32 *)(light_data+0x1C)=g_beam_light_radius;
             }
@@ -171,7 +172,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
             if(g_beam_end_light_ids[index]==-1) g_beam_end_light_ids[index]=part_l00_alloc_effect_slot_2(end,g_beam_light_radius,0,2,1,2);
             light=g_beam_end_light_ids[index];
             if(light>=0){
-                light_data2=g_effect_l08_light_table+light*32;
+                light_data2=(char *)&g_point_lights_l08[light];
                 vec_copy(light_data2+0x10, (end));
                 *(f32 *)(light_data2+0x1C)=g_beam_light_radius;
             }

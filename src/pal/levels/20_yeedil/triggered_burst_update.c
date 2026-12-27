@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -7,8 +8,8 @@
 #include "pvars/triggered_burst.h"
 #include "structs/moby.h"
 extern char *D_L20_001B2F9C_1 __attribute__((sda));
-extern float g_burst_trigger_progress __attribute__((sda));
-extern char g_effect_color_table[];
+extern float g_frame_time_scale_l20 __attribute__((sda));
+extern Vec4 g_zero_vector_l20;
 extern char D_L20_001A8F20_1[];
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
@@ -62,9 +63,9 @@ void triggered_l20_burst_update_pal(char *moby_arg) {
     case 2:
         zero = 0.0f;
         three = 3.0f;
-        vec_local_offset_to_world(moby, (char *)offset, zero, zero, three);
-        if (moby->in_view != 0 && g_burst_trigger_progress < 0.9f) {
-            SpawnExplosionEffects_pal(moby, g_effect_color_table, offset, zero, zero, 10, 3, 16,
+        vec_local_offset_to_world(moby, offset, zero, zero, three);
+        if (moby->in_view != 0 && g_frame_time_scale_l20 < 0.9f) {
+            SpawnExplosionEffects_pal(moby, &g_zero_vector_l20, offset, zero, zero, 10, 3, 16,
                           1.0f, 0.5f, 9.0f, moby->scale * 1.3f, -1, 15.0f,
                           0, 1, -1, 0, 0);
             part_spawn_masked_debris_pal(moby, 1, (float *)D_L20_001A8F20_1, three, 6.0f, three, 6.0f, 0xFF);

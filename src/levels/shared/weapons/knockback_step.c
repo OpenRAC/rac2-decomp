@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -16,8 +17,8 @@ extern int coll_process_hit(void *, float, int, void *, void *);
 extern void moby_queue_hit(void *, int, int, void *, void *, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern int coll_test_point(void *, int, void *, float);
-extern int *g_candidate_list[];
-extern Vec4 g_trace_start_pos, g_trace_hit_info;
+extern int *g_nearby_mobys_l06[];
+extern CollisionHit g_collision_hit_l06;
 /* Adapted from OpenRAC/rac1-decomp (GPL-3.0),
  * src/overlays/shared/moby_ground_collision.c, knockback_step. */
 /* Drops a falling object under gravity, lands it on the ground and slides it along walls. Returns flags that say what it touched. */
@@ -30,7 +31,7 @@ int knockback_step(Moby *moby, Knockback *knock) {
     float slide_vec[4];
     float speed, root0, root1, clamped_speed;
 
-    char *hit_record;
+    CollisionHit *hit_record;
     int flags = 0;
 
     float unit_scale, ground_height, time_to_land, tmp, rate, one;
@@ -149,7 +150,7 @@ int knockback_step(Moby *moby, Knockback *knock) {
     FastVecAdd(sweep_end, end_pos, knock->velocity);
     count = coll_process_hit(sweep_end, IntToFloat(knock->radius) * 0.0010742188f, 16, moby, 0);
     if (i < count) {
-        int **list_ptr = g_candidate_list;
+        int **list_ptr = g_nearby_mobys_l06;
         int remaining = count;
         do {
             if (moby_is_in_special_class_range(*list_ptr) != 0) {
@@ -163,19 +164,19 @@ int knockback_step(Moby *moby, Knockback *knock) {
     tmp = FastVecLength(knock->velocity);
     if ((float)knock->radius * unit_scale < tmp) {
         CollLine(start_pos, end_pos, 36, moby, 0);
-        qcopy(end_pos, &g_trace_start_pos);
+        qcopy(end_pos, g_collision_hit_l06.point.i);
     }
     if (coll_test_point(end_pos, 36, moby, IntToFloat(knock->radius) * unit_scale) != 0) {
         flags |= 2;
-        qcopy(moby->position, &g_trace_hit_info);
+        qcopy(moby->position, g_collision_hit_l06.pushed.i);
         one = 1.0f;
         moby->position[2] = moby->position[2] - knock->height;
-        vec_scale_to_length(hit_normal, (char *)&g_trace_hit_info + 0x10, one);
+        vec_scale_to_length(hit_normal, g_collision_hit_l06.normal.i, one);
         if (0.707f <= hit_normal[2]) {
             float impact = FastVecDot(knock->velocity, hit_normal);
             if (impact < 0.0f) {
-                hit_record = (char *)&g_trace_hit_info - 0x30;
-                if (*(int *)(hit_record + 0x18) == 0 || *(int *)(hit_record + 0x1C) > 0) {
+                hit_record = &g_collision_hit_l06;
+                if (hit_record->moby == 0 || hit_record->surface > 0) {
                     flags |= 1;
                     knock->phase = 2;
                 }

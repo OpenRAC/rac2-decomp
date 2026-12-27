@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs.h"
 
-extern void r1_func_00118CF0(void *);
+extern void GetOsdConfigParam(void *);
 
-extern void r1_func_00118CE0(void *);
+extern void SetOsdConfigParam(void *);
 
 extern int boot_test_hw_bit_field(void);
 
@@ -13,7 +13,7 @@ extern int boot_test_hw_bit_field(void);
  *
  * Exact under 2.9-ee. Retail leaves the loop branch's delay slot empty,
  * and that is 2.9-ee itself: it pads the short loop with nops in its own
- * output and leaves the bnez unfilled (as in libdma's r1_func_001232A8).
+ * output and leaves the bnez unfilled (as in libdma's dma_memclr).
  * Under 2.95.3 reorg fills the slot with the `addiu $4,$4,4` bump, 52
  * bytes against 56, which is what kept this a stub.
  */
@@ -29,7 +29,7 @@ int mem_copy_words_ret_zero(int *dst, int *src, unsigned int nbytes) {
 ASM_FUNC("asm/core", func_0011F8C0);
 
 /* rac1-decomp src/core/0011DBE8.c: func_0011DC50 */
-/* Reads a word through r1_func_00118CF0, rewrites its 13..15 bit field to 1,
+/* Reads a word through GetOsdConfigParam, rewrites its 13..15 bit field to 1,
    pushes it back, re-reads it and restores the original. Returns whether
    the field read back as 0. `srl` (not `sra`) at the end is the tell that
    the scratch word is unsigned. */
@@ -37,10 +37,10 @@ ASM_FUNC("asm/core", func_0011F8C0);
 int boot_test_hw_bit_field(void) {
     unsigned int saved;
     unsigned int cur;
-    r1_func_00118CF0(&saved);
+    GetOsdConfigParam(&saved);
     cur = (saved & 0xFFFF1FFF) | 0x2000;
-    r1_func_00118CE0(&cur);
-    r1_func_00118CF0(&cur);
-    r1_func_00118CE0(&saved);
+    SetOsdConfigParam(&cur);
+    GetOsdConfigParam(&cur);
+    SetOsdConfigParam(&saved);
     return ((cur >> 13) & 7) == 0;
 }

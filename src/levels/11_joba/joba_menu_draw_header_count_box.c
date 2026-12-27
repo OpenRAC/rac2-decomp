@@ -31,9 +31,9 @@ extern int g_header_box_y;
 extern int g_header_box_window_left;
 extern int g_header_box_window_right;
 extern int g_header_box_window_last_arg __attribute__((sda));
-extern float g_hud_label_y_param;
+extern float g_hud_scale_l11;
 extern char g_str_count_line_format[];
-extern char g_str_header_count_box[];
+extern char g_font_glyphs_small_l11[];
 extern u8 g_game_flag_table[0x100];
 
 extern int g_hud_coord_mode;
@@ -66,11 +66,11 @@ void joba_menu_draw_header_count_box(Moby *moby) {
     state = moby->pvars;
     text = (char *)GetLocalizedString(0x2F45);
     one = 1;
-    scale = g_hud_label_y_param;
+    scale = g_hud_scale_l11;
     titleX = (float)g_header_box_title_x;
     titleY = scaled_coord(g_header_box_title_y, scale, half, one);
-    FontPrintScaled(titleX, (float)titleY, g_header_box_title_color, text, -1, g_header_box_title_scale, GetEffectTextureDescriptor(1), g_str_header_count_box);
-    scale = g_hud_label_y_param;
+    FontPrintScaled(titleX, (float)titleY, g_header_box_title_color, text, -1, g_header_box_title_scale, GetEffectTextureDescriptor(1), g_font_glyphs_small_l11);
+    scale = g_hud_scale_l11;
     boxX = scaled_coord(g_header_box_x, scale, half, one);
     boxY = scaled_coord(g_header_box_y, scale, half, one);
     boxH = scaled_coord(g_header_box_a_height, scale, half, one);
@@ -93,7 +93,7 @@ void joba_menu_draw_header_count_box(Moby *moby) {
         float half = 0.5f;
         int one = 1;
 
-        scale = g_hud_label_y_param;
+        scale = g_hud_scale_l11;
         boxX = scaled_coord(g_header_box_x, scale, half, one);
         boxY = scaled_coord(g_header_box_y, scale, half, one);
         boxH = scaled_coord(g_header_box_b_height, scale, half, one);

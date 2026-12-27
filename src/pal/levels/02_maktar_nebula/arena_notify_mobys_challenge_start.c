@@ -4,8 +4,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 
-extern s16 moby_get_vars_counter(char *);
-extern char *g_moby_l02_list_head __attribute__((sda));
+extern char *g_moby_list_head_l02 __attribute__((sda));
 extern void moby_copy_sub_byte_40_to_25(char *);
 extern void moby_copy_vars_byte_40_to_25(char *);
 extern void moby_raise_state_to_eight(char *);
@@ -13,12 +12,12 @@ extern void moby_raise_state_to_eight_copy(char *);
 extern void moby_release_slots_retire(char *);
 extern void fade_reduce_by_10000(char *);
 
-/* Walks the list of objects at g_moby_l02_list_head (linked through +0x28) and hands each one to the
+/* Walks the list of objects at g_moby_list_head_l02 (linked through +0x28) and hands each one to the
    handler of its kind, the half-word at +0xAA. */
 void arena_notify_mobys_challenge_start_pal(void) {
     Moby *moby;
 
-    for (moby = g_moby_l02_list_head; moby != 0; moby = moby->next) {
+    for (moby = g_moby_list_head_l02; moby != 0; moby = moby->next) {
         switch (moby->oclass) {
         case MOBY_CLASS_SHEEP:
             explosion_effect_update(moby);
@@ -38,7 +37,7 @@ void arena_notify_mobys_challenge_start_pal(void) {
         case MOBY_CLASS_MEGATURRET:
             moby_raise_state_to_eight_copy(moby);
             break;
-        case 0x326:
+        case MOBY_CLASS_NANOTECH_BALL:
             moby_release_slots_retire(moby);
             break;
         case MOBY_CLASS_SHIELD_CHARGER:

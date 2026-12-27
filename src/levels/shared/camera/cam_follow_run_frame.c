@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "globals/view_params.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "structs/ui.h"
@@ -15,9 +17,9 @@
 #include "game/math.h"
 #include "globals/hud_float_params.h"
 
-extern HudFloatParams g_hud_float_params;
-extern u8 *g_launch_path_table[];
-extern CameraSystem g_camera_l00_state;
+extern ViewParams g_view_params_l00;
+extern LevelPath *g_paths_l00[];
+extern CameraSystem g_camera_l00;
 /* Partial records follow only the fields used by the two path walks.
  * Retail reserves eight weight/index slots and assumes at most eight accepted
  * entries; it does not add a bounds check to the path scan. */
@@ -51,7 +53,6 @@ extern void math_blend_vector_sine_ease(char *, char *, char *, float);
 extern void math_blend_vec3_sine_ease(char *, char *, char *, float);
 extern int cam_compute_direction_angles(char *, char *, char *);
 extern float math_blend_scalar_toward_target(float, float, float);
-extern float g_camera_target_rotation;
 
 extern void coll_visit_grid_entries(int);
 
@@ -98,17 +99,15 @@ extern void cam_build_basis_from_hero(char *);
 
 #define SDA_OBJ __attribute__((section(".sdata")))
 
-extern char *g_camera_def_table SDA_OBJ;
+extern char *g_camera_defs_l00 SDA_OBJ;
 
-extern char *g_follow_camera_object;
+extern char g_object_derived_table_a_l00[] SDA_OBJ;
 
-extern char g_cam_object_table_a[] SDA_OBJ;
+extern char g_object_derived_table_b_l00[] SDA_OBJ;
 
-extern char g_cam_object_table_b[] SDA_OBJ;
+extern char g_object_derived_table_c_l00[] SDA_OBJ;
 
-extern char g_cam_object_table_c[] SDA_OBJ;
-
-extern char g_cam_object_table_d[] SDA_OBJ;
+extern char g_hud_widget_table_l00[] SDA_OBJ;
 
 /* runs a fixed sequence of seven callees on one object handle, passing the address of two stack floats to the third callee and then their values to the fourth */
 /* Runs one frame of the follow camera: sets it up, steers it, hides things in its way and builds the view. */
@@ -167,7 +166,7 @@ void cam_reset_mode_state(Camera *camera)
     *(int *)(vars + 0x14) = 0;
     *(int *)(vars + 0x18) = 0;
     cam_build_basis_from_hero(camera);
-    entry = *(char **)(g_camera_def_table + camera->def_index * 0x20 + 0x1C);
+    entry = *(char **)(g_camera_defs_l00 + camera->def_index * 0x20 + 0x1C);
     *(short *)(entry + 0x26) = 0;
     camera->transition_state = CAMERA_TRANSITION_NONE;
 }
@@ -199,12 +198,12 @@ void cam_aligned_start(char *camera)
 /* Marks the camera entry as active when the hero is in one of two special modes. */
 void cam_flag_entry_for_hero_mode(void)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = g_camera_l00.current;
     short mode = camera->id;
     char *entry;
 
     if (mode == 4 || mode == 0x51) {
-        entry = *(char **)(g_camera_def_table + camera->def_index * 0x20 + 0x1C);
+        entry = *(char **)(g_camera_defs_l00 + camera->def_index * 0x20 + 0x1C);
         *(short *)(entry + 0x26) = 1;
     }
 }
@@ -282,7 +281,7 @@ void cam_init_blend_settings(Camera *camera) {
     turn->max_speed = 1.0f;
     turn->enabled = 1;
     vec_clear_128(turn->vel);
-    state = (PoseCameraState *)camera->state_buf;
+    state = camera->state_buf;
     state->pos_stiffness = 0.3f;
     state->pos_damping = 0.3f;
     state->pos_max_speed = 1.0f;
@@ -327,7 +326,7 @@ void UpdateCameraTransition(Camera *object)
                    IntToFloat(transition->frames);
         cam_compute_direction_angles(saved->move.goal_polar, target, g_hero.motion.pos);
         x = fast_subtract_rotations(transition->goal_polar[0], transition->polar[0]);
-        y = fast_subtract_rotations(target->rot[2], g_camera_target_rotation);
+        y = fast_subtract_rotations(target->rot[2], g_camera_l00.rot[2]);
         if ((x > DEG(20) && y < -DEG(20)) ||
             (x < -DEG(20) && y > DEG(20))) {
             float zero = 0.0f;
@@ -419,11 +418,9 @@ void cam_update_angles_to_target(Camera *camera)
     *(float *)&camera->type_data[8] = FastAddRotations(3.1415927f, *(float *)&camera->type_data[16]);
     *(float *)&camera->type_data[8] = FastAddRotations(*(float *)&camera->type_data[8], *(float *)&camera->type_data[32]);
     *(int *)&camera->type_data[12] = 0;
-    euler_to_matrix((char *)matrix_source, camera->type_data);
-    copy_matrix3x4(camera, (char *)matrix_source);
+    euler_to_matrix(matrix_source, camera->type_data);
+    copy_matrix3x4(camera, matrix_source);
 }
-
-extern void func_L00_002D7958_1(float *, void *, float);
 
 /* 128-bit copies reach lq/sq only through TImode. */
 
@@ -435,7 +432,7 @@ void cam_orbit_init(Camera *camera)
     float *vars;
 
     *(int *)(transition + 0x40) = 0;
-    vars = (float *)camera->state_buf;
+    vars = camera->state_buf;
     vars[40] = 0.3f;
     vars[41] = 0.3f;
     vars[39] = 0.0f;
@@ -454,7 +451,7 @@ void cam_orbit_init(Camera *camera)
     vars[14] = 0.07f;
 
     moby_zero_five_words((char *)vars + 0x50);
-    moby_zero_five_words((char *)vars);
+    moby_zero_five_words(vars);
     clear_vector_xyz((char *)vars + 0x90);
     func_L00_00427B40_1(camera);
 
@@ -524,9 +521,9 @@ void cam_switch_state_on_hero_change(SmallConditional52Owner *owner)
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-extern char * r1_D_L10_0015F050 MACRO_ADDR;
+extern char * level_camera_defs MACRO_ADDR;
 
-extern char *r1_D_L10_0015F050 MACRO_ADDR;
+extern char *level_camera_defs MACRO_ADDR;
 
 /* rac1-decomp src/overlays/shared/vendor_00299AF0.c: func_L10_002F6E10 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay_vendor_002e3de8.c, FUN_L10_002f5a50. */
@@ -534,35 +531,34 @@ extern char *r1_D_L10_0015F050 MACRO_ADDR;
 /* rac1-decomp src/overlays/shared/rocket_and_path_camera.c: start_path_camera() */
 void cam_lock_entry(int index) {
     PathCameraInfo *info;
-    info = (PathCameraInfo *)((CameraDef *)r1_D_L10_0015F050)[index].info;
+    info = (PathCameraInfo *)((CameraDef *)level_camera_defs)[index].info;
     info->started = 1;
     info->finished = 0;
 }
 
-extern char * r1_D_L10_001B0C30[];
-extern int r1_func_00215570(void *, int);
-extern int r1_func_L00_00260AB0(void *, int);
-extern int r1_func_L00_00260B68(float *, int);
-extern int r1_func_L00_0025A778(float *, float *, int);
+extern char * level_paths[];
+extern int IsPointInCuboid(void *, int);
+extern int coll_point_inside_record_volume(void *, int);
+extern int coll_is_point_inside_unit_sphere(float *, int);
 
 /* rac1-decomp src/overlays/shared/rocket_and_path_camera.c: func_L00_004290C0 */
 /* Adapted from Lombyte's project (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay_vendor_002e3de8.c, FUN_L10_002f5a78. */
 /* Checks whether the hero is inside the area that triggers this camera. */
 int cam_is_hero_in_trigger(Camera *camera, char *unused)
 {
-    PathCameraInfo *entry = *(unsigned char **)(r1_D_L10_0015F050 + camera->def_index * 32 + 0x1C);
+    PathCameraInfo *entry = *(unsigned char **)(level_camera_defs + camera->def_index * 32 + 0x1C);
 
     if (entry->clip_volume >= 0) {
-        if (r1_func_00215570(g_hero.motion.pos, entry->clip_volume)) return 1;
+        if (IsPointInCuboid(g_hero.motion.pos, entry->clip_volume)) return 1;
     } else if (entry->cylinder >= 0) {
-        if (r1_func_L00_00260AB0(g_hero.motion.pos, entry->cylinder)) return 1;
+        if (coll_point_inside_record_volume(g_hero.motion.pos, entry->cylinder)) return 1;
     } else if (entry->sphere >= 0) {
-        if (r1_func_L00_00260B68(g_hero.motion.pos, entry->sphere)) return 1;
+        if (coll_is_point_inside_unit_sphere(g_hero.motion.pos, entry->sphere)) return 1;
     } else if (entry->area_path >= 0) {
         int node_index = entry->area_path;
-        if (r1_func_L00_0025A778(g_hero.motion.pos,
-                                  (float *)(r1_D_L10_001B0C30[node_index] + 0x10),
-                                  *(int *)r1_D_L10_001B0C30[node_index])) return 1;
+        if (point_in_path_xy(g_hero.motion.pos,
+                                  (float *)(level_paths[node_index] + 0x10),
+                                  *(int *)level_paths[node_index])) return 1;
     } else if (entry->started != 0 && entry->finished == 0) {
         return 1;
     }
@@ -575,13 +571,13 @@ int cam_is_hero_in_trigger(Camera *camera, char *unused)
    otherwise, the hero is put into move state 0x6F. */
 void InitPathMotion(Camera *camera)
 {
-    PathConfig *settings = *(PathConfig **)(g_camera_def_table + camera->def_index * 32 + 0x1c);
+    PathConfig *settings = *(PathConfig **)(g_camera_defs_l00 + camera->def_index * 32 + 0x1c);
     MotionPrefix *follow;
     u8 *fov_state;
     float *fov_keys = settings->fov_keys;
     int key_count;
     float segment_length;
-    VecQuad *view_matrix;
+    Camera *view_matrix;
     settings->locked = 1;
     follow = (MotionPrefix *)(camera->state_buf + 0x40);
     follow->segment = 0;
@@ -601,10 +597,10 @@ void InitPathMotion(Camera *camera)
     }
     key_count = 0;
     /* Save the current field of view (radians) so it can be restored when the path ends. */
-    *(float *)(fov_state + 0x30) = fast_arc_tan(1.0f, g_hud_float_params.scale) * 2.0f;
+    *(float *)(fov_state + 0x30) = fast_arc_tan(1.0f, g_view_params_l00.fov) * 2.0f;
     if (settings->initialized == 0 && settings->camera_path >= 0) {
         int i;
-        u8 *path = g_launch_path_table[settings->camera_path];
+        u8 *path = g_paths_l00[settings->camera_path];
         for (i = 0; i < *(int *)path; i++) {
             float weight = *(float *)(path + (i << 4) + 0x1C);
             if (weight > 0.0f) {
@@ -624,7 +620,7 @@ void InitPathMotion(Camera *camera)
         settings->speed = (follow->path_length / IntToFloat(settings->duration)) * 60.0f;
     if (settings->aim_path >= 0) {
         int i;
-        u8 *path = g_launch_path_table[settings->aim_path];
+        u8 *path = (unsigned char *)g_paths_l00[settings->aim_path];
         for (i = 0; i < *(int *)path; i++) {
             int byteOffset = i * 16;
             segment_length = fast_vec_dist((char *)(path + (byteOffset + 0x10)), (char *)(path + 0x10 + ((i + 1) % *(int *)path) * 16));
@@ -643,11 +639,11 @@ void InitPathMotion(Camera *camera)
     *(float *)(vars + 0x24) = 0.2f;
     vec_clear_128((VecQuad *)(vars + 0x30));
     }
-    view_matrix = g_camera_l00_state.previous;
-    qcopy(camera->pos, view_matrix + 3);
+    view_matrix = g_camera_l00.previous;
+    qcopy(camera->pos, view_matrix->pos);
     qcopy(camera, view_matrix);
-    qcopy(camera->basis[1], view_matrix + 1);
-    qcopy(camera->basis[2], view_matrix + 2);
+    qcopy(camera->basis[1], view_matrix->basis[1]);
+    qcopy(camera->basis[2], view_matrix->basis[2]);
     if (settings->keep_hero_state == 0)
         hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
     settings->initialized = 1;
@@ -668,7 +664,7 @@ enum CameraCheck {
 /* Decides whether this camera should take over, stay as it is, or give up control. */
 /* rac1-decomp src/overlays/shared/rocket_and_path_camera.c: path_camera_may_start() */
 int cam_decide_takeover(Camera *camera, Camera *current) {
-    PathCameraInfo *info = CAMERA_INFO(PathCameraInfo, g_camera_def_table, camera);
+    PathCameraInfo *info = CAMERA_INFO(PathCameraInfo, g_camera_defs_l00, camera);
     int mode;
     int state;
     if (info->finished != 0) {
@@ -700,7 +696,7 @@ void cam_mode_noop_d(void)
 {
 }
 
-extern int g_game_l00_mode __attribute__((sda));
+extern int g_current_game_mode_l00 __attribute__((sda));
 
 extern int cam_test_trigger_volumes(char *);
 
@@ -713,12 +709,12 @@ extern void UpdateVolumeAimCamera(char *);
 /* Updates the camera entry and resets it when the trigger is no longer valid. */
 int cam_update_entry_reset(Camera *camera)
 {
-    char *entry = *(char **)(g_camera_def_table + camera->def_index * 0x20 + 0x1C);
+    char *entry = *(char **)(g_camera_defs_l00 + camera->def_index * 0x20 + 0x1C);
 
     if (*(short *)(entry + 0x26) != 0) {
         return 0;
     }
-    if (g_game_l00_mode != GAME_MODE_PLAY) {
+    if (g_current_game_mode_l00 != GAME_MODE_PLAY) {
         if (cam_test_trigger_volumes(camera) != 0) {
             *(short *)(entry + 0x26) = 0;
             *(int *)(entry + 0x20) = 0;
@@ -742,7 +738,7 @@ void cam_callback_noop_c(void) {}
 /* Resets the camera entry so it is no longer active. */
 void cam_reset_entry(int index)
 {
-    char *entry = *(char **)(g_camera_def_table + index * 0x20 + 0x1C);
+    char *entry = *(char **)(g_camera_defs_l00 + index * 0x20 + 0x1C);
 
     *(short *)(entry + 0x26) = 0;
     *(int *)(entry + 0x20) = 0;
@@ -759,12 +755,12 @@ void cam_mode_noop_e(void)
 {
 }
 
-extern void r1_func_001F9BF0(void *, void *, void *);
-extern void r1_func_001F9EC0(void *, void *, void *);
-extern float r1_func_001F9B88(float);
-extern float r1_func_001FA888(int);
-extern int r1_func_001FA898(float);
-extern void r1_func_L01_002A2C90(int a, int b, int c, int d, int e);
+extern void FastVecSub(void *, void *, void *);
+extern void matrix_mul_vec3(void *, void *, void *);
+extern float math_fabs(float);
+extern float IntToFloat(int);
+extern int FloatToInt(float);
+extern void gfx_configure_screen_effect(int a, int b, int c, int d, int e);
 extern char g_reverb_box_data[];
 
 /* rac1-decomp src/overlays/shared/music_box_voices.c: func_L00_0042B038 */
@@ -773,21 +769,21 @@ void snd_update_reverb_box(char *moby) {
     float local_pos[4];
     float box_pos[4];
     unsigned char *sound_data = *(unsigned char **)(moby + 8);
-    r1_func_001F9BF0(local_pos, g_reverb_box_data + 0xE9D, moby + 0x40);
+    FastVecSub(local_pos, g_reverb_box_data + 0xE9D, moby + 0x40);
     local_pos[3] = 0;
-    r1_func_001F9EC0(box_pos, local_pos, moby + 0x50);
-    if (r1_func_001F9B88(box_pos[0]) <= 1.0f && r1_func_001F9B88(box_pos[1]) <= 1.0f && r1_func_001F9B88(box_pos[2]) <= 1.0f) {
+    matrix_mul_vec3(box_pos, local_pos, moby + 0x50);
+    if (math_fabs(box_pos[0]) <= 1.0f && math_fabs(box_pos[1]) <= 1.0f && math_fabs(box_pos[2]) <= 1.0f) {
         float blend = (box_pos[0] + 1.0f) * 0.5f;
-        int volume = r1_func_001FA898(r1_func_001FA888(*(int *)(sound_data + 4)) * blend);
+        int volume = FloatToInt(IntToFloat(*(int *)(sound_data + 4)) * blend);
         int limit = *(int *)(sound_data + 4);
         if (!(limit < volume)) limit = volume;
-        r1_func_L01_002A2C90((int)moby, sound_data[0], limit, sound_data[1], sound_data[2]);
+        gfx_configure_screen_effect((int)moby, sound_data[0], limit, sound_data[1], sound_data[2]);
         sound_data[3] = 1;
     } else if (sound_data[3] != 0) {
         if (box_pos[0] > 0.0f) {
-            r1_func_L01_002A2C90(0, sound_data[0], *(int *)(sound_data + 4), sound_data[1], sound_data[2]);
+            gfx_configure_screen_effect(0, sound_data[0], *(int *)(sound_data + 4), sound_data[1], sound_data[2]);
         } else {
-            r1_func_L01_002A2C90((int)moby, 0, 0, 0, 0);
+            gfx_configure_screen_effect((int)moby, 0, 0, 0, 0);
         }
         sound_data[3] = 0;
     }
@@ -798,7 +794,7 @@ void snd_update_reverb_box(char *moby) {
 char *cam_init_object_table_a(UiSprite *object)
 {
     widget_construct(object);
-    object->base.vtable = g_cam_object_table_a;
+    object->base.vtable = g_object_derived_table_a_l00;
     return object;
 }
 
@@ -806,7 +802,7 @@ char *cam_init_object_table_a(UiSprite *object)
 char *cam_init_object_table_b(char *object)
 {
     widget_construct(object);
-    *(char **)(object + 0x30) = g_cam_object_table_b;
+    *(char **)(object + 0x30) = g_object_derived_table_b_l00;
     return object;
 }
 
@@ -814,7 +810,7 @@ char *cam_init_object_table_b(char *object)
 char *cam_init_object_table_c(UiIcon *object)
 {
     widget_construct(object);
-    object->base.vtable = g_cam_object_table_c;
+    object->base.vtable = g_object_derived_table_c_l00;
     return object;
 }
 
@@ -822,7 +818,7 @@ char *cam_init_object_table_c(UiIcon *object)
 char *cam_init_object_table_d(UiLabel *object)
 {
     widget_construct(object);
-    object->base.vtable = g_cam_object_table_d;
+    object->base.vtable = g_hud_widget_table_l00;
     return object;
 }
 

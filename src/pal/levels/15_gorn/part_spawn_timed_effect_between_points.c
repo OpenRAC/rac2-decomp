@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "pvars/gorn_armed_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -11,7 +12,7 @@ extern short g_part_channel_reload_values[] __attribute__((sda));
 
 /* Spawns a timed effect moby between two points with a random lifetime and resets the three channel timers. */
 char *part_spawn_timed_effect_between_points_pal(char *from_pos, char *to_pos) {
-    Moby *moby = CreateMoby(0x11AA);
+    Moby *moby = CreateMoby(MOBY_CLASS_GORN_ARMED);
     int i;
 
     if (moby != 0) {

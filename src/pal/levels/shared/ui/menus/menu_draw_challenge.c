@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/text.h"
@@ -9,14 +10,14 @@
    text ids. Both header labels are drawn at x 254 with text_draw_centered_small and move up one pixel when
    the display mode is 1; in that mode the bottom label moves down two pixels. */
 
-extern char *g_arena_menu_base;
-extern float g_hud_label_scale;
+extern UiState *g_ui_l02;
+extern float g_hud_scale_l02;
 extern int g_hud_l02_mode;
 
 static __inline__ int menu_coord(float scale, float value, float half, int active)
 {
     float scaled = scale * value + half;
-    int result = (int)scaled;
+    int result = scaled;
 
     if (result != 0 && g_hud_l02_mode == active)
         scaled = 1.0f;
@@ -52,29 +53,29 @@ void menu_draw_challenge_pal(Moby *obj) {
     k = 203.0f;
     half = 0.5f;
     on = 1;
-    id = image_table_find(g_arena_menu_base + entry, 0x70);
-    y = menu_coord(g_hud_label_scale, k, half, on);
+    id = image_table_find((char *)((u8 *)g_ui_l02 + entry), 0x70);
+    y = menu_coord(g_hud_scale_l02, k, half, on);
     one = 1.0f;
     zero = 0.0f;
     s = (float)y;
     gfx_draw_scaled_object_two_axes(id, 0x60442D00, 258.0f, s, one, one, zero);
-    gfx_draw_scaled_object_two_axes(image_table_find(g_arena_menu_base + entry, 0x6F), 0x60442D00, 258.0f,
-                  (float)menu_coord(g_hud_label_scale, k, half, on), one, one, zero);
-    gfx_draw_scaled_object_two_axes(image_table_find(g_arena_menu_base + entry, 0x71), 0x55F0C070, 258.0f,
-                  (float)menu_coord(g_hud_label_scale, k, half, on), one, one, zero);
-    id = image_table_find(g_arena_menu_base + entry, 0x72);
-    y = menu_coord(g_hud_label_scale, k, half, on);
+    gfx_draw_scaled_object_two_axes(image_table_find((char *)((u8 *)g_ui_l02 + entry), 0x6F), 0x60442D00, 258.0f,
+                  (float)menu_coord(g_hud_scale_l02, k, half, on), one, one, zero);
+    gfx_draw_scaled_object_two_axes(image_table_find((char *)((u8 *)g_ui_l02 + entry), 0x71), 0x55F0C070, 258.0f,
+                  (float)menu_coord(g_hud_scale_l02, k, half, on), one, one, zero);
+    id = image_table_find((char *)((u8 *)g_ui_l02 + entry), 0x72);
+    y = menu_coord(g_hud_scale_l02, k, half, on);
     s = one;
     gfx_draw_scaled_object_two_axes(id, 0x55F0C070, 258.0f, (float)y, s, s, zero);
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     state = obj->state;
     if (state == 7) {
         text = GetLocalizedString(0xE81);
-        text_draw_centered_small(254, header_y(23.0f, g_hud_label_scale, half, on), 0x88FFFFFF, text, -1);
+        text_draw_centered_small(254, header_y(23.0f, g_hud_scale_l02, half, on), 0x88FFFFFF, text, -1);
     } else if (state != 8 && state != 5) {
         text = GetLocalizedString(0xE80);
-        text_draw_centered_small(254, header_y(23.0f, g_hud_label_scale, half, on), 0x88FFFFFF, text, -1);
+        text_draw_centered_small(254, header_y(23.0f, g_hud_scale_l02, half, on), 0x88FFFFFF, text, -1);
     }
     text = GetLocalizedString(0xE7F);
-    text_draw_centered_large(254, footer_y(373.0f, g_hud_label_scale, 0.5f, 1), 0x88FFFFFF, text, -1);
+    text_draw_centered_large(254, footer_y(373.0f, g_hud_scale_l02, 0.5f, 1), 0x88FFFFFF, text, -1);
 }

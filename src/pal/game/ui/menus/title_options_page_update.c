@@ -3,9 +3,7 @@
 #include "structs/ui_pal.h"
 #include "structs/pad.h"
 
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 extern UiState *g_ui;
-extern MenuSystem g_menu_system;
 extern int resident_list_menu_update(int);
 extern char *list_menu_get_selected_record_pal(void *);
 extern void menu_start_action_pal(int);
@@ -14,8 +12,8 @@ extern void menu_start_action_pal(int);
 int title_options_page_update_pal(void)
 {
     struct { short reserved; unsigned short key; int value; } message;
-    CallbackMenuState *state = (CallbackMenuState *)&g_pad_state;
-    int flags = state->flags;
+    PadState *state = &g_pad_state;
+    int flags = state->pressed_unmasked;
     int result = 0;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
@@ -24,7 +22,7 @@ int title_options_page_update_pal(void)
         result = 1;
     } else {
         resident_list_menu_update(flags);
-        if ((state->flags & 0x40) && g_ui != 0) {
+        if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
             char *data = list_menu_get_selected_record_pal(&g_ui->list_menu);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);

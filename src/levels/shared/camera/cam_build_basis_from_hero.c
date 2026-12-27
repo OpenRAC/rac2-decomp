@@ -4,7 +4,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-extern void *g_camera_control_ptr;
+extern CameraSystem g_camera_l00;
 
 /* Builds a normalized direction and its mode-dependent scale, then updates the
  * owner's basis and keeps a full aligned copy of its resulting first row. */
@@ -14,7 +14,7 @@ void cam_build_basis_from_hero(Camera *owner)
     VecQuad direction;
     VecQuad scaled;
     u8 mode;
-    void *basis;
+    Camera *basis;
     vec_scale_to_length(&direction, g_hero.moby->rot_rows[2], 1.0f);
     mode = g_hero.vehicle_mode;
     if (mode == HERO_AS_GIANT_CLANK)
@@ -24,7 +24,7 @@ void cam_build_basis_from_hero(Camera *owner)
     else
         FastVecScale(&scaled, &direction, 1.6f);
     FastVecAdd(owner->pos, g_hero.motion.pos, &scaled);
-    basis = g_camera_control_ptr;
+    basis = g_camera_l00.previous;
     qcopy(owner->basis[2], &direction);
     FastVecCross(owner->basis[1], basis, &direction);
     vec_scale_to_length(owner->basis[1], owner->basis[1], 1.0f);

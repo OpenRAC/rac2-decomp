@@ -15,7 +15,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern PartTexByType g_part_tex_l00_by_type;
+extern PartTexByType g_particle_texture_table_l00;
 extern float g_muzzle_burst_rotation_degrees __attribute__((sda));
 extern float g_muzzle_burst_jitter __attribute__((sda));
 extern int g_muzzle_burst_count __attribute__((sda));
@@ -88,7 +88,7 @@ void weapon_spawn_muzzle_burst_pal(Moby *object)
         life=math_random_float_range(g_muzzle_burst_life_min,g_muzzle_burst_life_max)*210000.0f;
         FastVecSub(&temp,&temp,&velocity);
         p=part_spawn_cloud_pal(&temp,&velocity,kind,g_muzzle_burst_count,0x505050,mode,life,g_muzzle_burst_size,g_muzzle_burst_param,0.0f,0.0f);
-        if(p) p[2]=g_part_tex_l00_by_type.burst_colors[1];
+        if(p) p[2]=g_particle_texture_table_l00.burst_colors[1];
         if(math_fabs(angle)>0.00001f) {
             math_build_axis_angle_quat(&matrix,g_hero.basis,angle);
             vec_rotate_by_quaternion(&start,&saved,&matrix);

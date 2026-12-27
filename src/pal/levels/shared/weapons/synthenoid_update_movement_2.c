@@ -2,27 +2,6 @@
 #include "structs/moby.h"
 
 #include "structs/hero.h"
-extern float g_synthenoid_yaw_rate __attribute__((sda));
-extern float g_synthenoid_pitch_rate __attribute__((sda));
-extern float g_synthenoid_turn_rate __attribute__((sda));
-extern float g_synthenoid_move_param __attribute__((sda));
-extern float g_synthenoid_move_param_b __attribute__((sda));
-extern float g_synthenoid_move_param_c __attribute__((sda));
-extern float g_synthenoid_turn_limit __attribute__((sda));
-extern float g_synthenoid_turn_scale __attribute__((sda));
-extern void ref_L00_003EBC68_00(void *, void *, void *);
-extern float ref_L00_003EBC68_01(void *, void *);
-extern void ref_L00_003EBC68_02(void *, void *, void *, float, float, float);
-extern void ref_L00_003EBC68_03(void *, void *, float);
-extern void ref_L00_003EBC68_04(void *, void *, void *);
-extern void ref_L00_003EBC68_05(void *, void *, float);
-extern int ref_L00_003EBC68_06(void *, void *, int, float, float, float);
-extern float ref_L00_003EBC68_07(void *);
-extern float ref_L00_003EBC68_08(float, float);
-extern float ref_L00_003EBC68_09(float);
-extern float ref_L00_003EBC68_10(float);
-extern float ref_L00_003EBC68_11(float, float);
-extern void ref_L00_003EBC68_12(void *, void *, void *, float, float, float);
 
 extern float g_keep_near_yaw_rate __attribute__((sda));
 extern float g_keep_near_pitch_rate __attribute__((sda));

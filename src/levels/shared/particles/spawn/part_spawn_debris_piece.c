@@ -9,10 +9,6 @@ typedef struct __attribute__((packed)) {
 } Pair;
 
 /* The moby's own data, as far as this function reads it. */
-typedef struct {
-    u8 unk_00[0x50];
-    /* 0x50 */ f32 scale;
-} DebrisVars;
 
 /* KEPT: an array, because retail builds its address in a register of its own. */
 extern Pair g_debris_choice_pair[];

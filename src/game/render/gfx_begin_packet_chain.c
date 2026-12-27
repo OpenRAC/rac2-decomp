@@ -39,9 +39,9 @@ extern s32 D_001AE900_blk[] __asm__("D_001AE900") MACRO_ADDR;
 extern float D_001AE920_blk[] __asm__("D_001AE920") MACRO_ADDR;
 extern float D_001AE8E8_blk[] __asm__("D_001AE8E8") MACRO_ADDR;
 extern float D_001AE8F0_blk[] __asm__("D_001AE8F0") MACRO_ADDR;
-extern char g_default_effect_vector[16] __attribute__((sda));
+extern Vec4 g_zero_vector __attribute__((sda));
 extern u8 *g_particle_texture_pointers[];
-extern s32 g_game_time[4] __attribute__((sda));
+extern s32 g_level_frame_count[4] __attribute__((sda));
 
 extern void *part_spawn_ground_effect(char *, s32, float, float, s32, s32, s32, char *, float, s32);
 extern char *part_spawn_fading(char *, s32, s32, s32, s32, s32, s32, float);
@@ -59,12 +59,12 @@ void part_spawn_trail_puff(Moby *obj, s32 quiet)
 
     qzero(&zero);
     if (math_random_int_below(g_trail_puff_random_limit) == 0)
-        part_spawn_ground_effect(obj->position, g_ground_effect_size, g_ground_effect_params[0], D_001AE920_blk[1], D_001AE900_blk[1], 2, math_random_int_below(1) ? -g_ground_effect_spread : g_ground_effect_spread, g_default_effect_vector, 0.0f, 0);
+        part_spawn_ground_effect(obj->position, g_ground_effect_size, g_ground_effect_params[0], D_001AE920_blk[1], D_001AE900_blk[1], 2, math_random_int_below(1) ? -g_ground_effect_spread : g_ground_effect_spread, &g_zero_vector, 0.0f, 0);
     pos = obj->position;
     puff = part_spawn_fading(pos, g_trail_puff_effect_id, rec->color, 0, 0, 2, 0, g_trail_puff_lifetime);
     if (puff != 0)
         puff->texture = *g_particle_texture_pointers[0x98E];
-    if (quiet == 0 && (g_game_time[0] & 1)) {
+    if (quiet == 0 && (g_level_frame_count[0] & 1)) {
         vec_random_direction(&vec, 0.0f, 0.05f);
         FastVecAdd(&vec, &vec, pos);
         zero.f[2] = -(math_random_float_range(g_trail_puff_rise_speed, D_001AE8E8_blk[1]) * PER_SEC(1));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_memory.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
 #include "game/gameplay.h"
@@ -9,7 +10,7 @@
    the branch. menu_apply_pal_scale_mode reads its global itself and ignores the argument, but the retail
    sets $a0 from g_is_pal_video before calling it: the load survives only as an argument of the call. */
 
-extern char g_loader_memory[];
+extern LevelMemory g_level_memory;
 extern int g_current_map_index __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern UiState *g_ui __attribute__((sda));
@@ -27,10 +28,10 @@ typedef struct { char pad[0x734C]; void *cb1; void *cb2; } SubBf;
 /* Sets up the level object: clears its memory block and global table, then picks which pair of callbacks it uses for this level. */
 void level_init_callbacks(void)
 {
-    char *state = g_loader_memory;
+    LevelMemory *memory = &g_level_memory;
     char *obj;
 
-    memset(*(void **)(state + 0x80), 0xCD, 0x40000);
+    memset(memory->ui, 0xCD, 0x40000);
     g_pad_state.held = 0;
     g_pad_state.pressed = 0;
     g_pad_state.released = 0;
@@ -44,7 +45,7 @@ void level_init_callbacks(void)
     g_pad_state.released_unmasked = 0;
     g_pad_state.mode = 0;
     menu_apply_pal_scale_mode(g_is_pal_video[0]);
-    obj = ui_init(ui_use_cell(0x3F490, *(int *)(state + 0x80)), 0x40000);
+    obj = ui_init(ui_use_cell(0x3F490, memory->ui), 0x40000);
     g_ui = obj;
     if (g_current_map_index == 0x1F5) {
         ((SubBf *)(obj + 0x38000))->cb1 = menu_no_op_a;

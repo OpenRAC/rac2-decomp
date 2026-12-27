@@ -44,7 +44,7 @@ void enemy_update_explode_pal(Moby *moby)
     vars->b61 = 0xFF;
     vars->b62 = 0xFF;
     if (moby_apply_damage_to_object_pal(moby, vars->sub50, 0) != 0) {
-        PlayMobySound(0, 0, (char *)moby);
+        PlayMobySound(0, 0, moby);
     }
     if (vars->f20 <= 0.0f) {
         qcopy(pos, moby->position);

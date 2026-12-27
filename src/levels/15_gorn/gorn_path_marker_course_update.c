@@ -2,6 +2,9 @@
  * the $gp-relative state needs -G8, and retail clears the stack vector at 0($sp)
  * with a materialised por zero (-frac2-zero-ti-por). */
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "pvars/gorn_controller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -18,17 +21,17 @@
 
 typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
 typedef struct { char pad[0x2C]; int reset; char gap[8]; int route; } PathPhase;
-extern GornChallengeVars g_gorn_challenge_vars NOT_SDA;
-extern PathRoute *g_path_l15_table[] NOT_SDA;
+extern GornChallengeVars g_level_challenge_state_l15 NOT_SDA;
+extern LevelPath *g_paths_l15[] NOT_SDA;
 extern int g_gorn_course_timer MACRO_ADDR;
-extern char *g_moby_base MACRO_ADDR;
-extern Vec4 g_camera_l15_position NOT_SDA;
+extern Moby *g_moby_pool_start_l15 MACRO_ADDR;
+extern CameraSystem g_camera_l15 NOT_SDA;
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
 extern void gorn_finish_challenge_stage(void *, int), ResetGornStageCounters(void *);
-extern int g_cutscene_l15_started_flag __attribute__((sda));
-extern char * g_gorn_path_first_node __attribute__((sda));
-extern char * g_gorn_path_next_node __attribute__((sda));
+extern int g_mission_initialized_l15 __attribute__((sda));
+extern char * g_gate_first_l15 __attribute__((sda));
+extern char * g_gate_second_l15 __attribute__((sda));
 extern char * g_gorn_path_effect __attribute__((sda));
 extern float g_gorn_old_hero_value __attribute__((sda));
 extern float g_gorn_old_camera_value __attribute__((sda));
@@ -38,9 +41,9 @@ extern int g_gorn_course_miss_count __attribute__((sda));
 extern int g_gorn_path_waiting_flag __attribute__((sda));
 /* Retail reads this counter absolutely and writes the same address via $gp: g_gorn_course_timer through a second small-data declaration. */
 extern int D_L15_001B3698_1 __attribute__((sda));
-#define init g_cutscene_l15_started_flag
-#define first g_gorn_path_first_node
-#define next g_gorn_path_next_node
+#define init D_L15_001B1534
+#define first D_L15_001B1584
+#define next D_L15_001B1588
 #define effect g_gorn_path_effect
 #define oldHero g_gorn_old_hero_value
 #define oldCamera g_gorn_old_camera_value
@@ -54,7 +57,7 @@ void gorn_path_marker_course_update(Moby *moby)
     Vec4 up, camera, fromHero, fromCamera;
     GornControllerVars *vars = moby->pvars;
     Moby *object;
-    char *hero;
+    Moby *hero;
     PathRoute *path;
     char **list;
     float heroDot, cameraDot;
@@ -68,16 +71,16 @@ void gorn_path_marker_course_update(Moby *moby)
         oldCamera = oldHero = -1;
         init = 1;
         g_gorn_course_progress_flag = 0; index = 0; misses = 0;
-        g_gorn_course_timer = 0; g_gorn_challenge_vars.timer = 0;
+        g_gorn_course_timer = 0; g_level_challenge_state_l15.timer = 0;
         music_Unpause();
         if (effect) DeleteMoby(effect);
         entry_init_all_registered(); effect = 0;
         hero_set_state_value_b(1);
-        ((PathPhase *)&g_gorn_challenge_vars)->route = vars->path;
+        ((PathPhase *)&g_level_challenge_state_l15)->route = vars->path;
         hero_set_state_value_a(0);
         list = level_get_object_list(); object_count = level_get_saved_value();
         for (i = 0; i < object_count; i++) if (*(short *)(list[i] + 0xAA) == 0xF82 /* moby class 3970 */) entry_spawn_list_objects_with_flag(list[i], 1);
-        path = g_path_l15_table[vars->path];
+        path = (PathRoute *)g_paths_l15[vars->path];
         while ((!first || !next) && index != path->pointCount) {
             if (path->point[index].f[3] != -1) {
             object = CreateMoby(0x114A /* moby class 4426 */);
@@ -106,7 +109,7 @@ void gorn_path_marker_course_update(Moby *moby)
         }
     }
     if (!first && !next && !waiting) { gorn_finish_challenge_stage(moby, 3); return; }
-    if (level_get_saved_value_b(level_find_object_by_class_id(0xF82 /* moby class 3970 */))) {
+    if (level_get_saved_value_b(level_find_object_by_class_id(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         waiting = 1;
         if (fast_dec_word_timer((int *)&vars->timer_64)) { waiting = 0; vars->timer_64 = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
         else level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31DE), -1);
@@ -118,17 +121,17 @@ void gorn_path_marker_course_update(Moby *moby)
     if (waiting) return;
     count = g_gorn_course_timer + 1;
     if (count < 2) return;
-    hero = g_moby_base + (vars->linked_moby << 8);
-    qcopy(&camera, &g_camera_l15_position);
+    hero = &g_moby_pool_start_l15[vars->linked_moby];
+    qcopy(&camera, g_camera_l15.pos);
     FastVecSub(&fromCamera, &camera, first + 0x10);
     vec_scale_to_length(&fromCamera, &fromCamera, 1);
-    FastVecSub(&fromHero, hero + 0x10, first + 0x10);
+    FastVecSub(&fromHero, hero->position, first + 0x10);
     vec_scale_to_length(&fromHero, &fromHero, 1);
     heroDot = FastVecDot(first + 0xC0, &fromHero);
     cameraDot = FastVecDot(first + 0xC0, &fromCamera);
     if ((heroDot != oldHero && heroDot > 0) || (cameraDot != oldCamera && cameraDot > 0)) {
-        path = g_path_l15_table[vars->path];
-        if (fast_vec_dist(&camera, first + 0x10) <= 1.25f || fast_vec_dist(hero + 0x10, first + 0x10) <= 1.25f) {
+        path = (PathRoute *)g_paths_l15[vars->path];
+        if (fast_vec_dist(&camera, first + 0x10) <= 1.25f || fast_vec_dist(hero->position, first + 0x10) <= 1.25f) {
             snd_play_from_class_bank(15, 0, moby, 0xFBF); hero_add_clamped_stat(0.5f);
         } else { hero_add_clamped_stat(-0.75f); misses++; }
         DeleteMoby(first); first = next; next = 0;

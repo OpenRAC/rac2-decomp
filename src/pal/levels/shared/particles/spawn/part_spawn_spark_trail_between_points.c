@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -14,7 +15,7 @@ extern char *part_spawn_cloud_pal(void *pos, void *vel, int life, int alpha, uns
                            float a, float b, float c, float d, float e);
 extern char *part_spawn_spark_pal(void *pos, void *vel, unsigned int colour, int a, int life, int b, int c,
                            int d, int e, float f);
-extern char g_part_tex_l00_by_type[];
+extern char g_particle_texture_table_l00[];
 
 static inline void pickSegmentAlpha(int *alpha)
 {
@@ -31,7 +32,9 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec
 {
     Vec4 start, end, vel, point, step, extra;
     Vec4 *from = &start, *to = &end;
-    char *vars = moby->pvars, *particle, *effect_defs;
+    char *vars = moby->pvars;
+    Particle *particle;
+    char *effect_defs;
     float length, scale, speed, drift;
     int count, alpha, life, n;
 
@@ -43,7 +46,7 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec
     FastVecSub(&step, from, to);
     scale = IntToFloat(count);
     vec_scale_to_length(&step, &step, length / scale);
-    effect_defs = g_part_tex_l00_by_type;
+    effect_defs = g_particle_texture_table_l00;
     if (count > 0) do {
         n = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
         drift = -(math_random_float_range(0.1f, 0.2f) * PAL_SPEED(PER_SEC(1)));
@@ -54,15 +57,15 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec
         particle = part_spawn_cloud_pal(&point, &vel, PAL_FRAMES(life), alpha, 0x407fff, n, 42000.0f, speed, 1.0f, 0.0f, 0.0f);
         FastVecAdd(&point, &point, &step);
         if (particle) {
-            particle[2] = **(unsigned char **)(effect_defs + 0x5C);
+            particle->texture = **(unsigned char **)(effect_defs + 0x5C);
             if (alpha == 64)
-                particle[3] = 72;
+                particle->blend = 72;
             else
-                particle[3] = 68;
+                particle->blend = 68;
         }
     } while (--count);
     if (math_random_int_below(4) == 0) {
-        char *puff;
+        Particle *puff;
 
         FastVecScale(&extra, vars, -PAL_SPEED(PER_SEC(2)));
         vec_add_random_offset(&extra, PAL_SPEED(PER_SEC(1)));
@@ -70,8 +73,8 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec
         life = math_random_int_range(25, 37);
         puff = part_spawn_spark_pal(moby->position, &extra, 0x7f407fff, 255, life, 0, -1, -1, 0, 31500.002f);
         if (puff) {
-            *(float *)(puff + 0x2C) = 0.0024f;
-            puff[2] = **(unsigned char **)(g_part_tex_l00_by_type + 0xD4);
+            *(float *)&puff->data[12] = 0.0024f;
+            puff->texture = **(unsigned char **)(g_particle_texture_table_l00 + 0xD4);
         }
     }
 }

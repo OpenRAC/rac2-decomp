@@ -3,7 +3,7 @@
 
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
-extern char g_path_zone_table[];
+extern char g_paths_l12[];
 extern int moby_step_controller_pal(char *a, char *b, f32 c);
 
 /* Aim pass over the slot the 0x110 record names: measure the two position differences,
@@ -13,7 +13,7 @@ s32 AimAtPathCursorAndAdvance_pal(char *moby_arg)
 {
     Moby *moby = moby_arg;
     PathEnemyVars *vars = moby->pvars;
-    char *zone_table = g_path_zone_table;
+    char *zone_table = g_paths_l12;
     s32 zone = *(s32 *)(zone_table + vars->zone * 4);
     s32 point_offset = vars->cursor << 4;
     char *src = (char *)point_offset;

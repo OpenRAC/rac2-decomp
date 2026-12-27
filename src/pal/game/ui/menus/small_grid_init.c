@@ -22,7 +22,11 @@ int small_grid_update_pal(char *, unsigned int, void *);
 /* Sets up a menu grid: its backdrop, frame, panel, label, icon and progress bar, then selects the first entry (PAL). */
 void small_grid_init_pal(UiSmallGrid *self, UiPool *parent)
 {
-    char *backdrop=(char *)&self->back, *panel, *label, *icon, *bar;
+    UiSprite *backdrop=&self->back;
+    UiSprite *panel;
+    UiLabel *label;
+    UiIcon *icon;
+    UiBar *bar;
     int *allocation;
     sprite_init(backdrop,g_menu_backdrop_desc,parent);
     *widget_get_colors(backdrop)=0x60241700;

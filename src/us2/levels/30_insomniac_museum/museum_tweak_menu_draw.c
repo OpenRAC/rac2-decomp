@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/gs_packet.h"
 #include "pvars/museum_projectile.h"
@@ -79,8 +80,8 @@ extern int g_beam_alpha_c[] __attribute__((sda));
 extern int g_beam_spin_speed[] __attribute__((sda));
 extern int g_beam_back_offset_a[] __attribute__((sda));
 extern int g_beam_back_offset_b[] __attribute__((sda));
-extern int g_beam_packet_texture_a[] __attribute__((sda));
-extern int g_beam_packet_texture_b[] __attribute__((sda));
+extern int g_sign_sparkle_flags_a_l30[] __attribute__((sda));
+extern int g_sign_sparkle_flags_b_l30[] __attribute__((sda));
 extern int g_beam_start_color_red[] __attribute__((sda));
 extern int g_beam_start_color_green[] __attribute__((sda));
 extern int g_beam_start_color_blue[] __attribute__((sda));
@@ -168,50 +169,50 @@ void museum_projectile_tester_update_us2(Moby *obj) {
     case 2:
         if (flag_set_first_pending(obj)) {
             st->child = museum_tweak_menu_spawn(obj);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_width_a, g_str_museum_tweak_label_a, 1, 0, 1000);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_width_b, g_str_museum_tweak_label_b, 1, 0, 1000);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_width_c, g_str_museum_tweak_label_c, 1, 0, 1000);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_width_d, g_str_museum_tweak_label_d, 1, 0, 1000);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_l30_glow_size, g_str_museum_tweak_label_e, 1, 0, 1000);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_spin_speed, g_str_museum_tweak_label_f, 1, -1000, 1000);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_back_offset_a, g_str_museum_tweak_label_g, 1, 0, 1000);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_back_offset_b, g_str_museum_tweak_label_h, 1, 0, 1000);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_l30_quad_texture, g_str_museum_tweak_label_i, 0, 0, 60);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_packet_texture_a, g_str_museum_tweak_label_j, 0, 0, 60);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_packet_texture_b, g_str_museum_tweak_label_k, 0, 0, 60);
+            MuseumTweakMenuAddItem(st->child, g_beam_width_a, g_str_museum_tweak_label_a, 1, 0, 1000);
+            MuseumTweakMenuAddItem(st->child, g_beam_width_b, g_str_museum_tweak_label_b, 1, 0, 1000);
+            MuseumTweakMenuAddItem(st->child, g_beam_width_c, g_str_museum_tweak_label_c, 1, 0, 1000);
+            MuseumTweakMenuAddItem(st->child, g_beam_width_d, g_str_museum_tweak_label_d, 1, 0, 1000);
+            MuseumTweakMenuAddItem(st->child, g_beam_l30_glow_size, g_str_museum_tweak_label_e, 1, 0, 1000);
+            MuseumTweakMenuAddItem(st->child, g_beam_spin_speed, g_str_museum_tweak_label_f, 1, -1000, 1000);
+            MuseumTweakMenuAddItem(st->child, g_beam_back_offset_a, g_str_museum_tweak_label_g, 1, 0, 1000);
+            MuseumTweakMenuAddItem(st->child, g_beam_back_offset_b, g_str_museum_tweak_label_h, 1, 0, 1000);
+            MuseumTweakMenuAddItem(st->child, g_beam_l30_quad_texture, g_str_museum_tweak_label_i, 0, 0, 60);
+            MuseumTweakMenuAddItem(st->child, g_sign_sparkle_flags_a_l30, g_str_museum_tweak_label_j, 0, 0, 60);
+            MuseumTweakMenuAddItem(st->child, g_sign_sparkle_flags_b_l30, g_str_museum_tweak_label_k, 0, 0, 60);
         }
         ForceClaimNotice(1,0,1);
-        if (!(void *)st->child || st->child->oclass != 0x118a || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfe || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfd)
+        if (!(void *)st->child || st->child->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU || (unsigned char)(((char *)st->child))[0x20] == 0xfe || (unsigned char)(((char *)st->child))[0x20] == 0xfd)
             moby_set_state(obj,1,-1);
         break;
     case 3:
         if (flag_set_first_pending(obj)) {
             st->child = museum_tweak_menu_spawn(obj);
-            MuseumTweakMenuAddItem((void *)st->child, &st->red, g_str_museum_tweak_label_l, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, &st->green, g_str_museum_tweak_label_m, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, &st->blue, g_str_museum_tweak_label_n, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, &st->alpha, g_str_museum_tweak_label_o, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_alpha_b, g_str_museum_tweak_label_p, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_alpha_a, g_str_museum_tweak_label_q, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_alpha_c, g_str_museum_tweak_label_r, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_start_color_red, g_str_museum_tweak_label_s, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_end_color_red, g_str_museum_tweak_label_t, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_start_color_green, g_str_museum_tweak_label_u, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_end_color_green, g_str_museum_tweak_label_v, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_start_color_blue, g_str_museum_tweak_label_w, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_end_color_blue, g_str_museum_tweak_label_x, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_alt_start_color_red, g_str_museum_tweak_label_y, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_alt_end_color_red, g_str_museum_tweak_label_z, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_alt_start_color_green, g_str_museum_tweak_label_aa, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_alt_end_color_green, g_str_museum_tweak_label_ab, 0, -1000, 1000);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_alt_start_color_blue, g_str_museum_tweak_label_ac, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_alt_end_color_blue, g_str_museum_tweak_label_ad, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_color_red, g_str_beam_color_red, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_color_green, g_str_beam_color_green, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child, g_beam_color_blue, g_str_beam_color_blue, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, &st->red, g_str_museum_tweak_label_l, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, &st->green, g_str_museum_tweak_label_m, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, &st->blue, g_str_museum_tweak_label_n, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, &st->alpha, g_str_museum_tweak_label_o, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_alpha_b, g_str_museum_tweak_label_p, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_alpha_a, g_str_museum_tweak_label_q, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_alpha_c, g_str_museum_tweak_label_r, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_start_color_red, g_str_museum_tweak_label_s, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_end_color_red, g_str_museum_tweak_label_t, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_start_color_green, g_str_museum_tweak_label_u, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_end_color_green, g_str_museum_tweak_label_v, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_start_color_blue, g_str_museum_tweak_label_w, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_end_color_blue, g_str_museum_tweak_label_x, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_alt_start_color_red, g_str_museum_tweak_label_y, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_alt_end_color_red, g_str_museum_tweak_label_z, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_alt_start_color_green, g_str_museum_tweak_label_aa, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_alt_end_color_green, g_str_museum_tweak_label_ab, 0, -1000, 1000);
+            MuseumTweakMenuAddItem(st->child, g_beam_alt_start_color_blue, g_str_museum_tweak_label_ac, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_alt_end_color_blue, g_str_museum_tweak_label_ad, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_color_red, g_str_beam_color_red, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_color_green, g_str_beam_color_green, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child, g_beam_color_blue, g_str_beam_color_blue, 0, 0, 255);
         }
         ForceClaimNotice(1,0,1);
-        if (!(void *)st->child || st->child->oclass != 0x118a || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfe || (unsigned char)(((char *)(void *)st->child))[0x20] == 0xfd)
+        if (!(void *)st->child || st->child->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU || (unsigned char)(((char *)st->child))[0x20] == 0xfe || (unsigned char)(((char *)st->child))[0x20] == 0xfd)
             moby_set_state(obj,1,-1);
         break;
     }

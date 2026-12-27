@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -11,8 +12,8 @@
 extern s32 g_screen_width MACRO_ADDR;
 extern u8 g_extras_unlocked_flag MACRO_ADDR;
 extern u8 g_language MACRO_ADDR;
-extern u8 *g_feltzin_mission_data MACRO_ADDR;
-extern f32 g_screen_l05_scale;
+extern UiState *g_ui_l05 MACRO_ADDR;
+extern f32 g_hud_scale_l05;
 extern s32 g_label_mode MACRO_ADDR;
 extern s32 g_feltzin_mission MACRO_ADDR;
 extern s32 g_feltzin_selected_entry __attribute__((sda));
@@ -24,7 +25,7 @@ extern s32 sprintf(char *, char *, ...);
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
-    f32 scaled = value * g_screen_l05_scale + 0.5f;
+    f32 scaled = value * g_hud_scale_l05 + 0.5f;
 
     if (mode == 1)
         return (s32)(scaled + offset);
@@ -39,7 +40,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 {
     int mode = g_label_mode;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     void *copy;
 
     if (mode == active)
@@ -59,11 +60,11 @@ s32 hud_draw_feltzin_mission_reward_pal(void) {
     char *text;
     s32 center_x, text_y, count, index;
 
-    if (g_feltzin_mission_data != 0) {
-        sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x45);
-        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_screen_l05_scale, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-        sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x44);
-        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_screen_l05_scale, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
+    if ((unsigned char *)g_ui_l05 != 0) {
+        sprite = image_table_find(g_ui_l05->images, 0x45);
+        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
+        sprite = image_table_find(g_ui_l05->images, 0x44);
+        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
         sprintf(buf, GetLocalizedString(0xE97), g_feltzin_selected_entry + 1);
         text = GetLocalizedString(0xEB8);
         center_x = FloatToInt(center);
@@ -71,8 +72,8 @@ s32 hud_draw_feltzin_mission_reward_pal(void) {
         text_draw_centered_medium(center_x, text_y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x10E3);
         {
-            s32 wrap_y = label_y(text, 131.0f, g_screen_l05_scale, 0.5f, 1);
-            text_print_wrapped_default(117, wrap_y, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
+            s32 wrap_y = label_y(text, 131.0f, g_hud_scale_l05, 0.5f, 1);
+            text_print_wrapped_default(117, wrap_y, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         index = g_feltzin_challenge_data[g_feltzin_mission] - 1;
         if (index >= 3)
@@ -86,8 +87,8 @@ s32 hud_draw_feltzin_mission_reward_pal(void) {
         else
             sprintf(buf, GetLocalizedString(0xEEB), count);
         {
-            s32 wrap_y = label_y(text, 210.0f, g_screen_l05_scale, 0.5f, 1);
-            text_print_wrapped_default(117, wrap_y, 280, 400, 0x80F0F0F0, (u8 *)text, strlen(text));
+            s32 wrap_y = label_y(text, 210.0f, g_hud_scale_l05, 0.5f, 1);
+            text_print_wrapped_default(117, wrap_y, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         text_y = screen_coord(g_label_mode, 294.0f, 3.0f);
         text_draw_medium(117, text_y, 0x80F0F0F0, GetLocalizedString(0x10E4), -1);

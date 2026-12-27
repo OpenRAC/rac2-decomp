@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -13,12 +14,11 @@
 #include "structs/moby.h"
 
 extern f32 g_spring_holder_params[];
-extern f32 g_collision_hit_height[];
 extern f32 g_spring_holder_offset __attribute__((sda));
 extern f32 g_spring_holder_decay_rate __attribute__((sda));
 extern f32 g_spring_holder_length_limits[3] __attribute__((sda));
 extern f32 g_spring_holder_min_height;
-extern char *g_collision_hit_result[];
+extern CollisionHit g_collision_hit_l03;
 extern void moby_start_fall_state(char *, char *);
 extern void laser_bot_set_state_copy_vector(char *, char *);
 extern void held_platform_move_by_input_pal(char *);
@@ -35,7 +35,7 @@ void spring_holder_update_pal(Moby *moby)
     f32 height, distance, length;
 
     if (vars->contact) {
-        *(s32 *)(((char *)vars->contact) + 0x98) = 0;
+        *(s32 *)((vars->contact) + 0x98) = 0;
     }
     FastDecTimer(&vars->timer);
     switch (moby->state) {
@@ -55,7 +55,7 @@ void spring_holder_update_pal(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        vars->hang_z = g_collision_hit_height[0];
+        vars->hang_z = g_collision_hit_l03.point.f[2];
         for (i = 0; i < 3; i++) {
             AttachManipulator(moby, i, (char *)vars + 0x20 + i * 0x40);
         }
@@ -75,8 +75,8 @@ void spring_holder_update_pal(Moby *moby)
                         laser_bot_set_state_copy_vector(vars->contact, (char *)vars + 0xE0);
                         break;
                     }
-                    *(s32 *)(((char *)vars->contact) + 0x98) =
-                        *(s32 *)(*(char **)(((char *)vars->contact) + 0x24) + 0x10);
+                    *(s32 *)((vars->contact) + 0x98) =
+                        *(s32 *)(*(char **)((vars->contact) + 0x24) + 0x10);
                     vars->timer = 25;
                     vars->contact = 0;
                     vars->velocity = 0;
@@ -110,11 +110,11 @@ void spring_holder_update_pal(Moby *moby)
         held_platform_move_by_input_pal(moby);
         moby_transform_joint_to_world(moby, 2, buf);
         if (coll_test_point(buf, 0, moby, 1.0f) || vars->length < g_spring_holder_min_height) {
-            contact = g_collision_hit_result[0];
+            contact = (char *)g_collision_hit_l03.moby;
             landed = 1;
             if (contact) {
                 switch (contact->oclass) {
-                case 0xB85:
+                case MOBY_CLASS_EXPLOSIVE_CRATE_3:
                     height = contact->position[2] + 2.7f;
                     if (height < *(f32 *)(buf + 8)) {
                         landed = 0;
@@ -123,7 +123,7 @@ void spring_holder_update_pal(Moby *moby)
                         vars->contact = contact;
                     }
                     break;
-                case 0xCFC: {
+                case MOBY_CLASS_EXPLOSIVE_CRATE_4: {
                     f32 height = contact->position[2] + 2.7f;
 
                     if (height < *(f32 *)(buf + 8)) {
@@ -197,7 +197,7 @@ void spring_holder_update_pal(Moby *moby)
             moby_set_state(moby, 2, -1);
             vars->velocity = 0;
             vars->stretch_speed = 0;
-            switch (*(s16 *)(((char *)vars->contact) + 0xAA)) {
+            switch (*(s16 *)((vars->contact) + 0xAA)) {
             case 0xB85:
             case 0xCFC:
                 PlayMobySound(2, 0, moby);
@@ -213,7 +213,7 @@ void spring_holder_update_pal(Moby *moby)
     }
     }
     if (vars->contact) {
-        *(s32 *)(((char *)vars->contact) + 0x98) = *(s32 *)(*(char **)(((char *)vars->contact) + 0x24) + 0x10);
+        *(s32 *)((vars->contact) + 0x98) = *(s32 *)(*(char **)((vars->contact) + 0x24) + 0x10);
     }
     {
         s32 j;

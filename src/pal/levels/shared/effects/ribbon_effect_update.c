@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pal_frames.h"
 #include "game/audio.h"
@@ -16,9 +17,8 @@
 typedef struct {
     char x[10];
 } Sequence;
-extern Sequence g_ribbon_sequence;
 extern int g_current_map_index;
-extern char g_hero_l06_position[];
+extern CameraSystem g_camera_l06;
 extern void STUB_printf(char *, ...);
 typedef struct {
     float radius;
@@ -84,7 +84,7 @@ void ribbon_effect_update_pal(Moby *obj) {
         vec_copy(sphere, obj->position);
         sphere[2] += h;
         sphere[3] = square_root(h * h + r * r);
-        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {
+        if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f) {
             if ((float)fast_bsphere_check(sphere, 80.0f) >= 0.0f)
                 gfx_add_draw_callback_third(gfx_l06_draw_ribbon_effect_pal, obj);
         }
@@ -108,7 +108,7 @@ void ribbon_effect_update_pal(Moby *obj) {
         buffer.q = *(VecQuad *)obj->position;
         buffer.f[2] += h;
         buffer.f[3] = square_root(h * h + r * r);
-        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f &&
+        if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f &&
             (float)fast_bsphere_check(&buffer, 80.0f) >= 0.0f)
             gfx_add_draw_callback_third(gfx_l06_draw_ribbon_effect_pal, obj);
         break;

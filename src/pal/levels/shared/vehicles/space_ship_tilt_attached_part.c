@@ -22,10 +22,10 @@ void space_ship_tilt_attached_part_pal(Moby *obj) {
     float rate_b;
     float rate_c;
 
-    if ((unsigned)(*(unsigned char *)(((char *)(void *)vars->child) + 0x43) - 1) < 3) {
+    if ((unsigned)(*(unsigned char *)(((char *)vars->child) + 0x43) - 1) < 3) {
         if (vars->space_ship_tilt == 0)
             vars->brake = 0;
-        FastVecSub(offset, g_hero.motion.pos, ((char *)(void *)vars->child) + 0x10);
+        FastVecSub(offset, g_hero.motion.pos, ((char *)vars->child) + 0x10);
         heading = vec_get_heading_angle((void *)vars->child, offset, 0);
         rate_b = vars->move.turn_braking + vars->move.turn_braking;
         rate_a = vars->move.turn_accel;
@@ -35,12 +35,12 @@ void space_ship_tilt_attached_part_pal(Moby *obj) {
         qzero_nc(roll_a);
         ((float *)roll_a)[2] = *(float *)&vars->brake;
         euler_rotation_basis(basis, roll_a);
-        multiply_matrix3x3(((char *)(void *)vars->child) + 0xC0, ((char *)(void *)vars->child) + 0xC0, basis);
+        multiply_matrix3x3(((char *)vars->child) + 0xC0, ((char *)vars->child) + 0xC0, basis);
         func_PAL_002A0F68((void *)vars->child);
-        *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 0x106;
+        *(unsigned short *)(((char *)vars->child) + 0x34) |= 0x106;
         refresh_moby_spatial_bounds((void *)vars->child);
         FastVecScale(dir, vars->ship_up, -1.0f);
-        mat_align_to_dir(((char *)(void *)vars->child) + 0xC0, dir, 0);
+        mat_align_to_dir(((char *)vars->child) + 0xC0, dir, 0);
         vars->space_ship_tilt = PAL_FRAMES(g_space_ship_tilt_value);
         return;
     }
@@ -65,12 +65,12 @@ void space_ship_tilt_attached_part_pal(Moby *obj) {
             qzero_nc(dir);
             ((float *)dir)[2] = *(float *)&vars->brake;
             euler_rotation_basis(basis2, dir);
-            multiply_matrix3x3(((char *)(void *)vars->child) + 0xC0, ((char *)(void *)vars->child) + 0xC0, basis2);
+            multiply_matrix3x3(((char *)vars->child) + 0xC0, ((char *)vars->child) + 0xC0, basis2);
             func_PAL_002A0F68((void *)vars->child);
-            *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 0x106;
+            *(unsigned short *)(((char *)vars->child) + 0x34) |= 0x106;
             refresh_moby_spatial_bounds((void *)vars->child);
             FastVecScale(dir2, vars->ship_up, -1.0f);
-            mat_align_to_dir(((char *)(void *)vars->child) + 0xC0, dir2, 0);
+            mat_align_to_dir(((char *)vars->child) + 0xC0, dir2, 0);
             FastDecTimer((short *)&vars->space_ship_tilt);
         }
     }

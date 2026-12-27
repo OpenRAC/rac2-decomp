@@ -17,7 +17,7 @@ extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, 
 #define BRIGHT 96
 
 extern Particle *part_spawn_spark(void *position, void *velocity, unsigned int color, int end_color, float size, int life, int has_trail, int texture, int blend, int position_w);
-extern u8 *g_part_tex_l00_by_type[]; /* the pictures of each particle type */
+extern u8 *g_particle_texture_table_l00[]; /* the pictures of each particle type */
 
 /* KEPT: through a pointer: only then does retail's conditional move come out, with 64 loaded inside the loop. */
 static inline void pick_alpha(int *alpha)
@@ -49,7 +49,7 @@ void part_spawn_spark_trail_between_points(Moby *moby, Vec4 *from, Vec4 *to)
     FastVecSub(&step, start_pointer, end_pointer);
     count_float = IntToFloat(count);
     vec_scale_to_length(&step, &step, length / count_float);
-    textures = g_part_tex_l00_by_type;
+    textures = g_particle_texture_table_l00;
     if (count > 0) {
         do {
             spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
@@ -81,7 +81,7 @@ void part_spawn_spark_trail_between_points(Moby *moby, Vec4 *from, Vec4 *to)
         spark = part_spawn_spark(moby->position, &spark_velocity, 0x7F000000 | ORANGE, 255, 31500.002f, life, 0, -1, -1, 0);
         if (spark) {
             ((SparkMotion *)spark->data)->gravity = PER_SEC_SQ(6);
-            spark->texture = **(g_part_tex_l00_by_type + PARTICLE_SIZE_ALPHA_TWEEN);
+            spark->texture = **(g_particle_texture_table_l00 + PARTICLE_SIZE_ALPHA_TWEEN);
         }
     }
 }

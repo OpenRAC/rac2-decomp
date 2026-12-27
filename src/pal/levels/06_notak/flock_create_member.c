@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+#include "moby_classes.h"
 #include "pvars/flock_member.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,7 +17,7 @@ char *flock_create_member_pal(char *owner, VecQuad *position, VecQuad *motion, i
     u8 slot_byte = (u8)slot_index;
     u8 kind_byte = (u8)kind;
 
-    created = (char *)CreateMoby(0x75E);
+    created = (char *)CreateMoby(MOBY_CLASS_FLOCK_MEMBER);
     if (created != 0) {
         record = created->pvars;
         record->owner = owner;

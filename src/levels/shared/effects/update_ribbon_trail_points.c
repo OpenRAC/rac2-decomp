@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "enums/level.h"
 #include "pvars/ribbon_trail_points.h"
 #include "structs/moby.h"
@@ -9,7 +10,7 @@
 
 extern int g_current_map_index;
 extern int g_lightning_point_count __attribute__((sda));
-extern char *g_path_l11_table[];
+extern LevelPath *g_paths_l11[];
 extern char g_ribbon_row_table[];
 extern void ResetBoltPointsToLine(void *);
 extern void lightning_rebuild_bolt_points(char *);
@@ -23,7 +24,7 @@ void UpdateRibbonTrailPoints(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
     RibbonTrailPointsVars *state = object->pvars;
-    char *source;
+    LevelPath *source;
     int count;
     int i;
 
@@ -42,11 +43,11 @@ void UpdateRibbonTrailPoints(Moby *object)
         else g_lightning_point_count = 20;
         ResetBoltPointsToLine(object);
         lightning_rebuild_bolt_points(object);
-        source = g_path_l11_table[state->path];
+        source = g_paths_l11[state->path];
         count = g_lightning_point_count;
         /* The table is not read back here, so the row's base can stay out of the loop. */
         for (i = count - 4; i < count; i++) {
-            qcopy_nc(&((VecQuad *)(g_ribbon_row_table + state->row * 640))[i], &((VecQuad *)source)[i + 1]);
+            qcopy_nc(&((VecQuad *)(g_ribbon_row_table + state->row * 640))[i], &source->points[i]);
         }
         gfx_add_draw_callback_third(DrawObjectRibbonPair, object);
         if (!object->state) {

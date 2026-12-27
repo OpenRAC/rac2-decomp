@@ -55,8 +55,8 @@ void camera_screen_init_us2(UiToggleScreen *self, UiPool *arg) {
         ((s32 *)p)[0] = 0;
     }
     sub = &self->prompts;
-    ((f32 *)(void *)self->position)[0] = 255.0f;
-    ((f32 *)(void *)self->position)[1] = 195.0f;
+    ((f32 *)self->position)[0] = 255.0f;
+    ((f32 *)self->position)[1] = 195.0f;
     prompt_bar_init_us2(sub, arg, g_camera_screen_prompt_data);
     first = GetLocalizedString(11310);
     second = GetLocalizedString(11236);
@@ -89,8 +89,8 @@ void helpdesk_screen_init_us2(UiToggleScreen *self, UiPool *arg) {
         ((s32 *)p)[0] = 0;
     }
     sub = &self->prompts;
-    ((f32 *)(void *)self->position)[0] = 255.0f;
-    ((f32 *)(void *)self->position)[1] = 195.0f;
+    ((f32 *)self->position)[0] = 255.0f;
+    ((f32 *)self->position)[1] = 195.0f;
     prompt_bar_init_us2(sub, arg, g_prompt_menu_data);
     first = GetLocalizedString(11305);
     second = GetLocalizedString(11236);

@@ -1,8 +1,10 @@
+#include "names.h"
 /* Ring renderer, following draw_beam_ring_and_rail_effects in
  * OpenRAC/rac1-decomp's walloper_and_beam_effects.c (GPL-3.0).
  * The two texture scrolls cover the same visible ring segments.
  */
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -14,7 +16,7 @@ extern int g_ribbon_l00_color_a __attribute__((sda)), g_ribbon_l00_color_b __att
 extern float g_ribbon_scroll_u_offset __attribute__((sda)), g_ribbon_scroll_v_offset __attribute__((sda)), g_ribbon_scroll_u __attribute__((sda)), g_ribbon_scroll_u_speed __attribute__((sda));
 extern float g_ribbon_scroll_v __attribute__((sda)), g_ribbon_scroll_w __attribute__((sda)), g_ribbon_scroll_vw_speed __attribute__((sda));
 extern Vec4 g_lightning_ribbon_inner_points[], g_lightning_ribbon_outer_points[], g_lightning_ribbon_surface_a[][20], g_lightning_ribbon_surface_b[][20];
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern void DrawScrollingRibbonColored(void *, int, int, float, float, float, int, int);
 extern void DrawLightningArcSparks2(void *), DrawBeamOriginCameraFacingQuads(void *);
 /* Draws the beam effect: two glowing ribbons, the lightning sparks, the beam origin quads and a ring of scrolling surface quads around the beam. */
@@ -34,8 +36,8 @@ void DrawBeamRingAndRailEffects(void *object)
         int color = g_ribbon_edge_color;
         packet.tex0 = GetEffectTextureDescriptor(g_ribbon_texture_id);
         tex_u = g_ribbon_scroll_u;
-        packet.tex1 = 0xFF9000000260ULL;
-        packet.alpha = 0x8000000048ULL;
+        packet.tex1 = GS_TEX1_SMOOTH;
+        packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
         packet.clamp = GS_CLAMP_REPEAT;
         packet.colors[3] = color; packet.colors[2] = color; packet.colors[1] = color; packet.colors[0] = color;
     }
@@ -58,7 +60,7 @@ void DrawBeamRingAndRailEffects(void *object)
                 FastVecSub(&edge, packet.corners, packet.corners[1]);
                 FastVecSub(&side, point2, packet.corners[1]);
                 FastVecCross(&normal, &side, &edge);
-                FastVecSub(&eye, packet.corners[1], g_camera_l00_position);
+                FastVecSub(&eye, packet.corners[1], g_camera_l00.pos);
                 if (FastVecDot(&normal, &eye) >= 0) {
                     tex_v += g_ribbon_scroll_v_offset; tex_w += g_ribbon_scroll_v_offset;
                 } else {

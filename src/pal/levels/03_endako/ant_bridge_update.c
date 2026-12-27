@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -22,8 +23,7 @@
 /* The object pointer is small data (the retail reaches it through $gp in
    ordinary flow, not only in a delay slot), the state word is not: the retail
    reads it with an absolute lui/%lo pair and clears it from a delay slot. */
-extern CameraOverrideSlot *g_camera_override_slot __attribute__((sda));
-extern u8  *g_moby_record_base;
+extern u8  *g_moby_pool_start_l03;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 
@@ -42,7 +42,7 @@ void ant_bridge_update_pal(char *moby)
         if (vars->anchor_moby != -1) {
             moby_set_state(obj, 2, -1);
             offset_ptr = ((char *)vars->anchor_offset);
-            FastVecSub(offset_ptr, g_moby_record_base + vars->anchor_moby * 0x100 + 0x10, obj->position);
+            FastVecSub(offset_ptr, g_moby_pool_start_l03 + vars->anchor_moby * 0x100 + 0x10, obj->position);
             vars->sound = -1;
             vars->frames = 0;
             matrix_from_basis_rows(buf, obj->rot_rows);
@@ -54,7 +54,7 @@ void ant_bridge_update_pal(char *moby)
     case 2: {
         VoicePoolRow *slot;
 
-        if (flag_is_third_pending_set(g_moby_record_base + vars->anchor_moby * 0x100) == 0) {
+        if (flag_is_third_pending_set(g_moby_pool_start_l03 + vars->anchor_moby * 0x100) == 0) {
             break;
         }
         slot = VOICE_ROW(vars->sound);
@@ -96,7 +96,7 @@ void ant_bridge_update_pal(char *moby)
                 moby_set_state(obj, 5, -1);
             }
         }
-        target_pos = g_moby_record_base + vars->anchor_moby * 0x100 + 0x10;
+        target_pos = g_moby_pool_start_l03 + vars->anchor_moby * 0x100 + 0x10;
         matrix_mul_vec3(target_pos, vars->anchor_offset, obj->rot_rows);
         FastVecAdd(target_pos, target_pos, obj->position);
         break;
@@ -126,4 +126,3 @@ void ant_bridge_update_pal(char *moby)
     }
 }
 
-extern PathEntryEntry *g_path_l03_entry_table[];

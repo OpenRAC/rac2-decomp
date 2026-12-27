@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -28,18 +29,16 @@ typedef struct ExtermibotShrinkVars {
     /* 0x7FA */ s16 unk_7FA;
 } ExtermibotShrinkVars;
 
-
 extern int math_random_int_below(int);
-extern u8 g_explosion_effect_desc[] __attribute__((sda));
-extern u8 *g_particle_template_table[];
+extern Vec4 g_zero_vector_l18 __attribute__((sda));
+extern u8 *g_part_tex_ground_effect_l18[];
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern u8 *fireball_spawn(void *, void *, void *, int, float, float);
 
-
 extern float fast_vec_dist();
-extern u8 g_beam_target_vec[];
+extern Vec4 g_camera_eye_alt4;
 
 /* Updates the enemy's body each frame: runs its animation helpers, clears its hit
    flags, and switches it to a new state when the hero's spot is close. */
@@ -52,46 +51,33 @@ void enemy_update_body_parts(u8 *moby) {
     joint_turn_update(thisMoby, vars + 0x600, 0, 0.03f,
                   0.3f);
     joint_turn_set_cheat_scale(thisMoby, vars + 0x770, 2, 1, 2.5f);
-    if (thisMoby->state_time <= 0xFFFEu) {
+    if (thisMoby->state_time <= 0xFFFE) {
         thisMoby->state_time = thisMoby->state_time + 1;
     }
     *(u16 *)(vars + 0x766) = 0;
     *(u16 *)(vars + 0x768) = 0;
     *(u16 *)(vars + 0x76A) = 0;
     if (thisMoby->in_view != 0) {
-        if (fast_vec_dist(thisMoby->position, g_beam_target_vec) < 24.0f) {
+        if (fast_vec_dist(thisMoby->position, &g_camera_eye_alt4) < 24.0f) {
             moby_update_ground_check(thisMoby);
             thisMoby->shadow_range = 0x16;
         }
     }
 }
 
-
 /* Spawns two quick glow flashes at one of the object's joints. */
 void part_spawn_joint_glow_flashes(u8 *moby) {
     u8 jointPos[0x10];
     moby_transform_joint_to_world((s32)moby, 5, jointPos);
-    gfx_draw_billboard_quad(jointPos, 0x2E, 0x80FFFFFFu, 1, 0.25f, 0.0f, 0.0f);
-    gfx_draw_billboard_quad(jointPos, 0xC, 0x80F0F020u, 1, 0.25f, 0.0f, 0.0f);
+    gfx_draw_billboard_quad(jointPos, 0x2E, 0x80FFFFFF, 1, 0.25f, 0.0f, 0.0f);
+    gfx_draw_billboard_quad(jointPos, 0xC, 0x80F0F020, 1, 0.25f, 0.0f, 0.0f);
 }
 
-extern u16 *g_condition_target_lists[];
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern s32 g_max_l18_group_index[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l18[];
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
+extern s32 g_moby_group_count_l18[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-
-
-/* The part of the object's state both tests read: two lists of four ids (a at 0x00, b at 0x10),
-   the halfword flags that go with them (c at 0x20, d at 0x28) and the word at 0x74. */
-typedef struct {
-    s32 a[4];
-    s32 b[4];
-    s16 c[4];
-    s16 d[4];
-    u8 pad30[0x74 - 0x30];
-    s32 f74;
-} DamosElState;
 
 /* Returns 0 while the word at 0x74 is -1 and 1 when it is 1, when the table byte of the object has
    bit 7 set, or when IsPointInCuboid accepts one of the flagged ids of list a. Otherwise it walks
@@ -130,11 +116,11 @@ s32 door_check_open_condition(Moby *moby, u8 *heroPos)
         if (state->unk_28[i] == 0)
             continue;
         has_group = 1;
-        for (id_entry = g_condition_target_lists[state->unk_10[i]];
-             (state->unk_10[i] & 0xFF) != 0xFF && state->unk_10[i] <= g_max_l18_group_index[0] &&
-             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_condition_target_lists[state->unk_10[i]]);
+        for (id_entry = g_moby_group_lists_l18[state->unk_10[i]];
+             (state->unk_10[i] & 0xFF) != 0xFF && state->unk_10[i] <= g_moby_group_count_l18[0] &&
+             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_moby_group_lists_l18[state->unk_10[i]]);
              id_entry++) {
-            entity = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l18[0][*id_entry & 0x7FFF];
             if (entity == 0)
                 break;
             if (entity->state != MOBY_FREE) {
@@ -191,11 +177,11 @@ s32 door_check_close_condition(Moby *moby, u8 *heroPos)
         if (state->unk_28[i] != 0)
             continue;
         has_group = 1;
-        for (id_entry = g_condition_target_lists[state->unk_10[i]];
-             (state->unk_10[i] & 0xFF) != 0xFF && state->unk_10[i] <= g_max_l18_group_index[0] &&
-             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_condition_target_lists[state->unk_10[i]]);
+        for (id_entry = g_moby_group_lists_l18[state->unk_10[i]];
+             (state->unk_10[i] & 0xFF) != 0xFF && state->unk_10[i] <= g_moby_group_count_l18[0] &&
+             id_entry != 0 && ((s16)id_entry[-1] >= 0 || id_entry == g_moby_group_lists_l18[state->unk_10[i]]);
              id_entry++) {
-            entity = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l18[0][*id_entry & 0x7FFF];
             if (entity == 0)
                 break;
             if (entity->state != MOBY_FREE) {
@@ -217,16 +203,13 @@ s32 door_check_close_condition(Moby *moby, u8 *heroPos)
     return all_clear && has_group;
 }
 
-extern int *g_path_l18_table[];
-
-
 /* Wakes the leader after its trigger fires and sends it moving. */
 void leader_start_moving(Moby *moby) {
-    s32 *classDef;
+    MobyClass *classDef;
     if (moby->state != 1) return;
     classDef = moby->pclass;
     moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-    moby->collision = classDef[4];
+    moby->collision = classDef->collision;
     moby_set_state(moby, 3, -1);
 }
 
@@ -250,7 +233,6 @@ void extermibot_update_subsystems(Moby *moby) {
     extermibot_aim_torso(moby);
     extermibot_update_parts(moby);
 }
-
 
 extern float fast_arc_tan(float, float);
 
@@ -277,7 +259,6 @@ float extermibot_get_position_length_offset(Moby *moby) {
     return length - 10.0f;
 }
 
-
 /* Like extermibot_is_facing_point, the flag at +0x7FC selects an arm, but here both arms
    compile to the same code: cross-jumping after scheduling merges them, and only
    the flag's lh (unused in retail) and the separately scheduled blocks remain. */
@@ -289,17 +270,16 @@ float extermibot_get_turn_angle_to_point(Moby *moby, float *point)
     float angle;
 
     if (vars->cable_state != 0) {
-        target = (void *)vars->target_7C0;
+        target = vars->target_7C0;
         angle = fast_arc_tan(point[0] - target->position[0], point[1] - target->position[1]);
         angle = FastDiffRots(target->rot[2], angle);
         return angle - DEG(90);
     }
-    target = (void *)vars->target_7C0;
+    target = vars->target_7C0;
     angle = fast_arc_tan(point[0] - target->position[0], point[1] - target->position[1]);
     angle = FastDiffRots(target->rot[2], angle);
     return angle - DEG(90);
 }
-
 
 /* Returns 1 when nothing blocks the line from the linked part to the given point. */
 s32 extermibot_is_path_to_point_clear(Moby *moby, s32 point) {
@@ -333,12 +313,12 @@ s32 extermibot_is_facing_point(Moby *moby, float *point) {
            DEG_PER_SEC(30);
 }
 
-extern u16 *g_condition_target_lists[];
+extern u16 *g_moby_group_lists_l18[];
 
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
    expands absolute (`lui $r` / `lw $r,%lo($r)`), as retail has it in this -G0 unit. */
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern s32 g_max_l18_group_index[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
+extern s32 g_moby_group_count_l18[] __attribute__((sda));
 
 /* Looks through the object's group (state word 0x7B4) for the entity of class 0xB69, other than
    the two states 0xFE and 0xFD and with bit 0 of its halfword at +0x34 clear, nearest to the
@@ -349,7 +329,7 @@ s32 extermibot_find_nearest_protopet(Moby *moby)
     ExtermibotVars *state = moby->pvars;
     u16 *id_entry;
     Moby *entity;
-    u8 *nearest;
+    Moby *nearest;
     float nearest_distance;
     float distance;
 
@@ -357,11 +337,11 @@ s32 extermibot_find_nearest_protopet(Moby *moby)
         return 0;
     nearest = 0;
     nearest_distance = 1000.0f;
-    for (id_entry = g_condition_target_lists[state->condition_list];
-         (state->condition_list & 0xFF) != 0xFF && state->condition_list <= g_max_l18_group_index[0] &&
-         id_entry != 0 && ((id_entry != 0 && (s16)id_entry[-1] >= 0) || id_entry == g_condition_target_lists[state->condition_list]);
+    for (id_entry = g_moby_group_lists_l18[state->condition_list];
+         (state->condition_list & 0xFF) != 0xFF && state->condition_list <= g_moby_group_count_l18[0] &&
+         id_entry != 0 && ((id_entry != 0 && (s16)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l18[state->condition_list]);
          id_entry++) {
-        entity = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l18[0][*id_entry & 0x7FFF];
         if (entity == 0)
             break;
         if (entity->oclass == MOBY_CLASS_PROTOPET) {
@@ -379,9 +359,8 @@ s32 extermibot_find_nearest_protopet(Moby *moby)
         }
     }
     state->nearest = nearest;
-    return nearest != 0;
+    return (unsigned char *)nearest != 0;
 }
-
 
 /* Sets the turning and speed limits for slow movement. */
 void extermibot_set_slow_limits(u8 *moby) {
@@ -413,16 +392,16 @@ void extermibot_destroy_piece_and_parts(Moby *moby) {
     vars->voice_slot = -1;
     SpawnExplosion(moby->position, 1.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
     PlayMobySound(6, 0, moby);
-    if ((u32)(void *)vars->target_7C0) {
-        DeleteMoby((void *)vars->target_7C0);
+    if ((u32)vars->target_7C0) {
+        DeleteMoby(vars->target_7C0);
         vars->target_7C0 = 0;
     }
-    if ((u32)(void *)vars->child_7C4) {
-        DeleteMoby((void *)vars->child_7C4);
+    if ((u32)vars->child_7C4) {
+        DeleteMoby(vars->child_7C4);
         vars->child_7C4 = 0;
     }
-    if ((u32)(void *)vars->child_7C8) {
-        DeleteMoby((void *)vars->child_7C8);
+    if ((u32)vars->child_7C8) {
+        DeleteMoby(vars->child_7C8);
         vars->child_7C8 = 0;
     }
     DeleteMoby(moby);
@@ -483,7 +462,6 @@ void extermibot_shrink_piece_and_parts(Moby *object, int reason) {
     state->unk_7FA = 0;
 }
 
-
 /* If the piece is in state 2, moves it to state 3 and makes it visible. */
 void extermibot_advance_piece_to_state(Moby *moby) {
     ExtermibotVars *vars;
@@ -499,14 +477,14 @@ void extermibot_advance_piece_to_state(Moby *moby) {
 void extermibot_release_all_group_pieces(Moby *moby)
 {
     u16 *id_entry;
-    u8 *piece;
+    Moby *piece;
 
     if (moby->group == 0xFF)
         return;
-    id_entry = g_condition_target_lists[moby->group];
-    while (moby->group != 0xFF && moby->group <= g_max_l18_group_index[0] && id_entry != 0 &&
-           ((id_entry != 0 && (s16)id_entry[-1] >= 0) || id_entry == g_condition_target_lists[moby->group])) {
-        piece = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
+    id_entry = g_moby_group_lists_l18[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_moby_group_count_l18[0] && id_entry != 0 &&
+           ((id_entry != 0 && (s16)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l18[moby->group])) {
+        piece = &g_moby_pool_start_l18[0][*id_entry & 0x7FFF];
         if (piece == 0)
             break;
         extermibot_release_group_piece(piece);
@@ -526,7 +504,6 @@ done:
     return result;
 }
 
-
 /* Plays the same animation on the object and its two linked parts unless they already show it. */
 void extermibot_set_anim_on_parts(Moby *moby, s32 animId, s32 a2, s32 a3) {
     ExtermibotVars *vars = moby->pvars;
@@ -535,12 +512,12 @@ void extermibot_set_anim_on_parts(Moby *moby, s32 animId, s32 a2, s32 a3) {
     }
     if ((void *)vars->target_7C0 != 0) {
         if (vars->target_7C0->next_seq != animId) {
-            anim_start_blended((void *)vars->target_7C0, animId, a2, a3);
+            anim_start_blended(vars->target_7C0, animId, a2, a3);
         }
     }
     if ((void *)vars->child_7C4 != 0) {
         if (vars->child_7C4->next_seq != animId) {
-            anim_start_blended((void *)vars->child_7C4, animId, a2, a3);
+            anim_start_blended(vars->child_7C4, animId, a2, a3);
         }
     }
 }
@@ -580,16 +557,16 @@ void extermibot_fire_shot_at_target(Moby *moby)
     if (vars->cable_state == 0)
         return;
     vars->cable_frames = 0;
-    moby_transform_joint_to_world((s32)(void *)vars->child_7C8, 0, pos);
+    moby_transform_joint_to_world((s32)vars->child_7C8, 0, pos);
     colorSeed = math_random_int_below(255);
-    particle = part_spawn_gravity_fade(pos, g_explosion_effect_desc, 3, 0x808080, colorSeed, 127, 16,
+    particle = part_spawn_gravity_fade(pos, &g_zero_vector_l18, 3, 0x808080, colorSeed, 127, 16,
                             840000.0f, 840000.0f, 0.0f, 0);
     if (particle)
-        particle->texture = g_particle_template_table[0][0];
-    particle = part_spawn_gravity_fade(pos, g_explosion_effect_desc, 3, 0x608080, (colorSeed + 128) % 255,
+        particle->texture = g_part_tex_ground_effect_l18[0][0];
+    particle = part_spawn_gravity_fade(pos, &g_zero_vector_l18, 3, 0x608080, (colorSeed + 128) % 255,
                             127, 16, 840000.0f, 840000.0f, 0.0f, 0);
     if (particle)
-        particle->texture = g_particle_template_table[0][0];
+        particle->texture = g_part_tex_ground_effect_l18[0][0];
     FastVecSub(delta, vars->cable_goal, pos);
     vec_scale_to_length(delta, delta, 0.3f);
     FastVecAdd(pos, pos, delta);

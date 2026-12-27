@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "pvars/barlow_hint_npc.h"
@@ -19,10 +20,10 @@
 /* barlow_hint_npc_update_pal, the PAL copy of barlow_hint_npc_update: the same C at 50 Hz, with the timers
  * and blend times rescaled and both rates passed times 1.44 (6/5 squared). */
 
-extern u8 *g_moby_l04_pool MACRO_ADDR;
-extern u8 g_request_l04_queue[];
-extern int g_game_l04_mode MACRO_ADDR;
-extern int g_cutscene_flags[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 MACRO_ADDR;
+extern RequestQueue g_request_queue_l04;
+extern int g_current_game_mode_l04 MACRO_ADDR;
+extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
 /* Interface assumption: retain the incoming owner/key in a0. The current
  * linked wrapper is declared void(void), but its query forwards a live a0
@@ -47,7 +48,7 @@ void barlow_hint_npc_update_pal(Moby *moby) {
     conversation_clear_target_on_talk(moby);
     switch (moby->state) {
     case 0:
-        linked = g_moby_l04_pool + vars->linked_moby * 256;
+        linked = &g_moby_pool_start_l04[vars->linked_moby];
         linked->collision = 0;
         linked->in_view = 0;
         linked->flags |= MOBY_HIDDEN;
@@ -58,19 +59,19 @@ void barlow_hint_npc_update_pal(Moby *moby) {
     case 1:
         if (hero_is_reachable_for_count(moby, 10, 6.5f)) {
             level_apply_index_for_key((int)moby);
-            req_push_queue(g_request_l04_queue, 0x3D);
-            req_launch_queued(g_request_l04_queue);
+            req_push_queue(&g_request_queue_l04, 0x3D);
+            req_launch_queued(&g_request_queue_l04);
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
+        if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= MOBY_HIDDEN;
         }
-        g_cutscene_flags[1] = 1;
+        g_weapon_wheel_slot_seven_l04[1] = 1;
         if (!game_is_either_mode_two()) {
-            g_cutscene_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l04[1] = 0;
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
             vec_scale_to_length(&target, moby->rot_rows, 4.0f);

@@ -2,17 +2,17 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-extern int r1_D_00130BD0[];
+extern int exec_ps2_syscall_patch_pairs[];
 
-extern char r1_D_00130428[];
+extern char exec_ps2_patch_data[];
 
 extern int boot_test_hw_bit_field(void);
 
-extern void r1_func_0011DBE8(int, int);
+extern void osd_set_syscall(int, int);
 
-extern void r1_func_0011DBF8(int, void *, int);
+extern void osd_kernel_copy(int, void *, int);
 
-extern int r1_func_0011DC40(int);
+extern int osd_get_syscall_entry(int);
 
 
 typedef struct {
@@ -22,8 +22,8 @@ typedef struct {
 
 /* rac1-decomp src/core/0011DBE8.c: func_0011DCB8 */
 /* When boot_test_hw_bit_field says so, installs the kernel entries of the
-   {num, fn} table at r1_D_00130BD0 (the third through r1_func_0011DC40) and
-   copies 0x7A8 bytes of r1_D_00130428 to 0x80074000. Indexing the table in
+   {num, fn} table at exec_ps2_syscall_patch_pairs (the third through osd_get_syscall_entry) and
+   copies 0x7A8 bytes of exec_ps2_patch_data to 0x80074000. Indexing the table in
    the loop keeps its base live, so the argument loads keep source
    order. */
 /* Installs the system call entries and copies a block of start-up code into place when the hardware allows it. */
@@ -34,14 +34,14 @@ void kernel_install_entries(void) {
     if (boot_test_hw_bit_field() == 0) {
         return;
     }
-    t = (SysEnt *)r1_D_00130BD0;
-    r1_func_0011DBE8(t[0].num, t[0].fn);
-    r1_func_0011DBF8((int)0x80074000, r1_D_00130428, 0x7A8);
-    r1_func_00118D80(0);
-    r1_func_00118D80(2);
-    r1_func_0011DBE8(t[1].num, t[1].fn);
+    t = (SysEnt *)exec_ps2_syscall_patch_pairs;
+    osd_set_syscall(t[0].num, t[0].fn);
+    osd_kernel_copy((int)0x80074000, exec_ps2_patch_data, 0x7A8);
+    FlushCache(0);
+    FlushCache(2);
+    osd_set_syscall(t[1].num, t[1].fn);
     for (i = 2; i < 3; i++) {
-        r1_func_0011DBE8(t[i].num, r1_func_0011DC40(t[i].num));
+        osd_set_syscall(t[i].num, osd_get_syscall_entry(t[i].num));
     }
 }
 

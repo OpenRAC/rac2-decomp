@@ -1,16 +1,18 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/moving_target.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/audio.h"
 
-extern unsigned int g_entity_group_lists[];
-extern char *g_moby_l02_pool;
-extern int g_group_max_index __attribute__((sda));
+extern unsigned int g_moby_group_lists_l02[];
+extern Moby *g_moby_pool_start_l02;
+extern int g_moby_group_count_l02 __attribute__((sda));
 extern int g_destroyed_target_count;
 extern float g_target_spin_rate __attribute__((sda));
 extern float g_explode_piece_params_a[2] __attribute__((sda));
@@ -38,30 +40,30 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
     float rate = g_target_spin_rate * PAL_SPEED(DEG_PER_SEC(1));
     unsigned short *list;
     Moby *moby;
-    unsigned char *moby_vars;
+    MovingTargetVars *moby_vars;
     float prev;
     float height;
 
-    list = (unsigned short *)g_entity_group_lists[group_owner[0x21]];
-    while (group_owner[0x21] != 0xFF && group_owner[0x21] <= g_group_max_index && list != 0 &&
-           ((list != 0 && (short)list[-1] >= 0) || list == (unsigned short *)g_entity_group_lists[group_owner[0x21]])) {
-        moby = (unsigned char *)(g_moby_l02_pool + ((*list & 0x7FFF) << 8));
+    list = (unsigned short *)g_moby_group_lists_l02[group_owner[0x21]];
+    while (group_owner[0x21] != 0xFF && group_owner[0x21] <= g_moby_group_count_l02 && list != 0 &&
+           ((list != 0 && (short)list[-1] >= 0) || list == (unsigned short *)g_moby_group_lists_l02[group_owner[0x21]])) {
+        moby = &g_moby_pool_start_l02[*list & 0x7FFF];
         if (moby == 0)
             break;
         moby_vars = moby->pvars;
         prev = moby->rot[2];
-        height = *(float *)(moby_vars + 0x10) + *(float *)(moby_vars + 0x7C) * FastSin(*(float *)(moby_vars + 0x80));
+        height = moby_vars->height + moby_vars->bob_height * FastSin(moby_vars->bob_angle);
         if (range <= height)
             height -= range;
         else if (height < 0.0f)
             height += range;
         path_sample_position(path, seg, moby->position, moby->rot, 0, height);
-        *(float *)(moby_vars + 0x68) = FastAddRotations(*(float *)(moby_vars + 0x68), *(float *)(moby_vars + 0x6C));
-        moby->position[2] += FastSin(*(float *)(moby_vars + 0x68));
-        *(float *)(moby_vars + 0x10) += step;
-        if (range <= *(float *)(moby_vars + 0x10))
-            *(float *)(moby_vars + 0x10) -= range;
-        *(float *)(moby_vars + 0x80) = FastAddRotations(*(float *)(moby_vars + 0x80), *(float *)(moby_vars + 0x84));
+        moby_vars->swing_angle = FastAddRotations(moby_vars->swing_angle, moby_vars->swing_speed);
+        moby->position[2] += FastSin(moby_vars->swing_angle);
+        moby_vars->height += step;
+        if (range <= moby_vars->height)
+            moby_vars->height -= range;
+        moby_vars->bob_angle = FastAddRotations(moby_vars->bob_angle, moby_vars->bob_speed);
         if (moby_get_hit(moby, 0x4010000, 0) != 0) {
             if (moby->in_view != 0) {
                 Vec4 dir;
@@ -75,14 +77,14 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
                                   g_explode_color, 0, 0xFFFF, 0xFF, 0);
                 dir.q = 0;
                 dir.f[2] = 0.060000002f;
-                moby_compute_local_point((char *)moby, pos, 0.0f, 0.0f, 0.0f);
-                if (moby->oclass == 0x1290)
+                moby_compute_local_point(moby, pos, 0.0f, 0.0f, 0.0f);
+                if (moby->oclass == MOBY_CLASS_LAMP_CONTROLLER_7)
                     PlayMobySound(0, 0, moby);
-                if (moby->oclass == 0x134B)
+                if (moby->oclass == MOBY_CLASS_LAMP_CONTROLLER_9)
                     PlayMobySound(0, 0, moby);
-                if (moby->oclass == 0xB15)
+                if (moby->oclass == MOBY_CLASS_LAMP_CONTROLLER_3)
                     PlayMobySound(1, 0, moby);
-                if (moby->oclass == 0xB13)
+                if (moby->oclass == MOBY_CLASS_LAMP_CONTROLLER_2)
                     PlayMobySound(1, 0, moby);
                 SpawnExplosionEffects_pal(moby, 0.0f, &dir, 0.0f, pos, 5.0f, 0x23, 2.5f, 8, 0x10, 0.0f, 3.0f, -1,
                               15.0f, 1, 10, -1, 0, 0x810001);
@@ -97,7 +99,7 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
                 if (height < -DEG(45))
                     height = -DEG(45);
                 ApproachValue(moby->rot, height, rate);
-                if (*(short *)(moby_vars + 0x72) != 0)
+                if (moby_vars->is_hit != 0)
                     update_lamp_glow_effects_pal(moby);
                 blinking_lamp_update_pal(moby);
             }

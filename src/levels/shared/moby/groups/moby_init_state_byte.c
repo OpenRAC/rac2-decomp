@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/robot_guard.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -23,10 +24,10 @@ extern void group_draw_entity_glows(Moby *);
    lets cc1 keep retail's order of its load and of the member load before it (with the array
    element cc1 loads the member first). The pair at g_pulsing_group_color_pair is copied as one 8-byte
    block (`ldl`/`ldr`/`sdl`/`sdr`). */
-extern unsigned short *g_moby_l12_group_lists[];
-extern int g_moby_l12_group_count __attribute__((sda));
-extern u8 *g_moby_list_start[3] __attribute__((sda));
-extern int g_frame_l12_counter[3] __attribute__((sda));
+extern unsigned short *g_moby_group_lists_l12[];
+extern int g_moby_group_count_l12 __attribute__((sda));
+extern u8 *g_moby_pool_start_l12[3] __attribute__((sda));
+extern int g_level_frame_count_l12[3] __attribute__((sda));
 extern int D_L12_001B29C8_s __asm__("D_L12_001B29C8") __attribute__((sda));
 
 typedef struct L12PairWord {
@@ -45,7 +46,7 @@ typedef struct L12Kind348 {
 } L12Kind348;
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
-   counter g_frame_l12_counter differs from the object's word at +0x350, walks the object's group
+   counter g_level_frame_count_l12 differs from the object's word at +0x350, walks the object's group
    and refreshes every live entity of kind 0x11EB, then registers group_draw_entity_glows. */
 void pulsing_group_update(Moby *moby) {
     L12Kind348 *vars = moby->pvars;
@@ -61,20 +62,20 @@ void pulsing_group_update(Moby *moby) {
     vars->f34C = wave * 0.5f + 0.5f;
     moby->glow_color = FastTweenColor(colorPair.a, colorPair.b, vars->f34C);
     if (vars->f350 != D_L12_001B29C8_s) {
-        for (groupEntry = g_moby_l12_group_lists[moby->group];
-             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_l12_group_count && groupEntry != 0 &&
-             ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_l12_group_lists[moby->group]);
+        for (groupEntry = g_moby_group_lists_l12[moby->group];
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l12 && groupEntry != 0 &&
+             ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l12[moby->group]);
              groupEntry++) {
-            entity = (Moby *)(g_moby_list_start[0] + ((*groupEntry & 0x7FFF) << 8));
+            entity = (Moby *)(g_moby_pool_start_l12[0] + ((*groupEntry & 0x7FFF) << 8));
             if (entity == 0)
                 break;
-            if (entity->in_view != 0 && entity->oclass == 0x11EB && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
+            if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_HOPPING_ENEMY && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
                 entityVars = entity->pvars;
-                moby_transform_joint_point((char *)entity, 0, (char *)entityVars + 0x240);
-                entityVars->f350 = g_frame_l12_counter[0];
+                moby_transform_joint_point(entity, 0, (char *)entityVars + 0x240);
+                entityVars->f350 = g_level_frame_count_l12[0];
             }
         }
-        gfx_add_draw_callback_first((void *)group_draw_entity_glows, moby);
+        gfx_add_draw_callback_first(group_draw_entity_glows, moby);
     }
 }
 
@@ -105,16 +106,16 @@ void group_draw_entity_glows(Moby *moby) {
 
     if (moby->group == MOBY_NO_GROUP)
         return;
-    list_start = g_moby_l12_group_lists[moby->group];
+    list_start = g_moby_group_lists_l12[moby->group];
     if (list_start == 0)
         return;
     for (entry = list_start; moby->group != MOBY_NO_GROUP && moby->group <= D_L12_001B2EB8_a[0] && entry != 0 &&
-           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_l12_group_lists[moby->group]);
+           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l12[moby->group]);
          entry++) {
-        entity = g_moby_list_start[0] + ((*entry & 0x7FFF) << 8);
+        entity = g_moby_pool_start_l12[0] + ((*entry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity->in_view != 0 && entity->oclass == 0x11EB /* moby class 4587 */ && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
+        if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_HOPPING_ENEMY && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
             pvars = entity->pvars;
             FastVecScale(glow_position, g_pulsing_group_glow_vector, *(float *)(pvars + 0x344));
             transform_vector(glow_position, glow_position, pvars + 0x240);

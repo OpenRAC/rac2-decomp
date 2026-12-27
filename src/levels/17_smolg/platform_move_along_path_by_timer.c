@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "pvars/two_trigger_platform.h"
 #include "structs/moby.h"
@@ -6,7 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern char *g_linked_moby_base;
+extern Cuboid *g_cuboids_l17;
 extern float g_platform_path_reach_dist __attribute__((sda));
 /* Puts a platform on its path at the spot that matches its travel timer, easing in and out. If
    the player is blocking it, the timer winds back by one frame instead. */
@@ -18,7 +19,7 @@ void platform_move_along_path_by_timer(Moby *moby, int *path, float duration) {
     if (vars->cuboid != -1 && vars->needs_hero == 1 &&
         IsPointInCuboid(g_hero.motion.pos, vars->cuboid) &&
         g_hero.motion.pos[2] <= moby->position[2] + 0.05f &&
-        vec_distance_xy(moby->position, g_linked_moby_base + vars->cuboid * 128 + 0x30) <= g_platform_path_reach_dist) {
+        vec_distance_xy(moby->position, g_cuboids_l17[vars->cuboid].position) <= g_platform_path_reach_dist) {
         vars->phase -= 1.0f;
         return;
     }

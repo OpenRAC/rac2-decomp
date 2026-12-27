@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -26,15 +27,15 @@ typedef struct RumbleWave {
     unsigned char e,f;
 } RumbleWave;
 extern AimQueryConfig g_nuke_l04_aim_query_config;
-extern WeaponRow g_weapon_l04_table[];
+extern WeaponRow g_weapon_table_l04[];
 extern RumbleWave g_mini_nuke_l04_rumble_waves[];
 extern unsigned char g_gravity_bomb_weapon_index[];
 extern float g_nuke_launch_param_b __attribute__((sda));
 extern float g_nuke_launch_param_a __attribute__((sda));
-extern float g_nuke_l04_launch_speed __attribute__((sda));
+extern float g_nuke_move_speed_l04 __attribute__((sda));
 extern float g_nuke_launch_height __attribute__((sda));
 extern int g_nuke_pressed_flag;
-extern unsigned char *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, AimQueryConfig *);
+extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, AimQueryConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, int);
 extern char *mini_nuke_projectile_spawn(int, char *, char *);
 extern void moby_apply_active_effect(void *);
@@ -42,19 +43,19 @@ extern void moby_apply_active_effect(void *);
 /* Updates the player's Mini-Nuke: finds an aim target and, when the fire button is pressed, launches the shot and starts its sound. */
 void mini_l04_nuke_update(Moby *moby) {
     MiniNukeVars *vars = moby->pvars;
-    unsigned char *aimTarget;
-    char *targetInfo;
+    Moby *aimTarget;
+    TargetInfo *targetInfo;
     Vec4 position;
     AimQueryConfig config;
     Vec4 scratch;
     int allowed;
-    moby_transform_joint_to_world((char *)moby, 0, (char *)&position);
+    moby_transform_joint_to_world(moby, 0, &position);
     if (moby->seq == moby->next_seq && (moby->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     aimTarget = 0;
     if (g_hero.lock_target && g_hero.lock_target->state != MOBY_FREE && g_hero.lock_target->state != MOBY_DELETED) {
         targetInfo = (char *)moby_get_target_info(g_hero.lock_target);
-        if (targetInfo && *(float *)targetInfo > 0.0f)
+        if (targetInfo && targetInfo->health > 0.0f)
             aimTarget = g_hero.lock_target;
     }
     allowed = 1;
@@ -68,9 +69,9 @@ void mini_l04_nuke_update(Moby *moby) {
             aimTarget = SelectBestTargetInCone(&position, g_hero.facing, 0.3926991f, PI / 4, &scratch, 0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &config);
         }
     }
-    CalculateAimedLaunchVelocity(&config, &position, aimTarget, g_nuke_launch_param_a, g_nuke_launch_param_b, g_nuke_launch_height * PER_SEC(1), g_nuke_l04_launch_speed * PER_SEC_SQ(1), 0);
+    CalculateAimedLaunchVelocity(&config, &position, aimTarget, g_nuke_launch_param_a, g_nuke_launch_param_b, g_nuke_launch_height * PER_SEC(1), g_nuke_move_speed_l04 * PER_SEC_SQ(1), 0);
     vars->has_hit = coll_trace_projectile_to_impact(&position, &config, vars, vars->normal, moby, 0, 0,
-                                          g_nuke_l04_launch_speed * PER_SEC_SQ(1));
+                                          g_nuke_move_speed_l04 * PER_SEC_SQ(1));
     switch (moby->state) {
     case 0:
         moby->state = 1;
@@ -87,13 +88,13 @@ void mini_l04_nuke_update(Moby *moby) {
                 vars->rumble = actuator_play_waves(g_mini_nuke_l04_rumble_waves);
                 anim_start_blended_with_flags(moby, 2, 0, 2, 0);
                 mini_nuke_projectile_spawn((int)moby, (char *)&position, (char *)&config);
-                PlayMobySound(0, 0, (char *)moby);
+                PlayMobySound(0, 0, moby);
                 {
-                WeaponRow *tuning = (WeaponRow *)&g_weapon_l04_table[g_gravity_bomb_weapon_index[0]].is_weapon;
+                WeaponRow *tuning = (WeaponRow *)&g_weapon_table_l04[g_gravity_bomb_weapon_index[0]].is_weapon;
                 vars->timer = 1.0f / tuning->shots_per_second;
             }
             } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_nuke_pressed_flag == 1) {
-                PlayMobySound(1, 0, (char *)moby);
+                PlayMobySound(1, 0, moby);
                 g_nuke_pressed_flag = 0;
             }
             if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || !g_hero.item_anim_active) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/impact.h"
@@ -14,7 +15,7 @@
 extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
 extern char *g_moby_pool_start;
 typedef struct { int frame; } DamageClock;
-extern DamageClock g_game_time;
+extern DamageClock g_level_frame_count;
 extern int D_001B1688_1;
 extern void vec_transform_and_scale(void *, void *, void *, float, int);
 
@@ -23,7 +24,7 @@ int moby_apply_damage_to_object(Moby *object,HitReaction *state,int special)
 {
     float vector[4] __attribute__((aligned(16)));
     TargetInfo *health;
-    char *callback;
+    BreakableParts *callback;
     Impact *hit;
     float original,damage;
     int result=0,timeout;
@@ -52,13 +53,13 @@ int moby_apply_damage_to_object(Moby *object,HitReaction *state,int special)
     kind=health->hit_kind;
     if (damage*(&g_weapon_table[g_item_slot_to_record[kind]])->shots_per_second>=health->max_health*state->small_hit) timeout=90;
     else timeout=300;
-    if (!state->ignores_small && subtract_integer_with_clamp(g_game_time.frame-state->last_time)>timeout) {
+    if (!state->ignores_small && subtract_integer_with_clamp(g_level_frame_count.frame-state->last_time)>timeout) {
         if (damage<health->max_health*state->small_hit) damage=health->max_health*state->small_hit;
     }
     if (health->health<=0.0f) result=4;
     else if (damage>=health->max_health*state->big_hit) result=3;
     else if (damage>=health->max_health*state->small_hit) result=2;
-    else if (damage!=0.0f && !state->ignores_small && hit && hit->source && hit->source->oclass==0x47 /* moby class 71 */) result=2;
+    else if (damage!=0.0f && !state->ignores_small && hit && hit->source && hit->source->oclass==MOBY_CLASS_WRENCH) result=2;
     else if (original!=0.0f) result=1;
     if (special && (unsigned)(result-1)<=2) result=6;
     if (result>=2 && hit && health->hit_kind==10) {

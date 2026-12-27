@@ -1,5 +1,7 @@
 /* FireAlternatingMuzzleShot: own -G8 unit (default game profile by name). */
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "pvars/snivelak_turret.h"
@@ -23,9 +25,8 @@ extern f32 g_turret_aim_speed __attribute__((sda));
 extern s32 g_turret_aim_init_word __attribute__((sda));
 
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
-extern char g_camera_l16_position[];
-extern char *g_aim_target_moby __attribute__((nosda));
-extern char g_aim_target_position[];
+extern CameraSystem g_camera_l16;
+extern CollisionHit g_collision_hit_l16;
 
 extern s32 coll_process_hit(char *, f32, s32, char *, s32);
 
@@ -43,15 +44,15 @@ void FireAlternatingMuzzleShot(Moby *self) {
     FastVecAdd(muzzle, muzzle, self->position);
     matrix_mul_vec3(aim, g_turret_aim_params_gp, self->rot_rows);
     FastVecAdd(aim, aim, self->position);
-    vec_scale_to_length(near, g_camera_l16_position + 0x230, 2.0f);
-    FastVecAdd(near, near, g_camera_l16_position);
-    vec_scale_to_length(far, g_camera_l16_position + 0x230, 120.0f);
-    FastVecAdd(far, far, g_camera_l16_position);
+    vec_scale_to_length(near, g_camera_l16.matrix[0], 2.0f);
+    FastVecAdd(near, near, g_camera_l16.pos);
+    vec_scale_to_length(far, g_camera_l16.matrix[0], 120.0f);
+    FastVecAdd(far, far, g_camera_l16.pos);
     self->collision = 0;
-    if (coll_process_hit(aim, g_turret_aim_params[3], 0, g_hero.moby, 0) && g_aim_target_moby)
-        FastVecSub(velocity, g_aim_target_moby + 0x10, muzzle);
+    if (coll_process_hit(aim, g_turret_aim_params[3], 0, g_hero.moby, 0) && (char *)g_collision_hit_l16.moby)
+        FastVecSub(velocity, (char *)g_collision_hit_l16.moby + 0x10, muzzle);
     else if (CollLine(near, far, 0, g_hero.moby, 0))
-        FastVecSub(velocity, g_aim_target_position, muzzle);
+        FastVecSub(velocity, g_collision_hit_l16.point.i, muzzle);
     else
         FastVecSub(velocity, far, muzzle);
     vec_scale_to_length(velocity, velocity, g_turret_aim_velocity_scale * PER_SEC(1));

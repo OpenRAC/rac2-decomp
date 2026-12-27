@@ -1,17 +1,20 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/camera.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "pvars/arachnoid.h"
 #include "pvars/joba_tribesman.h"
 #include "pvars/swinging_linked.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/voice.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
-
 
 extern void joba_enemy_init();
 
@@ -29,27 +32,19 @@ extern void joba_enemy_reset(Moby *arg0);
 
 extern void joba_enemy_clear_counters(u8 *arg0);
 
-extern u8 g_sound_l11_slot_table[];
+extern CameraSystem g_camera_l11;
 
-extern u8 g_camera_l11_position[];
+extern s32 g_spherical_world_l11 __attribute__((sda));
 
-extern s32 g_hero_control_locked __attribute__((sda));
-
-extern s32 g_hero_l11_input_blocked __attribute__((sda));
-
-
-extern u8 g_hero_l11_position[];
-
-extern void joba_beams_draw(u8 *arg0);
+extern s32 g_hollow_world_l11 __attribute__((sda));
 
 /* The entity table's base and the current level, read as retail's tied absolute loads. */
-extern u8 *g_moby_l11_table[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
 
 extern s32 g_current_map_index[] __attribute__((sda));
 
 /* Per-level flag bytes, sixteen per level. */
 extern u8 g_moby_group_flags[][16];
-
 
 /* Per-frame update for the Joba enemy. On the first frame it sets itself up; after that it
    runs damage, its state machine, its movement and its effects. */
@@ -61,7 +56,7 @@ void arachnoid_update(u8 *moby_arg) {
         if (joba_enemy_is_active(moby) != 0)
             return;
         if (moby->in_view != 0
-            && fast_vec_dist(moby->position, g_camera_l11_position) < 48.0f) {
+            && fast_vec_dist(moby->position, g_camera_l11.pos) < 48.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 0x2D;
         }
@@ -86,12 +81,11 @@ void joba_enemy_init(u8 *moby_arg) {
     vars->damage_taken = -1;
 }
 
-
 /* True when the engine's two global gates are both clear and the stage byte is not nine. */
 s32 joba_enemy_is_active(Moby *moby) {
     s32 result = 0;
 
-    if (g_hero_control_locked == 0 || g_hero_l11_input_blocked == 0)
+    if (g_spherical_world_l11 == 0 || g_hollow_world_l11 == 0)
         result = moby->state != 9;
     return result;
 }
@@ -104,7 +98,7 @@ void joba_enemy_return_state(u8 *moby) {
 /* Remembers the enemy's current state, then switches it to its hit reaction state. */
 void joba_enemy_enter_hit_reaction(u8 *moby_arg) {
     Moby *moby = moby_arg;
-    ArachnoidVars *vars = (s32)moby->pvars;
+    ArachnoidVars *vars = moby->pvars;
     u8 old_state = moby->state;
     u8 saved_value = moby->behavior;
     moby->prev_state = old_state;
@@ -117,7 +111,6 @@ f32 math_signed_triangle_area(f32 *point_a, f32 *point_b, f32 *point_c) {
     return (point_a[0] - point_c[0]) * (point_b[1] - point_c[1])
          - (point_a[1] - point_c[1]) * (point_b[0] - point_c[0]);
 }
-
 
 /* Resets the enemy to its idle look and clears its counters. */
 void joba_enemy_reset(Moby *moby) {
@@ -148,7 +141,7 @@ void joba_enemy_set_counters_two(u8 *moby_arg) {
     s32 i = 1;
     Moby *moby = moby_arg;
     ArachnoidVars *vars = moby->pvars;
-    u16 *counters = (u16 *)&vars->hits_left;
+    u16 *counters = &vars->hits_left;
     do {
         counters[-2] = 0;
         counters[0] = 2;
@@ -175,14 +168,12 @@ void joba_enemy_clear_counters(u8 *moby_arg) {
     } while (i >= 0);
     sound_index = vars->sound_index;
     if (sound_index != -1) {
-        u8 *sound = g_sound_l11_slot_table + sound_index * 0x70;
-        if (*(u8 **)(sound + 0x88) == moby && *(u8 *)(sound + 0x74) != 0) {
+        if (g_sound_state.voices[sound_index].moby == moby && g_sound_state.voices[sound_index].state != 0) {
             snd_stop_voice(sound_index);
         }
     }
     vars->sound_index = -1;
 }
-
 
 /* Steps a seven-state swing, easing the angle at 0xF0 between -90 and -75/-85 degrees, then
    places the linked table entity at this one's position, offset along two of its axes. */
@@ -192,7 +183,7 @@ void swinging_linked_moby_update(u8 *moby_arg) {
     f32 front_offset[4], side_offset[4];
     Moby *moby = moby_arg;
     SwingingLinkedVars *vars = moby->pvars;
-    Moby *linked = g_moby_l11_table[0] + vars->linked_moby * 256;
+    Moby *linked = &g_moby_pool_start_l11[0][vars->linked_moby];
     u8 *pos;
 
     switch (moby->state) {
@@ -261,15 +252,14 @@ void swinging_linked_moby_update(u8 *moby_arg) {
     FastVecAdd(pos, pos, side_offset);
 }
 
-
 /* Reports whether the helper found the measured resource and updates its timer. */
 /* Checks whether the enemy's damage source still exists and takes its damage off the
    enemy's health. */
 s32 joba_enemy_apply_source_damage(Moby *moby_arg) {
     JobaTribesmanVars *vars = moby_arg->pvars;
-    Moby *source = moby_get_hit((s32)vars->child_280, 0x10000, 0);
-    if (source != 0) {
-        vars->info.health = vars->info.health - source->scale;
+    Impact *source = moby_get_hit((s32)vars->child_280, 0x10000, 0);
+    if ((Moby *)source != 0) {
+        vars->info.health = vars->info.health - source->damage;
         return 1;
     }
     return 0;

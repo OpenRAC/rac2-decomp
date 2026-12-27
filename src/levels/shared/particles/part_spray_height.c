@@ -9,10 +9,6 @@ typedef union {
 } Quad __attribute__((aligned(16)));
 
 /* The parts of the moby's own data that this file reads. */
-typedef struct {
-    u8 unk_00[0xA0];
-    /* 0xA0 */ f32 height;
-} SprayVars;
 
 extern f32 g_camera_l22_position[];
 extern s32 g_spray_max_count_base;

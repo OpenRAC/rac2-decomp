@@ -6,7 +6,7 @@
 
 #include "structs/moby.h"
 extern void hero_exit_vehicle_mode_pal(int);
-extern Moby *g_group_l20_member_table;
+extern Moby *g_moby_pool_start_l20;
 extern Moby *yeedilObjectsGp SDATA(D_L20_001B2F9C);
 typedef struct {
     int objects[4];
@@ -33,7 +33,7 @@ void floor_l20_switch_update_pal(Moby *object)
         moby_set_state(object, 1, -1);
     } else if (object->state == 1) {
         float distance;
-        moby_transform_joint_to_world((char *)object, 0, (char *)point);
+        moby_transform_joint_to_world(object, 0, point);
         distance = vec_distance_xy(g_hero.motion.pos, point);
         state->activated = 0;
         if (g_hero.ground_moby == object && g_hero.grounded_frames &&
@@ -51,7 +51,7 @@ void floor_l20_switch_update_pal(Moby *object)
                     if (entry[4]) {
                         moby_set_flag_bit((unsigned char *)&yeedilObjectsGp[index], enabled);
                     } else {
-                        g_group_l20_member_table[index].command = enabled;
+                        g_moby_pool_start_l20[index].command = enabled;
                     }
                 }
             }

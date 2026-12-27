@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/path.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -10,9 +13,8 @@
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
-typedef struct { float data[12]; } InitBlock;
-extern u8 g_default_particle_vec[] MACRO_ADDR;
-extern void *g_path_l09_table[];
+extern Vec4 g_zero_vector_l09 MACRO_ADDR;
+extern LevelPath *g_paths_l09[];
 extern u8 g_trooper_param_defaults[] SDATA(D_L09_001B10D0);
 extern float g_trooper_legs_scale __attribute__((sda));
 extern float g_trooper_limit_turn_a __attribute__((sda)),g_trooper_limit_turn_b __attribute__((sda)),g_trooper_limit_turn_c __attribute__((sda)),g_trooper_limit_turn_d __attribute__((sda)),g_trooper_legs_acceleration __attribute__((sda)),g_trooper_default_param __attribute__((sda));
@@ -24,7 +26,7 @@ extern void FastVecSub(void *,void *,void *),enemy_set_animation_state_pal(void 
 void trooper_legs_init_pal(Moby *moby) {
     TrooperVars *vars=moby->pvars;
     Moby *torso;
-    TrooperTorsoVars *torso_vars; float transform[16]; float pos[4]; int i,j; u8 *parameters; u8 stage; float acceleration; int animation=9; float slow=0.006f;
+    TrooperTorsoVars *torso_vars; float transform[16]; float pos[4]; int i,j; BreakableParts *parameters; u8 stage; float acceleration; int animation=9; float slow=0.006f;
     moby->scale*=g_trooper_legs_scale;
     vars->reaction.state=14;
     vars->reaction.behavior=animation;
@@ -70,9 +72,9 @@ void trooper_legs_init_pal(Moby *moby) {
     moby_set_controller_speed_limits(moby,first,second,third,fourth); }
     vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;
     vars->move.weave_max_frames=0;vars->move.weave_min_frames=0;vars->move.anim_base_speed=0;
-    if(vars->after_entry_path!=-1)path_l01_compute_segment_lengths(g_path_l09_table[vars->after_entry_path]);
-    if(vars->start_path!=-1)path_l01_compute_segment_lengths(g_path_l09_table[vars->start_path]);
-    if(vars->fight_path!=-1)path_l01_compute_segment_lengths(g_path_l09_table[vars->fight_path]);
+    if(vars->after_entry_path!=-1)path_l01_compute_segment_lengths(g_paths_l09[vars->after_entry_path]);
+    if(vars->start_path!=-1)path_l01_compute_segment_lengths(g_paths_l09[vars->start_path]);
+    if(vars->fight_path!=-1)path_l01_compute_segment_lengths(g_paths_l09[vars->fight_path]);
     torso=CreateMoby(MOBY_CLASS_MEGACORP_TROOPER_TORSO);
     if(torso) {
         vars->torso=torso;torso->draw_dist=(u16)moby->draw_dist;torso->update_dist=moby->update_dist;
@@ -87,17 +89,17 @@ void trooper_legs_init_pal(Moby *moby) {
         for(i=0;i<2;i++) {
             Moby *child;
             moby_transform_joint_to_world(vars->torso,i,pos);FastVecSub(pos,pos,vars->torso->position);
-            child=part_spawn_flying_fragment_pal(vars->torso,0xD66,pos,g_default_particle_vec,0,0,g_default_particle_vec,g_default_particle_vec,g_default_particle_vec,0);
-            if(child && child->oclass==0xD66 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
+            child=part_spawn_flying_fragment_pal(vars->torso,0xD66,pos,&g_zero_vector_l09,0,0,&g_zero_vector_l09,&g_zero_vector_l09,&g_zero_vector_l09,0);
+            if(child && child->oclass==MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
                 child->draw_dist=(u16)moby->draw_dist;*(u8 **)((u8 *)vars+0x2F0+i*4)=child;child->flags|=2;
             }
         }
         parameters=&torso_vars->parts;
-        for(j=0;j<10;j++)parameters[j]=g_trooper_param_defaults[j];
+        for(j=0;j<10;j++)parameters->thresholds[j]=g_trooper_param_defaults[j];
         switch(rand()%3) {
-        case 0:parameters[4]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[8]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
-        case 1:parameters[5]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[9]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
-        case 2:parameters[7]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);break;
+        case 0:parameters->thresholds[4]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters->thresholds[8]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
+        case 1:parameters->thresholds[5]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters->thresholds[9]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
+        case 2:parameters->thresholds[7]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);break;
         }
         part_spawn_damage_debris_pal(vars->torso,&torso_vars->parts,&torso_vars->info);{ Moby *partner=vars->torso;partner->parts_left&=0xFCFF; }
     }
@@ -113,7 +115,7 @@ void trooper_legs_init_pal(Moby *moby) {
             slots=(u8 **)vars->arms;
             for(k=0;k<2;k++) {
                 Moby *child=slots[k];
-                if(child && child->oclass==0xD66 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
+                if(child && child->oclass==MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
                     child->flags|=1;slots[k][0x31]=0;
                 }
             }

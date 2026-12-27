@@ -17,7 +17,7 @@ extern float g_guard_alt_frame_scale __attribute__((sda));
 /* A float pair (lower, upper), read through two address forms as in hopping_enemy_update. */
 extern float g_guard_random_range[] __attribute__((sda));
 extern float g_guard_random_range_gp[] SDATA(D_L14_001B18B8);
-extern int g_frame_tick_counter[] __attribute__((sda));
+extern int g_level_frame_count_l14[] __attribute__((sda));
 extern void guard_update_common(void *);
 extern void moby_l02_explode_and_remove(void *);
 extern int moby_run_entry_hook_by_mode(void *,void *,int);
@@ -199,7 +199,7 @@ void guard_l14_update(Moby *moby) {
     case 14:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq!=10) anim_start_blended(moby,10,0,5);
-            vars->move.last_frame=g_frame_tick_counter[0];
+            vars->move.last_frame=g_level_frame_count_l14[0];
         }
         vec_scale_to_length(&vec,vars->move.velocity,1.0f);
         moby_run_entry_hook_by_mode(moby,&vec,0);

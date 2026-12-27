@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,8 +13,7 @@
 /* Level 08 data.  tools/build.py binds D_L08_XXXXXXXX at its address in level 08, and the
    `sda` declaration is what makes cc1 emit the one-instruction form the assembler can turn
    into `lw $v,offs($gp)` at a site inside a `.set nomacro` region (a compiler delay slot). */
-extern s32 g_moby_array __attribute__((sda));
-
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 
 /* Walks the 0x68 context's two counters: one stamps the record's byte 0x20D and the other
    gives the modulus the first is folded by, or zero when it is not positive. */
@@ -57,13 +58,13 @@ void creature_release_sounds(Moby *moby) {
 
 /* Returns 1 when the moby with this handle is missing or gone, otherwise 0. */
 s32 moby_handle_is_gone(s32 handle) {
-    s32 table;
+    Moby *table;
     s32 offset;
     s32 entry;
-    table = g_moby_array;
+    table = g_moby_pool_start_l08;
     if (handle != -1) {
         offset = handle << 8;
-        entry = table + offset;
+        entry = (s32)((u8 *)table + offset);
         handle = 0;
         if (entry == 0 || *(u8 *)(entry + 0x20) == 0xFE || *(u8 *)(entry + 0x20) == 0xFD) {
             handle = 1;
@@ -80,7 +81,7 @@ s32 moby_handle_is_past_early_state(s32 handle) {
     u8 state;
     if (handle != -1) {
         offset = handle << 8;
-        entry = g_moby_array;
+        entry = g_moby_pool_start_l08;
         entry = entry + offset;
         state = *(u8 *)(entry + 0x20);
         handle = 0;
@@ -91,7 +92,6 @@ s32 moby_handle_is_past_early_state(s32 handle) {
     }
     return 1;
 }
-
 
 extern void UpdateTaboraSwingTarget(char *);
 
@@ -120,7 +120,7 @@ void creature_pick_random_target(Moby *moby) {
     UpdateTaboraSwingTarget(moby);
 }
 
-extern int *g_path_list_table[];
+extern LevelPath *g_paths_l08[];
 
 /* The actor's per-frame world transform: the record's own position goes through the
    model's matrix, is scaled, and is folded into the model; when the actor names a part,
@@ -142,9 +142,9 @@ void creature_compute_aim_point(Moby *moby) {
         offset[2] = 0.0f;
         FastVecAdd(vars->wander_point, offset, vars->search_center);
     } else {
-        s32 base = g_moby_array + (idx << 8);
+        Moby *base = &g_moby_pool_start_l08[idx];
 
-        FastVecSub(offset, (char *)base + 0x10, vars->search_center);
+        FastVecSub(offset, base->position, vars->search_center);
         offset[2] = 0.0f;
         if (FastVecLength(offset) < 9.0f) {
             FastVecSub(ownOffset, self->position, vars->search_center);
@@ -162,9 +162,9 @@ void creature_compute_aim_point(Moby *moby) {
     }
     idx = vars->patrol_path;
     if (idx != -1) {
-        int *list = g_path_list_table[idx];
+        LevelPath *list = g_paths_l08[idx];
 
-        math_closest_point_on_polygon_edge(vars->wander_point, vars->wander_point, (char *)list + 0x10, *list);
+        math_closest_point_on_polygon_edge(vars->wander_point, vars->wander_point, list->points, list->count);
     }
     vars->wander_point[2] = vars->target_z;
 }
@@ -183,8 +183,8 @@ void moby_halve_linked_scale(char *moby) {
         return;
     }
     classId = target->oclass;
-    if (classId == 0xA66 /* moby class 2662 */ || classId == 0xA82 /* moby class 2690 */ ||
-        classId == 0xCBB /* moby class 3259 */ || classId == 0xCF3 /* moby class 3315 */) {
+    if (classId == 0xA66 /* moby class 2662 */ || classId == MOBY_CLASS_TARGET_SEEKING_PROJECTILE ||
+        classId == MOBY_CLASS_HOMING_SHOT_3 || classId == 0xCF3 /* moby class 3315 */) {
         *(f32 *)(link + 0x2C) = *(f32 *)(link + 0x2C) * 0.5f;
     }
 }
@@ -222,7 +222,3 @@ void creature_update_hit_reaction(Moby *moby) {
 
 /* Collision sweep and movement update are in dune_monster_sweep_attack.c. */
 
-extern s32 g_beam_slot_state[];
-extern s32 g_beam_start_light_ids[];
-extern s32 g_beam_end_light_ids[];
-extern s32 g_beam_slot_key[];

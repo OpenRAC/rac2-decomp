@@ -9,19 +9,13 @@
    lq/sq (-frac2-qcopy), and the copy is a scheduling barrier (-frac2-qcopy-barrier), as
    retail's copy macro was. */
 
-
 /* The level state at +0x68: the 47 list slots start at +0x230. */
-typedef struct State {
-    char pad0[0x230];
-    s32 slot[0x2F]; /* 0x230 */
-} State;
 
 /* The lists: a count word, then 16-byte points from +0x10. */
 extern int *g_path_lists[];
 
 /* Two 64-bit masks per slot. */
 extern PathEndMasks g_path_end_masks[];
-
 
 /* For each pair of distinct lists among the 47 slots, measures the four distances between their
  * first and last points. A distance under 1.0 sets the pair's bit in the first list's masks

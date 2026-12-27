@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/gs_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TodanoGfxDrawVars {
@@ -24,7 +26,7 @@ typedef struct {
     float uv[4][2];
     u64 reserved, texture, setup, state;
 } __attribute__((aligned(16))) BF88Packet;
-extern u8 *g_path_waypoint_table;
+extern Cuboid *g_cuboids_l12;
 extern float g_beam_panel_uv_u_table[8] SDATA(D_L12_001B1D20);
 extern float g_beam_panel_uv_v_table[];
 extern float g_beam_panel_corner_z SDATA(D_L12_001B1D40);
@@ -63,8 +65,8 @@ void gfx_draw_beam_volume_panels(Moby *self)
         corner.f[3] = 1.0f;
         offset.q = corner.q;
     });
-    euler_to_matrix(matrix, g_path_waypoint_table + *(int *)vars * 128 + 0x70);
-    qcopy(&matrix[3], g_path_waypoint_table + *(int *)vars * 128 + 0x30);
+    euler_to_matrix(matrix, g_cuboids_l12[*(int *)vars].rotation);
+    qcopy(&matrix[3], g_cuboids_l12[*(int *)vars].position);
     matrix[3].f[2] -= height * 0.5f + 0.5f;
     matrix[3].f[3] = 1.0f;
     {
@@ -80,7 +82,7 @@ void gfx_draw_beam_volume_panels(Moby *self)
         }
     }
     packet.texture = GetEffectTextureDescriptor(g_beam_panel_texture_id);
-    packet.setup = 0xFF9000000260ULL;
+    packet.setup = GS_TEX1_SMOOTH;
     packet.state = ((u64)g_beam_panel_gs_state_a << 2) | ((u64)g_beam_panel_gs_state_b << 6) | 0x8000000000ULL;
     packet.reserved = 0;
     for (h = 0.0f; h <= height - 0.1f; h += 0.5f) {

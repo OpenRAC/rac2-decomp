@@ -3,7 +3,6 @@
 #include "structs/menu.h"
 #include "game/gameplay.h"
 
-extern MenuSystem g_menu_system;
 extern int resident_controls_screen_update(int);
 
 /* Handles input on a menu page: closes or refuses on cancel, otherwise passes the buttons on. */

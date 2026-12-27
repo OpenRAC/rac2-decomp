@@ -11,10 +11,10 @@
 void moby_copy_joint_transform_to_object(Moby *source, Moby *dest, int jointIndex, int flipMask) {
     VecQuad jointMatrix[4];
 
-    moby_transform_joint_point(source, jointIndex, (char *)jointMatrix);
+    moby_transform_joint_point(source, jointIndex, jointMatrix);
     *(VecQuad *)dest->position = jointMatrix[3];
     if (flipMask & 1) {
-        FastVecScale((char *)jointMatrix, (char *)jointMatrix, -1.0f);
+        FastVecScale(jointMatrix, jointMatrix, -1.0f);
     }
     if (flipMask & 2) {
         FastVecScale((char *)&jointMatrix[1], (char *)&jointMatrix[1], -1.0f);
@@ -26,7 +26,7 @@ void moby_copy_joint_transform_to_object(Moby *source, Moby *dest, int jointInde
     if ((dest->flags & 4) == 0) {
         refresh_moby_spatial_bounds(dest);
     }
-    copy_matrix3x4(dest->rot_rows, (char *)jointMatrix);
+    copy_matrix3x4(dest->rot_rows, jointMatrix);
     mat_normalize_columns(dest->rot_rows);
     refresh_moby_spatial_bounds_from_basis(dest);
     if (source->flags & MOBY_HIDDEN) {

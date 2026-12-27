@@ -1,6 +1,7 @@
 /* KEPT: built with -g, because its line label puts a nop before the divide. */
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -30,7 +31,7 @@ Moby *part_spawn_shockwave_ring(Moby *parent, void *position, void *unk_vector, 
     char rotation_copy[16];
     float rotation[4];
 
-    moby = CreateMoby(0x70 /* moby class 112 */);
+    moby = CreateMoby(MOBY_CLASS_GLOW_PARTICLE);
     if (moby != 0) {
         ring = moby->pvars;
         *(VecQuad *)rotation = 0;

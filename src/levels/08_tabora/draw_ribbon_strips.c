@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
@@ -19,8 +20,8 @@ extern char *g_beam_slot_key[] MACRO_ADDR;
 
 extern TaboraVec g_beam_targets[] MACRO_ADDR;
 extern TaboraVec g_slot_pane_matrices[][4];
-extern TaboraVec g_hero_position_vec;
-extern char g_ribbon_base_data[];
+extern CameraSystem g_camera_l08;
+extern char g_particle_texture_table_l08[];
 
 /* Draws a pair of ribbon strips between the supplied endpoints, with occasional
    particles at the requested segment. The two strips have independent textures.
@@ -50,8 +51,8 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
 
     quad.tex0 = GetEffectTextureDescriptor(texture0);
     color0 = (alpha0 << 24) | 0x7F407F;
-    quad.alpha = 0x8000000048ULL;
-    quad.tex1 = 0xFF9000000260ULL;
+    quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    quad.tex1 = GS_TEX1_SMOOTH;
     quad.clamp = GS_CLAMP_REPEAT;
     quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = color0;
     glow.tex0 = GetEffectTextureDescriptor(texture1);
@@ -73,7 +74,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
     offsets[0][3] = 1; offsets[0][2] = width;
     offsets[1][2] = width + width; offsets[1][3] = 1;
     qcopy(frame[0], g_slot_pane_matrices[slot][1]);
-    FastVecSub(frame[1], g_hero_position_vec, g_slot_pane_matrices[slot][3]);
+    FastVecSub(frame[1], g_camera_l08.pos, g_slot_pane_matrices[slot][3]);
     FastVecScale(frame[1], frame[1], 1);
     FastVecCross(frame[2], frame[1], frame[0]);
     vec_scale_to_length(frame[2], frame[2], 1);
@@ -93,7 +94,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
     transform_vector(endpoints[1], points[1], basis);
     FastVecSub(frame[0], endpoints[1], endpoints[0]);
     vec_scale_to_length(frame[0], frame[0], 1);
-    FastVecSub(frame[1], g_hero_position_vec, endpoints[0]);
+    FastVecSub(frame[1], g_camera_l08.pos, endpoints[0]);
     FastVecCross(frame[2], frame[1], frame[0]);
     vec_scale_to_length(frame[2], frame[2], 1);
     FastVecCross(frame[1], frame[0], frame[2]);
@@ -111,7 +112,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
         transform_vector(endpoints[1], path[i + 1], basis);
         FastVecSub(frame[0], endpoints[1], endpoints[0]);
         vec_scale_to_length(frame[0], frame[0], 1);
-        FastVecSub(frame[1], g_hero_position_vec, endpoints[0]);
+        FastVecSub(frame[1], g_camera_l08.pos, endpoints[0]);
         FastVecCross(frame[2], frame[1], frame[0]);
         vec_scale_to_length(frame[2], frame[2], 1);
         FastVecCross(frame[1], frame[0], frame[2]);
@@ -146,7 +147,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
             corner = rand() & mask;
             spark = part_spawn_short_lived(quad.corners[corner], particle, sparkCount, *owner);
             if (spark) {
-                base = g_ribbon_base_data;
+                base = g_particle_texture_table_l08;
                 visual = spark->data;
                 settings = *(char **)(base + 0xD4);
                 spark->texture = settings[0];

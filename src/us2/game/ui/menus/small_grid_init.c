@@ -22,7 +22,11 @@ int small_grid_update_us2(char *, unsigned int, void *);
 /* Sets up the widgets, position and colors of a grid menu and selects its first entry. */
 void small_grid_init_us2(UiSmallGrid *self, UiPool *parent)
 {
-    char *backdrop=(char *)&self->back, *panel, *label, *icon, *bar;
+    UiSprite *backdrop=&self->back;
+    UiSprite *panel;
+    UiLabel *label;
+    UiIcon *icon;
+    UiBar *bar;
     int *allocation;
     sprite_init(backdrop,g_menu_backdrop_desc,parent);
     *widget_get_colors(backdrop)=0x60241700;

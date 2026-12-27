@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "pvars/pulsing_light.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -8,8 +9,8 @@
 #include "game/moby.h"
 #include "game/particles.h"
 
-extern unsigned char *g_moby_record_table MACRO_ADDR;
-extern unsigned char g_sound_effect_table[];
+extern Moby *g_moby_pool_start_l09 MACRO_ADDR;
+extern PointLight g_point_lights_l09[];
 
 
 /* Runs a pulsing point light: steps through color and radius keyframes, blending from one to the
@@ -19,7 +20,7 @@ void pulsing_l09_light_update(Moby *moby)
 {
     PulsingLightVars *pvars;
     unsigned char *keyframe;
-    PulsingLightVars *light;
+    PointLight *light;
     Moby *attached_moby;
     Vec4 light_sphere, origin, offset;
     int keyframe_frames;
@@ -45,7 +46,7 @@ void pulsing_l09_light_update(Moby *moby)
         pvars->lowest_scale = pvars->light_flags;
         pvars->light_slot = -1;
         if (pvars->linked_moby != -1)
-            pvars->attached_moby = g_moby_record_table + (pvars->linked_moby << 8);
+            pvars->attached_moby = &g_moby_pool_start_l09[pvars->linked_moby];
         pvars->keyframe = 0;
         pvars->keyframe_delay = pvars->keyframe_time;
         moby->state = 1;
@@ -84,7 +85,7 @@ void pulsing_l09_light_update(Moby *moby)
         qcopy(&light_sphere, moby->position);
         light_sphere.f[3] = mixed_radius;
         if (fast_bsphere_check(&light_sphere, 255.0f) != -1) {
-            attached_moby = (unsigned char *)pvars->attached_moby;
+            attached_moby = pvars->attached_moby;
             if ((pvars->light_flags & 0x1000000) && attached_moby && !((attached_moby->flags ^ 1) & 1))
                 goto stop;
             if (attached_moby)
@@ -114,20 +115,20 @@ void pulsing_l09_light_update(Moby *moby)
                 }
                 if ((pvars->light_flags & 0x400000) && (unsigned char *)pvars->attached_moby)
                     matrix_mul_vec3(&offset, &offset, pvars->attached_moby->rot_rows);
-                FastVecAdd((char *)moby->position, (char *)&origin, (char *)&offset);
+                FastVecAdd(moby->position, &origin, &offset);
             } else {
                 qcopy(moby->position, &origin);
             }
             if (pvars->light_slot == -1) {
                 pvars->light_slot = part_l00_alloc_effect_slot_2(moby->position, mixed_radius, IntToFloat(pvars->strength) * 0.01f, mixed_red, mixed_green, mixed_blue);
             } else {
-                light = g_sound_effect_table + (pvars->light_slot << 5);
-                qcopy(light->origin, moby->position);
-                light->origin[3] = mixed_radius;
-                *(float *)((char *)light) = mixed_red;
-                light->spread_y = mixed_green;
-                light->spread_z = mixed_blue;
-                *(float *)((char *)light + 0xC) = IntToFloat(pvars->strength) * 0.01f;
+                light = &g_point_lights_l09[pvars->light_slot];
+                qcopy(light->position, moby->position);
+                light->radius = mixed_radius;
+                light->red = mixed_red;
+                light->green = mixed_green;
+                light->blue = mixed_blue;
+                *(float *)((u8 *)light + 0xC) = IntToFloat(pvars->strength) * 0.01f;
             }
         } else {
         stop:

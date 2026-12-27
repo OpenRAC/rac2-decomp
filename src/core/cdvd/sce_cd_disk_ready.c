@@ -2,35 +2,35 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-extern int r1_D_001313E8;
+extern int cd_ncmd_sema;
 
 
-extern char r1_D_00132590[];
+extern char cd_ncmd_client[];
 
 
 extern int cd_scmd_check_ready(int);
 
-extern int r1_D_00131440;
+extern int cd_ncmd_recv_buffer;
 
 extern int sceCdSyncS(int);
 
-extern int r1_D_001313F0;
+extern int cd_read_pending;
 
 
-extern int r1_D_001313D0;
+extern int cd_debug;
 
-extern char r1_D_00152FF0[];
+extern char cd_sync_wait_debug_message[];
 
-extern int r1_func_0011B6B8(void *);
+extern int sif_rpc_is_handle_valid(void *);
 
-extern char r1_D_00153000[];
+extern char cd_s_command_wait_message[];
 
-extern char r1_D_00132E08[];
+extern char cd_scmd_client[];
 
 /* rac1-decomp src/core/libgcc/eh_find_handler.c: func_00120E98 */
 /*
- * sceCdNcmdDiskReady, sibling of r1_func_00121930 (and of the r1_func_0011CBC8
- * pair): open the service, run one r1_func_0011B4C8 RPC, then release the
+ * sceCdNcmdDiskReady, sibling of sceCdGetError (and of the sceSifAllocIopHeap
+ * pair): open the service, run one sceSifCallRpc RPC, then release the
  * lock and hand back the reply. The reply is read back through the
  * uncached mirror of the DMA buffer (| 0x20000000), which is why the
  * address is spelled as an integer or.
@@ -51,12 +51,12 @@ int sceCdDiskReady(void) {
     if (cd_scmd_check_ready(2) == 0) {
         return 0;
     }
-    if (r1_func_0011B4C8(r1_D_00132590, 0xE, 0, 0, 0, &r1_D_00131440, 4, 0, 0) < 0) {
-        r1_func_00118C90(r1_D_001313E8);
+    if (sceSifCallRpc(cd_ncmd_client, 0xE, 0, 0, 0, &cd_ncmd_recv_buffer, 4, 0, 0) < 0) {
+        SignalSema(cd_ncmd_sema);
         return 0;
     }
-    result = *(int *)((unsigned int)&r1_D_00131440 | 0x20000000);
-    r1_func_00118C90(r1_D_001313E8);
+    result = *(int *)((unsigned int)&cd_ncmd_recv_buffer | 0x20000000);
+    SignalSema(cd_ncmd_sema);
     return result;
 }
 
@@ -65,15 +65,15 @@ int sceCdDiskReady(void) {
 /* Waits for the last CD system command to finish, or only checks if it is still running. */
 int sceCdSyncS(int poll_only) {
     if (poll_only == 0) {
-        if (r1_D_001313D0 > 0) {
-            r1_func_0011A6C8(r1_D_00152FF0);
+        if (cd_debug > 0) {
+            printf_to_deci2_console(cd_sync_wait_debug_message);
         }
-        while (r1_D_001313F0 != 0 || r1_func_0011B6B8(r1_D_00132590) != 0) {
+        while (cd_read_pending != 0 || sif_rpc_is_handle_valid(cd_ncmd_client) != 0) {
             cd_sleep_with_alarm(0x3C);
         }
         return 0;
     }
-    if (r1_D_001313F0 != 0 || r1_func_0011B6B8(r1_D_00132590) != 0) {
+    if (cd_read_pending != 0 || sif_rpc_is_handle_valid(cd_ncmd_client) != 0) {
         return 1;
     }
     return 0;
@@ -84,13 +84,13 @@ int sceCdSyncS(int poll_only) {
 /* Waits for the last CD read command to finish, or only checks if it is still running. */
 int sceCdSync(int poll_only) {
     if (poll_only == 0) {
-        if (r1_D_001313D0 > 0) {
-            r1_func_0011A6C8(r1_D_00153000);
+        if (cd_debug > 0) {
+            printf_to_deci2_console(cd_s_command_wait_message);
         }
-        while (r1_func_0011B6B8(r1_D_00132E08) != 0) {
+        while (sif_rpc_is_handle_valid(cd_scmd_client) != 0) {
             cd_sleep_with_alarm(0x3C);
         }
         return 0;
     }
-    return r1_func_0011B6B8(r1_D_00132E08);
+    return sif_rpc_is_handle_valid(cd_scmd_client);
 }

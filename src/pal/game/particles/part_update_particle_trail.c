@@ -6,7 +6,7 @@
 #include "game/particles.h"
 /* part_update_particle_trail_pal, the PAL copy of UpdateParticleTrail: the same C, where rename part_spawn_spark becomes part_spawn_spark_pal; scale math_random_int_range(15,30). */
 #include "structs/vector.h"
-extern int g_game_time[] __attribute__((sda));
+extern int g_level_frame_count[] __attribute__((sda));
 extern void *part_spawn_spark_pal(void *,void *,int,int,int,int,int,int,int,float);
 /* Trail particle that blends its colour over its life, spawns smaller fading sparks while
    its flag is set, and otherwise slows by 0.96. (PAL: 50 Hz timings) */
@@ -30,7 +30,7 @@ void part_update_particle_trail_pal(char *self) {
             vec_transform_or_copy(self+0x10,self+0x10);
         *(float *)(self+0x1C) = 2.0f;
     }
-    if (*(short *)(p+0x1A) && (g_game_time[0]&1)) {
+    if (*(short *)(p+0x1A) && (g_level_frame_count[0]&1)) {
         random.q = 0;
         random.f[0] = math_random_float_range(-1.0f,1.0f);
         random.f[1] = math_random_float_range(-1.0f,1.0f);

@@ -17,7 +17,7 @@ extern MenuSystem g_menu_system;
 extern DialogueTalkState g_dialogue_talk_state MACRO_ADDR;
 extern int g_cutscene_active_flag __attribute__((section(".sdata")));
 extern int g_cutscene_letterbox_progress __attribute__((section(".sdata")));
-extern float g_screen_fade __attribute__((sda));
+extern float g_black_fade __attribute__((sda));
 extern s32 UpdateSoundVoices_pal(void);
 extern int sceGsSyncV(int);
 
@@ -42,7 +42,7 @@ void cutscene_end_scripted_pal(void)
     g_view_params.fov = 0.63f;
     g_cutscene_active_flag = 0;
     g_cutscene_letterbox_progress = 0;
-    g_screen_fade = 0.0f;
+    g_black_fade = 0.0f;
     UpdateViewContext();
     for (i = 0; i < g_scene_playback_state.count; i++) {
         obj = g_scene_playback_state.objects[i];

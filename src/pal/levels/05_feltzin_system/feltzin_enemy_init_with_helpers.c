@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/flight_motion.h"
+#include "structs/cuboid.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
@@ -8,32 +10,32 @@
 
 extern char *feltzin_helper_create(char *a0, int a1);
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
-extern FeltzinChallengeState g_feltzin_challenge_state;
-extern char *g_feltzin_enemy_table __attribute__((sda));
+extern FeltzinChallengeState g_level_challenge_state_l05;
+extern Cuboid *g_spheres_l05 __attribute__((sda));
 
 /* Sets up a new enemy: starts it at a random spot around its spawn point and creates its two helper objects when needed. */
 void feltzin_enemy_init_with_helpers_pal(Moby *obj)
 {
     FeltzinEnemyBVars *state = obj->pvars;
-    char *effect_rec;
-    char *table;
+    FlightMotion *effect_rec;
+    Cuboid *table;
     float radius, angle_a, angle_b;
 
     obj->state = 1;
     obj->flags = obj->flags | MOBY_OWN_MATRIX;
     effect_rec = moby_get_motion_data(obj);
-    *(int *)(effect_rec + 0x148) = 5;
+    effect_rec->max_health = 5;
     moby_init_spawned_sub_object_pal(obj, 1);
-    table = g_feltzin_enemy_table + g_feltzin_challenge_state.count * 128;
+    table = &g_spheres_l05[g_level_challenge_state_l05.count];
     state->sound = -1;
     state->info.health = 5.0f;
     state->delay = 0;
-    radius = math_random_float_range(0.0f, *(float *)table);
+    radius = math_random_float_range(0.0f, table->axes[0][0]);
     angle_a = math_random_angle();
     angle_b = math_random_angle();
     vec_build_spherical_offset(obj->position, radius, angle_a, angle_b);
-    FastVecAdd(obj->position, table + 0x30, obj->position);
-    if (*(int *)(effect_rec + 0x110) == 1) {
+    FastVecAdd(obj->position, table->position, obj->position);
+    if (effect_rec->is_active == 1) {
         state->left_engine = feltzin_helper_create(obj, 0);
         state->right_engine = feltzin_helper_create(obj, 1);
     } else {

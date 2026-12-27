@@ -2,7 +2,7 @@
 #define GLOBALS_PART_TEX_BY_TYPE_DATA_H
 #include "common.h"
 
-/* The record of g_part_tex_l16_by_type: the pictures of each PARTICLE_* type. */
+/* The record of g_particle_texture_table_l16: the pictures of each PARTICLE_* type. */
 typedef struct PartTexByTypeData {
     /* 0x000 */ u8 pad_000[0xD4];
     /* 0x0D4 */ u8 *material;

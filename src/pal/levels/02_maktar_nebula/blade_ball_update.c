@@ -3,6 +3,7 @@
 /* blade_ball_update_pal, the PAL copy of blade_ball_update: the same C with the 50 Hz literals and
  * PAL's own callees, where part_spawn_ground_effect's size argument is g_blade_ball_ground_effect_param * 1.44f and its 60 becomes 50. */
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "pvars/blade_ball.h"
 #include "structs/moby.h"
@@ -14,7 +15,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-extern u8 *g_route_polygons[];
+extern LevelPath *g_paths_l02[];
 extern float g_blade_ball_turn_rate_x __attribute__((sda));
 extern float g_blade_ball_turn_rate_y[] __attribute__((sda));
 extern float g_blade_ball_turn_rate_z[] __attribute__((sda));
@@ -56,8 +57,8 @@ void blade_ball_update_pal(Moby *object)
     state = object->pvars;
     blade_ball_update_common_pal(object);
     if (state->target) {
-        target.q = *(VecQuad *)(((u8 *)state->target) + 0x10);
-        fast_arc_tan(*(float *)(((u8 *)state->target) + 0x10) - object->position[0], *(float *)(((u8 *)state->target) + 0x14) - object->position[1]);
+        target.q = *(VecQuad *)((state->target) + 0x10);
+        fast_arc_tan(*(float *)((state->target) + 0x10) - object->position[0], *(float *)((state->target) + 0x14) - object->position[1]);
     } else {
         target.q = *(VecQuad *)(Vec4 *)&g_hero.motion;
         fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
@@ -106,16 +107,16 @@ void blade_ball_update_pal(Moby *object)
         break;
     case 7:
         {
-            u8 *path = g_route_polygons[state->area];
+            LevelPath *path = g_paths_l02[state->area];
             if (flag_set_first_pending(object)) {
-                u8 *cursor = path + 0x10;
+                u8 *cursor = (unsigned char *)path->points;
                 s32 closest = 0;
                 s32 index;
                 float best;
                 moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(100)), PAL_SPEED(PER_SEC(200)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
                 state->height = *(float *)(ground + 8) + math_random_float_range(1.0f, 3.0f);
                 best = vec_distance_xy(object->position, cursor);
-                for (index = 0; index < *(s32 *)path - 1; index++) {
+                for (index = 0; index < path->count - 1; index++) {
                     float next = vec_distance_xy(object->position, cursor);
                     if (next < best) { best = next; closest = index; }
                     cursor += 0x10;
@@ -123,7 +124,7 @@ void blade_ball_update_pal(Moby *object)
                 state->closest = closest;
                 state->unk_1B4 = math_random_int_below(2);
             } else {
-                qcopy(&point, &((Vec4 *)(path + 0x10))[state->closest]);
+                qcopy(&point, &path->points[state->closest]);
                 point.f[2] = state->height;
                 FastVecSub(&velocity, &point, object->position);
                 vec_scale_to_length(&velocity, &velocity, state->speed);
@@ -132,14 +133,14 @@ void blade_ball_update_pal(Moby *object)
                     if (vec_distance_xy(object->position, &point) < 2.0f)
                         --state->closest;
                     if (state->closest < 0)
-                        state->closest = *(s32 *)path - 1;
+                        state->closest = path->count - 1;
                 } else {
                     if (vec_distance_xy(object->position, &point) < 2.0f)
                         ++state->closest;
-                    if (state->closest >= *(s32 *)path)
+                    if (state->closest >= path->count)
                         state->closest = 0;
                 }
-                if (state->closest >= *(s32 *)path - 6 && state->speed >= 0.120000005f)
+                if (state->closest >= path->count - 6 && state->speed >= 0.120000005f)
                     state->speed -= PAL_ACCEL(0.0025f);
                 light_moby_from_zones(object);
                 moby_turn_toward_target_and_step_pal((char *)object, point.f, state->swerve);

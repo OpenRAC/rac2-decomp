@@ -21,7 +21,7 @@ extern Vec4 g_sound_slot_origins[16][4];
 extern Vec4 g_sound_slot_positions[16];
 extern Vec4 g_sound_slot_target_positions[16];
 extern Vec4 g_beam_strip_buffers[][6];
-extern char g_default_particle_vec[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l09 MACRO_ADDR;
 
 /* Updates one beam link slot: moves its two end points, draws its glow effect and fades it in and out. */
 void UpdateBeamLinkStrips(void *object, int slot)
@@ -86,7 +86,7 @@ void UpdateBeamLinkStrips(void *object, int slot)
         if (math_random_int_below(3)) continue;
         qcopy(&pos, g_sound_slot_ptrs[slot][first] + 0x10);
         vec_add_random_offset(&pos, 0.1f);
-        effect = part_spawn_short_lived(&pos, g_default_particle_vec, alpha * 127 / 100, g_sound_slot_ptrs[slot][first]);
+        effect = part_spawn_short_lived(&pos, &g_zero_vector_l09, alpha * 127 / 100, g_sound_slot_ptrs[slot][first]);
         if (effect) {
             payload = effect->data;
             effect->size = 120000;

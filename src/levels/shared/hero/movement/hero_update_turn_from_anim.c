@@ -5,7 +5,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "structs/camera.h"
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 /* Copies the hero turning values from the animation data and slows the turn depending on which way the hero is leaning. */
 void hero_update_turn_from_anim(void)
 {
@@ -25,9 +25,9 @@ void hero_update_turn_from_anim(void)
                 factor=(4.0f-(float)g_hero.strafe_turn_timer)*0.25f;
         }
     }
-    g_hero.motion.move_yaw=g_camera_l00_state.rot[2];
+    g_hero.motion.move_yaw=g_camera_l00.rot[2];
     g_hero.ground_speed*=factor;
-    qcopy_nc(g_hero.motion.move_dir,g_camera_l00_state.matrix[0]);
+    qcopy_nc(g_hero.motion.move_dir,g_camera_l00.matrix[0]);
     g_hero.motion.yaw_rate=g_hero.saved_yaw_rate;
     hero_steer_heading(0,0.037f,0.25f,DEG_PER_SEC(700));
     {

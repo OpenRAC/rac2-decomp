@@ -6,12 +6,7 @@
 #include "game/particles.h"
 #include "pvars/barrier_pieces.h"
 
-
 /* The moby's own data, as far as this function reads it. */
-typedef struct {
-    u8 unk_00[0xA0];
-    /* 0xA0 */ f32 height;
-} ColumnVars;
 
 #define BASE_RADIUS 2.7f
 
@@ -24,7 +19,6 @@ extern float g_column_float_params_b_gp[] SDATA(D_L22_001B0A38); /* two sizes */
 extern int g_column_int_params_a_gp[] SDATA(D_L22_001B0A44); /* texture */
 extern int g_column_int_params_b_gp[] SDATA(D_L22_001B0A48); /* longest first phase */
 extern int g_column_duration_range[] __attribute__((sda));
-
 
 /* Fills a column above the moby with particles that stand still, spread evenly over its height. It gets a little wider
    to the top. Without is_full there are a fifth as many. */

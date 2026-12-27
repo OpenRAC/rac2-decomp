@@ -22,9 +22,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "moby_classes.h"
 #include "structs/moby.h"
 
-extern s32 g_shooter_group_moby_table;
+extern Moby *g_shooter_group_moby_table;
 extern u16 *g_shooter_group_target_lists[];
 
 /* Marks every live shooter in the given group so it will start firing (sets a flag in its state). */
@@ -39,9 +40,9 @@ void shooter_flag_group(s32 unused_arg, s32 group) {
         if (list != 0) {
             entry = list;
             do {
-                target = (s8 *)g_shooter_group_moby_table + ((*entry & 0x7FFF) << 8);
+                target = &g_shooter_group_moby_table[*entry & 0x7FFF];
                 if (target != 0) {
-                    if (target->oclass == 0xEC0 /* moby class 3776 */) {
+                    if (target->oclass == MOBY_CLASS_RECEIVER_BOT_2) {
                         s32 state_id = target->state;
                         if (state_id != MOBY_FREE) {
                             if (state_id != MOBY_DELETED) {

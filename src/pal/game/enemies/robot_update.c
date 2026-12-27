@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "enums/game_mode.h"
@@ -27,7 +29,7 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
 #include "structs/vector.h"
 
 extern int g_current_game_mode MACRO_ADDR;
-extern u32 g_path_table[];
+extern LevelPath *g_paths[];
 extern char g_str_robot_debug[];
 
 extern int group_enemy_init_update_pal(char *);
@@ -133,7 +135,7 @@ void robot_update_pal(Moby *self)
         }
         break;
     case ROBOT_WAITS_TO_DROP: {
-        Moby *hit;
+        Impact *hit;
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         self->collision = 0;
@@ -152,8 +154,8 @@ void robot_update_pal(Moby *self)
             vars->falling = 1;
         }
         hit = moby_get_hit(vars->hit_box, 0x10000, 0);
-        if (hit != 0 && vars->info.hit_timer <= 0) {
-            vars->info.health -= hit->scale;
+        if ((Moby *)hit != 0 && vars->info.hit_timer <= 0) {
+            vars->info.health -= hit->damage;
             vars->hit_box->hit_slot = 0xFF;
             vars->info.hit_timer = 0xC;
             if (vars->falling == 0) {
@@ -445,7 +447,7 @@ void robot_update_pal(Moby *self)
         break;
     case ROBOT_CHASES:
         if (vars->path != -1) {
-            if (path_follow_nodes_pal(self, g_path_table[vars->path]) != 0
+            if (path_follow_nodes_pal(self, (u32)g_paths[vars->path]) != 0
                 || vec_distance_xy(self->position, vars->aim.moby->position) <= 3.4f)
                 vars->path = -1;
         } else if (vec_distance_xy(self->position, vars->aim.moby->position) < 2.8f

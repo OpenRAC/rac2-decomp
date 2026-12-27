@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/usage_stat.h"
 #include "pvars/trooper.h"
@@ -15,9 +17,9 @@
 #include "game/text.h"
 
 
-extern u8 *g_moby_list_start __attribute__((sda));
+extern Moby *g_moby_pool_start_l12 __attribute__((sda));
 
-extern u16 *g_moby_l12_group_lists[];
+extern u16 *g_moby_group_lists_l12[];
 
 extern s32 g_tourist_wait_counter __attribute__((sda));
 
@@ -40,17 +42,17 @@ extern s32 FastDecTimer(void *arg0);
 
 /* Walks the measured table of the given index down to its terminator. */
 s32 space_tourist_all_idle(s32 list_index) {
-    u16 *list_cursor = g_moby_l12_group_lists[list_index];
+    u16 *list_cursor = g_moby_group_lists_l12[list_index];
     u16 packed_id;
-    u8 *moby_base;
+    Moby *moby_base;
 
     if (list_cursor == 0)
         return 1;
-    moby_base = g_moby_list_start;
+    moby_base = g_moby_pool_start_l12;
     do {
         Moby *moby_record;
         packed_id = *list_cursor;
-        moby_record = moby_base + (packed_id & 0x7FFF) * 0x100;
+        moby_record = (unsigned char *)&moby_base->bsphere[((packed_id & 0x7FFF)) * 64];
         if (moby_record->oclass == MOBY_CLASS_SPACE_TOURIST) {
             if (moby_record->state != 1)
                 return 0;
@@ -104,13 +106,13 @@ void slot_timers_update(Moby *object) {
     ((void (*)(void *arg0, void *arg1, s32 arg2, f32 x, s32 arg3))joint_turn_set_cheat_scale)(state->torso, (u8 *)state + 0x420, 3, g_slot_timer_effect_param, 1);
 }
 
-extern u8 *g_tracked_object_ptr __attribute__((sda));
+extern u8 *g_hud_timer_a_state_l12 __attribute__((sda));
 
 extern u8 *g_second_tracked_object __attribute__((sda));
 
 /* Whether the tracked object is in a state that still counts as open. */
 s32 tracked_object_is_open(void) {
-    Moby *object = g_tracked_object_ptr;
+    Moby *object = g_hud_timer_a_state_l12;
     s32 result = 1;
 
     if (object == 0) {
@@ -144,8 +146,8 @@ s32 second_tracked_object_is_open(void) {
 extern void squirrel_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern int point_in_path_xy(void *,void *,int,float);
-extern u8 g_hero_prev_position[];
-extern u8 *g_path_zone_table[];
+extern CameraSystem g_camera_l12;
+extern LevelPath *g_paths_l12[];
 extern float g_guard_zone_range __attribute__((sda));
 
 /* Sets up the object's AI parameters on its first update, then refreshes its target state and
@@ -185,15 +187,15 @@ void guard_creature_update(Moby *creature) {
             creature->flags=(creature->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
         }
     }
-    if(creature->in_view && fast_vec_dist(creature->position,g_hero_prev_position)<24) {moby_update_ground_check(creature);creature->shadow_range=22;}
+    if(creature->in_view && fast_vec_dist(creature->position,g_camera_l12.pos)<24) {moby_update_ground_check(creature);creature->shadow_range=22;}
     if(moby_apply_damage_to_object(creature,&vars->reaction.fade.timer,0)) squirrel_alert_group(creature);
     vars->sees_target=weapon_select_aim_target(creature, -1, vars->range, 3, 0, 0);
-    if((void *)vars->aim.moby) vars->target_368=(void *)vars->aim.moby; else vars->target_368=g_hero.moby;
+    if(vars->aim.moby) vars->target_368=(void *)vars->aim.moby; else vars->target_368=g_hero.moby;
     if(vars->sees_target==1) {
         float zone_range=g_guard_zone_range;
         if(vars->zone!=-1) {
-            u8 *zone_info=g_path_zone_table[vars->zone];
-            if(!point_in_path_xy(vars->aim.moby->position,zone_info+0x10,*(int *)zone_info,zone_range)) vars->sees_target=0;
+            LevelPath *zone_info=g_paths_l12[vars->zone];
+            if(!point_in_path_xy(vars->aim.moby->position,zone_info->points,zone_info->count,zone_range)) vars->sees_target=0;
         }
     }
     joint_turn_set_cheat_scale(creature,&vars->aim_turn,1,1,g_guard_zone_range);
@@ -239,13 +241,13 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
                     g_subtitle_history[92].count++;
                 if (g_subtitle_history[92].last_time < g_frame_counter)
                     g_subtitle_history[92].last_time = g_frame_counter;
-                g_subtitle_history[92].level_mask = (g_subtitle_history[92].level_mask | (1u << g_current_map_index[0])) | 0x80000000u;
+                g_subtitle_history[92].level_mask = (g_subtitle_history[92].level_mask | (1 << g_current_map_index[0])) | 0x80000000;
             }
         }
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_08)) {
-            u8 *watched = g_moby_list_start + (vars->linked_moby << 8);
+            Moby *watched = &g_moby_pool_start_l12[vars->linked_moby];
 
-            if (watched && *(s16 *)(watched + 0xAA) == 0xFB8 /* moby class 4024 */ && watched[0x20] != 254 && watched[0x20] != 253) {
+            if (watched && watched->oclass == 0xFB8 /* moby class 4024 */ && watched->state != 254 && watched->state != 253) {
                 if (vars->timer < 0)
                     vars->timer = 0x2A30;
                 else if (!vars->timer) {

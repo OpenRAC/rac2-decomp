@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -14,7 +15,7 @@ extern void blade_ball_explode_pal(u8 *);
 extern float moby_update_aim_target_strength_pal(u8 *, u8 *);
 extern void gfx_start_color_fade_pal(s32, char *);
 extern void blade_ball_update_targeting(u8 *);
-extern u8 g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 extern float g_blade_ball_push_speed __attribute__((sda));
 extern float g_blade_ball_random_spread_min __attribute__((sda));
 extern float g_blade_ball_random_spread_max __attribute__((sda));
@@ -58,13 +59,13 @@ void blade_ball_update_common_pal(Moby *object)
         state->info.weight = 3;
         blade_ball_explode_pal(object);
     }
-    if (object->in_view && fast_vec_dist(object->position, g_camera_l02_position) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_camera_l02.pos) < 24.0f) {
         moby_update_ground_check(object);
         object->shadow_range = 0x16;
     }
     if (object->behavior >= 2) {
         if (!snd_is_voice_playing_for_owner((s32)object, state->slot))
-            state->slot = PlayMobySound(1, 4, (char *)object);
+            state->slot = PlayMobySound(1, 4, object);
     } else if (snd_is_voice_playing_for_owner((s32)object, state->slot)) {
         s32 slot = state->slot;
         if (slot != -1) {

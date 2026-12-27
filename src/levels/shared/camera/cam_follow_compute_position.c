@@ -33,7 +33,7 @@ typedef struct {
 } Ctl;
 extern void hero_copy_vector_to_out(void *, void *);
 extern float cam_compute_signed_angle_to_point(void *, float);
-extern int g_hero_locked_flag MACRO_ADDR;
+extern int g_spherical_world_l00 MACRO_ADDR;
 extern float g_cam_follow_distance_max __attribute__((sda));
 extern float g_cam_follow_distance_min __attribute__((sda));
 extern u16 g_camera_default_frame_count __attribute__((sda));
@@ -43,20 +43,20 @@ extern u16 g_weapon_anim_return_frames __attribute__((sda));
 extern float g_weapon_aim15_level __attribute__((sda));
 extern u16 g_weapon_anim_timer2_frames __attribute__((sda));
 extern float g_cam_follow_lerp_factor __attribute__((sda));
-extern char g_camera_move_state[];
+extern CameraSystem g_camera_l00;
 /* Works out where the follow camera wants to be this frame, depending on its mode and what the
    hero is doing. The part along the up axis goes to `height_part`; the rest goes into the first
    vector of the camera's follow data. */
 void cam_follow_compute_position(Camera *camera, void *height_part)
 {
     float hero_position[4], scratch[4];
-    Ctl *follow = (Ctl *)(((char *)camera->state_buf) + 0x60);
-    CameraFollow *view = g_camera_move_state;
+    Ctl *follow = (Ctl *)((camera->state_buf) + 0x60);
+    CameraFollow *view = (char *)g_camera_l00.follow.pos;
     char *up_axis;
     char *work;
     int keep_height;
     float d;
-    if (g_hero.magnet_mode != 0 || g_hero_locked_flag != 0 || (follow->hEE != 0 && g_hero.air_frames != 0)) {
+    if (g_hero.magnet_mode != 0 || g_spherical_world_l00 != 0 || (follow->hEE != 0 && g_hero.air_frames != 0)) {
         follow->hEC = 0xF;
         follow->fD6 = 1;
         follow->hEE = 1;

@@ -3,7 +3,7 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "vector_math.h"
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 typedef struct SetupBlendView {
     unsigned int word0;
     float value4;
@@ -19,7 +19,7 @@ void cam_swingshot_init(Camera *object)
     TargetCameraState *updated;
     unsigned char *tracking;
     unsigned char *translation;
-    unsigned char *matrix;
+    Camera *matrix;
     part->look_height=1.5f;
     *(float *)(((char *)part)+0x48)=0.20943953f;
     *(float *)(((char *)part)+0x58)=0.0017453295f;
@@ -53,12 +53,12 @@ void cam_swingshot_init(Camera *object)
     updated=object->state_buf;
     tracking=&updated->yaw;
     *(int *)(tracking+4)=0;
-    matrix=g_camera_l00_state.previous;
+    matrix=g_camera_l00.previous;
     translation=object->pos;
-    qcopy(translation,matrix+0x30);
+    qcopy(translation,matrix->pos);
     qcopy(object,matrix);
-    qcopy(object->basis[1],matrix+0x10);
-    qcopy(object->basis[2],matrix+0x20);
+    qcopy(object->basis[1],matrix->basis[1]);
+    qcopy(object->basis[2],matrix->basis[2]);
     qcopy(object->type_data,object);
     object->transition_state=0;
     if((unsigned int)(g_hero.state.current-0x2B)<2) {
@@ -76,7 +76,7 @@ void cam_swingshot_init(Camera *object)
         updated->yaw=fast_arc_tan(part->dir[0],part->dir[1]);
         *(void **)(tracking+8)=(void *)g_hero.grapple_target;
     }
-    g_camera_l00_state.blend.next_kind=2;
-    g_camera_l00_state.blend.phase=1;
-    g_camera_l00_state.blend.orbit.frames=60;
+    g_camera_l00.blend.next_kind=2;
+    g_camera_l00.blend.phase=1;
+    g_camera_l00.blend.orbit.frames=60;
 }

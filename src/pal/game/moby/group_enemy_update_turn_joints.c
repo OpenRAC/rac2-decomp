@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "game/animation.h"
 #include "vector_math.h"
@@ -11,7 +12,7 @@
 extern void gfx_update_color_fade_pal(void *, void *);
 extern void value_set_and_smooth_pal(void *, void *, int, int, float);
 extern void enemy_attach_turn_child_parts_pal(void *, float, void *, int, void *);
-extern char g_default_effect_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector __attribute__((sda));
 extern void gfx_draw_beam_quad_between_points_2(void);
 
 /* Steer the object toward its turn target and update its joint chains. */
@@ -21,9 +22,9 @@ void group_enemy_update_turn_joints_pal(Moby *object)
 
     if (object->behavior != 0 && object->state != 3 && object->behavior != 5 && data->blades_stop == 0) {
         data->blade_angle = FastAddRotations(data->blade_angle, data->blade_speed * DEG(1));
-        enemy_attach_turn_child_parts_pal(object, data->blade_angle, data->blades, 1, g_default_effect_vector);
+        enemy_attach_turn_child_parts_pal(object, data->blade_angle, data->blades, 1, &g_zero_vector);
     } else {
-        enemy_attach_turn_child_parts_pal(object, data->blade_angle, data->blades, 0, g_default_effect_vector);
+        enemy_attach_turn_child_parts_pal(object, data->blade_angle, data->blades, 0, &g_zero_vector);
     }
     gfx_update_color_fade_pal(object, &data->fade);
     FastDecTimer(&data->alert_timer);

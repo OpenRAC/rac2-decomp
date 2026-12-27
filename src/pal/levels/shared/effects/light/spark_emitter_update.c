@@ -50,5 +50,5 @@ void spark_emitter_update_pal(Moby *self)
     g_spark_dir_b[1] = -g_spark_dir_b[1];
     part_spawn_spark_burst_line_pal(origin, dir0, dir1, 12, 0, 0, 0, 15.0f);
     state->timer = PAL_FRAMES(math_random_int_range(range.lo, range.hi));
-    snd_play_from_class_bank(4, 0, (char *)self, 0x896);
+    snd_play_from_class_bank(4, 0, self, 0x896);
 }

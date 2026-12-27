@@ -19,7 +19,7 @@ extern int g_race_select_initialized __attribute__((sda)), g_selected_race_index
    retail's two-word $at store, which never takes a call's delay slot. */
 extern int g_race_state_flags[] MACRO_ADDR;
 extern PadState g_pad_state NOT_SDA;
-extern char *g_moby_l04_pool, *g_race_bike_child_moby __attribute__((sda));
+extern Moby *g_moby_pool_start_l04, *g_race_bike_child_moby __attribute__((sda));
 /* Five 64-byte entries; a set bit 28 in flags lets the entry be chosen. The
    entries are members of one object, so the row address adds base first. */
 typedef struct { int head; int flags; char rest[56]; } SelectEntry;
@@ -35,7 +35,10 @@ void race_selection_menu_update_us2(Moby *moby, char *racer)
     int done = 0;
     int accept = 1;
     int *slot, i;
-    char *slot_moby, *bike_child, *child, *base;
+    Moby *slot_moby;
+    Moby *bike_child;
+    char *child;
+    Moby *base;
     if (!g_race_select_initialized) {
         accept = 0;
         g_race_state_flags[5] = 1;
@@ -48,16 +51,16 @@ void race_selection_menu_update_us2(Moby *moby, char *racer)
     if (S32_AT((char *)&g_hero,0x2294) != 0x31) hero_l04_set_move_state_us2(HERO_STATE_RIDE,1);
     U16_AT(moby,0x34) |= 0x41;
     if (S32_AT(racer,0x1dc) != -1) {
-        slot_moby = g_moby_l04_pool + (S32_AT(racer,0x1dc) << 8);
+        slot_moby = &g_moby_pool_start_l04[S32_AT(racer,0x1dc)];
         bike_child = g_race_bike_child_moby;
         U16_AT(slot_moby,0x34) |= 0x41;
-        if (bike_child) U16_AT(bike_child,0x34) |= 0x41;
+        if (bike_child) bike_child->flags |= 0x41;
     }
-    base=g_moby_l04_pool;
+    base=g_moby_pool_start_l04;
     slot=(int *)(racer+0x1e4);
     for (i=0;i<21;i++) {
         if (slot[i] != -1) {
-            slot_moby=base+(slot[i]<<8);
+            slot_moby=(char *)&base->bsphere[(slot[i]) * 64];
             U16_AT(slot_moby,0x34)|=0x41;
             child=PTR_AT(PTR_AT(slot_moby,0x68),0x8c);
             if (child) U16_AT(child,0x34)|=0x41;

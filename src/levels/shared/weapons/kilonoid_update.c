@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "pvars/kilonoid.h"
 #include "structs/moby.h"
@@ -10,9 +11,9 @@
 /* Kilonoid update. The four active slots require -G16. This unit also uses
  * the qualified copy, expression-order and unsplit-GCSE profiles. */
 
-extern int g_game_l00_mode __attribute__((sda));
+extern int g_current_game_mode_l00 __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern int g_active_tether_object __attribute__((sda));
+extern int g_turret_target_moby_l00 __attribute__((sda));
 extern int g_kilonoid_state_value __attribute__((sda)), g_kilonoid_fade_frames __attribute__((sda)), g_kilonoid_random_min __attribute__((sda)), g_kilonoid_random_max __attribute__((sda)), g_kilonoid_color_alpha __attribute__((sda));
 extern float g_kilonoid_vector_scale __attribute__((sda)), g_kilonoid_float_min __attribute__((sda)), g_kilonoid_float_max __attribute__((sda)), g_kilonoid_effect_size __attribute__((sda));
 /* The creator scans four pointer slots (003D3E54: index < 4). */
@@ -72,7 +73,7 @@ void kilonoid_update(Moby *moby)
     vars = moby->pvars;
     if (!vars)
         return;
-    if (g_game_l00_mode) {
+    if (g_current_game_mode_l00) {
         vars->is_fading = 1;
         ((Moby *)moby)->flags |= 0x41;
         return;
@@ -123,7 +124,7 @@ void kilonoid_update(Moby *moby)
         displaced = 0;
         if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(vars->hero_position, g_hero.motion.pos)>400.0f) displaced = 1;
         if (displaced) {
-            if (g_current_map_index == LEVEL_SIBERIUS && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9 /* moby class 4569 */) {
+            if (g_current_map_index == LEVEL_SIBERIUS && g_hero.ground_moby && g_hero.ground_moby->oclass == MOBY_CLASS_SIBERIUS_SHIP) {
                 ref_L00_003D4A20_04(scratch, g_hero.motion.pos, vars->hero_position);
                 ref_L00_003D4A20_05(moby->position, moby->position, scratch);
             } else {
@@ -189,7 +190,7 @@ destroy:
     if (moby->state) {
         {
             unsigned char *position = moby->position;
-            if (!g_active_tether_object) {
+            if (!g_turret_target_moby_l00) {
                 if (g_hero.state.current == HERO_STATE_GRIND) ref_L00_003D4A20_05(position, position, g_hero.motion.resolved_velocity);
                 else {
                     ref_L00_003D4A20_05(scratch, position, g_hero.motion.platform_carry);

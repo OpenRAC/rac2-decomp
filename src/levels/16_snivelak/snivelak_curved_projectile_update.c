@@ -1,5 +1,6 @@
 /* snivelak_curved_projectile_update: own -G8 unit (default game profile by name). */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/curved_projectile.h"
 #include "structs/moby.h"
@@ -15,7 +16,7 @@
 extern f32 g_level_float_table_a_gp[] SDATA(D_L16_001B1C40);
 extern f32 g_level_float_table_b_gp[] SDATA(D_L16_001B1C50);
 extern f32 g_curved_projectile_weight_limit __attribute__((sda));
-extern char g_camera_l16_position[];
+extern CameraSystem g_camera_l16;
 extern void EmitSnivelakFallingParticles(char *);
 extern char *SpawnExplosion(char *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 extern s32 coll_sweep_from_object(char *, char *, f32, u32, f32, f32, s32, s32, s32);
@@ -40,7 +41,7 @@ void snivelak_curved_projectile_update(Moby *self) {
         w = weight;
         for (; i < 3; current += 16, weight++, next += 16, rate++, w++, i++) {
             if (i == 0 || weight[-1] > g_curved_projectile_weight_limit)
-                math_step_value_toward_target((char *)w, (char *)rate, 1.0f,
+                math_step_value_toward_target(w, rate, 1.0f,
                               g_level_float_table_a_gp[i] * PER_SEC_SQ(1),
                               g_level_float_table_a_gp[i] * PER_SEC_SQ(1),
                               g_level_float_table_b_gp[i] * PER_SEC(1));
@@ -58,7 +59,7 @@ void snivelak_curved_projectile_update(Moby *self) {
     case 1:
     {
         char *endPosition = self->position;
-        FastVecSub(delta, g_camera_l16_position, endPosition);
+        FastVecSub(delta, g_camera_l16.pos, endPosition);
         vec_scale_to_length(delta, delta, 1.0f);
         part_spawn_blast_effect_moby(self, endPosition, delta, 0.0f);
         /* radius 2.0f is the first FP argument: each register bank keeps its order */

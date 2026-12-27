@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -10,18 +13,13 @@
 #include "globals/camera_position_data.h"
 
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern u8 *g_beam_definition_table[] __attribute__((sda));
-extern u8 g_snivelak_boss_state;
-extern u8 *g_path_l16_table[];
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
 extern void group_wake_members(u8 *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
-extern CameraPositionData g_camera_l16_position;
-extern u8 *g_moby_instance_table[] __attribute__((sda));
-extern s32 g_group_id_limit[] __attribute__((sda));
+extern CameraSystem g_camera_l16;
 
 /* Object update: on the first frame (+0x20 still zero) sets the state's defaults and
-   rates; then, with +0x31 set and the object within 32 units of g_camera_l16_position, runs
+   rates; then, with +0x31 set and the object within 32 units of g_camera_eye_l16, runs
    moby_update_ground_check and sets +0x6F to 30; marks the group when moby_apply_damage_to_object_pal reports, and
    runs weapon_select_aim_target on the state's two slots, keeping the object's +0x18 across them. */
 void small_enemy_part_update_pal(Moby *moby)
@@ -55,7 +53,7 @@ void small_enemy_part_update_pal(Moby *moby)
         state->info.look_height = FloatToInt(16.0f);
         state->base_z = moby->position[2];
     }
-    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position.position) < 32.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16.pos) < 32.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 30;
     }

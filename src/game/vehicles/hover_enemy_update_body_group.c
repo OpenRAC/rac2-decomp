@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
@@ -11,11 +14,11 @@
 extern void hover_enemy_init(void *), hover_enemy_alert_group(void *), group_pick_nearest_target(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern intCollLine(void *,void *,int,void *,int);
-extern char g_camera_eye_state[];
-extern char g_default_effect_vector[16] MACRO_ADDR;
+extern CameraSystem g_camera;
+extern Vec4 g_zero_vector MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
 extern short *g_moby_group_lists[];
-extern char *g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 /* Handles the enemy's body each frame: ground checks, damage, waking its group mates and picking a target. */
 void hover_enemy_update_body_group(Moby *self)
 {
@@ -27,7 +30,7 @@ void hover_enemy_update_body_group(Moby *self)
     short *list;
     Moby *moby;
     if(self->state==0) hover_enemy_init(self);
-    if(self->in_view && fast_vec_dist(self->position,g_camera_eye_state)<24.0f) {
+    if(self->in_view && fast_vec_dist(self->position,(char *)g_camera.pos)<24.0f) {
         moby_update_ground_check(self);
         self->shadow_range=22;
     }
@@ -48,7 +51,7 @@ void hover_enemy_update_body_group(Moby *self)
                 mat_get_euler_angles(self->rot_rows,self->rot);
                 self->flags&=~MOBY_OWN_MATRIX;
             }
-            qcopy(a,g_default_effect_vector);
+            qcopy(a,&g_zero_vector);
             a[2]+=0.5f;
             moby_rotate_about_point(self,a,0.05f,0.05f,0.0f);
         }
@@ -75,9 +78,9 @@ void hover_enemy_update_body_group(Moby *self)
         if((result==4 || result==5) && g_moby_group_count>=self->group && moby_count_group_not_in_state(self->group,-1)>=2) {
             list=g_moby_group_lists[self->group];
             do {
-                moby=g_moby_pool_start+((*list&0x7FFF)<<8);
-                if(moby->oclass==0x9B4 /* moby class 2484 */ && *(int *)((u8 *)((char *)moby->pvars) + 0x2A4)==0) {
-                    *(int *)((u8 *)((char *)moby->pvars) + 0x2A4)=1;
+                moby=&g_moby_pool_start[*list&0x7FFF];
+                if(moby->oclass==MOBY_CLASS_SHOOTING_ENEMY && *(int *)((u8 *)(moby->pvars) + 0x2A4)==0) {
+                    *(int *)((u8 *)(moby->pvars) + 0x2A4)=1;
                     break;
                 }
             } while(*list++>=0);

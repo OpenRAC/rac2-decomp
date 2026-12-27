@@ -25,7 +25,7 @@ extern float g_anchor_particle_radius_amplitude __attribute__((sda)), g_anchor_p
 extern float g_anchor_trail_particle_size __attribute__((sda)), g_anchor_held_particle_size __attribute__((sda));
 extern int g_anchor_particle_colour __attribute__((sda));
 extern u8 ref_L22_003FC048_08 __attribute__((sda));
-extern u8 * g_effect_owner_moby;
+extern Moby *g_effect_owner_moby;
 extern u8 g_camera_l22_position[];
 extern void part_rotate_anchor_table(void), part_get_anchor_position(void *, void *, int), gfx_draw_pulsing_ring(void *);
 

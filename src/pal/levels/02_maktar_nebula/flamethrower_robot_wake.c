@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "pvars/flamethrower_robot.h"
@@ -9,12 +10,6 @@
 
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern u8 g_unlock_flag_c __attribute__((sda));
-extern u8 g_message_sequence_flags[];
-extern u8 g_message_queue[];
-extern u8 g_moby_group_flags[];
-extern u16 g_beam_emitter_id;
-extern u8 g_moby_nibble_table[];
 
 /* brings the actor into its armed state */
 void flamethrower_robot_wake_pal(Moby *moby, int wait_threshold) {
@@ -49,7 +44,6 @@ extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float
                           int, int, int, int);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
 extern void func_PAL_002A0F68(void *);
-extern void flamethrower_robot_knock_out(u8 *);
 
 /* arms the actor: its two effect tracks, then the shared state resets */
 void flamethrower_robot_knock_out_pal(Moby *moby) {

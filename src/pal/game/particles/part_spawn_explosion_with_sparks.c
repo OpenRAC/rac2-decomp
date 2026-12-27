@@ -19,7 +19,7 @@ void part_spawn_explosion_with_sparks_pal(Moby *object, void *position, int soun
     float speed, energy;
     int i, life;
     int *color_a, *color_b;
-    vec_clear_128((char *)zero);
+    vec_clear_128(zero);
     for (i=2;i>=0;i--) {
         speed = math_random_float_range(8.0f,10.0f) * PAL_SPEED(PER_SEC(1));
         energy = scale * 400000.0f;

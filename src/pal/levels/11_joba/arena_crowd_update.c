@@ -8,9 +8,9 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 
-extern u8 *g_moby_l11_table;
-extern int g_hero_l11_input_blocked;
-extern int g_arena_progress_level;
+extern Moby *g_moby_pool_start_l11;
+extern int g_hollow_world_l11;
+extern int g_level_frame_count_l11;
 extern int g_arena_crowd_slot_count __attribute__((sda));
 extern float g_arena_crowd_level_low __attribute__((sda));
 extern float g_arena_crowd_level_mid __attribute__((sda));
@@ -29,20 +29,20 @@ void arena_crowd_update_pal(Moby *moby) {
     Moby *target;
     float level, angle, heading, delta;
     int animation;
-    if (!moby_is_state_at_least_2(g_moby_l11_table + vars->watched_moby * 0x100)) return;
+    if (!moby_is_state_at_least_2(&g_moby_pool_start_l11[vars->watched_moby])) return;
     *(VecQuad *)center = 0;
     center[0] = moby->position[0];
     center[1] = moby->position[1];
     center[2] = moby->position[2];
     center[3] = 5.0f;
     vec_copy(bounds, center);
-    if (fast_bsphere_check(bounds, 255.0f) <= 0 || g_hero_l11_input_blocked) {
+    if (fast_bsphere_check(bounds, 255.0f) <= 0 || g_hollow_world_l11) {
         moby->draw_dist = 0;
         return;
     }
     moby->draw_dist = 255;
     moby_start_idle_anim_variant_pal(moby);
-    target = (u8 *)(vars->watched_moby * 0x100 + (int)g_moby_l11_table);
+    target = (u8 *)(vars->watched_moby * 0x100 + (int)g_moby_pool_start_l11);
     level = *(float *)(target->pvars + 0x14C);
     switch (moby->state) {
     case 1:
@@ -67,9 +67,9 @@ void arena_crowd_update_pal(Moby *moby) {
         if (level < g_arena_crowd_level_mid && !math_random_int_below(60)) moby_set_state(moby, 1, -1);
         break;
     case 3:
-        angle = ((float)(g_arena_progress_level % g_arena_crowd_slot_count) * -(2 * PI)) / (float)g_arena_crowd_slot_count + PI;
+        angle = ((float)(g_level_frame_count_l11 % g_arena_crowd_slot_count) * -(2 * PI)) / (float)g_arena_crowd_slot_count + PI;
         delta = moby->position[0] - *(float *)arena_get_center_point(target);
-        target = arena_get_center_point(g_moby_l11_table + vars->watched_moby * 0x100);
+        target = arena_get_center_point(&g_moby_pool_start_l11[vars->watched_moby]);
         heading = fast_arc_tan(delta, moby->position[1] - target->bsphere[1]);
         if (FastDiffRots(heading, angle) < g_arena_crowd_facing_tolerance ||
             FastDiffRots(heading, FastAddRotations(angle, PI)) < g_arena_crowd_facing_tolerance) {

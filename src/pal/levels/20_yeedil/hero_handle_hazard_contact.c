@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "structs/impact.h"
 #include "vector_math.h"
@@ -12,9 +13,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-extern Impact g_impact_l20_queue[];
-extern s32 g_hero_vehicle_mode __attribute__((sda));
-extern s32 g_hero_hazard_flag __attribute__((sda));
+#include "pvars/hero_timer.h"
+extern Impact g_impact_queue_l20[];
+extern s32 g_current_game_mode_l20 __attribute__((sda));
+extern s32 g_target_lock_disabled_l20 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern float fade_reduce_value_pal(float);
@@ -39,7 +41,7 @@ s32 hero_handle_hazard_contact_pal(s32 apply_push) {
     if (g_hero.invulnerable_frames != 0) {
         return 0;
     }
-    if (g_hero_vehicle_mode != 0) {
+    if (g_current_game_mode_l20 != 0) {
         return 0;
     }
     g_hero.damage_source_moby = 0;
@@ -47,12 +49,12 @@ s32 hero_handle_hazard_contact_pal(s32 apply_push) {
     if (moby->hit_slot == MOBY_NO_HIT) {
         return 0;
     }
-    entry = &g_impact_l20_queue[moby->hit_slot];
+    entry = &g_impact_queue_l20[moby->hit_slot];
     if (entry->target != moby) {
         return 0;
     }
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
-        if (g_hero_hazard_flag != 0 || g_hero.state.current == HERO_STATE_STAND_STILL) {
+        if (g_target_lock_disabled_l20 != 0 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             return 0;
         }
     } else if ((entry->flags & 9) == 0) {
@@ -74,11 +76,11 @@ s32 hero_handle_hazard_contact_pal(s32 apply_push) {
         g_hero.grind_hit = 1;
         return 0;
     }
-    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero_hazard_flag == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
-        u8 *hero_vars = g_hero.moby->pvars;
-        *(s16 *)(hero_vars + 0x3BC) -= 0x96;
-        if (*(s16 *)(hero_vars + 0x3BC) < 0) {
-            *(s16 *)(hero_vars + 0x3BC) = 0;
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_target_lock_disabled_l20 == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
+        HeroTimerVars *hero_vars = g_hero.moby->pvars;
+        hero_vars->time_left -= 0x96;
+        if (hero_vars->time_left < 0) {
+            hero_vars->time_left = 0;
         }
     }
     if (apply_push == 0) {
@@ -99,7 +101,7 @@ s32 hero_handle_hazard_contact_pal(s32 apply_push) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other = g_hero.damage_source_moby;
-        if (other != 0 && (other->oclass == 0x4EB || other->oclass == 0x558)) {
+        if (other != 0 && (other->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || other->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             hero_l20_set_move_state_pal(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }

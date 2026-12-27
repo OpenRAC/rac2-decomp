@@ -1,10 +1,13 @@
+#include "names.h"
 /* Barlow object state and movement update. The object pool entries are 0x100
  * bytes; the array declaration preserves the measured small-data and absolute
  * references to its base. Integer and FP arguments to MobySpringTurn retain their
  * order within each EE register bank.
  */
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "pvars/gadgetron_hound.h"
 #include "structs/moby.h"
@@ -17,9 +20,9 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-extern int g_barlow_state_flags[];
+extern LevelChunks g_level_chunks_l04;
 extern int g_current_map_index __attribute__((sda));
-extern char *g_moby_l04_pool[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l04[] __attribute__((sda));
 extern float g_hound_chase_range __attribute__((sda)), g_hound_move_speed __attribute__((sda));
 extern void barlow_enemy_update_common(char *);
 extern float MobySpringTurn(void *,float,float *,float,float,float);
@@ -32,28 +35,28 @@ extern void enemy_turn_toward_hero(u8 *);
 void gadgetron_hound_update(Moby *object)
 {
     GadgetronHoundVars *vars;
-    u8 *other;
+    Moby *other;
     union { VecQuad q; float f[4]; } movement, position;
     unsigned int flags;
     int kind, choice, state;
     float delay;
-    if (g_barlow_state_flags[0]) return;
+    if (g_level_chunks_l04.current) return;
     vars=object->pvars;
     barlow_enemy_update_common(object);
     kind=(u8)object->behavior;
     switch(kind) {
     case 0:
-        if(vars->linked_moby==-1 || vars->linked_moby_2==-1 || (other=(u8 *)g_moby_l04_pool[0]+vars->linked_moby_2*256)==object ||
-            !other || other[0x20]==254 || other[0x20]==253) {
+        if(vars->linked_moby==-1 || vars->linked_moby_2==-1 || (other=&g_moby_pool_start_l04[0][vars->linked_moby_2])==object ||
+            !other || other->state==254 || other->state==253) {
             fast_dec_word_timer((int *)(&vars->timer_31C));
             if(vars->aim.found==1) {
                 if(vars->linked_moby!=-1) {
-                    Moby *pool=(Moby *)g_moby_l04_pool[0];
+                    Moby *pool=(Moby *)g_moby_pool_start_l04[0];
                     object->flags&=0xffbe;
                     object->collision=object->pclass->collision;
-                    if(pool[vars->linked_moby].oclass==0x929 /* moby class 2345 */) {
+                    if(pool[vars->linked_moby].oclass==MOBY_CLASS_FALLING_OBJECT) {
                         moby_set_state(object,7,3); anim_start_immediate(object,7,0);
-                        object->rot[2]=*(float *)((u8 *)(g_moby_l04_pool[0]+vars->linked_moby*256) + 0xf8);
+                        object->rot[2]=g_moby_pool_start_l04[0][vars->linked_moby].rot[2];
                         vars->linked_moby=-1;
                         break;
                     }

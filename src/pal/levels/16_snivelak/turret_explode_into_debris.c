@@ -1,18 +1,14 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
 
-
 extern char *part_spawn_blast_effect_moby_pal(char *, char *, char *, f32);
-extern char *cam_moby_create_pal(char *, s32, s32, s32, char *, char *, char *, s32, f32, f32);
-extern char g_turret_debris_vectors[];
-extern s32 func_00313EE0(s32, s32);
-extern s32 func_00313EA0(s32);
-extern s32 func_003320E0(char *, char *, u32, u32, f32, u32, u32);
-extern s32 func_002E8648(f32);
+extern Moby *cam_moby_create_pal(char *, s32, s32, s32, char *, char *, char *, s32, f32, f32);
+extern Vec4 g_camera_eye_alt2;
 
 /* lays the object's ten measurement points out along a ring and asks the engine to arm them */
 void turret_explode_into_debris_pal(Moby *moby) {
@@ -23,7 +19,7 @@ void turret_explode_into_debris_pal(Moby *moby) {
     s16 class_id;
     s32 i;
 
-    FastVecSub(to_origin, g_turret_debris_vectors, moby->position);
+    FastVecSub(to_origin, &g_camera_eye_alt2, moby->position);
     vec_scale_to_length(to_origin, to_origin, 1.0f);
     part_spawn_blast_effect_moby_pal(moby, moby->position, to_origin, 0.0f);
     PlayMobySound(0, 0, moby);

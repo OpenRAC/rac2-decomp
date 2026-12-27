@@ -22,10 +22,10 @@ typedef struct { Vec4 saved; char pad[0x3C]; float elevation; } CameraMotion;
 typedef struct { PathCursor cursor; int pad8[2]; int marker; } CameraRun;
 extern int g_current_map_index __attribute__((sda));
 
-extern float g_camera_axis_vector[4];
-extern char *g_cam_settings_table[] __attribute__((sda));
-extern CamRouteEntry *g_cam_route_table __attribute__((sda));
-extern CameraPath *g_guard_path_table[];
+extern CameraSystem g_camera_l13;
+extern char *g_camera_defs_l13[] __attribute__((sda));
+extern CamRouteEntry *g_rails_l13 __attribute__((sda));
+extern CameraPath *g_paths_l13[];
 
 typedef struct { char pad0[0x38]; float sample_distance; } CameraSettings;
 
@@ -80,7 +80,7 @@ void UpdatePathCamera(CameraSettings *settings) {
     TurnSpring *turn = (TurnSpring *)(private + 0x30);
     CameraMotion *motion = (CameraMotion *)(private + 0x80);
     CameraRun *run = (CameraRun *)(private + 0x150);
-    settings = *(char **)(g_cam_settings_table[0] + camera->def_index * 32 + 0x1C);
+    settings = *(char **)(g_camera_defs_l13[0] + camera->def_index * 32 + 0x1C);
     look_ahead = *(float *)settings;
     angular_rate = 0.01f;
     position_rate = 0.01f;
@@ -89,7 +89,7 @@ void UpdatePathCamera(CameraSettings *settings) {
     if (mode == 0) {
         cursor_index = g_hero.rail_segment;
         cursor_distance = g_hero.rail_seg_frac;
-        path_slot = &g_guard_path_table[path_index];
+        path_slot = &g_paths_l13[path_index];
         run->cursor.distance = cursor_distance;
         run->cursor.index = cursor_index;
         Spline_AdvanceByDistance(*path_slot, &desired, &run->cursor.index, &run->cursor.distance, 0, 1.0f);
@@ -108,10 +108,10 @@ void UpdatePathCamera(CameraSettings *settings) {
         CameraPath *path2;
         CameraPath *route;
         CameraPath *positions;
-        path2 = g_guard_path_table[path_index];
-        route = g_cam_route_table[*(int *)((u8 *)settings + 0x24)].path;
-        positions = g_guard_path_table[*(int *)((u8 *)settings + 0x28)];
-        markers = g_guard_path_table[*(int *)((u8 *)settings + 0x2C)];
+        path2 = g_paths_l13[path_index];
+        route = g_rails_l13[*(int *)((u8 *)settings + 0x24)].path;
+        positions = g_paths_l13[*(int *)((u8 *)settings + 0x28)];
+        markers = g_paths_l13[*(int *)((u8 *)settings + 0x2C)];
         previous = markers->count - 1;
         for (i = 0; i < markers->count; i++) {
             begin = FloatToInt(markers->point[previous].f[3]);
@@ -157,7 +157,7 @@ void UpdatePathCamera(CameraSettings *settings) {
         camera->pos[1] = math_step_spring_damper_clamped((float *)(private + 4), camera->pos[1], point.f[1], *(float *)(private + 0x10), 0.175f, 0.0f);
         camera->pos[2] = math_step_spring_damper_clamped((float *)(private + 8), camera->pos[2], point.f[2], *(float *)(private + 0x10), 0.175f, 0.0f);
     } else {
-        other_path = g_guard_path_table[path_index];
+        other_path = g_paths_l13[path_index];
         if (*(int *)((u8 *)settings + 0x24) < 0) {
             find_nearest_path_point(other_path, g_hero.motion.pos, &sampled, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
             sample_distance = *(short *)((u8 *)settings + 0x36) == 1 ? -(settings->sample_distance * 4.0f) : settings->sample_distance;
@@ -174,7 +174,7 @@ void UpdatePathCamera(CameraSettings *settings) {
         camera->pos[2] = math_step_spring_damper_clamped((float *)(private + 8), camera->pos[2], desired.f[2], position_rate, 0.175f, 0.0f);
     }
     if (*(int *)((u8 *)settings + 0x24) < 0) {
-        look_path = g_guard_path_table[*(int *)((u8 *)settings + 0x20)];
+        look_path = g_paths_l13[*(int *)((u8 *)settings + 0x20)];
         find_nearest_path_point(look_path, g_hero.motion.pos, &point, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
         if (g_current_map_index == LEVEL_ARANOS_PRISON && *(int *)((u8 *)settings + 0x30) == 0)
             Spline_AdvanceByDistance(look_path, &tangent, &cursor_index, &cursor_distance, 0, look_ahead);
@@ -187,7 +187,7 @@ void UpdatePathCamera(CameraSettings *settings) {
         final_advance_distance = g_hero.rail_seg_frac;
         Spline_AdvanceByDistance(g_hero.rail_spline, &point, &final_advance_index, &final_advance_distance, 1, look_ahead);
     }
-    vec_scale_to_length(&eye_offset, g_camera_axis_vector, motion->elevation);
+    vec_scale_to_length(&eye_offset, g_camera_l13.follow.up, motion->elevation);
     FastVecAdd(&sampled, &eye_offset, &point);
     FastVecSub(&direction, &sampled, camera->pos);
     {
@@ -210,7 +210,7 @@ void UpdatePathCamera(CameraSettings *settings) {
     math_apply_axis_rotation_to_quat(camera, camera->type_data, &tangent, smoothed_angle);
     vec_scale_to_length(camera->type_data, camera, 1.0f);
     vec_scale_to_length(camera, camera, 1.0f);
-    FastVecCross(camera->basis[1], camera, g_camera_axis_vector);
+    FastVecCross(camera->basis[1], camera, g_camera_l13.follow.up);
     vec_scale_to_length(camera->basis[1], camera->basis[1], 1.0f);
     FastVecCross(camera->basis[2], camera->basis[1], camera);
 }

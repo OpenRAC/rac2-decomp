@@ -9,7 +9,7 @@
 #include "structs/vector.h"
 
 extern int g_sheepinator_l00_beam_reset[] MACRO_ADDR;
-extern float g_aim_target_range __attribute__((sda));
+extern float g_aim_target_max_distance __attribute__((sda));
 extern float g_lightning_l00_segment_length_2 __attribute__((sda));
 extern float g_ribbon_scroll_u __attribute__((sda));
 extern float g_ribbon_scroll_v __attribute__((sda));
@@ -34,7 +34,7 @@ void ResetBeamChainAndPulseState(Moby *owner)
     if (g_sheepinator_l00_beam_reset[0] == 0)
         return;
     g_sheepinator_l00_beam_reset[0] = 0;
-    step = g_aim_target_range / IntToFloat(12);
+    step = g_aim_target_max_distance / IntToFloat(12);
     g_lightning_l00_segment_length_2 = step;
     FastVecScale(&shift, owner->rot_rows, -step);
     qcopy(g_lightning_beam_points, vars);

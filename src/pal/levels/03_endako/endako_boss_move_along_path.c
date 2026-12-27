@@ -7,8 +7,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/endako_boss.h"
+#include "structs/voice.h"
 extern f32 math_approach_target_with_direction_mode(void *,void *,float,float,float,float,int);
-extern u8 g_sound_l03_slot_table[] NOT_SDA;
 extern float g_endako_boss_path_approach_speed __attribute__((sda)), g_endako_boss_path_speed_target __attribute__((sda)), g_endako_boss_path_tilt_target __attribute__((sda));
 extern float g_endako_boss_path_step_rate __attribute__((sda)), g_endako_boss_path_tilt_scale __attribute__((sda)), g_endako_boss_path_turn_speed __attribute__((sda)), g_endako_boss_forced_behaviour __attribute__((sda));
 
@@ -23,16 +23,15 @@ void endako_boss_move_along_path_pal(Moby *entity) {
         next = state->path_target;
         if (state->path_point < next) next--;
         else if (next < state->path_point) next++;
-        FastVecSub(delta, ((u8 *)state->path)+(next*16+16), state->base_position);
+        FastVecSub(delta, (state->path)+(next*16+16), state->base_position);
         distance = FastVecLength(delta);
-        remaining=fast_vec_dist(state->base_position,((u8 *)state->path)+(state->path_point*16+16));
+        remaining=fast_vec_dist(state->base_position,(state->path)+(state->path_point*16+16));
         math_approach_target_with_braking(&state->blend,remaining,g_endako_boss_path_approach_speed*PAL_ACCEL(PER_SEC_SQ(1)),g_endako_boss_path_approach_speed*PAL_ACCEL(PER_SEC_SQ(1)),PAL_SPEED(PER_SEC(10)));
         vec_scale_to_length(delta,delta,state->blend);
         FastVecAdd(state->base_position,state->base_position,delta);
         if (distance <= state->blend) state->path_target=next;
         {
-            u8 *sound=g_sound_l03_slot_table+state->sound*0x70;
-            if (*(u8 **)(sound+0x88)!=entity || !sound[0x74]) state->sound=PlayMobySound(0,4,entity);
+            if (g_sound_state.voices[state->sound].moby!=entity || !g_sound_state.voices[state->sound].state) state->sound=PlayMobySound(0,4,entity);
         }
     }
     switch(entity->behavior) {

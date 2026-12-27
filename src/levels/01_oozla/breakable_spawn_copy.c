@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@
 /* Creates a copy of the breakable object at the given position, using the colour and owner of the original. */
 Moby *breakable_spawn_copy(Moby *owner, const VecQuad *position)
 {
-    Moby *object = CreateMoby(0xA26 /* moby class 2598 */);
+    Moby *object = CreateMoby(MOBY_CLASS_BREAKABLE_DEBRIS);
     if (object != 0) {
         object->update_dist = owner->update_dist;
         object->draw_dist = owner->draw_dist;

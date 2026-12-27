@@ -1,6 +1,8 @@
+#include "names.h"
 /* KEPT: built with -G32 and the qcopy and zero options (config/cflags.txt): retail reaches the keyframes as small
    data. */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -15,7 +17,7 @@ extern float g_puff_origin_jitter __attribute__((sda));
 extern float g_puff_speed_min __attribute__((sda));
 extern float g_puff_speed_max __attribute__((sda));
 extern ParticleKeyframes g_puff_spawn_record __attribute__((sda));
-extern char g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 
 /* Now and then spawns a small puff near the moby, a little towards the camera, that drifts upwards. */
 void part_spawn_puff_at_moby(Moby *moby)
@@ -32,7 +34,7 @@ void part_spawn_puff_at_moby(Moby *moby)
     FastVecAdd(&position, &position, moby->position);
     position.f[3] = 0.0f;
     position.f[2] += g_puff_height_offset;
-    FastVecSub(&to_camera, g_camera_l02_position, &position);
+    FastVecSub(&to_camera, g_camera_l02.pos, &position);
     to_camera.f[2] = 0.0f;
     vec_scale_to_length(&to_camera, &to_camera, g_puff_direction_length);
     FastVecAdd(&position, &position, &to_camera);

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "vector_math.h"
@@ -20,7 +22,7 @@ extern void group_activate_waiting_members(int,float);
 extern int weapon_select_aim_target(char *,int,float,float,int,int);
 extern const float g_yeedil_boss_scale __attribute__((sda));
 extern const float g_yeedil_boss_init_value __attribute__((sda));
-extern char g_request_l20_queue[];
+extern RequestQueue g_request_queue_l20;
 /* Sets up the big enemy when it first appears and handles its health. It reacts to hits, switches phase at low health and starts the death sequence. */
 void yeedil_boss_init_damage_pal(Moby *moby) {
  YeedilBossVars *pvars=moby->pvars;
@@ -54,16 +56,16 @@ void yeedil_boss_init_damage_pal(Moby *moby) {
  pvars->info.aim_height=g_yeedil_boss_init_value;
  other=moby_get_hit(moby,0x10000,0);
  if(other && (other=*(char **)(((char *)other)+0x20))) {
-  switch (other->oclass) { case 0x5DE: case 0x3A6: case MOBY_CLASS_MEGACORP_TROOPER_LEGS: moby->hit_slot=MOBY_NO_HIT; }
+  switch (other->oclass) { case MOBY_CLASS_SHOT: case MOBY_CLASS_SENTRYBOT_SHOT: case MOBY_CLASS_MEGACORP_TROOPER_LEGS: moby->hit_slot=MOBY_NO_HIT; }
  }
  damage=moby_update_aim_target_strength_pal(moby,moby_get_hit(moby,0x10000,0));
  ApproachValue(&pvars->info.health,0.0f,damage); moby->hit_slot=MOBY_NO_HIT;
  health=pvars->info.health;
  if(health<=0.0f || pvars->info.morph==2) {
   pvars->info.health=0.0f;
-  if (req_push_queue(g_request_l20_queue,0xA1)) {
+  if (req_push_queue(&g_request_queue_l20,0xA1)) {
       if(pvars->info.morph!=2) SetDeathBits_pal(moby,0,3);
-      req_push_queue(g_request_l20_queue,0xA0); req_launch_queued(g_request_l20_queue);
+      req_push_queue(&g_request_queue_l20,0xA0); req_launch_queued(&g_request_queue_l20);
       moby_set_state(moby,17,6); game_set_stored_value_pair(moby_start_screen_effect_state,moby);
   }
  } else if(health<=pvars->next_health) {
@@ -72,7 +74,7 @@ void yeedil_boss_init_damage_pal(Moby *moby) {
   pvars->grab_turn=0.0f; pvars->tilt=0.0f;
   pvars->next_health=(2.0f-(float)pvars->stage)*(health*0.33333f);
   if(pvars->stage==2) group_activate_waiting_members(pvars->group_244,-1.0f);
- } else if(damage!=0.0f && (other=(void *)pvars->info.attacker) && other->oclass==0x12D3) {
+ } else if(damage!=0.0f && (other=pvars->info.attacker) && other->oclass==MOBY_CLASS_POP_TARGET) {
   moby_set_state(moby,15,5); pvars->grab_turn=0.0f; pvars->tilt=0.0f; moby->command=1;
  }
  pvars->info.morph=1;

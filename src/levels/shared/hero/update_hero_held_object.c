@@ -1,5 +1,8 @@
 #include "common.h"
+#include "globals/player_stats.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -14,49 +17,12 @@
 #include "game/collision.h"
 
 
-typedef struct {
-    char pad0000[0x80];
-    float position[4];          /* 0x0080 */
-    char pad0090[0xC0];
-    float velocity[4];          /* 0x0150 */
-    char pad0160[0x14];
-    float speed;                /* 0x0174 */
-    char pad0178[0x1C8];
-    int f340;                   /* 0x0340 */
-    char pad0344[0x3EC];
-    float transform[12];        /* 0x0730 */
-    VecQuad vector760;         /* 0x0760 */
-    VecQuad vector770;         /* 0x0770 */
-    char pad0780[0xAA0];
-    Moby *object;           /* 0x1220 */
-    char pad1224[0xC];
-    int flags;                  /* 0x1230 */
-    char pad1234[0x8];
-    unsigned char visible;      /* 0x123C */
-    char pad123D[0xB];
-    int weapon;                 /* 0x1248 */
-    char pad124C[0x254];
-    float transitionPos[4];     /* 0x14A0 */
-    float transitionRot[4];     /* 0x14B0 */
-    float rotation[4];          /* 0x14C0 */
-    char pad14D0[0x28];
-    float blend;                /* 0x14F8 */
-    float blendVelocity;        /* 0x14FC */
-    char pad1500[0x4];
-    float offsetVelocity;       /* 0x1504 */
-    float offset;               /* 0x1508 */
-    float offsetTarget;         /* 0x150C */
-    float angle;                /* 0x1510 */
-    float angleVelocity;        /* 0x1514 */
-    char pad1518[0xD78];
-    int owner;                  /* 0x2290 */
-} Hero5940;
 
-extern char g_cam_follow_matrix[], g_camera_l00_position[], g_hero_l00_position[];
-extern VecQuad g_hero_saved_vector;
+extern char g_camera_basis_vectors_l00[], g_camera_eye_l00[], g_coll_hit_position_l00[];
+extern CameraSystem g_camera_l00;
 /* Incomplete sda arrays are read with the assembler's lui/load macro, as in retail. */
 extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
-extern int g_frame_l00_counter[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
 extern float g_turn_rate_table[] __attribute__((sda));
 extern const float g_turn_rate_scale __attribute__((sda));
 extern float g_hero_item_time_scale __attribute__((sda)), g_hero_item_step_scale __attribute__((sda));
@@ -76,7 +42,7 @@ void UpdateHeroHeldObject(void) {
 
     if (!obj)
         return;
-    if (obj->oclass == 0x47 /* moby class 71 */) {
+    if (obj->oclass == MOBY_CLASS_WRENCH) {
         if (!g_hero.items[0].switch_lock && !obj->state) {
             obj->in_view = 0;
             obj->flags |= 1;
@@ -96,8 +62,8 @@ void UpdateHeroHeldObject(void) {
     }
 
     mount_data = level_get_table_entry_address(g_hero.items[0].item_id);
-    copy_matrix_rotation(base_matrix, g_cam_follow_matrix);
-    qcopy_nc(&base_matrix[12], g_cam_follow_matrix - 0x230);
+    copy_matrix_rotation(base_matrix, g_camera_l00.matrix[0]);
+    qcopy_nc(&base_matrix[12], g_camera_l00.pos);
     base_matrix[15] = 1.0f;
     qcopy_nc(offset, mount_data);
     offset[0] += g_hero.held_offset;
@@ -125,7 +91,7 @@ void UpdateHeroHeldObject(void) {
         math_step_value_toward_target(&g_hero.item_mode_blend, &g_hero.item_mode_blend_vel, 1.0f,
                       g_hero_item_time_scale * PER_SEC(1), g_hero_item_step_scale * PER_SEC_SQ(1),
                       g_hero_item_time_scale * PER_SEC(1));
-        matrix_mul_vec3(point, ((float *)g_hero.view_offset), ((Hero5940 *)&g_hero));
+        matrix_mul_vec3(point, ((float *)g_hero.view_offset), ((Hero *)&g_hero));
         FastVecAdd(point, point, g_hero.motion.pos);
         lerp_vector(obj->position, point, obj->position, g_hero.item_mode_blend);
         mat_build_rotation_from_angles(a, obj->rot);
@@ -137,14 +103,14 @@ void UpdateHeroHeldObject(void) {
     obj->flags &= ~1;
     refresh_moby_spatial_bounds(obj);
 
-    if ((g_frame_l00_counter[0] ^ 1) & 1) {
+    if ((g_level_frame_count_l00[0] ^ 1) & 1) {
         scale = 0.0009765625f;
         height = obj->bsphere[3] * scale;
         FastVecScale(point, obj->bsphere, scale);
         vec_scale_to_length(a, obj->rot_rows[1], height * -1.2f);
         FastVecAdd(a, a, point);
-        if (CollLine(g_camera_l00_position, a, 0, (int)g_hero.moby, 0)) {
-            target = (g_hero.held_offset - height) + fast_vec_dist(g_hero_l00_position, point);
+        if (CollLine((char *)g_camera_l00.pos, a, 0, (int)g_hero.moby, 0)) {
+            target = (g_hero.held_offset - height) + fast_vec_dist(g_coll_hit_position_l00, point);
             g_hero.held_offset_goal = target;
             if (target > 0.0f)
                 g_hero.held_offset_goal = 0.0f;
@@ -159,7 +125,7 @@ void UpdateHeroHeldObject(void) {
                   PER_SEC_SQ(15), PER_SEC_SQ(15), PER_SEC(5));
     copy_matrix3x4(g_hero.basis, base_matrix);
     qcopy_nc((VecQuad *)g_hero.facing, base_matrix);
-    qcopy_nc((VecQuad *)g_hero.held_pose_rot, &g_hero_saved_vector);
+    qcopy_nc((VecQuad *)g_hero.held_pose_rot, g_camera_l00.rot);
 
     allowed = hero_is_action_allowed();
     if (allowed)
@@ -171,9 +137,9 @@ void UpdateHeroHeldObject(void) {
 }
 
 /* hero_update_collection_progress */
-extern unsigned char g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
-extern int g_collection_progress_flag;
+extern int g_scene_trigger_flag_l00;
 extern unsigned short g_subtitle_history __attribute__((section(".data")));
 extern int g_help_entry_state[];
 extern int g_menu_choice_table[] MACRO_ADDR;
@@ -217,7 +183,7 @@ static inline int unlocked(WeaponRow *entry, int item)
    the special ids. */
 static inline int owned(int item)
 {
-    if ((&g_weapon_l00_table[g_item_slot_to_record[item]])->is_weapon) {
+    if ((&g_weapon_table_l00[g_item_slot_to_record[item]])->is_weapon) {
         int chain_count = menu_count_chain_entries_after_head(item);
         if (chain_count >= 2 || (chain_count == 1 && special(item)))
             return 1;
@@ -230,7 +196,7 @@ void hero_update_collection_progress(void)
 {
     int count, item, j, all_complete;
 
-    if ((g_frame_l00_counter[0] & 15) == 1 && g_frame_l00_counter[0] != 1)
+    if ((g_level_frame_count_l00[0] & 15) == 1 && g_level_frame_count_l00[0] != 1)
         return;
     count = 4;
     {
@@ -240,8 +206,8 @@ void hero_update_collection_progress(void)
     for (j = 0; j < 10; j++)
         if (g_collection_progress_flags[j])
             count++;
-    if (*(int *)g_player_stats != count) {
-        if (g_frame_l00_counter_sda >= 11 && *(int *)g_player_stats < count) {
+    if (*(int *)g_player_stats.unk_000 != count) {
+        if (g_frame_l00_counter_sda >= 11 && *(int *)g_player_stats.unk_000 < count) {
             if (!g_subtitle_history)
                 hud_queue_hint_message(0x9A9, 0);
             effect_controller_spawn();
@@ -250,18 +216,18 @@ void hero_update_collection_progress(void)
             snd_play_from_global_bank(6, 0, 0);
         }
         g_hero.health.hp = count;
-        *(int *)g_player_stats = count;
+        *(int *)g_player_stats.unk_000 = count;
     }
 
     for (item = 0; item < 56; item++) {
-        if ((&g_weapon_l00_table[g_item_slot_to_record[item]])->level) {
+        if ((&g_weapon_table_l00[g_item_slot_to_record[item]])->level) {
             if (!flag_is_byte_set())
                 continue;
             if (menu_count_chain_entries_after_head(item) == 1)
                 continue;
         }
         {
-            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]];
+            WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]];
             int is_state_3 = 0;
             if (entry->is_weapon)
                 is_state_3 = entry->level == 3;
@@ -271,11 +237,11 @@ void hero_update_collection_progress(void)
         if (menu_count_chain_entries_after_head(item) <= 0)
             continue;
         {
-            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]];
+            WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]];
             if ((g_help_entry_state[item] >> 5) < entry->xp_next || entry->xp_next <= 0)
                 continue;
             if (item == 31 || item == 9 || item == 45) {
-                gfx_set_screen_pair_run_effect(item, (&g_weapon_l00_table[g_item_slot_to_record[item]])->next_row);
+                gfx_set_screen_pair_run_effect(item, (&g_weapon_table_l00[g_item_slot_to_record[item]])->next_row);
                 continue;
             }
             if (g_hero.items[0].item_id == item) {
@@ -288,7 +254,7 @@ void hero_update_collection_progress(void)
             }
         }
         if (flag_is_byte_set()) {
-            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]];
+            WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]];
             if (!entry->is_weapon)
                 continue;
             if (unlocked(entry, item)) {
@@ -303,11 +269,11 @@ void hero_update_collection_progress(void)
         }
     }
 
-    if ((g_frame_l00_counter[0] & 127) || g_player_stats[0x7A])
+    if ((g_level_frame_count_l00[0] & 127) || *(unsigned char *)((u8 *)&g_player_stats + 0x7A))
         return;
     all_complete = 1;
     for (item = 0; item < 56; item++) {
-        int exists = (&g_weapon_l00_table[g_item_slot_to_record[item]])->is_weapon;
+        int exists = (&g_weapon_table_l00[g_item_slot_to_record[item]])->is_weapon;
         if (exists && item == 10)
             continue;
         if (exists && item == 9)
@@ -321,16 +287,16 @@ void hero_update_collection_progress(void)
                 continue;
             if (menu_count_chain_entries_after_head(item) <= 0)
                 continue;
-            if (!(&g_weapon_l00_table[g_item_slot_to_record[item]])->level) {
+            if (!(&g_weapon_table_l00[g_item_slot_to_record[item]])->level) {
                 all_complete = 0;
                 break;
             }
         }
     }
-    if (all_complete && !g_player_stats[0x7A]) {
-        g_player_stats[0x7A] = 1;
+    if (all_complete && !*(unsigned char *)((u8 *)&g_player_stats + 0x7A)) {
+        *(unsigned char *)((u8 *)&g_player_stats + 0x7A) = 1;
         snd_play_from_global_bank(1, 0, 0);
         msg_box_show_short_text_id(0x1233, -1);
-        g_collection_progress_flag = 1;
+        g_scene_trigger_flag_l00 = 1;
     }
 }

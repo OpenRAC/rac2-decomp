@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pvars/triggered_burst.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -8,11 +9,11 @@
 #include "game/gameplay.h"
 extern char *D_L20_001B2F9C_1 __attribute__((sda));
 
-extern float g_burst_trigger_progress __attribute__((sda));
+extern float g_frame_time_scale_l20 __attribute__((sda));
 
 /* Retail materializes this vector address independently for the two effect
  * constructors. The two symbol views preserve those separate lifetimes. */
-extern char g_effect_color_table[];
+extern Vec4 g_zero_vector_l20;
 extern char D_L20_001A8F20_1[];
 
 
@@ -66,9 +67,9 @@ void triggered_l20_burst_update(char *moby_arg) {
     case 2:
         zero = 0.0f;
         size = 3.0f;
-        vec_local_offset_to_world(moby, (char *)effect_pos, zero, zero, size);
-        if (moby->in_view != 0 && g_burst_trigger_progress < 0.9f) {
-            SpawnExplosionEffects(moby, g_effect_color_table, effect_pos, zero, zero, 10, 3, 16,
+        vec_local_offset_to_world(moby, effect_pos, zero, zero, size);
+        if (moby->in_view != 0 && g_frame_time_scale_l20 < 0.9f) {
+            SpawnExplosionEffects(moby, &g_zero_vector_l20, effect_pos, zero, zero, 10, 3, 16,
                           1.0f, 0.5f, 9.0f, moby->scale * 1.3f, -1, 15.0f,
                           0, 1, -1, 0, 0);
             part_spawn_masked_debris(moby, 1, (float *)D_L20_001A8F20_1, size, 6.0f, size, 6.0f, 0xFF);

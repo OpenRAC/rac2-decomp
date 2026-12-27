@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "enums/game_mode.h"
@@ -24,16 +25,32 @@ extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
 
-extern WeaponRow g_weapon_l30_table[];
+extern WeaponRow g_weapon_table_l30[];
 extern int g_hero_focus_frame_count;
-extern char *g_moby_l30_table;
+extern Moby *g_moby_pool_start_l30;
 extern char g_str_unused_label_a_gp[] SDATA(D_L30_001B1FC0), g_str_unused_label_b_gp[] SDATA(D_L30_001B1FD0), g_str_unused_label_c_gp[] SDATA(D_L30_001B1FE0);
-extern char g_camera_l30_position[], g_camera_rotation_rows[];
-extern float g_museum_angle_scale NOT_SDA, g_museum_fade_value MACRO_ADDR;
-extern int g_museum_effect_mode;
-extern int g_museum_effect_timer MACRO_ADDR, g_museum_effect_end_time MACRO_ADDR, g_museum_effect_duration MACRO_ADDR, g_museum_effect_limit MACRO_ADDR;
-extern int g_track_slot_table[][4];
-extern char g_str_effect_settings[],g_str_effect_duration[],g_str_effect_limit[],g_str_track_id_a[],g_str_track_id_b[],g_str_track_id_c[],g_str_track_id_d[],g_str_track_id_e[],g_str_track_id_f[],g_str_track_id_g[],g_str_track_id_h[],g_str_track_id_i[],g_str_track_id_j[],g_str_track_id_k[],g_str_track_id_l[],g_str_track_id_m[],g_str_track_id_n[];
+extern CameraSystem g_camera_l30;
+extern float g_museum_angle_scale NOT_SDA, g_white_fade_l30 MACRO_ADDR;
+extern int g_current_game_mode_l30;
+extern int g_path_puzzle_step_count_l30 MACRO_ADDR, g_path_puzzle_timer_max_l30 MACRO_ADDR, g_path_puzzle_duration_l30 MACRO_ADDR, g_path_puzzle_limit_l30 MACRO_ADDR;
+extern int g_path_entries_l30[][4];
+extern char g_str_effect_settings[];
+extern char g_str_effect_duration[];
+extern char g_str_effect_limit[];
+extern char g_str_track_id_a[];
+extern char g_str_track_id_b[];
+extern char g_str_track_id_c[];
+extern char g_str_track_id_d[];
+extern char g_str_track_id_e[];
+extern char g_str_track_id_f[];
+extern char g_str_track_id_g[];
+extern char g_str_track_id_h[];
+extern char g_str_track_id_i[];
+extern char g_str_track_id_j[];
+extern char g_str_track_id_k[];
+extern char g_str_track_id_l[];
+extern char g_str_track_id_m[];
+extern char g_str_track_id_n[];
 extern void museum_effect_object_spawn(char *),museum_effect_holder_update(char *),museum_effect_object_release(char *);
 extern void euler_rotation_basis(void *,void *);
 extern char *museum_tweak_menu_spawn(char *);
@@ -80,7 +97,7 @@ void museum_exhibit_update(Moby *moby) {
             || (save_bits = g_moby_nibble_table[((short)uid>>1)+(g_current_map_index<<10)], (uid & 1) ? (save_bits>>4)&7 : save_bits&7)) {
             moby_set_state(moby,8,-1);
             moby_set_flag_bit(moby,1);
-            for (j=0;j<2;j++) if (exhibit->childIds[j]!=-1) moby_set_flag_bit(g_moby_l30_table+(exhibit->childIds[j]<<8),1);
+            for (j=0;j<2;j++) if (exhibit->childIds[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l30[exhibit->childIds[j]],1);
         } else {
             moby_set_state(moby,1,-1);
             museum_effect_object_spawn(moby);
@@ -95,8 +112,8 @@ void museum_exhibit_update(Moby *moby) {
     case 1:
         if (g_hero.ground_moby!=moby || g_hero_focus_frame_count<16 || !g_focus_lock_flag) break;
         ForceClaimNotice(12,0x2803,1);
-        if (!load_is_class_cached((&g_weapon_l30_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
-            LoadClassIntoFreeCacheSlot((&g_weapon_l30_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
+        if (!load_is_class_cached((&g_weapon_table_l30[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
+            LoadClassIntoFreeCacheSlot((&g_weapon_table_l30[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
             break;
         }
         if ((unsigned int)g_pad_state.pressed&PAD_TRIANGLE) {
@@ -121,9 +138,9 @@ void museum_exhibit_update(Moby *moby) {
     case 3:
         if (flag_set_first_pending(moby)) {
             hero_l00_set_move_state(HERO_STATE_STAND_STILL,0);set_hero_animation(HERO_ANIM_INFILTRATOR_START,0,20.0f);
-            FastVecSub(point,g_camera_l30_position,g_hero.motion.pos);
+            FastVecSub(point,(char *)g_camera_l30.pos,g_hero.motion.pos);
             matrix_mul_vec3(point,point,g_hero.inv_rot_matrix);
-            SetCamera5Pose(g_camera_l30_position,g_camera_l30_position,3,120,0);
+            SetCamera5Pose((char *)g_camera_l30.pos,(char *)g_camera_l30.pos,3,120,0);
             exhibit->fade=0;
         }
         matrix_mul_vec3(point,g_str_unused_label_a_gp,moby->rot_rows);
@@ -148,39 +165,39 @@ void museum_exhibit_update(Moby *moby) {
     case 4: {
         unsigned int elapsed;
         if (flag_set_first_pending(moby)) {
-            g_museum_angle_scale=DEG(1);
+            g_camera_l30.unk_3D4=DEG(1);
             cam_set_value_target(30,1,DEG(1),0.005f,0.2f,0.0f);
         }
         g_hero.gadget_hold_timer=3;
         if ((AdvanceMuseumTimer(moby)<21)) break;
         ApproachValue(&exhibit->fade,1.0f,PER_SEC(7));
         elapsed=moby->state_time;
-        g_museum_fade_value=exhibit->fade;
+        g_white_fade_l30=exhibit->fade;
         if (elapsed<31) break;
-        g_museum_angle_scale=1.1243411f;
+        g_camera_l30.unk_3D4=1.1243411f;
         cam_set_value_target(1,0,1.1243411f,0.005f,0.2f,0.0f);
         if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,moby,0,0)) moby_set_state(moby,5,-1);
         break;
     }
     case 5:
-        if (g_museum_effect_mode==7) {
+        if (g_current_game_mode_l30==7) {
             int i;
             museum_effect_object_spawn(moby);
-            g_museum_effect_timer=0;
+            g_path_puzzle_step_count_l30=0;
             /* Pointer arithmetic, not trackIds[i]: an array field of a BLKmode struct would form st+0xC in its own
              * register ahead of the loop's duplicated exit test. The scalar globals leave the loop through load_mems. */
             for (i=0;i<14&&*(exhibit->trackIds+i)>=0;i++) {
-                g_track_slot_table[i][0]=*(exhibit->trackIds+i);
-                g_museum_effect_timer++;
-                g_museum_effect_duration=exhibit->duration;
-                g_museum_effect_end_time=exhibit->duration+120;
-                g_museum_effect_limit=exhibit->limit;
+                g_path_entries_l30[i][0]=*(exhibit->trackIds+i);
+                g_path_puzzle_step_count_l30++;
+                g_path_puzzle_duration_l30=exhibit->duration;
+                g_path_puzzle_timer_max_l30=exhibit->duration+120;
+                g_path_puzzle_limit_l30=exhibit->limit;
                 exhibit->display->vars->settings=exhibit->settings;
             }
             *(unsigned short *)((u8 *)exhibit->display + 0x34)&=~1;
             *(unsigned char *)((u8 *)exhibit->display + 0x31)=1;
             *(unsigned short *)((u8 *)exhibit->display + 0x34)&=~0x80;
-            set_identity_rotation_rows(g_camera_rotation_rows);
+            set_identity_rotation_rows((char *)g_camera_l30.matrix[0]);
             vec_clear_128((char *)exhibit->display+0xF0);
             *(float *)((u8 *)exhibit->display + 0xF4)=-1.5707964f;
             euler_rotation_basis((char *)exhibit->display+0xC0,(char *)exhibit->display+0xF0);
@@ -188,7 +205,7 @@ void museum_exhibit_update(Moby *moby) {
         } else if ((AdvanceMuseumTimer(moby)>=6)) moby_set_state(moby,1,-1);
         break;
     case 6:
-        if (g_museum_effect_mode==7) {set_identity_rotation_rows(g_camera_rotation_rows);museum_effect_holder_update(moby);break;}
+        if (g_current_game_mode_l30==7) {set_identity_rotation_rows((char *)g_camera_l30.matrix[0]);museum_effect_holder_update(moby);break;}
         museum_effect_object_release(moby);
         if (exhibit->cleanupId!=-1) cam_reset_entry(exhibit->cleanupId);
         if (exhibit->completed) {
@@ -204,7 +221,7 @@ void museum_exhibit_update(Moby *moby) {
     case 7: {
         int j;
         moby_set_flag_bit(moby,1);
-        for (j=0;j<2;j++) if (exhibit->childIds[j]!=-1) moby_set_flag_bit(g_moby_l30_table+(exhibit->childIds[j]<<8),1);
+        for (j=0;j<2;j++) if (exhibit->childIds[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l30[exhibit->childIds[j]],1);
         hero_start_loader_state(0);moby_set_state(moby,8,-1);
         break;
     }

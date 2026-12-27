@@ -82,7 +82,7 @@ int GetIconFrame(int key, int index)
     if (index >= row[1])
         return 0;
     {
-        unsigned int mask = 0x80000000u;
+        unsigned int mask = 0x80000000;
         int offset = row[2] + index;
         short *pair = (short *)(offset * 4 + (unsigned int)*(short *volatile *)&g_hud_texture_pair_table);
         if (!(g_hud_group_entries_b[pair[0] * 2] & mask)) {
@@ -118,7 +118,7 @@ void hud_draw_sprite(int texture, int x, int y, int width, int height, int alpha
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
     *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = 0x05353106;
+    *(long long *)(packet + 8) = GS_REGS_SPRITE;
     texture_word = GetFrameTexture(texture);
     *(long long *)(packet + 16) = texture_word;
     *(long long *)(packet + 24) = 0x156;
@@ -147,7 +147,7 @@ void hud_draw_sprite_sized_texture(int texture, int x, int y, int width, int hei
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
     *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = 0x05353106;
+    *(long long *)(packet + 8) = GS_REGS_SPRITE;
     texture_word = GetFrameTexture(texture);
     *(long long *)(packet + 16) = texture_word;
     *(long long *)(packet + 24) = 0x156;
@@ -180,7 +180,7 @@ void hud_draw_sprite_subpixel_no_color(int texture, int x, int y, int width, int
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
     *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = 0x05353106;
+    *(long long *)(packet + 8) = GS_REGS_SPRITE;
     texture_word = GetFrameTexture(texture);
     *(long long *)(packet + 16) = texture_word;
     *(long long *)(packet + 24) = 0x156;
@@ -213,7 +213,7 @@ void DrawHudSpriteSubpixel(int texture, int x, int y, int width, int height, int
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
     *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = 0x05353106;
+    *(long long *)(packet + 8) = GS_REGS_SPRITE;
     texture_word = GetFrameTexture(texture);
     *(long long *)(packet + 16) = texture_word;
     *(long long *)(packet + 24) = 0x156;
@@ -250,7 +250,7 @@ void hud_draw_sprite_region(long long texture_word, int x, int y, int u_width_lo
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
     *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = 0x05353106;
+    *(long long *)(packet + 8) = GS_REGS_SPRITE;
     *(long long *)(packet + 16) = texture_word;
     *(long long *)(packet + 24) = 0x156;
     *(long long *)(packet + 32) = ((long long)alpha << 24) | 0x7F7F7F;
@@ -289,7 +289,7 @@ void hud_draw_quad_uv(int texture, int x0, int y0, int x1, int y1, int u0, int v
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
     *(long long *)(old_cursor + 4) = 0x7400000000008001LL;
-    *(long long *)(packet + 8) = 0x05353106;
+    *(long long *)(packet + 8) = GS_REGS_SPRITE;
     texture_word = GetFrameTexture(texture);
     *(long long *)(packet + 16) = texture_word;
     *(long long *)(packet + 24) = 0x156;

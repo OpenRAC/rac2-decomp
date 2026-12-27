@@ -2,7 +2,7 @@
 #define GLOBALS_CONTACT_PUSH_ENTRY_H
 #include "common.h"
 
-/* One entry of g_impact_l12_queue: entry per moby. */
+/* One entry of g_impact_queue_l12: entry per moby. */
 typedef struct ContactPushEntry {
     /* 0x000 */ u8 pad_000[0x10];
     /* 0x010 */ f32 unk_010;

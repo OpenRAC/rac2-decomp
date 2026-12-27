@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -30,7 +31,7 @@ typedef struct {
 extern void elevator_l02_update();
 
 
-extern char *g_matrix_l02_record_table;
+extern Cuboid *g_cuboids_l02;
 
 extern float g_platform_rider_amplitude __attribute__((sda));
 
@@ -55,13 +56,13 @@ void platform_rider_update(Moby *actor) {
             moby_set_state(actor, 3, -1);
             return;
         }
-        if (math_fabs(*(float *)((char *)((state->index << 7) + (int)g_matrix_l02_record_table) + 0x28) - 2.0f) < 0.01f) {
+        if (math_fabs(g_cuboids_l02[state->index].axes[2][2] - 2.0f) < 0.01f) {
             actor->update = elevator_l02_update;
             return;
         }
         state->flags |= 0x10;
-        FastVecSub(offset, actor->position, g_matrix_l02_record_table + (state->index << 7) + 0x30);
-        matrix_mul_vec3(offset, offset, g_matrix_l02_record_table + (state->index << 7) + 0x40);
+        FastVecSub(offset, actor->position, g_cuboids_l02[state->index].position);
+        matrix_mul_vec3(offset, offset, g_cuboids_l02[state->index].inverse[0]);
         state->angle = state->t * (2 * PI) - PI;
         state->lx = offset[0];
         state->lz = offset[2];
@@ -81,7 +82,7 @@ void platform_rider_update(Moby *actor) {
         localPoint[3] = 1.0f;
         quad = *(VecQuad *)localPoint;
         *(VecQuad *)offset = quad;
-        transform_vector(actor->position, offset, g_matrix_l02_record_table + (state->index << 7));
+        transform_vector(actor->position, offset, &g_cuboids_l02[state->index]);
         break;
     }
     FastVecSub(offset, actor->position, prevPos);

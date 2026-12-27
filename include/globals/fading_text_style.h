@@ -2,7 +2,7 @@
 #define GLOBALS_FADING_TEXT_STYLE_H
 #include "common.h"
 
-/* The record of g_fading_text_style: UIFadeState fade repeats spacing. */
+/* The record of g_fading_text_style_l00: UIFadeState fade repeats spacing. */
 typedef struct FadingTextStyle {
     /* 0x000 */ s32 buffers[7];
     /* 0x01C */ s16 buffer;

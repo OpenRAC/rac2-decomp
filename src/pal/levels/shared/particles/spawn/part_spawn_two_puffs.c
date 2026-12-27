@@ -4,7 +4,6 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-extern u8 *D_L02_001B359C_tbl[] __asm__("D_L02_001B359C") __attribute__((sda));
 
 typedef struct {
     s32 a;

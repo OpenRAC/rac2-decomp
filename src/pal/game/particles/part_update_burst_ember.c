@@ -10,8 +10,8 @@
 extern int coll_process_hit(float, void *, int, int, int);
 extern char *part_spawn_debris_two_mode_pal(void *, int, int, int, int, int, int, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
-extern char *g_particle_pool_base[] __attribute__((sda));
-extern int g_game_time[] __attribute__((sda));
+extern char *g_particle_pool[] __attribute__((sda));
+extern int g_level_frame_count[] __attribute__((sda));
 extern int rand(void);
 void part_kill(void *);
 int FastDecTimer(short *);
@@ -35,7 +35,7 @@ void part_update_burst_ember_pal(char *p) {
   vec_clear_128(&c);
   { 
   c.source=g_hero.moby;c.flags=0x10000;c.kind=2;c.source_class=0x820;c.strength=1;c.damage=1.0f;c.has_push=0; }
-  if((g_game_time[0]+*(unsigned char *)(q+0x17))%10==0)
+  if((g_level_frame_count[0]+*(unsigned char *)(q+0x17))%10==0)
    coll_process_hit(0.2f,p+16,16,(int)c.source,(int)&c);
   break;
  case 1:
@@ -45,7 +45,7 @@ void part_update_burst_ember_pal(char *p) {
   *(int *)(p+4)=FastTweenColor((*(unsigned char *)(q+0x16)<<24)|0x4060,0x8fafff,f);
   if(f<0.6f)*(float *)(p+0xC)+=10836.001f;else *(float *)(p+0xC)-=20160.0f;
   p[2]=g_part_tex_burst_ember_table[rand()&7];
-  if((((p-g_particle_pool_base[0])>>6)&1))p[8]++;else p[8]--;
+  if((((p-g_particle_pool[0])>>6)&1))p[8]++;else p[8]--;
   if(FastDecTimer((short *)(p+10)))part_kill(p);
   break;
  }
@@ -73,7 +73,7 @@ void part_update_split_spark_low_gravity_pal(FadeSplitParticle *m) {
         r = m->fC * PER_SEC_SQ(0.004f);
         m->fC *= 0.8f;
         nr = -r;
-        FastVecScale((char *)&v, (char *)e, math_random_float_range(0.5f, 0.7f));
+        FastVecScale((char *)&v, e, math_random_float_range(0.5f, 0.7f));
         p.f[0] = m->pos.f[0] + math_random_float_range(nr, r);
         p.f[1] = m->pos.f[1] + math_random_float_range(nr, r);
         p.f[2] = m->pos.f[2] + math_random_float_range(nr, r);
@@ -85,7 +85,7 @@ void part_update_split_spark_low_gravity_pal(FadeSplitParticle *m) {
             n->hA = 2;
             n->fC = m->fC;
         }
-        FastVecScale((char *)e, (char *)e, math_random_float_range(0.5f, 0.7f));
+        FastVecScale(e, e, math_random_float_range(0.5f, 0.7f));
         e->v.f[0] += math_random_float_range(-e->v.f[0] * 0.2f, e->v.f[0] * 0.2f);
         e->v.f[1] += math_random_float_range(-e->v.f[1] * 0.2f, e->v.f[1] * 0.2f);
         e->v.f[2] += math_random_float_range(-e->v.f[2] * 0.2f, 0.0f);
@@ -96,7 +96,7 @@ void part_update_split_spark_low_gravity_pal(FadeSplitParticle *m) {
     tab = g_part_tex_split_spark_low_table;
     { int index = m->b2 - tab[0];
     m->b2 = tab[(m->hA + e->h16 + index) & 7]; }
-    FastVecAdd((char *)&v, (char *)&m->pos, (char *)e);
+    FastVecAdd((char *)&v, (char *)&m->pos, e);
     hit = 0;
     if (e->h14 > 2) {
         FastVecSub(&p, &m->pos, e);

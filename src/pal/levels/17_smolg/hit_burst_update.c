@@ -9,8 +9,6 @@
 #include "game/audio.h"
 #include "game/particles.h"
 
-extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
-extern f32 g_effect_spawner_seconds __attribute__((sda));
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern s32 g_hit_burst_piece_param __attribute__((sda));
 extern s32 g_hit_burst_piece_table_c __attribute__((sda));
@@ -43,7 +41,7 @@ void hit_l17_burst_update_pal(Moby *obj)
     }
 }
 
-extern char *g_moby_l17_pool;
+extern Moby *g_moby_pool_start_l17;
 
 /* Steers toward the linked object and maintains its movement sound. */
 void follower_l17_update_pal(Moby *obj)
@@ -66,10 +64,10 @@ void follower_l17_update_pal(Moby *obj)
     moby_ride_from_poses(&state->ride, stage, obj->rot, obj->rot);
 
     if (state->linked_moby == -1 ||
-        !moby_get_ride(g_moby_l17_pool + (state->linked_moby << 8))) {
+        !moby_get_ride(&g_moby_pool_start_l17[state->linked_moby])) {
         state->step = state->speed * (0.020000001f);
     } else {
-        moby_transform_point_and_rotation_by_parent(obj, g_moby_l17_pool + (state->linked_moby << 8),
+        moby_transform_point_and_rotation_by_parent(obj, &g_moby_pool_start_l17[state->linked_moby],
                       obj->position, obj->rot, target, dir);
         target[2] = 0;
         FastVecSub(delta, target, obj->position);

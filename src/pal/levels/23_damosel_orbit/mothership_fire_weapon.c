@@ -53,7 +53,7 @@ int mothership_fire_weapon_pal(Moby *boss, char *target_pos) {
         if ((boss->state_time & 3) != 2)
             return 1;
         do {
-            vec_scale_to_length((char *)shot_vel, g_mothership_aim_direction, state->aim_speed * PAL_SPEED(PER_SEC(1)));
+            vec_scale_to_length(shot_vel, g_mothership_aim_direction, state->aim_speed * PAL_SPEED(PER_SEC(1)));
             shot_scale = state->damage * 1.5f;
             directed_shot_create_pal(g_mothership_shot_origin, (char *)shot_vel, &shot_scale);
         } while (0);
@@ -67,8 +67,8 @@ int mothership_fire_weapon_pal(Moby *boss, char *target_pos) {
         int blink_level = state->blink_level_336;
         if ((boss->state_time & ((1 << (9 - blink_level)) - 1)) != ((1 << (9 - blink_level)) - 1))
             return 1;
-        FastVecSub((char *)shot_vel, target_pos, g_mothership_shot_origin);
-        vec_scale_to_length((char *)shot_vel, (char *)shot_vel, state->push_speed * PAL_SPEED(PER_SEC(1)));
+        FastVecSub(shot_vel, target_pos, g_mothership_shot_origin);
+        vec_scale_to_length(shot_vel, shot_vel, state->push_speed * PAL_SPEED(PER_SEC(1)));
         flying_shot_create_child_pal(boss, (char *)shot_vel, g_mothership_shot_origin, 0, state->shot_damage);
         SpawnExplosion_pal(g_mothership_shot_origin, 0, 2, 3, 2, 2, 0xA, 0, 0.5f, 20.0f, 1, 1, 0, 0);
         snd_start_in_slot(0x1A, 0, 0);
@@ -76,8 +76,8 @@ int mothership_fire_weapon_pal(Moby *boss, char *target_pos) {
         int blink_level = state->blink_level_334;
         if ((boss->state_time & ((1 << (9 - blink_level)) - 1)) != ((1 << (9 - blink_level)) - 1))
             return 1;
-        FastVecSub((char *)shot_vel, target_pos, g_mothership_aim_direction);
-        vec_scale_to_length((char *)shot_vel, (char *)shot_vel, state->aim_speed * PAL_SPEED(PER_SEC(1)));
+        FastVecSub(shot_vel, target_pos, g_mothership_aim_direction);
+        vec_scale_to_length(shot_vel, shot_vel, state->aim_speed * PAL_SPEED(PER_SEC(1)));
         directed_shot_create_pal(g_mothership_shot_origin, (char *)shot_vel, &state->damage);
         snd_start_in_slot(0x21, 0, 0);
     }

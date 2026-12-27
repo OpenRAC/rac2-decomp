@@ -3,13 +3,11 @@
 #include "globals/tutorial_prompt_state.h"
 #include "globals/update_record_entry.h"
 
-extern TutorialPromptState g_tutorial_prompt_state[];
-
 extern char g_subtitle_history[];
 
 extern short g_level_second_table[];
 
-extern int r1_func_0011CC38();
+extern int hud_update_counter_element();
 
 /* Does nothing. */
 void level_no_op_hook(void)
@@ -45,7 +43,7 @@ void level_spawn_on_second_mode(int mode) {
         subtitle_request_voice_line(0xA01, 0x58);
 }
 
-extern UpdateRecordEntry g_update_record_table[13];
+extern UpdateRecordEntry g_hud_elements_l00[13];
 
 /* The set_animation_parameter table search: raises a free record's peak to VALUE; 1 when the key is
    missing or the record busy. */
@@ -53,11 +51,11 @@ int level_raise_record_peak(int key, int value)
 {
     int i;
     for (i = 0; i < 13; i++) {
-        if (g_update_record_table[i].key == key) break;
+        if (g_hud_elements_l00[i].key == key) break;
     }
     if (i < 13) {
-        if (g_update_record_table[i].busy == 0) {
-            UpdateRecordEntry *r = &g_update_record_table[i];
+        if (g_hud_elements_l00[i].busy == 0) {
+            UpdateRecordEntry *r = &g_hud_elements_l00[i];
             int peak = r->tail[4];
             if (value >= peak)
                 peak = value;
@@ -72,7 +70,7 @@ int level_raise_record_peak(int key, int value)
 /* Returns its callee's value: retail keeps the frame and calls, and
    2.9-ee would tail-call it (a bare `j`) if it were void. */
 int level_call_helper_a(void) {
-    return r1_func_0011CC38();
+    return hud_update_counter_element();
 }
 
 /* Always answers zero. */

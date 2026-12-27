@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/vector.h"
@@ -16,9 +17,9 @@ extern CheckpointState g_level_l12_checkpoint;
 
 extern int g_robot_kill_counter_gp SDATA(D_L12_001A79F0);
 extern u8 g_robot_guard_entry_flags[];
-extern int g_hero_l12_control_mode[3] __attribute__((sda));
+extern int g_current_game_mode_l12[3] __attribute__((sda));
 extern int g_robot_kill_counter[] __attribute__((sda));
-extern u8 *g_path_zone_table[];
+extern LevelPath *g_paths_l12[];
 extern u8 g_robot_guard_effect_offset[8] __attribute__((sda));
 extern float g_robot_guard_turn_speed __attribute__((sda));
 extern float g_robot_guard_move_speed __attribute__((sda));
@@ -35,7 +36,7 @@ extern float g_robot_guard_size_max __attribute__((sda));
 extern float g_robot_guard_effect_type __attribute__((sda));
 extern int g_robot_guard_effect_count __attribute__((sda));
 extern char g_str_debug_ground_height[], g_str_debug_robot_guard[], g_str_debug_initial_distance[];
-extern u8 g_zero_l12_vec[] __attribute__((sda));
+extern Vec4 g_zero_vector_l12 __attribute__((sda));
 
 extern void robot_guard_init_update_state(void *);
 extern void group_try_claim_attack_slot(void *);
@@ -78,7 +79,7 @@ void robot_guard_update(Moby *moby) {
         if (value)
             goto destroy;
     }
-    if (g_hero_l12_control_mode[0] == 2) {
+    if (g_current_game_mode_l12[0] == 2) {
         moby->collision = 0;
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         return;
@@ -243,16 +244,16 @@ destroy:
         }
         break;
     case ROBOT_GUARD_GOES_TO_POINT: {
-        u8 *path;
+        LevelPath *path;
         int flags;
         float oldZ, ground, angle;
         if (flag_set_second_pending(moby)) {
-            u8 *initialPath;
+            LevelPath *initialPath;
             float initialDistance;
             state->goal_point = -1;
-            initialPath = g_path_zone_table[state->path];
+            initialPath = g_paths_l12[state->path];
             enemy_choose_nearest_visible_path_point(moby);
-            initialDistance = fast_vec_dist(moby->position, initialPath + 0x10 + (state->path_point << 4));
+            initialDistance = fast_vec_dist(moby->position, &initialPath->points[state->path_point]);
             if (initialDistance > 0.5f)
                 STUB_printf(g_str_debug_initial_distance, (double)initialDistance);
         }
@@ -260,31 +261,31 @@ destroy:
             enemy_move_along_path_keep_height(moby);
             break;
         }
-        path = g_path_zone_table[state->path];
+        path = g_paths_l12[state->path];
         if (*(long long *)&state->next_point == -1) {
             state->next_point = -1;
             i = state->path_point - 1;
             next = state->path_point + 1;
             if (i < 0)
-                i = *(int *)path - 1;
-            if (next == *(int *)path)
+                i = path->count - 1;
+            if (next == path->count)
                 next = 0;
-            if (i >= 0 && !CollLine(path + 0x10 + i * 16, state->aim.position, 2, 0, 0))
+            if (i >= 0 && !CollLine(&path->points[i], state->aim.position, 2, 0, 0))
                 state->goal_point = i;
             if (state->goal_point == -1) {
-                if (next < *(int *)path && !CollLine(path + 0x10 + next * 16, state->aim.position, 2, 0, 0))
+                if (next < path->count && !CollLine(&path->points[next], state->aim.position, 2, 0, 0))
                     state->goal_point = next;
                 if (state->goal_point == -1) {
                     int j;
                     for (j = i - 1; j >= 0; j--) {
-                        if (!CollLine(path + 0x10 + j * 16, state->aim.position, 2, 0, 0)) {
+                        if (!CollLine(&path->points[j], state->aim.position, 2, 0, 0)) {
                             state->goal_point = j;
                             break;
                         }
                     }
                     if (state->goal_point == -1) {
-                        for (i = next + 1; i < *(int *)path; i++) {
-                            if (!CollLine(path + 0x10 + i * 16, state->aim.position, 2, 0, 0)) {
+                        for (i = next + 1; i < path->count; i++) {
+                            if (!CollLine(&path->points[i], state->aim.position, 2, 0, 0)) {
                                 state->goal_point = i;
                                 break;
                             }
@@ -299,14 +300,14 @@ destroy:
             }
             forward = state->goal_point - state->path_point;
             if (forward < 0)
-                { int t = forward - 1; forward = t + *(int *)path; }
+                { int t = forward - 1; forward = t + path->count; }
             backward = state->path_point - state->goal_point;
             if (backward < 0)
-                { int t = backward - 1; backward = t + *(int *)path; }
+                { int t = backward - 1; backward = t + path->count; }
             state->next_point = forward < backward ? state->path_point + 1 : state->path_point - 1;
             if (state->next_point < 0)
-                state->next_point = *(int *)path - 1;
-            if (state->next_point == *(int *)path)
+                state->next_point = path->count - 1;
+            if (state->next_point == path->count)
                 state->next_point = 0;
         }
         {
@@ -317,7 +318,7 @@ destroy:
         }
         oldZ = moby->position[2];
         state->move.velocity[2] = 0;
-        flags = moby_l01_turn_toward_target(moby, path + 0x10 + (state->next_point << 4));
+        flags = moby_l01_turn_toward_target(moby, &path->points[state->next_point]);
         ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         if (flags & 0x20) {
             if (!state->move.ground_material || moby->position[2] - ground > g_enemy_height_limit)
@@ -327,14 +328,14 @@ destroy:
             else
                 STUB_printf(g_str_debug_ground_height, (double)(moby->position[2] - coll_probe_ground_height_below(moby->position, 0, 0.5f)), moby->uid);
         }
-        if (moby->position[2] < *(float *)(path + (state->next_point << 4) + 0x18) &&
-            *(float *)(path + (state->next_point << 4) + 0x18) - moby->position[2] > 0.8f) {
+        if (moby->position[2] < path->points[state->next_point].z &&
+            path->points[state->next_point].z - moby->position[2] > 0.8f) {
             moby->position[2] += g_robot_guard_climb_speed * PER_SEC(1);
             if (moby->position[2] < ground)
                 moby->position[2] = ground;
         }
-        if (moby->position[2] > *(float *)(path + (state->next_point << 4) + 0x18) &&
-            *(float *)(path + (state->next_point << 4) + 0x18) - moby->position[2] < -0.8f) {
+        if (moby->position[2] > path->points[state->next_point].z &&
+            path->points[state->next_point].z - moby->position[2] < -0.8f) {
             moby->position[2] -= g_robot_guard_climb_speed * PER_SEC(1);
             if (moby->position[2] < ground)
                 moby->position[2] = ground;
@@ -349,14 +350,14 @@ destroy:
                 forward = state->goal_point - state->next_point;
                 state->path_point = state->next_point;
                 if (forward < 0)
-                    { int t = forward - 1; forward = t + *(int *)path; }
+                    { int t = forward - 1; forward = t + path->count; }
                 backward = state->next_point - state->goal_point;
                 if (backward < 0)
-                    { int t = backward - 1; backward = t + *(int *)path; }
+                    { int t = backward - 1; backward = t + path->count; }
                 state->next_point = forward < backward ? state->next_point + 1 : state->next_point - 1;
                 if (state->next_point < 0)
-                    state->next_point = *(int *)path - 1;
-                if (state->next_point == *(int *)path)
+                    state->next_point = path->count - 1;
+                if (state->next_point == path->count)
                     state->next_point = 0;
             }
         }
@@ -384,7 +385,7 @@ destroy:
             state->move.flags = (state->move.flags & ~0x10) | 1;
             state->entry_point = 1;
         }
-        if (AdvanceAlongPath(moby, g_path_zone_table[state->entry_path])) {
+        if (AdvanceAlongPath(moby, g_paths_l12[state->entry_path])) {
             moby_set_state(moby, ROBOT_GUARD_RESTS, ROBOT_GUARD_IS_CALM);
             if (moby->next_seq != 0)
                 anim_start_blended(moby, 0, 0, 0);
@@ -392,13 +393,13 @@ destroy:
         }
         break;
     case ROBOT_GUARD_PATROLS: {
-        u8 *path;
+        LevelPath *path;
         int flags;
         float oldZ, ground, heightLimit;
-        path = g_path_zone_table[state->path];
+        path = g_paths_l12[state->path];
         if (flag_set_first_pending(moby)) {
             int nextIndex = state->path_point + 1;
-            if (nextIndex == *(int *)path)
+            if (nextIndex == path->count)
                 state->next_point = 0;
             else
                 state->next_point = nextIndex;
@@ -408,7 +409,7 @@ destroy:
             enemy_move_along_path_keep_height(moby);
         oldZ = moby->position[2];
         state->move.velocity[2] = 0;
-        flags = moby_l01_turn_toward_target(moby, path + 0x10 + (state->next_point << 4));
+        flags = moby_l01_turn_toward_target(moby, &path->points[state->next_point]);
         ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         if (flags & 0x20) {
             if (!state->move.ground_material || moby->position[2] - ground > g_enemy_height_limit)
@@ -417,18 +418,18 @@ destroy:
                 moby->position[2] = state->min_height;
             else
                 STUB_printf(g_str_debug_ground_height, (double)(moby->position[2] - coll_probe_ground_height_below(moby->position, 0, 0.5f)), moby->uid);
-            heightLimit = *(float *)(path + (state->next_point << 4) + 0x18) < oldZ ? *(float *)(path + (state->next_point << 4) + 0x18) : oldZ;
+            heightLimit = path->points[state->next_point].z < oldZ ? path->points[state->next_point].z : oldZ;
             if (moby->position[2] < heightLimit)
                 moby->position[2] = heightLimit;
         }
-        if (moby->position[2] < *(float *)(path + (state->next_point << 4) + 0x18) &&
-            *(float *)(path + (state->next_point << 4) + 0x18) - moby->position[2] > 0.8f) {
+        if (moby->position[2] < path->points[state->next_point].z &&
+            path->points[state->next_point].z - moby->position[2] > 0.8f) {
             moby->position[2] += g_robot_guard_climb_speed * PER_SEC(1);
             if (moby->position[2] < ground)
                 moby->position[2] = ground;
         }
-        if (moby->position[2] > *(float *)(path + (state->next_point << 4) + 0x18) &&
-            *(float *)(path + (state->next_point << 4) + 0x18) - moby->position[2] < -0.8f) {
+        if (moby->position[2] > path->points[state->next_point].z &&
+            path->points[state->next_point].z - moby->position[2] < -0.8f) {
             moby->position[2] -= g_robot_guard_climb_speed * PER_SEC(1);
             if (moby->position[2] < ground)
                 moby->position[2] = ground;
@@ -483,7 +484,7 @@ destroy:
 smoke:
             limit = math_random_float_range(g_robot_guard_size_min, g_robot_guard_size_max);
             i = math_random_int_below(g_robot_guard_effect_count);
-            part_spawn_ground_effect(&pos, (int)g_robot_guard_effect_type, limit * 0.3f, limit, g_robot_guard_effect_id, 0, i, g_zero_l12_vec, 0.0f, 0);
+            part_spawn_ground_effect(&pos, (int)g_robot_guard_effect_type, limit * 0.3f, limit, g_robot_guard_effect_id, 0, i, &g_zero_vector_l12, 0.0f, 0);
             break;
         }
         if (math_fabs(fast_subtract_rotations(moby->rot[2], angle)) > DEG(10)) {

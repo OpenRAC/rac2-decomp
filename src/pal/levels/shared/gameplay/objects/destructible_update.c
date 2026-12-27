@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -15,7 +16,7 @@ extern void gfx_update_color_fade_pal(char *, char *);
 void destructible_update_pal(Moby *moby, char *vars_in)
 {
     char *vars = vars_in;
-    Moby *hit;
+    Impact *hit;
     struct { VecQuad in; float out[4]; } aim;
     float health;
     float strength;
@@ -25,12 +26,12 @@ void destructible_update_pal(Moby *moby, char *vars_in)
     hit = moby_get_hit(moby, 0xC30000, 0);
     strength = moby_update_aim_target_strength_pal(moby, hit);
     if (0.0f < strength) {
-        health = *(float *)(vars + 0x20) - hit->scale;
+        health = *(float *)(vars + 0x20) - hit->damage;
         *(float *)(vars + 0x20) = health;
         if (0.0f < health) {
             *(float *)(vars + 0x78) = 0.16000001f;
             *(float *)(vars + 0x7C) = 0.14000002f;
-            aim.in = *(VecQuad *)hit->position;
+            aim.in = *(VecQuad *)hit->push;
             vec_resolve_direction((char *)&aim.in, (char *)aim.out, vars + 0x78, vars + 0x7C);
             moby_init_launched_object_pal(moby, vars + 0x60, 3, 1, 0, aim.out[0]);
             if (1.0f <= strength) {
@@ -46,7 +47,7 @@ void destructible_update_pal(Moby *moby, char *vars_in)
             moby->state = 4;
             *(float *)(vars + 0x78) = 0.22000001f;
             *(float *)(vars + 0x7C) = 0.14000002f;
-            aim.in = *(VecQuad *)hit->position;
+            aim.in = *(VecQuad *)hit->push;
             vec_resolve_direction((char *)&aim.in, (char *)(aim.out + 1), vars + 0x78, vars + 0x7C);
             moby_init_launched_object_pal(moby, vars + 0x60, 3, 1, 0, aim.out[1]);
             *(float *)(vars + 0xB0) = 5.0f;

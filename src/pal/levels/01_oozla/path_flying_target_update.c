@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -14,13 +15,13 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-extern void *g_path_l01_table[];
+extern LevelPath *g_paths_l01[];
 extern float g_flying_target_speed_scale __attribute__((sda));
 extern float g_flying_target_damping __attribute__((sda));
 extern int g_flying_target_tick_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern int g_flying_path_mode;
+extern int g_scene_trigger_flag_l01;
 extern void path_sample_position(float,void *,int,void *,void *,int);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void value_set_entry_by_index_pal(int,int);
@@ -31,18 +32,18 @@ extern void part_spawn_scaled_bolts_pal(void *,int,float);
 void path_flying_target_update_pal(Moby *moby)
 {
     OozlaPathFlyingVars *state = moby->pvars;
-    u8 *path = g_path_l01_table[state->path];
+    LevelPath *path = g_paths_l01[state->path];
     float first, last, old_height;
     int mode, count;
     switch (moby->state) {
     case 0:
         if (state->path == -1) { DeleteMoby(moby); return; }
         g_flying_target_tick_count = 0;
-        first = fast_vec_dist(path + 0x10,path + 0x20);
-        last = fast_vec_dist(path + 0x10,path + *(int *)((u8 *)path)*16);
+        first = fast_vec_dist((unsigned char *)path->points,&path->points[1]);
+        last = fast_vec_dist((unsigned char *)path->points,(unsigned char *)((u8 *)path + (path->count) * 16));
         state->speed = (g_flying_target_speed_scale * PAL_SPEED(PER_SEC(1))) / first;
         state->is_loop = math_fabs(first-last) < 0.1f;
-        state->path_distance = state->start_amount * *(int *)((u8 *)path);
+        state->path_distance = state->start_amount * path->count;
         moby->state = 1;
         moby->scale *= g_flying_target_damping;
         moby->update_dist = 255;
@@ -52,7 +53,7 @@ void path_flying_target_update_pal(Moby *moby)
         moby->rot[1] *= 0.5f;
         moby->position[2] += state->bob;
         state->path_distance += state->speed;
-        if (state->path_distance > *(int *)((u8 *)path)) state->path_distance -= *(int *)((u8 *)path);
+        if (state->path_distance > path->count) state->path_distance -= path->count;
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (old_height < moby->position[2]) {
                 if (moby->next_seq != 0) anim_start_blended_pal(moby,0,0,10);
@@ -67,7 +68,7 @@ void path_flying_target_update_pal(Moby *moby)
             g_item_enabled_flags[ITEM_SWINGSHOT] = 1;
             snd_play_from_global_bank(1,0,0);
             value_set_entry_by_index_pal(0x1233,-1);
-            g_flying_path_mode = mode;
+            g_scene_trigger_flag_l01 = mode;
         }
         moby_set_state(moby,2,-1);
         break;
@@ -101,4 +102,3 @@ void path_flying_target_update_pal(Moby *moby)
     }
 }
 
-extern int g_oozla_intro_stage MACRO_ADDR;

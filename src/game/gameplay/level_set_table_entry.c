@@ -1,16 +1,14 @@
 #include "common.h"
-typedef struct { int update_func; int draw_func; } Pair;
-typedef struct { char pad[0x7390]; Pair pair[2]; } State;
-extern char *g_ui[] __attribute__((sda));
-/* Installs an update function and a draw function in slot 0 or 1 of a callback table in the
-   resident data. Returns 0 if the resident data is not loaded or the slot is out of range,
-   otherwise 1. */
-int level_set_table_entry(int update_func, int draw_func, int slot)
+#include "structs/ui.h"
+
+extern UiState *g_ui __attribute__((sda));
+/* Sets the update and the draw function of late hook 0 or 1 of the UI. Returns 0 if there is no UI yet or no such
+   slot, otherwise 1. */
+int level_set_table_entry(void *update_func, void *draw_func, int slot)
 {
-    if (g_ui[0] != 0 && (unsigned int)slot < 2) {
-        State *state = (State *)(g_ui[0] + 0x38000);
-        state->pair[slot].update_func = update_func;
-        state->pair[slot].draw_func = draw_func;
+    if (g_ui != 0 && (unsigned int)slot < 2) {
+        g_ui->late_hooks[slot].update = update_func;
+        g_ui->late_hooks[slot].draw = draw_func;
         return 1;
     }
     return 0;

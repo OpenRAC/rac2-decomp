@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/particles/falling_drop.h"
@@ -18,7 +19,7 @@ typedef struct {
 } GravityTable;
 
 extern float g_frame_time_scale __attribute__((sda));
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 /* KEPT: size comes before life here; the order in part_spawn_falling_drop's definition gives other code. */
 extern char *part_spawn_falling_drop(void *position, void *velocity, int color, int color_end, float size, int life,
                                      int kind);
@@ -56,7 +57,7 @@ void part_update_falling_drop(Particle *particle)
     particle->color = color_tween(drop->color_end, drop->color_start,
                                                          amount / IntToFloat(drop->life));
     alpha = particle->color >> 24;
-    camera_distance = fast_vec_dist(position, g_camera_eye_state);
+    camera_distance = fast_vec_dist(position, g_camera.pos);
     if (particle->timer < 6) {
         alpha = alpha * particle->timer / 6;
     }

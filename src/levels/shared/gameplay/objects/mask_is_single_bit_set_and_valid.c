@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "structs/usage_stat.h"
@@ -16,13 +17,6 @@
 #include "game/text.h"
 
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct AnimStartVars {
-    /* 0x00 */ u8 pad_00[0x4E0];
-    /* 0x4E0 */ s32 unk_4E0;
-    /* 0x4E4 */ s32 unk_4E4;
-    /* 0x4E8 */ s32 slot;
-} AnimStartVars;
 
 /* spark_lane_update: the level's pulse settings, read as {low, high} pairs.  A pair's
  * first word is a plain small-data symbol (one instruction, so it can take a call's
@@ -147,9 +141,9 @@ void anim_start_free_slot_in_range(Moby *moby, int first, int last) {
 /* Returns a float setting from the object's private data, picked by the object's class. */
 f32 moby_get_class_setting_value(Moby *moby) {
     switch (moby->oclass) {
-    case 0xE3A /* moby class 3642 */: return *(f32 *)(moby->pvars + 0x2C);
-    case 0xE3B /* moby class 3643 */: return *(f32 *)(moby->pvars + 0x44);
-    case 0xE3C /* moby class 3644 */:
+    case MOBY_CLASS_SPINNING_EFFECT: return *(f32 *)(moby->pvars + 0x2C);
+    case MOBY_CLASS_SPIN_SHRINK: return *(f32 *)(moby->pvars + 0x44);
+    case MOBY_CLASS_SPINNING_PATH:
     default: return *(f32 *)(moby->pvars + 0x44);
     }
 }
@@ -175,7 +169,7 @@ void fading_scaled_moby_update(u8 *moby) {
     Moby *obj = moby;
     MobyClass *sub = obj->pclass;
     FadingScaledVars *ctl = obj->pvars;
-    u8 *resident;
+    Hero *resident;
     f32 v;
     int n;
 
@@ -185,8 +179,8 @@ void fading_scaled_moby_update(u8 *moby) {
     obj->scale = obj->scale * sub->scale;
     n = ctl->timer;
     if (n < 0x28) obj->alpha = n * 127 / 40;
-    resident = (u8 *)&g_hero;
-    coll_sweep_from_object(*(void **)(resident + 0x2290), obj->position, v, 0x30000, (f32)FloatToInt(ctl->alpha), 1.0f, 0, 1, 0);
+    resident = &g_hero;
+    coll_sweep_from_object((void *)resident->moby, obj->position, v, 0x30000, (f32)FloatToInt(ctl->alpha), 1.0f, 0, 1, 0);
     if (fast_dec_word_timer(&ctl->timer))
         DeleteMoby(obj);
 }
@@ -211,9 +205,9 @@ void spark_lane_update(Moby *obj)
         {
             float *offset, *rate, *radius;
             i = 0;
-            radius = (float *)ctl->radii;
-            rate = (float *)ctl->rates;
-            offset = (float *)ctl->offsets;
+            radius = ctl->radii;
+            rate = ctl->rates;
+            offset = ctl->offsets;
             for (; i < 4; i++) {
                 *offset++ = (float)i * 0.25f;
                 *rate++ = math_random_float_range(g_spark_rate_min[0], g_spark_rate_min[1]) * (1.0f / 60.0f);
@@ -222,21 +216,21 @@ void spark_lane_update(Moby *obj)
         }
         break;
     case 1: {
-        u8 *player;
+        Hero *player;
         UsageStat *history;
 
         if (fast_vec_dist(g_hero.motion.pos, obj->position) < 3.0f)
             g_hero_action_float_param[0] = ctl->lane_speed;
-        player = (u8 *)&g_hero;
-        if (*(int *)(player + 0x2294) == 0x81 && *(int *)(player + 0x1B8) == state)
-            PlayMobySound(0, 0, (char *)obj);
+        player = &g_hero;
+        if (player->state.current == 0x81 && player->state_timer == state)
+            PlayMobySound(0, 0, obj);
         history = g_subtitle_history;
         {
             /* unsigned int snapshot: retail tests the u16 with an andi and
              * increments the unmasked value */
             unsigned int count = history[31].count;
             if ((unsigned short)count <= 65534) {
-                u8 *player2 = (u8 *)&g_hero;
+                Hero *player2 = &g_hero;
                 if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP)
                     history[31].count = 65535;
                 else if (g_hero.ground_moby == obj) {
@@ -259,7 +253,7 @@ void spark_lane_update(Moby *obj)
             }
         }
         if (FastVecDot(obj->rot_rows[2], g_hero.gravity_dir) < -0.6f) {
-            spark_emit_random((char *)obj);
+            spark_emit_random(obj);
             gfx_add_draw_callback_first(spark_lane_draw, obj);
         }
         break;
@@ -276,7 +270,7 @@ void spark_lane_update(Moby *obj)
     }
 }
 
-extern void *moby_get_hit(void *a0, int a1, int a2);
+extern Impact *moby_get_hit(void *a0, int a1, int a2);
 
 
 extern void part_spawn_masked_debris(void *a0, int a1, void *a2, float f12, float f13, float f14, float f15, unsigned char a3);
@@ -294,7 +288,7 @@ void moby_explode(u8 *moby, int a1, int a2) {
     target = moby_get_hit(moby, -1, 0);
     if (target == 0)
         return;
-    if (obj->oclass == 0x1213 /* moby class 4627 */) {
+    if (obj->oclass == MOBY_CLASS_TRIGGER_EXPLOSION) {
         soundBase = 0xB;
         soundId = 0xF7F;
     } else {
@@ -313,7 +307,7 @@ extern void moby_explode(u8 *a0, int a1, int a2);
 
 /* Runs the explosion routine for the object and makes it fully visible. */
 void moby_trigger_explosion(Moby *moby) {
-    int vars = (int)moby->pvars;
+    int vars = moby->pvars;
     moby_explode(moby, vars, vars);
     moby->update_dist = 0xFF;
 }

@@ -51,9 +51,9 @@ field of the record in code. The linked game is the same.
 
 ## Moby classes
 
-`include/moby_classes.h` names the class ids that have a label in
-`docs/game/moby-dispatch.tsv`: write `MOBY_CLASS_MINITURRET`, not `0x1366`. A class with no
-label keeps its number with `/* moby class 4710 */`.
+`include/moby_classes.h` names the class ids: write `MOBY_CLASS_MINITURRET`, not `0x1366`. The names are
+labels of `docs/game/moby-dispatch.tsv`, RAC1's names (the ids up to about 1500 are the same in both games) or come
+from the function that runs the class. A class with no name keeps its number with `/* moby class 4710 */`.
 
 ## Comments
 

@@ -5,14 +5,14 @@
 /* Carried from rac3-decomp (src/levels/shared/L01_0047DBB0.c, func_L01_0047DCB8): the
    same instructions with rac2's offsets. Uploads g_screen_height * 1536 bytes from the source
    at +0x20 of g_menu_system to GS memory in 16 KB blocks (to the top of the 0x3FB000 area when
-   the mode at +0xD0 is 2 or more, else at g_vram_frame_base), counts the call in g_frame_counter_3 and
+   the mode at +0xD0 is 2 or more, else at g_vram_frame_base), counts the call in g_play_frame_count and
    clears the mode. */
 
 #include "structs/menu.h"
 #include "structs/vector.h"
 
 extern MenuSystem g_menu_system;
-extern s32 g_frame_counter_3 MACRO_ADDR;
+extern s32 g_play_frame_count MACRO_ADDR;
 extern s32 g_screen_height MACRO_ADDR;
 extern s32 g_vram_frame_base __attribute__((sda));
 extern int sceGsSyncV(s32);
@@ -29,7 +29,7 @@ void menu_upload_pause_background_to_gs(void) {
 
     VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
-    g_frame_counter_3++;
+    g_play_frame_count++;
     size = g_screen_height * 1536;
     src = g_menu_system.background;
     dst = g_vram_frame_base;

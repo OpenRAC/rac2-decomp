@@ -5,21 +5,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern s32 g_enemy_timer_threshold __attribute__((sda));
-extern s32 g_enemy_timer_min __attribute__((sda));
-extern s32 g_enemy_timer_max __attribute__((sda));
-extern f32 g_enemy_smooth_time __attribute__((sda));
-extern f32 g_shot_hit_height __attribute__((sda));
-extern f32 g_probe_threshold __attribute__((sda));
-extern f32 g_probe_height_range __attribute__((sda));
-extern f32 g_probe_height_min __attribute__((sda));
-extern f32 g_probe_height_base __attribute__((sda));
-extern s32 func_00337AD8(s32, s32, f32);
-extern s32 coll_cast_object_line(void *, void *, void *, s32, f32, f32, s32, s32, s32);
-extern f32 g_fade_burst_intensity_start __attribute__((sda));
-extern f32 g_fade_burst_intensity_end[] __attribute__((sda));
-extern s32 g_fade_burst_particle_scale __attribute__((sda));
-extern f32 g_fade_burst_flare_size __attribute__((sda));
 extern unsigned char g_emitter_offset_vectors[];
 extern f32 g_ribbon_emitter_angle_a_deg __attribute__((sda));
 extern f32 g_ribbon_emitter_angle_b_deg __attribute__((sda));

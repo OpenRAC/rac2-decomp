@@ -14,8 +14,8 @@
 /* Advances a falling object through impact, particle emission and fade-out. */
 extern int g_burst_projectile_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
-extern ParticleRecord g_particle_record_table[100];
-extern char g_hero_l00_position[0x30];
+extern ParticleRecord g_spark_records_l00[100];
+extern char g_coll_hit_position_l00[0x30];
 extern void ref_L00_003E0240_00(void *, void *);
 extern void DrawObjectSpriteEffects(void);
 /* Updates a thrown projectile: it flies, bursts into sparks when it hits something, then fades away and is removed. */
@@ -34,7 +34,7 @@ void thrown_burst_projectile_update(Moby *self)
             state->burst_index = 0;
             if (!initialized) {
                 int i;
-                for (i = 99; i >= 0; i--) g_particle_record_table[i].owner = 0;
+                for (i = 99; i >= 0; i--) g_spark_records_l00[i].owner = 0;
                 g_burst_projectile_initialized = 1;
             }
         }
@@ -60,9 +60,9 @@ void thrown_burst_projectile_update(Moby *self)
             vec_clear_128(state);
             hero_check_hit_by_object(self);
             PlayMobySound(0, 0, self);
-            FastVecScale(state->direction, g_hero_l00_position + 0x20, 0.0009765625f);
+            FastVecScale(state->direction, g_coll_hit_position_l00 + 0x20, 0.0009765625f);
             vec_scale_to_length(state->direction, state->direction, 1.0f);
-            vec_copy(state->origin, g_hero_l00_position);
+            vec_copy(state->origin, g_coll_hit_position_l00);
             if (!state->has_landed) {
                 float *v = velocity;
                 int i;

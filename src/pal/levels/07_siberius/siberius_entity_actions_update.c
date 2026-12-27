@@ -1,6 +1,8 @@
+#include "names.h"
 /* siberius_entity_actions_update_pal, the PAL copy of UpdateSiberiusEntityActions: the same C, where the three
  * retimed 0x344 stores (480..600 and 580..600, twice) take PAL's 50 Hz scale. */
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -8,8 +10,8 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-extern int g_frame_l07_counter MACRO_ADDR;
-extern int g_cutscene_l07_active_flag NOT_SDA;
+extern int g_level_frame_count_l07 MACRO_ADDR;
+extern LevelChunks g_level_chunks_l07 NOT_SDA;
 extern float g_entity_arrive_distance __attribute__((sda));
 extern float g_entity_accel_limit __attribute__((sda));
 extern float g_entity_speed_limit __attribute__((sda));
@@ -34,7 +36,7 @@ void siberius_entity_actions_update_pal(Moby *moby)
     float anim_time;
     int result;
     int choices[4];
-    if (g_frame_l07_counter >= 2 && g_cutscene_l07_active_flag != *(int *)(vars + 0x350)) return;
+    if (g_level_frame_count_l07 >= 2 && g_level_chunks_l07.current != *(int *)(vars + 0x350)) return;
     if (shooter_entity_base_update_pal(moby)) goto cleanup;
     {
         switch (moby->behavior) {

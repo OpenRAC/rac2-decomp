@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -11,7 +12,7 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern void drone_kill_with_effects_pal(char *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern int weapon_select_aim_target(char *, int, int, int, float, float);
-extern char g_camera_l11_position[];
+extern CameraSystem g_camera_l11;
 
 /* Sets up the flying drone on its first frame, then each frame handles hits and checks whether the
    hero is very close (PAL: 50 Hz values). */
@@ -53,7 +54,7 @@ void drone_setup_and_hits_pal(Moby *object) {
     state->sees_target = weapon_select_aim_target(object, state->aim_target,
                                          0, 0, 255.0f, 255.0f);
     if (object->in_view != 0) {
-        if (fast_vec_dist(object->position, g_camera_l11_position) < 48.0f) {
+        if (fast_vec_dist(object->position, g_camera_l11.pos) < 48.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 45;
         }

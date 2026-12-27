@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -41,19 +42,19 @@ typedef struct State_L04_00454BF8 {
 extern f32 ComputePeriodicLightBlend(void *, f32);
 extern void set_shrub_color(void *, int, int, int);
 extern void *part_spawn_effect_record(void *, int, float);
-extern s32 g_light_group_count __attribute__((sda));
-extern u16 **g_light_id_lists __attribute__((sda));
-extern u8 *g_light_record_table __attribute__((sda));
-extern LightMatrixEntry *g_light_matrix_table __attribute__((sda));
-extern char g_camera_l04_position[];
+extern s32 g_tie_group_count_l04 __attribute__((sda));
+extern u16 **g_instance_groups_l04 __attribute__((sda));
+extern u8 *g_tie_table_l04 __attribute__((sda));
+extern LightMatrixEntry *g_tie_matrix_table_l04 __attribute__((sda));
+extern CameraSystem g_camera_l04;
 
 /* A light controller. State 0 checks its id list (released when the group is out of range or has
    no list), converts its record (bands scaled, colours packed, fade angles to radians, the three
    vectors copied and normalised) and falls into state 1. State 1 advances the clock and, when its
    trigger is -1 or IsPointInCuboid holds for it, walks the group's id list: each matrix of
-   g_light_matrix_table within 32 units of the camera gets a blend from one of four modes (wave along
+   g_tie_matrix_table_l04 within 32 units of the camera gets a blend from one of four modes (wave along
    a direction, distance, position phase, or a sweeping axis), the two packed colours are mixed by
-   it, the light record of g_light_record_table is recoloured (flag 1), and a glow facing the camera is
+   it, the light record of g_tie_table_l04 is recoloured (flag 1), and a glow facing the camera is
    spawned (flag 2), faded by the angle between its offset and the view.
    It is a -g unit: the line label on the case 1 division is what makes the assembler pad it with
    the retail's nop. The sweep's thresholds are locals set at the head of their case, which is what
@@ -99,7 +100,7 @@ void light_controller_update_pal(Moby *self)
     switch (self->state) {
     case 0:
         group = st->group;
-        if (group >= g_light_group_count || group == -1 || g_light_id_lists[group] == 0) {
+        if (group >= g_tie_group_count_l04 || group == -1 || g_instance_groups_l04[group] == 0) {
             DeleteMoby(self);
             return;
         }
@@ -142,16 +143,16 @@ void light_controller_update_pal(Moby *self)
         moby_set_state(self, 1, -1);
     case 1:
         st->time += st->step;
-        if (st->trigger != -1 && IsPointInCuboid(g_camera_l04_position, st->trigger) == 0)
+        if (st->trigger != -1 && IsPointInCuboid((char *)g_camera_l04.pos, st->trigger) == 0)
             return;
-        for (p = g_light_id_lists[st->group];
-             p != 0 && ((s16)p[-1] >= 0 || p == g_light_id_lists[st->group]); p++) {
-            e = &g_light_matrix_table[*p & 0x7FFF];
+        for (p = g_instance_groups_l04[st->group];
+             p != 0 && ((s16)p[-1] >= 0 || p == g_instance_groups_l04[st->group]); p++) {
+            e = &g_tie_matrix_table_l04[*p & 0x7FFF];
             if (e == 0)
                 break;
-            vec_subtract_vec4(to_cam, g_camera_l04_position, e->pos);
+            vec_subtract_vec4(to_cam, g_camera_l04.pos, e->pos);
             blend = 0.0f;
-            light = g_light_record_table + ((*p & 0x7FFF) << 5);
+            light = g_tie_table_l04 + ((*p & 0x7FFF) << 5);
             if (FastVecLength(to_cam) > 32.0f)
                 continue;
             switch (st->mode) {
@@ -221,7 +222,7 @@ void light_controller_update_pal(Moby *self)
                 size = FastVecLength(e);
                 matrix_mul_vec3(spot, st->off2, e);
                 FastVecAdd(spot, spot, e->pos);
-                FastVecSub(pull, g_camera_l04_position, spot);
+                FastVecSub(pull, g_camera_l04.pos, spot);
                 vec_scale_to_length(pull, pull, st->reach * size);
                 FastVecAdd(spot, spot, pull);
                 part_spawn_effect_record(spot, glow, st->radius * size * 210000.0f);

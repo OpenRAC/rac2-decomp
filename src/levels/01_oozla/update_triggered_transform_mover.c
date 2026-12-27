@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "pvars/triggered_transform_mover.h"
 #include "structs/moby.h"
@@ -142,7 +143,7 @@ void UpdateTriggeredTransformMover(Moby *moby)
         break;
     }
     }
-    if (moby->oclass == 0xA9D /* moby class 2717 */ && moby->state >= 2 && moby->state < 5)
+    if (moby->oclass == MOBY_CLASS_TRIGGERED_TRANSFORM_MOVER && moby->state >= 2 && moby->state < 5)
         gfx_add_draw_callback_first(gfx_draw_scrolling_ribbon, moby);
     if (moby->state < 5) {
         FastVecSub(delta, moby->position, oldPos);

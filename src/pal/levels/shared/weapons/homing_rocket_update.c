@@ -1,6 +1,7 @@
 /* homing_rocket_update_pal, the PAL copy of homing_rocket_update. */
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/particle.h"
 #include "pvars/homing_rocket.h"
 #include "structs/moby.h"
@@ -18,11 +19,10 @@ extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity
     int has_trail, float size);
 typedef union { HomingRocketColorsA colors; Vec4 vectors[2]; } HomingUpdateColorScratch;
 extern HomingUpdateTemplate g_homing_update_template;
-extern unsigned char *g_homing_rocket_particle_color;
-extern float g_camera_alignment_value MACRO_ADDR;
-extern CameraSystem g_camera_l04_state;
-extern unsigned char g_special_moby_list[];
-extern char g_camera_l04_position[];
+extern unsigned char *g_part_tex_trail_l04;
+extern float g_frame_time_scale_l04 MACRO_ADDR;
+extern CameraSystem g_camera_l04;
+extern unsigned char g_nearby_mobys_l04[];
 extern HomingRocketColorsA g_homing_rocket_colors_a, g_homing_rocket_colors_b;
 extern unsigned char *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
 extern unsigned char *bike_find_aim_target(void *, void *, void *, void *, void *, void *, float, float);
@@ -45,7 +45,7 @@ void homing_rocket_update_pal(Moby *moby) {
     HomingUpdateColorScratch colors_a;
     HomingRocketColorsA colors_b, colors_c;
     float outX, outY, outZ;
-    int collision;
+    Moby *collision;
     HomingRocketVars *state;
     Moby *target;
     Moby *owner;
@@ -61,8 +61,8 @@ void homing_rocket_update_pal(Moby *moby) {
     acceleration.q = 0;
     state = moby->pvars;
     state->radius += (state->target_radius - state->radius) * PAL_ACCEL(0.1f);
-    target = (unsigned char *)state->target;
-    if (target && target->oclass == 0xBBC) {
+    target = state->target;
+    if (target && target->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
         if (target->command == 6) goto destroy;
         owner_state = target->pvars;
         qcopy(&target_pos,target->position);
@@ -86,8 +86,8 @@ void homing_rocket_update_pal(Moby *moby) {
             target = bike_find_aim_target(moby,&temp,&random,&outX,&outY,&outZ,DEG(20),30.0f);
             if (target) { state->target=target; state->target_height=outZ; }
         }
-        owner = (unsigned char *)state->owner;
-        if (owner && owner->oclass==0xBBC) {
+        owner = state->owner;
+        if (owner && owner->oclass==MOBY_CLASS_HOVERBIKE_RACE) {
             unsigned char *owner_data = owner->pvars;
             FastDecTimer(&state->timer_4C);
             jitter = IntToFloat(state->timer_4C);
@@ -113,7 +113,7 @@ void homing_rocket_update_pal(Moby *moby) {
         } else { yaw=moby->rot[2]; pitch=moby->rot[1]; }
     }
     if (target) {
-        if (target->oclass==0xBBC) {
+        if (target->oclass==MOBY_CLASS_HOVERBIKE_RACE) {
             math_approach_with_velocity(&moby->rot[2],yaw,&state->yaw_velocity,PAL_ACCEL(0.1f),PAL_ACCEL(0.28f),PAL_SPEED(PER_SEC(DEG(720))),0);
             math_approach_with_velocity(&moby->rot[1],pitch,&state->pitch_velocity,PAL_ACCEL(0.1f),PAL_ACCEL(0.28f),PAL_SPEED(PER_SEC(DEG(720))),0);
         } else {
@@ -136,7 +136,7 @@ void homing_rocket_update_pal(Moby *moby) {
     vec_scale_to_length(&trail_motion,&direction,math_random_float_range(0,1)*state->radius);
     FastVecAdd(&trail_motion,&trail_motion,moby->position);
     particle=part_spawn_cloud_pal(&trail_motion,&temp,50,127,0x606060,3,40000,1000,1,-0.0002f,0);
-    if(particle) { unsigned char b=*g_homing_rocket_particle_color; particle->blend=0x44; particle->texture=b; }
+    if(particle) { unsigned char b=*g_part_tex_trail_l04; particle->blend=0x44; particle->texture=b; }
     part_spawn_cloud_pal(moby->position,&temp,5,127,0xB0B0B0,3,40000,1000,1,-0.0004f,0);
     random.q = 0; random.f[2]=0.02f;
     matrix_mul_vec3(&random,&random,moby->rot_rows);
@@ -144,7 +144,7 @@ void homing_rocket_update_pal(Moby *moby) {
     part_spawn_trailing_spark(&trail_motion,&random,0x4F007FFF,0x1FFFFFFF,4,1,20000);
     qcopy(&old_pos,moby->position);
     add_vectors(&temp,&direction,&acceleration);
-    if(target && target->oclass==0xBBC) {
+    if(target && target->oclass==MOBY_CLASS_HOVERBIKE_RACE) {
         FastVecAdd(moby->position,moby->position,&direction);
         FastVecSub(&direction,moby->position,&target_pos);
         threshold=0.5f;
@@ -156,10 +156,10 @@ void homing_rocket_update_pal(Moby *moby) {
     }
     if(!moby->command) goto finish;
     snd_play_from_class_bank(11,0,moby,0xBBC);
-    if(target && target->oclass!=0xBBC) {
+    if(target && target->oclass!=MOBY_CLASS_HOVERBIKE_RACE) {
         life_a=coll_process_hit(moby->position,16,moby,2.0f,0);
         vec_copy(&temp, moby->position);
-        moby_queue_knockback_for_nodes(moby,&temp,g_special_moby_list,life_a,collision,0x30000,3,1,2,1,1);
+        moby_queue_knockback_for_nodes(moby,&temp,g_nearby_mobys_l04,life_a,(int)collision,0x30000,3,1,2,1,1);
     }
     cross[0]=0; cross[4]=-normal.f[2]; cross[8]=normal.f[1]; cross[12]=0;
     cross[1]=normal.f[2]; cross[5]=0; cross[9]=-normal.f[0]; cross[13]=0;
@@ -182,7 +182,7 @@ void homing_rocket_update_pal(Moby *moby) {
     random.q = 0;
     random.f[0]=math_random_float_range(-1,1); random.f[1]=math_random_float_range(-1,1); random.f[2]=math_random_float_range(-1,1);
     vec_copy(&temp, &random);
-    FastVecSub(&camera_motion,g_camera_l04_position,moby->position);
+    FastVecSub(&camera_motion,g_camera_l04.pos,moby->position);
     cam_dist=FastVecLength(&camera_motion);
     camera_motion.f[2]+=cam_dist*0.5f;
     vec_scale_to_length(&temp,&temp,cam_dist*0.004f);
@@ -219,7 +219,7 @@ void homing_rocket_update_pal(Moby *moby) {
             part_spawn_color_blend(moby->position,&colors_b,*ca,*cb,math_random_int_range(17,29),200000);
         }
     }
-    if(g_camera_alignment_value<0.95f && cam_dist>9) {
+    if(g_frame_time_scale_l04<0.95f && cam_dist>9) {
         part_spawn_shockwave_ring_pal(moby,moby->position,&velocity,4,12,127,127,127,32);
         part_spawn_shockwave_ring_pal(moby,moby->position,&velocity,4,20,127,127,127,32);
     }
@@ -228,11 +228,11 @@ void homing_rocket_update_pal(Moby *moby) {
     direction.f[0]=0;
     moby->command=0;
     {
-        CameraSystem *shake=(CameraSystem *)&g_camera_l04_state;
+        CameraSystem *shake=(CameraSystem *)&g_camera_l04;
         if(cam_dist<20) shake->shake[0].amplitude=0.4f-cam_dist*0.0175f;
         else shake->shake[0].amplitude=0.050000012f;
     }
-    camera=(CameraSystem *)&g_camera_l04_state;
+    camera=(CameraSystem *)&g_camera_l04;
     camera->shake[0].frames=21; camera->shake[0].frames_max=0;
     moby_spawn_template_effect(&settings,moby->position,0,0);
     FastVecSub(&random,moby->position,camera->pos);
@@ -247,6 +247,6 @@ destroy:
     DeleteMoby(moby);
     return;
 finish:
-    if(target && target->oclass==0xBBC) return;
+    if(target && target->oclass==MOBY_CLASS_HOVERBIKE_RACE) return;
     if(fast_dec_word_timer(&state->timer_24) || !(unsigned char *)state->owner || vec_distance_xy(moby->position,state->owner->position)>260) DeleteMoby(moby);
 }

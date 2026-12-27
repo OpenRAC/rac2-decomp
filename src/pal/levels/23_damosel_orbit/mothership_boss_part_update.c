@@ -20,13 +20,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct {
-    char prefix[0x18]; u8 enabled, count, kind;
-    char reserved[0x65]; u8 payload[1];
-} DispatchContext;
 typedef struct LvlSlotNode { char prefix[0x1c]; struct LvlSlotNode *next; } LvlSlotNode;
 typedef struct LvlSlotCtx { char prefix[0x50]; LvlSlotNode *head; } LvlSlotCtx;
-extern u8 *g_mothership_crowd_mobys[];
+extern Moby *g_mothership_crowd_mobys[];
 extern float g_mothership_height_thresholds[] __attribute__((sda));
 extern float g_mothership_surface_radius[] __attribute__((sda));
 extern int g_enemy_relocate_count[] __attribute__((sda));
@@ -39,7 +35,7 @@ extern float g_boss_target_pos_a[4] __attribute__((sda));
 extern float g_boss_target_pos_b[4] __attribute__((sda));
 extern float g_boss_joint_world_pos[4] __attribute__((sda));
 extern float g_boss_blended_world_pos[4] __attribute__((sda));
-extern float g_camera_l23_position[];
+extern float g_camera_eye_l23[];
 extern VecQuad g_boss_part_transform_rows[] NOT_SDA;
 extern VecQuad g_light_effect_table NOT_SDA;
 extern VecQuad g_boss_part_zero_quad NOT_SDA;
@@ -55,7 +51,7 @@ extern int g_boss_part_age_counter __attribute__((sda));
 extern int g_boss_part_timer_default __attribute__((sda));
 extern int g_boss_part_timer __attribute__((sda));
 extern int g_counter_effect_active __attribute__((sda));
-extern u8 *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 extern float g_boss_hero_offset_scale_a __attribute__((sda));
 extern float g_boss_hero_offset_scale_b __attribute__((sda));
 extern float g_boss_first_measure_a __attribute__((sda));
@@ -134,7 +130,7 @@ void mothership_boss_part_update_pal(Moby *object)
     char local_position[16] __attribute__((aligned(16)));
     MothershipVars *state = object->pvars;
     char *joint_position;
-    char *enemy;
+    Moby *enemy;
     float height, distance;
     unsigned int mode;
     int was_active;
@@ -155,9 +151,9 @@ void mothership_boss_part_update_pal(Moby *object)
     boss_turn_gun_toward_target_pal((char *)object);
     state->was_active = 0;
     FastVecScale((char *)g_player_target_point, g_hero.moby->rot_rows[2], g_boss_hero_offset_scale_a);
-    FastVecAdd((char *)g_player_target_point, (char *)g_player_target_point, ((char *)g_hero.motion.pos));
+    FastVecAdd((char *)g_player_target_point, g_player_target_point, ((char *)g_hero.motion.pos));
     FastVecScale((char *)g_boss_hit_point, g_hero.moby->rot_rows[2], g_boss_hero_offset_scale_b);
-    FastVecAdd((char *)g_boss_hit_point, (char *)g_boss_hit_point, ((char *)g_hero.motion.pos));
+    FastVecAdd((char *)g_boss_hit_point, g_boss_hit_point, ((char *)g_hero.motion.pos));
     qcopy(state->aim_end,((char *)g_hero.motion.pos));
     mothership_project_point_onto_surface(state->aim_end, 0.0f);
     qcopy(state->aim_start,((Moby *)object)->position);
@@ -172,11 +168,11 @@ void mothership_boss_part_update_pal(Moby *object)
     mothership_update_gun_pick_target((char *)object);
     state->arena_distance = fast_vec_dist((((char *)object->position)), ((char *)g_hero.motion.pos));
     moby_transform_joint_to_world((char *)object, 0x2a, joint_offset);
-    moby_transform_joint_point((char *)object, 0x27, (char *)joint_matrix);
-    FastVecScale((char *)g_boss_joint_world_pos, (char *)joint_matrix, g_boss_joint_vec_scale);
-    FastVecAdd((char *)g_boss_joint_world_pos, (char *)g_boss_joint_world_pos, joint_offset);
+    moby_transform_joint_point((char *)object, 0x27, joint_matrix);
+    FastVecScale((char *)g_boss_joint_world_pos, joint_matrix, g_boss_joint_vec_scale);
+    FastVecAdd((char *)g_boss_joint_world_pos, g_boss_joint_world_pos, joint_offset);
     joint_position = (char *)joint_matrix + 0x30;
-    FastVecSub(blended_position, (char *)g_player_target_point, joint_position);
+    FastVecSub(blended_position, g_player_target_point, joint_position);
     vec_scale_to_length(blended_position, blended_position, g_boss_blend_position_length);
     FastVecAdd((char *)g_boss_blended_world_pos, joint_position, blended_position);
     state->path_is_clear = 0;
@@ -238,15 +234,15 @@ void mothership_boss_part_update_pal(Moby *object)
             qcopy(transform+0x10,&g_boss_part_transform_rows[1]);
             qcopy(transform+0x20,&g_boss_part_transform_rows[2]);
             qzero_nc(transform + 0x30);
-            mat_get_euler_angles((float *)transform, (float *)local_position);
-            SetCamera5Pose((char *)g_camera_l23_position, local_position, 1, 0, 0);
+            mat_get_euler_angles((float *)transform, local_position);
+            SetCamera5Pose((char *)g_camera_eye_l23, local_position, 1, 0, 0);
         } else if (g_boss_fade_duration_frames / 2 - 4 < object->state_time) {
             FadeToBlack(1);
             qcopy((transform + 0x00) ,(((u8 *)object->rot_rows)));
             qcopy((transform + 0x10) ,(((u8 *)object->rot_rows[1])));
             qcopy((transform + 0x20) ,(((u8 *)object->rot_rows[2])));
             qzero_nc(transform + 0x30);
-            mat_get_euler_angles((float *)transform, (float *)local_position);
+            mat_get_euler_angles((float *)transform, local_position);
             FastVecScale(second_position, ((Moby *)object)->rot_rows, -g_boss_part_back_offset_scale_b);
             FastVecAdd(second_position, second_position, (((char *)object->position)));
             mothership_project_point_onto_surface(second_position, 0.0f);
@@ -284,11 +280,11 @@ state3:
 state1:
     mothership_mark_held((char *)object);
     if (flag_set_first_pending(object)) {
-        state->clear_target = (char *)g_boss_target_pos_a;
+        state->clear_target = g_boss_target_pos_a;
         mothership_relatch_first_measure((char *)object, &g_boss_first_measure_b);
         mothership_relatch_second_measure((char *)object, &g_boss_second_measure_a);
     }
-    if (fast_vec_dist(state->aim_start, (char *)g_boss_target_pos_a) < 10.0f)
+    if (fast_vec_dist(state->aim_start, g_boss_target_pos_a) < 10.0f)
         moby_set_state(object, 3, 0);
     else
         FollowWaypointPath_pal((char *)object, state->height_offset);
@@ -335,7 +331,7 @@ state9:
         boss_drift_along_path((char *)object);
         mothership_relatch_second_measure((char *)object, &g_boss_second_measure_b);
         state->timer_598 = PAL_FRAMES(g_boss_part_phase_value);
-        PlayMobySound(6, 0, (char *)object);
+        PlayMobySound(6, 0, object);
     } else if (state->is_rising) {
         if (state->timer_598 <= 0) {
             moby_set_state(object, 10, 1);
@@ -343,7 +339,7 @@ state9:
             if (state->timer_598 == PAL_FRAMES(g_boss_part_phase_value)) {
                 int next;
                 int i;
-                PlayMobySound(0, 0, (char *)object);
+                PlayMobySound(0, 0, object);
                 next = g_boss_part_index;
                 for (i = 0; i < 4; ++i) {
                     char joint_vector[16] __attribute__((aligned(16)));
@@ -351,11 +347,11 @@ state9:
                     char third_position[16] __attribute__((aligned(16)));
                     char extra_position[16] __attribute__((aligned(16)));
 
-                    enemy = (char *)g_mothership_crowd_mobys[next];
-                    moby_set_state((u8 *)enemy, 2, 0);
+                    enemy = g_mothership_crowd_mobys[next];
+                    moby_set_state(enemy, 2, 0);
                     next = (next + 1) % 25;
                     moby_transform_joint_to_world((char *)object, i + 30, joint_vector);
-                    moby_transform_joint_point((char *)object, i + 30, (char *)matrix);
+                    moby_transform_joint_point((char *)object, i + 30, matrix);
                     FastVecScale(local_position, (char *)matrix + 0x20, -16.0f);
                     qcopy_nc(extra_position, joint_vector);
                     mothership_project_point_onto_surface(extra_position, 0.0f);
@@ -364,10 +360,10 @@ state9:
                     FastVecAdd(local_position, local_position, third_position);
                     FastVecAdd(joint_vector, state->aim_start, local_position);
                     mothership_project_point_onto_surface(joint_vector, 0.0f);
-                    qcopy((enemy + 0xc0) ,(((u8 *)object->rot_rows)));
-                    qcopy((enemy + 0xd0) ,(((u8 *)object->rot_rows[1])));
-                    qcopy((enemy + 0xe0) ,(((u8 *)object->rot_rows[2])));
-                    qcopy((enemy + 0x10) ,joint_vector);
+                    qcopy(((char *)enemy->rot_rows[0]) ,(((u8 *)object->rot_rows)));
+                    qcopy(((char *)enemy->rot_rows[1]) ,(((u8 *)object->rot_rows[1])));
+                    qcopy(((char *)enemy->rot_rows[2]) ,(((u8 *)object->rot_rows[2])));
+                    qcopy(((char *)enemy->position) ,joint_vector);
                 }
             }
             fast_dec_word_timer(&state->timer_598);
@@ -388,8 +384,8 @@ state10:
         state->unk_590 = 4;
         moby_set_state(object, 11, 1);
         enable = g_boss_part_enable_value;
-        links = (char **)state->links;
-        children = (char **)state->children;
+        links = state->links;
+        children = state->children;
         for (i = 0; i < 5; ++i) {
             if (*children) {
                 qcopy_nc(*children + 0xc0, *links + 0xc0);
@@ -413,7 +409,7 @@ state11:
         mothership_mark_held((char *)object);
     if (state->is_rising && !state->timer_598 && !state->unk_590) {
         int i;
-        char **children = (char **)state->children;
+        char **children = state->children;
         for (i = 0; i < 5; ++i, ++children) {
             if (*children) {
                 *(int *)(*children + 0x98) = 0;
@@ -423,7 +419,7 @@ state11:
         state->part_cooldown = g_boss_part_cooldown_frames;
         if (object->in_view && state->path_is_clear) {
             moby_set_state(object, 13, 2);
-            g_boss_part_sound_voice = PlayMobySound(8, 4, (char *)object);
+            g_boss_part_sound_voice = PlayMobySound(8, 4, object);
             g_boss_part_mode_flag = 0;
         } else {
             moby_set_state(object, 7, 1);
@@ -475,9 +471,9 @@ state19:
     goto state_default;
 state5:
     if (flag_set_first_pending(object)) {
-        state->clear_target = (char *)g_boss_target_pos_b;
+        state->clear_target = g_boss_target_pos_b;
         mothership_relatch_first_measure((char *)object, &g_boss_first_measure_a);
-    } else if (fast_vec_dist(state->aim_start, (char *)g_boss_target_pos_b) > 1.0f) {
+    } else if (fast_vec_dist(state->aim_start, g_boss_target_pos_b) > 1.0f) {
         FollowWaypointPath_pal((char *)object, state->height_offset);
     } else {
         moby_set_state(object, 17, 2);
@@ -486,10 +482,10 @@ state5:
 state6:
     mothership_mark_held((char *)object);
     if (flag_set_first_pending(object)) {
-        state->clear_target = (char *)g_boss_target_pos_a;
+        state->clear_target = g_boss_target_pos_a;
         mothership_relatch_first_measure((char *)object, &g_boss_first_measure_a);
         mothership_relatch_second_measure((char *)object, &g_boss_second_measure_a);
-    } else if (fast_vec_dist(state->aim_start, (char *)g_boss_target_pos_a) > 1.0f) {
+    } else if (fast_vec_dist(state->aim_start, g_boss_target_pos_a) > 1.0f) {
         FollowWaypointPath_pal((char *)object, state->height_offset);
     } else {
         moby_set_state(object, 16, 2);
@@ -527,11 +523,11 @@ state16:
     goto state_default;
 state20:
     mothership_release_effect_handles((char *)object);
-    if (moby_dispatch_action_by_kind(object, (DispatchContext *)&state->reaction.fade.timer) & 1) {
+    if (moby_dispatch_action_by_kind(object, &state->reaction.fade.timer) & 1) {
         moby_set_state(object, 4, 0);
         g_hero.state.current = HERO_STATE_IDLE;
         cancel_hero_item_animation_pal();
-        release_moby_animation_slot((LvlSlotCtx *)g_hero.moby, (struct LvlSlotNode **)&g_hero.vehicle_hp);
+        release_moby_animation_slot((LvlSlotCtx *)g_hero.moby, &g_hero.vehicle_hp);
         g_hero.giant_clank_high_jump = 0;
         hero_l22_set_move_state_pal(HERO_STATE_IDLE, 1);
         g_charged_l23_blast_timer = 0;
@@ -551,7 +547,7 @@ state_default:
     mothership_tick_timers((char *)object);
     {
         int i;
-        LinkTable *links = (LinkTable *)state->links;
+        LinkTable *links = state->links;
         for (i = 0; i < 5; ++i) {
             if (links->entry[i]) {
                 moby_copy_joint_transform_to_object(object, links->entry[i], i + 1, 0);
@@ -595,7 +591,7 @@ state_default:
         (object->state == 16 || object->state == 12) && g_boss_arena_radius < state->arena_distance) {
         char *attachment = (char *)charged_shot_get_for_owner((int)g_hero.moby) + 0x10;
         height = gravity_get_center_distance(attachment) - g_mothership_surface_radius[0];
-        distance = fast_vec_dist(attachment, (char *)g_boss_target_pos_a);
+        distance = fast_vec_dist(attachment, g_boss_target_pos_a);
         if (distance < g_boss_arena_radius * 0.6f && height < g_boss_surface_height - 2.0f) {
             SpawnExplosion_pal(attachment, 0, 15, 10, 15, 15, 15, 1, 2.0f, 20.0f, 0, 0, 0, 0);
             charged_shot_release((int)g_hero.moby, 1);

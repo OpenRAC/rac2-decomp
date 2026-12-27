@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/snivelak_missile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -11,7 +12,7 @@ extern float math_interpolate_between_limits(s32, s32, float, float);
 extern void vec_store_transformed_entry(void *, s32, void *, float, float);
 extern void math_approach_target_with_braking(void *, float, float, float, float);
 extern u8 *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, float);
-extern u8 g_particle_template[] __attribute__((sda));
+extern Vec4 g_zero_vector_l16 __attribute__((sda));
 extern float g_snivelak_shot_angles __attribute__((sda));
 extern float g_snivelak_shot_times __attribute__((sda));
 extern float g_snivelak_shot_size_factor __attribute__((sda));
@@ -26,10 +27,10 @@ u8 *snivelak_spawn_shot_from_matrix(u8 *owner, SnivelakMatrix *matrix)
     s32 n;
     VecQuad *dst;
     VecQuad *src;
-    obj = CreateMoby(0xF4E);
+    obj = CreateMoby(MOBY_CLASS_SNIVELAK_MISSILE);
     if (obj) {
         scale = math_interpolate_between_limits(0, 15, 0.125f, 0.3f);
-        vec_store_transformed_entry(obj, 0, g_particle_template, scale, 0.0f);
+        vec_store_transformed_entry(obj, 0, &g_zero_vector_l16, scale, 0.0f);
         state = obj->pvars;
         state->sound = -1;
         moby_init_child_from_parent(obj, owner);

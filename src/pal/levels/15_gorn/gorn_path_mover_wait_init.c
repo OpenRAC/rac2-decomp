@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -25,19 +26,9 @@ void gorn_path_mover_wait_init_pal(Moby *moby) {
 
 extern void DrawPath(char *, int, int, int, float, int);
 extern void follower_l05_update_pal(char *);
-typedef struct GornPathPoint {
-    float position[3];
-    float action;
-} GornPathPoint;
-typedef struct GornPath {
-    int count;
-    int pad[3];
-    GornPathPoint points[1];
-} GornPath;
-extern char *g_path_l15_table[];
+extern LevelPath *g_paths_l15[];
 extern void gorn_path_mover_init_pal(char *);
 extern void gorn_path_mover_start_follow_pal(void);
-extern s32 g_ship_damage_effect_count[] __attribute__((sda));
 extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
 extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 
@@ -55,25 +46,25 @@ void gorn_path_mover_update_pal(char *object) {
         }
         gorn_path_mover_init_pal(mover);
         if (state->is_dying != 0) {
-            level_append_object(mover, (void *)gorn_path_mover_start_follow_pal, 0, 0);
+            level_append_object(mover, gorn_path_mover_start_follow_pal, 0, 0);
         }
         DrawPath(mover, state->path, 0x8000FF00, 0x81, 0.75f, 1);
         break;
     case 1: {
-        GornPath *path;
+        LevelPath *path;
         FlightMotion *owner;
         int index;
 
         DrawPath(mover, state->path, 0x8000FF00, 0x81, 0.75f, 1);
         owner = moby_get_motion_data(mover);
-        path = (GornPath *)g_path_l15_table[state->path];
+        path = g_paths_l15[state->path];
         if (follower_has_reached_target(mover) != 0) {
             index = state->point_index;
             state->point_index = index + 1;
             if (index + 1 == path->count - 1) {
                 mover->state = 3;
             } else {
-                float action = path->points[index].action;
+                float action = path->points[index].w;
 
                 if (action != -1.0f) {
                     if ((FloatToInt(action) & 1) != 0) {
@@ -81,7 +72,7 @@ void gorn_path_mover_update_pal(char *object) {
                         mover->state = 2;
                     }
                 }
-                follower_set_push_vector(mover, (char *)&path->points[state->point_index]);
+                follower_set_push_vector(mover, &path->points[state->point_index]);
                 owner->state_timer = 0x196E6B;
             }
         }
@@ -98,7 +89,6 @@ void gorn_path_mover_update_pal(char *object) {
     }
 }
 
-extern void gorn_path_mover_init(char *);
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
 extern void level_set_object_state_field(int arg0, int value);
 
@@ -120,6 +110,6 @@ void gorn_path_mover_init_pal(char *object) {
     vars->point_index = 0;
     vars->unk_270 = 0;
     vars->fire_delay = 0;
-    motion->path_speed = (int)&vars->target_distance;
+    motion->path_speed = &vars->target_distance;
     level_set_object_state_field((int)moby, 0xFFFF);
 }

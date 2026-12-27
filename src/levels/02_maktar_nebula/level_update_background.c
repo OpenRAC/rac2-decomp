@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/gs_packet.h"
 #include "pvars/countdown_explosive.h"
@@ -20,23 +23,23 @@ extern int g_vram_zbuffer_address;
 
 extern char g_level_background_data[];
 
-extern int g_level_background_ptr;
+extern int g_sky_shell_heights_l02;
 
 /* path_enemy_refresh_timer needs a $gp member and an absolute one; the measured
    92-of-96-byte candidate is recorded in nonmatching/levels/func_L02_003CB090.c
    (residue: branch-likely + which register gets the absolute address). */
 
 
-extern char g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 
-extern char *g_matrix_l02_record_table;
+extern Cuboid *g_cuboids_l02;
 
-extern float g_grab_highlight_level __attribute__((sda));
+extern float g_black_fade_l02 __attribute__((sda));
 
 /* Runs the level's background update each frame: the sky when the game state is 2, the normal backdrop otherwise. */
 void level_update_background(void) {
     gfx_resident_table_reset();
-    g_level_background_ptr = (int)g_level_background_data;
+    g_sky_shell_heights_l02 = (int)g_level_background_data;
 
     if (g_current_map_index == LEVEL_MAKTAR_NEBULA)
         sky_update_effects();
@@ -54,26 +57,26 @@ void grab_target_update_highlight(Moby *self) {
 
     if (state->is_lit == 0) {
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {
-            FastVecSub(offset, (float *)g_camera_l02_position,
-                          (float *)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x30));
-            matrix_mul_vec3(offset, offset, (float *)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x40));
+            FastVecSub(offset, g_camera_l02.pos,
+                          (float *)g_cuboids_l02[state->cuboid_index].position);
+            matrix_mul_vec3(offset, offset, (float *)g_cuboids_l02[state->cuboid_index].inverse[0]);
             if (offset[0] > 0.0f) {
                 state->is_lit = 1;
                 timer_start_countdown(1, 10.0f);
             }
         }
     } else {
-        if (g_grab_highlight_level >= 1.0f) {
+        if (g_black_fade_l02 >= 1.0f) {
             hero_reset_position_and_direction((int)g_hero.motion.pos,
-                              (int)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x70), 0, 1);
+                              (int)g_cuboids_l02[state->cuboid_index].rotation, 0, 1);
             g_hero.move_lock_timer = 10;
         }
     }
 }
 
-extern unsigned short *g_entity_group_lists[];
+extern unsigned short *g_moby_group_lists_l02[];
 
-extern unsigned char *g_moby_l02_pool;
+extern Moby *g_moby_pool_start_l02;
 
 /* Answers 1 when the object's group holds an armed 0x9CA entity (class byte 6, state word
    +0x2F6 == 1) that is not being freed (state byte 0xFE or 0xFD). */
@@ -84,12 +87,12 @@ int armed_enemy_has_partner_in_group(Moby *self) {
 
     if (self->group == MOBY_NO_GROUP)
         return 0;
-    groupList = g_entity_group_lists[self->group];
+    groupList = g_moby_group_lists_l02[self->group];
     if (groupList == 0)
         return 0;
     entry = groupList;
     do {
-        entity = g_moby_l02_pool + ((*entry & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[*entry & 0x7FFF];
         if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED && entity->oclass == 0x9CA /* moby class 2506 */ &&
             entity->behavior == 6 && *(short *)(entity->pvars + 0x2F6) == 1)
             return 1;
@@ -97,7 +100,7 @@ int armed_enemy_has_partner_in_group(Moby *self) {
     return 0;
 }
 
-extern int g_group_max_index __attribute__((sda));
+extern int g_moby_group_count_l02 __attribute__((sda));
 
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
@@ -127,7 +130,7 @@ void armed_enemy_find_partner(Moby *self) {
         state->unk_2FA =
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->partner = state->aim.moby;
-    } else if (arena_take_enemy_quota((int)self->parent, self->oclass) != 0) {
+    } else if (arena_take_enemy_quota((int)self->parent, self->oclass) != MOBY_CLASS_RATCHET) {
         state->unk_2F6 = 1;
         state->unk_2FA =
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
@@ -154,13 +157,13 @@ void armed_enemy_find_partner(Moby *self) {
     } else {
         nearestDist = 1000.0f;
         nearestEntity = 0;
-        for (entry = g_entity_group_lists[self->group];
+        for (entry = g_moby_group_lists_l02[self->group];
              self->group != MOBY_NO_GROUP &&
-             self->group <= g_group_max_index && entry != 0 &&
+             self->group <= g_moby_group_count_l02 && entry != 0 &&
              ((entry != 0 && (short)entry[-1] >= 0) ||
-              entry == g_entity_group_lists[self->group]);
+              entry == g_moby_group_lists_l02[self->group]);
              entry++) {
-            entity = g_moby_l02_pool + ((*entry & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l02[*entry & 0x7FFF];
             if (entity == 0)
                 break;
             if (entity->state != MOBY_FREE) {

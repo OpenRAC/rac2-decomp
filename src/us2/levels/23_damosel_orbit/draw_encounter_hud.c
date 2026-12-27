@@ -27,7 +27,7 @@ typedef union ColorView {
 } ColorView;
 
 extern char *g_hud_l23_sprite_base;
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 extern float g_hud_label_y_scale __attribute__((sda));
 extern float g_hud_label_x_position __attribute__((sda));
 extern float g_hud_scale_y MACRO_ADDR;
@@ -135,7 +135,7 @@ int L23_DrawEncounterHud_us2(void) {
     char *text;
     ColorView color;
     unsigned short panel[16];
-    char *state = *(char **)(g_mothership_boss_moby + 0x68);
+    char *state = g_mothership_boss_moby->pvars;
     int x, y, right, width, width2;
     int one, one2;
     float half, half2, unit, round;

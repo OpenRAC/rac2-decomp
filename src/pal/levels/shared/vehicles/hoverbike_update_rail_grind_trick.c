@@ -1,5 +1,7 @@
+#include "names.h"
 /* hoverbike_update_rail_grind_trick_pal, the PAL copy of hoverbike_update_rail_grind_trick: the same C, where rename homing_rocket_spawn becomes homing_rocket_spawn_pal; lit 0.010000001f becomes 0.008333334f. */
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
@@ -16,7 +18,7 @@ extern RaceChallengeEntry g_race_challenge_table[];
 extern int g_current_race_index __attribute__((sda));
 extern int g_race_trick_state __attribute__((sda));
 extern PadState g_pad_state;
-extern char g_hoverbike_trick_offset_vec[];
+extern CameraSystem g_camera_l04;
 extern void level_clear_leftover_flag(void *);
 /* The EE passes the float arguments in their own registers; listing the 0x22 ahead of the 0.0f
    keeps both banks in order and gives retail's argument setup. */
@@ -159,7 +161,7 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
             s->boost_slot = -1;
         }
     }
-    ApproachValue((float *)&s->route_point[0], 0.0f, PAL_SPEED(PER_SEC_SQ(30)));
+    ApproachValue(s->route_point, 0.0f, PAL_SPEED(PER_SEC_SQ(30)));
     if (s->route_point[0] != 0.0f) {
         ApproachValue((float *)&s->route_point[1], s->route_point[0], PAL_SPEED(PER_SEC_SQ(114)));
     } else {
@@ -184,7 +186,7 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
         homing_rocket_spawn_pal((u8 *)s->owner, point, self, yaw, pitch, 0.0f, yaw, pitch);
         s->has_crashed = 2;
     }
-    FastVecScale(offset, g_hoverbike_trick_offset_vec, s->route_point[1]);
+    FastVecScale(offset, g_camera_l04.matrix[1], s->route_point[1]);
     FastVecAdd(offset, offset, self->position);
     level_clear_leftover_flag(self);
     {

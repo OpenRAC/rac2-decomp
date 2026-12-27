@@ -14,7 +14,7 @@
 
 /* The colours are one block: element 0 is the one-instruction load the delay slot
  * can take, while +4/+8/+12 are the backend's two-instruction form. */
-extern int g_game_time[] __attribute__((sda));
+extern int g_level_frame_count[] __attribute__((sda));
 extern int g_thermanator_beam_colors[] __attribute__((sda));
 
 extern float game_get_override_value(float);
@@ -110,7 +110,7 @@ void thermanator_update_us2(Moby *moby)
             } else {
                 part_spawn_flying_chunk_a((int)moby, vars->position, launch_velocity);
             }
-            snd_play_from_class_bank(1, 0, (char *)moby, 0xFB0);
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (vars->reverse) {
                 vars->countdown = 14;
             } else {
@@ -134,7 +134,7 @@ void thermanator_update_us2(Moby *moby)
             } else {
                 part_spawn_flying_chunk_a((int)moby, vars->position, spread);
             }
-            snd_play_from_class_bank(1, 0, (char *)moby, 0xFB0);
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (vars->reverse) {
                 vars->countdown = 14;
             } else {
@@ -172,8 +172,8 @@ void thermanator_update_us2(Moby *moby)
         vars->smoothed = vars->fraction;
     }
 
-    gauge_color_a = gfx_blend_colors_by_cycle(g_game_time[0], 90, g_thermanator_beam_colors[0], g_thermanator_beam_colors[1]);
-    gauge_color_b = gfx_blend_colors_by_cycle(g_game_time[0], 90, g_thermanator_beam_colors[2], g_thermanator_beam_colors[3]);
+    gauge_color_a = gfx_blend_colors_by_cycle(g_level_frame_count[0], 90, g_thermanator_beam_colors[0], g_thermanator_beam_colors[1]);
+    gauge_color_b = gfx_blend_colors_by_cycle(g_level_frame_count[0], 90, g_thermanator_beam_colors[2], g_thermanator_beam_colors[3]);
     if (vars->smoothed >= 0.0f && vars->smoothed <= 1.0f) {
         gauge_popup_show(0, gauge_color_a, gauge_color_b, vars->smoothed);
     }

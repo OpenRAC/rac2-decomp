@@ -37,7 +37,7 @@ void attachment_update_record_pal(u8 *node)
         math_fabs(*(float *)(node + 0x44)) < 0.005f &&
         math_fabs(*(float *)(node + 0x48)) < 0.005f) {
         if (node[1] != 0)
-            moby_detach_manipulator((char *)owner, (char *)node);
+            moby_detach_manipulator(owner, node);
     } else {
         angles = (float *)(node + 0x40);
         position = (VecQuad *)(node + 0x70);

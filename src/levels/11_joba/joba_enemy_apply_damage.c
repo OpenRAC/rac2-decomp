@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -19,16 +20,6 @@ extern s32 arena_get_fighter_count(s32 arg0);
 extern s32 g_joba_max_fighter_count __attribute__((sda));
 
 extern s32 g_joba_attack_random_range __attribute__((sda));
-
-extern f32 g_l11_unused_float;
-
-extern void joba_beams_update(u8 *arg0);
-
-
-extern void joba_beams_draw(u8 *arg0);
-
-extern void UpdateJobaFourFramePoses(u8 *arg0);
-
 
 /* The prototype returns a value: that keeps $v0 busy after the call, as the retail has it. */
 
@@ -106,7 +97,6 @@ void joba_enemy_choose_attack_state(u8 *moby_arg) {
     }
 }
 
-
 extern void enemy_init_state(u8 *a0, s32 a1, s32 a2);
 
 extern void security_robot_init(u8 *a0, s32 a1, s32 a2);
@@ -120,7 +110,6 @@ extern void drone_init_state(u8 *a0, s32 a1, s32 a2);
 extern void path_mover_reset(u8 *a0, s32 a1);
 
 extern u32 g_joba_child_offset_step __attribute__((sda));
-
 
 /* Places the measured point on the state's three vertices, then walks them: each one gets
    its angle to the shared origin and the class call its identifier names. */
@@ -178,23 +167,23 @@ void joba_place_child_mobys(u8 *moby_arg) {
         part->rot[3] = 0;
         euler_rotation_basis(part->rot_rows, part->rot);
         switch (part->oclass) {
-        case 0xD98: /* moby class 3480 */
+        case MOBY_CLASS_SECURITY_ROBOT: /* moby class 3480 */
             security_robot_init(part, offset_total, 0);
             break;
-        case 0xDCF: /* moby class 3535 */
+        case MOBY_CLASS_SMASHER_ROBOT: /* moby class 3535 */
             smasher_robot_init(part, offset_total, 0);
             break;
-        case 0xDF4: /* moby class 3572 */
+        case MOBY_CLASS_FLAMETHROWER_ROBOT: /* moby class 3572 */
             flamethrower_robot_init(part, offset_total, 0);
             break;
-        case 0xDF7: /* moby class 3575 */
+        case MOBY_CLASS_DRONE: /* moby class 3575 */
             part->position[2] += 0.5f;
             drone_init_state(part, FloatToInt((f32)offset_total * PER_SEC(10)), 0);
             break;
-        case 0xDF9: /* moby class 3577 */
+        case MOBY_CLASS_JOBA_COMBAT_ACTOR: /* moby class 3577 */
             path_mover_reset(part, offset_total);
             break;
-        case 0xD37: /* moby class 3383 */
+        case MOBY_CLASS_FLYING_ENEMY_2: /* moby class 3383 */
             enemy_init_state(part, offset_total, 0);
             break;
         }

@@ -7,7 +7,7 @@
 /* Every 60th frame draws two new table indices into the state; then combines each table vector with the object matrix and stores the two results in the state. */
 
 
-extern s32 g_frame_l18_counter;
+extern s32 g_level_frame_count_l18;
 
 extern u8 g_emitter_offset_vectors[];
 
@@ -23,7 +23,7 @@ void banner_pick_table_vectors(Moby *moby) {
     u8 *moby_matrix;
     VecQuad point;
     s32 i;
-    s32 frame = g_frame_l18_counter;
+    s32 frame = g_level_frame_count_l18;
     s32 frame_in_cycle = frame % 60;
 
     pvars = moby->pvars;

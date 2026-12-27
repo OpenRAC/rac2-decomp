@@ -1,14 +1,16 @@
 #include "common.h"
+#include "structs/point_light.h"
+#include "globals/request_queue.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/math.h"
 #include "game/ui.h"
 #include "structs/disc_table.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 #include "globals/hero_moby_default.h"
 
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 extern char g_ram_end[];
 extern int g_packet_buffer_size[] __attribute__((sda));
 extern char g_free_memory_start[];
@@ -66,32 +68,32 @@ int iop_send_block(int source, int destination, int length)
 /* Works out where each big memory area starts and stores the addresses in one table. */
 void InitMemSlots(void)
 {
-    int *state = (int *)&g_loader_memory;
+    LevelMemory *memory = &g_level_memory;
     unsigned int start, size;
 
-    memset(state, 0, 0x9C);
-    state[0] = 0;
-    state[1] = 0x100000;
+    memset(memory, 0, 0x9C);
+    memory->ram_start = 0;
+    memory->program = 0x100000;
     start = ((unsigned int)g_free_memory_start + 0x3FFF) & ~0x3FFF;
-    state[2] = start;
-    state[3] = start;
+    memory->start = start;
+    memory->draw_lists[0] = start;
     size = g_packet_buffer_size[0];
-    state[4] = state[3] + size;
-    state[5] = state[4] + size;
-    state[6] = state[5] + state[1];
-    state[0x84 / 4] = (unsigned int)g_memory_areas_top - 0x8000;
-    state[0x80 / 4] = state[0x84 / 4] - 0x40000;
-    state[0x7C / 4] = state[0x80 / 4] - 0x64000;
-    state[0x78 / 4] = state[0x7C / 4] - 0x2C000;
-    state[0x74 / 4] = state[0x78 / 4] - 0x8000;
-    state[0x68 / 4] = state[6];
-    state[0x88 / 4] = (unsigned int)g_ram_end - 0x4000;
-    state[0x70 / 4] = state[0x74 / 4] - 0x14000;
-    state[0x6C / 4] = state[0x70 / 4];
-    state[0x8C / 4] = 0x07000000;
-    state[0x90 / 4] = 0x07100000;
-    state[0x94 / 4] = 0x07180000;
-    state[0x98 / 4] = 0x07200000;
+    memory->draw_lists[1] = memory->draw_lists[0] + size;
+    memory->work = memory->draw_lists[1] + size;
+    memory->assets = memory->work + memory->program;
+    memory->ui_end = (unsigned int)g_memory_areas_top - 0x8000;
+    memory->ui = memory->ui_end - 0x40000;
+    memory->unk_7C = memory->ui - 0x64000;
+    memory->armor_class = memory->unk_7C - 0x2C000;
+    memory->wrench_class = memory->armor_class - 0x8000;
+    memory->end = memory->assets;
+    memory->stack = (unsigned int)g_ram_end - 0x4000;
+    memory->ship_class = memory->wrench_class - 0x14000;
+    memory->classes = memory->ship_class;
+    memory->debug[0] = 0x07000000;
+    memory->debug[1] = 0x07100000;
+    memory->debug[2] = 0x07180000;
+    memory->debug[3] = 0x07200000;
 }
 
 extern int sceDmaReset(int);
@@ -132,7 +134,7 @@ extern char g_str_rebooted_iop[];   /* "Rebooted IOP" */
 extern char g_str_loaded_irx_modules[];   /* "loaded irx modules" */
 extern char g_iop_send_dma_block[];
 extern char g_gs_transfer_buffer[];
-extern char g_loader_movie[];
+extern RequestQueue g_request_queue;
 extern int g_widescreen_flag[] __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
@@ -151,7 +153,7 @@ void InitOnce(void)
     char buffer[2048];
     char *image;
     char *scratch;
-    int *state;
+    LevelMemory *memory;
     int handle;
     int mode;
 
@@ -214,7 +216,7 @@ void InitOnce(void)
     iop_init_remote_buffer_server();
     sce_cd_disk_ready(0);
     pad_init_ports();
-    state = (int *)&g_loader_memory;
+    memory = &g_level_memory;
     g_iop_block_table[0] = -1;
     g_iop_block_table[12] = -1;
     g_vram_iop_offset = 0;
@@ -224,7 +226,7 @@ void InitOnce(void)
     g_iop_block_table[30] = 0x140000;
     g_iop_block_table[31] = 0x1D0000;
     g_iop_block_table[32] = 0x1E0000;
-    g_iop_block_table[1] = state[0x78 / 4];
+    g_iop_block_table[1] = memory->armor_class;
     g_hero_moby_default.audio = -1;
     g_hero_moby_default.format = -1;
     sce_cd_disk_ready(0);
@@ -254,7 +256,7 @@ void InitOnce(void)
     tex_load_pif_from_disc_table();
     T1_MODE = 0x82;
     T1_COUNT = 0;
-    req_reset_queue(g_loader_movie);
+    req_reset_queue(&g_request_queue);
 }
 
 /* Calls cam_init_scene_state, which fills the lighting data block. */
@@ -291,8 +293,8 @@ typedef struct {
 } LightSlot;
 
 extern char g_light_buffers[];
-extern char g_dynamic_lights[];
-extern char g_dynamic_light_states[];
+extern PointLight g_point_lights[];
+extern char g_point_light_states[];
 
 /* Adds a point light with the given position, range, radius and color. Returns its slot number, or -1 if all 8 slots are used. */
 int gfx_add_point_light(float *position, float range, float radius, int color)
@@ -302,15 +304,15 @@ int gfx_add_point_light(float *position, float range, float radius, int color)
     int i;
 
     for (i = 0; i < 8; i++) {
-        if (((LightSlot *)g_dynamic_light_states)[i].active == 0) {
+        if (((LightSlot *)g_point_light_states)[i].active == 0) {
             break;
         }
     }
     if (i == 8) {
         return -1;
     }
-    def = (LightDef *)(g_dynamic_lights + (i << 5));
-    slot = (LightSlot *)(g_dynamic_light_states + i * 0x30);
+    def = (LightDef *)&g_point_lights[i];
+    slot = (LightSlot *)(g_point_light_states + i * 0x30);
     qcopy(def->position, position);
     def->range = range;
     def->color[0] = IntToFloat(color & 0xFF) * 0.0078125f;
@@ -323,16 +325,15 @@ int gfx_add_point_light(float *position, float range, float radius, int color)
     return i;
 }
 
-extern char g_dynamic_lights[];
-extern char g_dynamic_light_states[];
+extern char g_point_light_states[];
 
 /* Frees a point light slot and clears its data. */
 void gfx_free_point_light(int index) {
     if ((unsigned int)index >= 8)
         return;
     gfx_flush_light_part_indices(index);
-    FastMemZero16((void *)(g_dynamic_lights + (index << 5)), 0x20);
-    FastMemZero16((void *)(g_dynamic_light_states + index * 0x30), 0x30);
+    FastMemZero16(&g_point_lights[index], 0x20);
+    FastMemZero16((void *)(g_point_light_states + index * 0x30), 0x30);
 }
 
 /* Splits the light's data into its three sections and records where each one starts and how long it is. */
@@ -341,7 +342,7 @@ void CreatePointLight(int index)
     unsigned char *record = g_light_part_records + index * 0x30;
     unsigned short *position = *(unsigned short **)(record + 0xC);
     unsigned short *end = position + 0x200;
-    LightDef *def = &((LightDef *)g_dynamic_lights)[index];
+    LightDef *def = (LightDef *)&g_point_lights[index];
     ParserScratch *scratch = (ParserScratch *)def->position;
     ParserScratch scratchCopy;
     qcopy(&scratchCopy, scratch);

@@ -38,7 +38,7 @@ typedef struct SecurityRobot3Vars {
 } SecurityRobot3Vars;
 
 extern char *part_spawn_flying_fragment_pal(char *, int, char *, char *, int, int, float *, void *, void *, float);
-extern char g_zero_l02_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
 
 /* Drops the item the robot holds: spawns a debris effect at it (when visible), marks it spawned
    and clears the held-item pointer (PAL copy of security_robot_destroy_held_item). */
@@ -49,10 +49,10 @@ void security_robot_destroy_held_item_pal(Moby *self, VecQuad *pos) {
 
     *(VecQuad *)copy = *pos;
     if (self->in_view != 0) {
-        vec_random_direction((char *)vec, 0.120000005f, PAL_SPEED(PER_SEC(10)));
-        FastVecAdd(vec, vec, g_zero_l02_vector);
-        part_spawn_flying_fragment_pal(self, 0x9D8, ((char *)(void *)state->child) + 0x10, ((char *)(void *)state->child) + 0xF0,
-                    0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.004f);
+        vec_random_direction(vec, 0.120000005f, PAL_SPEED(PER_SEC(10)));
+        FastVecAdd(vec, vec, &g_zero_vector_l02);
+        part_spawn_flying_fragment_pal(self, 0x9D8, ((char *)state->child) + 0x10, ((char *)state->child) + 0xF0,
+                    0, 0, vec, &g_zero_vector_l02, &g_zero_vector_l02, 0.004f);
     }
     DeleteMoby((void *)state->child);
     state->child = 0;
@@ -61,8 +61,6 @@ void security_robot_destroy_held_item_pal(Moby *self, VecQuad *pos) {
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
-extern u16 *g_group_id_lists[];
-extern u8 *g_moby_l11_table __attribute__((sda));
 
 /* security_robot_destroy_held_item is in security_robot_destroy_held_item.c: PAL's level 11 has other code at its place,
    so the calls to it from this unit go through its symbol. */

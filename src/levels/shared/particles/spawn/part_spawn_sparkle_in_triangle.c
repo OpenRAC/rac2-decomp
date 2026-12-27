@@ -1,3 +1,4 @@
+#include "names.h"
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "common.h"
 #include "structs/particle.h"
@@ -16,7 +17,7 @@ extern int g_sparkle_lifetime_max[] __attribute__((sda));
 extern int g_sparkle_l16_color __attribute__((sda));
 extern int g_sparkle_field_b[] __attribute__((sda)); /* the colour of its other end (assumed) */
 extern SparkleTriangle g_sparkle_triangle; /* as the moby sees it */
-extern char g_particle_template[] __attribute__((sda)); /* the velocity */
+extern Vec4 g_zero_vector_l16 __attribute__((sda)); /* the velocity */
 
 /* Spawns a sparkle that rises from a random place in a triangle on a moby. */
 void part_spawn_sparkle_in_triangle(Moby *moby)
@@ -62,7 +63,7 @@ void part_spawn_sparkle_in_triangle(Moby *moby)
     FastVecAdd(position, position, part);
     matrix_mul_vec3(position, position, matrix);
     FastVecAdd(position, position, moby_position);
-    particle = part_spawn_trail_2(position, g_particle_template, life, gravity);
+    particle = part_spawn_trail_2(position, &g_zero_vector_l16, life, gravity);
     if (particle != 0) {
         particle->color = g_sparkle_l16_color;
         *(s32 *)&particle->size = g_sparkle_field_b[0];

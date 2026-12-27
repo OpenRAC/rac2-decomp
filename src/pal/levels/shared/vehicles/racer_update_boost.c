@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "moby_classes.h"
 
 extern int GetFirstMobyInGroup(void *out, int group, int include_inactive, int only_inactive);
 extern int GetNextMobyInGroup(void *out_moby, struct Moby *moby, int include_inactive, int only_inactive);
@@ -42,11 +43,11 @@ typedef struct RacerVars {
     /* 0x714 */ s32 sound;
 } RacerVars;
 
-extern signed char *g_moby_l04_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern void racer_release_sound_handles(int, unsigned char *);
 /* Integer and float arguments keep their order within each EE register bank. */
-extern int g_game_tick_counter[] __attribute__((sda));
-extern float g_projection_scale_float;
+extern int g_level_frame_count_l04[] __attribute__((sda));
+extern float g_fov_tangent_l04;
 extern void moby_trail_add_copy(void *, float, int, int);
 extern void UpdateViewContext(void);
 extern void set_identity_matrix(void *);
@@ -54,10 +55,6 @@ extern void set_identity_matrix(void *);
 typedef unsigned char BatchA_A04_u8;
 
 typedef unsigned int BatchA_A04_u32;
-
-extern BatchA_A04_u32 g_current_map_index[] __attribute__((sda));
-
-extern BatchA_A04_u8 g_game_flag_table[];
 
 /* Steps the record's phase at +0x1FC down by 0.1 (wrapping up by 8 once it reaches -8) and
    draws the effect with it. */
@@ -70,10 +67,9 @@ BatchA_A04_u32 race_get_course_win_count(BatchA_A04_u8 *a0);
 /* A04-table-select family, incrementing form: bumps the state-selected byte */
 /* shared native body of family A04-table-select: reads the state-selected byte */
 /* A04-table-select family, incrementing form (second slot pair) */
-extern BatchA_A04_u8 *g_particle_record_pool __attribute__((sda));
 
 /* Sweeps the 0x800 packed 64-byte records, redrawing the four live kinds */
-extern signed char *g_moby_l04_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 
 /* Retail reaches its record base off $gp (a small-data symbol), and the three
    state words at 0x48 of the record and of the indexed record. */
@@ -92,7 +88,6 @@ void part_l04_spawn_burst_pal(VecQuad *position, VecQuad *direction, int count, 
 
 extern void racer_emit_exhaust_particles();
 
-
 /* The five floats come first and the two ints last: the floats then go to
    f12-f16 and the ints to a1 and a2, and the int argument is set up after
    the float ones, as the retail code has it. */
@@ -103,7 +98,6 @@ extern void racer_emit_exhaust_particles();
    and handed to the particle scheduler, and a row that sinks too far is lifted
    back to the floor. */
 void racer_emit_exhaust_particles(char *a0);
-
 
 /* Releases the callback records this moby still holds: every handle slot that is set
    names a record of the callback table, and the one that belongs to this moby is
@@ -131,7 +125,7 @@ void racer_update_boost_pal(Moby *moby)
     float wave, active, angle, sine, radius;
     unsigned int color;
     angle = IntToFloat(period);
-    red = g_game_tick_counter[0] % period;
+    red = g_level_frame_count_l04[0] % period;
     {
         float phase = (float)red;
         wave = FastSin(((phase / angle) * 2.0f) * PI + -PI);
@@ -191,13 +185,13 @@ void racer_update_boost_pal(Moby *moby)
         view_angle *= DEG_PER_SEC(30);
         sine = FastSin(view_angle);
         sine /= FastCos(view_angle);
-        g_projection_scale_float = sine;
+        g_fov_tangent_l04 = sine;
         UpdateViewContext();
     }
     if (vars->group_25C != -1) {
         GetFirstMobyInGroup(&item, vars->group_25C, 0, 0);
         if (item) do {
-            if (item->oclass == 0xa99) {
+            if (item->oclass == MOBY_CLASS_ROTATING_EFFECT) {
                 data = item->pvars;
                 FastVecSub(delta, item->position, moby->position);
                 if (*data == 0 && vars->unk_33C < 3 && vector_length_sq(delta) < 1.0f) {
@@ -218,8 +212,8 @@ void racer_update_boost_pal(Moby *moby)
             high |= green << 8;
             color = high | red;
             do {
-                if (other->oclass == 0x474) radius = 1.25f;
-                else if (other->oclass == 0xcef) radius = 3.75f;
+                if (other->oclass == MOBY_CLASS_HOVERBOARD_BOOST_PAD) radius = 1.25f;
+                else if (other->oclass == MOBY_CLASS_CHILD_MOBY_STREAM) radius = 3.75f;
                 else goto next;
                 other->flags |= MOBY_GLOWS;
                 other->glow_color = color;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -22,7 +23,7 @@ extern void SetDeathBits_pal(void *, int, int);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers_pal(char *);
-extern char *g_path_table[];
+extern LevelPath *g_paths[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
@@ -33,7 +34,7 @@ void flyer_update_states_pal(Moby *self)
     char *data = self->pvars;
     int flags, voice, i;
     VoicePoolRow *sound;
-    char *path;
+    LevelPath *path;
     float target[4], delta[4];
     float wobble, height, saved_height;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
@@ -122,18 +123,18 @@ void flyer_update_states_pal(Moby *self)
         }
         break;
     case 4:
-        path=g_path_table[*(int *)(data + 0x294)];
-        if (*(int *)(data + 0x298)>=*(int *)path) {
+        path=(char *)g_paths[*(int *)(data + 0x294)];
+        if (*(int *)(data + 0x298)>=path->count) {
             *(int *)(data + 0x294)=-1;
             *(float *)(data + 0x28C)=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
         } else {
-            qcopy(target,path+0x10+*(int *)(data + 0x298)*16);
+            qcopy(target,(char *)&path->points[*(int *)(data + 0x298)]);
             FastVecSub(delta,target,self->position);
             vec_scale_to_length(delta,delta,*(float *)(data + 0x1C0));
             FastVecAdd(self->position,self->position,delta);
             if (vec_distance_xy(self->position,target)<0.5f) (*(int *)(data + 0x298))++;
-            if (*(int *)(data + 0x298)>=*(int *)path-6 && *(float *)(data + 0x1C0)>=0.120000005f)
+            if (*(int *)(data + 0x298)>=path->count-6 && *(float *)(data + 0x1C0)>=0.120000005f)
                 *(float *)(data + 0x1C0)-=0.0032000002f;
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;

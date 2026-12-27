@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "enums/hero_state.h"
 #include "structs/hero.h"
@@ -51,7 +52,7 @@ void part_l18_spawn_random_burst_pal(Moby *self) {
     }
 }
 
-extern float g_camera_l18_position[];
+extern CameraSystem g_camera_l18;
 extern int g_ring_effect_count_table __attribute__((sda));
 extern int g_ring_effect_arg_a __attribute__((sda));
 extern int g_ring_effect_arg_b __attribute__((sda));
@@ -63,12 +64,12 @@ extern void water_init_object_pal(void *), water_update_controller_pal(void *);
 /* Updates a ring of linked effects (moby class 3929) by calling the shared effect code for the current state. It does nothing while the hero is in a special mode. (PAL version) */
 void effect_ring_update_pal(Moby *moby) {
     DamoselEffectRingVars *vars;
-    u8 *hero = g_hero.ship_moby;
+    Moby *hero = g_hero.ship_moby;
     int args[13], count;
-    if (hero && *(short *)(hero + 0xAA) == 0x45 && hero[0x20] != 0xFE && hero[0x20] != 0xFD && g_hero.state.current == HERO_STATE_RIDE) return;
+    if (hero && hero->oclass == 0x45 && hero->state != 0xFE && hero->state != 0xFD && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
-    if (vars->count && moby->state && vars->region != -1 && !coll_point_inside_region(g_camera_l18_position, vars->region)) return;
+    if (vars->count && moby->state && vars->region != -1 && !coll_point_inside_region(g_camera_l18.pos, vars->region)) return;
     count = 1;
     if (vars->count_table_row != -1) count = (&g_ring_effect_count_table)[vars->count_table_row];
     count += vars->count;

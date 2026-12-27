@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -17,8 +19,8 @@ extern int g_sparkle_kind_min __attribute__((sda));
 extern int g_sparkle_kind_ranges[] __attribute__((sda));
 extern int g_sparkle_count __attribute__((sda));
 extern float g_sparkle_camera_offset[4] __attribute__((sda));
-extern char g_camera_l00_position[];
-extern float g_default_vector[4];
+extern CameraSystem g_camera_l00;
+extern Vec4 g_zero_vector_l00;
 
 /* Spawns a sparkle at a fixed place in front of the camera and a few more around it, which all fly the same way. */
 void part_spawn_camera_sparkles(void)
@@ -27,11 +29,11 @@ void part_spawn_camera_sparkles(void)
     int i = 0;
     u8 life, spin;
 
-    matrix_mul_vec3(center, g_sparkle_camera_offset, g_camera_l00_position + CAMERA_MATRIX_OFFSET);
-    FastVecAdd(center, center, (float *)g_camera_l00_position);
+    matrix_mul_vec3(center, g_sparkle_camera_offset, (char *)((u8 *)&g_camera_l00 + 0x140 + (CAMERA_MATRIX_OFFSET) * 1));
+    FastVecAdd(center, center, g_camera_l00.pos);
     life = math_random_int_range(g_sparkle_kind_min, g_sparkle_kind_ranges[0]);
     spin = math_random_int_below(255);
-    part_spawn_hero_relative(center, g_default_vector, g_sparkle_color_a, g_sparkle_size_a, life, spin, 0);
+    part_spawn_hero_relative(center, &g_zero_vector_l00, g_sparkle_color_a, g_sparkle_size_a, life, spin, 0);
     vec_random_direction(velocity, g_explosion_l00_speed_min * (1.0f / 60.0f),
                          g_explosion_l00_speed_max * (1.0f / 60.0f));
     while (i < g_sparkle_count) {
@@ -61,7 +63,7 @@ void part_spawn_two_colored_sparkles(Moby *moby, void *position)
     float velocity[4];
     void *moby_velocity = moby->pvars;
     u8 life = math_random_int_range(g_two_color_sparkle_kind_min, g_two_color_sparkle_kind_ranges[0]);
-    int *color = &g_two_color_sparkle_colors[moby->command][0];
+    int *color = g_two_color_sparkle_colors[moby->command];
     int *second_color;
     u8 spin = math_random_int_below(255);
 

@@ -11,8 +11,8 @@ extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern void transform_vector(char *, char *, char *);
 extern void draw_world_quad(char *, char *, int);
-extern char g_camera_position_vec[];
-extern float g_billboard_quad_table[16] SDATA(D_001AA310);
+extern Vec4 g_camera_eye_alt;
+extern float g_billboard_corners_alt[16] SDATA(D_001AA310);
 
 /* Draws a single camera-facing quad of the given color near a position. */
 void gfx_l00_draw_billboard_quad(char *source, int color, float alpha, float distance)
@@ -30,8 +30,8 @@ void gfx_l00_draw_billboard_quad(char *source, int color, float alpha, float dis
     up[2] = 1.0f;
     up[3] = 1.0f;
     work.tex0 = GetEffectTextureDescriptor(0xB);
-    work.alpha = 0x0000008000000048LL;
-    work.tex1 = 0x0000FF9000000260LL;
+    work.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    work.tex1 = GS_TEX1_SMOOTH;
     work.clamp = 5;
     work.uv[0][0] = 0.0f;
     work.uv[0][1] = 0.0f;
@@ -42,7 +42,7 @@ void gfx_l00_draw_billboard_quad(char *source, int color, float alpha, float dis
     work.uv[3][0] = 1.0f;
     work.uv[3][1] = 1.0f;
     qcopy(position, source);
-    FastVecSub(basis, g_camera_position_vec, position);
+    FastVecSub(basis, &g_camera_eye_alt, position);
     vec_scale_to_length(basis, basis, 1.0f);
     FastVecCross(basis + 0x10, basis, (char *)up);
     vec_scale_to_length(basis + 0x10, basis + 0x10, 1.0f);
@@ -53,7 +53,7 @@ void gfx_l00_draw_billboard_quad(char *source, int color, float alpha, float dis
     work.colors[2] = color;
     work.colors[1] = color;
     work.colors[0] = color;
-    table = (char *)g_billboard_quad_table;
+    table = (char *)g_billboard_corners_alt;
     p = &work;
     for (i = 3; i >= 0; i--) {
         FastVecScale(p, table, alpha);

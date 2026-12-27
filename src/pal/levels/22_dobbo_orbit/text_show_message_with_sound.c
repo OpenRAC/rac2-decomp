@@ -4,26 +4,18 @@
 #include "vector_math.h"
 #include "game/audio.h"
 
-
 #include "structs/hero.h"
-extern void *moby_get_hit(void *a0, s32 a1, s32 a2);
+extern Impact *moby_get_hit(void *a0, s32 a1, s32 a2);
 extern void part_spawn_explosion_with_sparks_pal(u8 *a0, void *a1, s32 a2, f32 f12, f32 f13);
 extern void part_spawn_masked_debris_pal(char *a0, s32 a1, f32 *a2, u8 a3, f32 f12, f32 f13, f32 f14,
                         f32 f15);
 extern void DeleteMoby(char *a0);
-extern s32 g_trigger_event_list_head __attribute__((sda));
-extern u8 g_unused_level_byte __attribute__((sda));
-extern s32 g_trigger_event_flag __attribute__((sda));
-extern s32 g_unused_l22_level_word __attribute__((sda));
-extern void text_show_message_with_sound(s32, s32, s32);
-extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
-extern f32 g_space_ship_param_y __attribute__((sda));
 extern void DeleteMoby(char *a0);
 
 /* Shows a text message with a sound at the object and starts its effect. Does nothing if the object has no target. */
 void text_show_message_with_sound_pal(s32 moby_addr, s32 unused1, s32 unused2)
 {
-    Moby *moby = (char *)moby_addr;
+    Moby *moby = moby_addr;
     Impact *target = moby_get_hit(moby, -1, 0);
     char buf[0x10];
 

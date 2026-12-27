@@ -1,3 +1,4 @@
+#include "names.h"
 /* menu_draw_message_panel (3,436 bytes, 28 places): the HUD panel with eleven cases; the retained draft
  * unchanged.
  * Own unit: -O2 -G8 -ffunction-sections -frac2-sched2-fp-load-holds-store -frac2-sched2-stack-store-first
@@ -5,6 +6,7 @@
  * the switches.
  */
 #include "common.h"
+#include "structs/menu.h"
 #include "units.h"
 #include "structs/gs_packet.h"
 #include "game/text.h"
@@ -89,10 +91,9 @@ extern int g_message_text_color_a __attribute__((sda));
 extern int g_message_text_color_b __attribute__((sda));
 extern int g_menu_panel_active;
 extern int g_menu_panel_flag;
-extern int g_message_panel_flags[];
 extern int g_save_menu_screen;
 extern unsigned short g_screen_height;
-extern int g_frame_counter_3;
+extern int g_play_frame_count;
 extern float g_hud_scale;
 
 extern void SetupGifPaging(int);
@@ -149,7 +150,7 @@ void menu_draw_message_panel(void)
         y = x + 8;
         hud_draw_sprite(GetIconFrame(0x755D, 0), 0xE0, y, 0x40, 0x40, 0x80);
         DrawRotatedSprite(4096.0f, (x + 40) * 16, 272.0f, 272.0f,
-                      (g_frame_counter_3 % 55) * -0.11423973f, 0x40, 0x40,
+                      (g_play_frame_count % 55) * -0.11423973f, 0x40, 0x40,
                       GetFrameTexture(GetIconFrame(0x755D, 1)));
         break;
     }
@@ -218,7 +219,7 @@ void menu_draw_message_panel(void)
                     text = GetLocalizedString(0x2DF4);
                     break;
                 case 12:
-                    if (g_message_panel_flags[0]) {
+                    if (g_menu_system.unk_15C[1]) {
                         id1 = 0x2DE8;
                         text = GetLocalizedString(0x2DE6);
                         break;
@@ -253,7 +254,7 @@ void menu_draw_message_panel(void)
                     id1 = g_modal_state.countdown ? 0 : 0x1137;
                     break;
                 case 19:
-                    if (g_message_panel_flags[0]) {
+                    if (g_menu_system.unk_15C[1]) {
                         id1 = 0x2DE8;
                         text = GetLocalizedString(0x2DE6);
                     } else if (g_menu_panel_active) {
@@ -293,14 +294,14 @@ void menu_draw_message_panel(void)
                     break;
                 case 3:
                 case 4:
-                    if (g_menu_panel_active && !g_message_panel_flags[0]) {
+                    if (g_menu_panel_active && !g_menu_system.unk_15C[1]) {
                         id1 = 0x113B;
                         id2 = 0x1138;
                         text = GetLocalizedString(0x2DEC);
                     } else if (g_menu_panel_flag) {
                         id1 = 0x113B;
                         text = GetLocalizedString(0x2DEC);
-                    } else if (g_message_panel_flags[0]) {
+                    } else if (g_menu_system.unk_15C[1]) {
                         id1 = 0x2DE8;
                         text = GetLocalizedString(0x2DE6);
                     } else {

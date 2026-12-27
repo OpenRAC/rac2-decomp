@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -13,8 +15,8 @@
 
 extern char g_sound_state[];
 extern char g_str_object_debug_state[];
-extern char *g_dobbo_point_table;
-extern int g_collision_hit_object NOT_SDA;
+extern Cuboid *g_cuboids_l09;
+extern CollisionHit g_collision_hit_l09 NOT_SDA;
 extern float g_hit_test_radius __attribute__((sda));
 extern void STUB_printf(void *, int, int);
 extern void parts_turn_to_target_angles_pal(void *);
@@ -70,10 +72,10 @@ void UpdateReturningWaypointMover_pal(Moby *object)
         slot = SLOT(state->sound);
         if (*(char **)(slot+0x88) != object || !*(u8 *)((u8 *)slot + 0x74))
             state->sound = PlayMobySound(0,4,object);
-        FastVecSub(delta,g_dobbo_point_table+state->goal_cuboid*0x80+0x30,object->position);
+        FastVecSub(delta,g_cuboids_l09[state->goal_cuboid].position,object->position);
         vec_scale_to_length(delta,delta,state->speed);
         FastVecAdd(object->position,object->position,delta);
-        if (fast_vec_dist(object->position,g_dobbo_point_table+state->goal_cuboid*0x80+0x30)<=0.88f)
+        if (fast_vec_dist(object->position,g_cuboids_l09[state->goal_cuboid].position)<=0.88f)
             moby_set_state(object,3,-1);
         break;
     case 3:
@@ -99,7 +101,7 @@ void UpdateReturningWaypointMover_pal(Moby *object)
             }
             state->sound = -1;
         }
-        if (coll_test_point(object->position,0x10,object,g_hit_test_radius) && g_collision_hit_object)
+        if (coll_test_point(object->position,0x10,object,g_hit_test_radius) && (Moby *)g_collision_hit_l09.moby)
             break;
         if (SOUND_SLOT(state->sound)->owner != object || !SOUND_SLOT(state->sound)->active)
             state->sound = PlayMobySound(0,4,object);

@@ -10,8 +10,8 @@
 #include "pvars/interpolated_particle_emitter.h"
 #include "structs/moby.h"
 
-extern int g_game_l03_mode;
-extern char g_effect_descriptor_default[] __attribute__((sda)), g_collision_start_point[], g_sound_state[];
+extern int g_current_game_mode_l03;
+extern char g_zero_vector_l03[] __attribute__((sda)), g_coll_hit_position_l03[], g_sound_state[];
 extern float g_vars_drift_rate_a __attribute__((sda)), g_vars_drift_rate_b __attribute__((sda));
 
 extern void part_spawn_emitter_pair_pal(void *,void *,void *);
@@ -26,22 +26,22 @@ void UpdateInterpolatedParticleEmitter_pal(Moby *moby) {
     char *position, *sound_slot;
     float angle, speed;
 
-    if (g_game_l03_mode == GAME_MODE_CUTSCENE) {
+    if (g_current_game_mode_l03 == GAME_MODE_CUTSCENE) {
         DeleteMoby(moby);
         return;
     }
     position = moby->position;
     if (vars->parent) {
         moby_transform_point_and_rotation_by_parent(moby, vars->parent, position, moby->rot, position, moby->rot);
-        FastVecSub(position, position, ((char *)vars->parent) + 0x10);
+        FastVecSub(position, position, (vars->parent) + 0x10);
         vec_transform_by_object_or_given(vars->parent, position, position, 0);
     }
     lerp_vector(offset_step, vars, vars->offset_end, vars->progress);
     FastVecAdd(position, position, offset_step);
     ApproachValue(&vars->progress, 1.0f, vars->progress_step);
     if (vars->parent) {
-        matrix_mul_vec3(position, position, ((char *)vars->parent) + 0xC0);
-        FastVecAdd(position, position, ((char *)vars->parent) + 0x10);
+        matrix_mul_vec3(position, position, (vars->parent) + 0xC0);
+        FastVecAdd(position, position, (vars->parent) + 0x10);
     }
     switch ((unsigned char)(s8)moby->state) {
     case 0:
@@ -53,7 +53,7 @@ void UpdateInterpolatedParticleEmitter_pal(Moby *moby) {
         qcopy(ray_start, position);
         qcopy(ray_end, position);
         ray_end[2] -= vars->progress * 5.0f;
-        make_hit_descriptor(hit, moby, 0x10001, g_effect_descriptor_default, (float)vars->damage);
+        make_hit_descriptor(hit, moby, 0x10001, g_zero_vector_l03, (float)vars->damage);
         if (CollLine(ray_start, ray_end, 0, moby, hit) && !vars->parent) {
             angle = math_random_angle();
             speed = math_random_float_range(0, 0.5f) * (0.020000001f);
@@ -61,7 +61,7 @@ void UpdateInterpolatedParticleEmitter_pal(Moby *moby) {
             spawn_vec[1] = FastSin(angle) * speed;
             spawn_vec[2] = 0;
             spawn_vec[2] = math_random_float_range(1, 2) * (0.020000001f);
-            part_spawn_emitter_pair_pal(moby, g_collision_start_point, spawn_vec);
+            part_spawn_emitter_pair_pal(moby, g_coll_hit_position_l03, spawn_vec);
         }
         if (!vars->parent && !math_random_int_below(2)) {
             qcopy(spawn_vec, position);

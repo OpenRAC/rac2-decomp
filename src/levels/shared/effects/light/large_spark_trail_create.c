@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/large_spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -32,7 +33,7 @@ char *large_spark_trail_create(char *origin, char *direction, VecQuad *position,
     int lifetime;
     float lifetime_float;
 
-    object = (char *)CreateMoby(0xD9C /* moby class 3484 */);
+    object = (char *)CreateMoby(MOBY_CLASS_LARGE_SPARK_TRAIL);
     if (object != 0) {
         object->update_dist = 0xFF;
         vars = object->pvars;

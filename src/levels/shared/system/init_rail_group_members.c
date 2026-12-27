@@ -2,7 +2,9 @@
    the members evenly along the owner's rail with random speeds, and fills in each member's attachment
    points by model class. */
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -33,9 +35,9 @@ typedef struct PrivateData {
     float secondary[3][4];
 } PrivateData;
 
-extern short *g_entity_group_lists[];
-extern Rail *g_route_polygons[];
-extern char *g_moby_l02_pool __attribute__((section(".sdata")));
+extern short *g_moby_group_lists_l02[];
+extern LevelPath *g_paths_l02[];
+extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
 extern int g_current_map_index;
 /* Two random ranges, each read as a lower and an upper bound. */
 extern int g_spin_time_range[] __attribute__((sda));
@@ -52,7 +54,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
     float vectors[6][4];
     PrivateData *data;
     Moby *object;
-    Rail *rail;
+    LevelPath *rail;
     short *cursor;
     int total, i, j, index;
     float scale;
@@ -61,19 +63,19 @@ void InitRailGroupMembers(Moby *owner, int group) {
     float (*scaled)[4];
     float segmentLength, endDistance, spacing, speed, railCount, numerator;
 
-    cursor = g_entity_group_lists[group];
+    cursor = g_moby_group_lists_l02[group];
     if (!cursor)
         return;
     data = owner->pvars;
     owner->update_dist = 0xFF;
-    rail = g_route_polygons[data->railIndex];
-    segmentLength = 1.0f / fast_vec_dist(rail->point[0], rail->point[1]);
+    rail = g_paths_l02[data->railIndex];
+    segmentLength = 1.0f / fast_vec_dist(rail->points, &rail->points[1]);
     railCount = (float)rail->count;
-    endDistance = fast_vec_dist(rail->point[0], rail->point[rail->count - 1]);
+    endDistance = fast_vec_dist(rail->points, &rail->points[rail->count - 1]);
     data->closed = endDistance < 5.0f;
     data->rail = rail;
     data->step = data->f08 * (segmentLength * PER_SEC(1));
-    cursor = g_entity_group_lists[group];
+    cursor = g_moby_group_lists_l02[group];
     i = 0;
     total = 1;
     while (!(cursor[i] & 0x8000)) {
@@ -89,10 +91,10 @@ void InitRailGroupMembers(Moby *owner, int group) {
     }
     spacing = ((float)rail->count * 0.4f) / (float)total;
     speed = (data->step * 0.25f) / spacing;
-    cursor = g_entity_group_lists[group];
+    cursor = g_moby_group_lists_l02[group];
     index = total - 1;
     do {
-        object = (Moby *)((char *)g_moby_l02_pool + (*cursor & 0x7FFF) * 256);
+        object = &g_moby_pool_start_l02[*cursor & 0x7FFF];
         data = object->pvars;
         if (object != owner)
             object->flags |= 2;
@@ -112,7 +114,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
         data->i1c = 0;
         data->i88 = 0;
         data->scale = scale;
-        if (object->oclass == 0x9B0 /* moby class 2480 */) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
@@ -174,7 +176,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
                 source++;
             }
         }
-        if (object->oclass == 0xB15 /* moby class 2837 */) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_3) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
@@ -204,7 +206,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
                 source++;
             }
         }
-        if (object->oclass == 0x134B /* moby class 4939 */) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_9) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
@@ -234,7 +236,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
                 source++;
             }
         }
-        if (object->oclass == 0xB13 /* moby class 2835 */) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_2) {
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
             vectors[0][0] = -3.678f;
@@ -266,7 +268,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
             FastVecScale(vectors[1], vectors[1], data->scale);
             qcopy(data->primary[1], vectors[1]);
         }
-        if (object->oclass == 0x127D /* moby class 4733 */) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_5) {
             int k;
             float (*walker)[4];
             *(VecQuad *)vectors[0] = 0;
@@ -294,7 +296,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
                 destination++;
             }
         }
-        if (object->oclass == 0x128B /* moby class 4747 */) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_6) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
@@ -324,7 +326,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
                 source++;
             }
         }
-        if (object->oclass == 0x1290 /* moby class 4752 */) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_7) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
@@ -357,7 +359,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
                 destination++;
             }
         }
-        if (object->oclass == 0x1340 /* moby class 4928 */) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_8) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;

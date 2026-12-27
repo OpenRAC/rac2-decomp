@@ -18,9 +18,9 @@ extern f32 g_ship_second_phase_camera_y;
 extern f32 g_ship_second_phase_camera_z;
 extern f32 g_ship_fade_seconds_param __attribute__((sda));
 extern f32 g_ship_approach_minutes_param __attribute__((sda));
-extern u16 **g_group_l07_id_lists;
-extern u8 *g_joint_record_table;
-extern s32 g_ship_phase_state;
+extern u16 **g_instance_groups_l07;
+extern u8 *g_tie_table_l07;
+extern s32 g_occlusion_mode_l07;
 extern void hero_reset_position_and_direction_pal(void *obj, void *pos, s32 a2, s32 a3);
 
 /* Starts the second phase of the object: its two position vectors, the shared timer record, the
@@ -59,11 +59,11 @@ void ship_start_second_phase_pal(Moby *moby, s32 group)
     camera_rotation[1] = fast_arc_tan(distance, g_ship_second_phase_camera_z - hero_pos[2]);
     SetCamera5Pose(origin, camera_rotation, 1, 0, 0);
     moby_build_matrix(moby);
-    for (id_ptr = g_group_l07_id_lists[group];
-         id_ptr != 0 && ((s16)id_ptr[-1] >= 0 || id_ptr == g_group_l07_id_lists[group]) &&
-         (record = g_joint_record_table + ((*id_ptr & 0x7FFF) << 5)) != 0;
+    for (id_ptr = g_instance_groups_l07[group];
+         id_ptr != 0 && ((s16)id_ptr[-1] >= 0 || id_ptr == g_instance_groups_l07[group]) &&
+         (record = g_tie_table_l07 + ((*id_ptr & 0x7FFF) << 5)) != 0;
          id_ptr++) {
         record[0x1E] |= 4;
     }
-    g_ship_phase_state = 0;
+    g_occlusion_mode_l07 = 0;
 }

@@ -11,8 +11,7 @@ typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_sound_screen_text_pair;
 extern char g_str_sound_screen_format[];
 
-extern char g_str_toggle_menu_format[];
-extern int DrawOptionText(int, int, unsigned long, char *, int) __asm__("func_0027FAA8");
+extern char g_str_menu_option_format_l00[];
 extern int sprintf(char *, const char *, ...);
 
 extern void Fc558ca70_FUN_0033AE28(char *p);
@@ -121,7 +120,7 @@ void sound_screen_draw(UiSoundScreen *object)
     text_draw_right_aligned_medium(0x100, 0xBE, color, buffer, -1);
     bar_draw(&object->second_bar);
     color = object->selected == 2 ? (int)0x80D0D0D0 : 0x70808080;
-    format2 = g_str_toggle_menu_format;
+    format2 = g_str_menu_option_format_l00;
     last = GetLocalizedString(0x2F11);
     second = GetLocalizedString(pair.ids[*(int *)0x001A7B98 != 0]);
     sprintf(buffer, format2, last, second);
@@ -158,8 +157,8 @@ int subtitles_screen_update (UiToggleScreen *object, int flags)
 }
 
 
-extern SolTextPair g_toggle_menu_text_pair;
-extern char g_str_toggle_menu_format[];
+extern SolTextPair g_on_off_text_ids_l00;
+extern char g_str_menu_option_format_l00[];
 /* Resident byte at 0x001A7BB2 is shared by all programs. */
 extern int sprintf(char *, const char *, ...);
 
@@ -174,8 +173,8 @@ void subtitles_screen_draw(UiToggleScreen *object)
     int color;
     prompt_bar_draw(&object->prompts);
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
-    pair = g_toggle_menu_text_pair;
-    format = g_str_toggle_menu_format;
+    pair = g_on_off_text_ids_l00;
+    format = g_str_menu_option_format_l00;
     first = GetLocalizedString(0x2D99);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x001A7B96 != 0]);
     sprintf(buffer, format, first, second);
@@ -260,8 +259,8 @@ void vibration_screen_draw(UiToggleScreen *object)
     char *second;
     char *format;
     prompt_bar_draw(&object->prompts);
-    pair = g_toggle_menu_text_pair;
-    format = g_str_toggle_menu_format;
+    pair = g_on_off_text_ids_l00;
+    format = g_str_menu_option_format_l00;
     first = GetLocalizedString(0x2D9A);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x001A7BB2 != 0]);
     sprintf(buffer, format, first, second);

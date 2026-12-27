@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -21,13 +23,14 @@ typedef struct {
     int *clock;
     float scale;
 } ShardState;
-extern int g_hero_vehicle_mode, g_hit_l20_result[];
-extern int g_frame_l20_counter;
+extern int g_current_game_mode_l20;
+extern CollisionHit g_collision_hit_l20;
+extern int g_level_frame_count_l20;
 extern float g_shard_radius_speed __attribute__((sda)), g_shard_radius_param __attribute__((sda));
 extern float g_shard_spin_target __attribute__((sda)), g_shard_spin_rate __attribute__((sda));
 extern float g_shard_z_speed __attribute__((sda)), g_shard_z_rate __attribute__((sda));
 extern float g_shard_delta_length __attribute__((sda)), g_shard_length_rate __attribute__((sda));
-extern char g_camera_l20_position[];
+extern CameraSystem g_camera_l20;
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_shard(char *), part_add_moby_glow_trail(void *);
@@ -39,7 +42,7 @@ void orbiting_shard_update(unsigned char *moby)
     float speed;
     ShardState *shard = ((Moby *)moby)->pvars;
 
-    if (g_hero_vehicle_mode == 2) {
+    if (g_current_game_mode_l20 == 2) {
         DeleteMoby(moby);
         return;
     }
@@ -67,7 +70,7 @@ void orbiting_shard_update(unsigned char *moby)
             FastVecSub(shard->velocity, moby + 0x10, old);
             shard->velocity[2] = 0.0f;
             moby_set_state(moby, 1, -1);
-        } else if (subtract_integer_with_clamp(*shard->clock - g_frame_l20_counter) >= 6) {
+        } else if (subtract_integer_with_clamp(*shard->clock - g_level_frame_count_l20) >= 6) {
             FastVecSub(shard->velocity, moby + 0x10, old);
             shard->velocity[2] = 0.0f;
             moby_set_state(moby, 2, -1);
@@ -109,7 +112,7 @@ void orbiting_shard_update(unsigned char *moby)
     ((Moby *)moby)->rot[2] = fast_arc_tan(delta[0], delta[1]);
     ((Moby *)moby)->rot[1] = -fast_arc_tan(vec_length_xy(delta), delta[2]);
     ((Moby *)moby)->rot[0] = FastAddRotations(((Moby *)moby)->rot[0], PER_SEC(DEG(180)));
-    if ((g_frame_l20_counter & 3) == (((int)moby >> 8) & 3)) {
+    if ((g_level_frame_count_l20 & 3) == (((int)moby >> 8) & 3)) {
         int i;
 
         for (i = 2; i > 0; i--)
@@ -117,8 +120,8 @@ void orbiting_shard_update(unsigned char *moby)
         qcopy(shard->trail[0], moby + 0x10);
     }
     if (CollLine(old, moby + 0x10, 0, ((Moby *)moby)->parent, 0)) {
-        if (g_hit_l20_result[0]) {
-            FastVecSub(target, g_camera_l20_position, moby + 0x10);
+        if (g_collision_hit_l20.moby) {
+            FastVecSub(target, g_camera_l20.pos, moby + 0x10);
             vec_scale_to_length(target, target, 1.0f);
             coll_sweep_from_object(((Moby *)moby)->parent, moby + 0x10, 2.0f, 0x10001, shard->scale, 1.0f, 0, 1, 0);
             part_spawn_blast_effect_moby(moby, moby + 0x10, target, 0.0f);

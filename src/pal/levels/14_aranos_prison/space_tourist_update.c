@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -81,8 +82,7 @@ typedef struct AranosActorRestartVars {
     /* 0x77A */ u16 unk_77A;
 } AranosActorRestartVars;
 
-extern char g_tether_l14_origin_vec[];
-extern char g_tether_l14_origin_vec[];
+extern CameraSystem g_camera_l14;
 extern void gfx_update_color_fade_pal(char *a0, void *a1);
 
 /* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
@@ -104,7 +104,7 @@ void actor_restart_anim_pal(Moby *moby)
     vars->unk_778 = 0;
     vars->unk_77A = 0;
     if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, g_tether_l14_origin_vec) < 24.0f) {
+        if (fast_vec_dist(moby->position, g_camera_l14.pos) < 24.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 0x16;
         }

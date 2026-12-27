@@ -1,6 +1,8 @@
 /* UpdateHeroHeldObject_pal, the PAL copy of UpdateHeroHeldObject: the same C. */
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -12,47 +14,12 @@
 #include "game/moby.h"
 
 
-typedef struct {
-    char pad0000[0x80];
-    float position[4];          /* 0x0080 */
-    char pad0090[0xC0];
-    float velocity[4];          /* 0x0150 */
-    char pad0160[0x14];
-    float speed;                /* 0x0174 */
-    char pad0178[0x5B8];
-    float transform[12];        /* 0x0730 */
-    VecQuad vector760;         /* 0x0760 */
-    VecQuad vector770;         /* 0x0770 */
-    char pad0780[0xAA0];
-    Moby *object;           /* 0x1220 */
-    char pad1224[0xC];
-    int flags;                  /* 0x1230 */
-    char pad1234[0x8];
-    unsigned char visible;      /* 0x123C */
-    char pad123D[0xB];
-    int weapon;                 /* 0x1248 */
-    char pad124C[0x254];
-    float transitionPos[4];     /* 0x14A0 */
-    float transitionRot[4];     /* 0x14B0 */
-    float rotation[4];          /* 0x14C0 */
-    char pad14D0[0x28];
-    float blend;                /* 0x14F8 */
-    float blendVelocity;        /* 0x14FC */
-    char pad1500[0x4];
-    float offsetVelocity;       /* 0x1504 */
-    float offset;               /* 0x1508 */
-    float offsetTarget;         /* 0x150C */
-    float angle;                /* 0x1510 */
-    float angleVelocity;        /* 0x1514 */
-    char pad1518[0xD78];
-    int owner;                  /* 0x2290 */
-} Hero5940;
 
-extern char g_cam_follow_matrix[], g_camera_l00_position[], g_hero_l00_position[];
-extern VecQuad g_hero_saved_vector;
+extern char g_camera_basis_vectors_l00[], g_camera_eye_l00[], g_coll_hit_position_l00[];
+extern CameraSystem g_camera_l00;
 /* Incomplete sda arrays are read with the assembler's lui/load macro, as in retail. */
 extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
-extern int g_frame_l00_counter[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
 extern float g_turn_rate_table[] __attribute__((sda));
 extern const float g_turn_rate_scale __attribute__((sda));
 extern float g_hero_item_time_scale __attribute__((sda)), g_hero_item_step_scale __attribute__((sda));
@@ -72,7 +39,7 @@ void UpdateHeroHeldObject_pal(void) {
 
     if (!obj)
         return;
-    if (obj->oclass == 0x47) {
+    if (obj->oclass == MOBY_CLASS_WRENCH) {
         if (!g_hero.items[0].switch_lock && !obj->state) {
             obj->in_view = 0;
             obj->flags |= 1;
@@ -92,8 +59,8 @@ void UpdateHeroHeldObject_pal(void) {
     }
 
     mount = level_get_table_entry_address(g_hero.items[0].item_id);
-    copy_matrix_rotation(m, g_cam_follow_matrix);
-    qcopy_nc(&m[12], g_cam_follow_matrix - 0x230);
+    copy_matrix_rotation(m, g_camera_l00.matrix[0]);
+    qcopy_nc(&m[12], g_camera_l00.pos);
     m[15] = 1.0f;
     qcopy_nc(offset, mount);
     offset[0] += g_hero.held_offset;
@@ -121,7 +88,7 @@ void UpdateHeroHeldObject_pal(void) {
         math_step_value_toward_target(&g_hero.item_mode_blend, &g_hero.item_mode_blend_vel, 1.0f,
                       g_hero_item_time_scale * PAL_SPEED(PER_SEC(1)), g_hero_item_step_scale * PAL_ACCEL(PER_SEC_SQ(1)),
                       g_hero_item_time_scale * PAL_SPEED(PER_SEC(1)));
-        matrix_mul_vec3(temp, ((float *)g_hero.view_offset), ((Hero5940 *)&g_hero));
+        matrix_mul_vec3(temp, ((float *)g_hero.view_offset), ((Hero *)&g_hero));
         FastVecAdd(temp, temp, g_hero.motion.pos);
         lerp_vector(obj->position, temp, obj->position, g_hero.item_mode_blend);
         mat_build_rotation_from_angles(a, obj->rot);
@@ -133,14 +100,14 @@ void UpdateHeroHeldObject_pal(void) {
     obj->flags &= ~1;
     refresh_moby_spatial_bounds(obj);
 
-    if ((g_frame_l00_counter[0] ^ 1) & 1) {
+    if ((g_level_frame_count_l00[0] ^ 1) & 1) {
         scale = 0.0009765625f;
         height = obj->bsphere[3] * scale;
         FastVecScale(temp, obj->bsphere, scale);
         vec_scale_to_length(a, obj->rot_rows[1], height * -1.2f);
         FastVecAdd(a, a, temp);
-        if (CollLine(g_camera_l00_position, a, 0, (int)g_hero.moby, 0)) {
-            target = (g_hero.held_offset - height) + fast_vec_dist(g_hero_l00_position, temp);
+        if (CollLine((char *)g_camera_l00.pos, a, 0, (int)g_hero.moby, 0)) {
+            target = (g_hero.held_offset - height) + fast_vec_dist(g_coll_hit_position_l00, temp);
             g_hero.held_offset_goal = target;
             if (target > 0.0f)
                 g_hero.held_offset_goal = 0.0f;
@@ -155,7 +122,7 @@ void UpdateHeroHeldObject_pal(void) {
                   0.006f, 0.006f, PAL_SPEED(PER_SEC(5)));
     copy_matrix3x4(g_hero.basis, m);
     qcopy_nc((VecQuad *)g_hero.facing, m);
-    qcopy_nc((VecQuad *)g_hero.held_pose_rot, &g_hero_saved_vector);
+    qcopy_nc((VecQuad *)g_hero.held_pose_rot, g_camera_l00.rot);
 
     state = hero_is_action_allowed();
     if (state)

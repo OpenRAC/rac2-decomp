@@ -1,5 +1,6 @@
 /* Sparkles at a moby, a flag of a linked moby, and the sprites of a lock-on. */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -12,7 +13,7 @@
 /* ---- Sparkles ---- */
 
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern float g_sparkle_time_min __attribute__((sda)); /* factors of the speed, a second */
 extern float g_sparkle_time_max __attribute__((sda));
 extern u8 g_sparkle_life __attribute__((sda)); /* in frames */
@@ -36,7 +37,7 @@ void part_spawn_sparkles(Moby *moby)
     u8 spin;
 
     vars = moby->pvars;
-    FastVecSub(to_camera, g_camera_eye_state, moby->position);
+    FastVecSub(to_camera, g_camera.pos, moby->position);
     basis = g_hero.gravity_dir;
     FastVecScale(speed, basis,
                  math_random_float_range(g_sparkle_time_min * PER_SEC(1), g_sparkle_time_max * PER_SEC(1)));

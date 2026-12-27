@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
@@ -15,7 +16,7 @@
 /* The 16-byte vector the object and the entity keep. */
 
 
-extern int g_cutscene_l07_active_flag;
+extern LevelChunks g_level_chunks_l07;
 
 extern void RideMobyBelow(char *);
 
@@ -46,7 +47,7 @@ void entity_finish_update(Moby *moby)
     dst = vars->vec_2E0;
     FastVecSub(&oldPos, src, dst);
     vec_copy(dst, src);
-    if (g_cutscene_l07_active_flag != 0)
+    if (g_level_chunks_l07.current != 0)
         RideMobyBelow(moby);
     if (moby->behavior == 2) {
         smoothedAngle = FastAddRotations(vars->smoothed_angle, PER_SEC(DEG(720)));

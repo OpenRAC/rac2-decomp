@@ -14,7 +14,7 @@ void moby_wait_no_active_trigger_event_us2(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        moby_set_state((u8 *)moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1: {
         s32 found = 0;

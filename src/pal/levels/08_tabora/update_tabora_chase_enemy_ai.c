@@ -7,6 +7,8 @@
 /* update_tabora_chase_enemy_ai_pal, the PAL copy of UpdateTaboraChaseEnemyAI: the same C, where nine math_random_int_range results take the 50 Hz
    scale, 0.0027222f becomes 0.00392f, 600 becomes 500 and the 360 limit becomes 300. */
 #include "common.h"
+#include "structs/path.h"
+#include "structs/vector.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
 #include "structs/hero.h"
@@ -29,13 +31,13 @@ extern int moby_l01_turn_toward_target_pal(void *,void *);
 extern int moby_step_at_own_position_factor_pal(void *,float);
 extern floatFastDiffRots(float,float);
 extern u8 g_str_debug_object_ids[];
-extern CollisionHit g_collision_l08_result;
-extern u8 *g_path_list_table[];
+extern CollisionHit g_collision_hit_l08;
+extern LevelPath *g_paths_l08[];
 extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst_pal(void *,void *);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void SetDeathBits_pal(void *,int,int);
-extern u8 g_str_effect_name[] MACRO_ADDR;
-extern u8 g_moby_state_flags[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l08 MACRO_ADDR;
+extern u8 g_mission_flags_l08[] MACRO_ADDR;
 extern u8 g_moby_group_flags[],g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 /* Per-frame state machine of the Spitting Dune Crawler (moby class 2502): waits for its trigger, pops up, walks and chases the hero, spits, gets hurt and dies (PAL: 50 Hz timings). */
@@ -107,16 +109,16 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         qcopy_nc(old,object->position);FastVecAdd(object->position,object->position,state+0xD0);
         *(float *)((u8 *)state + 0xD8)-=0.00392f;object->position[2]+=1.5f;
         if(CollLine(old,object->position,0,object,0)) {
-            Moby *hit_moby=(u8 *)g_collision_l08_result.moby;
+            Moby *hit_moby=(u8 *)g_collision_hit_l08.moby;
             if(hit_moby) {
                 if(hit_moby->oclass==0x945 || hit_moby->oclass==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_ray_response;
             }
-            FastVecSub(delta,old,g_collision_l08_result.point.f);
+            FastVecSub(delta,old,g_collision_hit_l08.point.f);
             vec_scale_to_length(delta,delta,1.5f);FastVecAdd(object->position,object->position,delta);
         }
         no_ray_response:
         if(coll_test_point(object->position,0,object,1.5f)) {
-            collision_moby=(u8 *)g_collision_l08_result.moby;
+            collision_moby=(u8 *)g_collision_hit_l08.moby;
             if(collision_moby) {
                 if(collision_moby->oclass==0x945 || collision_moby->oclass==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_overlap_response;
             } else {
@@ -129,8 +131,8 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
                     goto no_overlap_response;
                 }
             }
-            qcopy_nc(object->position,g_collision_l08_result.pushed.f);
-            reflect_vector(state+0xD0,state+0xD0,g_collision_l08_result.normal.f);
+            qcopy_nc(object->position,g_collision_hit_l08.pushed.f);
+            reflect_vector(state+0xD0,state+0xD0,g_collision_hit_l08.normal.f);
             FastVecScale(state+0xD0,state+0xD0,0.8f);
         }
         no_overlap_response:
@@ -174,7 +176,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         }
         if(math_random_int_below(7)) break;
         if(*(int *)((u8 *)state + 0x448) || SelectNearestListedMoby(object,state+0x210,(float)object->draw_dist,(float)*(s16 *)((u8 *)state + 0x40E),*(int *)((u8 *)state + 0x41C),*(int *)((u8 *)state + 0x424),*(int *)((u8 *)state + 0x420),-1)!=2) {
-            if(*(int *)((u8 *)state + 0x428)!=-1) {u8 *e=g_path_list_table[*(int *)((u8 *)state + 0x428)];math_closest_point_on_polygon_edge(state+0x210,state+0x210,e+0x10,*(int *)((u8 *)e));}
+            if(*(int *)((u8 *)state + 0x428)!=-1) {LevelPath *e=g_paths_l08[*(int *)((u8 *)state + 0x428)];math_closest_point_on_polygon_edge(state+0x210,state+0x210,e->points,e->count);}
             if(*(u8 *)((u8 *)state + 0x40C)==3) {
                 *(int *)((u8 *)state + 0x48C)=500;*(int *)((u8 *)state + 0x15C)=*(int *)((u8 *)state + 0x428);*(u8 *)((u8 *)state + 0x40C)=1;
                 qcopy_nc(state+0x3F0,state+0x230);
@@ -319,12 +321,12 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
     case 11: {
         int index;
         u8 idx;
-        part_spawn_sparks_around(object);part_spawn_yellow_spark_burst_pal(object,g_str_effect_name);
-        SpawnExplosionEffects_pal(object,g_str_effect_name,0,0,0,4,0,0,2,1,9,1,-1,0,0,0,-1,1,0x810001);
+        part_spawn_sparks_around(object);part_spawn_yellow_spark_burst_pal(object,&g_zero_vector_l08);
+        SpawnExplosionEffects_pal(object,&g_zero_vector_l08,0,0,0,4,0,0,2,1,9,1,-1,0,0,0,-1,1,0x810001);
         SetDeathBits_pal(object,0,3);
         g_level_l08_state.mobys.gone[object->uid]=object->mission+2;
         index=object->mission;
-        if(index==0xFF || (idx=index, !(g_moby_state_flags[idx]&0x80) && (g_moby_group_flags[idx+(g_current_map_index<<4)]&0x80)))
+        if(index==0xFF || (idx=index, !(g_mission_flags_l08[idx]&0x80) && (g_moby_group_flags[idx+(g_current_map_index<<4)]&0x80)))
             g_level_l08_checkpoint.mobys.gone[object->uid]=object->mission+2;
         if((u16)object->uid&1) {
             u8 *flag=g_moby_nibble_table+((object->uid>>1)+(g_current_map_index<<10));

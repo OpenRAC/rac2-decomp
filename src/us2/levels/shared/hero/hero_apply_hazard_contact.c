@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -11,8 +12,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-extern Impact g_impact_l01_queue[];
-extern s32 g_hero_l01_control_mode __attribute__((sda));
+extern Impact g_impact_queue_l01[];
+extern s32 g_current_game_mode_l01 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern s32 SetHeroMoveState_us2(unsigned long, unsigned long);
@@ -35,7 +36,7 @@ s32 hero_l01_apply_hazard_contact_us2(s32 apply) {
     if (g_hero.invulnerable_frames != 0) {
         return 0;
     }
-    if (g_hero_l01_control_mode != 0) {
+    if (g_current_game_mode_l01 != 0) {
         return 0;
     }
     g_hero.damage_source_moby = 0;
@@ -43,7 +44,7 @@ s32 hero_l01_apply_hazard_contact_us2(s32 apply) {
     if (moby->hit_slot == MOBY_NO_HIT) {
         return 0;
     }
-    entry = &g_impact_l01_queue[moby->hit_slot];
+    entry = &g_impact_queue_l01[moby->hit_slot];
     if (entry->target != moby) {
         return 0;
     }
@@ -79,7 +80,7 @@ s32 hero_l01_apply_hazard_contact_us2(s32 apply) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other = g_hero.damage_source_moby;
-        if (other != 0 && (other->oclass == 0x4EB || other->oclass == 0x558)) {
+        if (other != 0 && (other->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || other->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             SetHeroMoveState_us2(0x7D, 1);
             return 1;
         }

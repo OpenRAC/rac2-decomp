@@ -1,13 +1,14 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/draw.h"
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/ui.h"
 #include "vector_math.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 #include "globals/map_overlay_state.h"
 /* menu_enter_pause_state_pal (1,388 bytes), the PAL copy of menu_enter_pause_state (src/game/ui/menus/menu_enter_pause_state.c):
- * the same C, plus a 0x30-byte copy of g_camera_eye_state + 0x230 into the pause state (+0x200).
+ * the same C, plus a 0x30-byte copy of g_camera_eye + 0x230 into the pause state (+0x200).
  * menu_enter_pause_state notes: the pause and cinema state machine. Prototype symbols (pause.cpp,
  * loaders.cpp) identify g_menu_system as the pause state and g_pause_cinema_controller as the cinema controller.
  * Own unit: -O2 -G16 -Wa,-G16 -ffunction-sections -frac2-la-funcref-weight (config/cflags.txt).
@@ -29,16 +30,6 @@
 #include "structs/collision.h"
 #include "globals/screen_width.h"
 
-typedef struct {
-    u8 pad0[0xB0];
-    float fB0;
-    u8 pad1[0x218 - 0xB4];
-    int i218;
-    float f21C;
-    u8 pad2[0x228 - 0x220];
-    float f228;
-    int i22C;
-} View;
 
 typedef struct {
     int a;
@@ -52,7 +43,7 @@ typedef struct {
 extern CollisionHit g_collision_hit;
 extern MenuSystem g_menu_system;
 extern ViewParams g_view_params;
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 extern MapOverlayState g_map_overlay_state;
 extern Cutscene g_pause_cinema_controller;
 extern int g_page_map[], g_page_planets[], g_page_save_at_end[], g_page_title[], g_page_start[], g_page_empty[], g_page_level_select[], g_menu_text_id_table[];
@@ -60,7 +51,7 @@ extern int g_menu_panel_flag[] __attribute__((sda));
 extern int g_loader_state_word[] __attribute__((sda));
 extern int g_packet_buffer_size[] __attribute__((sda));
 extern int g_packet_buffer_offset __attribute__((sda));
-extern int g_frame_counter_3[] __attribute__((sda));
+extern int g_play_frame_count[] __attribute__((sda));
 extern int D_001B1598_sda __attribute__((sda));
 extern int g_vram_frame_base[] __attribute__((sda));
 extern int g_vram_fb_offset[] __attribute__((sda));   /* the two frame buffers */
@@ -70,7 +61,7 @@ extern u8 g_save_at_end_action[16] __attribute__((sda));
 extern u8 g_pause_camera_scale_vec[16] __attribute__((sda));
 extern u8 g_pause_camera_copy_vec[16] __attribute__((sda));
 extern u8 g_pause_camera_state[];
-extern u8 g_camera_eye_state[];
+extern CameraSystem g_camera;
 
 extern void menu_draw_level_select_list(void);
 extern int RebuildLevelSelectAvailability(int);
@@ -171,9 +162,9 @@ void menu_enter_pause_state_pal(void)
         qzero_nc(cam_ptr);
     }
     qzero_nc(g_pause_camera_state + 0x10);
-    qcopy((unsigned char *)g_menu_system.saved_camera_pos.i, g_camera_eye_state);
-    qcopy((unsigned char *)g_menu_system.saved_camera_rot.i, g_camera_eye_state + 0x10);
-    mem_copy_aligned(g_menu_system.unk_200, g_camera_eye_state + 0x230, 0x30);
+    qcopy((unsigned char *)g_menu_system.saved_camera_pos.i, g_camera.pos);
+    qcopy((unsigned char *)g_menu_system.saved_camera_rot.i, g_camera.rot);
+    mem_copy_aligned(g_menu_system.unk_200, g_camera.matrix[0], 0x30);
     {
         float zfar = 524288.0f;
         float fog = 255.0f;
@@ -182,20 +173,20 @@ void menu_enter_pause_state_pal(void)
         g_view_params.fov = scale;
         g_view_params.fog_far = zfar;
         g_view_params.fog_near_value = fog;
-        *(int *)&g_view_params.fog_far_value = 0;
-        *(int *)&g_view_params.fog_near = 0;
+        g_view_params.fog_far_value = 0;
+        g_view_params.fog_near = 0;
     }
     UpdateViewContext();
     cam_reset_active_position();
     update_camera_view_matrices();
     VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
-    D_001B1598_sda = g_frame_counter_3[0] + 1;
+    D_001B1598_sda = g_play_frame_count[0] + 1;
 
     if (queued) {
         int buf_a, buf_b, buf_c, buf_d;
-        buf_a = g_loader_memory.start + 0x30000;
-        buf_b = g_loader_memory.end + 0x30000;
+        buf_a = g_level_memory.draw_lists[0] + 0x30000;
+        buf_b = g_level_memory.draw_lists[1] + 0x30000;
         buf_c = buf_a + 0x3C000;
         buf_d = buf_b + 0xE0000;
         g_menu_system.free_memory = buf_c + 0x11800;
@@ -208,8 +199,8 @@ void menu_enter_pause_state_pal(void)
         menu_stream_chunk_table_init(0);
     } else {
         int buf_a, buf_b, buf_c, buf_d, buf_e, buf_f;
-        buf_a = g_loader_memory.start + 0x60000;
-        buf_b = g_loader_memory.end + 0x60000;
+        buf_a = g_level_memory.draw_lists[0] + 0x60000;
+        buf_b = g_level_memory.draw_lists[1] + 0x60000;
         buf_b = buf_b + 0xC000;
         buf_a = buf_a + 0xC000;
         buf_c = buf_a + 0x30000;

@@ -64,14 +64,14 @@ int platform_is_player_inside_footprint(Moby *moby)
     return 0;
 }
 
-extern s32 g_flashing_frame;
+extern s32 g_level_frame_count_alt3;
 
 /* Scales the level's shared word by the object's own signed halfword, takes it modulo
    sixty and paints the object with 0x80FFFFFF when the remainder is under fifteen and
    with 0x80404040 otherwise; then it sets the sub-object's two flag words. */
 void flashing_update(Moby *moby)
 {
-    s32 frame = g_flashing_frame;
+    s32 frame = g_level_frame_count_alt3;
     s32 period = 60;
     s32 value = moby->uid;
     s32 dim_color = 0x80404040;

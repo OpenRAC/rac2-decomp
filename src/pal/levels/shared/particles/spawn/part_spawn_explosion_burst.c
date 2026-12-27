@@ -16,7 +16,7 @@ typedef struct {
     unsigned short timers[4];
     unsigned char flags48, flags49;
 } BurstFlashTemplate;
-extern BurstPaletteA g_burst_palette_a[], g_burst_palette_b[];
+extern BurstPaletteA g_burst_colors_a_l00[], g_burst_colors_b_l00[];
 extern BurstFlashTemplate g_burst_flash_template[] __attribute__((aligned(16)));
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
 extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, float, int,
@@ -35,8 +35,8 @@ void part_l00_spawn_explosion_burst_pal(char *parent, char *position, float scal
         int firstColor, secondColor, life, fadeLife;
         speed = math_random_float_range(8.0f, 10.0f) * PAL_SPEED(PER_SEC(1));
         size = scale * 500000.0f;
-        first = g_burst_palette_a[0];
-        second = g_burst_palette_b[0];
+        first = g_burst_colors_a_l00[0];
+        second = g_burst_colors_b_l00[0];
         firstColor = gfx_swap_packed_color_channels(first.colors[math_random_int_below(6)], 1);
         secondColor = gfx_swap_packed_color_channels(second.colors[math_random_int_below(6)], 1);
         life = math_random_int_range(12, 17);
@@ -68,6 +68,6 @@ void part_l00_spawn_explosion_burst_pal(char *parent, char *position, float scal
             g_burst_flash_template[0].radius[2] = 13.0f;
             g_burst_flash_template[0].radius[0] = 13.0f;
         }
-        moby_spawn_template_effect((char *)g_burst_flash_template, position, 0, 0);
+        moby_spawn_template_effect(g_burst_flash_template, position, 0, 0);
     }
 }

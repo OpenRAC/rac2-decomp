@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -14,12 +15,12 @@ extern float g_sprite_burst_lift_max __attribute__((sda));
 extern float g_sprite_burst_gravity __attribute__((sda));
 extern float g_sprite_burst_size_min __attribute__((sda));
 extern float g_sprite_burst_size_max __attribute__((sda));
-extern char g_camera_l05_position[];
-extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
+extern CameraSystem g_camera_l05;
+extern u8 *g_particle_texture_table_l05[] NOT_SDA;
 extern char *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void *, f32, s32);
 
 /* Emits count pairs of sprites (part_spawn_ground_effect) at a jittered pos, each heading along
-   the direction to g_camera_l05_position turned by a random angle about the up axis. */
+   the direction to g_camera_eye_l05 turned by a random angle about the up axis. */
 void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *owner)
 {
     float dir[4], midpoint[4], toward[4], up[4], half[4];
@@ -36,7 +37,7 @@ void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *ow
         g_sprite_burst_lift_min = 2.0f;
         g_sprite_burst_lift_max = 10.0f;
     }
-    FastVecSub(toward, g_camera_l05_position, pos);
+    FastVecSub(toward, g_camera_l05.pos, pos);
     vec_scale_to_length(half, toward, 0.5f);
     toward[2] = 0.0f;
     for (i = 0; i < count; i++) {
@@ -54,13 +55,13 @@ void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *ow
         pos[2] += math_random_signed_float_range(0.0f, 0.15f);
         sprite = part_spawn_ground_effect(pos, 50, size * 0.1f, size, color, 0, sign, dir, g_sprite_burst_gravity * 1.44f, 0);
         if (sprite) {
-            sprite->texture = g_part_tex_l05_by_type[97][6];
+            sprite->texture = g_particle_texture_table_l05[97][6];
             sprite->draw_range = FloatToInt(4.0f) + 0x70;
         }
         sprite = part_spawn_ground_effect(pos, 50, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, dir,
                                g_sprite_burst_gravity * 1.44f, 0);
         if (sprite) {
-            sprite->texture = g_part_tex_l05_by_type[97][6];
+            sprite->texture = g_particle_texture_table_l05[97][6];
             sprite->draw_range = FloatToInt(4.0f) + 0x70;
         }
     }

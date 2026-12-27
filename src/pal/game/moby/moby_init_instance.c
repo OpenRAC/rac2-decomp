@@ -60,11 +60,11 @@ typedef char InitialMobyExtent[(sizeof(InitialMoby) == 0x100) ? 1 : -1];
 typedef char InitialClassPrefix[(sizeof(MobyClass) == 0x4C) ? 1 : -1];
 typedef char InitialSequencePrefix[(sizeof(InitialSequence) == 0x20) ? 1 : -1];
 
-extern u8 g_class_slot_lookup[];
-extern s16 g_class_cache_ids[];
+extern u8 g_moby_class_slots[];
+extern s16 g_moby_class_ids[];
 extern MobyUpdate g_moby_class_updates[];
 extern MobyUpdate g_moby_class_updates_second[];
-extern MobyClass *g_class_cache_objects[];
+extern MobyClass *g_moby_classes[];
 extern u8 *g_moby_pool_start __attribute__((sda));
 
 void moby_init_instance_pal(void *object, int classId)
@@ -75,7 +75,7 @@ void moby_init_instance_pal(void *object, int classId)
     MobyClass *resource;
 
     FastMemSet(m, 0, 0x100);
-    slot = g_class_slot_lookup[classId];
+    slot = g_moby_class_slots[classId];
     m->unknown23 = 0x80;
     m->classSlot = slot;
     m->unknownA8 = 0xFF;
@@ -94,7 +94,7 @@ void moby_init_instance_pal(void *object, int classId)
     m->voice = 0xFF;
     m->green = 0x7F;
     m->alpha = 0x80;
-    if (g_class_cache_ids[m->classSlot] != classId) {
+    if (g_moby_class_ids[m->classSlot] != classId) {
         m->pClass = 0;
         m->flags |= 5;
         m->renderData = 0;
@@ -106,7 +106,7 @@ void moby_init_instance_pal(void *object, int classId)
     m->update = g_moby_class_updates[m->classSlot];
     if (m->update == 0)
         m->flags |= 2;
-    resource = g_class_cache_objects[m->classSlot];
+    resource = g_moby_classes[m->classSlot];
     m->pClass = resource;
     m->meshCount = resource->lod_dist;
     m->flags |= resource->flags;
@@ -129,7 +129,7 @@ void moby_init_instance_pal(void *object, int classId)
         m->unknown63 = 0x18;
     if (m->pClass->seqs[0] == 0)
         return;
-    update_moby_animation_state((u8 *)m);
+    update_moby_animation_state(m);
     if (((InitialSequence *)m->pClass->seqs[0])->frameCount >= 2)
         m->flags &= 0xFFFD;
     {

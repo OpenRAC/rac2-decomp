@@ -133,9 +133,9 @@ s16 g_map_two_base_reward DATA_SECTION(D_001A86E8) = {
 
 f32 g_font_vu_offset DATA_SECTION(D_001A86F0) = 0;
 
-s32 g_screen_tint_flag_a DATA_SECTION(D_001A86F4) = 0;
+s32 D_001A86F4 DATA_SECTION(D_001A86F4) = 0;
 
-s32 g_screen_tint_flag_b DATA_SECTION(D_001A8758) = {
+s32 D_001A8758 DATA_SECTION(D_001A8758) = {
 #include "data_inc/D_001A8758.inc"
 };
 
@@ -173,7 +173,7 @@ QuadPoint g_preview_quad_c DATA_SECTION(D_001A8840) = {
 
 QuadPoint g_preview_quad_d DATA_SECTION(D_001A8850) = {0};
 
-f32 g_menu_scale_value DATA_SECTION(D_001A8900) = {
+f32 D_001A8900 DATA_SECTION(D_001A8900) = {
 #include "data_inc/D_001A8900.inc"
 };
 
@@ -255,7 +255,7 @@ s32 g_vendor_ammo_string_ids[4] DATA_SECTION(D_001A8B00) = {
 
 s32 g_sound_fade_mode DATA_SECTION(D_001A8B80) = 0;
 
-s32 g_frontend_done_flag DATA_SECTION(D_001A8B84) = 0;
+s32 g_level_is_over DATA_SECTION(D_001A8B84) = 0;
 
 s32 D_001A8B88[2] DATA_SECTION(D_001A8B88) = {0};
 
@@ -267,7 +267,7 @@ s32 g_requested_game_mode DATA_SECTION(D_001A8BB8) = {
 #include "data_inc/D_001A8BB8.inc"
 };
 
-s32 g_global_bank_count DATA_SECTION(D_001A8BBC) = {
+s32 D_001A8BBC DATA_SECTION(D_001A8BBC) = {
 #include "data_inc/D_001A8BBC.inc"
 };
 
@@ -275,7 +275,7 @@ s32 g_packet_buffer_offset DATA_SECTION(D_001A8BC0) = {
 #include "data_inc/D_001A8BC0.inc"
 };
 
-char g_default_effect_vector[16] DATA_SECTION(D_001A8BD0) = {0};
+char D_001A8BD0[16] DATA_SECTION(D_001A8BD0) = {0};
 
 s16 g_robot_part_ids_a[4] DATA_SECTION(D_001A8C20) = {
 #include "data_inc/D_001A8C20.inc"
@@ -309,7 +309,7 @@ s16 g_robot_part_ids_h[4] DATA_SECTION(D_001A8C58) = {
 #include "data_inc/D_001A8C58.inc"
 };
 
-s32 g_hero_style_state DATA_SECTION(D_001A8C60) = 0;
+s32 D_001A8C60 DATA_SECTION(D_001A8C60) = 0;
 
 s32 g_notice_owner DATA_SECTION(D_001A8C64) = 0;
 
@@ -331,19 +331,19 @@ s32 g_menu_panel_active DATA_SECTION(D_001A8C88) = 0;
 
 s32 g_menu_panel_flag DATA_SECTION(D_001A8C8C) = 0;
 
-s32 g_ground_check_inhibit DATA_SECTION(D_001A8CA0) = 0;
+s32 g_spherical_world DATA_SECTION(D_001A8CA0) = 0;
 
-s32 g_hero_effect_inhibit DATA_SECTION(D_001A8CA4) = 0;
+s32 D_001A8CA4 DATA_SECTION(D_001A8CA4) = 0;
 
 char g_origin_vector[16] DATA_SECTION(D_001A8CB0) = {
 #include "data_inc/D_001A8CB0.inc"
 };
 
-s32 g_map_point_flag DATA_SECTION(D_001A8CC0) = 0;
+s32 D_001A8CC0 DATA_SECTION(D_001A8CC0) = 0;
 
 s32 g_aim_target_count DATA_SECTION(D_001A8CD4) = 0;
 
-s32 g_unlock_code_entered DATA_SECTION(D_001A8CEC) = 0;
+s32 D_001A8CEC DATA_SECTION(D_001A8CEC) = 0;
 
 s32 D_001A8CFC DATA_SECTION(D_001A8CFC) = 0;
 
@@ -453,7 +453,7 @@ f32 g_ambient_color[4] DATA_SECTION(D_001A9190) = {
 
 s32 g_heightmap_cache_key DATA_SECTION(D_001A91C0) = 0;
 
-u64 g_tex_render_group_reloc_state DATA_SECTION(D_001A91D0) = {
+u64 D_001A91D0 DATA_SECTION(D_001A91D0) = {
 #include "data_inc/D_001A91D0.inc"
 };
 
@@ -695,7 +695,7 @@ f32 g_map_fallback_y DATA_SECTION(D_001A9B24) = {
 
 s32 g_map_selector_enabled DATA_SECTION(D_001A9DB0) = 0;
 
-s32 g_reward_slot_index DATA_SECTION(D_001A9E70) = {
+s32 D_001A9E70 DATA_SECTION(D_001A9E70) = {
 #include "data_inc/D_001A9E70.inc"
 };
 
@@ -737,7 +737,7 @@ f32 g_ground_impact_height_offset DATA_SECTION(D_001A9FCC) = {
 #include "data_inc/D_001A9FCC.inc"
 };
 
-f32 g_billboard_quad_corners[4][4] DATA_SECTION(D_001A9FD0) = {
+f32 D_001A9FD0[4][4] DATA_SECTION(D_001A9FD0) = {
 #include "data_inc/D_001A9FD0.inc"
 };
 
@@ -949,7 +949,7 @@ u8 D_001AA4B0[16] DATA_SECTION(D_001AA4B0) = {
 #include "data_inc/D_001AA4B0.inc"
 };
 
-s32 *g_map_select_list DATA_SECTION(D_001AA4F0) = {
+s32 *D_001AA4F0 DATA_SECTION(D_001AA4F0) = {
 #include "data_inc/D_001AA4F0.inc"
 };
 
@@ -1435,7 +1435,7 @@ s16 g_page_viewer_icon_table[20] DATA_SECTION(D_001ABD40) = {
 #include "data_inc/D_001ABD40.inc"
 };
 
-s32 g_moby_hide_mode_a DATA_SECTION(D_001ABD80) = 0;
+s32 g_scene_switch_moby DATA_SECTION(D_001ABD80) = 0;
 
 s32 g_moby_hide_mode_b DATA_SECTION(D_001ABD84) = {
 #include "data_inc/D_001ABD84.inc"
@@ -3317,7 +3317,7 @@ f32 g_anchor_glow_size_large DATA_SECTION(D_001AEF0C) = {
 #include "data_inc/D_001AEF0C.inc"
 };
 
-s32 g_effect_init_flag DATA_SECTION(D_001AEF60) = 0;
+s32 g_random_vector_frame DATA_SECTION(D_001AEF60) = 0;
 
 s32 g_beam_reset_flag DATA_SECTION(D_001AEFA0) = {
 #include "data_inc/D_001AEFA0.inc"

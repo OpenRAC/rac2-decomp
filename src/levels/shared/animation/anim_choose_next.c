@@ -9,15 +9,6 @@
 #include "globals/music_stream_state_data.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct AnimChooseVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 health_ratio;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x31E];
-    /* 0x344 */ s32 unk_344;
-    /* 0x348 */ u8 pad_348[0x198];
-    /* 0x4E0 */ s32 unk_4E0;
-} AnimChooseVars;
 
 extern MusicStreamStateData g_music_stream_state;
 extern int g_anim_choose_next_disabled __attribute__((sda));

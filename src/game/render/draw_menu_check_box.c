@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/request_queue.h"
+#include "structs/memcard.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
@@ -29,8 +31,8 @@ int menu_blend_highlight_color(int start, int first, int second)
     int count;
     float fraction;
     if (start < 0) start = 0;
-    if (first == -1) first = (int)0x80FFA888u;
-    if (second == -1) second = (int)0x8020FFFFu;
+    if (first == -1) first = (int)0x80FFA888;
+    if (second == -1) second = (int)0x8020FFFF;
     count = g_menu_highlight_fade_frames;
     if (count >= start)
         fraction = 1.0f - (float)(count - start) / (float)count;
@@ -87,17 +89,6 @@ int controls_help_pictures_draw(char *object)
 
 extern int g_save_menu_screen;
 
-typedef struct {
-    int head[12];
-    SaveSlotRows records[4];     /* g_save_slot_rows */
-    unsigned char gap[0x15C - 0xA0];
-    int mode;
-    int unknown160;
-    int selected;
-} SaveData;
-
-extern SaveSlotRows g_save_slot_rows[];
-
 /* GP-relative layout coefficients of the save-slot panel. */
 extern int g_save_slot_line_height __attribute__((sda)); /* line height */
 extern int g_save_slot_gap __attribute__((sda)); /* slot gap */
@@ -126,7 +117,7 @@ int save_slot_list_draw(char *menu)
 {
     char text[80];
     SaveSlotRows *record;
-    SaveData *context;
+    MemoryCardState *context;
     int y, hours, minutes, score, extra, color, i;
 
     if (g_save_menu_screen == 10)
@@ -137,9 +128,9 @@ int save_slot_list_draw(char *menu)
     hud_draw_sprite(GetIconFrame(0xEAA9, 0), g_save_slot_icon_x, g_save_slot_icon_y_table[0], g_save_slot_icon_z, g_save_slot_icon_size_table[0], g_save_slot_icon_alpha);
 
     for (i = 0; i < 4; i++) {
-        record = &g_save_slot_rows[i];
-        context = (SaveData *)((char *)g_save_slot_rows - 0x30);
-        if (context->mode >= 3 || context->selected >= 0 || g_menu_system.card_idle_frames <= 10 || context->head[2] != 2) {
+        record = &g_memcard_state.card[0].slots[i].level;
+        context = &g_memcard_state;
+        if (context->state >= 3 || context->job >= 0 || g_menu_system.card_idle_frames <= 10 || context->card[0].type != 2) {
             y += g_save_slot_line_height * 3;
         } else if (record->state == -1) {
             y += g_save_slot_line_height;
@@ -216,7 +207,7 @@ extern int g_level_page_entry_value[];
 extern int g_loader_state_word;
 extern int g_current_map_index __attribute__((sda));
 extern int g_vram_frame_base __attribute__((sda));
-extern char g_loader_movie[];
+extern RequestQueue g_request_queue;
 
 /* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */
 int mission_list_update(PageMenu *menu)
@@ -313,12 +304,12 @@ int mission_list_update(PageMenu *menu)
                 g_vram_frame_base = g_menu_system.saved_texture_start;
                 menu_restore_saved_screen_image(0);
                 g_menu_system.saved_decode_mode = g_loader_state_word;
-                g_menu_system.return_page = (s32)g_menu_system.current;
+                g_menu_system.return_page = g_menu_system.current;
                 g_menu_system.action_value = g_map_overlay_state.level;
                 g_menu_system.return_kind = g_menu_system.opened_as;
                 g_loader_state_word = 2;
-                req_push_queue(g_loader_movie, mapped);
-                req_launch_queued(g_loader_movie);
+                req_push_queue(&g_request_queue, mapped);
+                req_launch_queued(&g_request_queue);
                 return 1;
             }
         }

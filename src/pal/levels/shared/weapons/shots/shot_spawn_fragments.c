@@ -10,7 +10,7 @@
 
 extern void *SpawnExplosion_pal(float, float, void *, int, int, int, int, int, int, int, int, int, int, void *);
 extern char *tumbling_debris_create_pal(void *, void *, int, int);
-extern void *g_active_tether_object MACRO_ADDR;
+extern void *g_turret_target_moby_l00 MACRO_ADDR;
 extern int g_shot_fragment_count __attribute__((sda));
 
 /* Build a surface-aligned frame, then launch the configured number of fragments. */
@@ -32,7 +32,7 @@ void shot_spawn_fragments_pal(Moby *object) {
     PlayMobySound(0, 0, object);
     for (j = 1; j >= 0; j--) {
         SpawnExplosion_pal(strength, 20.0f, object->position, 1, 14, 10, 15, 10, 20, 1,
-                       0, 1, 0, g_active_tether_object);
+                       0, 1, 0, g_turret_target_moby_l00);
         strength += 0.3f;
     }
     moby_get_facing_direction(position, basis[2]);

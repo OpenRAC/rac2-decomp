@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/pad.h"
@@ -30,12 +31,11 @@ extern float g_thrown_object_speed __attribute__((sda)), g_vehicle_probe_lift __
 extern int g_hud_timer_a_state __attribute__((sda)), g_thrown_object_timer_init __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
 extern UiState *g_ui[] MACRO_ADDR;
-extern char *g_turret_target_moby[] MACRO_ADDR;
-extern char *g_camera_state_ptr[];
+extern Moby *g_turret_target_moby[] MACRO_ADDR;
+extern CameraSystem g_camera;
 extern char g_coll_hit_normal[], g_collision_hit[];
 extern float g_random_angle_pairs[][2];
 extern void level_store_value_pair_us2(int, void (*)(void));
-extern void moby_call_setup_b(void), helper_set_active_flag(void);
 extern int hud_draw_timer(void);
 extern s32 hero_l00_set_move_state_us2(int, int);
 extern void pad_clamp_stick_to_vars_us2(char *), moby_steer_heading_to_target(char *), moby_move_with_friction(char *), moby_find_nearby_same_kind(char *);
@@ -238,7 +238,7 @@ void spider_bot_update_us2(Moby *spider_bot)
     }
     case 8: {
         if (g_hero.state.current == HERO_STATE_VISIBOMB) hero_l00_set_move_state_us2(HERO_STATE_IDLE, 1);
-        if (*(short *)(g_camera_state_ptr[0] + 0x86) == 27) ref_US2_L00_003DEAF8_00();
+        if (*(short *)((char *)g_camera.current + 0x86) == 27) ref_US2_L00_003DEAF8_00();
         g_hud_timer_a_state = 0;
         level_store_value_pair_us2(0, 0);
         effect_slot_free((int)g_effect_direction_ptrs_gp);

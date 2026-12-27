@@ -2,11 +2,12 @@
 #include "game/moby.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 
-extern unsigned char *g_target_l05_list[];
+extern Moby *g_target_list_l05[];
 extern float g_moby_explode_damage_radius SDATA(D_L05_001B1578);
 extern void *part_spawn_limited_blast(void *, void *, int, int, int, int, int, int,
                             int, int, int, int, int, float);
@@ -28,10 +29,10 @@ void moby_explode_damage_nearby(Moby *object)
     impact.kind = 3;
     impact.strength = 2;
     impact.source_class = (u16)object->oclass;
-    for (i = 0; (target = g_target_l05_list[i]) != 0; i++) {
+    for (i = 0; (target = g_target_list_l05[i]) != 0; i++) {
         if (target->in_view != 0 && target != 0 && target->state != MOBY_FREE &&
-            target->state != MOBY_DELETED && target->oclass != 0xCBE &&
-            target->oclass != 0x110A)
+            target->state != MOBY_DELETED && target->oclass != MOBY_CLASS_HRUGIS_BEAM &&
+            target->oclass != MOBY_CLASS_PULSING_LIGHT)
             QueueMobyImpact(target, &impact);
     }
     part_spawn_limited_blast(object->position, object, 0, 50, 30, 30, 30, 40,

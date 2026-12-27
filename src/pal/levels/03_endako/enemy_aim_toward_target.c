@@ -1,28 +1,29 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "vector_math.h"
 #include "game/math.h"
 
 
 #include "structs/moby.h"
-extern void *moby_get_vars_word_18(char *a0);
+extern MoveController *moby_get_vars_word_18(char *a0);
 extern int moby_move_to_target_temp_limits(char *a0, char *a1, float f12, char *a2, float turn_arg_a, float turn_arg_b);
 
 /* Aim the record at the shape the caller found. */
 int enemy_aim_toward_target_pal(Moby *self, float *target, char *third, float amount, float turn_arg_a, float turn_arg_b)
 {
-    char *data = (char *)moby_get_vars_word_18(self);
+    MoveController *data = moby_get_vars_word_18(self);
     float angle;
 
-    if (data == 0)
+    if ((char *)data == 0)
         return 8;
     angle = fast_arc_tan(target[0] - self->position[0],
                          target[1] - self->position[1]);
     angle = FastAddRotations(angle, amount);
-    if (*(float *)(data + 0xDC) != 0.0f) {
-        angle = FastAddRotations(angle, *(float *)(data + 0xDC));
-        if (FastDecTimer((short *)(data + 0xE0))) {
-            *(float *)(data + 0xDC) = -*(float *)(data + 0xDC);
-            *(short *)(data + 0xE0) = math_random_int_range(*(short *)(data + 0xE2), *(short *)(data + 0xE4));
+    if (data->weave_angle != 0.0f) {
+        angle = FastAddRotations(angle, data->weave_angle);
+        if (FastDecTimer(&data->weave_timer)) {
+            data->weave_angle = -data->weave_angle;
+            data->weave_timer = math_random_int_range(data->weave_min_frames, data->weave_max_frames);
         }
     }
     return moby_move_to_target_temp_limits(self, target, angle, third, turn_arg_a, turn_arg_b);

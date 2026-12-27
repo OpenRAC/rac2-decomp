@@ -4,8 +4,8 @@
 #include "globals/fading_text_layouts.h"
 #include "globals/fading_text_style.h"
 
-extern FadingTextStyle g_fading_text_style;
-extern FadingTextLayouts g_fading_text_layouts[];
+extern FadingTextStyle g_fading_text_style_l00;
+extern FadingTextLayouts g_fading_text_layouts_l00[];
 /* Screen width: a .sdata global the compiler addresses through the assembler macro. */
 extern int g_screen_width MACRO_ADDR;
 
@@ -31,22 +31,22 @@ void DrawSlidingTextLine(char *text, float t, int mode, int color, int y, int pa
         x += g_screen_width / 2;
         break;
     case 2:
-        x = math_blend_quadratic_to_int(g_fading_text_style.slide, (float)(g_screen_width / 2) + (float)width, t) - width;
+        x = math_blend_quadratic_to_int(g_fading_text_style_l00.slide, (float)(g_screen_width / 2) + (float)width, t) - width;
         alpha = t;
         break;
     case 3:
         x = width + g_screen_width
-            - math_blend_quadratic_to_int(g_fading_text_style.slide, (float)(g_screen_width / 2) + (float)width, 1.0f - t);
+            - math_blend_quadratic_to_int(g_fading_text_style_l00.slide, (float)(g_screen_width / 2) + (float)width, 1.0f - t);
         alpha = 1.0f - t;
         break;
     }
     if (pass == 0) {
-        FontSetWindow(box, y, y + g_fading_text_layouts[g_fading_text_style.layout].step, -g_screen_width, g_screen_width * 2,
-                      x, y + g_fading_text_layouts[g_fading_text_style.layout].step / 2, g_fading_text_style.style, 3);
+        FontSetWindow(box, y, y + g_fading_text_layouts_l00[g_fading_text_style_l00.layout].step, -g_screen_width, g_screen_width * 2,
+                      x, y + g_fading_text_layouts_l00[g_fading_text_style_l00.layout].step / 2, g_fading_text_style_l00.style, 3);
         text_draw_window_small(box, color, text, -1);
     } else if (pass == 1) {
         int shade = (int)(alpha * 96.0f) << 24;
-        gfx_draw_colored_rectangle(y + 2, y + g_fading_text_layouts[g_fading_text_style.layout].step - 2, -g_screen_width,
+        gfx_draw_colored_rectangle(y + 2, y + g_fading_text_layouts_l00[g_fading_text_style_l00.layout].step - 2, -g_screen_width,
                       g_screen_width * 2, shade);
     }
 }

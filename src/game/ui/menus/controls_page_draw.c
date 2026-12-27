@@ -17,7 +17,6 @@
  */
 extern void SetupGifPaging(long);
 
-
 extern void resident_controls_screen_draw(void);
 
 void SetupGifPaging(long);
@@ -58,14 +57,6 @@ int controls_page_draw(void)
 
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern MenuSystem g_menu_system;
-typedef struct {
-    char pad[0x1d4];
-    unsigned short count;
-    unsigned short unused;
-    unsigned int maximum;
-    unsigned int levels;
-} Statistics;
 extern UsageStat g_progress_statistics[];
 extern int resident_update_camera_screen_input(int);
 
@@ -77,13 +68,13 @@ int camera_page_update(void)
     if (flags & 0x10) {
         if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
         if (g_frame_counter > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = g_frame_counter;
-        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
         return menu_go_back();
     }
     if (flags & 0x900) {
         if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
         if (g_frame_counter > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = g_frame_counter;
-        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
         result = 1;
     } else resident_update_camera_screen_input(flags);
     return result;

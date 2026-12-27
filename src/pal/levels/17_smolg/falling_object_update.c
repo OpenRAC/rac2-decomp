@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -11,11 +12,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int g_flash_frame_counter MACRO_ADDR;
-extern int g_aim_hit_result NOT_SDA;
+extern int g_level_frame_count_l17 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l17 NOT_SDA;
 extern float g_falling_object_rate __attribute__((sda));
 extern Vec4 g_falling_object_vec __attribute__((sda));
-extern char g_effect_color_params[] __attribute__((sda));
+extern char g_zero_vector_l17[] __attribute__((sda));
 extern int platform_is_player_inside_footprint(void *);
 
 /* Falling object (PAL): drops to the ground while the player is under it and hurts the player if
@@ -32,7 +33,7 @@ void falling_l17_object_update_pal(Moby *self) {
     if (self->state == 0) {
         if (data->respawn_group != -1) {
             ground = coll_probe_ground_height_below(position, 0, 0.5f);
-            data->hit_moby = g_aim_hit_result;
+            data->hit_moby = g_collision_hit_l17.moby;
             if (ground < self->position[2]) {
                 data->fall_speed += g_falling_object_rate * PAL_ACCEL(PER_SEC_SQ(1));
                 self->position[2] -= data->fall_speed;
@@ -47,10 +48,10 @@ void falling_l17_object_update_pal(Moby *self) {
             }
         }
     }
-    if (g_flash_frame_counter >= 31) {
+    if (g_level_frame_count_l17 >= 31) {
         if (data->is_falling == 0 && data->shake_frames >= 43 &&
             fast_vec_dist(position, g_hero.motion.pos) < 15.0f && self->state == 0) {
-            part_spawn_effect_burst(self, 0x931, 0, 0x931, 4, 6, 0, g_effect_color_params);
+            part_spawn_effect_burst(self, 0x931, 0, 0x931, 4, 6, 0, g_zero_vector_l17);
             PlayMobySound(0, 0, self);
             self->state = 1;
             self->collision = 0;

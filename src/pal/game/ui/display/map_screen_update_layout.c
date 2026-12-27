@@ -2,7 +2,6 @@
 #include "structs/ui_pal.h"
 #include "globals/map_spot_entry.h"
 
-extern int map_screen_update_layout(char *, int);
 extern void widget_set_position(char *, float, float, float, float);
 extern float *widget_get_position(char *);
 extern float g_map_screen_offset_x_first __attribute__((sda));

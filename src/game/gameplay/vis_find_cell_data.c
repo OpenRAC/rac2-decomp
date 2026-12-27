@@ -9,13 +9,13 @@
 #define LIST_ENTRIES 2
 #define OCCLUSION_NONE 65535
 #define OCCLUSION_RECORD_BYTES 128
-extern char *g_vis_cell_data MACRO_ADDR;
+extern char *g_occlusion_grid_l06 MACRO_ADDR;
 
 /* The nested lookup table is bound independently in each program. */
 /* Finds the visibility data for a grid cell using three nested lookups. Returns 0 if the cell has none. */
 /* rac1-decomp src/overlays/shared/debug_menu_and_text.c: OcclGrid_Lookup() */
 int vis_find_cell_data(int x, int y, int z) {
-    char *grid = g_vis_cell_data;
+    char *grid = g_occlusion_grid_l06;
     char *records = grid + *(int *)grid;
     unsigned short *list = (unsigned short *)(grid + 4);
     int row_z, row_y, row_x;

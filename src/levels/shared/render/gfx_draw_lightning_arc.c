@@ -3,7 +3,6 @@
 #include "vector_math.h"
 
 extern void vec_interpolate(void *, void *, void *, float);
-extern void math_interpolate_curve_point(void *, void *, void *, void *, void *, float);
 extern void gfx_l00_draw_beam_ribbon(void *, int, void *, int);
 
 extern void ref_L00_003E9780_00(void *, void *, void *, void *, void *, float);

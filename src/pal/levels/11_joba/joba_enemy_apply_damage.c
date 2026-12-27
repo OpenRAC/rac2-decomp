@@ -5,7 +5,6 @@
 #include "game/particles.h"
 
 #include "pvars/arachnoid.h"
-#include "pvars/sliding_gate.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 

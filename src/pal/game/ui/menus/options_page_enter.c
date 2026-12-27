@@ -55,7 +55,6 @@ int planets_map_draw_pal(void)
   return 0;
 }
 
-
 extern void resident_small_list_menu_draw_rows(void);
 
 /* Draws a menu page between the start and end of screen drawing (PAL). */
@@ -66,7 +65,6 @@ int menu_page_draw_list_pal(void)
   DoGifPaging();
   return 0;
 }
-
 
 extern UiState *g_ui[] __attribute__((sda));
 extern void menu_set_value(char *, int);
@@ -83,7 +81,6 @@ int title_page_enter_pal(void)
     return 0;
 }
 
-
 extern void resident_menu_draw_if_active(void);
 
 /* Draws a menu page between the start and end of screen drawing (PAL). */
@@ -94,7 +91,6 @@ int menu_page_draw_list_second_pal(void)
   DoGifPaging();
   return 0;
 }
-
 
 extern void list_menu_set_enabled(char *, int);
 extern void list_menu_set_record_table_pal(char *, char *);
@@ -110,7 +106,6 @@ int title_options_page_enter_pal(void)
     }
     return 0;
 }
-
 
 extern void SetupGifPaging(long);
 void SetupGifPaging(long);
@@ -135,7 +130,6 @@ int planets_map_enter_pal(void) {
     g_menu_choice = -1;
     return 0;
 }
-
 
 extern MenuSystem g_menu_system;
 extern int g_current_map_index __attribute__((sda));
@@ -180,7 +174,6 @@ finish:
     return result;
 }
 
-
 extern void resident_small_list_menu_draw_rows_alt(void);
 
 /* Draws a menu page between the start and end of screen drawing (PAL). */
@@ -200,13 +193,9 @@ int menu_send_request_pal(int type, int value) {
     return menu_process_request_pal(type, value, result);
 }
 
-
-extern int menu_process_request(int, int, int *);
 extern int g_save_menu_flags __attribute__((sda));
 extern char g_language __attribute__((sda));
 extern int g_map_targets[];
-extern int g_message_panel_flags;
-extern void *g_menu_request_jump_table[];
 extern void menu_clear_confirm_pending(void);
 
 /* Handles a request by type (0 and 1 do nothing): the others set a state code and its parameters in
@@ -224,14 +213,14 @@ int menu_process_request_pal(int type, int value, int *result)
             snd_play_from_global_bank(4, 0, 0);
             menu_clear_confirm_pending();
             g_save_menu_flags = (g_save_menu_flags | 2) & ~4;
-            g_message_panel_flags = 0;
+            g_menu_system.unk_15C[1] = 0;
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, value, 0);
             goto done;
     case 5:
             snd_play_from_global_bank(4, 0, 0);
             g_save_menu_flags = (g_save_menu_flags | 4) & ~2;
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, value, 0);
-            g_message_panel_flags = 1;
+            g_menu_system.unk_15C[1] = 1;
             goto done;
     case 6: {
             int index = value >> 16;
@@ -308,7 +297,6 @@ int menu_process_request_pal(int type, int value, int *result)
     }
 }
 
-
 /* Processes the request stored in the selected row of a menu object (PAL). */
 int menu_process_selected_row_request_pal(char *object, int arg, int *result)
 {
@@ -317,7 +305,6 @@ int menu_process_selected_row_request_pal(char *object, int arg, int *result)
     int index = *(int *)(object + 0x40);
     return menu_process_request_pal(arg, rows[index].value, result);
 }
-
 
 /* Processes the request stored in a menu entry (PAL). */
 void menu_process_entry_request_pal(char *object, int *result) {

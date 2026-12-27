@@ -22,8 +22,8 @@ extern unsigned char ref_L00_00312060_00[];
 /* Sets the high flag bit on one entry of a small table, unless the index is 255. */
 void moby_mark_table_entry_flagged(unsigned int index)
 {
-    if (index != 255u)
-        ref_L00_00312060_00[index + (unsigned int)ref_L00_00312060_01 * 16u] |= 0x80u;
+    if (index != 255)
+        ref_L00_00312060_00[index + (unsigned int)ref_L00_00312060_01 * 16] |= 0x80;
 }
 
 void gfx_pack_render_command_fields(unsigned long long *command_words, unsigned long long upper_field, unsigned long long middle_field, unsigned long long low_field, unsigned long long tail_field);
@@ -121,7 +121,7 @@ ASM_FUNC("asm/game", find_sphere_around_point);
 /* Original assembly: $ra kept in $t9 and trapping addi; the compiler cannot emit them. */
 ASM_FUNC("asm/game", light_moby_from_zones);
 
-extern int g_reward_slot_index __attribute__((sda));
+extern int g_arena_challenge_index __attribute__((sda));
 extern int g_current_map_index;
 extern short g_default_base_reward __attribute__((sda));
 extern Moby *g_reward_moby_slots[2];
@@ -134,7 +134,7 @@ extern char g_reward_scale_table_b[] MACRO_ADDR, g_reward_scale_table_a[] MACRO_
 extern int g_reward_weight_table[][56], g_help_entry_state[];
 extern short g_map_two_base_reward;
 
-extern unsigned char g_render_command_flags[] MACRO_ADDR, g_moby_group_flags[] MACRO_ADDR;
+extern unsigned char g_mission_flags[] MACRO_ADDR, g_moby_group_flags[] MACRO_ADDR;
 extern int g_hero_health_percent;
 extern void moby_count_kill_or_event(Moby *, int);
 extern void STUB_printf(char *, int, int, int);
@@ -159,15 +159,15 @@ void SetDeathBits(Moby *moby, int flags, int arg)
     }
     count = (unsigned short)moby->full_bolts;
     for (slot = 1; slot >= 0; slot--) if (moby == g_reward_moby_slots[slot]) break;
-    if ((count || g_reward_slot_index != -1) && (unsigned)(g_hero.vehicle_mode - 1) >= 2) {
+    if ((count || g_arena_challenge_index != -1) && (unsigned)(g_hero.vehicle_mode - 1) >= 2) {
         bonus = (g_player_stats.reserve + 49) / 50;
-        if (g_reward_slot_index != -1 && slot < 0) {
-            unsigned short base = g_base_reward_table[g_reward_slot_index];
+        if (g_arena_challenge_index != -1 && slot < 0) {
+            unsigned short base = g_base_reward_table[g_arena_challenge_index];
             reward = (short)base;
-            if (g_reward_counts[g_reward_slot_index] * 2 > g_reward_cap_table[g_reward_slot_index])
-                reward = (short)base * g_reward_cap_table[g_reward_slot_index] / (g_reward_counts[g_reward_slot_index] * 2);
+            if (g_reward_counts[g_arena_challenge_index] * 2 > g_reward_cap_table[g_arena_challenge_index])
+                reward = (short)base * g_reward_cap_table[g_arena_challenge_index] / (g_reward_counts[g_arena_challenge_index] * 2);
             if (!reward) reward = 1;
-            STUB_printf(g_str_reward_debug_format, g_reward_slot_index, (short)base, reward);
+            STUB_printf(g_str_reward_debug_format, g_arena_challenge_index, (short)base, reward);
         } else {
             int n = g_moby_nibble_table[(moby->uid >> 1) + (g_current_map_index << 10)];
             if (((unsigned short)moby->uid & 1) ? (n >> 4) & 8 : n & 8) reward = stat_scale_by_nibble_lookup(g_reward_scale_table_b, (short)count, moby->uid);
@@ -190,7 +190,7 @@ void SetDeathBits(Moby *moby, int flags, int arg)
     }
     extra = (g_player_stats.extra + 49) / 50;
     g_player_stats.extra -= extra;
-    if (g_reward_slot_index != -1) {
+    if (g_arena_challenge_index != -1) {
         int base;
         if (g_current_map_index == LEVEL_MAKTAR_NEBULA) base = g_map_two_base_reward;
         else base = g_default_base_reward;
@@ -203,7 +203,7 @@ void SetDeathBits(Moby *moby, int flags, int arg)
     }
     if (moby->uid >= 0 && !(moby->bolt_source & 0x80)) {
         unsigned short id;
-        if (g_reward_slot_index != -1) g_reward_counts[g_reward_slot_index]++;
+        if (g_arena_challenge_index != -1) g_reward_counts[g_arena_challenge_index]++;
         id = (unsigned short)moby->uid;
         if (id & 1) {
             unsigned char *bits = g_moby_nibble_table + (((short)id >> 1) + (g_current_map_index << 10));
@@ -215,11 +215,11 @@ void SetDeathBits(Moby *moby, int flags, int arg)
         g_level_state.mobys.gone[moby->uid] = moby->mission + 2;
         {
             int k = moby->mission;
-            if (k == 255 || (!(g_render_command_flags[k & 0xFF] & 0x80) && (g_moby_group_flags[(k & 0xFF) + (g_current_map_index << 4)] & 0x80)))
+            if (k == 255 || (!(g_mission_flags[k & 0xFF] & 0x80) && (g_moby_group_flags[(k & 0xFF) + (g_current_map_index << 4)] & 0x80)))
                 g_level_checkpoint.mobys.gone[moby->uid] = k + 2;
         }
     }
-    if (g_reward_slot_index == -1) bolts *= multiplier;
+    if (g_arena_challenge_index == -1) bolts *= multiplier;
     bolts += extra;
     dropflags = flags & 0x100 ? 5 : 1;
     if (g_hero.quick_drops || (flags & 0x200)) dropflags |= 2;

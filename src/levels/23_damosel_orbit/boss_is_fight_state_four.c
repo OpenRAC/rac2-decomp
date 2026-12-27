@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/charged_projectile_effects.h"
 #include "pvars/effect.h"
 #include "structs/moby.h"
@@ -22,7 +23,7 @@ typedef struct DamoselTrailDrawVars {
 } DamoselTrailDrawVars;
 
 /* the selected state object, and the two candidate pointers beside it */
-extern u8 *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 
 /* the same word read through an absolute access */
 extern u8 *D_L23_001B1484_2;
@@ -64,12 +65,12 @@ extern float g_trail_ribbon_phase __attribute__((sda));
 /* reports whether the current state object carries byte 0x20 equal to four */
 /* Says whether the current boss-fight object is in state 4. Returns 0 if there is none. */
 s32 boss_is_fight_state_four(void) {
-    u8 *state = g_mothership_boss_moby;
+    Moby *state = g_mothership_boss_moby;
 
     if (state == 0) {
         return 0;
     }
-    return state[0x20] == 4;
+    return state->state == 4;
 }
 
 extern s32 g_hero_charge_sound_handle __attribute__((sda));
@@ -107,7 +108,7 @@ void charged_shot_release(s32 key, s32 flag) {
     }
     obj = (u8 *)*slot;
     if (obj != 0) {
-        if (obj->oclass != 0x1190 /* moby class 4496 */) {
+        if (obj->oclass != MOBY_CLASS_CHARGED_PROJECTILE) {
             *slot = 0;
         } else {
             if (flag == 0 && obj->state != 0) {
@@ -162,9 +163,9 @@ void effect_controller_update(Moby *moby) {
     effect_controller_init_link_table(moby);
     if (D_L23_001B1484_2 != 0) {
         if (mothership_is_held() != 0) {
-            gfx_add_draw_callback_first((void *)gfx_draw_spinning_star_quads, moby);
+            gfx_add_draw_callback_first(gfx_draw_spinning_star_quads, moby);
         } else if (mothership_is_blast_timer_running() != 0) {
-            gfx_add_draw_callback_first((void *)hero_draw_trail_ribbons, moby);
+            gfx_add_draw_callback_first(hero_draw_trail_ribbons, moby);
         } else if (mothership_is_blast_cooling_down() != 0) {
             hero_spawn_trail_effect(moby);
         } else {
@@ -198,7 +199,7 @@ void counter_effect_update(void *moby) {
     counter_effect_init_position(moby);
     if (D_L23_001B1484_2 != 0) {
         if (g_counter_effect_active != 0) {
-            gfx_add_draw_callback_first((void *)gfx_draw_spinning_quad_table, moby);
+            gfx_add_draw_callback_first(gfx_draw_spinning_quad_table, moby);
         }
     }
     counter_effect_count_frame(moby);
@@ -212,7 +213,7 @@ extern s32 g_boss_fight_start_value __attribute__((sda));
 /* Starts the boss fight state once and remembers the starting time. */
 void boss_start_fight_once(void) {
     if (g_boss_fight_timer == 0) {
-        u8 *state = g_mothership_boss_moby;
+        Moby *state = g_mothership_boss_moby;
 
         if (state != 0) {
             PlayMobySound(0x10, 0, state);
@@ -233,7 +234,7 @@ extern HudCounters g_hud_counters;
 /* collects the timing entries that apply and returns one of them at random (-1 when none does) */
 /* Picks a random attack that is ready to be used. Returns -1 when none is ready. */
 s32 boss_pick_random_ready_attack(void) {
-    u8 *obj = ((Moby *)g_mothership_boss_moby)->pvars;
+    u8 *obj = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     L23Table3 table = g_boss_attack_table;
     s32 count = 0;
 
@@ -285,7 +286,7 @@ u8 *charged_shot_create(Moby *owner, VecQuad *position) {
     ChargedProjectileEffectsVars *payload;
     s32 *word;
 
-    obj = CreateMoby(0x1190 /* moby class 4496 */);
+    obj = CreateMoby(MOBY_CLASS_CHARGED_PROJECTILE);
     word = &g_enemy_charged_shot_moby;
     if (owner == (u8 *)(s32)g_hero.moby) {
         word = &g_hero_charged_shot_moby;
@@ -344,7 +345,7 @@ void charged_shot_spawn_or_move(u8 *owner, VecQuad *position, s32 isHero) {
         }
         obj = found;
         payload = obj->pvars;
-        if (obj->oclass != 0x1190 /* moby class 4496 */) {
+        if (obj->oclass != MOBY_CLASS_CHARGED_PROJECTILE) {
             return;
         }
         *(s16 *)(payload + 0x40) = isHero;

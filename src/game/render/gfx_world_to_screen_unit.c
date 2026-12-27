@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -24,7 +25,7 @@
  * SOFTWARE.
  */
 
-extern s8 g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern s8 g_projection_scale[];
 extern s32 g_screen_width;
 extern s32 g_screen_height;
@@ -37,7 +38,7 @@ void gfx_world_to_screen_unit(s32 world_pos, f32 *screen_x, f32 *screen_y) {
     f32 pixel_x;
     f32 pixel_y;
 
-    matrices = g_camera_eye_state;
+    matrices = (signed char *)g_camera.pos;
     FastVecSub(point, world_pos, matrices);
     FastVecScale(point, point, 1024.0f);
     point[3] = 1.0f;

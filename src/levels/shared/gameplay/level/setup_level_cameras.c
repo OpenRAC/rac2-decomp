@@ -41,12 +41,12 @@ typedef struct {
 typedef struct {
     char pad00[12]; unsigned short id; char pad0e[14]; CameraInfo9E *info;
 } CameraDef;
-extern CameraState9E g_camera_l00_state;
-extern CameraSlot9E g_camera_slot_table[];
-extern int g_camera_slot_flags[];
-extern float g_menu_scale_value __attribute__((sda));
+extern CameraState9E g_camera_l00;
+extern CameraSlot9E g_camera_records_l00[];
+extern int g_camera_active_flags_l00[];
+extern float g_follow_cam_lerp_factor __attribute__((sda));
 extern int g_camera_def_cursor MACRO_ADDR, g_camera_def_count MACRO_ADDR;
-extern CameraDef *g_camera_def_table MACRO_ADDR;
+extern CameraDef *g_camera_defs_l00 MACRO_ADDR;
 extern void cam_l00_init_blend_values(void);
 extern int cam_clear_override_slots(void);
 extern int cam_find_entry_index(int);
@@ -61,20 +61,20 @@ void SetupLevelCameras(void) {
     CameraFollow9E *follow;
     Vec4f *up;
     int i,slot_index;
-    g_camera_l00_state.frames=0;
-    g_camera_l00_state.underwater=0;
-    g_menu_scale_value=0.85f;
+    g_camera_l00.frames=0;
+    g_camera_l00.underwater=0;
+    g_follow_cam_lerp_factor=0.85f;
     g_camera_def_cursor=0;
     for(slot_index=0;slot_index<48;slot_index++) {
-        g_camera_slot_table[slot_index].hard_cut=0;
-        g_camera_slot_flags[slot_index]=0;
+        g_camera_records_l00[slot_index].hard_cut=0;
+        g_camera_active_flags_l00[slot_index]=0;
     }
     cam_clear_override_slots();
     cam_l00_init_blend_values();
-    g_camera_l00_state.previous=0;
-    g_camera_l00_state.blend.phase=0;
-    qzero_nc(&g_camera_l00_state.clear);
-    follow=&g_camera_l00_state.follow;
+    g_camera_l00.previous=0;
+    g_camera_l00.blend.phase=0;
+    qzero_nc(&g_camera_l00.clear);
+    follow=&g_camera_l00.follow;
     up=&follow->up;
     vec_scale_to_length(up,g_hero.moby->rot_rows[2],1.0f);
     qcopy(&follow->target,up);
@@ -97,9 +97,9 @@ void SetupLevelCameras(void) {
     i=0;
     if(g_camera_def_count>0) do {
         int off=i*32;
-        CameraDef *source=(CameraDef *)(off+(int)g_camera_def_table);
+        CameraDef *source=(CameraDef *)(off+(int)g_camera_defs_l00);
         CameraInfo9E *object=source->info;
-        CameraSlot9E *entry=&g_camera_slot_table[i];
+        CameraSlot9E *entry=&g_camera_records_l00[i];
         int id;
         entry->index=i;
         object->slot=entry;
@@ -114,14 +114,14 @@ void SetupLevelCameras(void) {
         entry->priority=object->priority;
         entry->activation=object->activation;
         id=source->id;
-        g_camera_slot_flags[i]=1;
+        g_camera_active_flags_l00[i]=1;
         entry->id=id;
         entry->type=cam_find_entry_index((short)id);
         i++;
     } while(i<g_camera_def_count);
     cam_reset_default();
     {
-        CameraBlend9E *b=&g_camera_l00_state.blend;
+        CameraBlend9E *b=&g_camera_l00.blend;
         int *u=b->unknown;
         b->phase=0;
         u[0]=0;

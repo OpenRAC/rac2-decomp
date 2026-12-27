@@ -19,12 +19,12 @@ typedef struct {
     unsigned char pad0[0x18]; int contact; int count;
     unsigned char pad20[0x20]; Vec4f normal;
 } ContactView;
-extern CollisionHit g_collision_contact;
-#define CONTACT ((ContactView *)&g_collision_contact)
+extern CollisionHit g_collision_hit_l20;
+#define CONTACT ((ContactView *)&D_L20_001C0400)
 /* EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_point(float *, float, float, int, float);
 
-extern WeaponRow g_weapon_l20_table[];
+extern WeaponRow g_weapon_table_l20[];
 extern s32 hero_slot_item_id(s32 index);
 extern void weapon_wheel_init(void);
 extern void UpdateRadialMenuSelection(void);
@@ -61,8 +61,8 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
     g_hero.moby = (s32)vehicle;
     if ((mode & 0xFF) == 1) {
         if (g_pad_state.held & PAD_TRIANGLE) {
-            hud_set_slot_contents(0x23, 0, (void *)weapon_wheel_init, (void *)UpdateRadialMenuSelection,
-                          (void *)DrawRadialSelectorPanel, 0, 0);
+            hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection,
+                          DrawRadialSelectorPanel, 0, 0);
             level_run_slot_callback(3);
         }
     }

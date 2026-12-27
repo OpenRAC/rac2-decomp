@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "game/moby.h"
-extern u8 *g_moby_l07_array __attribute__((sda));
+extern Moby *g_moby_pool_start_l07 __attribute__((sda));
 /* Places each of the four attached parts relative to the object. */
 void boss_place_attached_parts(Moby *moby)
 {
@@ -13,8 +13,8 @@ void boss_place_attached_parts(Moby *moby)
 
     while (i >= 0) {
         if (*ids != -1) {
-            u8 *part = g_moby_l07_array + (*ids << 8);
-            moby_get_attachment_rotation_angles(part, moby, part + 0x10, part + 0xF0, out_a, out_b);
+            Moby *part = &g_moby_pool_start_l07[*ids];
+            moby_get_attachment_rotation_angles(part, moby, part->position, part->rot, out_a, out_b);
         }
         out_b += 0x10;
         out_a += 0x10;

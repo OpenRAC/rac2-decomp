@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
@@ -12,7 +13,7 @@ extern f32 g_falling_object_target_scale __attribute__((sda));
 extern f32 g_falling_object_scale_blend __attribute__((sda));
 extern f32 g_falling_object_spin_rate __attribute__((sda));
 extern f32 g_falling_object_collision_radius __attribute__((sda));
-extern u8 *g_hit_l01_result __attribute__((nosda));
+extern CollisionHit g_collision_hit_l01 __attribute__((nosda));
 extern void part_spawn_debris_burst_pal(void *);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern f32 level_get_water_height_pal(void);
@@ -33,7 +34,7 @@ void falling_l01_object_update_pal(Moby *moby) {
     if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 10);
     height = level_get_water_height_pal();
     if ((coll_test_point(moby->position, 0, g_falling_object_collision_radius, state->owner) &&
-          (!g_hit_l01_result || *(s16 *)(g_hit_l01_result + 0xAA) != 0x660)) || moby->position[2] < height) {
+          (!(u8 *)g_collision_hit_l01.moby || *(s16 *)((u8 *)g_collision_hit_l01.moby + 0xAA) != 0x660)) || moby->position[2] < height) {
         part_l01_spawn_explosion_particles_pal(moby, state);
         qcopy(bottom, moby->position);
         bottom[2] -= 6.0f;

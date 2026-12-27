@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/joba_beam_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +15,7 @@ extern float g_spark_duration __attribute__((sda));
 
 /* Same body as projectile_l02_spawn, minus the final call; this level's own data. */
 u8 *joba_spark_create(u8 *position, int owner, u8 *direction, float speed) {
-    Moby *moby = CreateMoby(0xE2D /* moby class 3629 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_BEAM_SHOT);
     JobaBeamShotVars *vars;
     int frameCount;
     float frameTime;

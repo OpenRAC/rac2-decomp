@@ -37,7 +37,7 @@ void hero_ease_update(HeroEase *node)
         math_fabs(node->rot.f[1]) < 0.005f &&
         math_fabs(node->rot.f[2]) < 0.005f) {
         if (node->attached != 0)
-            moby_detach_manipulator((char *)owner, (char *)node);
+            moby_detach_manipulator(owner, node);
     } else {
         angles = node->rot.f;
         position = &node->pos.q;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -30,7 +31,7 @@ void death_sequence_update(Moby *self)
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (self->oclass == 0x852 /* moby class 2130 */) {
+        if (self->oclass == MOBY_CLASS_DEATH_SEQUENCE) {
             if (moby_get_hit(self, 0x4010000, 0)) {
                 PlayMobySound(0, 0, self);
                 moby_set_state(self, 2, -1);

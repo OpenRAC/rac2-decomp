@@ -33,8 +33,8 @@ void spark_record_claim_pal(Moby *owner, char *vel, int life)
             offset.f[0] = -0.15f;
             offset.f[1] = -0.8f;
             offset.f[3] = 1.0f;
-            matrix_mul_vec3(&pos, &offset, ((char *)info->parent_moby) + 0xC0);
-            FastVecAdd(&pos, &pos, ((char *)info->parent_moby) + 0x10);
+            matrix_mul_vec3(&pos, &offset, (info->parent_moby) + 0xC0);
+            FastVecAdd(&pos, &pos, (info->parent_moby) + 0x10);
             *(VecQuad *)slot->start = (VecQuad)pos.q;
         }
         vec_copy(slot->target, vel);

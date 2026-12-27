@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -13,15 +14,15 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-#define NULL ((void *)0)
+#define NULL (0)
 typedef struct { Vec4 pos, v30, v40, v50; void *obj; int kind; } Hit;
 extern char g_hero_position[];
-extern int g_game_l06_frame_counter[] __attribute__((sda));
-extern int g_ripple_l06_disturb_y[] __attribute__((sda));
-extern u8 g_trace_start_pos[];
+extern int g_level_frame_count_l06[] __attribute__((sda));
+extern int g_ripple_surface_count_l06[] __attribute__((sda));
+extern CollisionHit g_collision_hit_l06;
 extern char g_str_actor_debug_a[], g_str_actor_debug_b[];
-extern u8 *g_moby_l06_table __attribute__((sda));
-extern int g_ripple_l06_disturb_x __attribute__((sda));
+extern u8 *g_moby_pool_start_l06 __attribute__((sda));
+extern int g_ripple_surfaces_l06 __attribute__((sda));
 extern u8 g_next_state_table[9] __attribute__((sda));
 extern u8 g_next_anim_table[9] __attribute__((sda));
 extern void STUB_printf(const char *, ...);
@@ -125,19 +126,19 @@ void UpdateMoby4070_pal(Moby *self) {
                 float_a *= 2.0f;
             }
             self_pos_a = self->position;
-            if (vec_distance_xy(self_pos_a, g_trace_start_pos) > 0.5f) {
-                float_b = vec_distance_xy(self_pos_a, g_trace_start_pos) * 2.0f;
+            if (vec_distance_xy(self_pos_a, g_collision_hit_l06.point.i) > 0.5f) {
+                float_b = vec_distance_xy(self_pos_a, g_collision_hit_l06.point.i) * 2.0f;
             } else {
                 float_b = 1.0f;
             }
-            if (g_game_l06_frame_counter[0] % 45 == self->uid && math_random_int_below(2) == 0) {
-                RippleDisturb(g_ripple_l06_disturb_x, g_ripple_l06_disturb_y[0], 1, self->position[0], self->position[1], float_b, float_a);
+            if (g_level_frame_count_l06[0] % 45 == self->uid && math_random_int_below(2) == 0) {
+                RippleDisturb(g_ripple_surfaces_l06, g_ripple_surface_count_l06[0], 1, self->position[0], self->position[1], float_b, float_a);
             }
-            if (g_game_l06_frame_counter[0] % ((rand() & 7) + 0x14) == 0) {
+            if (g_level_frame_count_l06[0] % ((rand() & 7) + 0x14) == 0) {
                 float_c = math_random_float_range(1.5f, 2.4f);
                 vec_head.f[0] += math_random_float_range(-0.15f, 0.15f);
                 vec_head.f[1] += math_random_float_range(-0.15f, 0.15f);
-                vec_head.f[2] = coll_get_ground_height_at_position(g_trace_start_pos, NULL);
+                vec_head.f[2] = coll_get_ground_height_at_position((unsigned char *)g_collision_hit_l06.point.i, NULL);
                 part_spawn_ripple(vec_head.f, NULL, -1, float_c, 5250.0f);
             }
         }
@@ -145,7 +146,7 @@ void UpdateMoby4070_pal(Moby *self) {
             vec_copy(g_hero_position, self->position);
         }
         cur_index = vars->anchor_idx;
-        if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_l06_table + (cur_index << 8) + 0x68) + 0x14) != 0) {
+        if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_pool_start_l06 + (cur_index << 8) + 0x68) + 0x14) != 0) {
             if (self->next_seq != 0xD) {
                 anim_start_blended_pal(self, 0xD, 0, 0xA);
             }
@@ -157,7 +158,7 @@ void UpdateMoby4070_pal(Moby *self) {
             break;
         case 20:
             cur_index = vars->anchor_idx;
-            if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_l06_table + (cur_index << 8) + 0x68) + 0x14) == 0) {
+            if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_pool_start_l06 + (cur_index << 8) + 0x68) + 0x14) == 0) {
                 self->state = 0x15;
             }
             break;

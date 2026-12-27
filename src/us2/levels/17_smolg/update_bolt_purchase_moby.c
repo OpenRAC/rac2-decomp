@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -15,15 +16,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern u8 g_level_flag_bytes[] MACRO_ADDR, g_price_flag_block[] MACRO_ADDR, g_cheats MACRO_ADDR;
+extern u8 g_level_flag_bytes[] MACRO_ADDR, g_str_debug_message_l17[] MACRO_ADDR, g_cheats MACRO_ADDR;
 #define g_joint_destroy_flag g_level_flag_bytes[2]
-#define g_price_use_high_flag g_price_flag_block[7]
-extern s32 g_message_switch_busy_flags[] MACRO_ADDR;
-#define BUSY g_message_switch_busy_flags[1]
+#define g_price_use_high_flag D_L17_001A7C88[7]
+extern s32 g_weapon_wheel_slot_seven_l17[] MACRO_ADDR;
+#define BUSY D_L17_001B2964[1]
 extern s32 g_object_state_flags_g NOT_SDA;
 extern s32 g_player_bolts MACRO_ADDR;
-extern s32 g_spark_effect_state MACRO_ADDR, g_linked_moby_base MACRO_ADDR, g_moby_l17_pool MACRO_ADDR;
-extern u8 g_request_l17_queue[];
+extern s32 g_current_game_mode_l17 MACRO_ADDR, g_cuboids_l17 MACRO_ADDR, g_moby_pool_start_l17 MACRO_ADDR;
+extern RequestQueue g_request_queue_l17;
 extern VendorPriceTable g_vendor_l17_price_table;
 extern s32 g_vendor_price_low NOT_SDA, g_vendor_price_high NOT_SDA;
 #define PRICE_LT(m) (g_price_use_high_flag ? (m) < g_vendor_price_high : (m) < g_vendor_price_low)
@@ -54,22 +55,22 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero.motion.pos, ((BoltPurchaseVars *)data)->cuboid_index) && req_push_queue(g_request_l17_queue, 0x89)) {
+        if (IsPointInCuboid(g_hero.motion.pos, ((BoltPurchaseVars *)data)->cuboid_index) && req_push_queue(&g_request_queue_l17, 0x89)) {
             level_apply_index_for_key(obj);
-            req_launch_queued(g_request_l17_queue);
+            req_launch_queued(&g_request_queue_l17);
             moby_set_state(obj, 2, -1);
         }
         break;
     case 2:
         BUSY = 1;
-        if (g_spark_effect_state == 2) {
+        if (g_current_game_mode_l17 == 2) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             BUSY = 0;
             {
-                s32 p = g_linked_moby_base + (((BoltPurchaseVars *)data)->cuboid_index << 7);
+                s32 p = g_cuboids_l17 + (((BoltPurchaseVars *)data)->cuboid_index << 7);
                 hero_reset_position_and_direction(p + 0x30, p + 0x70, 0, 1);
             }
             obj->in_view = 1;
@@ -108,17 +109,17 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
             module_call_table_handler(180);
             text_print_localized_formatted(0x132A, g_price_use_high_flag ? g_vendor_l17_price_table.price_high : g_vendor_l17_price_table.price, -1);
             level_apply_index_for_key(obj);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l17_queue, 0x8a)) {
-                req_push_queue(g_request_l17_queue, 0x12);
-                req_push_queue(g_request_l17_queue, 0x8b);
-                req_launch_queued(g_request_l17_queue);
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l17, 0x8a)) {
+                req_push_queue(&g_request_queue_l17, 0x12);
+                req_push_queue(&g_request_queue_l17, 0x8b);
+                req_launch_queued(&g_request_queue_l17);
                 moby_set_state(obj, 5, -1);
             }
         }
         break;
     case 5:
         BUSY = 1;
-        if (g_spark_effect_state == 2) {
+        if (g_current_game_mode_l17 == 2) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
@@ -134,7 +135,7 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
                 module_call_table_handler(180);
                 moby_mark_flag_and_append_to_list(0x12);
                 snd_play_indexed_us2(0x12);
-                if (((BoltPurchaseVars *)data)->linked_moby != -1) *(u8 *)(((((BoltPurchaseVars *)data)->linked_moby << 8) + g_moby_l17_pool) + 0xbc) = 1;
+                if (((BoltPurchaseVars *)data)->linked_moby != -1) *(u8 *)(((((BoltPurchaseVars *)data)->linked_moby << 8) + g_moby_pool_start_l17) + 0xbc) = 1;
                 MemcardSave(0, -1);
 destroy:
                 DeleteMoby(obj);
@@ -180,7 +181,7 @@ destroy:
     }
 
     if (active) {
-        qcopy(&raised, (void *)obj->position);
+        qcopy(&raised, obj->position);
         raised.f[2] += 2.f;
         FastVecSub(&delta, &target, &raised);
         yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), obj->rot[2]);

@@ -4,8 +4,8 @@
 #include "game/moby.h"
 
 #include "structs/vector.h"
-extern u16 *g_moby_l12_group_lists[];
-extern u8 *g_moby_list_start MACRO_ADDR;
+extern u16 *g_moby_group_lists_l12[];
+extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 
 /* Finds an idle launch object in the given group and starts it moving from a position toward a target. Returns 1 when one was started. */
@@ -15,13 +15,13 @@ s32 space_tourist_launch_pal(s32 group_id, void *start_pos, void *target_pos)
     f32 *start_ptr = start_vec, *target_ptr = target_vec;
     u16 *group_list;
     s32 result = 0;
-    group_list = g_moby_l12_group_lists[group_id];
+    group_list = g_moby_group_lists_l12[group_id];
     vec_copy(start_vec, start_pos);
     vec_copy(target_vec, target_pos);
     if (!group_list) return 0;
     do {
         u16 entry = *group_list;
-        Moby *moby = g_moby_list_start + ((entry & 0x7FFF) << 8);
+        Moby *moby = &g_moby_pool_start_l12[entry & 0x7FFF];
         if (moby->oclass == MOBY_CLASS_SPACE_TOURIST && moby->state == 1) {
             u8 *vars = moby->pvars;
             result = 1;

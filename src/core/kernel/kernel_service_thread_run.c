@@ -13,18 +13,18 @@ typedef struct {
     TopThreadEntry entries[0x200];
 } TopThreadContext;
 
-extern int r1_D_00154600;
+extern int top_thread_semaphore;
 
-extern char r1_D_001527E8[];
+extern char thread_command_error_message[];
 
 
-extern int r1_func_00118C10(int);
+extern int WakeupThread(int);
 
-extern int r1_func_00118BC0(int);
+extern int RotateThreadReadyQueue(int);
 
-extern int r1_func_00118C40(int);
+extern int SuspendThread(int);
 
-extern int r1_func_0011A690(const char *, ...);
+extern void printf_formatted(const char *, ...);
 
 extern void kernel_service_thread_run(void *);
 
@@ -45,22 +45,22 @@ void kernel_service_thread_run(void *thread_arg) {
     unsigned char type;
 
     for (;;) {
-        r1_func_00118CB0(r1_D_00154600);
+        WaitSema(top_thread_semaphore);
         i = ctx->counter & 0x1FF;
         ctx->counter = i + 1;
         type = ctx->entries[i].type;
         switch (type) {
         case 0:
-            r1_func_00118C10(ctx->entries[i].id);
+            WakeupThread(ctx->entries[i].id);
             break;
         case 1:
-            r1_func_00118BC0(ctx->entries[i].id);
+            RotateThreadReadyQueue(ctx->entries[i].id);
             break;
         case 2:
-            r1_func_00118C40(ctx->entries[i].id);
+            SuspendThread(ctx->entries[i].id);
             break;
         default:
-            r1_func_0011A690(r1_D_001527E8);
+            printf_formatted(thread_command_error_message);
             break;
         }
     }

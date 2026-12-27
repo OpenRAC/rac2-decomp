@@ -39,13 +39,13 @@ void platform_sink_when_hit_pal(Moby *moby) {
     u8 attached_state;
     FloatingPlatformVars *vars;
     Impact *effect_slot;
-    void *hit_moby;
+    Moby *hit_moby;
     void *attached;
 
     vars = moby->pvars;
     effect_slot = moby_get_hit(moby, 1, 0);
-    if ((effect_slot != NULL) && (hit_moby = effect_slot->source, (hit_moby != NULL))) {
-        hit_class = (*(s16 *)((s8 *)hit_moby + 0xAA));
+    if ((effect_slot != NULL) && (hit_moby = effect_slot->source, ((void *)hit_moby != NULL))) {
+        hit_class = (hit_moby->oclass);
         if ((hit_class == 0xB24) || (hit_class == 0xA54)) {
             attached = vars->attached;
             if (attached != NULL) {

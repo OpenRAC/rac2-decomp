@@ -1,12 +1,10 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "structs/gs_packet.h"
 #include "pvars/barlow_encounter_trigger.h"
-#include "pvars/gadgetron_hound.h"
 #include "pvars/barlow_item_pickup.h"
-#include "pvars/barlow_lift.h"
-#include "pvars/barlow_tribesman.h"
-#include "pvars/linked_groups_toggle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -26,16 +24,15 @@ extern void func_40A090(int a0, u8 *a1, u8 *a2, u8 *a3, u8 *a4, u8 *a5);
    (lui into the destination register); g_inventory_have_flags is the inventory have-flag table. */
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_game_flag_table[];
-extern s32 g_game_tick_counter[] __attribute__((sda));
-extern u8 *g_linked_record_table[] __attribute__((sda));
+extern s32 g_level_frame_count_l04[] __attribute__((sda));
+extern Cuboid *g_cuboids_l04[] __attribute__((sda));
 
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
-extern int g_moby_l04_pool __attribute__((sda));
-extern u8 g_request_l04_queue[];
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
+extern RequestQueue g_request_queue_l04;
 
 
-typedef struct BarlowEntry { u8 bytes[256]; } BarlowEntry;
 
 extern void func_40A090(int a0, u8 *a1, u8 *a2, u8 *a3, u8 *a4, u8 *a5);
 
@@ -53,10 +50,10 @@ void barlow_encounter_trigger_update_pal(Moby *object) {
         object->state = 1;
     }
     if (object->state == 1) {
-        if (flag_is_third_pending_set((u8 *)(g_moby_l04_pool + (links->watched_moby << 8)))) {
+        if (flag_is_third_pending_set(&g_moby_pool_start_l04[links->watched_moby])) {
             moby_mark_table_entry_flagged(object->mission);
-            req_push_queue(g_request_l04_queue, 0x38);
-            req_launch_queued(g_request_l04_queue);
+            req_push_queue(&g_request_queue_l04, 0x38);
+            req_launch_queued(&g_request_queue_l04);
             game_set_slowdown_factor();
             DeleteMoby(object);
         }
@@ -70,11 +67,11 @@ void barlow_encounter_trigger_update_pal(Moby *object) {
    the object's volume and the item is still owned, sets the byte and does the same. */
 void barlow_item_pickup_trigger_update_pal(Moby *object) {
     BarlowItemPickupVars *vars = object->pvars;
-    u8 *record;
+    Cuboid *record;
     if (object->state == 0) {
-        if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] == 0 && g_game_tick_counter[0] < 5) {
-            record = g_linked_record_table[0] + (vars->cuboid << 7);
-            hero_reset_position_and_direction_pal(record + 0x30, record + 0x70, 0, 1);
+        if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] == 0 && g_level_frame_count_l04[0] < 5) {
+            record = &g_cuboids_l04[0][vars->cuboid];
+            hero_reset_position_and_direction_pal(record->position, record->rotation, 0, 1);
         } else if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] != 0) {
             DeleteMoby(object);
             return;

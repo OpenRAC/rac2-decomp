@@ -38,7 +38,7 @@ void start_equipped_item_animation_pal(void)
     if (item == -1 || item == 0)
         return;
     g_hero.item_anim_item_id = item;
-    definition = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
+    definition = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]].is_weapon;
     primary = definition->fire_anim;
     held = definition->fire_anim_arms;
     if (g_hero.state.control_mode == HERO_MODE_CROUCH)
@@ -46,7 +46,7 @@ void start_equipped_item_animation_pal(void)
     g_hero.item_anim_active = 1;
     { int flags = definition->firing_held; g_hero.item_anim_held = flags; }
     duration = -1;
-    if (g_weapon_l00_table[g_item_slot_to_record[item]].hold_type == 0)
+    if (g_weapon_table_l00[g_item_slot_to_record[item]].hold_type == 0)
         duration = 9;
     else if (primary == 0x36)
         duration = 2;

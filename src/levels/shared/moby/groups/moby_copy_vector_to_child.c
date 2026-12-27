@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "game/collision.h"
 
-extern void *moby_get_vars_word_18(struct Moby *object);
+extern MoveController *moby_get_vars_word_18(struct Moby *object);
 
 /* Copies the requested vector into the child record and returns its flags.
    The fourth helper slot is a deliberately unused address of a reserved 16-byte local. */

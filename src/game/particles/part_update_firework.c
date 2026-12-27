@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/particles/firework.h"
@@ -9,7 +10,7 @@
 #define BLEND_SPARKLE 0x48 /* goes to clear at once and then is gone; the others fade */
 
 extern char *part_spawn_firework_spark(void *position, void *velocity, int color, int end_color, float size, int life, int style, float burst_speed, int generation, int flags);
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern float g_frame_time_scale MACRO_ADDR;
 
 /* Updates a firework shell. It rises, splits into sparks near the end of its life, then flares and fades out. */
@@ -68,7 +69,7 @@ void part_update_firework(Particle *particle)
             second = (-linear - root) / (quadratic + quadratic);
             particle->size = first > second ? first : second;
             /* Near the camera it is smaller. */
-            distance = fast_vec_dist(particle->position, g_camera_eye_state);
+            distance = fast_vec_dist(particle->position, g_camera.pos);
             if (distance < 10.0f) {
                 particle->size *= distance * 0.075f + 0.25f;
             }

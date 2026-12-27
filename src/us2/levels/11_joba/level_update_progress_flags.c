@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/level_progress_flags.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,11 +14,11 @@
    -mno-split-addresses: the hero's address is split, the MACRO_ADDR globals keep their macro loads. */
 
 
-extern u8 *g_moby_l11_table MACRO_ADDR;
+extern Moby *g_moby_pool_start_l11 MACRO_ADDR;
 
 extern u8 *g_moby_table_limit MACRO_ADDR;
 
-extern s32 g_arena_progress_level MACRO_ADDR;
+extern s32 g_level_frame_count_l11 MACRO_ADDR;
 
 extern s32 g_active_rider_count __attribute__((sda));
 
@@ -27,7 +28,7 @@ extern s32 g_level_cutscene_gate_flag MACRO_ADDR;
 
 extern s32 g_level_event_state MACRO_ADDR;
 
-extern s32 g_level_progress_flag MACRO_ADDR;
+extern s32 g_scene_trigger_flag_l11 MACRO_ADDR;
 
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 
@@ -51,29 +52,29 @@ void level_update_progress_flags_us2(u8 *moby) {
         g_level_event_state = 0;
         g_active_rider_count = 0;
     }
-    if (g_arena_progress_level >= 6 && g_hero.state.current == HERO_STATE_IDLE && g_hero.health.hp <= 0) {
+    if (g_level_frame_count_l11 >= 6 && g_hero.state.current == HERO_STATE_IDLE && g_hero.health.hp <= 0) {
         g_level_event_state = 1;
     }
     if (g_level_cutscene_gate_flag != 0 && g_item_enabled_flags[ITEM_TESLA_CLAW] == 0) {
         int kind = MOBY_CLASS_JOBIAN_SAUR_BEAST;
 
         for (i = 0; i < 40; i++) {
-            Moby *entry = g_moby_l11_table + (vars->unk_04 << 8);
+            Moby *entry = &g_moby_pool_start_l11[vars->unk_04];
             u16 class_id = entry->oclass;
             u8 *item_flags = g_item_enabled_flags;
 
-            if (class_id == MOBY_CLASS_JOBA_TRIBESMAN || class_id == 0xCF6 || (s16)class_id == kind) {
+            if (class_id == MOBY_CLASS_JOBA_TRIBESMAN || class_id == MOBY_CLASS_TRIBE_FIGHTER || (s16)class_id == kind) {
                 if (((s8 *)entry)[0x20] >= 0) {
                     vars->unk_00++;
                 }
             }
             vars->unk_04++;
-            if (g_moby_l11_table + (vars->unk_04 << 8) >= g_moby_table_limit) {
+            if (&g_moby_pool_start_l11[vars->unk_04] >= g_moby_table_limit) {
                 if (vars->unk_00 == 0 && item_flags[0x12] == 0) {
                     item_flags[0x12] = 1;
                     snd_play_from_global_bank(1, 0, 0);
                     msg_box_show_short_text_id(0x1233, -1);
-                    g_level_progress_flag = 1;
+                    g_scene_trigger_flag_l11 = 1;
                 }
                 vars->unk_04 = 0;
                 vars->unk_00 = 0;
@@ -87,5 +88,5 @@ void level_update_progress_flags_us2(u8 *moby) {
     g_item_enabled_flags[ITEM_GRINDBOOTS] = 1;
     snd_play_from_global_bank(1, 0, 0);
     msg_box_show_short_text_id(0x1233, -1);
-    g_level_progress_flag = 1;
+    g_scene_trigger_flag_l11 = 1;
 }

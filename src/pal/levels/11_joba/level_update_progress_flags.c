@@ -4,11 +4,11 @@
 
 #include "structs/moby.h"
 extern void value_set_entry_by_index_pal(int a0, int a1);
-extern s32 g_arena_progress_level;
+extern s32 g_level_frame_count_l11;
 extern s32 g_enemy_spawn_enabled __attribute__((sda));
 extern s32 g_active_rider_count __attribute__((sda));
 extern s32 g_creature_burst_count __attribute__((sda));
-extern s32 g_level_progress_flag;
+extern s32 g_scene_trigger_flag_l11;
 extern u8 g_level_progress_flag_a NOT_SDA;
 extern u8 g_level_progress_flag_b NOT_SDA;
 
@@ -31,12 +31,12 @@ void level_update_progress_flags_pal(u8 *object) {
         return;
     }
     enabled = g_enemy_spawn_enabled;
-    if (g_arena_progress_level >= 6 && g_active_rider_count == 0 &&
+    if (g_level_frame_count_l11 >= 6 && g_active_rider_count == 0 &&
         enabled != 0 && g_level_progress_flag_a == 0) {
         g_level_progress_flag_a = 1;
         snd_play_from_global_bank(1, 0, 0);
         value_set_entry_by_index_pal(0x1233, -1);
-        g_level_progress_flag = 1;
+        g_scene_trigger_flag_l11 = 1;
     }
     if (g_creature_burst_count < 12)
         return;
@@ -45,5 +45,5 @@ void level_update_progress_flags_pal(u8 *object) {
     g_level_progress_flag_b = 1;
     snd_play_from_global_bank(1, 0, 0);
     value_set_entry_by_index_pal(0x1233, -1);
-    g_level_progress_flag = 1;
+    g_scene_trigger_flag_l11 = 1;
 }

@@ -8,12 +8,11 @@
 #include "structs/collision.h"
 
 extern MenuSystem g_menu_system;
-typedef struct { char pad[0x22C8]; int choices[4]; } SavedChoices;
 typedef struct { char pad[0xEC]; char *children[14]; } CallbackGroup;
 extern CollisionHit g_collision_hit;
 extern int g_menu_choice_table[] __attribute__((sda));
 extern HudGroupSizeEntry *g_hud_group_size_table;
-extern int g_vram_frame_base __attribute__((sda));
+extern Moby *g_vram_frame_base __attribute__((sda));
 extern void Hud_SendResidentBank(int, int, int);
 extern void hud_unlink_bank_group(int);
 extern void level_forward_value_b_pal(int);

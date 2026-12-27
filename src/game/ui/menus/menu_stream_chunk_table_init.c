@@ -5,9 +5,9 @@
 #include "game/render.h"
 
 
-extern s32 g_menu_stream_chunk_keys[] __attribute__((sda));
+extern s32 g_menu_chunk_table_l24[] __attribute__((sda));
 
-extern u32 g_menu_stream_chunk_flags[] __attribute__((sda));
+extern u32 g_menu_chunk_flags_l24[] __attribute__((sda));
 
 
 /* The chunk table: a key and its flags, one pair per chunk. */
@@ -138,8 +138,8 @@ int menu_stream_chunk_get_size(int key)
 /* Marks the stream chunk with this key as holding the latch. Returns 0 if found, 1 if not. */
 s32 menu_stream_chunk_set_latch(s32 key) {
  s32 count=0;
- u32 *flags=g_menu_stream_chunk_flags;
- s32 *keys=g_menu_stream_chunk_keys;
+ u32 *flags=g_menu_chunk_flags_l24;
+ s32 *keys=g_menu_chunk_table_l24;
  do {
   count++;
   if(*keys!=key) {flags+=2;keys+=2;continue;}

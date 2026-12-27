@@ -22,7 +22,7 @@ extern void trooper_choose_target(char *);
 extern void trooper_choose_stand_point(void *);
 extern unsigned char *moby_spawn_aimed_effect(void *, void *, float, void *);
 extern void trooper_update_body(char *);
-extern int g_hero_vehicle_mode[] __attribute__((sda));
+extern int g_current_game_mode_l20[] __attribute__((sda));
 extern int g_level_l20_progress_stage;
 
 /* Per-frame update of the Megacorp trooper: it picks a target, walks, turns and shoots, and breaks apart when it is hit. */
@@ -40,7 +40,7 @@ void trooper_update(Moby *object) {
         if (initial) initial->collision = 0;
     }
     trooper_setup_stats_target(object);
-    if (g_hero_vehicle_mode[0] == 2) {
+    if (g_current_game_mode_l20[0] == 2) {
         if (g_level_l20_progress_stage < 5) return;
         child = (void *)state->child_258;
         if (child) DeleteMoby(child);
@@ -86,7 +86,7 @@ void trooper_update(Moby *object) {
             if (FastDiffRots(object->rot[2], angle) < DEG(3))
                 moby_set_state(object, 4, -1);
         } else {
-            moby_l01_turn_toward_target((char *)object, &state->side_x);
+            moby_l01_turn_toward_target(object, &state->side_x);
         }
         break;
     case 4:
@@ -99,7 +99,7 @@ void trooper_update(Moby *object) {
             moby_transform_joint_to_world(*(char **)(hand + (unsigned char *)state + 0x258), 0, (char *)&position);
             FastVecSub(&velocity, state->aim.position, &position);
             vec_scale_to_length(&velocity, &velocity, 0.25f);
-            PlayMobySound(1, 0, (void *)state->child_254);
+            PlayMobySound(1, 0, state->child_254);
             moby_spawn_aimed_effect(object, &velocity, (float)state->info.damage, &position);
         }
         if (object->state_time > 120 || ((target = (void *)state->target) && (target->flags & MOBY_HIDDEN)))

@@ -226,6 +226,6 @@ __eh_rtime_match (void *rtime)
 #endif
       return 0;
     }
-  ret = (*matcher) (info, rtime, (void *)0);
+  ret = (*matcher) (info, rtime, 0);
   return (ret != NULL);
 }

@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/gs_packet.h"
 typedef struct { float point[3][4][4]; } StripGeometry __attribute__((aligned(16)));
 typedef struct {
     float corner[4][4];
@@ -40,7 +41,7 @@ void DrawScrollingTileBands(Moby *actor) {
     packet.tex1[0] = flip;
     packet.tex1[3] = 1.0f;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = 0x7F7F7F7F;
-    packet.mode = 0xFF9000000260ULL;
+    packet.mode = GS_TEX1_SMOOTH;
     packet.primitive = 5;
     packet.flags = 0x8000000000ULL;
     for (band = 0; band < 3; band++) {

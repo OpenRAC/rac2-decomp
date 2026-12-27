@@ -31,7 +31,7 @@ void enemy_tick_timers(Moby *moby) {
     FastDecTimer(&pvars->state_timer);
     FastDecTimer(&pvars->take_over_timer);
     *(u16 *)pvars->stuck_frames += 1;
-    fast_dec_word_timer((void *)pvars->jump_delay);
+    fast_dec_word_timer(pvars->jump_delay);
     if (moby->state_time <= 0xFFFE) {
         moby->state_time += 1;
     }

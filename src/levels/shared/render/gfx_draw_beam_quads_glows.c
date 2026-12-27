@@ -61,8 +61,6 @@ extern float g_beam_l16_base_length_b __attribute__((sda));
 extern float g_beam_l16_base_length_c __attribute__((nosda));
 extern float g_beam_l16_camera_position[];
 
-extern void part_reset_quad_record_b(WorldQuad *);
-
 /* Same body as gfx_l23_draw_glowing_beam, with this function's own callees. */
 extern void ref_L16_00405818_00(WorldQuad *);
 /* Draws a glowing beam as several scrolling, spinning quads plus two glows at the start. */

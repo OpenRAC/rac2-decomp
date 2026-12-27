@@ -5,9 +5,9 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-extern int g_record_list_count MACRO_ADDR;
-extern unsigned short **g_record_lists MACRO_ADDR;
-extern char *g_record_table[] __attribute__((sda));
+extern int g_tie_group_count_l02 MACRO_ADDR;
+extern unsigned short **g_instance_groups_l02 MACRO_ADDR;
+extern char *g_tie_matrix_table_l02[] __attribute__((sda));
 /* Looks through the nearby records for one very close to the object and, if found, remembers it and its position relative to the object. */
 void moby_find_nearby_record(Moby *object)
 {
@@ -24,13 +24,13 @@ void moby_find_nearby_record(Moby *object)
     matrix_from_basis_rows(frame.transposed, frame.rotation);
     copy_matrix3x4(frame.inverse, frame.transposed);
     index = state->target_index;
-    if (index != -1 && index < g_record_list_count) {
-        list = g_record_lists[index];
+    if (index != -1 && index < g_tie_group_count_l02) {
+        list = g_instance_groups_l02[index];
         if (list) {
             entry = list;
             do {
                 int key = *entry & 0x7fff;
-                char *record = g_record_table[0] + key * 64;
+                char *record = g_tie_matrix_table_l02[0] + key * 64;
                 if (fast_vec_dist(object->position, record + 0x30) < 1.0f) {
                     state->key = key;
                     state->unk_7C = 1;

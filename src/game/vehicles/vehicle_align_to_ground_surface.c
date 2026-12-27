@@ -40,7 +40,7 @@ void vehicle_align_to_ground_surface(Moby *object)
     float (*hit_points)[4];
     float (*next_hit)[4];
     float inverse_count, angle;
-    char *vehicle = object;
+    Moby *vehicle = object;
 
     vec_clear_128(centroid);
     any_hit = 0;

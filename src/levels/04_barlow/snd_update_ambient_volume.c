@@ -1,12 +1,14 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
-extern float g_camera_l04_position[4];
-extern unsigned char *g_ambient_sound_table __attribute__((sda));
-extern unsigned char *g_moby_l04_pool __attribute__((sda));
+extern CameraSystem g_camera_l04;
+extern unsigned char *g_level_sounds_l04 __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern int snd_compute_falloff(void *, float, float, float);
 typedef struct { int sound, minTime, maxTime, timer, handle, target; float start, end; } AmbientState;
 /* Updates an ambient sound inside a transformed volume, including its voice position. */
@@ -18,7 +20,7 @@ void snd_update_ambient_volume(unsigned char *obj)
     int volume, flags;
     VoicePoolRow *slot;
     scale[2] = scale[1] = scale[0] = *(float *)(obj+0xC);
-    FastVecSub(pos,g_camera_l04_position,obj+0x40);
+    FastVecSub(pos,g_camera_l04.pos,obj+0x40);
     pos[3] = 0;
     matrix_mul_vec3(delta,pos,obj+0x50);
     matrix_mul_vec3(extent,scale,obj+0x50);
@@ -27,17 +29,17 @@ void snd_update_ambient_volume(unsigned char *obj)
     if (distance < outer) {
         flags = 16;
         if (math_fabs(delta[0]) <= 1.0f && math_fabs(delta[1]) <= 1.0f && math_fabs(delta[2]) <= 1.0f) {
-            volume = *(int *)(g_ambient_sound_table+ambient->sound*32+12);
+            volume = *(int *)(g_level_sounds_l04+ambient->sound*32+12);
         } else {
             if(delta[0]>1.0f) delta[0]=1.0f; else if(delta[0]<-1.0f) delta[0]=-1.0f;
             if(delta[1]>1.0f) delta[1]=1.0f; else if(delta[1]<-1.0f) delta[1]=-1.0f;
             if(delta[2]>1.0f) delta[2]=1.0f; else if(delta[2]<-1.0f) delta[2]=-1.0f;
             edge=FastVecLength(delta);
-            volume=snd_compute_falloff(g_ambient_sound_table+ambient->sound*32,distance,edge,outer);
+            volume=snd_compute_falloff(g_level_sounds_l04+ambient->sound*32,distance,edge,outer);
         }
         if(ambient->target!=-1) {
-            Moby *target=g_moby_l04_pool+ambient->target*256;
-            if(target->oclass==3004 /* moby class 3004 */) {
+            Moby *target=&g_moby_pool_start_l04[ambient->target];
+            if(target->oclass==MOBY_CLASS_HOVERBIKE_RACE) {
                 unsigned char *vars=target->pvars;
                 int cap;
                 time=*(float *)(vars+0x30C)+*(float *)(vars+0x27C);
@@ -49,7 +51,7 @@ void snd_update_ambient_volume(unsigned char *obj)
             }
         }
         slot=VOICE_ROW(ambient->handle);
-        if(g_ambient_sound_table[ambient->sound*32+24]) flags=20;
+        if(g_level_sounds_l04[ambient->sound*32+24]) flags=20;
         if((unsigned char *)slot->voice.owner_context!=obj || !slot->voice.state) {
             if(fast_dec_word_timer(&ambient->timer)) {
                 ambient->handle=snd_start_from_table_entry(ambient->sound,flags,obj,volume);

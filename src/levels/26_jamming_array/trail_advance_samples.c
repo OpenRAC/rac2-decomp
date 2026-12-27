@@ -10,18 +10,18 @@
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-extern int g_trail_group_count __attribute__((sda));
+extern int g_moby_group_count_l26 __attribute__((sda));
 
 extern u8 *D_L26_001B1C1C_1[3] __attribute__((sda));
 
-extern u16 *g_trail_group_id_lists[];
+extern u16 *g_moby_group_lists_l26[];
 
-extern int g_frame_l26_counter;
+extern int g_level_frame_count_l26;
 
 
 extern void part_submit_group_trail_effects(u8 *a0);
 
-/* Every 8th tick of the frame word g_frame_l26_counter the object's ring of eight samples advances; the
+/* Every 8th tick of the frame word g_level_frame_count_l26 the object's ring of eight samples advances; the
    object's rotation angles are refreshed from its matrix, the matrix of the current slot is
    rebuilt from them and the object's position vector is copied into the slot's 16-byte record.
    When the state's stamp (+0x19C) differs from the frame word, every entity of the object's group
@@ -32,19 +32,19 @@ void trail_advance_samples(Moby *moby) {
     Moby *member;
     float phase;
 
-    if (trail->last_frame != g_frame_l26_counter) {
-        for (member_id = g_trail_group_id_lists[moby->group];
-             moby->group != MOBY_NO_GROUP && moby->group <= g_trail_group_count && member_id != 0 &&
-             ((member_id != 0 && (short)member_id[-1] >= 0) || member_id == g_trail_group_id_lists[moby->group]);
+    if (trail->last_frame != g_level_frame_count_l26) {
+        for (member_id = g_moby_group_lists_l26[moby->group];
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l26 && member_id != 0 &&
+             ((member_id != 0 && (short)member_id[-1] >= 0) || member_id == g_moby_group_lists_l26[moby->group]);
              member_id++) {
             member = D_L26_001B1C1C_1[0] + ((*member_id & 0x7FFF) << 8);
             if (member == 0)
                 break;
-            *(int *)(member->pvars + 0x19C) = g_frame_l26_counter;
+            *(int *)(member->pvars + 0x19C) = g_level_frame_count_l26;
         }
-        gfx_add_draw_callback_first((void *)part_submit_group_trail_effects, moby);
+        gfx_add_draw_callback_first(part_submit_group_trail_effects, moby);
     }
-    phase = (float)(g_frame_l26_counter % 8) * 0.125f;
+    phase = (float)(g_level_frame_count_l26 % 8) * 0.125f;
     trail->phase = phase;
     if (phase == 0.0f) {
         trail->trail_index = (trail->trail_index + 1) % 8;

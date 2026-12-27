@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/oozla_swamp_beast.h"
@@ -9,8 +10,8 @@
 #include "game/collision.h"
 
 
-extern int g_oozla_intro_stage MACRO_ADDR;
-extern void *g_path_l01_table[];
+extern int g_level_frame_count_l01 MACRO_ADDR;
+extern LevelPath *g_paths_l01[];
 extern float g_swamp_beast_accel_param __attribute__((sda));
 extern float g_swamp_beast_speed_param __attribute__((sda));
 extern float g_swamp_beast_move_step_param __attribute__((sda));
@@ -27,10 +28,10 @@ void swamp_beast_init_state(Moby *object)
     float height, scale, angularStep, movementStep;
     float acceleration, velocity, angularAcceleration, angularVelocity;
     int handle;
-    if (g_oozla_intro_stage == 0 && object->group != MOBY_NO_GROUP) *(s32 *)state->group_count = 0;
+    if (g_level_frame_count_l01 == 0 && object->group != MOBY_NO_GROUP) *(s32 *)state->group_count = 0;
     height = level_get_water_height();
     if (height > 0.0f) state->height = height;
-    if (!(height > 0.0f) && g_oozla_intro_stage < 4) return;
+    if (!(height > 0.0f) && g_level_frame_count_l01 < 4) return;
     state->stage_seen = 0;
     if (object->group != MOBY_NO_GROUP) {
         *(s32 *)state->group_stage = 0;
@@ -72,12 +73,12 @@ void swamp_beast_init_state(Moby *object)
     state->move.walk_angle = DEG(30);
     state->move.gravity = 0.005f;
     moby_set_controller_speed_limits(object,acceleration,velocity,angularAcceleration,angularVelocity);
-    if (state->chase_path != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->chase_path]);
-    if (state->jump_path != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->jump_path]);
+    if (state->chase_path != -1) path_l01_compute_segment_lengths(g_paths_l01[state->chase_path]);
+    if (state->jump_path != -1) path_l01_compute_segment_lengths(g_paths_l01[state->jump_path]);
     if (state->start_path == -1) {
         if (state->is_airborne == 0) goto grounded;
     } else {
-        path_l01_compute_segment_lengths(g_path_l01_table[state->start_path]);
+        path_l01_compute_segment_lengths(g_paths_l01[state->start_path]);
         state->move.area_path = state->start_path;
         moby_set_state(object,1,1);
         object->position[2] = state->height;

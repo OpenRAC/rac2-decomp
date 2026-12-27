@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern char g_camera_move_state[];
+extern CameraSystem g_camera_l00;
 extern float g_cam_vehicle_spring_stiffness __attribute__((sda)), g_cam_vehicle_spring_damping __attribute__((sda));
 extern float g_cam_vehicle_turn_factor_idle __attribute__((sda)), g_cam_vehicle_turn_factor_straight __attribute__((sda));
 extern float g_cam_vehicle_turn_limit __attribute__((sda)), g_cam_vehicle_turn_divisor __attribute__((sda));
@@ -15,7 +15,7 @@ void cam_vehicle_update_turn(char *obj,float forward,float turn)
     FollowCameraState *base=*(char **)((u8 *)obj + 0x70);
     FollowCameraTurn *state=&base->turn;
     FollowCameraOrbit *movement=&base->orbit;
-    CameraFollow *camera=g_camera_move_state;
+    CameraFollow *camera=(char *)g_camera_l00.follow.pos;
     float factor, angle, length, dot, amount;
     state->yaw=math_step_spring_damper_clamped(&state->yaw_vel,state->yaw,forward,g_cam_vehicle_spring_stiffness,g_cam_vehicle_spring_damping,0.0f);
     movement->yaw_step=state->yaw_speed*state->yaw;

@@ -13,23 +13,12 @@ extern void quaternion_to_rotation_basis(char *a, char *b);
 
 extern void multiply_matrix3x3(char *a, char *b, char *c);
 
-#ifndef RAC2_T_V4_F4778F810
-#define RAC2_T_V4_F4778F810
-#endif
-
-#ifndef RAC2_T_SUB_F4778F810
-#define RAC2_T_SUB_F4778F810
 typedef struct {
     u8 pad000[0x10];
     u8 at010[0x10];
     u8 at020[0x28];
     f32 gravity;
 } Sub;
-#endif
-
-#ifndef RAC2_T_OBJ_F4778F810
-#define RAC2_T_OBJ_F4778F810
-#endif
 
 /* clear five object fields; independently qualified in this overlay */
 /* Sets five whole-number fields of an object to zero. */
@@ -53,12 +42,12 @@ typedef struct {
 } L00_DispatchRecord;
 
 /* The shared class table: a 0x14-byte record per type index, its entries at +0x8. */
-extern L00_DispatchRecord g_moby_class_dispatch_table[];
+extern L00_DispatchRecord g_object_dispatch_table_alt[];
 
 /* Calls the object's class entry 2 for the type index in its +0x8C halfword. */
 /* Runs the object's type-specific update step, if its type has one. */
 void moby_call_class_update(char *object) {
-    L00_Dispatch callback = g_moby_class_dispatch_table[*(short *)(object + 0x8C)].entries[2];
+    L00_Dispatch callback = g_object_dispatch_table_alt[*(short *)(object + 0x8C)].entries[2];
     if (callback != 0)
         callback(object);
 }
@@ -66,7 +55,7 @@ void moby_call_class_update(char *object) {
 /* Calls the object's class entry 4 for the type index in its +0x8C halfword. */
 /* Runs the object's type-specific cleanup step, if its type has one. */
 void moby_call_class_cleanup(char *object) {
-    L00_Dispatch callback = g_moby_class_dispatch_table[*(short *)(object + 0x8C)].entries[4];
+    L00_Dispatch callback = g_object_dispatch_table_alt[*(short *)(object + 0x8C)].entries[4];
     if (callback != 0)
         callback(object);
 }
@@ -76,14 +65,14 @@ typedef struct {
     int pad[4];
 } CameraTypeRecord;
 
-extern CameraTypeRecord r1_D_L00_001EAC00[];
+extern CameraTypeRecord level_camera_types[];
 
 /* rac1-decomp src/overlays/shared/camera_001EB508.c: func_L00_001ED5B0 */
 /* Returns the index of the entry with the given key, or of the -1 terminator. */
 /* Looks up a camera entry by its id number and returns its position in the list. */
 int cam_find_entry_index(int key) {
     int i = 0;
-    while (r1_D_L00_001EAC00[i].key != -1 && r1_D_L00_001EAC00[i].key != key) {
+    while (level_camera_types[i].key != -1 && level_camera_types[i].key != key) {
         i++;
     }
     return i;
@@ -124,16 +113,16 @@ int math_return_one_alt(void) {
 void moby_apply_gravity_spin(Moby *moby)
 {
     Vec4f scratch[6];
-    Sub *pvars = (Sub *)moby->pvars;
+    Sub *pvars = moby->pvars;
 
-    gravity_offset_position(moby->position, (char *)pvars, (char *)pvars, pvars->gravity);
-    FastVecAdd(moby->position, moby->position, (char *)pvars);
-    matrix_mul_vec3((char *)scratch, pvars->at020, moby->rot_rows);
+    gravity_offset_position(moby->position, pvars, pvars, pvars->gravity);
+    FastVecAdd(moby->position, moby->position, pvars);
+    matrix_mul_vec3(scratch, pvars->at020, moby->rot_rows);
     quaternion_to_rotation_basis(pvars->at010, (char *)&scratch[3]);
     multiply_matrix3x3(moby->rot_rows, (char *)&scratch[3], moby->rot_rows);
     matrix_mul_vec3((char *)&scratch[1], pvars->at020, moby->rot_rows);
-    FastVecSub((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
-    FastVecSub(moby->position, moby->position, (char *)&scratch[2]);
+    FastVecSub((char *)&scratch[2], &scratch[1], scratch);
+    FastVecSub(moby->position, moby->position, &scratch[2]);
 }
 
 /* Advances a tumbling moby one frame: applies gravity to the velocity at the start of its pvars,
@@ -142,16 +131,16 @@ void moby_apply_gravity_spin(Moby *moby)
 void moby_apply_gravity_spin_alt(Moby *moby)
 {
     Vec4f scratch[6];
-    Sub *pvars = (Sub *)moby->pvars;
+    Sub *pvars = moby->pvars;
 
-    gravity_offset_position(moby->position, (char *)pvars, (char *)pvars, pvars->gravity);
-    FastVecAdd(moby->position, moby->position, (char *)pvars);
-    matrix_mul_vec3((char *)scratch, pvars->at020, moby->rot_rows);
+    gravity_offset_position(moby->position, pvars, pvars, pvars->gravity);
+    FastVecAdd(moby->position, moby->position, pvars);
+    matrix_mul_vec3(scratch, pvars->at020, moby->rot_rows);
     quaternion_to_rotation_basis(pvars->at010, (char *)&scratch[3]);
     multiply_matrix3x3(moby->rot_rows, (char *)&scratch[3], moby->rot_rows);
     matrix_mul_vec3((char *)&scratch[1], pvars->at020, moby->rot_rows);
-    FastVecSub((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
-    FastVecSub(moby->position, moby->position, (char *)&scratch[2]);
+    FastVecSub((char *)&scratch[2], &scratch[1], scratch);
+    FastVecSub(moby->position, moby->position, &scratch[2]);
 }
 
 ASM_FUNC("asm/levels", coll_capsule);
@@ -165,15 +154,8 @@ ASM_FUNC("asm/levels", get_coll_hit_surface_kind);
 #define MACRO_ADDR __attribute__((section(".sdata")))
 #endif
 
-typedef struct {
-    char reserved00[0x20];
-    short group;
-    char reserved22[0x384 - 0x22];
-    int anchor;
-} TextContextPrefix;
-
-extern FadingTextLayouts g_fading_text_layouts[];
-extern FadingTextStyle g_fading_text_style;
+extern FadingTextLayouts g_fading_text_layouts_l00[];
+extern FadingTextStyle g_fading_text_style_l00;
 extern int g_screen_width MACRO_ADDR;
 extern int text_find_level_by_key(int);
 
@@ -184,22 +166,22 @@ void text_draw_caption_line(int row, float alpha)
     unsigned short layout[12];
     int group, index;
     unsigned char *text;
-    TextContextPrefix *context;
+    FadingTextStyle *context;
     int origin;
     if (!AdvanceGroupedTableOffset(row, &group, &index)) return;
-    text = (unsigned char *)text_find_level_by_key(g_fading_text_layouts[group].base + index);
+    text = (unsigned char *)text_find_level_by_key(g_fading_text_layouts_l00[group].base + index);
     if (!text) return;
-    context = (TextContextPrefix *)&g_fading_text_style;
-    origin = g_fading_text_layouts[context->group].top + row * g_fading_text_layouts[context->group].step;
-    gfx_draw_colored_rectangle(origin + 2, origin + g_fading_text_layouts[context->group].step - 2,
+    context = &g_fading_text_style_l00;
+    origin = g_fading_text_layouts_l00[context->layout].top + row * g_fading_text_layouts_l00[context->layout].step;
+    gfx_draw_colored_rectangle(origin + 2, origin + g_fading_text_layouts_l00[context->layout].step - 2,
         0, g_screen_width, (unsigned long long)((int)(alpha * 96.0f) << 24));
-    FontSetWindow(layout, origin, origin + g_fading_text_layouts[context->group].step, 0,
+    FontSetWindow(layout, origin, origin + g_fading_text_layouts_l00[context->layout].step, 0,
         g_screen_width, g_screen_width / 2 + 2,
-        origin + g_fading_text_layouts[context->group].step / 2 + 1, context->anchor, 3);
+        origin + g_fading_text_layouts_l00[context->layout].step / 2 + 1, context->style, 3);
     text_draw_window_small(layout, 0x80000000UL, text, -1);
-    FontSetWindow(layout, origin, origin + g_fading_text_layouts[context->group].step, 0,
+    FontSetWindow(layout, origin, origin + g_fading_text_layouts_l00[context->layout].step, 0,
         g_screen_width, g_screen_width / 2,
-        origin + g_fading_text_layouts[context->group].step / 2, context->anchor, 3);
+        origin + g_fading_text_layouts_l00[context->layout].step / 2, context->style, 3);
     text_draw_window_small(layout, 0xFFFFFFFFUL, text, -1);
 }
 
@@ -207,36 +189,33 @@ void text_draw_caption_line(int row, float alpha)
 /* Draws the current caption text with a shaded bar fading out above it. */
 void text_draw_caption_bars(void)
 {
-    int text = text_find_level_by_key(g_fading_text_layouts[g_fading_text_style.layout].key);
+    int text = text_find_level_by_key(g_fading_text_layouts_l00[g_fading_text_style_l00.layout].key);
     unsigned short layout[12];
     int i, y, bottom;
 
     if (text) {
-        FontSetWindow(layout, 0, g_fading_text_layouts[g_fading_text_style.layout].top, 0,
+        FontSetWindow(layout, 0, g_fading_text_layouts_l00[g_fading_text_style_l00.layout].top, 0,
             g_screen_width, g_screen_width / 2,
-            g_fading_text_layouts[g_fading_text_style.layout].width, 18, 1);
-        text_draw_window_small(layout, 0xFFFFFFFFUL, (unsigned char *)text, -1);
-        bottom = g_fading_text_layouts[g_fading_text_style.layout].top - 2;
-        y = g_fading_text_layouts[g_fading_text_style.layout].top - 4;
+            g_fading_text_layouts_l00[g_fading_text_style_l00.layout].width, 18, 1);
+        text_draw_window_small(layout, 0xFFFFFFFFUL, text, -1);
+        bottom = g_fading_text_layouts_l00[g_fading_text_style_l00.layout].top - 2;
+        y = g_fading_text_layouts_l00[g_fading_text_style_l00.layout].top - 4;
         for (i = 0; i < 6; i++) {
             gfx_draw_colored_rectangle(bottom - y, bottom, -g_screen_width, g_screen_width * 2, 0x18000000);
             y = y * 5 / 6;
         }
-        FontSetWindow(layout, 0, g_fading_text_layouts[g_fading_text_style.layout].top, 0,
+        FontSetWindow(layout, 0, g_fading_text_layouts_l00[g_fading_text_style_l00.layout].top, 0,
             g_screen_width, g_screen_width / 2,
-            g_fading_text_layouts[g_fading_text_style.layout].width, 18, 1);
+            g_fading_text_layouts_l00[g_fading_text_style_l00.layout].width, 18, 1);
         text_draw_window_small(layout, 0xFFFFFFFFUL, (unsigned char *)text, -1);
     }
 }
 
-#ifndef RAC2_T_REC_2E36F8
-#define RAC2_T_REC_2E36F8
 typedef struct {
     s32 value;         /* +0x00 */
     s32 key;           /* +0x04 */
     char pad08[8];
 } RecordView;
-#endif
 
 extern s32 g_level_caption_block[];
 

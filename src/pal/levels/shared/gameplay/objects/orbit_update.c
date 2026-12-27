@@ -67,7 +67,7 @@ void orbit_update_pal(Moby *moby, int new_state, int state_arg1, int state_arg2,
         obj->anim_speed = default_scale;
     }
     scale = obj->anim_speed;
-    *(float *)(((char *)(void *)vars->child) + 0x48) = scale;
+    *(float *)(((char *)vars->child) + 0x48) = scale;
     if (flags & 2) {
         child = (void *)vars->child;
         if (child != 0) {

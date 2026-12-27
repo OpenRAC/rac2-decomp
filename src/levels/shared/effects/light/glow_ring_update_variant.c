@@ -9,7 +9,6 @@
 /* Glow ring: four pulsing sprites along the actor's facing. */
 extern unsigned char g_glow_ring_view_origin[];
 
-typedef struct { char pad[0x10]; float phase[4]; float phase_step[4]; int timer[4]; float size[4]; } GlowState;
 /* Animates four pulsing sprites spaced along the line that runs through a point just above the
    moby, directed away from a fixed level point. Each sprite advances its own phase (kept within
    0 to 255) and blends between two blues as its countdown timer runs; the timer probably

@@ -8,7 +8,7 @@ extern s32 target_seeker_update_pal(void *);
 extern s32 cam_moby_update_colliding_pal(void *);
 extern s32 stub_return_one_a(void *);
 extern s32 stub_return_one_b(void *);
-extern s32 g_game_time;
+extern s32 g_level_frame_count;
 
 s32 cam_moby_update_pal(Moby *moby) {
     s8 loc[0x210];
@@ -30,7 +30,7 @@ s32 cam_moby_update_pal(Moby *moby) {
         }
         (*(s8 **)((s8 *)vars + 0x30)) = loc;
         result = target_seeker_update_pal(moby);
-        if (!((*(u8 *)((s8 *)vars + 0x5C)) == 0 && (g_game_time & 3) != 0)) {
+        if (!((*(u8 *)((s8 *)vars + 0x5C)) == 0 && (g_level_frame_count & 3) != 0)) {
             result = (FastDecTimer(vars + 0x34) != 0) ? 1 : result;
         }
         (*(s8 **)((s8 *)vars + 0x30)) = 0;

@@ -5,7 +5,7 @@ extern char g_movie_play_message[];
 extern void STUB_printf(void *, ...);
 extern void BuildAspectBlitStrips(int, int);
 extern int GetThreadId(void);
-extern void ChangeThreadPriority(int, int);
+extern int ChangeThreadPriority(int, int);
 extern int mpeg_start_player(void *, void *, int);
 extern int read_mpeg(void *, void *, void *);
 

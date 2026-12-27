@@ -2,7 +2,7 @@
 #define GLOBALS_GLOW_ENTRY_H
 #include "common.h"
 
-/* One entry of g_big_head_manipulator, g_glow_records: glow_record. */
+/* One entry of g_big_head_manipulator_l00, g_glow_records_l00: glow_record. */
 typedef struct GlowEntry {
     /* 0x000 */ u8 pad_000[0x1];
     /* 0x001 */ u8 initialized;

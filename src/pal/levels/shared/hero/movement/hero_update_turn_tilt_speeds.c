@@ -59,7 +59,7 @@ void hero_update_turn_tilt_speeds_pal(void) {
             hero->capsule_bottom_target = 0.5f;
         } else if (state_b == HERO_STATE_CROUCH) {
             hero->capsule_top_target = PER_SEC(21);
-        } else if ((u32)(state_a - 0x11) < 2U) {
+        } else if ((u32)(state_a - 0x11) < 2) {
             (*(s32 *)((char *)hero + 0x25C)) = 0;
             (*(s32 *)((char *)hero + 0x258)) = 0;
         } else {

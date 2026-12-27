@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/breakable_debris.h"
@@ -19,7 +20,7 @@ extern char *debris_l01_spawn_piece(char *, int, void *, void *, int, int, void 
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
 /* Its address is rebuilt (unsplit la) before each spawn call, as in hero_lock_on_tether_update.c. */
-extern float g_zero_l01_vector[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l01 MACRO_ADDR;
 
 /* Updates the breakable Oozla object. When it is hit it bursts into spinning debris pieces, plays a sound, removes itself and records that it was destroyed. */
 void breakable_l01_debris_update(Moby *moby)
@@ -30,7 +31,7 @@ void breakable_l01_debris_update(Moby *moby)
     float dimensions[4] __attribute__((aligned(16)));
     BreakableDebrisVars *vars=moby->pvars;
     char *debris_piece;
-    Moby *hit_moby;
+    Impact *hit_moby;
     float step,scale,travelled,size_ratio;
     int i,j,save_byte,save_index;
     float distance;
@@ -64,7 +65,7 @@ initial_path:
     }
     else {
     hit_moby=moby_get_hit(moby,0x4010000,0);
-    if(hit_moby && hit_moby->scale>0.0f) {
+    if(hit_moby && hit_moby->damage>0.0f) {
         size_ratio=moby->scale/ moby->pclass->scale;
         scale=size_ratio;
         qcopy(position,moby->rot);
@@ -75,7 +76,7 @@ initial_path:
             moby_transform_joint_to_world(moby,i,delta);
             position[2]=math_random_angle();
             for(j=2;j>=0;j--) {
-                debris_piece=debris_l01_spawn_piece(moby,0xA28 /* moby class 2600 */,delta,position,0,1,g_zero_l01_vector,g_zero_l01_vector,rotation,0.0f);
+                debris_piece=debris_l01_spawn_piece(moby,0xA28 /* moby class 2600 */,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,rotation,0.0f);
                 *(float *)(debris_piece+0x2C)*=scale;
                 position[2]=FastAddRotations(position[2],DEG(120));
             }
@@ -86,7 +87,7 @@ initial_path:
         moby_transform_joint_to_world(moby,4,delta);
         qcopy(position,moby->rot);
         for(j=2;j>=0;j--) {
-            debris_piece=debris_l01_spawn_piece(moby,0xA27 /* moby class 2599 */,delta,position,0,1,g_zero_l01_vector,g_zero_l01_vector,dimensions,0.0f);
+            debris_piece=debris_l01_spawn_piece(moby,0xA27 /* moby class 2599 */,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,dimensions,0.0f);
             *(float *)(debris_piece+0x2C)*=size_ratio;
             position[2]=FastAddRotations(position[2],DEG(120));
         }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/ship_item.h"
 #include "structs/particle.h"
@@ -25,21 +27,21 @@ extern void part_spawn_random_direction_effect(void *, float, float);
 
 extern char *part_spawn_fading_particle(void *, void *, int, int, int, int, int, int, float, float, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
-extern CameraSystem g_camera_l05_state;
-extern unsigned char *g_part_tex_l05_by_type[];
+extern CameraSystem g_camera_l05;
+extern unsigned char *g_particle_texture_table_l05[];
 typedef struct {
     int v[2];
 } __attribute__((packed)) ParticleColors99268;
 extern ParticleColors99268 g_record_particle_colors;
 
 extern int g_player_view_mode;
-extern char *g_hit_l05_result;
+extern CollisionHit g_collision_hit_l05;
 
 extern char *moby_get_motion_data(char *);
 
 extern void follower_set_state(char *, int);
 
-extern int g_feltzin_challenge_state[];
+extern int g_level_challenge_state_l05[];
 
 extern int g_group_release_limit;
 
@@ -57,7 +59,6 @@ extern void SpawnSpaceProjectile(char *, int, int, float, int, float, float, flo
 extern EffectEntry g_effect_records[24];
 extern void gfx_draw_jittered_curve(char *, char *);
 
-extern char g_camera_l05_position[];
 extern char *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
 /* Marks the moby's motion data as started and counts it in the challenge state, switches its
@@ -73,7 +74,7 @@ void moby_start_movement_state(char *moby)
     if (motion->target == 0)
         return;
     if (motion->wants_side_offset != 0) {
-        int *challenge_state = g_feltzin_challenge_state;
+        int *challenge_state = g_level_challenge_state_l05;
         int one = 1;
 
         motion->is_attacking = one;
@@ -93,7 +94,7 @@ void moby_start_movement_state(char *moby)
         }
         motion->state_timer = math_random_int_range(120, 500);
     } else {
-        int *challenge_state = g_feltzin_challenge_state;
+        int *challenge_state = g_level_challenge_state_l05;
 
         motion->is_attacking = 1;
         challenge_state[3] += 1;
@@ -112,44 +113,44 @@ void moby_check_player_in_view_and_range(Moby *moby, int require_on_screen, floa
     float angles[4];
     float matrix[16];
     float bounds[4];
-    char *motion = (char *)moby_get_motion_data(moby);
+    FlightMotion *motion = moby_get_motion_data(moby);
     float yaw_difference;
     float pitch_difference;
     float view_half_angle;
     if (!motion)
         return;
-    if (!*(char **)(motion + 0x120))
+    if (!(char *)motion->target)
         return;
-    *(int *)(motion + 0x104) = 0;
-    *(int *)(motion + 0x108) = 0;
+    *(int *)((u8 *)motion + 0x104) = 0;
+    *(int *)((u8 *)motion + 0x108) = 0;
     view_half_angle = 0.7068583f;
     if (g_player_view_mode == 1)
         return;
-    if (fast_vec_dist(*(char **)(motion + 0x120) + 0x10, moby->position) > max_distance)
+    if (fast_vec_dist((char *)motion->target + 0x10, moby->position) > max_distance)
         return;
-    if (CollLine(moby->position, *(char **)(motion + 0x120) + 0x10, 0, moby, 0)) {
-        if (!g_hit_l05_result)
+    if (CollLine(moby->position, (char *)motion->target + 0x10, 0, moby, 0)) {
+        if (!(char *)g_collision_hit_l05.moby)
             return;
-        if (*(short *)(g_hit_l05_result + 0xAA) != *(short *)(*(char **)(motion + 0x120) + 0xAA))
+        if (*(short *)((char *)g_collision_hit_l05.moby + 0xAA) != *(short *)((char *)motion->target + 0xAA))
             return;
     }
     copy_matrix_rotation(matrix, moby->rot_rows);
     mat_get_euler_angles(matrix, angles);
     yaw_difference = FastDiffRots(fast_arc_tan(
-        *(float *)(*(char **)(motion + 0x120) + 0x10) - moby->position[0],
-        *(float *)(*(char **)(motion + 0x120) + 0x14) - moby->position[1]), angles[2]);
-    pitch_difference = vec_distance_xy(*(char **)(motion + 0x120) + 0x10, moby->position);
+        *(float *)((char *)motion->target + 0x10) - moby->position[0],
+        *(float *)((char *)motion->target + 0x14) - moby->position[1]), angles[2]);
+    pitch_difference = vec_distance_xy((char *)motion->target + 0x10, moby->position);
     pitch_difference = FastDiffRots(fast_arc_tan(pitch_difference,
-        *(float *)(*(char **)(motion + 0x120) + 0x18) - moby->position[2]), 0.0f);
+        *(float *)((char *)motion->target + 0x18) - moby->position[2]), 0.0f);
     if (yaw_difference <= view_half_angle && pitch_difference <= view_half_angle)
-        *(int *)(motion + 0x104) = 1;
+        motion->sees_target = 1;
     if (require_on_screen) {
         qcopy(bounds, moby->position);
         bounds[3] = 0.1f;
         if (fast_bsphere_check(bounds, 256.0f) == -1)
             return;
     }
-    *(int *)(motion + 0x108) = 1;
+    motion->is_on_screen = 1;
 }
 
 typedef struct MobyLinkRecord {
@@ -165,16 +166,16 @@ typedef struct MobyLinkRecord {
    it is free again. */
 void moby_clear_links(char *moby)
 {
-    MobyLinkRecord *links = (MobyLinkRecord *)moby_get_motion_data(moby);
+    FlightMotion *links = moby_get_motion_data(moby);
 
     if (links == 0)
         return;
     vec_clear_128((int)links);
-    links->f20 = -1;
-    links->f1C = -1;
-    links->f14 = 0;
-    links->f18 = -1;
-    links->f10 = 0;
+    links->formation_place = -1;
+    links->group_id = -1;
+    links->is_leader = 0;
+    links->member_count = -1;
+    *(int *)&links->leader = 0;
 }
 
 /* Returns the object's link value, or zero. */
@@ -203,14 +204,14 @@ int moby_is_in_use(char *moby)
 void moby_release_from_group(char *moby)
 {
     FlightMotion *motion = moby_get_motion_data(moby);
-    char *group_moby;
+    Moby *group_moby;
     FlightMotion *group_motion;
 
     if (motion == 0)
         return;
     if (moby_get_link_value(moby) != 0)
         group_swap_with_free_member(moby);
-    group_moby = (char *)motion->leader;
+    group_moby = motion->leader;
     group_motion = moby_get_motion_data(group_moby);
     group_motion->member_count = group_motion->member_count - 1;
     moby_clear_links(moby);
@@ -265,7 +266,7 @@ void EmitParticlePairBurst(float *position, int count, int color, int duration)
     *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
     axis[3] = 1.0f;
-    FastVecSub(direction, g_camera_l05_position, position);
+    FastVecSub(direction, g_camera_l05.pos, position);
     vec_scale_to_length(half, direction, 0.5f);
     direction[2] = 0;
     for (i = 0; i < count; i++) {
@@ -282,12 +283,12 @@ void EmitParticlePairBurst(float *position, int count, int color, int duration)
         position[2] += math_random_signed_float_range(0, 0.15f);
         particle = part_spawn_ground_effect(position, duration, size * 0.1f, size, color, 0, sign, velocity, 0.002f, 0);
         if (particle) {
-            particle->texture = g_part_tex_l05_by_type[0x61][6];
+            particle->texture = g_particle_texture_table_l05[0x61][6];
             particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
         particle = part_spawn_ground_effect(position, duration, size * 0.07f, size * 0.7f, 0x7f7f7f7f, 1, -sign, velocity, 0.002f, 0);
         if (particle) {
-            particle->texture = g_part_tex_l05_by_type[0x61][6];
+            particle->texture = g_particle_texture_table_l05[0x61][6];
             particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
     }
@@ -302,7 +303,7 @@ void record_update_owned_effects(char *owner)
         EffectEntry *record = &g_effect_records[i];
         float *position = &record->unk_000[12];
         if (record->owner == owner) {
-            gfx_draw_jittered_curve(owner, (char *)record);
+            gfx_draw_jittered_curve(owner, record);
             if (record->active == 0) {
                 gfx_draw_billboard_quad(position, 0x31, 0x3F0000FF, 1, math_random_float_range(0.065f, 0.1f) * 5.0f, 1.25f, 0.0f);
                 gfx_draw_billboard_quad(position, 0x31, 0x5F7F7F7F, 1, math_random_float_range(0.0325f, 0.06f) * 5.0f, 1.24f, 0.0f);
@@ -405,7 +406,7 @@ void EmitScaledParticleBurst(Moby *moby)
         part_spawn_fading_particle(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->spread * 2100.0f, 0.004055556f);
     }
 
-    hero_yaw = fast_arc_tan(g_camera_l05_state.pos[0] - moby->position[0], g_camera_l05_state.pos[1] - moby->position[1]);
+    hero_yaw = fast_arc_tan(g_camera_l05.pos[0] - moby->position[0], g_camera_l05.pos[1] - moby->position[1]);
     sign = 1;
     for (k = 0; (float)k < (float)pvars->c2c * 3.0f + (float)(pvars->is_bright * 10); k++) {
         float scale, elevation, yaw_offset;
@@ -436,9 +437,9 @@ void EmitScaledParticleBurst(Moby *moby)
             particle_data[0xA] = math_random_int_range(64, 128);
             particle_data[0xB] = (*(char *)((char *)particle + 0xA));
             if (math_random_int_below(4) != 0)
-                particle->texture = g_part_tex_l05_by_type[34][0];
+                particle->texture = g_particle_texture_table_l05[34][0];
             else
-                particle->texture = g_part_tex_l05_by_type[105][0];
+                particle->texture = g_particle_texture_table_l05[105][0];
         }
     }
 }
@@ -482,9 +483,9 @@ int moby_class_id_to_table_index(int class_id)
     return class_id - 0x953;
 }
 
-extern int g_feltzin_challenge_state[];
+extern int g_level_challenge_state_l05[];
 
-extern char *g_feltzin_enemy_table __attribute__((sda));
+extern Cuboid *g_spheres_l05 __attribute__((sda));
 
 extern void moby_init_spawned_sub_object(char *, int);
 
@@ -494,24 +495,24 @@ extern void moby_init_spawned_sub_object(char *, int);
 void moby_init_reach_and_position(Moby *moby)
 {
     SpaceEnemyAndVars *pvars = moby->pvars;
-    char *spawn_cuboid;
+    Cuboid *spawn_cuboid;
     float radius, angle_a, angle_b;
 
     moby->state = 1;
     moby->flags = moby->flags | 0x100;
     *(int *)(moby_get_motion_data(moby) + 0x148) = 1;
     moby_init_spawned_sub_object(moby, 1);
-    spawn_cuboid = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
+    spawn_cuboid = &g_spheres_l05[g_level_challenge_state_l05[0]];
     pvars->loop_sound = -1;
     pvars->near_sound = -1;
     pvars->info.health = 1.0f;
     pvars->fire_delay = 0;
     moby->scale = 0.06f;
-    radius = math_random_float_range(0.0f, *(float *)spawn_cuboid);
+    radius = math_random_float_range(0.0f, spawn_cuboid->axes[0][0]);
     angle_a = math_random_angle();
     angle_b = math_random_angle();
     vec_build_spherical_offset(moby->position, radius, angle_a, angle_b);
-    FastVecAdd(moby->position, spawn_cuboid + 0x30, moby->position);
+    FastVecAdd(moby->position, spawn_cuboid->position, moby->position);
 }
 
 /* Picks a random point inside a box and moves it by a matrix. */
@@ -546,10 +547,10 @@ void moby_build_timer_vectors_from_matrix(char *position, char *direction, Moby 
         return;
     if (target->state == MOBY_DELETED)
         return;
-    gravity_get_up_direction(position, (char *)lead_direction, 1);
+    gravity_get_up_direction(position, lead_direction, 1);
     target_values = moby_get_target_info(target);
     FastVecScale(lead_offset, lead_direction, target_values->aim_height);
-    FastVecAdd(aim_point, (float *)target->position, lead_offset);
+    FastVecAdd(aim_point, target->position, lead_offset);
     moby_rotate_toward_vector(position, direction, aim_point, spring_state, f0, f1, f2, lead_direction);
 }
 
@@ -600,24 +601,24 @@ void moby_rotate_toward_vector(void *position, void *direction, void *aim_point,
 void moby_init_state_and_position(Moby *moby)
 {
     SpaceEnemyVars *pvars = moby->pvars;
-    char *spawn_cuboid;
+    Cuboid *spawn_cuboid;
     float radius, angle_a, angle_b;
 
     moby->state = 1;
     moby->flags = moby->flags | 0x100;
     *(int *)(moby_get_motion_data(moby) + 0x148) = 5;
     moby_init_spawned_sub_object(moby, 1);
-    spawn_cuboid = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
+    spawn_cuboid = &g_spheres_l05[g_level_challenge_state_l05[0]];
     pvars->info.health = 5.0f;
     pvars->sound_2F0 = -1;
     pvars->sound_2F4 = -1;
     pvars->timer = 0;
     moby->scale = 0.04f;
-    radius = math_random_float_range(0.0f, *(float *)spawn_cuboid);
+    radius = math_random_float_range(0.0f, spawn_cuboid->axes[0][0]);
     angle_a = math_random_angle();
     angle_b = math_random_angle();
     vec_build_spherical_offset(moby->position, radius, angle_a, angle_b);
-    FastVecAdd(moby->position, spawn_cuboid + 0x30, moby->position);
+    FastVecAdd(moby->position, spawn_cuboid->position, moby->position);
     pvars->unk_26C = 0;
 }
 
@@ -626,12 +627,12 @@ void moby_init_state_and_position(Moby *moby)
 void moby_spawn_effect_after_guards(Moby *moby)
 {
     SpaceEnemyVars *pvars = moby->pvars;
-    char *motion;
+    FlightMotion *motion;
 
     motion = moby_get_motion_data(moby);
     if (motion == 0)
         return;
-    if (*(int *)(motion + 0x120) == 0)
+    if (motion->target == 0)
         return;
     if (pvars->timer != 0)
         return;

@@ -16,14 +16,10 @@
 
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
-extern PartTexByType g_part_tex_l00_by_type;
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
+extern PartTexByType g_particle_texture_table_l00;
 
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
-
-extern char g_default_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
 
 extern void *projectile_spawn_targeted(int a, void *b, int c, char *d, float e, float f, float g, float h);
 
@@ -204,9 +200,9 @@ void weapon_spawn_muzzle_effect(Moby *moby)
     MinirocketTubeVars *vars;
     Moby *effect;
 
-    vars = (int)moby->pvars;
+    vars = moby->pvars;
     moby_transform_joint_to_world(moby, 0, origin);
-    effect = projectile_spawn_targeted(moby, origin, vars->target, g_default_vector, vars->turn_rate, 2.0f, 5.0f, 0.6f);
+    effect = projectile_spawn_targeted(moby, origin, vars->target, &g_zero_vector_l00, vars->turn_rate, 2.0f, 5.0f, 0.6f);
     if (effect != 0) {
         effect->parent = moby;
     }
@@ -235,12 +231,12 @@ void EmitParticleTrailLayers(Moby *moby)
         jitter[1] = point[1] + math_random_signed_float_range(0.0f, 0.1f);
         jitter[2] = point[2] + math_random_signed_float_range(0.0f, 0.1f);
         rotation = math_random_int_below(255);
-        part_spawn_gravity_fade(jitter, g_default_vector, 4, 0x808080, rotation, 127, 127,
+        part_spawn_gravity_fade(jitter, &g_zero_vector_l00, 4, 0x808080, rotation, 127, 127,
                       size * 210000.0f, size * 210000.0f, 0.0f, 1);
-        particle = part_spawn_gravity_fade(point, g_default_vector, 4, 0x203080, rotation, 16, 16,
+        particle = part_spawn_gravity_fade(point, &g_zero_vector_l00, 4, 0x203080, rotation, 16, 16,
                                  262500.0f, 262500.0f, 0.0f, 1);
         if (particle)
-            particle->texture = *g_part_tex_l00_by_type.spark_colors;
+            particle->texture = *g_particle_texture_table_l00.spark_colors;
         FastVecAdd(point, point, step);
     }
 }

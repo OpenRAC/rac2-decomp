@@ -8,7 +8,7 @@ typedef struct {
 } L05Glyph;
 
 extern u32 g_color_mask_table[8] SDATA(D_L05_001A8D00);
-extern int g_level_enable_flag __attribute__((sda));
+extern int g_screen_flag_enabled_l05 __attribute__((sda));
 
 /* Word-wrapping FontPrint: draws text inside the box (x, y, width, height), moving a word
  * that would cross the right edge to the next 16-pixel line, and returns the height used.
@@ -39,7 +39,7 @@ int FontPrintWrapped(int x, int y, int width, int height, u64 color, u8 *text, i
                 cursorX = x;
                 cursorY += 16;
             } else if (*word >= 8 && *word < 16) {
-                if (g_level_enable_flag) {
+                if (g_screen_flag_enabled_l05) {
                     color &= 0xFF000000ULL;
                     color |= g_color_mask_table[*word - 8] & 0xFFFFFF;
                 }

@@ -1,6 +1,4 @@
 #include "common.h"
-#include "pvars/charged_projectile_effects.h"
-#include "pvars/effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/damosel_orbit_boss_part.h"
@@ -8,15 +6,6 @@
 #include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct DamoselTrailDrawVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 outer_color;
-    /* 0x08 */ u8 pad_08[0x8];
-    /* 0x10 */ f32 width;
-    /* 0x14 */ f32 extend;
-    /* 0x18 */ f32 unk_18;
-} DamoselTrailDrawVars;
-
 
 /* releases the handle of the slot chosen by the key, then the object the slot holds */
 /* returns one of the two pinned words, chosen by the measured key */
@@ -24,14 +13,11 @@ typedef struct DamoselTrailDrawVars {
 /* releases the measured handles and seeds the frame */
 /* refreshes the two counters around the measured callback */
 
-
 /* publishes the boot stamp once, seeding the shared state first */
 /* the three words at 0x1B17B0 are copied to the stack; the entries picked by the timing tests are chosen by a helper */
 
-
 /* collects the timing entries that apply and returns one of them at random (-1 when none does) */
 /* level words written as bare symbols through $at: each sized past the $gp limit */
-
 
 /* makes sure the word chosen by the flag holds an object, then moves it to the given position */
 
@@ -67,6 +53,5 @@ void boss_part_init_health_pal(Moby *moby) {
     }
     boss_part_handle_hit(moby);
 }
-
 
 /* draws the record twice: once plain (or with the override word when byte 0x2B is set), once scaled */

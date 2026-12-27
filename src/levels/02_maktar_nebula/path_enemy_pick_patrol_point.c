@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pvars/path_follower_ai.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,10 +10,10 @@
 /* path_enemy_pick_patrol_point is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
-extern Vec4f *g_route_polygons[];
-extern u16 *g_entity_group_lists[];
+extern LevelPath *g_paths_l02[];
+extern u16 *g_moby_group_lists_l02[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
-extern int g_group_max_index __attribute__((sda));
+extern int g_moby_group_count_l02 __attribute__((sda));
 
 
 /* Builds the actor's target point: the path's middle point plus an offset of `len` (the distance
@@ -28,7 +29,7 @@ extern int g_group_max_index __attribute__((sda));
 void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
     PathFollowerAiVars *state = self->pvars;
     char *rec;
-    Vec4f *path;
+    LevelPath *path;
     Vec4f midPoint, toPoint;
     u16 *idPtr;
     u8 *entity;
@@ -36,9 +37,9 @@ void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
     int group;
 
     rec = (char *)state + (state->route_step << 5);
-    path = g_route_polygons[*(int *)(rec + 0x290)];
-    lerp_vector(&midPoint, path + 1, path + 1 + (*(int *)path >> 1), 0.5f);
-    len = fast_vec_dist(&midPoint, path + 1);
+    path = (Vec4f *)g_paths_l02[*(int *)(rec + 0x290)];
+    lerp_vector(&midPoint, path->points, (Vec4f *)&path->points[(path->count >> 1)], 0.5f);
+    len = fast_vec_dist(&midPoint, path->points);
     ang = math_random_angle();
     state->side_x = FastCos(ang) * len;
     state->side_y = FastSin(ang) * len;
@@ -47,9 +48,9 @@ void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
     path_clamp_move_to_area(&midPoint, &state->side_x, &state->side_x, *(int *)(rec + 0x290), 2.0f);
     if (state->route_step != 0)
         return;
-    for (idPtr = g_entity_group_lists[state->group], group = state->group;
-         (u8)group != 0xFF && group <= g_group_max_index && idPtr != 0 &&
-         ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_entity_group_lists[group]);
+    for (idPtr = g_moby_group_lists_l02[state->group], group = state->group;
+         (u8)group != 0xFF && group <= g_moby_group_count_l02 && idPtr != 0 &&
+         ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_moby_group_lists_l02[group]);
          idPtr++) {
         entity = D_L02_001B359C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)

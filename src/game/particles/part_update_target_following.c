@@ -1,3 +1,5 @@
+#include "common.h"
+#include "structs/camera.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -11,7 +13,7 @@ typedef struct {
     s32 alpha;
 } TargetFollow;
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 
 /* Keeps an effect on its target, or on one of the target's joints, a little towards the camera.
    It fades with its timer and is removed when the timer runs out or the target is gone. */
@@ -38,7 +40,7 @@ void part_update_target_following(Particle *particle)
         qcopy(particle->position, follow->target->position);
     } else {
         moby_transform_joint_to_world(follow->target, follow->joint, joint_position);
-        FastVecSub(to_camera, g_camera_eye_state, joint_position);
+        FastVecSub(to_camera, g_camera.pos, joint_position);
         vec_scale_to_length(to_camera, to_camera, 0.4f);
         FastVecAdd(particle->position, joint_position, to_camera);
     }

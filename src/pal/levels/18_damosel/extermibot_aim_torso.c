@@ -21,7 +21,7 @@ void extermibot_aim_torso_pal(Moby *moby) {
     if (animation == -1) animation = moby->next_seq;
     switch (animation) {
     case 1:
-        if ((u8 *)vars->target_7C0) qcopy(vars->target_7C0->rot, moby->rot);
+        if (vars->target_7C0) qcopy(vars->target_7C0->rot, moby->rot);
         break;
     case 3: case 4: case 5: case 6: case 7:
     case 10: case 11: case 12: case 13: case 14: case 15:
@@ -29,7 +29,7 @@ void extermibot_aim_torso_pal(Moby *moby) {
             if (FastDiffRots(vars->aim_yaw, moby->rot[2]) > DEG(35)) {
                 moby_step_at_own_position_factor_pal(moby, vars->aim_yaw);
             } else {
-                if ((u8 *)vars->target_7C0)
+                if (vars->target_7C0)
                     math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], vars->aim_yaw, &vars->target_turn_velocity,
                                   PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(DEG(0.4f)),
                                   PAL_SPEED(PER_SEC(DEG(720))), 0);
@@ -38,7 +38,7 @@ void extermibot_aim_torso_pal(Moby *moby) {
         } else {
             if (vars->walk_mode == 2) moby_step_at_own_position_factor_pal(moby, vars->aim_yaw);
             else moby_step_at_own_position_pal(moby);
-            if ((u8 *)vars->target_7C0)
+            if (vars->target_7C0)
                 math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], moby->rot[2], &vars->target_turn_velocity,
                               PAL_ACCEL(DEG(0.4f)), PAL_ACCEL(DEG(0.4f)),
                               PAL_SPEED(PER_SEC(DEG(720))), 0);
@@ -52,7 +52,7 @@ void extermibot_aim_torso_pal(Moby *moby) {
         } else {
             moby_turn_toward_target_and_step_pal(moby, vars->target_750, vars->turn_speed);
         }
-        if ((u8 *)vars->target_7C0) {
+        if (vars->target_7C0) {
             if (vars->walk_mode == 1 &&
                 FastDiffRots(vars->aim_yaw, moby->rot[2]) < DEG(35)) {
                 math_approach_target_with_direction_mode(&vars->target_7C0->rot[2], vars->aim_yaw, &vars->target_turn_velocity,

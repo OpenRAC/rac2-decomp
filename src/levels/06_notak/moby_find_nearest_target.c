@@ -3,8 +3,8 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 typedef float Vector[4] __attribute__((aligned(16)));
-extern char *g_moby_l06_table;
-extern short g_target_index_list[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l06;
+extern short g_decoy_moby_index_list_l06[] __attribute__((sda));
 
 /* Find the nearest active target and fill the target's position frames. */
 int moby_find_nearest_target(Moby *moby, char *target, float distance)
@@ -17,8 +17,8 @@ int moby_find_nearest_target(Moby *moby, char *target, float distance)
         best = 0;
         kind = 2;
     }
-    for (index = 1; index <= g_target_index_list[0]; index++) {
-        Moby *candidate = g_moby_l06_table + (g_target_index_list[index] << 8);
+    for (index = 1; index <= g_decoy_moby_index_list_l06[0]; index++) {
+        Moby *candidate = &g_moby_pool_start_l06[g_decoy_moby_index_list_l06[index]];
         if (candidate &&
             (candidate->oclass == MOBY_CLASS_DECOY ||
              candidate->oclass == 0x76C /* moby class 1900 */) &&

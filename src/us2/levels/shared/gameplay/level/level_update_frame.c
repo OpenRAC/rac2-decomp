@@ -13,7 +13,7 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 
-extern int g_game_l03_mode MACRO_ADDR;
+extern int g_current_game_mode_l03 MACRO_ADDR;
 
 extern void ref_L03_002AD540_00(void);
 extern void ref_L03_002AD540_01(void);
@@ -29,34 +29,34 @@ extern void ref_L03_002AD540_06(void);
 
 /* Runs the per-frame hero update for the level 3 build, restoring the pad words afterwards (USA v2.00). */
 void level_update_frame_us2(void) {
-    char *pad;
+    PadState *pad;
     int held;
     int pressed;
     int timer;
     int masked;
     int masked_pressed;
 
-    pad = (char *)&g_pad_state;
-    held = *(int *)(pad + 0x1A0);
-    pressed = *(int *)(pad + 0x1A4);
+    pad = &g_pad_state;
+    held = pad->held;
+    pressed = pad->pressed;
     timer = g_hero.move_lock_timer;
     /* Tested through the value being built, so jump1 keeps both arms and cse1 stops at their join. */
     masked = timer;
     if (masked != 0)
         masked = 0;
     else
-        masked = *(int *)(pad + 0x1A0);
-    *(int *)(pad + 0x1A0) = masked;
+        masked = pad->held;
+    pad->held = masked;
     masked_pressed = 0;
     if (timer == 0)
-        masked_pressed = *(int *)(pad + 0x1A4);
-    *(int *)(pad + 0x1A4) = masked_pressed;
+        masked_pressed = pad->pressed;
+    pad->pressed = masked_pressed;
     g_hero.glow_draw_queued = 0;
     g_hero.draw_queue_count = 0;
     if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
         ref_L03_002AD540_00();
-        *(int *)(pad + 0x1A0) = held;
-        *(int *)(pad + 0x1A4) = pressed;
+        pad->held = held;
+        pad->pressed = pressed;
         return;
     }
     AdvanceHeroAnimation();
@@ -65,22 +65,22 @@ void level_update_frame_us2(void) {
     ref_L03_002AD540_03(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     ref_L03_002AD540_04();
     ref_L03_002AD540_05();
-    if (g_game_l03_mode == GAME_MODE_CUTSCENE || g_game_l03_mode == GAME_MODE_SPACE) {
+    if (g_current_game_mode_l03 == GAME_MODE_CUTSCENE || g_current_game_mode_l03 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero != 0)
             hero_set_objects_flag_bit();
         else
             hero_clear_objects_flag_bit();
         {
-            char *q = (char *)&g_pad_state;
-            *(int *)(q + 0x1A0) = held;
-            *(int *)(q + 0x1A4) = pressed;
+            PadState *q = &g_pad_state;
+            q->held = held;
+            q->pressed = pressed;
         }
         return;
     }
     RebuildRegionObjectMembership();
     if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
-        *(int *)(pad + 0x1A0) = held;
-        *(int *)(pad + 0x1A4) = pressed;
+        pad->held = held;
+        pad->pressed = pressed;
         return;
     }
     UpdateDelayedSounds();
@@ -125,8 +125,8 @@ void level_update_frame_us2(void) {
     ref_L03_002AD540_06();
     UpdateHeroMobyProbedHeightBounds();
     {
-        char *q = (char *)&g_pad_state;
-        *(int *)(q + 0x1A0) = held;
-        *(int *)(q + 0x1A4) = pressed;
+        PadState *q = &g_pad_state;
+        q->held = held;
+        q->pressed = pressed;
     }
 }

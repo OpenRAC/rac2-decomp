@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/cloud_object.h"
 #include "structs/moby.h"
 
@@ -44,7 +45,7 @@ void cloud_object_update_pal(Moby *object)
         vec_spring_to_target(object->position, g_cloud_target_pos, &st->speed, 0.0048f, 0.0048f,
                       PAL_SPEED(PER_SEC(8)));
         if (fast_vec_dist(object->position, g_cloud_target_pos) < 0.5f) {
-            if (object->oclass == 0x1315)
+            if (object->oclass == MOBY_CLASS_CLOUD_OBJECT)
                 moby_spawn_explosion_effect_pal(object->position, 0, 0, 0, 0, 15, 0, 1, 0.7f);
             else
                 moby_spawn_large_explosion_pal(object->position, 0, 0, 0, 0, 10, 20, 1, 1, 0, 0, 0.7f);
@@ -63,7 +64,7 @@ void cloud_object_update_pal(Moby *object)
         object->position[1] < 2.0f || object->position[1] > 1021.0f ||
         object->position[2] < 2.0f || object->position[2] > 1021.0f) {
         cloud_drop_reward(object, 0);
-        if (object->oclass == 0x1315)
+        if (object->oclass == MOBY_CLASS_CLOUD_OBJECT)
             moby_spawn_explosion_effect_pal(object->position, 0, 0, 0, 0, 30, 0, 1, 0.7f);
         else
             moby_spawn_large_explosion_pal(object->position, 0, 0, 0, 0, 20, 40, 1, 1, 0, 0, 0.7f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -9,8 +10,8 @@
 #define RING_COUNT 4
 
 extern void *part_spawn_hero_relative(void *position, void *velocity, int color, float size, unsigned char life, unsigned char spin, int follows_hero);
-extern Vec4 g_camera_l01_position;
-extern int g_oozla_intro_stage; /* a counter: its low byte turns the rings */
+extern CameraSystem g_camera_l01;
+extern int g_level_frame_count_l01; /* a counter: its low byte turns the rings */
 extern int ref_L01_003CEB00_0; /* a counter that makes the colours pulse */
 extern float g_sparkle_l01_speed_min __attribute__((sda));
 extern float g_sparkle_l01_speed_max __attribute__((sda));
@@ -56,7 +57,7 @@ void part_spawn_sparkles_and_glow_rings(Moby *moby)
         }
     }
     inverse_255 = 1.0f / 255.0f;
-    FastVecSub(ring_position, &g_camera_l01_position, position);
+    FastVecSub(ring_position, g_camera_l01.pos, position);
     half = 0.5f;
     vec_scale_to_length(ring_position, ring_position, -0.3f);
     vec_scale_to_length(ring_step, ring_position, 0.1f);
@@ -70,7 +71,7 @@ void part_spawn_sparkles_and_glow_rings(Moby *moby)
         ring_color = FastTweenColor(g_sparkle_ring_color_start, g_sparkle_ring_color_end,
                                     math_fabs(half - value * inverse_255));
         /* Two rings turn twice as fast, and every other one turns the other way. */
-        turn = *(unsigned char *)&g_oozla_intro_stage;
+        turn = *(unsigned char *)&g_level_frame_count_l01;
         if (i & 2) {
             turn = turn * 2;
         }

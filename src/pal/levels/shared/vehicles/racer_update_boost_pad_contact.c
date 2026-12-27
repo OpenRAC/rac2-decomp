@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -7,6 +8,7 @@
 #include "game/gameplay.h"
 
 
+#include "moby_classes.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -85,7 +87,7 @@ void racer_update_boost_pad_contact_pal(unsigned char *object, EnemyHoverbikeVar
     GetFirstMobyInGroup(&nearby, state->group, 0, 0);
     while (nearby) {
         kind = nearby->oclass;
-        if (kind == 0x474 || kind == 0xCEF) {
+        if (kind == MOBY_CLASS_HOVERBOARD_BOOST_PAD || kind == MOBY_CLASS_CHILD_MOBY_STREAM) {
             FastVecSub(&delta, nearby->position, object + 0x10);
             distance = FastVecDot(&delta, &delta);
             if (!(20.0f < distance)) {
@@ -95,7 +97,7 @@ void racer_update_boost_pad_contact_pal(unsigned char *object, EnemyHoverbikeVar
                 if (math_fabs(delta.f[0]) < 2.8f && math_fabs(delta.f[1]) < 1.25f && math_fabs(delta.f[2]) < 1.5f) {
                     contact = nearby->pvars;
                     if (state->skid_frames == 0 && ((unsigned char *)state->target)[0x20] != 3)
-                        PlayMobySound(0, 0, (char *)nearby);
+                        PlayMobySound(0, 0, nearby);
                     state->skid_frames = *(unsigned short *)contact;
                 }
             }
@@ -117,10 +119,9 @@ void racer_update_boost_pad_contact_pal(unsigned char *object, EnemyHoverbikeVar
    per-50 Hz-frame values (0.3691667f to 0.443f, 0.0116667f to 0.014f, 0.0333333f to 0.04f), the
    timer's 60.0f becomes the scaled (x * 300.0f + 2.0f) * 0.16666667f, and MobyAnimAdvance becomes
    func_PAL_002A0F68. */
-extern char *g_route_path_table[];
+extern LevelPath *g_paths_l04[];
 extern void anim_sample_key_track(void *, void *, void *, void *, float, float);
 extern void func_PAL_002A0F68(void *);
-extern float func_002A7878_range(float, float) __asm__("func_002A7878");
 extern void *moby_spawn_at_parent_pose(unsigned char *a0, void *a1, float f12);
 
 void racer_reset_for_race_pal(Moby *moby) {
@@ -140,8 +141,8 @@ void racer_reset_for_race_pal(Moby *moby) {
     vars->unk_140=0;
     vars->unk_160=0;
     vars->unk_24C=0;
-    if (vars->unk_54==-1) vars->route=g_route_path_table[vars->unk_50];
-    else vars->route=g_route_path_table[vars->unk_54];
+    if (vars->unk_54==-1) vars->route=(char *)g_paths_l04[vars->unk_50];
+    else vars->route=(char *)g_paths_l04[vars->unk_54];
     vars->fraction=5.0f;
     vars->unk_1F8=1.0f;
     vars->unk_AC=0;
@@ -165,21 +166,21 @@ void racer_reset_for_race_pal(Moby *moby) {
     qzero((unsigned char *)vars+0xD0); qzero((unsigned char *)vars+0xE0); qzero((unsigned char *)vars+0x100);
     route=vars->route;
     anim_sample_key_track(route,&vars->unk_114,&vars->track,(unsigned char *)vars+0xF0,vars->fraction,*(float *)(route+0x1C));
-    vars->unk_16C=func_002A7878_range(-1.5f,1.5f);
-    vars->unk_174=FloatToInt((func_002A7878_range(3.0f,6.0f)*300.0f + 2.0f) * 0.16666667f);
+    vars->unk_16C=math_random_float_range(-1.5f,1.5f);
+    vars->unk_174=FloatToInt((math_random_float_range(3.0f,6.0f)*300.0f + 2.0f) * 0.16666667f);
     vars->unk_170=0;
     moby->collision=moby->pclass->collision;
     moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1400;
     if (!vars->child) {
-        vars->child=moby_spawn_at_parent_pose(moby,(void *)MOBY_CLASS_ENEMY_HOVERBIKE_RACER,0.25f);
+        vars->child=moby_spawn_at_parent_pose(moby,MOBY_CLASS_ENEMY_HOVERBIKE_RACER,0.25f);
         if (!vars->child) goto done;
     }
     {
     Moby *child=vars->child;
     child->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
     }
-    *(VecQuad *)(((unsigned char *)vars->child)+0x10)=*(VecQuad *)moby->position;
-    *(VecQuad *)(((unsigned char *)vars->child)+0xF0)=*(VecQuad *)moby->rot;
+    vec_copy((((unsigned char *)vars->child)+0x10), moby->position);
+    vec_copy((((unsigned char *)vars->child)+0xF0), moby->rot);
     (((unsigned char *)vars->child))[0x30]=0;
     func_PAL_002A0F68(vars->child);
     refresh_moby_spatial_bounds(vars->child);

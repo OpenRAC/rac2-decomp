@@ -23,8 +23,8 @@ extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 /* The particle helper has a different catalogue body in PAL. */
 void gorn_ship_spawn_damage_effects(void *object);
 
-extern CameraSystem g_camera_l15_state;
-extern unsigned char *g_particle_l15_byte_ptr;
+extern CameraSystem g_camera_l15;
+extern unsigned char *g_spinning_particle_bytes_l15;
 extern unsigned char *part_spawn_spinning_spark_pal(float, float, float, float,
                                    void *, int, void *, int, int);
 
@@ -36,8 +36,8 @@ void gorn_part_spawn_smoke_pal(char *object, int joint, int unused, float radius
     unsigned char *data;
 
     moby_transform_joint_to_world(object, joint, initial);
-    heading = fast_arc_tan(g_camera_l15_state.pos[0] - *(float *)(object + 0x10),
-                            g_camera_l15_state.pos[1] - *(float *)(object + 0x14));
+    heading = fast_arc_tan(g_camera_l15.pos[0] - *(float *)(object + 0x10),
+                            g_camera_l15.pos[1] - *(float *)(object + 0x14));
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);
@@ -57,7 +57,7 @@ void gorn_part_spawn_smoke_pal(char *object, int joint, int unused, float radius
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
         data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
-        particle->texture = *g_particle_l15_byte_ptr;
+        particle->texture = *g_spinning_particle_bytes_l15;
     }
 }
 

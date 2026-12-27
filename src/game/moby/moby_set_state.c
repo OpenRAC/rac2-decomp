@@ -1,7 +1,8 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/impact.h"
-#include "pvars/bouncing_debris2.h"
 #include "pvars/sweeping_laser.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -53,10 +54,6 @@ extern float F27f9be8e_FUN_00283B98(float x, float y);
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 
-#ifndef RAC2_T_V4_F5621621C
-#define RAC2_T_V4_F5621621C
-#endif
-
 extern float F5621621c_FUN_00283248(float a, float b);
 
 extern float F5621621c_FUN_00283180(float a);
@@ -65,21 +62,12 @@ extern float F5621621c_FUN_00283198(float a);
 
 extern void F5621621c_FUN_002A8E20(int v, void *rec);
 
-#ifndef RAC2_T_VEC16_F5621621C
-#define RAC2_T_VEC16_F5621621C
-#endif
-
-#ifndef RAC2_T_NODE_F5621621C
-#define RAC2_T_NODE_F5621621C
 typedef struct {
     char pad[16];
     float f16;
     float f20;
 } Node;
-#endif
 
-#ifndef RAC2_T_REC_F5621621C
-#define RAC2_T_REC_F5621621C
 typedef struct {
     float f0;
     float f4;
@@ -93,21 +81,12 @@ typedef struct {
     float f28;
     int i32;
 } Rec_F5621621c;
-#endif
 
 extern float Ff454dd77_FUN_00282C48(float a);
-
-#ifndef RAC2_T_OBJ_FF454DD77
-#define RAC2_T_OBJ_FF454DD77
-#endif
 
 extern void F8cb0f4c0_FUN_002AA198(float *, float);
 
 extern float F8cb0f4c0_FUN_00282C48(float);
-
-#ifndef RAC2_T_V4_FC6BD459E
-#define RAC2_T_V4_FC6BD459E
-#endif
 
 extern float FastVecLength(float *local);
 
@@ -305,7 +284,7 @@ float moby_turn_toward_position(family_27f9_object *object, float *target, float
 }
 
 extern unsigned short *g_moby_group_lists[];
-extern char *g_moby_pool_start __attribute__((sda));
+extern Moby *g_moby_pool_start __attribute__((sda));
 
 /* Counts the entries of the 0x7FFF-masked id list at table[index] whose class
    byte (0x20) is not value; an entry with the high bit of the id set ends the
@@ -325,7 +304,7 @@ int moby_count_group_not_in_state(int index, int value) {
         return 0;
     entry = list;
     do {
-        object = (char *)(((*entry & 0x7FFF) << 8) + (unsigned int)g_moby_pool_start);
+        object = (char *)(((*entry & 0x7FFF) << 8) + (unsigned int)(u8 *)g_moby_pool_start);
         if (object[0x20] >= 0) {
             if (value == -1 || (unsigned char)object[0x20] != value)
                 count++;
@@ -337,21 +316,21 @@ int moby_count_group_not_in_state(int index, int value) {
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-extern unsigned short *r1_D_L01_001ABFC0[];
+extern unsigned short *level_moby_groups[];
 
-extern char *r1_D_L01_00160058 MACRO_ADDR;
+extern char *level_moby_table MACRO_ADDR;
 
 /* rac1-decomp src/overlays/shared/mobyutil_0026E8E0.c: func_L01_0026F040 */
 // Set byte 0xBC of each entry in a negative-terminated index list.
 /* Sets one byte on every moby in a group list. */
 /* rac1-decomp src/overlays/shared/move_control_and_clear_path.c: set_group_command() */
 void moby_set_byte_on_group(int group, int command) {
-    unsigned short *list = r1_D_L01_001ABFC0[group];
+    unsigned short *list = level_moby_groups[group];
     unsigned short *number;
     if (list != 0) {
         number = list;
         do {
-            ((Moby *)r1_D_L01_00160058)[*number & 0x7FFF].command = command;
+            ((Moby *)level_moby_table)[*number & 0x7FFF].command = command;
         } while (*(short *)number++ >= 0);
     }
 }
@@ -368,7 +347,7 @@ extern int GetNextMobyInGroup(int *out, unsigned char *m, int includeInactive, i
 /* Starts looping over the mobys of a group and returns the first one that passes the filter. */
 int GetFirstMobyInGroup(int *out, int group, int includeInactive, int onlyInactive) {
     unsigned short *entry;
-    unsigned char *m;
+    Moby *m;
     int index;
     int inactive;
 
@@ -385,7 +364,7 @@ int GetFirstMobyInGroup(int *out, int group, int includeInactive, int onlyInacti
     }
     index = *entry & 0x7FFF;
     g_moby_group_index = index;
-    m = (unsigned char *)g_moby_pool_start + (index << 8);
+    m = &g_moby_pool_start[index];
     g_moby_group_current = m;
     *out = (int)m;
     inactive = (signed char)g_moby_group_current[0x20] < 0;
@@ -483,13 +462,13 @@ int coll_test_hit_at_bone(float x, float y, float z, void *object, int bone, int
 }
 
 extern void vec_clear_128(void *);
-extern s32 g_collision_hit[];
+extern CollisionHit g_collision_hit;
 extern Impact g_impact_queue[];
 
 /* Adds a hit effect to the queue for a moby, merging with its existing one if it is stronger. */
 void QueueMobyImpact(Moby *moby, HitInfo *request)
 {
-    s32 idx = g_collision_hit[5];
+    s32 idx = g_collision_hit.next_message;
     s32 flags = 0;
     Impact *entry;
 
@@ -508,7 +487,7 @@ void QueueMobyImpact(Moby *moby, HitInfo *request)
     vec_clear_128(entry);
     qcopy(g_impact_queue[idx].push, request->push.f);
     entry->flags = request->flags | flags;
-    entry->source = (s32)request->source;
+    entry->source = request->source;
     entry->kind = request->kind;
     entry->strength = request->strength;
     entry->source_class = request->source_class;
@@ -518,10 +497,10 @@ void QueueMobyImpact(Moby *moby, HitInfo *request)
     entry->target = moby;
     entry->unk_3C = 0;
     moby->hit_slot = idx;
-    g_collision_hit[5] = (idx + 1) & 0x3F;
+    g_collision_hit.next_message = (idx + 1) & 0x3F;
 }
 
-extern int g_surface_box_count __attribute__((sda));
+extern int g_ripple_surface_count __attribute__((sda));
 extern int g_height_plane_active __attribute__((sda));
 
 extern Vec4f g_height_plane __attribute__((sda));
@@ -533,7 +512,7 @@ extern float vec_distance_xy(void *, void *);
 float coll_get_ground_height_at_position(float *position, void *direction)
 {
     float result;
-    if (g_surface_box_count != 0) {
+    if (g_ripple_surface_count != 0) {
         result = position[2];
         if (SampleSurfaceHeightMap(&result, position[0], position[1], position[2]) != 0)
             return result;
@@ -563,9 +542,7 @@ void mat_build_rotation_from_angles(void *out, float *angles) {
     multiply_quaternions(out, out, rotZ);
 }
 
-extern int g_ground_check_inhibit[] __attribute__((sda));
-extern float g_coll_hit_position[];
-extern float g_coll_ground_height;
+extern int g_spherical_world[] __attribute__((sda));
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -579,7 +556,7 @@ void moby_update_ground_check(Moby *moby)
     float end[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
 
-    if (g_ground_check_inhibit[0] == 0) {
+    if (g_spherical_world[0] == 0) {
         if (moby->rot_rows[2][2] < 0.9f) {
             moby->height_min = 0.0f;
             moby->height_max = 0.0f;
@@ -592,7 +569,7 @@ void moby_update_ground_check(Moby *moby)
         qcopy(end, moby->position);
         end[2] = end[2] + 0.5f;
         if (CollLine(end, start, 0x22, 0, 0) != 0) {
-            moby->height_min = g_coll_ground_height - moby->position[2];
+            moby->height_min = g_collision_hit.point.f[2] - moby->position[2];
             moby->height_max = moby->bsphere[3] * 0.00024414062f;
         } else {
             moby->height_min = 0.0f;
@@ -603,7 +580,7 @@ void moby_update_ground_check(Moby *moby)
         FastVecScale(end, moby->rot_rows[2], -8.0f);
         FastVecAdd(end, start, end);
         if (CollLine(start, end, 0x22, 0, 0) != 0) {
-            FastVecSub(normal, g_coll_hit_position, moby->position);
+            FastVecSub(normal, g_collision_hit.point.f, moby->position);
             moby->height_min = FastVecDot(normal, moby->rot_rows[2]);
             moby->height_max = 0.2f;
             moby->shadow_light = 0xFF;
@@ -643,8 +620,8 @@ typedef struct SourceView {
     float f2C;
 } SourceView;
 
-extern RecordView *moby_get_target_info(s32);
-extern char *moby_get_hit_reaction(s32);
+extern TargetInfo *moby_get_target_info(s32);
+extern HitReaction *moby_get_hit_reaction(s32);
 extern u8 moby_get_kind_slot(u8 *);
 
 /* Tracks which target the player is aiming at and returns an updated strength value, with a short delay before switching. */
@@ -695,11 +672,11 @@ f32 moby_update_aim_target_strength(s32 id, SourceView *src) {
             }
             if ((f32)rec->s4 <= 1.0f && result > 0.0f && result < 1.0f) result = 1.0f;
             if (src->f24 & 0x100000) {
-                u8 *slot = moby_get_hit_reaction(id);
-                if (slot != 0) slot[0x18] = 1;
+                HitReaction *slot = moby_get_hit_reaction(id);
+                if (slot != 0) slot->burns = 1;
             } else {
-                u8 *slot = moby_get_hit_reaction(id);
-                if (slot != 0) slot[0x18] = 0;
+                HitReaction *slot = moby_get_hit_reaction(id);
+                if (slot != 0) slot->burns = 0;
             }
         }
     }
@@ -724,7 +701,7 @@ void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets,
         Node *target = (Node *)*target_ptr;
         float angle;
         if ((int)*target_ptr == skip_moby) continue;
-        hit.i16 = (int)attacker;
+        hit.i16 = attacker;
         hit.h26 = (unsigned short)attacker->oclass;
         hit.i20 = hit_flags;
         hit.f28 = damage;
@@ -829,7 +806,7 @@ float math_spring_float_to_goal(float *value, float *velocity, float target_valu
 /* Moves a position toward a target point with a damped spring whose speed along that line is in
    *speed. Once within 1% of max_speed it snaps to the target, zeroes the speed and returns 0;
    otherwise it returns the remaining distance. */
-float vec_spring_to_target(void *pos, SweepingLaserVars *target, void *speed, float acceleration, float damping, float max_speed)
+float vec_spring_to_target(void *pos, SweepingLaserVars *target, float *speed, float acceleration, float damping, float max_speed)
 {
     float delta[4];
     float distance;
@@ -838,15 +815,15 @@ float vec_spring_to_target(void *pos, SweepingLaserVars *target, void *speed, fl
     FastVecSub(delta, target, pos);
     distance = FastVecLength(delta);
     func_002AA198_2(speed, distance, acceleration, damping, max_speed);
-    vec_scale_to_length(delta, delta, *(float *)speed);
+    vec_scale_to_length(delta, delta, *speed);
     FastVecAdd(pos, pos, delta);
-    distance = distance - *(float *)speed;
+    distance = distance - *speed;
     abs_distance = math_fabs(distance);
     if (!(abs_distance < max_speed * 0.01f))
         return distance;
     vec_copy(pos, target->start_position);
-    *(float *)speed = 0.0f;
-    return *(float *)speed;
+    *speed = 0.0f;
+    return *speed;
 }
 
 extern float fast_subtract_rotations(float, float);

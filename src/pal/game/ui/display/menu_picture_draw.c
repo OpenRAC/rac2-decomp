@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/music.h"
@@ -27,30 +28,14 @@
 /* Qwen draft (branch qwen/autonomy, f0b23b24), checked by tools/check.py */
 typedef unsigned long long undefined8;
 
-typedef unsigned int undefined4;
-
-extern undefined4 release_menu_stream_buffer(undefined4);
-
-#ifndef RAC2_T_TWO_F73AF1964
-#define RAC2_T_TWO_F73AF1964
-#endif
-
-extern MapOverlayState g_map_overlay_state;
 extern MenuSystem g_menu_system;
 
-extern PagePreview g_page_preview;
-extern IsPalVideo g_is_pal_video __attribute__((sda));
-typedef struct { unsigned int key; unsigned int flags; } Slot2D81B0;
-extern DiscTable g_disc_table;
 #define MACRO_ADDR __attribute__((section(".sdata")))
-extern Slot2D81B0 g_menu_chunk_table[] MACRO_ADDR;
 /* Halves the stream length while it marks the slots whose key is older than the clock and
    (outside the mode) asks for the next block; the result picks state 1 or 3. */
 /* The loader object of help_log_text_enter: its flags, the entry table it replaced and its state. */
 /* Advances the loader: starts the read, then unpacks the loaded block and relocates its entries. */
 #define NOT_SDA __attribute__((section(".data")))
-
-extern unsigned char r1_D_001414F4 NOT_SDA;
 
 /* A short-returning inline keeps retail's branch: the select happens in
    HImode, which has no movcc pattern, so jump.c cannot turn it into the
@@ -168,7 +153,7 @@ int menu_picture_draw_pal(MenuPanel *menu)
     if (menu->mode < 4) texture = load_texture_file(menu->texture[0]);
     else texture = load_texture_file(menu->texture[1]);
     if (menu->placement & 8)
-        DrawTexturedQuad(menu->x, (char *)menu->y, menu->width, menu->height, 0, 0,
+        DrawTexturedQuad(menu->x, menu->y, menu->width, menu->height, 0, 0,
                       menu->u_width, menu->v_height, 0x80808080ULL, texture);
     else
         DrawTexturedQuad(0, 0, g_screen_adjust_offsets.x, g_screen_adjust_offsets.y, 0, 0,
@@ -182,26 +167,19 @@ int menu_picture_draw_pal(MenuPanel *menu)
 /* Starts the read of the object's first, then its second stream once g_sequence_active_flag is clear:
    states 0 to 4, or -1 when a read is refused. */
 /* The map screen's frame: the page and image being shown and the two frame textures. */
-extern char *g_active_menu_object;
 /* The frame counter as an incomplete sda array: retail's tied absolute macro load. */
 /* Draws the textured frame around the map dialog, scrolling the inner texture. */
 /* Choice list input: close, back, row navigation and cycling the selected row's value. */
-extern char *g_active_menu_object;
 
 undefined8 save_question_leave(int param_1);
 
-extern LockUpdatePauseMenuState g_lock_update_pause_menu_state;
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
 /* MACRO_ADDR: lui/lw where retail has them, $gp-relative in a delay slot
-   (r1_func_0021F7D0, r1_func_002229B0). */
-extern int r1_D_0015EE84 MACRO_ADDR;
+   (update_quit_question, update_menu_chosen_planet). */
 
 /* rac1-decomp src/game/pause.c: func_00222D70 */
-/* `r1_D_001D48A8[(unsigned)r1_D_0015EE84 % 19]`; the older near-miss
+/* `in_level_movie_lists[(unsigned)g_current_map_index % 19]`; the older near-miss
    predated MACRO_ADDR. */
-extern int g_menu_list_busy_flag;
-
-extern int g_menu_list_busy_flag;
 
 /* Two-branch draw set-up: copies a 2-byte record from one of two tables into a 16-byte local, then issues a draw call with five float arguments (scale, per-instance angle, two constants, colour value) plus a 64-bit attribute word, a geometry handle, a fifth integer argument -1 and a local buffer. */

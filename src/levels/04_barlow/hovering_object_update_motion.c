@@ -7,12 +7,6 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-typedef union {
-    char b[0x400];
-    int i[0x100];
-    char *ptr[0x100];
-} Player;
-
 extern float g_hover_phase_rate_a __attribute__((sda));
 extern float g_hover_phase_rate_b[] __attribute__((sda));
 extern float g_hover_phase_rate_c[] __attribute__((sda));

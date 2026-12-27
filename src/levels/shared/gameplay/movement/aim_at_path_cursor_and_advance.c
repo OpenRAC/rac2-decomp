@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-extern char g_path_zone_table[];
+extern char g_paths_l12[];
 
 
 /* Aim pass over the slot the 0x110 record names: measure the two position differences,
@@ -15,7 +15,7 @@ s32 AimAtPathCursorAndAdvance(char *obj)
 {
     Moby *moby = obj;
     PathEnemyVars *vars = moby->pvars;
-    char *tbl = g_path_zone_table;
+    char *tbl = g_paths_l12;
     s32 path = *(s32 *)(tbl + vars->zone * 4);
     s32 point_offset = vars->cursor << 4;
     char *source = (char *)point_offset;

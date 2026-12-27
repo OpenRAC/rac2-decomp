@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -8,8 +9,8 @@
 #include "structs/vector.h"
 
 /* The unsized macro-address view preserves the absolute flag load at -G8. */
-extern float g_camera_l00_position[4];
-extern int g_hero_locked_flag[] MACRO_ADDR;
+extern CameraSystem g_camera_l00;
+extern int g_spherical_world_l00[] MACRO_ADDR;
 extern float g_spark_l00_speed_min __attribute__((sda));
 extern float g_spark_l00_speed_max __attribute__((sda));
 extern float g_spark_l00_up_speed_min __attribute__((sda));
@@ -22,8 +23,8 @@ extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
 void part_l00_spawn_spark_spray_pal(void *position, int count, float brightness)
 {
     float velocity[4], lateral[4], axis[4], projected[4];
-    FastVecSub(lateral, g_camera_l00_position, position);
-    if (g_hero_locked_flag[0] == 0) {
+    FastVecSub(lateral, g_camera_l00.pos, position);
+    if (g_spherical_world_l00[0] == 0) {
         lateral[2] = 0.0f;
         axis[0] = 0.0f;
         axis[1] = 0.0f;

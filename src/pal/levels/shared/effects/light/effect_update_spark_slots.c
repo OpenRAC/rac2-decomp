@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "pvars/moving_effect.h"
 #include "structs/weapon_row.h"
@@ -16,7 +17,7 @@ extern int StartAttachedEffect_pal(char *target, int kind, int value);
 extern void part_l00_spawn_spark_burst_2_pal(void *pos, void *direction, int count, unsigned int color);
 static inline WeaponRow *Class3BBB68At(int index)
 {
-    return (WeaponRow *)&g_weapon_l00_table[index].is_weapon;
+    return (WeaponRow *)&g_weapon_table_l00[index].is_weapon;
 }
 
 /* Steps every record the owner holds: refreshes its start from the owner, advances the two
@@ -36,7 +37,7 @@ void effect_update_spark_slots_pal(Moby *owner)
     } packet;
     MovingEffectVars *ctx = owner->pvars;
     SparkSlotEntry *slot;
-    char *other;
+    TargetInfo *other;
     float ratio;
     int i;
 
@@ -70,7 +71,7 @@ void effect_update_spark_slots_pal(Moby *owner)
             other = moby_get_target_info(slot->target);
             if (other) {
                 moby_forward_position_call(slot->target, v, 1);
-                FastVecScale(v, v, *(float *)(other + 0x10));
+                FastVecScale(v, v, other->aim_height);
                 FastVecAdd(&slot->pos, v, slot->target + 0x10);
             } else {
                 slot->pos = *(VecQuad *)(slot->target + 0x10);
@@ -82,7 +83,7 @@ void effect_update_spark_slots_pal(Moby *owner)
         if (!fast_dec_word_timer(&slot->time))
             continue;
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
-            FastVecSub((char *)v, (char *)&slot->pos, (char *)&slot->start);
+            FastVecSub(v, &slot->pos, &slot->start);
             vec_scale_to_length(v, v, PAL_SPEED(PER_SEC(2)));
             make_hit_descriptor(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage_more[0]);
             packet.kind = 1;

@@ -28,7 +28,6 @@ int card_prompts_enter(char *key)
 
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
-extern MenuSystem g_menu_system;
 extern char *ref_L00_002D55E0_00 __attribute__((sda));
 extern int resident_list_menu_set_selection_alt(int);
 extern int small_list_menu_get_selected_record(char *);
@@ -37,17 +36,17 @@ extern int small_list_menu_get_selected_record(char *);
 int title_page_update(void)
 {
     int result = 0;
-    int *state = (int *)&g_pad_state;
+    PadState *state = &g_pad_state;
     int flags;
     g_save_menu_flags = (g_save_menu_flags | 2) & ~4;
-    flags = state[0x1c4 / 4];
+    flags = state->pressed_unmasked;
     if (flags & 0x10) {
         return menu_go_back();
     }
     if (flags & 0x900) result = 1;
     else {
         resident_list_menu_set_selection_alt(flags);
-        if ((state[0x1c4 / 4] & 0x40) && ref_L00_002D55E0_00) {
+        if (((int)state->pressed_unmasked & 0x40) && ref_L00_002D55E0_00) {
             char *entry = (char *)small_list_menu_get_selected_record(ref_L00_002D55E0_00 + 0x3e430);
             struct { short unused; short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);

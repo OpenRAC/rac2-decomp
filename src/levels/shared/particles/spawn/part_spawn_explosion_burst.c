@@ -1,3 +1,4 @@
+#include "names.h"
 /* Adapted from RAC1 spawn_color_swapped_explosion_burst at 8bbc6b38,
  * src/overlays/shared/moby_ground_collision.c (GPL-3.0). RAC2 callee returns,
  * argument widths, palette locations and flash-template fields are verified
@@ -18,7 +19,7 @@ typedef struct {
 
 #define PALETTE_COUNT 6
 
-extern BurstPaletteA g_burst_palette_a[], g_burst_palette_b[];
+extern BurstPaletteA g_burst_colors_a_l00[], g_burst_colors_b_l00[];
 extern LightTemplate g_burst_flash_template[] __attribute__((aligned(16)));
 
 /* Exchanges the red, green and blue of a colour; 1 is one of the orders (assumed). */
@@ -42,8 +43,8 @@ void part_l00_spawn_explosion_burst(Moby *parent, void *position, float scale, f
 
         speed = math_random_float_range(8.0f, 10.0f) * PER_SEC(1);
         size = scale * 500000.0f;
-        start_palette = g_burst_palette_a[0];
-        end_palette = g_burst_palette_b[0];
+        start_palette = g_burst_colors_a_l00[0];
+        end_palette = g_burst_colors_b_l00[0];
         color = gfx_swap_packed_color_channels(start_palette.colors[math_random_int_below(PALETTE_COUNT)], 1);
         end_color = gfx_swap_packed_color_channels(end_palette.colors[math_random_int_below(PALETTE_COUNT)], 1);
         life = math_random_int_range(15, 20);

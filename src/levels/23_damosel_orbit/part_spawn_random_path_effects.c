@@ -6,12 +6,6 @@
 #include "game/gameplay.h"
 #include "pvars/mothership.h"
 
-
-typedef struct {
-    char pad[0x230];
-    int ids[47];
-} State;
-
 typedef struct {
     int count;
     int pad[3];

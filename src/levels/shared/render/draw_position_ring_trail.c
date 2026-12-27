@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -16,18 +17,9 @@ typedef struct {
     char pad[32];
 } TrailPoint;
 
-/* The ring bookkeeping at object +0x68. */
-typedef struct {
-    Vec4 position;
-    char pad[0x34];
-    int count;
-    int index;
-    char pad4C[12];
-    float u, v;
-} TrailState;
 
 extern TrailPoint *g_lava_gun_ring_entries __attribute__((sda));
-extern Vec4 g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 
 /* Not the same function in every level. */
 extern void ref_L00_0041B1B8_00(void *packet);
@@ -49,19 +41,19 @@ void DrawPositionRingTrail(Moby *self, float width)
     }
 
     core.tex0 = GetEffectTextureDescriptor(10);
-    core.tex1 = 0xFF9000000260LL;
+    core.tex1 = GS_TEX1_SMOOTH;
     core.alpha = 0x4000000064LL;
     core.colors[0] = core.colors[1] = core.colors[2] = core.colors[3] = 0x609F9F9F;
     core.clamp = GS_CLAMP_REPEAT;
 
     streak.tex0 = GetEffectTextureDescriptor(14);
-    streak.tex1 = 0xFF9000000260LL;
+    streak.tex1 = GS_TEX1_SMOOTH;
     streak.alpha = 0x4000000068LL;
     streak.colors[0] = streak.colors[1] = streak.colors[2] = streak.colors[3] = 0x507F7F7F;
     streak.clamp = GS_CLAMP_REPEAT;
 
     glow.tex0 = GetEffectTextureDescriptor(43);
-    glow.tex1 = 0xFF9000000260LL;
+    glow.tex1 = GS_TEX1_SMOOTH;
     glow.alpha = 0x5000000068LL;
     glow.clamp = GS_CLAMP_REPEAT;
     glow.colors[0] = glow.colors[1] = glow.colors[2] = glow.colors[3] = 0x55103080;
@@ -108,7 +100,7 @@ void DrawPositionRingTrail(Moby *self, float width)
     qcopy_nc(&second, &g_lava_gun_ring_entries[index].position);
     FastVecSub(basis, &second, &first);
     vec_scale_to_length(basis, basis, 1.0f);
-    FastVecSub(&basis[1], &g_camera_l00_position, &first);
+    FastVecSub(&basis[1], g_camera_l00.pos, &first);
     FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1.0f);
     FastVecCross(&basis[1], basis, &basis[2]);
@@ -144,7 +136,7 @@ void DrawPositionRingTrail(Moby *self, float width)
 
             FastVecSub(basis, &second, &first);
             vec_scale_to_length(basis, basis, 1.0f);
-            FastVecSub(&basis[1], &g_camera_l00_position, &first);
+            FastVecSub(&basis[1], g_camera_l00.pos, &first);
             FastVecCross(&basis[2], &basis[1], basis);
             vec_scale_to_length(&basis[2], &basis[2], 1.0f);
             FastVecCross(&basis[1], basis, &basis[2]);

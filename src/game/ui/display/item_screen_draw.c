@@ -83,10 +83,6 @@ typedef struct {
     f32 weights[3];
 } JammingParameterRows;
 
-#ifndef RAC2_T_S_F49AFCBFE
-#define RAC2_T_S_F49AFCBFE
-#endif
-
 extern void func_00349A70_1(UiMorph *x, int a, int b, float p, float q, float r, float s);
 
 typedef struct { Vec4f rows[3]; } JammingGridGroup;
@@ -177,7 +173,7 @@ void gadget_screen_draw(UiGadgetScreen *menu)
     Fd1c2476b_FUN_003463C8(menu);
     Fd1c2476b_FUN_003464D0(menu);
     Fd1c2476b_FUN_00336320(&menu->cursor);
-    Fd1c2476b_FUN_00336A78(&menu->group_titles[0]);
+    Fd1c2476b_FUN_00336A78(menu->group_titles);
     Fd1c2476b_FUN_00336A78(&menu->hint);
     Fd1c2476b_FUN_00336A78(&menu->group_titles[1]);
     Fd1c2476b_FUN_00336A78(&menu->group_titles[2]);
@@ -608,8 +604,6 @@ void meter_set_max_health(UiMeter *owner, int value)
     owner->max_health = value;
 }
 
-typedef struct { char bytes[0x4C]; } StageSprite;
-typedef struct { char prefix[0x5C]; StageSprite left, right; } StageOwner;
 typedef struct { float values[3]; } StageFloatTable;
 typedef struct { int values[3]; } StageIntTable;
 extern const StageFloatTable g_item_grid_spacing_table, g_item_grid_result_table;
@@ -620,7 +614,7 @@ float meter_get_layout(UiMeter *screen, int type, int *columns, int *rows,
                     float *spacing, int *xOffset, int *yOffset, int *flag,
                     float *extra)
 {
-    StageOwner *owner = (StageOwner *)screen;
+    UiMeter *owner = screen;
     StageFloatTable spacings, results;
     StageIntTable xOffsets, yOffsets;
     int index, tier;
@@ -644,10 +638,10 @@ float meter_get_layout(UiMeter *screen, int type, int *columns, int *rows,
         *yOffset = yOffsets.values[0];
         result = results.values[0];
         *extra = 0.0f;
-        sprite_set_frame((char *)&owner->left, position);
-        sprite_set_frame((char *)&owner->right, position);
-        sprite_set_image((char *)&owner->left, g_ui->images, 17);
-        sprite_set_image((char *)&owner->right, g_ui->images, 18);
+        sprite_set_frame(&owner->panel.base.position, position);
+        sprite_set_frame(&owner->frame.base.position, position);
+        sprite_set_image(&owner->panel.base.position, g_ui->images, 17);
+        sprite_set_image(&owner->frame.base.position, g_ui->images, 18);
     } else if (type >= 21 && type <= 40) {
         int row = index / 4 - 5;
         if (row < 0) row = 0;
@@ -658,10 +652,10 @@ float meter_get_layout(UiMeter *screen, int type, int *columns, int *rows,
         *yOffset = yOffsets.values[1];
         *extra = -0.5f;
         result = results.values[1];
-        sprite_set_frame((char *)&owner->left, position);
-        sprite_set_frame((char *)&owner->right, position);
-        sprite_set_image((char *)&owner->left, g_ui->images, 19);
-        sprite_set_image((char *)&owner->right, g_ui->images, 20);
+        sprite_set_frame(&owner->panel.base.position, position);
+        sprite_set_frame(&owner->frame.base.position, position);
+        sprite_set_image(&owner->panel.base.position, g_ui->images, 19);
+        sprite_set_image(&owner->frame.base.position, g_ui->images, 20);
     } else if (type >= 41 && type <= 80) {
         int row = index / 4 - 10;
         if (row < 0) row = 0;
@@ -673,10 +667,10 @@ float meter_get_layout(UiMeter *screen, int type, int *columns, int *rows,
         *extra = -0.5f;
         *flag = 1;
         result = results.values[2];
-        sprite_set_frame((char *)&owner->left, position);
-        sprite_set_frame((char *)&owner->right, position);
-        sprite_set_image((char *)&owner->left, g_ui->images, 21);
-        sprite_set_image((char *)&owner->right, g_ui->images, 22);
+        sprite_set_frame(&owner->panel.base.position, position);
+        sprite_set_frame(&owner->frame.base.position, position);
+        sprite_set_image(&owner->panel.base.position, g_ui->images, 21);
+        sprite_set_image(&owner->frame.base.position, g_ui->images, 22);
     }
     return result;
 }
@@ -820,7 +814,7 @@ void meter_show(UiMeter *menu, int value)
 unsigned int hud_get_ring_icon_alpha(UiHud *screen)
 {
     unsigned int address = (unsigned int)widget_get_colors(screen->ring_slots);
-    return *(unsigned int *)address & 0xff000000u;
+    return *(unsigned int *)address & 0xff000000;
 }
 
 extern void icon_set(char *, int, int);
@@ -890,7 +884,6 @@ void hud_show_ring(UiHud *screen, int value)
         F01bd4546_FUN_00349678(fade6, *(s32 *)0x1A7B90 ? 0.14f : PER_SEC(7));
     }
 }
-
 
 extern float *sprite_get_frame(void *);
 extern void widget_set_visible(void *, int);

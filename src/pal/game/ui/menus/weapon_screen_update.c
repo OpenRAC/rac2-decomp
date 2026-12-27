@@ -1,6 +1,7 @@
 /* weapon_screen_update_pal, the PAL copy of weapon_screen_update: the same C, where the menu's text buffers
    and later fields move, its last two widgets sit at +0x268 and +0x2C0, and the text ids change. */
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/weapon_row.h"
 #include "structs/ui_pal.h"
 #include "game/ui.h"
@@ -19,7 +20,6 @@ extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern unsigned char g_help_unlocked_flags[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
 extern int g_selected_item_material __attribute__((sda));
-extern int g_selection_grid_cursor[];
 
 int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
 {
@@ -95,7 +95,7 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
         if (g_item_owned_flags[entry]) {
             text = menu->ammo_text;
             g_selected_item_material = g_weapon_table[g_item_slot_to_record[entry]].unk_06;
-            sprintf(((char *)&menu->name[0]), GetLocalizedString(g_weapon_table[g_item_slot_to_record[entry]].name_text));
+            sprintf(menu->name, GetLocalizedString(g_weapon_table[g_item_slot_to_record[entry]].name_text));
             record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[entry]].is_weapon;
             ammo = g_item_ammo_counts[entry];
             max_ammo = record->max_ammo;
@@ -115,7 +115,7 @@ int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
             if (buttons & 0x40) {
                 result = selection;
                 snd_play_from_global_bank(4, 0, 0);
-                g_selection_grid_cursor[0] = entry;
+                g_menu_system.equipped[0] = entry;
             }
         } else {
             menu->ammo_text[0] = 0;

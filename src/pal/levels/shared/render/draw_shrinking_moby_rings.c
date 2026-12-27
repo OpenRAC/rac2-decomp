@@ -9,6 +9,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/gs_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawShrinkingMobyRingsVars {
@@ -28,7 +29,7 @@ extern float g_shrink_ring_u_table[] SDATA(D_L01_001AF5F8);
 extern float g_shrink_ring_base_height __attribute__((sda));
 extern float g_shrink_ring_height_offset __attribute__((sda));
 extern float g_shrink_ring_v_table[] MACRO_ADDR;
-extern float g_hero_l01_reach_timer_a;
+extern float g_white_fade_l01;
 /* Draws the moby's fading ring: four quads, one per row, repeated 32 times around it by the
  * batched draw, fading and growing as the radius in its vars shrinks. Row 0 takes the first
  * colour and the others the second. Adapted from RAC1 draw_moby_radius_ring (GPL-3.0). */
@@ -46,7 +47,7 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
     qcopy(pos,moby->position);
     for(j=0;j<4;j++) {
         quads[j].g[1]=GetEffectTextureDescriptor(g_shrink_ring_texture_id);
-        quads[j].g[2]=0xFF9000000260L;
+        quads[j].g[2]=GS_TEX1_SMOOTH;
         quads[j].g[3]=(long)g_shrink_ring_bits_a|((long)g_shrink_ring_bits_b<<2);
         quads[j].g[3]|=(long)g_shrink_ring_bits_c<<4;
         quads[j].g[3]|=(long)g_shrink_ring_bits_d<<6;
@@ -65,7 +66,7 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
         vec_clamp_length(g_hero.motion.platform_delta,PAL_SPEED(PER_SEC(1)));
         shrink=vars->ring_radius;
         grow=1.15f-shrink; if(grow<0)grow=0;
-        {float fade=(0.2f-shrink)*5; if(fade<0)fade=0; g_hero_l01_reach_timer_a=fade;}
+        {float fade=(0.2f-shrink)*5; if(fade<0)fade=0; g_white_fade_l01=fade;}
         ring_height=grow+0.1f;
         if(moby->state!=7 && moby->state!=8) {
             if(shrink<0.65f) {

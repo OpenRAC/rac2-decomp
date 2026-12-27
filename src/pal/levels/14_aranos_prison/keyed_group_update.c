@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "pvars/keyed_group.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -10,9 +11,9 @@
    retail keeps the first in $a2 and the other two in $a1, so the first has its own pointer and
    the other two share one. */
 
-extern unsigned short *g_group_entity_lists[];
-extern unsigned char *g_moby_l14_pool __attribute__((sda));
-extern int g_group_link_limit __attribute__((sda));
+extern unsigned short *g_moby_group_lists_l14[];
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
+extern int g_moby_group_count_l14 __attribute__((sda));
 extern void moby_update_keyframe_span_blend_pal(char *self);
 extern void moby_store_pos_lookup_links(char *self);
 extern void ring_state_advance_pal(char *self);
@@ -39,14 +40,14 @@ void keyed_group_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        for (walk = g_group_entity_lists[moby->group];
-             moby->group != MOBY_NO_GROUP && moby->group <= g_group_link_limit && walk != 0 &&
-             ((walk != 0 && (short)walk[-1] >= 0) || walk == g_group_entity_lists[moby->group]);
+        for (walk = g_moby_group_lists_l14[moby->group];
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l14 && walk != 0 &&
+             ((walk != 0 && (short)walk[-1] >= 0) || walk == g_moby_group_lists_l14[moby->group]);
              walk++) {
-            member = g_moby_l14_pool + ((*walk & 0x7FFF) << 8);
+            member = &g_moby_pool_start_l14[*walk & 0x7FFF];
             if (member == 0)
                 break;
-            if (member->oclass == 0xB19) {
+            if (member->oclass == MOBY_CLASS_KEYED_GROUP) {
                 KeyedGroupVars *member_vars = member->pvars;
 
                 member_vars->red_a = vars->red_a;
@@ -60,39 +61,39 @@ void keyed_group_update_pal(Moby *moby)
         moby_store_pos_lookup_links((char *)moby);
         break;
     case 2:
-        if (flag_set_first_pending((char *)moby) != 0) {
-            moby_set_child_fade_colors_pal((char *)moby);
+        if (flag_set_first_pending(moby) != 0) {
+            moby_set_child_fade_colors_pal(moby);
             moby_clear_linked_flag((char *)moby);
         }
         break;
     case 1:
-        if (flag_set_first_pending((char *)moby) != 0)
-            moby_send_colors_to_linked((char *)moby);
+        if (flag_set_first_pending(moby) != 0)
+            moby_send_colors_to_linked(moby);
         moby_update_keyframe_span_blend_pal((char *)moby);
         break;
     }
     if (vars->wrap_count != 0) {
         if (FastDecTimer(&vars->timer) != 0) {
             vars->timer = PAL_FRAMES(vars->wrap_count);
-            for (key_walk = g_group_entity_lists[moby->group];
-                 moby->group != MOBY_NO_GROUP && moby->group <= g_group_link_limit && key_walk != 0 &&
-                 ((key_walk != 0 && (short)key_walk[-1] >= 0) || key_walk == g_group_entity_lists[moby->group]);
+            for (key_walk = g_moby_group_lists_l14[moby->group];
+                 moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l14 && key_walk != 0 &&
+                 ((key_walk != 0 && (short)key_walk[-1] >= 0) || key_walk == g_moby_group_lists_l14[moby->group]);
                  key_walk++) {
-                member = g_moby_l14_pool + ((*key_walk & 0x7FFF) << 8);
+                member = &g_moby_pool_start_l14[*key_walk & 0x7FFF];
                 if (member == 0)
                     break;
-                if (member->oclass == 0xB19)
+                if (member->oclass == MOBY_CLASS_KEYED_GROUP)
                     *(unsigned short *)(member->pvars + 0x16) = 0;
             }
         }
-        for (key_walk = g_group_entity_lists[moby->group];
-             moby->group != MOBY_NO_GROUP && moby->group <= g_group_link_limit && key_walk != 0 &&
-             ((key_walk != 0 && (short)key_walk[-1] >= 0) || key_walk == g_group_entity_lists[moby->group]);
+        for (key_walk = g_moby_group_lists_l14[moby->group];
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l14 && key_walk != 0 &&
+             ((key_walk != 0 && (short)key_walk[-1] >= 0) || key_walk == g_moby_group_lists_l14[moby->group]);
              key_walk++) {
-            member = g_moby_l14_pool + ((*key_walk & 0x7FFF) << 8);
+            member = &g_moby_pool_start_l14[*key_walk & 0x7FFF];
             if (member == 0)
                 break;
-            if (member->oclass == 0xB19)
+            if (member->oclass == MOBY_CLASS_KEYED_GROUP)
                 ((L14Key *)((unsigned char *)member->pvars))->cur = vars->timer;
         }
     }

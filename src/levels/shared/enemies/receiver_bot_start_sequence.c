@@ -1,13 +1,12 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
-
 /* Reports zero after handing the level's measured list to the shared test. */
 
-extern u8 g_receiver_flag_buffer[];
 extern void target_lock_on_update(void *, void *);
 extern char ref_L18_002571A0_00[];
 
@@ -26,7 +25,7 @@ s32 enemy_get_kind_index(Moby *moby) {
     s32 result;
 
     switch (moby->oclass) {
-    case 0xEC0 /* moby class 3776 */: result = 3; break;
+    case MOBY_CLASS_RECEIVER_BOT_2: result = 3; break;
     case MOBY_CLASS_RECEIVER_BOT: result = 10; break;
     default: result = -1; break;
     }
@@ -45,7 +44,7 @@ extern u8 g_str_debug_stub[];
 void enemy_reset_timer_by_kind(Moby *moby) {
     ReceiverBotVars *state = moby->pvars;
     switch (moby->oclass) {
-        case 0xEC0 /* moby class 3776 */:
+        case MOBY_CLASS_RECEIVER_BOT_2:
             state->state_timer = g_enemy_timer_reset_value;
             break;
         case 0xED4 /* moby class 3796 */:
@@ -58,18 +57,10 @@ void enemy_reset_timer_by_kind(Moby *moby) {
     }
 }
 
-
 /* part_emit_fade_burst lives in the sibling small-data unit (probe_place_at_height.c): its
    controls are read through $gp in ordinary flow. */
 
-
 /* rotates the two 0xA0 blocks of the state's local frame into the shared matrices */
-
-
-extern s32 g_frame_l18_counter;
-
-extern u8 g_emitter_offset_vectors[];
-
 
 /* Updates the spinning angles of two groups of parts and works out the rotation values for each. */
 void spinning_part_update_angles(Moby *moby) {

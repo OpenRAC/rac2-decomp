@@ -9,6 +9,7 @@
  */
 
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/gs_packet.h"
@@ -107,7 +108,7 @@ extern s32 g_map_scissor_a __attribute__((sda));
 extern s32 g_map_scissor_c __attribute__((sda));
 extern s32 g_map_scissor_b __attribute__((sda));
 extern s32 g_map_scissor_d __attribute__((sda));
-extern s32 g_map_mode NOT_SDA;
+extern LevelChunks g_level_chunks NOT_SDA;
 extern s32 g_map_highlight_active __attribute__((sda));
 extern s32 g_map_highlight_index __attribute__((sda));
 extern s32 g_map_icon_x0 __attribute__((sda));
@@ -228,7 +229,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
         GetFrameTexture(GetIconFrame(0xE999, g_map_overlay_state.selected_map));
     packet_words = (u64 *)g_dma_packet_cursor.p;
     packet_words[0] = 0x7400000000008001;
-    packet_words[1] = 0x5353106;
+    packet_words[1] = GS_REGS_SPRITE;
     packet_words[2] = background_tex0;
     packet_words[3] = 0x156;
     packet_words[4] = 0x80808080;
@@ -255,7 +256,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
     g_dma_packet_cursor.p = tag + 1;
     packet_words = (u64 *)(tag + 1);
     packet_words[0] = 0x7400000000008001;
-    packet_words[1] = 0x5353106;
+    packet_words[1] = GS_REGS_SPRITE;
     packet_words[2] = map_tex0;
     packet_words[3] = 0x156;
     packet_words[4] = 0x80808080;
@@ -555,14 +556,14 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
         if (flip) {
             angle = FastAddRotations(angle, PI / 2);
         }
-        if (g_current_map_index == LEVEL_YEEDIL && g_map_mode == 2)
+        if (g_current_map_index == LEVEL_YEEDIL && g_level_chunks.current == 2)
             angle = PI;
         else if (moby_get_current_variant_index() >= 0 && g_current_map_index == LEVEL_SIBERIUS)
             angle = g_map_variant_angles[moby_get_current_variant_index()];
         if (!GetSpecialMapCoordinates(g_hero.motion.pos[0], g_hero.motion.pos[1],
-                           &label_buffer.f[0], &label_buffer.f[1], g_current_map_index))
+                           label_buffer.f, &label_buffer.f[1], g_current_map_index))
             map_convert_world_to_map_position(g_hero.motion.pos[0], g_hero.motion.pos[1],
-                          &label_buffer.f[0], &label_buffer.f[1], g_current_map_index);
+                          label_buffer.f, &label_buffer.f[1], g_current_map_index);
         label_buffer.f[0] = (f32)map_x0 + label_buffer.f[0] * (f32)(map_x1 - map_x0);
         label_buffer.f[1] = (f32)map_y0 + label_buffer.f[1] * (f32)(map_y1 - map_y0);
         {

@@ -1,23 +1,17 @@
 #include "common.h"
+#include "structs/path.h"
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
+#include "moby_classes.h"
 #include "globals/moby_entry.h"
 
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
-extern MobyEntry *g_moby_l01_table __attribute__((sda));
-extern u8 *g_path_l01_table[] NOT_SDA;
-extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
-extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
-extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg);
-extern u32 g_contact_moby_list[];
-extern s32 g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_nibble_table[];
-extern u8 *g_camera_path_configs __attribute__((sda));
-extern s32 cam_is_hero_in_trigger(void *);
+extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
+extern LevelPath *g_paths_l01[] NOT_SDA;
 
 /* Pulls an object toward the platform or rider object its state points at, easing it each frame (PAL copy). */
 void moby_follow_attached_pal(void *arg, void *fallback) {
@@ -27,12 +21,12 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
     Moby *obj = arg;
     MuckdwellerVars *state = obj->pvars;
     Moby *target;
-    u8 *path;
+    LevelPath *path;
     s32 index = state->group_index;
     if (index != -1) {
-        target = (u8 *)&g_moby_l01_table[index];
+        target = &g_moby_pool_start_l01[index];
         if (!target) return;
-        if (target->oclass == 0xA56) {
+        if (target->oclass == MOBY_CLASS_WATER_SURFACE) {
             if (vec_distance_xy(obj->position,target->position)>1.0f) {
                 FastVecSub(delta,obj->position,target->position);
                 vec_scale_to_length(delta,delta,1.0f);
@@ -40,7 +34,7 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
             } else qcopy(pos,obj->position);
             if (pos[2] < target->position[2]+0.01f)
                 pos[2] = target->position[2]+0.011f;
-        } else if (target->oclass == 0xA53) {
+        } else if (target->oclass == MOBY_CLASS_OOZLA_TILTING_LIFT) {
             matrix_from_basis_rows(matrix,target->rot_rows);
             FastVecSub(delta,obj->position,target->position);
             transform_vector(delta,delta,matrix);
@@ -59,14 +53,14 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
     } else {
         s32 path_index=state->move.area_path;
         if(path_index!=-1) {
-            path=g_path_l01_table[path_index];
-            if(path && !point_in_path_xy(obj->position,path+0x10,*(s32 *)path)) qcopy(obj->position,fallback);
+            path=(unsigned char *)g_paths_l01[path_index];
+            if(path && !point_in_path_xy(obj->position,path->points,path->count)) qcopy(obj->position,fallback);
         }
         {
-            Moby *other = (u8 *)state->move.ground_moby;
-            if (other && (other->oclass == 0xA56 ||
-                          other->oclass == 0xA53))
-                state->group_index = (MobyEntry *)other - g_moby_l01_table;
+            Moby *other = state->move.ground_moby;
+            if (other && (other->oclass == MOBY_CLASS_WATER_SURFACE ||
+                          other->oclass == MOBY_CLASS_OOZLA_TILTING_LIFT))
+                state->group_index = (MobyEntry *)other - g_moby_pool_start_l01;
         }
     }
 }

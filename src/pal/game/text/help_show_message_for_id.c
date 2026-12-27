@@ -26,7 +26,7 @@ void help_show_message_for_id_pal(int message_id)
     code = -1;
     table = g_help_message_id_tables;
     {
-        WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[message_id]].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[message_id]].is_weapon;
         int *pairs = 0;
         if (entry->level < 6) {
             pairs = (int *)table.lists[((u8 *)entry)[4]];
@@ -38,7 +38,7 @@ void help_show_message_for_id_pal(int message_id)
         }
     }
     if (message_id == 10) {
-        u8 *weapon_entry = (unsigned char *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
+        u8 *weapon_entry = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
         int weapon_level = weapon_entry[4];
         if (weapon_level >= 2) code = 0x1296;
         if (weapon_level >= 3) code = 0x1297;

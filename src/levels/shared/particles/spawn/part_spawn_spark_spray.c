@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
@@ -8,9 +9,9 @@
 
 #define SPARK_LIFE 60
 
-extern float g_camera_l00_position[4];
+extern CameraSystem g_camera_l00;
 /* KEPT: MACRO_ADDR and no array size, so that at -G8 the flag is still loaded from its full address. */
-extern int g_hero_locked_flag[] MACRO_ADDR;
+extern int g_spherical_world_l00[] MACRO_ADDR;
 /* Speeds are in units per second, sizes in parts of PARTICLE_SIZE_ONE. */
 extern float g_spark_l00_speed_min __attribute__((sda));
 extern float g_spark_l00_speed_max __attribute__((sda));
@@ -30,8 +31,8 @@ void part_l00_spawn_spark_spray(void *position, int count, float gravity)
 {
     float velocity[4], to_camera[4], axis[4], view[4];
 
-    FastVecSub(to_camera, g_camera_l00_position, position);
-    if (g_hero_locked_flag[0] == 0) {
+    FastVecSub(to_camera, g_camera_l00.pos, position);
+    if (g_spherical_world_l00[0] == 0) {
         to_camera[2] = 0.0f;
         axis[0] = 0.0f;
         axis[1] = 0.0f;

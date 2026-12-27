@@ -7,7 +7,7 @@
 /* Integer and FP arguments retain their order in the separate EE banks. */
 extern void gfx_draw_camera_facing_flash_b(int, char *, float, int, int, int);
 extern short *g_moby_group_lists[];
-extern char *g_moby_pool_start;
+extern Moby *g_moby_pool_start;
 extern int g_moby_group_count __attribute__((sda));
 
 /* Draws glowing effects at three joints of the object and of the other members of its group. */
@@ -34,7 +34,7 @@ void group_draw_joint_glows(Moby *self)
     } else {
         list = g_moby_group_lists[(unsigned char)self->group];
         while ((unsigned char)self->group != MOBY_NO_GROUP && (unsigned char)self->group <= g_moby_group_count && list && ((list && list[-1] >= 0) || list == g_moby_group_lists[(unsigned char)self->group])) {
-            object = g_moby_pool_start + ((unsigned short)*list & 0x7FFF) * 256;
+            object = &g_moby_pool_start[(unsigned short)*list & 0x7FFF];
             if (!object) break;
             if (object->state != MOBY_FREE) {
                 if (object->state != MOBY_DELETED) {

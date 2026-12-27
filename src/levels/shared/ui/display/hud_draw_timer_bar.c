@@ -1,7 +1,9 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "pvars/hero_timer.h"
 #include "game/text.h"
 #include "game/render.h"
 #include "globals/screen_width.h"
@@ -11,7 +13,7 @@
    `result` shares v0 with it: with a single `return 0` block after the print code, reorg moves
    `li v0,1` into a jump over that block, and its USE keeps v0 live at the print block, which
    stops the blink test taking `andi v0` in the range branch's delay slot. */
-extern u8 *g_hud_l18_resource_base[] __attribute__((sda));
+extern UiState *g_ui_l18[] __attribute__((sda));
 extern ScreenWidth g_screen_width __attribute__((sda));
 extern u32 g_timer_bar_color_a_start __attribute__((sda)), g_timer_bar_color_b_start __attribute__((sda));
 extern u32 g_timer_bar_color_a_end __attribute__((sda)), g_timer_bar_color_b_end __attribute__((sda));
@@ -26,7 +28,7 @@ s32 hud_draw_timer_bar(void)
 {
     s32 colors[2];
     char text[16];
-    u8 *state;
+    HeroTimerVars *state;
     s32 middle;
     float ratio;
     float amount;
@@ -38,16 +40,16 @@ s32 hud_draw_timer_bar(void)
         return 0;
     }
     result = 0;
-    if (g_hud_l18_resource_base[0]) {
-        handle = image_table_find(g_hud_l18_resource_base[0] + 0x8710, 0xDB);
+    if (g_ui_l18[0]) {
+        handle = image_table_find(g_ui_l18[0]->images, 0xDB);
         gfx_draw_scaled_object_two_axes((char *)handle, 0x60442D00, (float)(g_screen_width.width / 2),
                       (float)(g_timer_bar_y + g_timer_bar_y_offset), 1.0f, 1.0f, 0.0f);
-        handle = image_table_find(g_hud_l18_resource_base[0] + 0x8710, 0xDC);
+        handle = image_table_find(g_ui_l18[0]->images, 0xDC);
         gfx_draw_scaled_object_two_axes((char *)handle, 0x55F0C070, (float)(g_screen_width.width / 2),
                       (float)(g_timer_bar_y + g_timer_bar_y_offset), 1.0f, 1.0f, 0.0f);
         state = g_hero.moby->pvars;
-        amount = IntToFloat(*(s16 *)(state + 0x3BC));
-        ratio = amount / IntToFloat(*(s16 *)(state + 0x3BE));
+        amount = IntToFloat(state->time_left);
+        ratio = amount / IntToFloat(state->time_full);
         colors[0] = FastTweenColor(g_timer_bar_color_a_start, g_timer_bar_color_a_end, ratio);
         colors[1] = FastTweenColor(g_timer_bar_color_b_start, g_timer_bar_color_b_end, ratio);
         middle = g_screen_width.width / 2;
@@ -57,7 +59,7 @@ s32 hud_draw_timer_bar(void)
         gfx_draw_screen_rectangle(middle - g_timer_bar_half_gap, g_timer_bar_y,
                       (s32)((float)(middle - g_timer_bar_half_gap) - (float)g_timer_bar_width * ratio),
                       g_timer_bar_y + g_timer_bar_height, 0xFFFFF1, colors);
-        remaining = *(u16 *)(state + 0x3BC);
+        remaining = state->time_left;
         if (remaining < 32 || remaining > 300 || (remaining & 24)) {
             sprintf(text, g_str_l18_timer_format, (s16)remaining / 60);
             FontPrintCenterScaled(middle, g_timer_text_y + 1, 0xFF000000, text, 3, 0.96f);

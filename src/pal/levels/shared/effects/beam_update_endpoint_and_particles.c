@@ -25,7 +25,7 @@ typedef struct BeamUpdateEndpointAndParticlesVars {
 } BeamUpdateEndpointAndParticlesVars;
 
 typedef struct { Vec4 previous,normal,start; HitInfo impact; } BeamQuery;
-extern CollisionHit g_collision_l02_result __attribute__((nosda));
+extern CollisionHit g_collision_hit_l02 __attribute__((nosda));
 extern float g_impact_size_min __attribute__((sda)),g_impact_size_max __attribute__((sda));
 extern float g_ground_effect_gravity __attribute__((sda));
 extern u32 g_ground_effect_color_a __attribute__((sda)),g_ground_effect_color_b __attribute__((sda));
@@ -58,15 +58,15 @@ void beam_update_endpoint_and_particles_pal(Moby *object)
         query.impact.kind=1;
         query.impact.strength=1;
         query.impact.source_class=(u16)object->oclass;
-        if(CollLine(&query.start,object->position,0,object,0) && g_collision_l02_result.moby!=state->unk_50) {
+        if(CollLine(&query.start,object->position,0,object,0) && g_collision_hit_l02.moby!=state->unk_50) {
             PlayMobySound(0,0,object);
-            if(!g_collision_l02_result.moby) part_spawn_impact_particles_pal(&g_collision_l02_result.point,5,0);
-            else if(*(int *)(g_collision_l02_result.moby+0x98)) part_spawn_impact_particles_pal(&g_collision_l02_result.point,10,1);
-            part_spawn_spark_ring_burst_pal(object,&g_collision_l02_result.point);
+            if(!g_collision_hit_l02.moby) part_spawn_impact_particles_pal(&g_collision_hit_l02.point,5,0);
+            else if(*(int *)(g_collision_hit_l02.moby+0x98)) part_spawn_impact_particles_pal(&g_collision_hit_l02.point,10,1);
+            part_spawn_spark_ring_burst_pal(object,&g_collision_hit_l02.point);
             part_init_effect_record((char *)&impact,(int)object,0x810001,state->unk_64);
             impact.kind=2;impact.strength=1;
-            impact.source_class=*(u16 *)(((u8 *)state->unk_50)+0xAA);
-            coll_process_hit(&g_collision_l02_result.point,16,object,&impact,0.8f);
+            impact.source_class=*(u16 *)((state->unk_50)+0xAA);
+            coll_process_hit(&g_collision_hit_l02.point,16,object,&impact,0.8f);
             DeleteMoby(object);
             return;
         }

@@ -1,6 +1,8 @@
 /* gfx_draw_barrier_field_strips_pal, the PAL copy of gfx_draw_barrier_field_strips: the same C, where 0.008333334f becomes
  * 0.010000001f. */
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -8,6 +10,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "structs/gs_packet.h"
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
 typedef struct { V rows[8]; } Transform;
@@ -21,7 +24,7 @@ typedef struct {
 } Packet;
 
 typedef struct {
-    s32 transform;     /* 0x00: index into g_path_waypoint_table[0] */
+    s32 transform;     /* 0x00: index into g_cuboids_l12[0] */
     f32 phase;         /* 0x04 */
     u8 pad08[0x34 - 0x08];
     f32 position;      /* 0x34 */
@@ -31,7 +34,7 @@ typedef struct {
     s32 target;        /* 0x54 */
 } Vars;
 
-extern Transform *g_path_waypoint_table[] __attribute__((sda));
+extern Transform *g_cuboids_l12[] __attribute__((sda));
 extern u32 g_barrier_quad_color __attribute__((sda));
 extern f32 g_barrier_l12_uv_table[4][2] MACRO_ADDR;
 extern f32 g_barrier_l12_uv_table_gp[4][2] SDATA(D_L12_001B1B30) __attribute__((sda));
@@ -43,8 +46,8 @@ extern f32 g_barrier_strip_advance __attribute__((sda));
 extern f32 g_barrier_strip_half_width __attribute__((sda));
 extern f32 g_barrier_strip_phase_step __attribute__((sda));
 extern u32 g_barrier_next_quad_color __attribute__((sda));
-extern V g_line_end_point;
-extern V g_hero_prev_position;
+extern CollisionHit g_collision_hit_l12;
+extern CameraSystem g_camera_l12;
 
 
 static __inline__ void CopyVector(V *dst, V *src)
@@ -67,7 +70,7 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
     initial.q = 0;
     initial.f.w = 1.0f;
     euler_to_matrix(matrix, &initial);
-    CopyVector(&matrix[3], &g_path_waypoint_table[0][vars->transform].rows[3]);
+    CopyVector(&matrix[3], &g_cuboids_l12[0][vars->transform].rows[3]);
     for (i = 0; i < 4; i++) {
         quad.color[i] = g_barrier_quad_color;
         quad.uv[i][0] = g_barrier_l12_uv_table_gp[i][0];
@@ -81,7 +84,7 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
     quad.reg[1] = GetEffectTextureDescriptor(g_barrier_texture_id);
     low.q = 0;
     high.q = 0;
-    quad.reg[2] = 0xFF9000000260ULL;
+    quad.reg[2] = GS_TEX1_SMOOTH;
     quad.reg[0] = 0;
     quad.reg[3] = ((u64)g_barrier_gs_state_a << 2) | ((u64)g_barrier_gs_state_b << 6) | 0x8000000000ULL;
     low.f.y = -1.0f;
@@ -96,7 +99,7 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
     vars->phase = phase + PAL_SPEED(PER_SEC_SQ(30));
     if (vars->phase > 1.0f)
         vars->phase -= 1.0f;
-    step = 0.5f / g_path_waypoint_table[0][vars->transform].rows[2].f.x;
+    step = 0.5f / g_cuboids_l12[0][vars->transform].rows[2].f.x;
     for (i = 3; i >= 0; i--)
         quad.v[i].f.w = 0.0f;
     for (strip_pos = -1.0f; strip_pos <= 1.0f; strip_pos += 0.05f) {
@@ -104,7 +107,7 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
         axis.q = 0;
         axis.f.z = 1.0f;
         axis.f.w = 1.0f;
-        matrix_mul_vec3(&axis, &axis, &g_path_waypoint_table[0][vars->transform]);
+        matrix_mul_vec3(&axis, &axis, &g_cuboids_l12[0][vars->transform]);
         axis_length = FastVecLength(&axis);
         if (vars->target != -1) {
             retreat = 2.3f;
@@ -130,10 +133,10 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
         p2.f.z = strip_pos;
         p1.f.z = strip_pos + 0.01f;
         p3.f.z = strip_pos + 0.01f;
-        matrix_mul_vec3(&p0, &p0, &g_path_waypoint_table[0][vars->transform]);
-        matrix_mul_vec3(&p1, &p1, &g_path_waypoint_table[0][vars->transform]);
-        matrix_mul_vec3(&p2, &p2, &g_path_waypoint_table[0][vars->transform]);
-        matrix_mul_vec3(&p3, &p3, &g_path_waypoint_table[0][vars->transform]);
+        matrix_mul_vec3(&p0, &p0, &g_cuboids_l12[0][vars->transform]);
+        matrix_mul_vec3(&p1, &p1, &g_cuboids_l12[0][vars->transform]);
+        matrix_mul_vec3(&p2, &p2, &g_cuboids_l12[0][vars->transform]);
+        matrix_mul_vec3(&p3, &p3, &g_cuboids_l12[0][vars->transform]);
         transform_vector(&p0, &p0, matrix);
         transform_vector(&p1, &p1, matrix);
         transform_vector(&p2, &p2, matrix);
@@ -141,11 +144,11 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
         if (collision) {
             CopyVector(&saved, &p2);
             if (CollLine(&p0, &p2, 2, 0, 0)) {
-                CopyVector(&p2, &g_line_end_point);
-                CopyVector(&p3, &g_line_end_point);
+                CopyVector(&p2, (V *)g_collision_hit_l12.point.i);
+                CopyVector(&p3, (V *)g_collision_hit_l12.point.i);
             }
         }
-        FastVecSub(&delta, &g_hero_prev_position, &p0);
+        FastVecSub(&delta, g_camera_l12.pos, &p0);
         old_distance = 0.0f;
         FastVecSub(&view, &p2, &p0);
         FastVecCross(&cross, &delta, &view);

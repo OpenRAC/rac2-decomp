@@ -1,17 +1,13 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "pvars/scripted_light.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "globals/endako_state.h"
 
-extern u8 *g_moby_record_base __attribute__((sda));
-extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
-extern u8 *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
-                         float f3, int v, int t);
-extern u8 *g_entity_id_lists[];
-extern EndakoState g_endako_state;
-extern s32 g_game_l03_mode __attribute__((sda));
+extern ScenePlaybackState g_scene_playback_state_l03;
+extern s32 g_current_game_mode_l03 __attribute__((sda));
 
 /* Flashes a scripted light on the target moby during the boss cutscene timeline (PAL). */
 void scripted_light_update_pal(Moby *moby) {
@@ -25,18 +21,18 @@ void scripted_light_update_pal(Moby *moby) {
         moby->state = 1;
         return;
     case 1: {
-        s32 hero_mode = g_game_l03_mode;
+        s32 hero_mode = g_current_game_mode_l03;
 
         if (hero_mode == 2) {
-            if (g_endako_state.mode == 5) {
-                if (g_endako_state.timer < 10) {
-                    *(u16 *)(g_endako_state.unk_194 + 0x7C) = 0x3F;
+            if (g_scene_playback_state_l03.selected == 5) {
+                if (g_scene_playback_state_l03.frame < 10) {
+                    *(u16 *)((u8 *)g_scene_playback_state_l03.objects[2] + 0x7C) = 0x3F;
                 }
             }
-            if (g_endako_state.mode == 7) {
-                u8 *target = g_endako_state.light_moby;
-                if (g_endako_state.timer >= 0x376) {
-                    if (g_endako_state.timer < 0x3B3) {
+            if (g_scene_playback_state_l03.selected == 7) {
+                u8 *target = (u8 *)g_scene_playback_state_l03.objects[1];
+                if (g_scene_playback_state_l03.frame >= 0x376) {
+                    if (g_scene_playback_state_l03.frame < 0x3B3) {
                         old_count = state->ticks;
                         new_count = old_count + 1;
                         state->ticks = new_count;
@@ -56,7 +52,7 @@ void scripted_light_update_pal(Moby *moby) {
                         return;
                     }
                 }
-                if (g_endako_state.timer < 0x395) {
+                if (g_scene_playback_state_l03.frame < 0x395) {
                     state->color = moby_pack_handle(target);
                 } else {
                     moby_set_light_color(target, state->color);

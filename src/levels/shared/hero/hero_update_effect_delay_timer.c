@@ -5,7 +5,7 @@
    USA timing: initial delay 30 frames, subsequent bias 20 frames. */
 
 
-extern s32 g_frame_l00_counter __attribute__((sda));
+extern s32 g_level_frame_count_l00 __attribute__((sda));
 
 extern s32 g_frame_l00_counter_absolute;
 
@@ -25,7 +25,7 @@ void hero_update_effect_delay_timer(void)
         g_hero.blink_deadline = g_frame_l00_counter_absolute + 30;
         return;
     }
-    if (g_frame_l00_counter > g_hero.blink_deadline) {
+    if (g_level_frame_count_l00 > g_hero.blink_deadline) {
         g_hero.blink_fired = 1;
         first_delay = math_random_int_below(g_hero.blink_range);
         second_delay = math_random_int_below(g_hero.blink_range);

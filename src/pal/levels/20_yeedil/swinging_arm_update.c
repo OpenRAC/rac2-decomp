@@ -10,7 +10,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern char *g_group_l20_member_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l20 __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern void moby_destroy_with_explosion_pal(char *);
@@ -21,12 +21,12 @@ void swinging_l20_arm_update_pal(Moby *obj) {
     Vec4 forward, side;
     unsigned int sel;
     SwingingArmVars *state = obj->pvars;
-    Moby *target = g_group_l20_member_table + (state->linked_index << 8);
+    Moby *target = &g_moby_pool_start_l20[state->linked_index];
 
     sel = obj->state;
     switch (sel) {
     case 0:
-        if (state->tank_index>=0) state->tank=(char *)(g_group_l20_member_table+(state->tank_index<<8));
+        if (state->tank_index>=0) state->tank=&g_moby_pool_start_l20[state->tank_index];
         else state->tank=0;
         moby_set_state(obj, 1, -1); break;
     case 1:

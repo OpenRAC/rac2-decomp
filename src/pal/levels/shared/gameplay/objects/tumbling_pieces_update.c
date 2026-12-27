@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "structs/tumbling_piece.h"
 #include "vector_math.h"
@@ -53,7 +54,8 @@ void tumbling_pieces_update_pal(Moby *moby)
 {
     VecQuad offset_vec[1];
     char hit_event[48];
-    char *link_data, *current_pos, *start_pos;
+    TargetInfo *link_data;
+    char *current_pos, *start_pos;
     TumblingPiece *active_record;
     TumblingPiece *record;
     int i;
@@ -67,7 +69,7 @@ void tumbling_pieces_update_pal(Moby *moby)
             link_data = moby_get_target_info(record->start_moby);
             if (link_data) {
                 gravity_get_up_direction(*(char **)(&record->start_moby) + 0x10, offset_vec, 1);
-                FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
+                FastVecScale(offset_vec, offset_vec, link_data->aim_height);
                 FastVecAdd(offset_vec, offset_vec, *(char **)(&record->start_moby) + 0x10);
                 FastVecAdd(current_pos, offset_vec, current_pos);
             } else qcopy(current_pos, *(char **)(&record->start_moby) + 0x10);
@@ -98,7 +100,7 @@ void tumbling_pieces_update_pal(Moby *moby)
             link_data = moby_get_target_info(record->target);
             if (link_data) {
                 gravity_get_up_direction(*(char **)(&record->target) + 0x10, offset_vec, 1);
-                FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
+                FastVecScale(offset_vec, offset_vec, link_data->aim_height);
                 FastVecAdd(offset_vec, offset_vec, *(char **)(&record->target) + 0x10);
                 FastVecAdd(record->position, offset_vec, record->position);
             } else qcopy(record->position, *(char **)(&record->target) + 0x10);

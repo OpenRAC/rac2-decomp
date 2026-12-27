@@ -42,9 +42,9 @@ typedef struct {
     float fade_rate;
 } PickupDef;
 extern int g_item_ammo_counts[];
-extern int g_game_time;
+extern int g_level_frame_count;
 extern int g_pickup_time;
-extern int g_ground_check_inhibit;
+extern int g_spherical_world;
 extern int cam_moby_update_pal(void *);
 extern void value_forward_three_args_pal(int, int, int);
 extern int spheres_intersect(void *, void *);
@@ -63,14 +63,14 @@ void UpdateWeaponAmmoPickup_pal(Moby *object)
     case 0:
         object->state = 1;
         for (i = 0; i < 56; i++) {
-            PickupWeapon *entry = ((PickupWeapon *)&g_weapon_table[g_item_slot_to_record[i]]);
+            WeaponRow *entry = ((PickupWeapon *)&g_weapon_table[g_item_slot_to_record[i]]);
 
-            if (entry->moby_class == object->oclass)
+            if ((short)entry->ammo_model == object->oclass)
                 data->weapon = i;
         }
         break;
     case 1:
-        if (data->f5C == 3 && (g_game_time & 15) == (((int)object >> 8) & 15)) {
+        if (data->f5C == 3 && (g_level_frame_count & 15) == (((int)object >> 8) & 15)) {
             qzero(data);
             vec_store_helper(data->f10);
             data->f5C = 0;
@@ -96,7 +96,7 @@ void UpdateWeaponAmmoPickup_pal(Moby *object)
         }
         if (g_item_ammo_counts[data->weapon] >= g_weapon_table[g_item_slot_to_record[data->weapon]].max_ammo)
             allow = 0;
-        if (g_ground_check_inhibit) {
+        if (g_spherical_world) {
             if (gravity_get_center_distance(object->position) < data->ground_z - 2.0f)
                 goto permit;
         } else if (object->position[2] < data->ground_z - 2.0f) {
@@ -122,9 +122,9 @@ void UpdateWeaponAmmoPickup_pal(Moby *object)
             moby_set_state(object, 2, -1);
             data->pull = 0.16000001f;
             vec_clear_128(data);
-            if (subtract_integer_with_clamp(g_game_time - g_pickup_time) >= 9) {
+            if (subtract_integer_with_clamp(g_level_frame_count - g_pickup_time) >= 9) {
                 PlayMobySound(0, 0, object);
-                g_pickup_time = g_game_time;
+                g_pickup_time = g_level_frame_count;
             }
         }
         break;

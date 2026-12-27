@@ -12,7 +12,7 @@
 extern void gfx_set_gs_register_constant(char *);
 extern void gfx_draw_billboard_quad_with_uv(void *, s32, s32, float, float, float);
 /* The entity pool pointer and the second tuning word are read absolutely. */
-extern u8 *g_moby_l11_table[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
 extern float g_channel_beam_angle_max[] __attribute__((sda));
 extern float g_channel_beam_angle_min __attribute__((sda));
 extern s32 g_channel_beam_count_scale __attribute__((sda));
@@ -46,8 +46,8 @@ void part_spawn_channel_beam_effects(Moby *moby)
         *(VecQuad *)offset = 0;
         offset[2] = state->level[i] * state->scale[i];
         vec_copy(point, offset);
-        matrix_mul_vec3(point, point, g_moby_l11_table[0] + (state->entity << 8) + 0xC0);
-        FastVecAdd(point, point, g_moby_l11_table[0] + (state->entity << 8) + 0x10);
+        matrix_mul_vec3(point, point, g_moby_pool_start_l11[0][state->entity].rot_rows[0]);
+        FastVecAdd(point, point, g_moby_pool_start_l11[0][state->entity].position);
         angle = math_lerp_float(g_channel_beam_angle_min, g_channel_beam_angle_max[0], state->level[i]);
         level_value = state->level[i];
         if (level_value < 0.1f)

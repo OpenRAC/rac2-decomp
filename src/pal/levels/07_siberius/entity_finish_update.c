@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
@@ -8,7 +9,7 @@
 #include "game/moby.h"
 
 extern void value_set_and_smooth_pal(char *, char *, int, int, float);
-extern int g_cutscene_l07_active_flag;
+extern LevelChunks g_level_chunks_l07;
 extern void RideMobyBelow(char *);
 extern void enemy_attach_turn_child_parts_pal(char *, char *, int, void *, float);
 
@@ -34,7 +35,7 @@ void entity_finish_update_pal(Moby *moby)
     dst_pos = vars->vec_2E0;
     FastVecSub(&delta, src_pos, dst_pos);
     vec_copy(dst_pos, src_pos);
-    if (g_cutscene_l07_active_flag != 0)
+    if (g_level_chunks_l07.current != 0)
         RideMobyBelow(moby);
     if (moby->behavior == 2) {
         angle = FastAddRotations(vars->smoothed_angle, PAL_SPEED(PER_SEC(DEG(720))));

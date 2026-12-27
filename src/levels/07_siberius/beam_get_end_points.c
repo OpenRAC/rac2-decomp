@@ -11,10 +11,10 @@ void beam_get_end_points(Moby *moby, u8 *start, u8 *end)
     SiberiusBeamVars *vars = moby->pvars;
 
     if (vars->support != 0) {
-        matrix_mul_vec3(start, vars, ((u8 *)vars->support) + 0xC0);
-        FastVecAdd(start, start, ((u8 *)vars->support) + 0x10);
-        matrix_mul_vec3(end, vars->end_offset, ((u8 *)vars->support) + 0xC0);
-        FastVecAdd(end, end, ((u8 *)vars->support) + 0x10);
+        matrix_mul_vec3(start, vars, (vars->support) + 0xC0);
+        FastVecAdd(start, start, (vars->support) + 0x10);
+        matrix_mul_vec3(end, vars->end_offset, (vars->support) + 0xC0);
+        FastVecAdd(end, end, (vars->support) + 0x10);
         return;
     }
     qcopy(start, vars);

@@ -8,8 +8,6 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-typedef Moby CrateMoby;
-
 /* A crate's instance data. */
 typedef struct {
     char pad00[0xA0];
@@ -23,18 +21,17 @@ typedef struct {
     void *attachment;           /* 0xF0: what the crate rides on, 0 for none */
 } CrateVars;
 
-
 /* The hit message that destroyed the crate. */
 typedef struct {
     char pad00[0x10];
     float position[4];          /* 0x10 */
 } CrateHit;
 
-extern int g_game_time;          /* the frame counter */
+extern int g_level_frame_count;          /* the frame counter */
 extern int g_death_time_a, g_death_time_b;
 extern int g_hero_health_percent;
 extern int g_nanotech_last_time __attribute__((sda)), g_nanotech_cooldown __attribute__((sda));
-extern char *g_turret_target_moby;
+extern Moby *g_turret_target_moby;
 
 extern char *part_spawn_flash_pal(char *pos, int spin, int color, float spread, float low, float high,
                            float accel, float size);
@@ -51,16 +48,16 @@ void DestroyCrate_pal(Moby *self, int explode, CrateHit *hit)
     Moby *crate;
     int i, amount, kind;
 
-    if (subtract_integer_with_clamp(g_game_time - g_death_time_a) >= 2) {
+    if (subtract_integer_with_clamp(g_level_frame_count - g_death_time_a) >= 2) {
         switch (self->oclass) {
-        case 0x1FA: snd_play_from_class_bank(0, 0, (char *)self, MOBY_CLASS_CRATE); break;
-        case MOBY_CLASS_AMMO_CRATE: snd_play_from_class_bank(1, 0, (char *)self, MOBY_CLASS_AMMO_CRATE); break;
-        default: PlayMobySound(0, 0, (char *)self); break;
+        case 0x1FA: snd_play_from_class_bank(0, 0, self, MOBY_CLASS_CRATE); break;
+        case MOBY_CLASS_AMMO_CRATE: snd_play_from_class_bank(1, 0, self, MOBY_CLASS_AMMO_CRATE); break;
+        default: PlayMobySound(0, 0, self); break;
         }
-        g_death_time_a = g_game_time;
+        g_death_time_a = g_level_frame_count;
     }
-    if (subtract_integer_with_clamp(g_game_time - g_death_time_b) >= 2)
-        g_death_time_b = g_game_time;
+    if (subtract_integer_with_clamp(g_level_frame_count - g_death_time_b) >= 2)
+        g_death_time_b = g_level_frame_count;
     if (vars->above) {
         ((CrateVars *)vars->above->pvars)->below = vars->below;
         ((CrateVars *)vars->above->pvars)->flags |= 0x24;
@@ -79,7 +76,7 @@ void DestroyCrate_pal(Moby *self, int explode, CrateHit *hit)
     } while (crate);
     qcopy(position, self->position);
     position[2] += 0.3f;
-    part_spawn_flash_pal((char *)position, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
+    part_spawn_flash_pal(position, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
     i = 4;
     do {
         part_spawn_flash_pal((char *)position, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
@@ -89,12 +86,12 @@ void DestroyCrate_pal(Moby *self, int explode, CrateHit *hit)
         qcopy(direction, hit->position);
     else
         FastVecSub(direction, self->position, g_hero.moby->position);
-    if (subtract_integer_with_clamp(g_game_time - g_nanotech_last_time) >= 201) {
+    if (subtract_integer_with_clamp(g_level_frame_count - g_nanotech_last_time) >= 201) {
         g_nanotech_cooldown = 0;
-        g_nanotech_last_time = g_game_time;
-    } else if (g_game_time != g_nanotech_last_time) {
-        math_step_int_toward_target(&g_nanotech_cooldown, 0, subtract_integer_with_clamp(g_game_time - g_nanotech_last_time) >> 2);
-        g_nanotech_last_time = g_game_time;
+        g_nanotech_last_time = g_level_frame_count;
+    } else if (g_level_frame_count != g_nanotech_last_time) {
+        math_step_int_toward_target(&g_nanotech_cooldown, 0, subtract_integer_with_clamp(g_level_frame_count - g_nanotech_last_time) >> 2);
+        g_nanotech_last_time = g_level_frame_count;
     }
     if (g_hero_health_percent >= 251 && g_nanotech_cooldown < 5)
         amount = 4;
@@ -126,7 +123,7 @@ void DestroyCrate_pal(Moby *self, int explode, CrateHit *hit)
         if (kind) {
             qzero_nc(velocity);
             if (vars->attachment && !g_turret_target_moby)
-                moby_transform_point_by_attachment((char *)self, vars->attachment, (char *)self->position, (char *)velocity);
+                moby_transform_point_by_attachment(self, vars->attachment, self->position, velocity);
             part_spawn_masked_debris_pal((char *)self, kind, velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         }
     }

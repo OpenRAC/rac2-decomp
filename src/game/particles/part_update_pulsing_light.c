@@ -1,5 +1,6 @@
 /* KEPT: built with -g, in a file of its own. */
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -14,7 +15,7 @@ typedef struct {
     f32 turn; /* added to the angle each frame */
 } PulsingGlow;
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 
 extern int color_tween(int, int, float);
 
@@ -30,7 +31,7 @@ void part_update_pulsing_light(Particle *particle)
     float brightness;
 
     glow = (PulsingGlow *)particle->data;
-    FastVecSub(to_camera, g_camera_eye_state, glow->anchor);
+    FastVecSub(to_camera, g_camera.pos, glow->anchor);
     if (FastVecLength(to_camera) > 1.0f) {
         vec_scale_to_length(to_camera, to_camera, 0.25f);
     } else {

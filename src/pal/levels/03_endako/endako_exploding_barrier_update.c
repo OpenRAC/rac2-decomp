@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "structs/impact.h"
 #include "game/moby.h"
@@ -12,9 +15,6 @@ extern CheckpointState g_level_l03_checkpoint;
 #include "pvars/exploding_barrier.h"
 #include "structs/moby.h"
 
-extern u8 g_effect_descriptor_default[] MACRO_ADDR;
-extern Vec4 g_collision_start_point, g_camera_pose_buffer;
-extern float g_laser_beam_uv_v[] MACRO_ADDR;
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void fading_effect_update(void);
 extern void ScatterObjectPieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, void *);
@@ -24,9 +24,9 @@ extern u8 g_barrel_entry_groups[];
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 extern UsageStat g_subtitle_history[];
-extern int g_object_group_count;
-extern u8 *g_moby_record_base;
-extern u16 *g_entity_id_lists[];
+extern int g_moby_group_count_l03;
+extern Moby *g_moby_pool_start_l03;
+extern u16 *g_moby_group_lists_l03[];
 extern float g_barrier_piece_speeds[2] __attribute__((sda)), g_barrier_piece_spin[2] __attribute__((sda)), g_barrier_piece_lifetimes[2] __attribute__((sda));
 /* A four-state object. State 0 clears the 16 entry groups, then removes the object when its trigger
    entry is set or its 3-bit counter in the level's save bits (high nibble for an odd id, low nibble
@@ -77,12 +77,12 @@ void endako_exploding_barrier_update_pal(Moby *moby)
     }
     case 1:
         hit = moby_get_hit(moby, 0x10000, 0);
-        if (hit && (other = hit->source) && other->oclass == 0xCFC /* moby class 3324 */ &&
+        if (hit && (other = hit->source) && other->oclass == MOBY_CLASS_EXPLOSIVE_CRATE_4 &&
             moby->position[2] <= other->position[2] + 0.5f) {
-            for (cursor = g_entity_id_lists[moby->group];
-                 moby->group != MOBY_NO_GROUP && moby->group <= g_object_group_count && cursor != 0 &&
-                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_entity_id_lists[moby->group]); cursor++) {
-                other = g_moby_record_base + ((*cursor & 0x7FFF) << 8);
+            for (cursor = g_moby_group_lists_l03[moby->group];
+                 moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l03 && cursor != 0 &&
+                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_moby_group_lists_l03[moby->group]); cursor++) {
+                other = &g_moby_pool_start_l03[*cursor & 0x7FFF];
                 if (!other) break;
                 moby_set_state(other, 2, -1);
             }

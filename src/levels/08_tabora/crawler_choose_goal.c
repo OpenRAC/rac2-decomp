@@ -5,7 +5,7 @@
 #include "pvars/crawler.h"
 #include "vector_math.h"
 #include "game/moby.h"
-extern char *g_moby_array[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l08[] __attribute__((sda));
 extern void crawler_pick_walk_target(char *);
 
 /* Picks a new walking goal for the Spitting Dune Crawler, steers it away from nearby creatures and its mount, then refines the goal. */
@@ -48,11 +48,11 @@ void crawler_choose_goal(Moby *object) {
         GetNextMobyInGroup(&other, other, 0, 0);
     }
     if (state->moby_index_468 != -1) {
-        char *mount = g_moby_array[0] + (state->moby_index_468 << 8);
-        if (mount && (unsigned char)mount[0x20] != 0xFE && (unsigned char)mount[0x20] != 0xFD &&
-            (vec_distance_xy(object->position, mount + 0x10) < 3.6f ||
-             vec_distance_xy(state->point, g_moby_array[0] + (state->moby_index_468 << 8) + 0x10) < 3.6f)) {
-            FastVecSub(delta, object->position, g_moby_array[0] + (state->moby_index_468 << 8) + 0x10);
+        Moby *mount = &g_moby_pool_start_l08[0][state->moby_index_468];
+        if (mount && (unsigned char)(char)mount->state != 0xFE && (unsigned char)(char)mount->state != 0xFD &&
+            (vec_distance_xy(object->position, mount->position) < 3.6f ||
+             vec_distance_xy(state->point, g_moby_pool_start_l08[0][state->moby_index_468].position) < 3.6f)) {
+            FastVecSub(delta, object->position, g_moby_pool_start_l08[0][state->moby_index_468].position);
             delta[2] = 0;
             vec_scale_to_length(delta, delta, 5.0f);
             FastVecAdd(state->point, delta, object->position);

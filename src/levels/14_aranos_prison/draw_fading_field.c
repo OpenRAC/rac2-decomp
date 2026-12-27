@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,24 +11,15 @@
 #include "game/hero.h"
 #include "game/render.h"
 
-extern void moby_copy_pos_rot(void *, void *, void *);
-extern void moby_record_ride(void *, void *, void *);
-extern void moby_rebuild_matrix_scaled(void *);
 extern void DrawFadingField(Moby *self);
 extern void gfx_calc_wobble_quad_corner(void *, void *, int, void *, void *, void *, int, int);
-extern void part_l14_spawn_flash(void *);
 
 /* The level's entity array, read as a bare symbol (lui/lw) as in the level's other units. */
-extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));
-extern char g_tether_l14_origin_vec[];
+extern CameraSystem g_camera_l14;
 /* sda keeps the 64-byte corner table one `la` macro at -G8. */
-extern float g_particle_corner_offsets[4][4] __attribute__((sda));
+extern float g_billboard_corners_l14[4][4] __attribute__((sda));
 extern float g_flash_spread __attribute__((sda));
 extern float g_spark_offset_scale __attribute__((sda));
-extern int g_emitter_color_blue __attribute__((sda));
-extern int g_emitter_color_green __attribute__((sda));
-extern int g_emitter_color_red __attribute__((sda));
-extern int g_emitter_emit_timer __attribute__((sda));
 
 /* A field that cycles off (1) -> rising (2) -> on (3) -> falling (4) -> off. Rising and
    falling run the same emitter, colour fade and draw (written out in both cases; the compiler
@@ -47,7 +39,7 @@ void DrawFadingField(Moby *self) {
     int i, row, column;
 
     qcopy(center, self->position);
-    FastVecSub(forward, g_tether_l14_origin_vec, center);
+    FastVecSub(forward, g_camera_l14.pos, center);
     vec_scale_to_length(forward, forward, 1.0f);
     FastVecCross(side, forward, g_hero.gravity_dir);
     vec_scale_to_length(side, side, 1.0f);
@@ -55,7 +47,7 @@ void DrawFadingField(Moby *self) {
     FastVecScale(depth_offset, forward, g_spark_offset_scale);
     FastVecAdd(center, center, depth_offset);
     for (i = 0; i < 4; i++) {
-        FastVecScale(packet.corners[i], g_particle_corner_offsets[i], g_flash_spread * moby_get_state_progress(self));
+        FastVecScale(packet.corners[i], g_billboard_corners_l14[i], g_flash_spread * moby_get_state_progress(self));
         /* The four vectors starting at this one are adjacent on the stack and are read as one
            matrix. */
         transform_vector(packet.corners[i], packet.corners[i], forward);

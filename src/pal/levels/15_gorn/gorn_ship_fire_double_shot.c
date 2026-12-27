@@ -24,8 +24,6 @@ extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 /* The particle helper has a different catalogue body in PAL. */
 void gorn_ship_spawn_damage_effects(void *object);
 
-extern CameraSystem g_camera_l15_state;
-
 void gorn_ship_init(char *object);
 
 extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, float,

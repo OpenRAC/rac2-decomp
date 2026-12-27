@@ -4,7 +4,7 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-extern u8 *g_moby_record_base __attribute__((sda));
+extern Moby *g_moby_pool_start_l03 __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_game_flag_table[];
 extern void moby_draw_marker_sprite(u8 *);
@@ -13,7 +13,7 @@ extern void moby_draw_marker_sprite(u8 *);
 void linked_l03_door_update(Moby *object)
 {
     LinkedDoorVars *vars = object->pvars;
-    u8 *other;
+    Moby *other;
     s32 index;
     s32 state;
     if (vars->starts_open != 0)
@@ -30,14 +30,14 @@ void linked_l03_door_update(Moby *object)
     case 1:
         index = vars->first_part;
         if (index != -1) {
-            other = g_moby_record_base + (index << 8);
-            if (other != 0 && other[0x20] != 0xFE && other[0x20] != 0xFD)
+            other = &g_moby_pool_start_l03[index];
+            if (other != 0 && other->state != 0xFE && other->state != 0xFD)
                 break;
         }
         index = vars->second_part;
         if (index != -1) {
-            other = g_moby_record_base + (index << 8);
-            if (other != 0 && other[0x20] != 0xFE && other[0x20] != 0xFD)
+            other = &g_moby_pool_start_l03[index];
+            if (other != 0 && other->state != 0xFE && other->state != 0xFD)
                 break;
         }
         moby_set_state(object, 2, -1);
@@ -46,16 +46,16 @@ void linked_l03_door_update(Moby *object)
         other = vars->other_door;
         if (other == 0)
             break;
-        if (other[0x20] != 0xFE) {
-            if (other[0x20] != 0xFD)
+        if (other->state != 0xFE) {
+            if (other->state != 0xFD)
                 break;
         }
         index = vars->first_door;
         if (index != -1)
-            moby_set_flag_bit(g_moby_record_base + (index << 8), 1);
+            moby_set_flag_bit(&g_moby_pool_start_l03[index], 1);
         index = vars->second_door;
         if (index != -1)
-            moby_set_flag_bit(g_moby_record_base + (index << 8), 1);
+            moby_set_flag_bit(&g_moby_pool_start_l03[index], 1);
         if (g_current_map_index[0] == state)
             g_game_flag_table[0x78] |= 1;
         if (g_current_map_index[0] == LEVEL_ARANOS_PRISON)

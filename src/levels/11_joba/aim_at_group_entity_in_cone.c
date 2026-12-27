@@ -15,31 +15,21 @@
  * null-pointer-check pass (p was just dereferenced); without the block merge it leaves the CSE
  * block boundary that keeps the second saved copy of the target position and the 0x80 frame. */
 
-
 /* Observed prefix only; entity indexing uses the 0x100-byte stride. */
 typedef struct {
     u8 reserved00[0x10];
     float position[4];
 } EntityPositionPrefix;
 
-typedef struct {
-    u8 pad00[0x134];
-    float f134;
-    u8 pad138[0x35C - 0x138];
-    s32 group;          /* +0x35C: index of the target id list */
-} AimState;
-
-
 /* Encoded id lists, the entity pool pointer (read absolutely) and the group count. */
-extern u16 *g_group_id_lists[];
-extern u8 *g_moby_l11_table[] __attribute__((sda));
-extern s32 g_tribe_group_limit __attribute__((sda));
+extern u16 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
+extern s32 g_moby_group_count_l11 __attribute__((sda));
 
 /* the three float tuning words of this variant (range, cone and turn angles in degrees) */
 extern float g_enemy_aim_range_a __attribute__((sda));
 extern float g_enemy_aim_cone_deg_a __attribute__((sda));
 extern float g_enemy_aim_turn_deg_a __attribute__((sda));
-
 
 /* Finds a nearby target in front of the object and aims at it; returns 1 if one was found. */
 s32 AimAtGroupEntityInCone(Moby *obj)
@@ -48,7 +38,7 @@ s32 AimAtGroupEntityInCone(Moby *obj)
     float pos_copy[4];
     float aim_point[4];
     u16 *id_ptr;
-    EntityPositionPrefix *entity;
+    Moby *entity;
     float saved_value;
     float angle_to_entity;
     float turn_angle;
@@ -63,11 +53,11 @@ s32 AimAtGroupEntityInCone(Moby *obj)
         return 0;
     if (state->group == -1)
         return 0;
-    for (id_ptr = g_group_id_lists[state->group];
-         (state->group & 0xFF) != 0xFF && state->group <= g_tribe_group_limit && id_ptr != 0 &&
-         ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_group_id_lists[state->group]);
+    for (id_ptr = g_moby_group_lists_l11[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l11 && id_ptr != 0 &&
+         ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_moby_group_lists_l11[state->group]);
          id_ptr++) {
-        entity = (EntityPositionPrefix *)(g_moby_l11_table[0] + ((*id_ptr & 0x7FFF) << 8));
+        entity = (EntityPositionPrefix *)&g_moby_pool_start_l11[0][*id_ptr & 0x7FFF];
         if (entity == 0)
             return 0;
         if (!moby_get_busy_flag(entity))

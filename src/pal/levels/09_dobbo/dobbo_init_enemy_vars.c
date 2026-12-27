@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/gameplay.h"
@@ -15,7 +16,7 @@ extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern float g_dobbo_height_base_offset __attribute__((sda));
-extern char *g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 typedef struct {
     char pad_0[0x28];
     signed char field_28;
@@ -146,7 +147,7 @@ void dobbo_init_enemy_vars_pal(Moby *obj) {
     data->field_28C = data->field_240;
     data->field_30 = 0;
     if (data->field_250 != -1) {
-        qcopy(obj->position, g_path_l09_table[data->field_250] + 0x10);
+        qcopy(obj->position, (char *)g_paths_l09[data->field_250]->points);
         moby_set_state(obj, 1, 0);
     } else moby_set_state(obj, 2, 2);
     if (obj->next_seq) anim_start_blended_pal(obj, 0, 0, 1);

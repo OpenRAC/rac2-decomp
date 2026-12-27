@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "pvars/goal_controller.h"
 #include "structs/moby.h"
@@ -17,7 +18,7 @@ typedef struct DrawThreeObjectCountersVars {
     /* 0x70 */ s32 unk_70;
 } DrawThreeObjectCountersVars;
 
-extern unsigned int g_screen_overlay_color;
+extern unsigned int g_draw_enable_mask_l00;
 
 extern short g_screen_overlay_active;
 
@@ -27,9 +28,9 @@ void draw_weapon_upgrade_frame(void)
     clear_large_picture(0);
     gfx_set_clear_color_packet(0, 0, 0, 0x80);
     if (g_screen_overlay_active != 0)
-        g_screen_overlay_color = 0x100FF;
+        g_draw_enable_mask_l00 = 0x100FF;
     else
-        g_screen_overlay_color = 0x70;
+        g_draw_enable_mask_l00 = 0x70;
     RenderFrame();
 }
 
@@ -39,8 +40,8 @@ extern int g_burst_color_pair[2];
 extern float g_burst_y_velocity_range __attribute__((sda));
 extern float g_burst_z_velocity_range;
 extern float g_burst_speed_range[2];
-extern char g_camera_l00_position[];
-extern char g_default_vector[] MACRO_ADDR;
+extern CameraSystem g_camera_l00;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
 /* Throws a burst of randomly aimed, randomly coloured particles from the controller's position. */
 void part_l00_spawn_random_burst(Moby *object)
@@ -60,13 +61,13 @@ void part_l00_spawn_random_burst(Moby *object)
         vectors[1].f[1]=math_random_signed_float_range(0.0f,g_burst_y_velocity_range);
         vectors[1].f[2]=math_random_signed_float_range(0.0f,g_burst_z_velocity_range);
         vectors[0].q=vectors[1].q;
-        matrix_mul_vec3(vectors,vectors,g_camera_l00_position + 0x230);
-        FastVecAdd(vectors,vectors,g_camera_l00_position);
+        matrix_mul_vec3(vectors,vectors,(char *)g_camera_l00.matrix[0]);
+        FastVecAdd(vectors,vectors,(char *)g_camera_l00.pos);
         speed=math_random_float_range(g_burst_speed_range[0],g_burst_speed_range[1]);
         blend=math_random_float_range(0.0f,1.0f);
         color=FastTweenColor(g_burst_color_pair[0],g_burst_color_pair[1],blend);
         random=math_random_int_below(255);
-        part_spawn_hero_relative(vectors, g_default_vector, color, speed, 2, random, 0);
+        part_spawn_hero_relative(vectors, &g_zero_vector_l00, color, speed, 2, random, 0);
     }
     srand(saved);
 }
@@ -116,7 +117,7 @@ typedef struct {
     float offset[16];
     float scale[16];
 } FlareState;
-extern FlareState g_flare_state;
+extern FlareState g_lens_flare_state_l00;
 extern int g_reticle_screen_params[] __attribute__((sda));
 /* Effect texture base (.bss, set by lens_flare_update); read as retail's tied lui/lw. */
 extern int g_lens_flare_textures[] __attribute__((sda));
@@ -139,13 +140,13 @@ void DrawLevelLensFlare(Moby *object)
     int *baseSize;
     int *texBase;
 
-    if (g_flare_state.active != 1 || (g_flare_state.target->state & 0x80)) {
-        g_flare_state.active = 0;
+    if (g_lens_flare_state_l00.active != 1 || (g_lens_flare_state_l00.target->state & 0x80)) {
+        g_lens_flare_state_l00.active = 0;
         return;
     }
-    if (g_flare_state.intensity <= 0.0f)
+    if (g_lens_flare_state_l00.intensity <= 0.0f)
         return;
-    distance = fast_vec_dist(g_camera_l00_position, work);
+    distance = fast_vec_dist((char *)g_camera_l00.pos, work);
     baseSize = g_burst_base_size;
     center[0] = IntToFloat(g_reticle_screen_params[0]);
     center[1] = IntToFloat(g_reticle_screen_params[1]);
@@ -155,9 +156,9 @@ void DrawLevelLensFlare(Moby *object)
     delta[0] = center[0] - screen.f[0];
     delta[1] = center[1] - screen.f[1];
     for (i = 0, texBase = g_lens_flare_textures; i < 14; ++i) {
-        texture = GetEffectTextureDescriptor(*texBase + g_flare_state.texture[i]);
-        offset[0] = delta[0] * g_flare_state.offset[i];
-        offset[1] = delta[1] * g_flare_state.offset[i];
+        texture = GetEffectTextureDescriptor(*texBase + g_lens_flare_state_l00.texture[i]);
+        offset[0] = delta[0] * g_lens_flare_state_l00.offset[i];
+        offset[1] = delta[1] * g_lens_flare_state_l00.offset[i];
         location[0] = center[0] + offset[0];
         location[1] = center[1] + offset[1];
         fade = distance - 5.0f;
@@ -175,14 +176,14 @@ void DrawLevelLensFlare(Moby *object)
             vertical = 1.0f;
         else if (vertical < 0.0f)
             vertical = 0.0f;
-        fade *= horizontal * vertical * g_flare_state.intensity;
-        color = (int)(((unsigned int)FloatToInt(fade * g_flare_state.alpha[i]) << 24)
-                      | (g_flare_state.color[i] & 0xFFFFFF));
-        size = FloatToInt(*baseSize * g_flare_state.scale[i]);
+        fade *= horizontal * vertical * g_lens_flare_state_l00.intensity;
+        color = (int)(((unsigned int)FloatToInt(fade * g_lens_flare_state_l00.alpha[i]) << 24)
+                      | (g_lens_flare_state_l00.color[i] & 0xFFFFFF));
+        size = FloatToInt(*baseSize * g_lens_flare_state_l00.scale[i]);
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
         left = FloatToInt(location[0] - (float)(size >> 1));
         top = FloatToInt(location[1] - (float)(size >> 1));
         DrawTexturedQuad(left, top, size, size, 0, 0, 64, 64, color, texture);
     }
-    g_flare_state.intensity = 0.0f;
+    g_lens_flare_state_l00.intensity = 0.0f;
 }

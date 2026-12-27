@@ -35,7 +35,7 @@ int menu_draw_progress_bar_panel(char *panel) {
 }
 
 /* Sets up a small menu panel with its size and timer. */
-void menu_init_small_panel(char *panel) { extern void hud_init_counter_values(u8 *); *(int *)(panel + 0x58) = 0x20; *(int *)(panel + 0x7C) = 0x96; *(int *)(panel + 0x5C) = 0x20; hud_init_counter_values((u8 *)panel); }
+void menu_init_small_panel(char *panel) { extern void hud_init_counter_values(u8 *); *(int *)(panel + 0x58) = 0x20; *(int *)(panel + 0x7C) = 0x96; *(int *)(panel + 0x5C) = 0x20; hud_init_counter_values(panel); }
 
 /* Does nothing and returns zero. */
 int hud_return_zero(void) {

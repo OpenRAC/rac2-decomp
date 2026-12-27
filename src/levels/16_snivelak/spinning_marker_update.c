@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/hit_info.h"
@@ -20,8 +21,8 @@ extern void make_hit_descriptor(char *,int,int,float,ParticleTemplate *);
 extern void gfx_draw_pulsing_glow_strip(void *);
 extern int g_current_map_index;
 
-extern char *g_aim_target_moby NOT_SDA;
-extern ParticleTemplate g_particle_template MACRO_ADDR;
+extern CollisionHit g_collision_hit_l16 NOT_SDA;
+extern Vec4 g_zero_vector_l16 MACRO_ADDR;
 extern float g_marker_spin_speed __attribute__((sda));
 extern float g_marker_l16_rise_speed __attribute__((sda));
 extern float g_marker_drift_rate __attribute__((sda));
@@ -51,8 +52,8 @@ active:
         qcopy(&local.position,g_hero.motion.pos);
         vec_scale_to_length(&local.offset,g_hero.moby->rot_rows[2],0.75f);
         FastVecAdd(&local.position,&local.position,&local.offset);
-        if (coll_test_point(&local.position,0,g_hero.moby,0.5f)!=0 && g_aim_target_moby!=0 && g_aim_target_moby==object) {
-            make_hit_descriptor((char *)&local.request,(int)object,1,100.0f,&g_particle_template);
+        if (coll_test_point(&local.position,0,g_hero.moby,0.5f)!=0 && (char *)g_collision_hit_l16.moby!=0 && (char *)g_collision_hit_l16.moby==object) {
+            make_hit_descriptor((char *)&local.request,(int)object,1,100.0f,(ParticleTemplate *)&g_zero_vector_l16);
             local.request.source_class=(u16)object->oclass;
             hero_record_play_counters();
         }

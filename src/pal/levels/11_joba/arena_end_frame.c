@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pvars/joba_arena.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -8,11 +9,10 @@
 
 extern u8 g_moby_l11_script_data_2[];
 extern void menu_draw_top_panel_pal(void);
-extern u8 *g_group_id_lists[];
-extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
-extern u8 *g_group_id_lists[];
-extern u8 *g_moby_l11_table;
-extern u8 *g_arena_camera_table __attribute__((sda));
+extern u8 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
+extern u8 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11;
 
 /* Ends the arena controller's frame: bumps its frame counter, runs the level script and a closing
    helper (PAL: 50 Hz timings). */

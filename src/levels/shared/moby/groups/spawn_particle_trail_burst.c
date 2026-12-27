@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
@@ -8,7 +9,7 @@ extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, 
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern void *part_spawn_ground_effect(void *, int, float, float, u32, int, int, void *, float, int);
 
 /* Fifteen particles thrown from the point, as in part_l00_spawn_spark_spray_2, then five pairs of trail
@@ -30,7 +31,7 @@ void SpawnParticleTrailBurst(float *point)
     int j;
     Particle *effect;
 
-    FastVecSub((char *)delta, g_camera_l00_position, (char *)point);
+    FastVecSub(delta, g_camera_l00.pos, point);
     base_angle = fast_arc_tan(delta[0], delta[1]);
     for (i = 0; i < 15; i++) {
         scale = math_random_float_range(0.5f, 1.25f);

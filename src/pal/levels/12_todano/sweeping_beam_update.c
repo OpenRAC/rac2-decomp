@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/hero.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "game/audio.h"
@@ -12,7 +14,6 @@ extern CheckpointState g_level_l12_checkpoint;
 
 #include "structs/voice.h"
 #include "structs/moby.h"
-#include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct {
     float axis0[4], axis1[4], axis2[4], position[4];
@@ -30,10 +31,10 @@ typedef struct {
     int sound;
 } BeamState;
 extern u8 g_moby_nibble_table[];
-extern u8 g_line_end_point[];
-extern BeamVolume *g_path_waypoint_table MACRO_ADDR;
+extern CollisionHit g_collision_hit_l12;
+extern BeamVolume *g_cuboids_l12 MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
-extern u8 *g_tracked_object_ptr MACRO_ADDR;
+extern u8 *g_hud_timer_a_state_l12 MACRO_ADDR;
 extern u8 *g_second_tracked_object MACRO_ADDR;
 extern float g_sweeping_beam_offset[] MACRO_ADDR;
 extern float g_sweeping_beam_offset_gp[] SDATA(D_L12_001B1D00);
@@ -76,16 +77,16 @@ Destroy:
         state->phase = math_random_float_range(0.0f, 1.0f);
         state->f30 = -10.0f;
         {
-            float length = FastVecLength(g_path_waypoint_table[state->index].axis1);
+            float length = FastVecLength(g_cuboids_l12[state->index].axis1);
 
             state->width = length + length;
-            length = FastVecLength(g_path_waypoint_table[state->index].axis2);
+            length = FastVecLength(g_cuboids_l12[state->index].axis2);
             state->length = length + length;
         }
-        FastVecSub(state->start, g_path_waypoint_table[state->index].position, g_path_waypoint_table[state->index].axis1);
-        FastVecAdd(state->end, g_path_waypoint_table[state->index].position, g_path_waypoint_table[state->index].axis1);
+        FastVecSub(state->start, g_cuboids_l12[state->index].position, g_cuboids_l12[state->index].axis1);
+        FastVecAdd(state->end, g_cuboids_l12[state->index].position, g_cuboids_l12[state->index].axis1);
         {
-            BeamVolume *volumes = g_path_waypoint_table;
+            BeamVolume *volumes = g_cuboids_l12;
             BeamVolume *volume = (BeamVolume *)((u32)(state->index << 7) + (u32)volumes);
 
             state->start[2] += 1.5f - volume->axis2[2];
@@ -101,20 +102,20 @@ Destroy:
         for (i = 0; i < 2; i++) {
             Moby *obj;
 
-            if (g_path_waypoint_table[state->index].axis2[2] < 2.0f && i > 0)
+            if (g_cuboids_l12[state->index].axis2[2] < 2.0f && i > 0)
                 continue;
             obj = CreateMoby(0xFDF);
             if (obj) {
                 moby_init_child_from_parent(obj, self);
-                qcopy(obj->rot, g_path_waypoint_table[state->index].rotation);
+                qcopy(obj->rot, g_cuboids_l12[state->index].rotation);
                 euler_rotation_basis(obj->rot_rows, obj->rot);
                 obj->in_view = 0;
                 obj->flags |= MOBY_HIDDEN | MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
                 *(VecQuad *)local = 0;
                 local[1] = -1.0f;
                 local[2] = -1.0f;
-                matrix_mul_vec3(delta, local, &g_path_waypoint_table[state->index]);
-                FastVecAdd(obj->position, delta, g_path_waypoint_table[state->index].position);
+                matrix_mul_vec3(delta, local, &g_cuboids_l12[state->index]);
+                FastVecAdd(obj->position, delta, g_cuboids_l12[state->index].position);
                 obj->position[2] += i * 3.0f;
                 refresh_moby_spatial_bounds(obj);
                 {
@@ -139,7 +140,7 @@ Destroy:
         float height = state->width * 0.5f;
 
         state->heights[0] = state->heights[1] = state->heights[2] = height;
-        euler_rotation_basis(matrix, g_path_waypoint_table[state->index].rotation);
+        euler_rotation_basis(matrix, g_cuboids_l12[state->index].rotation);
     }
     matrix_from_basis_rows(inverse, matrix);
     qcopy(start, state->start);
@@ -151,7 +152,7 @@ Destroy:
         do {
             if (!CollLine(start, end, 2, 0, 0))
                 break;
-            FastVecSub(delta, g_line_end_point, g_path_waypoint_table[state->index].position);
+            FastVecSub(delta, g_collision_hit_l12.point.i, g_cuboids_l12[state->index].position);
             matrix_mul_vec3(delta, delta, inverse);
             if (state->heights[j] - delta[1] > 1.5f) {
                 u16 id = (u16)self->uid;
@@ -194,19 +195,19 @@ Destroy:
         }
     }
     {
-        u8 *query = &g_hero.motion;
+        HeroMotion *query = &g_hero.motion;
         float height, probe_z;
         float *pos;
 
         if (IsPointInCuboid(query, state->index)) {
-            probe_z = *(float *)(query + 8);
+            probe_z = query->pos[2];
             if (state->start[2] + 4.0f <= probe_z)
                 height = state->heights[2];
             else if (state->start[2] + 1.0f <= probe_z)
                 height = state->heights[1];
             else
                 height = state->heights[0];
-            FastVecSub(delta, g_hero.motion.pos, g_path_waypoint_table[state->index].position);
+            FastVecSub(delta, g_hero.motion.pos, g_cuboids_l12[state->index].position);
             matrix_mul_vec3(delta, delta, inverse);
             if (delta[1] < height && delta[0] <= g_beam_panel_float_table_gp[0]) {
                 beam_restore_child_collision(self);
@@ -226,15 +227,15 @@ Destroy:
             } else if (delta[1] < height) {
                 beam_restore_child_collision(self);
             }
-        } else if (IsPointInCuboid(query + 0x60, state->index)) {
-            probe_z = *(float *)(query + 0x68);
+        } else if (IsPointInCuboid((unsigned char *)query->body_center, state->index)) {
+            probe_z = query->body_center[2];
             if (state->start[2] + 4.0f <= probe_z)
                 height = state->heights[2];
             else if (state->start[2] + 1.0f <= probe_z)
                 height = state->heights[1];
             else
                 height = state->heights[0];
-            FastVecSub(delta, g_hero.motion.body_center, g_path_waypoint_table[state->index].position);
+            FastVecSub(delta, g_hero.motion.body_center, g_cuboids_l12[state->index].position);
             matrix_mul_vec3(delta, delta, inverse);
             if (delta[1] < height) {
                 beam_restore_child_collision(self);
@@ -255,11 +256,11 @@ Destroy:
         }
     }
     if (tracked_object_is_open() && !tracked_moby_is_active()) {
-        u8 *candidate = g_tracked_object_ptr;
+        u8 *candidate = g_hud_timer_a_state_l12;
 
         qcopy(delta, candidate + 0x10);
-        if (math_fabs(*(float *)(candidate + 0x18) - g_path_waypoint_table[state->index].position[2]) < 2.0f)
-            delta[2] = g_path_waypoint_table[state->index].position[2];
+        if (math_fabs(*(float *)(candidate + 0x18) - g_cuboids_l12[state->index].position[2]) < 2.0f)
+            delta[2] = g_cuboids_l12[state->index].position[2];
         if (IsPointInCuboid(delta, state->index))
             tracked_moby_set_state_pal(1, -1);
     }
@@ -267,8 +268,8 @@ Destroy:
         u8 *candidate = g_second_tracked_object;
 
         qcopy(delta, candidate + 0x10);
-        if (math_fabs(*(float *)(candidate + 0x18) - g_path_waypoint_table[state->index].position[2]) < 2.0f)
-            delta[2] = g_path_waypoint_table[state->index].position[2];
+        if (math_fabs(*(float *)(candidate + 0x18) - g_cuboids_l12[state->index].position[2]) < 2.0f)
+            delta[2] = g_cuboids_l12[state->index].position[2];
         if (IsPointInCuboid(delta, state->index))
             global_object_start_pal(1, -1);
     }

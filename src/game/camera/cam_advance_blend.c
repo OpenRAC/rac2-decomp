@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 
 
-extern char g_camera_eye_state[];
+extern char g_camera_eye[];
 
 
 /* Advances the two blend weights of a transition and refreshes its eased
@@ -28,12 +28,12 @@ int cam_advance_blend(char *target, char *blend)
     *(float *)(blend + 0x40) = x + (*(float *)(target + 0x30) - x) * posEase;
     *(float *)(blend + 0x44) = y + (*(float *)(target + 0x34) - y) * posEase;
     *(float *)(blend + 0x48) = z + (*(float *)(target + 0x38) - z) * posEase;
-    vec_copy(g_camera_eye_state, blend + 0x40);
+    vec_copy(g_camera_eye, blend + 0x40);
     mat_transform_via_copy(&scratch.vec, target);
     rotEase = math_cosine_blend(0.0f, 1.0f, weights[0]);
     quaternion_nlerp(blend + 0x50, blend + 0x20, &scratch.vec, rotEase);
     quaternion_to_matrix(blend + 0x50, scratch.mat);
-    copy_matrix3x4(g_camera_eye_state + 0x230, scratch.mat);
+    copy_matrix3x4(g_camera_eye + 0x230, scratch.mat);
     weights[3] = weights[3] + weights[4];
     if (weights[3] > 1.0f)
         weights[3] = 1.0f;

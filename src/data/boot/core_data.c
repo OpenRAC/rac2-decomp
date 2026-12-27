@@ -51,7 +51,43 @@ char *g_stderr_buffer_cursor DATA_SECTION(D_00134674) = {
 
 s32 g_libc_flag DATA_SECTION(D_00134688) = 0;
 
+s32 top_thread_id DATA_SECTION(D_00134690) = 0;
+
+s32 deci2_buffered_byte_count DATA_SECTION(D_00134694) = 0;
+
+void *g_printf_putc_callback DATA_SECTION(D_00134698) = {
+#include "data_inc/D_00134698.inc"
+};
+
+s32 sif_cmd_init_done DATA_SECTION(D_0013469C) = 0;
+
 s32 g_sif_cmd_state DATA_SECTION(D_001346A0) = 0;
+
+s32 fio_async_semas[32] DATA_SECTION(D_001346A8) = {
+#include "data_inc/D_001346A8.inc"
+};
+
+u32 sif_file_completion_bank_index[1] DATA_SECTION(D_00134728) = {0};
+
+s32 FsResetState DATA_SECTION(D_0013472C) = 0;
+
+s32 fs_double_buffered[1] DATA_SECTION(D_00134730) = {0};
+
+s32 fio_wait_sema DATA_SECTION(D_00134734) = {
+#include "data_inc/D_00134734.inc"
+};
+
+s32 fio_iob_sema DATA_SECTION(D_00134738) = {
+#include "data_inc/D_00134738.inc"
+};
+
+s32 fio_async_table_sema DATA_SECTION(D_0013473C) = {
+#include "data_inc/D_0013473C.inc"
+};
+
+s32 server_version_record_address DATA_SECTION(D_00134740) = {
+#include "data_inc/D_00134740.inc"
+};
 
 s32 g_iop_remote_cmd_state DATA_SECTION(D_00134744) = {
 #include "data_inc/D_00134744.inc"
@@ -65,9 +101,117 @@ char *g_iop_loadfile_magic DATA_SECTION(D_0013474C) = {
 #include "data_inc/D_0013474C.inc"
 };
 
+char tlb_init_syscall_payload[888] DATA_SECTION(D_00134750) = {
+#include "data_inc/D_00134750.inc"
+};
+
+s32 saved_syscall_3_handler DATA_SECTION(D_00134AC8) = 0;
+
+s32 tlb_syscall_registration_pairs[180] DATA_SECTION(D_00134AD0) = {
+#include "data_inc/D_00134AD0.inc"
+};
+
+s32 initsys_kernel_scan_address DATA_SECTION(D_00134DA0) = 0;
+
+s32 syscall_table_address_init_bindings[4] DATA_SECTION(D_00134DA8) = {
+#include "data_inc/D_00134DA8.inc"
+};
+
 s32 g_malloc_lock_sema DATA_SECTION(D_00134DB8) = 0;
 
+s32 SecondSemaphore DATA_SECTION(D_00134DBC) = 0;
+
+char exec_ps2_patch_data[1960] DATA_SECTION(D_00134DC0) = {
+#include "data_inc/D_00134DC0.inc"
+};
+
+s32 exec_ps2_syscall_patch_pairs[8] DATA_SECTION(D_00135568) = {
+#include "data_inc/D_00135568.inc"
+};
+
+char alarm_kernel_patch_payload[1856] DATA_SECTION(D_00135588) = {
+#include "data_inc/D_00135588.inc"
+};
+
+char alarm_call_trampoline_payload[40] DATA_SECTION(D_00135CC8) = {
+#include "data_inc/D_00135CC8.inc"
+};
+
+s32 alarm_syscall_patch_pairs[17] DATA_SECTION(D_00135CF0) = {
+#include "data_inc/D_00135CF0.inc"
+};
+
+s32 cd_debug DATA_SECTION(D_00136390) = 0;
+
+s32 cd_callback_thread_id DATA_SECTION(D_00136394) = 0;
+
+s32 D_00136398 DATA_SECTION(D_00136398) = 0;
+
+s32 cd_ncmd_keep_cmd DATA_SECTION(D_0013639C) = 0;
+
+s32 cd_callback_sema DATA_SECTION(D_001363A0) = {
+#include "data_inc/D_001363A0.inc"
+};
+
 s32 g_cd_callback_saved DATA_SECTION(D_001363A4) = 0;
+
+s32 cd_ncmd_sema DATA_SECTION(D_001363A8) = {
+#include "data_inc/D_001363A8.inc"
+};
+
+s32 cd_scmd_sema DATA_SECTION(D_001363AC) = {
+#include "data_inc/D_001363AC.inc"
+};
+
+s32 cd_read_pending DATA_SECTION(D_001363B0) = 0;
+
+s32 cd_read_mode_flags DATA_SECTION(D_001363B4) = 0;
+
+s32 cd_ncmd_rpc_bound DATA_SECTION(D_001363B8) = {
+#include "data_inc/D_001363B8.inc"
+};
+
+s32 cd_poweroff_installed DATA_SECTION(D_001363BC) = {
+#include "data_inc/D_001363BC.inc"
+};
+
+s32 D_001363C0 DATA_SECTION(D_001363C0) = {
+#include "data_inc/D_001363C0.inc"
+};
+
+s32 cd_disk_ready_rpc_bound DATA_SECTION(D_001363C4) = {
+#include "data_inc/D_001363C4.inc"
+};
+
+s32 D_001363C8 DATA_SECTION(D_001363C8) = {
+#include "data_inc/D_001363C8.inc"
+};
+
+s32 D_001363CC DATA_SECTION(D_001363CC) = {
+#include "data_inc/D_001363CC.inc"
+};
+
+s32 D_001363D0 DATA_SECTION(D_001363D0) = 0;
+
+s32 cd_callback_num DATA_SECTION(D_001363D4) = 0;
+
+s32 cd_ncmd_recv_buffer DATA_SECTION(D_00136400) = 0;
+
+char native_cd_read_request[4096] DATA_SECTION(D_00136480) = {0};
+
+char native_cd_read_completion_buffer[192] DATA_SECTION(D_00137480) = {0};
+
+s32 native_cd_read_response DATA_SECTION(D_00137540) = 0;
+
+char cd_ncmd_client[48] DATA_SECTION(D_00137550) = {0};
+
+s32 cd_scmd_result DATA_SECTION(D_00137580) = 0;
+
+s32 cd_media_mode_request DATA_SECTION(D_001379C0) = 0;
+
+char cd_scmd_client[56] DATA_SECTION(D_00137DC8) = {
+#include "data_inc/D_00137DC8.inc"
+};
 
 u8 g_gfx_data_block DATA_SECTION(D_00137E00) = {
 #include "data_inc/D_00137E00.inc"
@@ -77,13 +221,55 @@ Words128 g_zero_quad DATA_SECTION(D_00137E10) = {
 #include "data_inc/D_00137E10.inc"
 };
 
+s32 DmaChannels[14] DATA_SECTION(D_00137E30) = {
+#include "data_inc/D_00137E30.inc"
+};
+
 s32 g_mc_result_code DATA_SECTION(D_00137E68) = 0;
 
 s32 g_mc_sema DATA_SECTION(D_00137E6C) = {
 #include "data_inc/D_00137E6C.inc"
 };
 
+s32 pad2_initialized DATA_SECTION(D_00137E80) = 0;
+
+s32 pad2_last_dma_counters[18] DATA_SECTION(D_00137E88) = {
+#include "data_inc/D_00137E88.inc"
+};
+
+s32 IpuCommandTable[10] DATA_SECTION(D_00137F10) = {
+#include "data_inc/D_00137F10.inc"
+};
+
+u32 display_values_by_picture_flags[16] DATA_SECTION(D_00137F38) = {
+#include "data_inc/D_00137F38.inc"
+};
+
+char default_intra_quantiser_matrix[64] DATA_SECTION(D_00138040) = {
+#include "data_inc/D_00138040.inc"
+};
+
+char default_non_intra_quantiser_matrix[80] DATA_SECTION(D_00138080) = {
+#include "data_inc/D_00138080.inc"
+};
+
+Words128 ipu_default_quantization_matrices[5] DATA_SECTION(D_001380D0) = {
+#include "data_inc/D_001380D0.inc"
+};
+
+Words128 ipu_default_vq_table[3] DATA_SECTION(D_00138120) = {
+#include "data_inc/D_00138120.inc"
+};
+
+s16 t10k_time_zone DATA_SECTION(D_00138150) = {
+#include "data_inc/D_00138150.inc"
+};
+
 u8 g_console_region DATA_SECTION(D_00138152) = 0;
+
+s8 RomNameStateData[40] DATA_SECTION(D_00138158) = {
+#include "data_inc/D_00138158.inc"
+};
 
 PadStateRecord g_pad_state DATA_SECTION(D_00138180) = {0};
 
@@ -194,189 +380,3 @@ s32 g_menu_entry_ids[28] DATA_SECTION(D_00139948) = {0};
 s32 g_map_fill_max_counts[28] DATA_SECTION(D_001399B8) = {0};
 
 f32 g_map_marker_table[3] DATA_SECTION(D_00139A28) = {0};
-
-s32 r1_D_0012FCF8 DATA_SECTION(r1_D_0012FCF8) = 0;
-
-s32 r1_D_0012FCFC DATA_SECTION(r1_D_0012FCFC) = 0;
-
-void *r1_D_0012FD00 DATA_SECTION(r1_D_0012FD00) = {
-#include "data_inc/r1_D_0012FD00.inc"
-};
-
-s32 r1_D_0012FD04 DATA_SECTION(r1_D_0012FD04) = 0;
-
-s32 r1_D_0012FD10[32] DATA_SECTION(r1_D_0012FD10) = {
-#include "data_inc/r1_D_0012FD10.inc"
-};
-
-u32 r1_D_0012FD90[1] DATA_SECTION(r1_D_0012FD90) = {0};
-
-s32 r1_D_0012FD94 DATA_SECTION(r1_D_0012FD94) = 0;
-
-s32 r1_D_0012FD98[1] DATA_SECTION(r1_D_0012FD98) = {0};
-
-s32 r1_D_0012FD9C DATA_SECTION(r1_D_0012FD9C) = {
-#include "data_inc/r1_D_0012FD9C.inc"
-};
-
-s32 r1_D_0012FDA0 DATA_SECTION(r1_D_0012FDA0) = {
-#include "data_inc/r1_D_0012FDA0.inc"
-};
-
-s32 r1_D_0012FDA4 DATA_SECTION(r1_D_0012FDA4) = {
-#include "data_inc/r1_D_0012FDA4.inc"
-};
-
-s32 r1_D_0012FDA8 DATA_SECTION(r1_D_0012FDA8) = {
-#include "data_inc/r1_D_0012FDA8.inc"
-};
-
-char r1_D_0012FDB8[888] DATA_SECTION(r1_D_0012FDB8) = {
-#include "data_inc/r1_D_0012FDB8.inc"
-};
-
-s32 r1_D_00130130 DATA_SECTION(r1_D_00130130) = 0;
-
-s32 r1_D_00130138[180] DATA_SECTION(r1_D_00130138) = {
-#include "data_inc/r1_D_00130138.inc"
-};
-
-s32 r1_D_00130408 DATA_SECTION(r1_D_00130408) = 0;
-
-s32 r1_D_00130410[4] DATA_SECTION(r1_D_00130410) = {
-#include "data_inc/r1_D_00130410.inc"
-};
-
-s32 r1_D_00130424 DATA_SECTION(r1_D_00130424) = 0;
-
-char r1_D_00130428[1960] DATA_SECTION(r1_D_00130428) = {
-#include "data_inc/r1_D_00130428.inc"
-};
-
-s32 r1_D_00130BD0[8] DATA_SECTION(r1_D_00130BD0) = {
-#include "data_inc/r1_D_00130BD0.inc"
-};
-
-char r1_D_00130BF0[1856] DATA_SECTION(r1_D_00130BF0) = {
-#include "data_inc/r1_D_00130BF0.inc"
-};
-
-char r1_D_00131330[40] DATA_SECTION(r1_D_00131330) = {
-#include "data_inc/r1_D_00131330.inc"
-};
-
-s32 r1_D_00131358[17] DATA_SECTION(r1_D_00131358) = {
-#include "data_inc/r1_D_00131358.inc"
-};
-
-s32 r1_D_001313D0 DATA_SECTION(r1_D_001313D0) = 0;
-
-s32 r1_D_001313D4 DATA_SECTION(r1_D_001313D4) = 0;
-
-s32 r1_D_001313DC DATA_SECTION(r1_D_001313DC) = 0;
-
-s32 r1_D_001313E0 DATA_SECTION(r1_D_001313E0) = {
-#include "data_inc/r1_D_001313E0.inc"
-};
-
-s32 r1_D_001313E8 DATA_SECTION(r1_D_001313E8) = {
-#include "data_inc/r1_D_001313E8.inc"
-};
-
-s32 r1_D_001313EC DATA_SECTION(r1_D_001313EC) = {
-#include "data_inc/r1_D_001313EC.inc"
-};
-
-s32 r1_D_001313F0 DATA_SECTION(r1_D_001313F0) = 0;
-
-s32 r1_D_001313F4 DATA_SECTION(r1_D_001313F4) = 0;
-
-s32 r1_D_001313F8 DATA_SECTION(r1_D_001313F8) = {
-#include "data_inc/r1_D_001313F8.inc"
-};
-
-s32 r1_D_001313FC DATA_SECTION(r1_D_001313FC) = {
-#include "data_inc/r1_D_001313FC.inc"
-};
-
-s32 r1_D_00131414 DATA_SECTION(r1_D_00131414) = 0;
-
-s32 r1_D_00131440 DATA_SECTION(r1_D_00131440) = 0;
-
-char r1_D_001314C0[4096] DATA_SECTION(r1_D_001314C0) = {0};
-
-char r1_D_001324C0[192] DATA_SECTION(r1_D_001324C0) = {0};
-
-s32 r1_D_00132580 DATA_SECTION(r1_D_00132580) = 0;
-
-char r1_D_00132590[48] DATA_SECTION(r1_D_00132590) = {0};
-
-s32 r1_D_001325C0 DATA_SECTION(r1_D_001325C0) = 0;
-
-s32 r1_D_00132A00 DATA_SECTION(r1_D_00132A00) = 0;
-
-char r1_D_00132E08[56] DATA_SECTION(r1_D_00132E08) = {
-#include "data_inc/r1_D_00132E08.inc"
-};
-
-s32 r1_D_00132E70[14] DATA_SECTION(r1_D_00132E70) = {
-#include "data_inc/r1_D_00132E70.inc"
-};
-
-s32 r1_D_00132ED0 DATA_SECTION(r1_D_00132ED0) = 0;
-
-s32 r1_D_00132ED8[18] DATA_SECTION(r1_D_00132ED8) = {
-#include "data_inc/r1_D_00132ED8.inc"
-};
-
-s32 r1_D_00132F70[10] DATA_SECTION(r1_D_00132F70) = {
-#include "data_inc/r1_D_00132F70.inc"
-};
-
-u32 r1_D_00132F98[16] DATA_SECTION(r1_D_00132F98) = {
-#include "data_inc/r1_D_00132F98.inc"
-};
-
-char r1_D_001330C0[64] DATA_SECTION(r1_D_001330C0) = {
-#include "data_inc/r1_D_001330C0.inc"
-};
-
-char r1_D_00133100[80] DATA_SECTION(r1_D_00133100) = {
-#include "data_inc/r1_D_00133100.inc"
-};
-
-Words128 r1_D_00133150[5] DATA_SECTION(r1_D_00133150) = {
-#include "data_inc/r1_D_00133150.inc"
-};
-
-Words128 r1_D_001331A0[3] DATA_SECTION(r1_D_001331A0) = {
-#include "data_inc/r1_D_001331A0.inc"
-};
-
-s16 r1_D_001331D0 DATA_SECTION(r1_D_001331D0) = {
-#include "data_inc/r1_D_001331D0.inc"
-};
-
-s8 r1_D_001331D8[40] DATA_SECTION(r1_D_001331D8) = {
-#include "data_inc/r1_D_001331D8.inc"
-};
-
-s32 r1_D_00136398 DATA_SECTION(r1_D_00136398) = 0;
-
-s32 r1_D_001363C0 DATA_SECTION(r1_D_001363C0) = {
-#include "data_inc/r1_D_001363C0.inc"
-};
-
-s32 r1_D_001363C4 DATA_SECTION(r1_D_001363C4) = {
-#include "data_inc/r1_D_001363C4.inc"
-};
-
-s32 r1_D_001363C8 DATA_SECTION(r1_D_001363C8) = {
-#include "data_inc/r1_D_001363C8.inc"
-};
-
-s32 r1_D_001363CC DATA_SECTION(r1_D_001363CC) = {
-#include "data_inc/r1_D_001363CC.inc"
-};
-
-s32 r1_D_001363D0 DATA_SECTION(r1_D_001363D0) = 0;

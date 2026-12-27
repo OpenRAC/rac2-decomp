@@ -6,11 +6,6 @@
 extern int g_path_puzzle_adjacency[14][6];
 extern int g_path_puzzle_step_count __attribute__((sda));
 
-typedef struct {
-    u8 pad[0x20];
-    u8 path[16];
-} PuzzleState29;
-
 /* Builds a random route through the puzzle nodes, adding one node at a time until it is as long as the puzzle needs. */
 void path_puzzle_generate_route(Moby *moby) {
     TimedPathPuzzleVars *state = moby->pvars;

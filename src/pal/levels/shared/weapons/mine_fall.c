@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -17,8 +18,8 @@ extern int coll_process_hit(float, void *, int, void *, void *);
 extern void moby_queue_hit(void *, float, int, int, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern int coll_test_point(void *, float, int, void *);
-extern int *g_candidate_list[];
-extern Vec4 g_trace_start_pos, g_trace_hit_info;
+extern int *g_nearby_mobys_l06[];
+extern CollisionHit g_collision_hit_l06;
 
 /* Adapted from OpenRAC/rac1-decomp (GPL-3.0),
  * src/overlays/shared/moby_ground_collision.c, knockback_step.
@@ -33,7 +34,7 @@ int mine_fall_pal(Moby *moby, char *fall) {
     float push_vec[4];
     float speed_xy, root1, root2, slide_speed;
 
-    char *hit_prev;
+    CollisionHit *hit_prev;
     int flags = 0;
 
     float grid_step, ground_height, fall_time, tmp_val, rate, unit_len;
@@ -49,7 +50,7 @@ int mine_fall_pal(Moby *moby, char *fall) {
     speed_xy = vec_length_xy(fall);
     tmp_val = (*(short *)(fall + 0x3E) == 2) ? 0.0f : *(float *)(fall + 0x4C);
     ApproachValue(&speed_xy, tmp_val, *(float *)(fall + 0x14));
-    vec_set_length_xy((float *)fall, (float *)fall, speed_xy);
+    vec_set_length_xy((float *)fall, fall, speed_xy);
     if (*(float *)(fall + 0x1C) < *(float *)(fall + 0x8)) {
         *(float *)(fall + 0x8) = *(float *)(fall + 0x1C);
     }
@@ -63,12 +64,12 @@ int mine_fall_pal(Moby *moby, char *fall) {
             probe_pos[2] = ground_height;
             moby_spawn_scaled_effect(probe_pos, 3.0f);
         }
-        ground_height = coll_get_ground_height_under_object((((char *)moby->position)));
+        ground_height = coll_get_ground_height_under_object(((moby->position)));
     } else {
         if ((*(int *)(fall + 0x24) & 0x10) || *(short *)(fall + 0x3E) == 2) {
-            FastVecAdd(new_pos, (((char *)moby->position)), fall);
+            FastVecAdd(new_pos, ((moby->position)), fall);
             if (coll_get_ground_height_under_object(new_pos) < ground_height - 0.25f) {
-                vec_set_length_xy((float *)fall, (float *)fall, 0.0f);
+                vec_set_length_xy((float *)fall, fall, 0.0f);
             }
         }
     }
@@ -144,19 +145,19 @@ int mine_fall_pal(Moby *moby, char *fall) {
     }
 
     i = 0;
-    qcopy(start_pos, (((char *)moby->position)));
+    qcopy(start_pos, ((moby->position)));
     start_pos[2] = start_pos[2] + *(float *)(fall + 0x28);
-    FastVecAdd((((char *)moby->position)), (((char *)moby->position)), fall);
-    qcopy(new_pos, (((char *)moby->position)));
+    FastVecAdd(((moby->position)), ((moby->position)), fall);
+    qcopy(new_pos, ((moby->position)));
     new_pos[2] = new_pos[2] + *(float *)(fall + 0x28);
     FastVecAdd(target_pos, new_pos, fall);
     hit_count = coll_process_hit(IntToFloat(*(int *)(fall + 0x20)) * 0.0010742188f, target_pos, 16, moby, 0);
     if (i < hit_count) {
-        int **pp = g_candidate_list;
+        int **pp = g_nearby_mobys_l06;
         int k = hit_count;
         do {
             if (moby_is_in_special_class_range(*pp) != 0) {
-                moby_queue_hit((char *)*pp, 1.0f, (int)moby, 0x10000, (((char *)moby->position)), fall);
+                moby_queue_hit((char *)*pp, 1.0f, (int)moby, 0x10000, ((moby->position)), fall);
             }
             pp++;
         } while (--k != 0);
@@ -166,19 +167,19 @@ int mine_fall_pal(Moby *moby, char *fall) {
     tmp_val = FastVecLength(fall);
     if ((float)*(int *)(fall + 0x20) * grid_step < tmp_val) {
         CollLine(start_pos, new_pos, 36, moby, 0);
-        qcopy(new_pos, &g_trace_start_pos);
+        qcopy(new_pos, g_collision_hit_l06.point.i);
     }
     if (coll_test_point(new_pos, IntToFloat(*(int *)(fall + 0x20)) * grid_step, 36, moby) != 0) {
         flags |= 2;
-        qcopy((((char *)moby->position)), &g_trace_hit_info);
+        qcopy(((moby->position)), g_collision_hit_l06.pushed.i);
         unit_len = 1.0f;
         moby->position[2] = moby->position[2] - *(float *)(fall + 0x28);
-        vec_scale_to_length(hit_normal, (char *)&g_trace_hit_info + 0x10, unit_len);
+        vec_scale_to_length(hit_normal, g_collision_hit_l06.normal.i, unit_len);
         if (0.707f <= hit_normal[2]) {
             float e = FastVecDot(fall, hit_normal);
             if (e < 0.0f) {
-                hit_prev = (char *)&g_trace_hit_info - 0x30;
-                if (*(int *)(hit_prev + 0x18) == 0 || *(int *)(hit_prev + 0x1C) > 0) {
+                hit_prev = &g_collision_hit_l06;
+                if (hit_prev->moby == 0 || hit_prev->surface > 0) {
                     flags |= 1;
                     *(short *)(fall + 0x3E) = 2;
                 }

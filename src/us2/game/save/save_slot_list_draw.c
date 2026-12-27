@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/memcard.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
@@ -13,17 +14,6 @@
 extern void SetupGifPaging(int);
 extern int g_save_menu_screen;
 extern MenuSystem g_menu_system;
-
-typedef struct {
-    int head[12];
-    SaveSlotRows records[4];     /* g_save_slot_rows */
-    unsigned char gap[0x15C - 0xA0];
-    int mode;
-    int unknown160;
-    int selected;
-} SaveData;
-
-extern SaveSlotRows g_save_slot_rows[];
 
 /* GP-relative layout coefficients of the save-slot panel. */
 extern int g_save_slot_line_height __attribute__((sda)); /* line height */
@@ -42,7 +32,6 @@ extern int g_save_slot_icon_alpha __attribute__((sda));
 /* Format strings. */
 extern char g_str_save_slot_time_fmt[] NOT_SDA;
 extern char g_str_save_slot_score_fmt[] NOT_SDA;
-extern char g_str_save_slot_thousands_fmt[] NOT_SDA;
 extern char g_str_save_slot_date_fmt[] NOT_SDA;
 
 extern int sprintf(char *, char *, ...);
@@ -61,7 +50,7 @@ int save_slot_list_draw_us2(char *menu)
 {
     char text[80];
     SaveSlotRows *record;
-    SaveData *context;
+    MemoryCardState *context;
     int y, hours, minutes, score, extra, color, i;
     int digits, rest, comma, language, offset_x, offset_y;
     float place;
@@ -74,9 +63,9 @@ int save_slot_list_draw_us2(char *menu)
     hud_draw_sprite(GetIconFrame(0xEAA9, 0), g_save_slot_icon_x, g_save_slot_icon_y_table[0], g_save_slot_icon_z, g_save_slot_icon_size_table[0], g_save_slot_icon_alpha);
 
     for (i = 0; i < 4; i++) {
-        record = &g_save_slot_rows[i];
-        context = (SaveData *)((char *)g_save_slot_rows - 0x30);
-        if (context->mode >= 3 || context->selected >= 0 || g_menu_system.card_idle_frames <= 10 || context->head[2] != 2) {
+        record = &g_memcard_state.card[0].slots[i].level;
+        context = &g_memcard_state;
+        if (context->state >= 3 || context->job >= 0 || g_menu_system.card_idle_frames <= 10 || context->card[0].type != 2) {
             y += g_save_slot_line_height * 3;
         } else if (record->state == -1) {
             y += g_save_slot_line_height;

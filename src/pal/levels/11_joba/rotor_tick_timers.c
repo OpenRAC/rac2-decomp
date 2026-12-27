@@ -29,7 +29,7 @@ void rotor_tick_timers_pal(Moby *obj)
 }
 
 extern float g_rotor_aim_motion_speed __attribute__((sda));
-extern int g_moby_l11_table;
+extern Moby *g_moby_pool_start_l11;
 extern char *arena_get_center_point(char *object);
 extern void arena_set_boss_owner(char *object, int value);
 extern void InitializeRandomizedObjectMotion(void *a0, void *a1, float f0, float f1);
@@ -42,8 +42,8 @@ void rotor_aim_at_entry_pal(Moby *obj, int index, int flag)
 {
     ChainCreatureVars *state = obj->pvars;
     char *base1;
-    char *base2;
-    char *base3;
+    Moby *base2;
+    Moby *base3;
     int offset = index * 4;
     char *entry;
     float direction[3];
@@ -53,7 +53,7 @@ void rotor_aim_at_entry_pal(Moby *obj, int index, int flag)
 
     entry = arena_get_center_point(obj->parent);
 
-    base1 = g_moby_l11_table;
+    base1 = g_moby_pool_start_l11;
     FastVecSub(direction, entry, ((char *)(base1 + (*(int *)(obj->pvars + offset + 0x330) << 8))) + 0x10);
     random_value = math_random_int_below(10) + 15;
     vec_scale_to_length(direction, direction, (float)random_value * (0.020000001f));
@@ -67,14 +67,13 @@ void rotor_aim_at_entry_pal(Moby *obj, int index, int flag)
     if (strength < 0.0f)
         strength = 0.0f;
 
-    base2 = g_moby_l11_table;
-    InitializeRandomizedObjectMotion(((char *)(base2 + (*(int *)(obj->pvars + offset + 0x330) << 8))), direction, g_rotor_aim_motion_speed * (0.00040000002f), strength);
+    base2 = g_moby_pool_start_l11;
+    InitializeRandomizedObjectMotion(((char *)&base2->bsphere[(*(int *)(obj->pvars + offset + 0x330)) * 64]), direction, g_rotor_aim_motion_speed * (0.00040000002f), strength);
 
-    base3 = g_moby_l11_table;
+    base3 = g_moby_pool_start_l11;
     /* The record's field at 0xB8 takes the object's own handle. */
-    *(int *)((char *)((*(int *)(obj->pvars + offset + 0x330) << 8) + (int)base3)
-            + 0xB8) = (int)obj->parent;
-    record = (int)((char *)(base3 + (*(int *)(obj->pvars + offset + 0x330) << 8)));
+    *(int *)((u8 *)base3 + 0xB8 + (*(int *)(obj->pvars + offset + 0x330)) * 256) = (int)obj->parent;
+    record = (int)&base3->bsphere[(*(int *)(obj->pvars + offset + 0x330)) * 64];
     state->attacker = record;
     if (flag != 0)
         arena_set_boss_owner(obj->parent, record);

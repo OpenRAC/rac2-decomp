@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/flight_motion.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -9,7 +10,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern u8 *g_moby_pool_base[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l10[] __attribute__((sda));
 extern void hrugis_beam_init_pal(u8 *);
 extern void DrawHrugisBeamEffect(u8 *);
 extern void moby_l00_update_empty_2(void);
@@ -25,7 +26,7 @@ void hrugis_beam_update_pal(Moby *moby) {
     u8 *forward;
     f32 *right;
     f32 angle;
-    u8 *obj;
+    Moby *obj;
 
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
@@ -44,9 +45,9 @@ void hrugis_beam_update_pal(Moby *moby) {
     case 1:
         forward = moby->rot_rows;
         right = moby->rot_rows[1];
-        *(int *)(moby_get_motion_data(moby) + 0x14C) = 0;
+        moby_get_motion_data(moby)->shows_marker = 0;
         angle = FastAddRotations(vars->angle, 0.013962637f);
-        obj = g_moby_pool_base[0] + (vars->linked_moby << 8);
+        obj = &g_moby_pool_start_l10[0][vars->linked_moby];
         vars->angle = angle;
         moby_transform_joint_point(obj, vars->joint_index, joint_matrix);
         vec_scale_to_length(target_pos, joint_matrix[1], 50.0f);

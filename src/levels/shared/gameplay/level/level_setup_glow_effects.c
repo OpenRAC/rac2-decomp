@@ -6,10 +6,10 @@
 #include "globals/glow_entry.h"
 
 extern unsigned char g_cheats[] __attribute__((sda));
-extern float g_glow_angle_a __attribute__((sda));
-extern float g_big_head_clank_scale __attribute__((sda));
-extern GlowEntry g_big_head_manipulator __attribute__((sda));
-extern GlowEntry g_glow_records[];
+extern float g_big_head_scale_l00 __attribute__((sda));
+extern float g_hero_float_param_l00 __attribute__((sda));
+extern GlowEntry g_big_head_manipulator_l00 __attribute__((sda));
+extern GlowEntry g_glow_records_l00[];
 extern void level_spawn_glow_object(char *);
 extern void level_update_glow_objects(char *);
 
@@ -24,23 +24,23 @@ void level_setup_glow_effects(Moby *object, int spawn)
     int i;
 
     if (g_cheats[CHEAT_BIG_HEAD_RATCHET])
-        g_glow_angle_a = 1.57f;
+        g_big_head_scale_l00 = 1.57f;
     else
-        g_glow_angle_a = 0.875f;
+        g_big_head_scale_l00 = 0.875f;
     if (g_cheats[CHEAT_BIG_HEAD_CLANK])
-        g_big_head_clank_scale = 1.8f;
+        g_hero_float_param_l00 = 1.8f;
     else
-        g_big_head_clank_scale = 1.0f;
-    if (g_big_head_manipulator.initialized == 0) {
-        AttachManipulator(object, 24, &g_big_head_manipulator);
+        g_hero_float_param_l00 = 1.0f;
+    if (g_big_head_manipulator_l00.initialized == 0) {
+        AttachManipulator(object, 24, &g_big_head_manipulator_l00);
         if (object->oclass == 0xF6B /* moby class 3947 */) {
-            g_big_head_manipulator.scale[0] = 0.92f;
-            g_big_head_manipulator.scale[1] = 0.92f;
-            g_big_head_manipulator.scale[2] = 0.92f;
+            g_big_head_manipulator_l00.scale[0] = 0.92f;
+            g_big_head_manipulator_l00.scale[1] = 0.92f;
+            g_big_head_manipulator_l00.scale[2] = 0.92f;
         } else {
-            g_big_head_manipulator.scale[0] = g_glow_angle_a * 0.97f;
-            g_big_head_manipulator.scale[1] = g_glow_angle_a * 0.97f;
-            g_big_head_manipulator.scale[2] = g_glow_angle_a;
+            g_big_head_manipulator_l00.scale[0] = g_big_head_scale_l00 * 0.97f;
+            g_big_head_manipulator_l00.scale[1] = g_big_head_scale_l00 * 0.97f;
+            g_big_head_manipulator_l00.scale[2] = g_big_head_scale_l00;
         }
     }
     if (object->oclass == 0xF6B /* moby class 3947 */)
@@ -50,7 +50,7 @@ void level_setup_glow_effects(Moby *object, int spawn)
         return;
     }
     if ((int)g_hero.items[1].moby) {
-        glow_record = g_glow_records;
+        glow_record = g_glow_records_l00;
         for (i = 0; i < 2; i++, glow_record++) {
             if (glow_record->initialized == 0) {
                 AttachManipulator(object, i + 22, glow_record);

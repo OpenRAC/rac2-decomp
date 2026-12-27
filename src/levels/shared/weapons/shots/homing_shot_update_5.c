@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "pvars/homing_shot2748.h"
@@ -12,14 +14,10 @@
 #include "game/moby.h"
 
 extern struct Particle *part_spawn_velocity_particle(void *position, void *velocity, int color, int life, float size);
-extern char g_spark_origin_quad[];
-extern char g_scratch_direction_quad[];
-extern char g_effect_default_params[];
-extern unsigned char *part_spawn_random_effect_record(void *, void *, int, float);
+extern CollisionHit g_collision_hit_l04;
 extern void moby_destroy_effects_with_burst(void *, int);
 extern char g_homing_turn_record[];
-extern char g_camera_l04_position[];
-extern char g_homing_cross_vec[];
+extern CameraSystem g_camera_l04;
 typedef struct __attribute__((packed, aligned(4))) { long a; int b; } TurnRecord;
 
 /* Moves a homing shot with its trail of followers; breaks up on contact, on timeout or out of bounds. */
@@ -37,7 +35,7 @@ void homing_l04_shot_update(Moby *moby)
     qcopy(prev_pos, moby->position);
     FastVecAdd(moby->position, moby->position, vars);
     if (moby->position[0] < 0 || moby->position[1] < 0 ||
-        moby->position[2] < 0 || 64.0f < vec_distance_xy(moby->position, g_camera_l04_position)) {
+        moby->position[2] < 0 || 64.0f < vec_distance_xy(moby->position, g_camera_l04.pos)) {
         moby_destroy_effects_with_burst(moby, 0);
         DeleteMoby(moby);
         return;
@@ -58,21 +56,21 @@ void homing_l04_shot_update(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if (CollLine(prev_pos, moby->position, 0, (void *)vars->owner, &probe)) {
+    if (CollLine(prev_pos, moby->position, 0, vars->owner, &probe)) {
         if (!GetCollHitMaterial()) {
             if (vars->timer >= 4) vars->timer = 3;
         } else {
-            qcopy(moby->position, g_spark_origin_quad);
+            qcopy(moby->position, g_collision_hit_l04.point.i);
             for (i = 4; i >= 0; i--) {
                 *(VecQuad *)spark_dir = 0;
                 spark_dir[0] = math_random_float_range(-1, 1);
                 spark_dir[1] = math_random_float_range(-1, 1);
                 spark_dir[2] = math_random_float_range(-1, 1);
                 vec_copy(delta, spark_dir);
-                reflect_vector(spark_dir, vars, g_scratch_direction_quad);
-                vec_scale_to_length((char *)delta, (char *)delta, FastVecLength(spark_dir) * 0.5f);
+                reflect_vector(spark_dir, vars, g_collision_hit_l04.normal.i);
+                vec_scale_to_length(delta, delta, FastVecLength(spark_dir) * 0.5f);
                 FastVecAdd(spark_dir, spark_dir, delta);
-                vec_scale_to_length((char *)spark_dir, (char *)spark_dir, math_random_float_range(PER_SEC(3), PER_SEC(6)));
+                vec_scale_to_length(spark_dir, spark_dir, math_random_float_range(PER_SEC(3), PER_SEC(6)));
                 part_spawn_velocity_particle(moby->position, spark_dir, 0x7F2F4F6F, math_random_int_range(10, 15), 30000);
             }
             moby_destroy_effects_with_burst(moby, 0);
@@ -85,7 +83,7 @@ void homing_l04_shot_update(Moby *moby)
     if (shot_age < 13) scale = (IntToFloat(shot_age) / IntToFloat(13)) * 0.15f;
     else scale = 0.15f;
     FastVecSub(delta, prev_pos, moby->position);
-    vec_scale_to_length((char *)delta, (char *)delta, scale);
+    vec_scale_to_length(delta, delta, scale);
     qcopy(spark_dir, moby->position);
     { Moby *head = (void *)vars->target;
       if (head) qcopy(head->position, spark_dir); }
@@ -101,7 +99,7 @@ void homing_l04_shot_update(Moby *moby)
         }
     }
     if (math_random_int_below(5) == 0) {
-        FastVecCross(spark, delta, g_homing_cross_vec);
+        FastVecCross(spark, delta, g_camera_l04.matrix[2]);
         math_apply_axis_rotation_to_quat(spark, spark, delta, math_random_signed_float_range(0, PI));
         length = FastVecLength(spark);
         if (length != 0) {

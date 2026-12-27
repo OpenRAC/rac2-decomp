@@ -25,7 +25,7 @@ typedef struct {
 } HudElem;
 
 /* Starts a counter element: shows it for 180 frames and sets up its counter values. */
-void hud_init_counter_element_pal(HudElem *element) { element->show_timer = 0xB4; element->unk_48 = 0; element->unk_4A = 0; hud_init_counter_values((u8 *)element); }
+void hud_init_counter_element_pal(HudElem *element) { element->show_timer = 0xB4; element->unk_48 = 0; element->unk_4A = 0; hud_init_counter_values(element); }
 
 extern int hud_pick_anim_frame_pal(void *);
 

@@ -1,4 +1,10 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/impact.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -8,20 +14,10 @@
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern u32 g_hit_l01_result[];
-extern u32 g_pHeroMoby[];
 extern u8 *D_L01_001B255C_sda[] __attribute__((sda));
-extern u8 *g_path_l01_table[];
-extern u8 *g_moby_l01_table __attribute__((sda));
-extern u32 g_level_l01_word_table[];
-extern u8 g_swamp_cutscene_flag __attribute__((sda));
-extern u8 g_subtitle_history[];
-extern u8 g_cutscene_vars[];
-extern u8 *g_swamp_patrol_positions __attribute__((sda));
-extern u32 g_frame_counter __attribute__((sda));
 extern void anim_start_blended_pal(void *a0, s32 a1, s32 a2, s32 a3);
-extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
-extern u16 *g_group_list_table[];
+extern s32 g_moby_group_count_l01[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l01[];
 extern f32 moby_update_aim_target_strength_pal(void *, void *);
 
 /* While the owner's kind (+0x95) is 5 or 6 and its timer (+0x20) is positive, finds the entity
@@ -37,10 +33,10 @@ extern f32 moby_update_aim_target_strength_pal(void *, void *);
 void swamp_monster_apply_damage_pal(Moby *moby)
 {
     SwampMonsterEyeVars *vars = moby->pvars;
-    u8 *owned_effect;
-    u8 *target_effect;
+    Impact *owned_effect;
+    Impact *target_effect;
     Moby *entity;
-    u8 *record;
+    TargetInfo *record;
     u16 *group_entry;
     f32 strength;
     f32 push_speed;
@@ -55,22 +51,22 @@ void swamp_monster_apply_damage_pal(Moby *moby)
         strength = moby_update_aim_target_strength_pal(moby, target_effect);
         if (target_effect != 0 && 0.0f < strength) {
             if (moby->group != MOBY_NO_GROUP && vars->first_arm != -1) {
-                cls = *(u16 *)(*(u8 **)(target_effect + 0x20) + 0xAA);
+                cls = *(u16 *)((u8 *)target_effect->source + 0xAA);
                 effect_value = (cls == 0xCE4 || cls == 0xCE5) ? 50 : 0;
-                for (group_entry = g_group_list_table[moby->group];
-                     moby->group != MOBY_NO_GROUP && moby->group <= g_swamp_monster_thresholds[0] && group_entry != 0 &&
-                     ((group_entry != 0 && (short)group_entry[-1] >= 0) || group_entry == g_group_list_table[moby->group]);
+                for (group_entry = g_moby_group_lists_l01[moby->group];
+                     moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l01[0] && group_entry != 0 &&
+                     ((group_entry != 0 && (short)group_entry[-1] >= 0) || group_entry == g_moby_group_lists_l01[moby->group]);
                      group_entry++) {
                     entity = D_L01_001B255C_sda[0] + ((*group_entry & 0x7FFF) << 8);
                     if (entity == 0)
                         break;
                     record = moby_get_target_info(entity);
                     if (record != 0) {
-                        *(u16 *)(record + 6) = effect_value;
-                        *(f32 *)record = *(f32 *)record - strength;
-                        record[0x17] = vars->info.hit_kind;
-                        *(s32 *)(record + 0x18) = (s32)vars->info.attacker;
-                        *(u16 *)(record + 0x1C) = vars->info.attack_time;
+                        record->hit_timer = effect_value;
+                        record->health = record->health - strength;
+                        record->hit_kind = vars->info.hit_kind;
+                        *(s32 *)&record->attacker = vars->info.attacker;
+                        record->attack_time = vars->info.attack_time;
                     }
                     entity->hit_slot = MOBY_NO_HIT;
                 }

@@ -6,9 +6,9 @@
 #include "vector_math.h"
 #include "structs/camera.h"
 
-extern CameraSystem g_camera_l10_state;
-extern unsigned char *g_smoke_particle_colors;
-extern unsigned char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+extern CameraSystem g_camera_l10;
+extern unsigned char *g_spinning_particle_bytes_l10;
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* Throws out one dark puff of smoke from the object, flying away at a random angle. The
    radius sets how far and how fast it goes. */
@@ -19,8 +19,8 @@ void part_spawn_dark_smoke_radius(Moby *object, int joint, float radius) {
     unsigned char *data;
 
     vec_copy(initial, object->position);
-    heading = fast_arc_tan(g_camera_l10_state.pos[0] - object->position[0],
-                            g_camera_l10_state.pos[1] - object->position[1]);
+    heading = fast_arc_tan(g_camera_l10.pos[0] - object->position[0],
+                            g_camera_l10.pos[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);
@@ -39,6 +39,6 @@ void part_spawn_dark_smoke_radius(Moby *object, int joint, float radius) {
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
         data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
-        particle->texture = g_smoke_particle_colors[1];
+        particle->texture = g_spinning_particle_bytes_l10[1];
     }
 }

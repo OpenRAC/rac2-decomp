@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -15,8 +16,8 @@ typedef struct RacerDraw2Vars {
     /* 0x3C */ f32 unk_3C;
 } RacerDraw2Vars;
 
-extern char g_default_quad[] __attribute__((sda));
-extern char g_camera_l04_position[];
+extern Vec4 g_zero_vector_alt __attribute__((sda));
+extern CameraSystem g_camera_l04;
 extern void part_compute_ribbon_point_offset(void *, void *, void *);
 
 /* Draws the trail behind the object: up to 30 points, each the previous one less the drifting
@@ -49,7 +50,7 @@ void racer_draw_trail(Moby *obj)
     if (vars->point_count < 3)
         return;
     set_identity_matrix(cam);
-    head.q = *(VecQuad *)g_default_quad;
+    head.q = g_zero_vector_alt.q;
     point_count = vars->point_count;
     if (point_count > 30)
         point_count = 30;
@@ -71,7 +72,7 @@ void racer_draw_trail(Moby *obj)
             t = 0.0f;
         FastVecSub(&d, &pts[i + 1], &pts[i]);
         tangent.q = (VecQuad)d.q;
-        FastVecSub(&d, g_camera_l04_position, &pts[i]);
+        FastVecSub(&d, g_camera_l04.pos, &pts[i]);
         eye.q = (VecQuad)d.q;
         FastVecCross(&normal, &eye, &tangent);
         vec_scale_to_length(left_point, &normal, t);
@@ -80,8 +81,8 @@ void racer_draw_trail(Moby *obj)
         add_vectors(&d, left_point, &pts[i]);
     }
     pkt.tex0 = GetEffectTextureDescriptor(0x16);
-    pkt.tex1 = 0xFF9000000260ULL;
-    pkt.alpha = 0x8000000048ULL;
+    pkt.tex1 = GS_TEX1_SMOOTH;
+    pkt.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     pkt.clamp = GS_CLAMP_REPEAT;
     pkt.uv[0][0] = 0.5f;
     pkt.uv[1][0] = 0.7f;

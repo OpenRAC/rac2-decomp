@@ -6,7 +6,6 @@
 
 
 #include "pvars/projectile4.h"
-#include "pvars/projectile_trail_impact.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 

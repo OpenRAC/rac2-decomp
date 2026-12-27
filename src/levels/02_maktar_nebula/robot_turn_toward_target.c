@@ -9,9 +9,9 @@
 /* Same aim routine as AimAtGroupEntityInConeL02, with this enemy's group and tuning data.
  * Keep the list guard and block order to preserve the target-position copy. */
 
-extern u16 *g_entity_group_lists[];
+extern u16 *g_moby_group_lists_l02[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
-extern int g_group_max_index __attribute__((sda));
+extern int g_moby_group_count_l02 __attribute__((sda));
 extern float g_robot_aim_distance_limit __attribute__((sda));
 extern float g_robot_aim_tolerance_degrees __attribute__((sda));
 extern float g_robot_turn_angle_degrees __attribute__((sda));
@@ -29,9 +29,9 @@ int robot_turn_toward_target(Moby *self) {
 
     if (state->group == -1)
         return 0;
-    for (list_entry = g_entity_group_lists[state->group];
-         (state->group & 0xFF) != 0xFF && state->group <= g_group_max_index && list_entry != 0 &&
-         ((list_entry != 0 && (s16)list_entry[-1] >= 0) || list_entry == g_entity_group_lists[state->group]);
+    for (list_entry = g_moby_group_lists_l02[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l02 && list_entry != 0 &&
+         ((list_entry != 0 && (s16)list_entry[-1] >= 0) || list_entry == g_moby_group_lists_l02[state->group]);
          list_entry++) {
         target = (char *)D_L02_001B359C_1[0] + ((*list_entry & 0x7FFF) << 8);
         if (target == 0)

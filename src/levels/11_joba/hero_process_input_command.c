@@ -9,7 +9,7 @@
 
 
 extern int g_current_map_index __attribute__((sda));
-extern int g_arena_l11_active_flag __attribute__((sda));
+extern int g_arena_active_l11 __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
 
 /* Reads the newest button command and sets the hero's attack, jump, cancel and hover flags. It then starts the matching hero state, such as a swing, a jump or a glide. */
@@ -45,7 +45,7 @@ void hero_process_input_command(void)
         if (g_hero.on_burning_ground && active &&
             (g_hero.state.current != HERO_STATE_BURN_JUMP || g_hero.past_jump_apex)) {
             if (g_hero.health.hp) { hero_l11_set_move_state(HERO_STATE_BURN_JUMP,1); return; }
-            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_l11_active_flag) { hero_l11_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
+            if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l11) { hero_l11_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
             if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_l11_set_move_state(HERO_STATE_BURN_DEATH,1); return; }
             hero_l11_set_move_state(HERO_STATE_DYING,1); return;
         }

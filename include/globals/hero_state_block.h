@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/vector.h"
 
-/* The record of g_camera_l07_state: hero struct fields. */
+/* The record of g_camera_l07: hero struct fields. */
 typedef struct HeroStateBlock {
     /* 0x000 */ u8 pad_000[0x148];
     /* 0x148 */ f32 unk_148;

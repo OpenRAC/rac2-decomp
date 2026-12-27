@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -45,34 +46,33 @@ typedef struct MoverState {
     u8 tailAC[1];
 } MoverState;
 
-extern u8 g_sound_state[];
-extern SwampPatrolPositions *g_swamp_patrol_positions __attribute__((sda));
+extern SwampPatrolPositions *g_cuboids_l01 __attribute__((sda));
 
 #define CLEAR_SOUND() { \
     int id = state->sound; \
     if (id != -1) { \
-        u8 *slot = g_sound_state + id * 0x70; \
-        if (*(MoverObject **)(slot + 0x88) == object && slot[0x74]) \
+ \
+        if (g_sound_state.voices[id].moby == object && g_sound_state.voices[id].state) \
             snd_stop_voice(id); \
     } \
     state->sound = -1; \
 }
 
 #define KEEP_SOUND() { \
-    u8 *slot = g_sound_state + state->sound * 0x70; \
-    if (*(MoverObject **)(slot + 0x88) != object || !slot[0x74]) \
+ \
+    if (g_sound_state.voices[state->sound].moby != object || !g_sound_state.voices[state->sound].state) \
         state->sound = snd_play_from_class_bank(0, 4, object, 0x9EA); \
 }
 
 #define INTERPOLATE() { \
     weight = 1.0f - FastCos(state->t * PI); \
     weight *= 0.5f; \
-    FastVecSub(delta, g_swamp_patrol_positions[state->target].position, state->homePos); \
+    FastVecSub(delta, D_L01_001B264C[state->target].position, state->homePos); \
     FastVecScale(delta, delta, weight); \
     FastVecAdd(object->pos, state->homePos, delta); \
-    object->rot[2] = math_move_angle_toward_target(state->homeRot[2], g_swamp_patrol_positions[state->target].inverse[3].f[2], weight); \
-    object->rot[1] = math_move_angle_toward_target(state->homeRot[1], g_swamp_patrol_positions[state->target].inverse[3].f[1], weight); \
-    object->rot[0] = math_move_angle_toward_target(state->homeRot[0], g_swamp_patrol_positions[state->target].inverse[3].f[0], weight); \
+    object->rot[2] = math_move_angle_toward_target(state->homeRot[2], D_L01_001B264C[state->target].inverse[3].f[2], weight); \
+    object->rot[1] = math_move_angle_toward_target(state->homeRot[1], D_L01_001B264C[state->target].inverse[3].f[1], weight); \
+    object->rot[0] = math_move_angle_toward_target(state->homeRot[0], D_L01_001B264C[state->target].inverse[3].f[0], weight); \
 }
 
 /* Moves a platform between its home spot and a target spot. It waits, glides there, waits again and glides back, with a sound while it moves. */

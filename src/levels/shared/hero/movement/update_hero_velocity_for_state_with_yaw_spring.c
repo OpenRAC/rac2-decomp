@@ -41,17 +41,17 @@ typedef struct BouncingProjectileVars {
 extern unsigned char g_bouncing_weapon_index;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_projectile_model_ref __attribute__((sda));
-extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
-extern CollisionHit g_collision_result;
+extern int g_ripple_surfaces_l00 __attribute__((sda)), g_ripple_surface_count_l00 __attribute__((sda));
+extern CollisionHit g_collision_hit_l00;
 extern int CollLine(void *, void *, int, void *, void *);
 extern void RippleDisturb(int, int, int, float, float, float, float);
 
-extern char g_path_l07_table[];
+extern char g_paths_l07[];
 extern void path_sample_position();
 
-extern int g_hero_l07_lock_flag MACRO_ADDR;
+extern int g_spherical_world_l07 MACRO_ADDR;
 extern float g_hero_speed_scale MACRO_ADDR;
-extern CameraSystem g_camera_l07_state;
+extern CameraSystem g_camera_l07;
 extern void cam_offset_point_by_side_direction(VecQuad *, VecQuad *, float);
 extern void cam_set_view_space_vector_length(void *, const void *, float);
 extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
@@ -150,7 +150,7 @@ void UpdateHeroVelocityForStateWithYawSpring(void)
             }
         }
         g_hero.ground_speed = g_hero.motion.flat_speed;
-    } else if (state == HERO_STATE_BOUNCE_JUMP && g_hero_l07_lock_flag == 0) {
+    } else if (state == HERO_STATE_BOUNCE_JUMP && g_spherical_world_l07 == 0) {
         hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
         g_hero.ground_speed = 0.0f;
     } else {
@@ -164,8 +164,8 @@ void UpdateHeroVelocityForStateWithYawSpring(void)
             oldHeading = g_hero.motion.move_yaw;
             qcopy(&local, (VecQuad *)g_hero.motion.move_dir);
             if (g_hero.locked_on != 0) {
-                g_hero.motion.move_yaw = g_camera_l07_state.rot[2];
-                qcopy((VecQuad *)g_hero.motion.move_dir, g_camera_l07_state.matrix[0]);
+                g_hero.motion.move_yaw = g_camera_l07.rot[2];
+                qcopy((VecQuad *)g_hero.motion.move_dir, g_camera_l07.matrix[0]);
             }
             hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
             if (g_hero.locked_on != 0) {
@@ -205,7 +205,7 @@ int table_run_entry_by_index(int index)
 
     if (index == -1)
         return -1;
-    entry = *(char **)(g_path_l07_table + index * 4);
+    entry = *(char **)(g_paths_l07 + index * 4);
     if (entry == 0)
         return -1;
     path_sample_position(entry);
@@ -241,7 +241,7 @@ void bouncing_l07_projectile_update(Moby *obj) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -253,14 +253,14 @@ void bouncing_l07_projectile_update(Moby *obj) {
         if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_ripple_object, g_ripple_param, 1,
+            RippleDisturb(g_ripple_surfaces_l00, g_ripple_surface_count_l00, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->unk_14 = 1;
             vec_clear_128(ctx);
             ctx->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
-            frame.position.f[2] = g_collision_result.point.f[2];
+            frame.position.f[2] = g_collision_hit_l00.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
                 effect[0x23] = 0x70;
@@ -277,30 +277,30 @@ void bouncing_l07_projectile_update(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the &g_collision_result record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_hit_l00 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Moby *model;
             Moby *hit;
-            hit = g_collision_result.moby;
+            hit = g_collision_hit_l00.moby;
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
-                    model = g_collision_result.moby;
+                    model = g_collision_hit_l00.moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &g_collision_result.point);
-                        reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
+                        qcopy(obj->position, &g_collision_hit_l00.point);
+                        reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                        vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                     }
                 }
             } else {
-                if (g_collision_result.surface >= 1) {
+                if (g_collision_hit_l00.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &g_collision_result.point);
-                    reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
+                    qcopy(obj->position, &g_collision_hit_l00.point);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                 }
             }
         }
@@ -338,7 +338,7 @@ void bouncing_projectile_update_counted(Moby *obj) {
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_weapon_l00_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_table_l00[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -348,30 +348,30 @@ void bouncing_projectile_update_counted(Moby *obj) {
     frame.packet.strength = 1;
     ctx->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        hit = g_collision_result.moby;
+        hit = g_collision_hit_l00.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
-                model = g_collision_result.moby;
+                model = g_collision_hit_l00.moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &g_collision_result.point;
+                        void *source = &g_collision_hit_l00.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                 }
             }
         } else {
-            if (g_collision_result.surface > 0) {
+            if (g_collision_hit_l00.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &g_collision_result.point);
-                reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
+                qcopy(position, &g_collision_hit_l00.point);
+                reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer)) {
@@ -387,25 +387,25 @@ void bouncing_projectile_update_counted(Moby *obj) {
     }
 }
 
-extern unsigned short *g_moby_l07_group_lists[];
+extern unsigned short *g_moby_group_lists_l07[];
 
-extern unsigned char *g_moby_l07_array[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l07[] __attribute__((sda));
 
-extern int g_entity_group_count[] __attribute__((sda));
+extern int g_moby_group_count_l07[] __attribute__((sda));
 
 /* Returns the first entity of the group's id list whose state byte is 1, or 0. */
 unsigned char *moby_find_active_in_group(int group) {
     unsigned short *p;
-    unsigned char *e;
+    Moby *e;
 
-    for (p = g_moby_l07_group_lists[group];
-         (unsigned char)group != 0xFF && group <= g_entity_group_count[0] && p != 0 &&
-         ((short)p[-1] >= 0 || p == g_moby_l07_group_lists[group]);
+    for (p = g_moby_group_lists_l07[group];
+         (unsigned char)group != 0xFF && group <= g_moby_group_count_l07[0] && p != 0 &&
+         ((short)p[-1] >= 0 || p == g_moby_group_lists_l07[group]);
          p++) {
-        e = g_moby_l07_array[0] + ((*p & 0x7FFF) << 8);
+        e = &g_moby_pool_start_l07[0][*p & 0x7FFF];
         if (e == 0)
             break;
-        if (e[0x20] == 1)
+        if (e->state == 1)
             return e;
     }
     return 0;

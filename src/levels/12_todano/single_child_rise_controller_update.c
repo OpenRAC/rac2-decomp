@@ -15,8 +15,8 @@ extern void part_spawn_masked_debris(char *, s32, f32 *, f32, f32, f32, f32, u8)
 
 /* level 12 data reached through $gp (small-data) */
 extern int g_current_map_index __attribute__((sda));
-extern u8 *g_moby_list_start MACRO_ADDR;
-extern u8 *g_moby_list_start;
+extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
+extern Moby *g_moby_pool_start_l12;
 extern int g_rise_controller_duration __attribute__((sda));
 
 /* level 12 data reached absolutely: out of the $gp window */
@@ -60,7 +60,7 @@ void single_child_rise_controller_update(Moby *self)
     }
     case 1:
         if (vars->f0 != -1) {
-            if (linked_moby_is_finished(g_moby_list_start + (vars->f0 << 8)) == 0)
+            if (linked_moby_is_finished(&g_moby_pool_start_l12[vars->f0]) == 0)
                 return;
         }
         self->state = 2;
@@ -73,7 +73,7 @@ void single_child_rise_controller_update(Moby *self)
         self->position[2] = self->position[2] + vars->f4;
         index = vars->f0;
         if (index != -1) {
-            u8 *base = g_moby_list_start;
+            u8 *base = g_moby_pool_start_l12;
             ((Moby *)base)[index].position[2] += vars->f4;
         }
         if (vars->f8 + 8.0f < self->position[2])
@@ -84,7 +84,7 @@ void single_child_rise_controller_update(Moby *self)
     case 2:
         if (fast_dec_word_timer(&vars->fC) != 0)
             return;
-        moby_set_state((u8 *)self, 3, -1);
+        moby_set_state(self, 3, -1);
         vars->fC = g_rise_controller_duration;
         return;
 
@@ -92,18 +92,18 @@ void single_child_rise_controller_update(Moby *self)
         u16 raw_id;
 
         if (fast_dec_word_timer(&vars->fC) != 0) {
-            u8 *child = (u8 *)g_moby_list_start + (vars->f0 << 8);
+            Moby *child = &g_moby_pool_start_l12[vars->f0];
             f32 offset[4];
 
-            SpawnExplosion(child + 0x10, 2.0f, 1, 0xE, 0xA, 0xF, 0xA, 0x14, 1, 1, 1, 0, 0, 20.0f);
+            SpawnExplosion((unsigned char *)child->position, 2.0f, 1, 0xE, 0xA, 0xF, 0xA, 0x14, 1, 1, 1, 0, 0, 20.0f);
             self->collision = 0;
             self->flags = (self->flags | 0x41) & 0xEFFF;
             linked_moby_trigger_burst(child);
-            vec_scale_to_length(offset, ((char *)self->rot_rows[0]), -PER_SEC(6));
-            part_spawn_masked_debris((char *)self, 0x3F, offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+            vec_scale_to_length(offset, (self->rot_rows[0]), -PER_SEC(6));
+            part_spawn_masked_debris(self, 0x3F, offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             if (vars->f0 != -1) {
-                ((Moby *)g_moby_list_start)[vars->f0].flags &= 0xEFFF;
-                DeleteMoby(g_moby_list_start + (vars->f0 << 8));
+                ((Moby *)(u8 *)g_moby_pool_start_l12)[vars->f0].flags &= 0xEFFF;
+                DeleteMoby(&g_moby_pool_start_l12[vars->f0]);
             }
         raw_id = (u16)self->uid;
         if (raw_id & 1) {
@@ -119,7 +119,7 @@ Destroy:
         DeleteMoby(self);
         } else if (vars->fC == g_rise_controller_duration / 2) {
             if (vars->f0 != -1)
-                ((Moby *)g_moby_list_start)[vars->f0].state = 4;
+                ((Moby *)(u8 *)g_moby_pool_start_l12)[vars->f0].state = 4;
         }
         return;
 

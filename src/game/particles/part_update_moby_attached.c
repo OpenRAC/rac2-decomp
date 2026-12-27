@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "structs/particles/moby_attached.h"
 #include "vector_math.h"
@@ -11,7 +12,7 @@ typedef struct {
     f32 matrix[3][4];
 } CameraEye;
 
-extern CameraEye g_camera_eye_state;
+extern CameraEye g_camera_eye;
 
 
 /* Updates a particle that stays at an offset from a moby or one of its joints, a little towards the camera. It can
@@ -59,8 +60,8 @@ void part_update_moby_attached(Particle *particle)
             FastVecAdd(place, place, work.v[0]);
             position = place;
             if (attachment->spins_with_view) {
-                FastVecSub(work.v[1], position, g_camera_eye_state.eye);
-                particle->spin = FloatToInt(FastVecDot(work.v[1], g_camera_eye_state.matrix) * 6.0f);
+                FastVecSub(work.v[1], position, g_camera_eye.eye);
+                particle->spin = FloatToInt(FastVecDot(work.v[1], g_camera_eye.matrix) * 6.0f);
             }
             /* BUG: work.v[1], the way from the camera, is only set by the block above. */
             if (attachment->fades_by_facing) {
@@ -82,7 +83,7 @@ void part_update_moby_attached(Particle *particle)
         qcopy(place, attachment->offset);
         position = place;
     }
-    FastVecSub(work.v[0], g_camera_eye_state.eye, position);
+    FastVecSub(work.v[0], g_camera_eye.eye, position);
     vec_scale_to_length(work.v[0], work.v[0], attachment->to_camera);
     FastVecAdd(position, position, work.v[0]);
 }

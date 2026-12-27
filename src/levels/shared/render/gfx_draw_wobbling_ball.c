@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -15,7 +16,7 @@ typedef struct GfxDraw20Vars {
 /* Level counterpart of gfx_draw_distortion_ring; the vector clear takes one register,
    as in the matched boot unit. */
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern int g_ball_gs_flag_a __attribute__((sda));
 extern int g_ball_gs_flag_b __attribute__((sda));
 extern int g_ball_gs_flag_c __attribute__((sda));
@@ -44,7 +45,7 @@ void gfx_draw_wobbling_ball(Moby *object)
     up.q = 0;
     up.f[2] = 1.0f;
     packet.tex0 = GetEffectTextureDescriptor(g_ball_texture_id);
-    packet.tex1 = 0xFF9000000260LL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     flags = (long long)g_ball_gs_flag_a;
     flags |= (long long)g_ball_gs_flag_b << 2;
     flags |= (long long)g_ball_gs_flag_c << 4;
@@ -52,7 +53,7 @@ void gfx_draw_wobbling_ball(Moby *object)
     flags |= (long long)g_ball_gs_flag_e << 32;
     packet.alpha = flags;
     packet.clamp = GS_CLAMP_REPEAT;
-    FastVecSub(matrix, g_camera_l00_position, object->position);
+    FastVecSub(matrix, g_camera_l00.pos, object->position);
     vec_scale_to_length(matrix, matrix, 1.0f);
     FastVecCross(&matrix[1], matrix, &up);
     vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);

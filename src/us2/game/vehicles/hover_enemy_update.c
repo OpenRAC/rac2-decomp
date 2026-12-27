@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -20,13 +22,10 @@ extern int fast_dec_word_timer(void *);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
 
-extern int g_spark_slot_pool MACRO_ADDR;
-extern char *moby_get_target_info(void *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void moby_set_state(void *, int, int);
-extern float g_coll_ground_height;
 
-extern char g_default_effect_vector[16] MACRO_ADDR;
+extern Vec4 g_zero_vector MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
 extern void DeleteMoby(void *);
@@ -49,68 +48,21 @@ extern void moby_wobble(float, float, char *, char *, float, char *);
 /* One of the twelve 0xA0-byte records at *g_spark_slot_pool that spark_update_targeted steps for their
    owner: the boot counterpart of the level records effect_update_spark_slots updates. */
 
-extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
-extern void QueueMobyImpact(char *target, void *packet);
-extern void part_spawn_hit_sparks(void *pos, int count, int mode);
-
-extern char F669d6320_D_001BAFC0[];
-
-extern void F669d6320_FUN_00282F20(void *out, void *in, float scale);
-
-extern void F669d6320_FUN_00282CC0(void *out, void *in1, void *in2);
-
-extern int F669d6320_FUN_002761F8(void *a, void *b, int mode, void *self, int flag);
-
-extern void F669d6320_FUN_00282D30(void *out, void *in, float scale);
-
-extern void F5a19df7a_FUN_002FC560(unsigned int a, unsigned long b);
-
-extern void F5a19df7a_FUN_0031E2A0(char *p);
-
-extern void F5a19df7a_FUN_0031E560(char *p);
-
-extern s32 F5a19df7a_FUN_002A7820(int a, int b);
-
-extern float F5a19df7a_FUN_002A7940(void);
-
-extern void F5a19df7a_FUN_0031EB00(char *a, int b, float e, char *c, float f, int d, int g);
-
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
-
 /* The four 16-byte blocks the record carries and scales. */
-#ifndef RAC2_T_BLOCK_0031A340
-#define RAC2_T_BLOCK_0031A340
-#endif
 
 /* The 240-byte record gfx_draw_facing_glow_quad builds: a scaled matrix, a colour, the
    looked-up handle, the fixed fields and the two computed vectors. */
-#ifndef RAC2_T_LOC_0031A340
-#define RAC2_T_LOC_0031A340
-#endif
 
 /* The state block whose +0x140 holds the position the record is built around. */
-#ifndef RAC2_T_STATE_001B5200
-#define RAC2_T_STATE_001B5200
-#endif
-
-extern CameraSystem g_active_camera;
 
 extern int moby_dispatch_action_by_kind(char *, char *);
-extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void SetDeathBits_us2(void *, int, int);
 extern void DeleteMoby(void *);
-extern int moby_turn_toward_target_and_step(void *, void *, float);
-extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-extern char *g_path_table[];
+extern LevelPath *g_paths[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
-extern void changeMode3173Six(void *, int, int) __asm__("func_002A7750");
 
-extern int FastDecTimer(void *);
-extern void moby_bob(char *, float, float, char *, float, char *);
 extern void moby_wobble(float, float, char *, char *, float, char *);
 
 /* A moby's per-frame update: pvars at moby+0x68, a switch on moby+0x95, a switch on the state at
@@ -125,11 +77,11 @@ void hover_enemy_update_us2(Moby *moby)
     f32 axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
     HoverEnemyVars *pvars = moby->pvars;
-    char *dive_target;
+    Moby *dive_target;
     Moby *volley_target;
     Moby *shot_target;
     f32 *aim_point;
-    s32 *path;
+    LevelPath *path;
     int sound_id;
     int alert_when_waiting, alert_when_moving, hit_flags, final_state;
     float dive_ground_height, descend_height, min_height, height, height_above_ground, swoop_height, swoop_clearance, shot_anim_frame, dot, swipe_anim_frame, volley_anim_frame, sx, sy, sz;
@@ -249,7 +201,7 @@ void hover_enemy_update_us2(Moby *moby)
     case HOVER_ENEMY_DROPS:
         dive_target = pvars->aim.moby;
         pvars->air_frames += 1;
-        if (dive_target != 0) {
+        if ((char *)dive_target != 0) {
             moby_turn_toward_position(moby, dive_target, &pvars->turn_velocity, 0.001f, 0.01f, 0.1f);
             math_spring_float_to_goal(&moby->rot[1], 0.0f, &pvars->tilt_velocity, PER_SEC(1), 0.0f, PER_SEC(4));
             math_spring_float_to_goal(moby->rot, 0.0f, &pvars->tilt_velocity, PER_SEC(1), 0.0f, PER_SEC(4));
@@ -357,7 +309,7 @@ void hover_enemy_update_us2(Moby *moby)
                 moby_set_state(moby, HOVER_ENEMY_TURNS, -1);
                 if (moby->next_seq != 7)
                     anim_start_blended(moby, 7, 0, 6);
-            } else if (g_hero.damage_source_moby == (u8 *)moby || math_random_int_below(6) == 1) {
+            } else if (g_hero.damage_source_moby == moby || math_random_int_below(6) == 1) {
                 moby_set_state(moby, HOVER_ENEMY_CLAWS, -1);
                 if (moby->next_seq != 0x10)
                     anim_start_blended(moby, 0x10, 0, 7);
@@ -379,7 +331,7 @@ void hover_enemy_update_us2(Moby *moby)
             }
             if (moby_is_target_outside_turn_limit(moby, 10.0f) != 0) {
                 FastVecSub(to_target, aim_point, muzzle_pos);
-                qcopy(aim_dir, g_default_effect_vector);
+                qcopy(aim_dir, &g_zero_vector);
                 aim_dir[0] = 1.0f;
                 matrix_mul_vec3(aim_dir, aim_dir, moby->rot_rows);
                 FastVecCross(axis, aim_dir, to_target);
@@ -426,11 +378,11 @@ void hover_enemy_update_us2(Moby *moby)
             if (IsPointInCuboid(g_hero.motion.pos, pvars->start_area) != 0)
                 pvars->launched = 1;
         } else {
-            path = (s32 *)g_path_table[pvars->launch_path];
-            math_step_value_toward_target(&pvars->path_position, &pvars->path_velocity, (f32)(*path - 1), PER_SEC_SQ(50), PER_SEC_SQ(5), PER_SEC(20));
-            path_sample_position(path, 0, moby->position, moby->rot, 0, pvars->path_position);
+            path = g_paths[pvars->launch_path];
+            math_step_value_toward_target(&pvars->path_position, &pvars->path_velocity, (f32)(path->count - 1), PER_SEC_SQ(50), PER_SEC_SQ(5), PER_SEC(20));
+            path_sample_position((int *)path, 0, moby->position, moby->rot, 0, pvars->path_position);
             euler_rotation_basis(moby->rot_rows, moby->rot);
-            if ((f32)(*path - 1) <= pvars->path_position)
+            if ((f32)(path->count - 1) <= pvars->path_position)
                 moby_set_state(moby, HOVER_ENEMY_SHOOTS, HOVER_ENEMY_FIGHTS);
         }
         break;
@@ -472,7 +424,7 @@ void hover_enemy_update_us2(Moby *moby)
             sx = math_random_float_range(1.0f, 1.5f) * 210000.0f;
             sy = math_random_float_range(0.2f, 0.4f) * 210000.0f;
             sz = math_random_signed_float_range(0.0f, 0.1f);
-            part_spawn_gravity_fade(muzzle_pos, g_default_effect_vector, 4, 0x808080, 9, 0x4F, 0, 0, sx, sy, sz);
+            part_spawn_gravity_fade(muzzle_pos, &g_zero_vector, 4, 0x808080, 9, 0x4F, 0, 0, sx, sy, sz);
         }
         break;
     }

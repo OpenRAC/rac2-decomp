@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/snapper.h"
@@ -20,32 +22,31 @@
 
 extern CheckpointState g_level_l17_checkpoint;
 
-extern s32 g_path_l17_table[];
+extern LevelPath *g_paths_l17[];
 
-extern s32 g_flash_frame_counter __attribute__((sda));
+extern s32 g_level_frame_count_l17 __attribute__((sda));
 
-extern s32 g_moby_l17_pool __attribute__((sda));
+extern s32 g_moby_pool_start_l17 __attribute__((sda));
 
-extern s32 g_aim_hit_result;
+extern CollisionHit g_collision_hit_l17;
 
 /* Slowly pulses the object between two colours (moby class 2363). */
 void color_pulse_update(Moby *moby)
 {
-    f32 t = (f32)(g_flash_frame_counter % 150) * (1.0f / 150.0f);
+    f32 t = (f32)(g_level_frame_count_l17 % 150) * (1.0f / 150.0f);
     f32 ang = (t + t) * PI;
 
     if (ang > PI)
         ang = ang - (2 * PI);
-    moby->glow_color = FastTweenColor(0x80464646u, 0x80828282u,
+    moby->glow_color = FastTweenColor(0x80464646, 0x80828282,
                                       (FastSin(ang) + 1.0f) * 0.5f);
 }
 
-typedef int TI128 __attribute__((mode(TI)));
 
 /* A 16-byte vector: the engine's helpers take and return these, and the copies between
    them are quadword moves. */
 typedef union {
-    TI128 q;
+    VecQuad q;
     struct {
         f32 x;
         f32 y;
@@ -57,7 +58,7 @@ typedef union {
 /* Converts the point into the moby's local frame (using the rows at moby+0xC0) and returns 1 if
    it is within limit_x of the moby along local x and within limit_y along local y, else 0.
    Height is ignored. */
-s32 coll_is_point_inside_bounds(Moby *moby, TI128 *point, f32 limit_y, f32 limit_x) {
+s32 coll_is_point_inside_bounds(Moby *moby, VecQuad *point, f32 limit_y, f32 limit_x) {
     WordVec point_copy[1];
     WordVec to_local[4];
     WordVec local_offset[1];
@@ -82,7 +83,7 @@ extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
 void fan_l17_update(Moby *moby)
 {
     FanVars *vars = moby->pvars;
-    TI128 here __attribute__((aligned(16)));
+    VecQuad here __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
 
     vars->full_speed = g_fan_var_value;
@@ -114,7 +115,7 @@ void fan_l17_update(Moby *moby)
             moby->state = 1;
             break;
         }
-        here = *(TI128 *)&g_hero.motion;
+        here = *(VecQuad *)&g_hero.motion;
         if (coll_is_point_inside_bounds(moby, &here, 60.0f, 2.5f)) {
             ApproachValue(&vars->speed, vars->full_speed * (1.0f / 60.0f), vars->full_speed * 0.0011111113f);
         } else {
@@ -128,8 +129,8 @@ void fan_l17_update(Moby *moby)
     }
     if (moby->state != 3) {
         if (moby->position[2] <= g_hero.motion.pos[2]) {
-            *(TI128 *)dir = *(TI128 *)&g_hero.motion;
-            if (coll_is_point_inside_bounds(moby, (TI128 *)dir, vars->limit_y, vars->limit_x)) {
+            vec_copy(dir, &g_hero.motion);
+            if (coll_is_point_inside_bounds(moby, dir, vars->limit_y, vars->limit_x)) {
                 moby->state = 2;
                 return;
             }
@@ -140,22 +141,16 @@ void fan_l17_update(Moby *moby)
     }
 }
 
-extern u16 *g_group_l17_member_table[];
+extern u16 *g_moby_group_lists_l17[];
 
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
    expands absolute (`lui $r` / `lw $r,%lo($r)`), as retail has it in this -G0 unit; the limit
    word is loaded in a branch delay slot, so there it becomes the `$gp` form. The pool base is
-   the word g_moby_l17_pool declared above as an int, reached here as a pointer under a second
+   the word g_moby_pool_start_l17 declared above as an int, reached here as a pointer under a second
    name. */
 extern u8 *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
-extern s32 g_max_l17_group_id[] __attribute__((sda));
+extern s32 g_moby_group_count_l17[] __attribute__((sda));
 
-/* The object's state record up to the group word and the word stored beside it. */
-typedef struct {
-    u8 pad[0x43C];
-    s32 group;
-    s32 mode;
-} L17GroupState;
 
 /* Walks the id list of the state's group and sets the state's mode word to 0x57 for every id
    that has an entity, stopping at the first that has none. */
@@ -165,9 +160,9 @@ void grulch_activate_group_members(Moby *moby)
     u16 *group_ids;
     u8 *entity;
 
-    for (group_ids = g_group_l17_member_table[state->group];
-         (state->group & 0xFF) != 0xFF && state->group <= g_max_l17_group_id[0] && group_ids != 0 &&
-         ((group_ids != 0 && (s16)group_ids[-1] >= 0) || group_ids == g_group_l17_member_table[state->group]);
+    for (group_ids = g_moby_group_lists_l17[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l17[0] && group_ids != 0 &&
+         ((group_ids != 0 && (s16)group_ids[-1] >= 0) || group_ids == g_moby_group_lists_l17[state->group]);
          group_ids++) {
         entity = D_L17_001B2C1C_base[0] + ((*group_ids & 0x7FFF) << 8);
         if (entity == 0)
@@ -178,7 +173,7 @@ void grulch_activate_group_members(Moby *moby)
 
 /* Updates the creature's animation and counts up a frame counter. */
 void grulch_update_animation(Moby *moby) {
-    GrulchVars *vars = (s32)moby->pvars;
+    GrulchVars *vars = moby->pvars;
 
     gfx_update_color_fade(moby, (s32)vars + 0x50);
     fast_dec_word_timer((int)&vars->bark_delay);
@@ -196,7 +191,7 @@ void grulch_update_animation(Moby *moby) {
 
 int ClaimNearestObjectSlot(Moby *object)
 {
-    char *base = (char *)g_moby_l17_pool;
+    char *base = g_moby_pool_start_l17;
     int index = ((char *)object - base) >> 8;
     SnapperVars *state = object->pvars;
     int other;
@@ -237,10 +232,10 @@ int ClaimNearestObjectSlot(Moby *object)
 /* Gives up the shared slot if this object is the one holding it. */
 void grulch_release_slot(Moby *moby)
 {
-    SnapperVars *vars = (s32)moby->pvars;
+    SnapperVars *vars = moby->pvars;
     s32 *slot = vars->group_leader;
 
-    if (*slot == ((s32)moby - g_moby_l17_pool) >> 8) {
+    if (*slot == ((s32)moby - g_moby_pool_start_l17) >> 8) {
         *slot = -1;
         *(s32 *)((s32)vars->group_state) = 0;
     }
@@ -249,8 +244,8 @@ void grulch_release_slot(Moby *moby)
 /* Picks a random point on the object's path that is more than 3 units away from it. */
 s32 grulch_pick_random_path_point(Moby *moby) {
     s32 point_index;
-    s32 path = g_path_l17_table[((SnapperVars *)moby->pvars)->path];
-    s32 point_count = *(s32 *)path;
+    LevelPath *path = g_paths_l17[((SnapperVars *)moby->pvars)->path];
+    s32 point_count = path->count;
     s32 attempts = 0;
 
     do {
@@ -258,7 +253,7 @@ s32 grulch_pick_random_path_point(Moby *moby) {
 
         point_index = math_random_int_below(point_count);
         offset = (point_index << 4) + 0x10;
-        if (vec_distance_xy((int)moby->position, path + offset) > 3.0f) {
+        if (vec_distance_xy((int)moby->position, (s32)((u8 *)path + offset)) > 3.0f) {
             return point_index;
         }
     } while (++attempts < 5);
@@ -267,11 +262,11 @@ s32 grulch_pick_random_path_point(Moby *moby) {
 
 /* Tells whether the way to the target is clear (1 if nothing blocks it). */
 s32 grulch_is_target_reachable(Moby *moby) {
-    SnapperVars *vars = (s32)moby->pvars;
+    SnapperVars *vars = moby->pvars;
 
     if (CollLine((int)moby->position, (int)vars->aim.position, 0, moby, 0) == 0)
         return 1;
-    return g_aim_hit_result == (s32)vars->aim.moby;
+    return g_collision_hit_l17.moby == (s32)vars->aim.moby;
 }
 
 extern unsigned char g_moby_nibble_table[], g_grulch_reachable_flag, g_game_flag_table[];

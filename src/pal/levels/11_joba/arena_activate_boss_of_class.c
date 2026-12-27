@@ -4,9 +4,9 @@
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 
-extern u8 *g_group_id_lists[];
+extern u8 *g_moby_group_lists_l11[];
 
-extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
+extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
 
 extern void joba_rail_reset_pal(u8 *);
 
@@ -24,14 +24,14 @@ u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
     if (index == 0xFF) {
         return 0;
     }
-    list = g_group_id_lists[index];
+    list = g_moby_group_lists_l11[index];
     if (list == 0) {
         return 0;
     }
     cursor = (u16 *)list;
     do {
         u16 value = *cursor & 0x7FFF;
-        record = g_moby_l11_table + (value << 8);
+        record = &g_moby_pool_start_l11[value];
 
         if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED &&
             record->oclass == id && record->state == 1) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "pvars/arachnoid.h"
 #include "structs/moby.h"
@@ -18,7 +19,6 @@ extern void joba_enemy_reset(void *), joba_enemy_set_counters_one(void *), joba_
 extern int arena_launch_fighter_toward_target(s32, void *);
 extern s32 arena_get_fighter_count(s32);
 extern char *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
-extern u8 g_hero_l11_position[];
 extern f32 g_joba_attack_min_value __attribute__((sda));
 extern f32 g_joba_attack_max_value __attribute__((sda));
 extern f32 g_joba_orbit_radius __attribute__((sda));
@@ -29,7 +29,6 @@ extern f32 g_joba_height_offset __attribute__((sda));
 extern s32 g_joba_max_fighter_count __attribute__((sda));
 extern f32 g_joba_state_value_a __attribute__((sda));
 extern f32 g_joba_state_value_b __attribute__((sda));
-extern f32 g_joba_damage_threshold __attribute__((sda));
 extern s32 g_joba_move_frame_count __attribute__((sda));
 extern f32 g_joba_move_distance __attribute__((sda));
 extern f32 g_joba_height_tolerance __attribute__((sda));
@@ -86,7 +85,7 @@ void joba_enemy_update_state_machine(Moby *self) {
                 self->anim_speed = g_joba_state_value_b;
             }
         }
-        if (math_fabs(*(f32 *)((u8 *)g_hero_l11_position + 8) - self->position[2]) < g_joba_height_tolerance) moby_set_state(self,5,-1);
+        if (math_fabs(g_hero.motion.pos[2] - self->position[2]) < g_joba_height_tolerance) moby_set_state(self,5,-1);
         else if (target_distance > g_joba_attack_min_value && target_distance < g_joba_attack_max_value) joba_enemy_choose_attack_state(self);
         break;
     /* Fly to the other height while the moby angle turns half a circle; the distance from the
@@ -159,7 +158,7 @@ void joba_enemy_update_state_machine(Moby *self) {
             if (arena_get_fighter_count(((s32)self->parent)) >= g_joba_max_fighter_count || self->state_time>g_joba_charge_frame_limit) {
                 SetAnimation(self,6,0,10); self->command=2;
             }
-            if (math_fabs(*(f32 *)((u8 *)g_hero_l11_position + 8)-self->position[2]) < g_joba_height_tolerance) moby_set_state(self,5,-1);
+            if (math_fabs(g_hero.motion.pos[2]-self->position[2]) < g_joba_height_tolerance) moby_set_state(self,5,-1);
             break;
         case 2:
             if (self->anim_flags&MOBY_ANIM_ENDED) joba_enemy_return_state(self);

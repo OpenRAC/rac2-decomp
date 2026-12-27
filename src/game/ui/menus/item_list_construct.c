@@ -25,7 +25,7 @@ void item_list_init(UiItemList *object, UiPool *argument)
 {
     object->pool = argument;
     if (argument) {
-        int *allocation = ui_use_cell((void *)16, pool_alloc_cell(argument));
+        int *allocation = ui_use_cell(16, pool_alloc_cell(argument));
         object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;

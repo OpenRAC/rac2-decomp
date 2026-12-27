@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/gs_packet.h"
 /* gfx_draw_light_quads_us2, the v2.00 copy of DrawLightQuads: the same C, with an early return when
    g_ground_shadow_count is 0 and GetEffectTextureDescriptor becoming tex_get_effect_descriptor_us2. */
 /* Adapted from RAC1 draw_light_quads (src/game/draw.c). */
@@ -25,9 +26,9 @@ void gfx_draw_light_quads_us2(void) {
         return;
     }
     pkt[1] = tex_get_effect_descriptor_us2(0);
-    pkt[2] = 0xFF9000000260;
+    pkt[2] = GS_TEX1_SMOOTH;
     pkt[0] = 5;
-    pkt[3] = 0x8000000044;
+    pkt[3] = GS_BLEND_MIX | GS_BLEND_FIXED(128);
     for (j = 0; j < 4; j++) {
         uv[j][0] = ((FRow *)&g_quad_uv_rows)[j].v[2];
         uv[j][1] = ((FRow *)&g_quad_uv_rows)[j].v[3];

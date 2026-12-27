@@ -7,7 +7,7 @@
 #include "game/hero.h"
 
 /* The same table from its first end field; retail reaches these through an absolute address. */
-extern float g_hero_anim_range_table[][4] MACRO_ADDR;
+extern float g_hero_walk_speed_ranges[][4] MACRO_ADDR;
 extern Vec4f animation_ranges[2] SDATA(D_L00_001A7DA8);
 extern int g_hero_anim_offset_table[2][2] SDATA(D_L00_001A7DC8);
 
@@ -41,7 +41,7 @@ void hero_update_walk_anim_speed(void)
         old = g_hero.state.step;
         start = animation_ranges[old].x * PER_SEC(1);
         before_range = time < start;
-        if (before_range || g_hero_anim_range_table[old][0] * PER_SEC(1) < time) {
+        if (before_range || g_hero_walk_speed_ranges[old][0] * PER_SEC(1) < time) {
             if (before_range) {
                 if (time < start) {
                     do {
@@ -49,7 +49,7 @@ void hero_update_walk_anim_speed(void)
                     } while (time < animation_ranges[g_hero.state.step].x * PER_SEC(1));
                 }
             } else {
-                while (g_hero_anim_range_table[g_hero.state.step][0] * PER_SEC(1) < time) g_hero.state.step++;
+                while (g_hero_walk_speed_ranges[g_hero.state.step][0] * PER_SEC(1) < time) g_hero.state.step++;
             }
             if (g_hero.state.step < 0) g_hero.state.step = 0;
             if (g_hero.state.step > 1) g_hero.state.step = 1;

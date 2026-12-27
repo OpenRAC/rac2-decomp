@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
@@ -17,13 +18,13 @@ int moby_step_at_own_position_factor(Moby *owner, float factor)
 }
 
 
-extern char g_collision_hit[];
+extern CollisionHit g_collision_hit;
 
 /* Looks for ground under the object and stores what it found (slope, ground object, surface) in the controller. */
 void coll_find_ground_below_object(Moby *self, MoveController *ctl, float factor)
 {
     Vec4 v, t;
-    char *data;
+    CollisionHit *data;
     int hit;
 
     qcopy(&v, self->position);
@@ -37,12 +38,12 @@ void coll_find_ground_below_object(Moby *self, MoveController *ctl, float factor
     }
     hit = CollLine(&v, &t, 0, self, 0);
     if (hit) {
-        data = g_collision_hit;
-        ctl->ground_height = *(float *)(data + 0x28);
-        ctl->ground_moby = *(void **)(data + 0x18);
-        *(void * *)&ctl->ground_shape = *(void **)(data + 0x1C);
+        data = &g_collision_hit;
+        ctl->ground_height = data->point.f[2];
+        ctl->ground_moby = data->moby;
+        *(void * *)&ctl->ground_shape = (void *)data->surface;
         ctl->ground_material = GetCollHitMaterial();
-        vec_scale_to_length(ctl->ground_normal, data + 0x40, 1.0f);
+        vec_scale_to_length(ctl->ground_normal, data->normal.i, 1.0f);
     } else {
         ctl->ground_height = 0.0f;
         ctl->ground_moby = 0;
@@ -55,10 +56,10 @@ void coll_find_ground_below_object(Moby *self, MoveController *ctl, float factor
 
 /* Checks the ground object under the controller against the object and sets a flag if they touch. */
 void coll_check_ground_object_touch(Moby *first, MoveController *second) {
-    void *target = second->ground_moby;
-    if (target != 0 && moby_transform_point_and_rotation_by_parent(first, target, first->position, first->rot, first->position, first->rot) != 0)
+    Moby *target = second->ground_moby;
+    if ((void *)target != 0 && moby_transform_point_and_rotation_by_parent(first, target, first->position, first->rot, first->position, first->rot) != 0)
         second->result |= 0x40;
 }
 
 /* Returns the movement controller of an object. */
-void *moby_get_controller(Moby *moby) { return ((MobyBlocks *)moby->pvars)->move; }
+MoveController *moby_get_controller(Moby *moby) { return ((MobyBlocks *)moby->pvars)->move; }

@@ -77,10 +77,10 @@ void timed_state_effect_update(Moby *object) {
                 snd_stop_voice(handle);
         }
         state->handle = -1;
-        PlayMobySound(1, 0, (char *)object);
+        PlayMobySound(1, 0, object);
         DeleteMoby(object);
     } else {
         if ((u8 *)g_sound_state.voices[state->handle].moby != object || !g_sound_state.voices[state->handle].state)
-            state->handle = PlayMobySound(0, 4, (char *)object);
+            state->handle = PlayMobySound(0, 4, object);
     }
 }

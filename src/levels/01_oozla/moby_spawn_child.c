@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/checkpoint.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -14,9 +15,9 @@
 extern CheckpointState g_level_l01_state;
 extern CheckpointState g_level_l01_checkpoint;
 
-extern u8 *g_moby_l01_table;
+extern Moby *g_moby_pool_start_l01;
 
-extern u32 g_group_list_table[];
+extern u32 g_moby_group_lists_l01[];
 
 extern float g_l01_moby_scale_factor __attribute__((sda));
 
@@ -71,18 +72,18 @@ void muckdweller_flag_group(s32 index)
 {
     u16 *id_ptr;
     u32 slot;
-    u8 *base;
+    Moby *base;
     Moby *entry;
 
     if (index == -1)
         return;
-    slot = g_group_list_table[index];
+    slot = g_moby_group_lists_l01[index];
     if (slot == 0)
         return;
     id_ptr = (u16 *)slot;
-    base = g_moby_l01_table;
+    base = g_moby_pool_start_l01;
     do {
-        entry = base + ((*id_ptr & 0x7FFF) << 8);
+        entry = (unsigned char *)&base->bsphere[((*id_ptr & 0x7FFF)) * 64];
         if ((s8)entry->state >= 0 && entry->oclass == MOBY_CLASS_MUTANT_MUCKDWELLER)
             *(u16 *)(entry->pvars + 0x3DA) = 1;
     } while (*(s16 *)id_ptr++ >= 0);
@@ -92,7 +93,7 @@ extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
 typedef struct { u8 flags[256]; } MissionFlags;
-extern MissionFlags g_mission_flags __attribute__((sda));
+extern MissionFlags g_mission_flags_l01 __attribute__((sda));
 
 /* Records a moby (mission byte +0xB0, save id +0xB2) in the current and checkpoint
    collected[] tables; same shape as RAC1's helga_update tail. */
@@ -113,7 +114,7 @@ void level_record_moby_collected(Moby *moby)
         g_level_l01_state.mobys.gone[moby->uid] = moby->mission + 2;
         if (moby->mission == MISSION_NONE) goto record;
         group = moby->mission;
-        if (!(g_mission_flags.flags[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
+        if (!(g_mission_flags_l01.flags[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
         record:
             g_level_l01_checkpoint.mobys.gone[moby->uid] = moby->mission + 2;
         }
@@ -133,18 +134,6 @@ extern void part_spawn_water_splash(void *, int, int, int);
 extern void part_l01_spawn_burst(void *);
 
 /* The moby's vars (+0x68). */
-typedef struct {
-    u8 pad[0x50];
-    int mode;
-    int parentIndex;
-    int hitIndex;
-    int childIndex;
-    int persistent;
-    int linkIndex;
-    int linkCount;
-    u8 unknown6c[4];
-    int soundIndex;
-} HandlerState;
 
 /* Per-state update: state 0 initialises by mode, 1 runs the mode's behaviour, 2 finishes.
    A persistent moby (save id at +0xB2) counts itself in the level's 3-bit collection
@@ -168,7 +157,7 @@ void bursting_pod_update(Moby *moby)
                 (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
                  (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
                 if (state->child_index != -1)
-                    DeleteMoby(g_moby_l01_table + (state->child_index << 8));
+                    DeleteMoby(&g_moby_pool_start_l01[state->child_index]);
                 DeleteMoby(moby);
                 return;
             }
@@ -180,7 +169,7 @@ void bursting_pod_update(Moby *moby)
             moby->draw_dist = 0x3FF;
             moby->update_dist = 255;
             if (state->parent_index != -1) {
-                Moby *parent = g_moby_l01_table + (state->parent_index << 8);
+                Moby *parent = &g_moby_pool_start_l01[state->parent_index];
                 if (parent) {
                     if (parent->pvars && *(int *)(parent->pvars + 0xC8))
                         anim_start_immediate(moby, 6, 0);
@@ -207,7 +196,7 @@ void bursting_pod_update(Moby *moby)
             break;
         }
         if (state->parent_index != -1) {
-            linked_moby = g_moby_l01_table + (state->parent_index << 8);
+            linked_moby = &g_moby_pool_start_l01[state->parent_index];
             if (linked_moby) {
                 moby->frame = linked_moby->frame;
                 moby->next_frame = linked_moby->next_frame;
@@ -256,7 +245,7 @@ void bursting_pod_update(Moby *moby)
                 if (state->sound_index == -1 && !math_random_int_below(89))
                     state->sound_index = PlayMobySound(0, 0, moby);
                 {
-                    int detected = moby_get_hit(moby, 0x10001, 0);
+                    Impact *detected = moby_get_hit(moby, 0x10001, 0);
                     flag = 0;
                     if (detected) {
                         flag = 1;
@@ -291,7 +280,7 @@ void bursting_pod_update(Moby *moby)
         case 3:
             moby->collision = 0;
             if (state->parent_index != -1) {
-                linked_moby = g_moby_l01_table + (state->parent_index << 8);
+                linked_moby = &g_moby_pool_start_l01[state->parent_index];
                 if (!linked_moby || linked_moby->state == MOBY_FREE || linked_moby->state == MOBY_DELETED) {
                     level_record_moby_collected(moby);
                 } else {

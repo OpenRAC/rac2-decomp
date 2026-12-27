@@ -1,15 +1,16 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 
-struct RotorPath {
+typedef struct RotorPath {
     int count;
     char pad04[12];
     float points[0][4];
-};
-struct RotorState {
+} RotorPath;
+typedef struct RotorState {
       char pad00[0x35];
       u8 f35;
       char pad36[0x1A];
@@ -22,7 +23,7 @@ struct RotorState {
       int choices[4][4];
       char pad2F0[0x30];
       int path_index;
-      struct RotorPath *path;
+      RotorPath *path;
       char pad328[8];
       int records[10];
       int linked;
@@ -37,33 +38,32 @@ struct RotorState {
       u16 toggle;
       char pad37C[4];
       u8 disabled[10];
-};
-struct RotorAxis {
+} RotorState;
+typedef struct RotorAxis {
     float x, y, z;
     int w;
-};
-struct RotorObject {
+} RotorAxis;
+typedef struct RotorObject {
       char pad00[0x10];
       float pos[4];
       u8 mode;
       char pad21[0x13];
       u16 flags;
       char pad36[0x32];
-      struct RotorState *state;
+      RotorState *state;
       char pad6C[0x4C];
       int fB8;
       char padBC[4];
-      struct RotorAxis basis[3];
-};
-extern struct RotorPath *g_path_l11_table[];
-extern int g_moby_l11_table __attribute__((sda));
-#define ROTOR_RECORD(index) ((struct RotorObject *)(g_moby_l11_table + ((index) << 8)))
+      RotorAxis basis[3];
+} RotorObject;
+extern LevelPath *g_paths_l11[];
+extern int g_moby_pool_start_l11 __attribute__((sda));
+#define ROTOR_RECORD(index) ((RotorObject *)(D_L11_001B359C + ((index) << 8)))
 #define LISTED_RECORD(obj, i) ROTOR_RECORD((obj)->state->records[i])
 extern void joba_shot_init(char *, void *, int, int, void *, void *, int, float, float);
-extern struct RotorPath *g_path_l11_table[];
 
 /* Emits a projectile from the next enabled record, with a fifteen-frame delay. */
-void chain_creature_fire_projectile_pal(struct RotorObject *obj)
+void chain_creature_fire_projectile_pal(RotorObject *obj)
 {
     float pos[4];
     float matrix[4][4];
@@ -71,7 +71,7 @@ void chain_creature_fire_projectile_pal(struct RotorObject *obj)
     float velocity[4];
     float jitter[4];
     float to_target[4];
-    struct RotorState *state = obj->state;
+    RotorState *state = obj->state;
     char *projectile;
 
     if (state->projectile_index == -1)

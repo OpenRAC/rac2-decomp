@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -6,35 +7,11 @@
 #include "game/particles.h"
 
 #include "structs/vector.h"
-extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
-extern unsigned char g_contact_hit_flag MACRO_ADDR;
-extern unsigned char g_bolt_multiplier MACRO_ADDR;
-extern int g_hero_height_zone_active MACRO_ADDR;
-extern float g_hero_airborne_speed_limit MACRO_ADDR;
-typedef struct {
-    u8  unk_00;
-    u8  unk_01;
-    u8  unk_02;
-    u8  unk_03;
-    u32 unk_04;
-    u8  unk_08;
-    u8  unk_09;
-    u16 unk_0A;
-    u32 unk_0C;
-    VecQuad unk_10;
-    u8  pad20[0xC];
-    f32 unk_2C;
-    VecQuad unk_30;
-} L04Spawned;
+extern float g_disturb_grid_params_l04 MACRO_ADDR, g_surface_box_origin_y_l04 MACRO_ADDR;
 typedef struct {
     VecQuad v;
 } L04Vector;
-extern u32 g_part_tex_sparkle;
 extern u32 g_part_tex_streak;
-extern u8 *g_part_tex_joint_follow[];
-extern f32 g_water_texture_coords[];
-extern f32 g_water_base_texture_coords[];
-extern s32 g_water_scroll_flags[];
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];
@@ -56,31 +33,30 @@ extern u16 g_particle_fade_out_timers[];
 extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
-extern u32 g_running_total __attribute__((sda));
 
 /* Spawns a streak particle (record kind 0x5F) that trails back from a position along a direction (PAL). */
 void *part_spawn_streak_pal(void *position, void *direction, u32 duration, f32 width) {
-    L04Spawned *particle = (L04Spawned *)(u32)part_alloc(0x5F);
+    Particle *particle = (u32)part_alloc(0x5F);
     L04Vector *streak;
     f32 trail[4];
 
     if ((u32)particle != 0) {
-        particle->unk_04 = 0x7F003CFF;
-        particle->unk_0C = 0x7F003CFF;
-        particle->unk_09 = (u8)(FloatToInt(2.0f) + 0x20);
-        particle->unk_03 = 0x48;
-        particle->unk_01 = 3;
-        streak = (L04Vector *)((u8 *)particle + 0x30);
-        particle->unk_02 = *(u8 *)g_part_tex_streak;
+        particle->color = 0x7F003CFF;
+        *(u32 *)&particle->size = 0x7F003CFF;
+        particle->draw_range = (u8)(FloatToInt(2.0f) + 0x20);
+        particle->blend = 0x48;
+        particle->shape = 3;
+        streak = (L04Vector *)&particle->data[16];
+        particle->texture = *(u8 *)g_part_tex_streak;
         streak->v = *(VecQuad *)direction;
         *(f32 *)((u8 *)streak + 0xC) = width;
-        particle->unk_10 = *(VecQuad *)position;
-        vec_scale_to_length(trail, (f32 *)streak, 0.5f);
-        FastVecSub((f32 *)((u8 *)particle + 0x20), (f32 *)position, trail);
-        particle->unk_0A = (u16)duration;
-        *(f32 *)((u8 *)particle + 0x1C) = 0.005f;
-        particle->unk_08 = (u8)(particle->unk_0A - 4);
-        particle->unk_2C = 1.0f;
+        vec_copy(particle->position, position);
+        vec_scale_to_length(trail, streak, 0.5f);
+        FastVecSub((float *)particle->data, position, trail);
+        particle->timer = (u16)duration;
+        particle->position[3] = 0.005f;
+        particle->spin = (u8)((u16)particle->timer - 4);
+        *(f32 *)&particle->data[12] = 1.0f;
     }
     return (u32)particle;
 }

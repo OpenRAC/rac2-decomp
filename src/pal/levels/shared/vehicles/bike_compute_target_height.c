@@ -5,21 +5,6 @@
 
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_lap[] __attribute__((sda));
-typedef struct {
-    char pad000[0x274];
-    s16 unk_274;
-    char pad276[6];
-    float unk_27C;
-    char pad280[0x298 - 0x280];
-    float target_height;
-    char pad29C[0x2A8 - 0x29C];
-    float base_height;
-    char pad2AC[0x314 - 0x2AC];
-    int unk_314;
-    int anim_frame;
-    char pad31C[0x34C - 0x31C];
-    int unk_34C;
-} HeightState;
 
 /* Computes the target height offset from the base height, scaled by how far height is above or below base. */
 void bike_compute_target_height_pal(void *object, HoverbikeRacerVars *state, float height, float base,

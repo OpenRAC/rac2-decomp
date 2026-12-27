@@ -14,7 +14,7 @@ void moby_store_attached_pos(Moby *moby, u8 *in_pos)
         u8 *result = vars->platform_offset;
 
         FastVecSub(result, in_pos, vars->target->position);
-        vec_transform_by_object_or_given((void *)vars->target, result, result, 0);
+        vec_transform_by_object_or_given(vars->target, result, result, 0);
         return;
     }
     qcopy(vars->platform_offset, in_pos);

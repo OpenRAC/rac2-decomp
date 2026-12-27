@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/collision.h"
@@ -13,7 +15,7 @@
 
 extern Moby *g_moby_list_head __attribute__((sda));   /* the first moby of the moby list */
 extern float g_nearest_search_range;                        /* the search range */
-extern char g_camera_eye_state[];                       /* the camera position */
+extern CameraSystem g_camera;
 extern CollisionHit g_collision_hit;
 
 
@@ -29,19 +31,19 @@ Moby *FindNearestEligibleTarget(Moby *self)
 
     nearest = g_nearest_search_range;
     while (moby != 0) {
-        if ((moby->oclass == 0xCB5 /* moby class 3253 */ || moby->oclass == 0x12EA /* moby class 4842 */) && moby->state != 2) {
+        if ((moby->oclass == MOBY_CLASS_FLASHING_RING || moby->oclass == MOBY_CLASS_HIT_SPARK) && moby->state != 2) {
             int accept;
 
             qcopy(sphere, moby->position);
             sphere[3] = 0.5f;
-            if (fast_bsphere_check(sphere, *(float *)(((char *)moby->pvars) + 8)) != -1) {
+            if (fast_bsphere_check(sphere, *(float *)((moby->pvars) + 8)) != -1) {
                 accept = 1;
-                if (CollLine(g_camera_eye_state, moby->position, 6, moby, 0)) {
+                if (CollLine((char *)g_camera.pos, moby->position, 6, moby, 0)) {
                     Moby *hit = (Moby *)g_collision_hit.moby;
 
-                    if (hit == 0 || (hit->oclass != 0xCB5 && g_hero.moby != hit))
+                    if (hit == 0 || (hit->oclass != MOBY_CLASS_FLASHING_RING && g_hero.moby != hit))
                         accept = 0;
-                    if (moby->oclass == 0x12EA &&
+                    if (moby->oclass == MOBY_CLASS_HIT_SPARK &&
                         vec_distance_xy(g_collision_hit.point.f, moby->position) < 1.0f)
                         accept = 1;
                 }

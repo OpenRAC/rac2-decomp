@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/render.h"
 /* chain_creature_draw_ribbon: skips set entries in the 13-byte flag table at state+0x380,
@@ -20,7 +21,7 @@
 #include "structs/moby.h"
 #include "pvars/chain_creature.h"
 #include "structs/vector.h"
-extern char g_camera_l11_position[];
+extern CameraSystem g_camera_l11;
 extern float g_chain_creature_ribbon_alpha_min __attribute__((sda));
 extern float g_chain_creature_ribbon_length_a __attribute__((sda));
 extern float g_chain_creature_ribbon_length_b __attribute__((sda));
@@ -53,8 +54,8 @@ void chain_creature_draw_ribbon(Moby *obj) {
         vec_scale_to_length(inset,inset,g_chain_creature_ribbon_inset);
         FastVecAdd(end,end,inset);
         FastVecSub(span,end,start);
-        FastVecSub(a,end,g_camera_l11_position);
-        FastVecSub(b,start,g_camera_l11_position);
+        FastVecSub(a,end,(char *)g_camera_l11.pos);
+        FastVecSub(b,start,(char *)g_camera_l11.pos);
         FastVecCross(a,a,span);
         FastVecCross(b,b,span);
         vec_scale_to_length(a,a,g_chain_creature_ribbon_length_a);

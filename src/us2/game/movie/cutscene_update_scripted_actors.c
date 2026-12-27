@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -22,7 +23,7 @@ extern int g_loader_state_word MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_requested_game_mode MACRO_ADDR;
-extern float g_screen_fade MACRO_ADDR;
+extern float g_black_fade MACRO_ADDR;
 extern void scene_update_backdrop_quads(void);
 extern void moby_spawn_model_parts(void);
 extern int scene_load_chunk_data(int);
@@ -48,18 +49,18 @@ int cutscene_update_scripted_actors_us2(void)
     }
     game_reset_frame_counters();
     scene_update_backdrop_quads();
-    fade = g_screen_fade - 0.34f;
+    fade = g_black_fade - 0.34f;
     g_scene_playback_state.tick++;
     g_scene_playback_state.frame++;
-    g_screen_fade = fade;
+    g_black_fade = fade;
     if (fade < 0.0f)
-        g_screen_fade = 0.0f;
+        g_black_fade = 0.0f;
     if (g_scene_playback_state.frame >= g_scene_playback_state.wait)
         snd_resume_music_stream();
 
     skip = 0;
     done = g_scene_playback_state.frame >= g_scene_playback_state.end;
-    if (g_scene_playback_state.frame >= 18 && g_screen_fade == 0.0f) {
+    if (g_scene_playback_state.frame >= 18 && g_black_fade == 0.0f) {
         if ((g_player_stats.enabled || g_player_stats.has_double_bolts_2 || g_loader_state_word || g_current_map_index <= 0)
             && (g_pad_state.pressed & PAD_START))
             skip = 1;
@@ -105,7 +106,7 @@ int cutscene_update_scripted_actors_us2(void)
             }
             actor->bounds_frame = 255;
             refresh_moby_spatial_bounds(actor);
-            if (actor->oclass == 0) {
+            if (actor->oclass == MOBY_CLASS_RATCHET) {
                 g_hero.moby = actor;
                 stub_empty_16(actor, 1);
             }

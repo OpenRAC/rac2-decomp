@@ -130,7 +130,7 @@ void item_l23_give_trigger_update(Moby *moby)
                 char *link_record = g_trigger_l23_link_table + (vars->link << 7);
                 level_capture_checkpoint_state(link_record + 0x30, link_record + 0x70);
             } else
-                level_capture_checkpoint_state(((char *)moby->position), ((char *)moby->rot));
+                level_capture_checkpoint_state((moby->position), (moby->rot));
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);

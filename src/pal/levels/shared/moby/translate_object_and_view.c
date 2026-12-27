@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -32,20 +33,19 @@ typedef struct {
     char pad40[0x30];
     MoveState *state;              
 } MoveObject;
-extern int g_hero_locked_flag[] __attribute__((sda));
-extern CameraMoveState g_camera_move_state;
-extern int g_coll_grid_limit;
+extern int g_spherical_world_l00[] __attribute__((sda));
+extern CameraSystem g_camera_l00;
 
 /* Moves the object, its state's vectors and the view by the input step. While the hero
    stands on the same moby (hero +0x33C), a rise of that moby's height (+0x18) since the
    last frame raises the step's height. Then the step's component along the axis at
-   g_camera_move_state + 0x30 goes to the view's vector at +0x10, and in hero states 11 and 12
+   g_camera_follow_state_l00 + 0x30 goes to the view's vector at +0x10, and in hero states 11 and 12
    the off-axis part is cancelled again with the vector at +0x80 scaled by +0xA4. */
 void TranslateObjectAndView_pal(MoveObject *object, VecQuad *input)
 {
     VecQuad delta, projected, correction, remainder;
     VecQuad *step = &delta;
-    CameraMoveState *cam = &g_camera_move_state;
+    CameraMoveState *cam = (CameraMoveState *)g_camera_l00.follow.pos;
     MoveState *state = object->state;
     MoveView *view = &state->view;
     Moby *ground;
@@ -54,7 +54,7 @@ void TranslateObjectAndView_pal(MoveObject *object, VecQuad *input)
     delta = *input;
     ground = g_hero.ground_moby;
     if (ground != 0) {
-        if (g_hero_locked_flag[0] == 0) {
+        if (g_spherical_world_l00[0] == 0) {
             if (g_hero.magnet_mode == 0) {
                 if (ground == view->ground) {
                     height = ground->position[2] - view->ground_height;
@@ -83,7 +83,7 @@ void TranslateObjectAndView_pal(MoveObject *object, VecQuad *input)
     FastVecAdd(&view->v10, &view->v10, &projected);
     if (g_hero.magnet_mode == 0 &&
         !(g_hero.ground_moby != 0 && (((Moby *)g_hero.ground_moby))->oclass == 0x22D &&
-          g_coll_grid_limit < 26))
+          g_camera_l00.water_frames < 26))
         object->state->f1E0 = ((float *)step)[3];
     if ((unsigned int)(g_hero.state.current - 11) < 2) {
         MoveState *next = object->state;

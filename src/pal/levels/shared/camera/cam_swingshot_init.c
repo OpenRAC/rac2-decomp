@@ -4,7 +4,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 typedef struct SetupBlendView {
     unsigned int word0;
     float value4;
@@ -17,17 +17,17 @@ typedef struct SetupBlendView {
 void cam_swingshot_init_pal(unsigned char *object)
 {
     TargetCameraState *data=*(unsigned char **)(object+0x70);
-    unsigned char *part=&data->follow;
+    TargetCameraFollow *part=&data->follow;
     TargetCameraState *updated;
     unsigned char *tracking;
     unsigned char *translation;
-    unsigned char *matrix;
-    *(float *)(part+0x4C)=1.5f;
-    *(float *)(part+0x48)=0.20943953f;
-    *(float *)(part+0x58)=0.0017453295f;
-    *(float *)(part+0x5C)=-0.0043633236f;
-    *(int *)(part+0x40)=0;
-    *(void **)(part+0x44)=(void *)g_hero.moby;
+    Camera *matrix;
+    part->look_height=1.5f;
+    part->unk_48=0.20943953f;
+    part->unk_58=0.0017453295f;
+    part->unk_5C=-0.0043633236f;
+    part->use_hero_moby_yaw=0;
+    part->hero_moby=(void *)g_hero.moby;
     {
         unsigned char *settings=*(unsigned char **)(object+0x70)+0xA0;
         *(float *)settings=4.64f;
@@ -55,30 +55,30 @@ void cam_swingshot_init_pal(unsigned char *object)
     updated=*(unsigned char **)(object+0x70);
     tracking=&updated->yaw;
     *(int *)(tracking+4)=0;
-    matrix=g_camera_l00_state.previous;
+    matrix=g_camera_l00.previous;
     translation=object+0x30;
-    qcopy(translation,matrix+0x30);
+    qcopy(translation,matrix->pos);
     qcopy(object,matrix);
-    qcopy(object+0x10,matrix+0x10);
-    qcopy(object+0x20,matrix+0x20);
+    qcopy(object+0x10,matrix->basis[1]);
+    qcopy(object+0x20,matrix->basis[2]);
     qcopy(object+0x40,object);
     *(short *)(object+0x7E)=0;
     if((unsigned int)(g_hero.state.current-0x2B)<2) {
-        *(float *)(part+0x30)=FastCos(g_hero.swing_yaw);
-        *(float *)(part+0x34)=FastSin(g_hero.swing_yaw);
-        *(int *)(part+0x38)=0;
+        part->dir[0]=FastCos(g_hero.swing_yaw);
+        part->dir[1]=FastSin(g_hero.swing_yaw);
+        *(int *)&part->dir[2]=0;
         updated->yaw=g_hero.swing_yaw;
         *(void **)(tracking+8)=(void *)g_hero.swing_target_moby;
     } else {
         unsigned char *direction=data->follow.dir;
         FastVecSub(direction,g_hero.grapple_target->position,translation);
-        *(int *)(part+0x38)=0;
-        *(int *)(part+0x3C)=0;
+        *(int *)&part->dir[2]=0;
+        *(int *)&part->dir[3]=0;
         vec_scale_to_length(direction,direction,1.0f);
-        updated->yaw=fast_arc_tan(*(float *)(part+0x30),*(float *)(part+0x34));
+        updated->yaw=fast_arc_tan(part->dir[0],part->dir[1]);
         *(void **)(tracking+8)=(void *)g_hero.grapple_target;
     }
-    g_camera_l00_state.blend.next_kind=2;
-    g_camera_l00_state.blend.phase=1;
-    g_camera_l00_state.blend.orbit.frames=50;
+    g_camera_l00.blend.next_kind=2;
+    g_camera_l00.blend.phase=1;
+    g_camera_l00.blend.orbit.frames=50;
 }

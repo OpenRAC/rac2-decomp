@@ -1,5 +1,9 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "pvars/maktar_beam_emitter.h"
 #include "pvars/message_sequence.h"
@@ -19,29 +23,29 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "structs/checkpoint.h"
+#include "structs/voice.h"
 
-extern char g_mob_list[];
+extern ScenePlaybackState g_scene_playback_state_l02;
 extern void boss_draw_joint_glow_facing_cam(void *, int);
 extern void boss_draw_joint_glow(void *, int);
 extern void boss_draw_joint_four_glow(void *);
 extern void boss_draw_joint_four_glow_facing_cam(void *);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void gfx_draw_two_layer_glow_sprite(void *, void *, float, int, int, int);
-extern char g_sound_l02_record_table[];
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern void IncrementMaktarTypeCounter(void *, int);
 extern int arena_take_enemy_quota(void *, int);
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 
-extern char g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 extern void flamethrower_robot_knock_out(Moby *);
 
 /* Sets up the actor and refreshes its three effect tracks. In state 0 it points the sub-object's
    record at +0x100, draws two byte values and a turn rate (15 to 40 degrees, negated half of the
    time) for +0x2D8, may set bit 0x8000 of the halfword at +0x34, fills the sub-object's tuning
    floats and arms it (flamethrower_robot_knock_out). In every state it then, when the actor is shown (+0x31)
-   and within 24.0 of g_camera_l02_position, starts moby_update_ground_check, rebuilds the tracks at +0x290, +0x2A0
+   and within 24.0 of g_camera_eye_l02, starts moby_update_ground_check, rebuilds the tracks at +0x290, +0x2A0
    and +0x2B0 from the matrix moby_transform_joint_point returns, and, from state 3 on, clears the carried
    record's word at +0x2C filtering by class, tests moby_apply_damage_to_object against 5 and refreshes the
    +0x2E0 handle. Retail passes the actor to moby_set_controller_speed_limits (a0 is reloaded before the call), which
@@ -85,7 +89,7 @@ void flamethrower_robot_update_common(Moby *moby) {
         flamethrower_robot_knock_out(moby);
     }
     if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, g_camera_l02_position) < 24.0f) {
+        if (fast_vec_dist(moby->position, g_camera_l02.pos) < 24.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 0x16;
         }
@@ -242,7 +246,7 @@ void blade_ball_update_targeting(Moby *moby) {
             vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
             vars->target = vars->aim.moby;
         } else {
-            if (moby->in_view != 0 && arena_take_enemy_quota(moby->parent, moby->oclass) != 0) {
+            if (moby->in_view != 0 && arena_take_enemy_quota(moby->parent, moby->oclass) != MOBY_CLASS_RATCHET) {
                 vars->was_hit = 1;
                 vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
                 vars->target = vars->aim.moby;
@@ -295,9 +299,8 @@ void blade_ball_explode(Moby *moby) {
     s32 slot = vars->slot;
 
     if (slot != -1) {
-        u8 *soundRecord = (u8 *)g_sound_l02_record_table + slot * 0x70;
 
-        if (*(u8 **)(soundRecord + 0x88) == moby && soundRecord[0x74] != 0)
+        if (g_sound_state.voices[slot].moby == moby && g_sound_state.voices[slot].state != 0)
             snd_stop_voice(slot);
     }
     vars->slot = -1;
@@ -323,12 +326,12 @@ void blade_ball_explode(Moby *moby) {
    a plain declaration splits it into two registers. */
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
-extern u8 g_message_queue[];
+extern RequestQueue g_request_queue_l02;
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 hands it to DeleteMoby when it holds no
    record at +0x68 and calls moby_set_state with 1 otherwise. Kind 1 waits for g_unlock_flag_c and the
    byte g_message_sequence_flags[4] to be clear and IsPointInCuboid to accept the index at +0xC of the
-   record, then queues the messages 0x2D, 3 and 0x2E on g_message_queue, sets the byte and calls
+   record, then queues the messages 0x2D, 3 and 0x2E on g_request_queue_l02, sets the byte and calls
    moby_set_state with 2. Kind 2 runs moby_mark_flag_and_append_to_list and snd_play_indexed with 3 and calls
    moby_set_state with 3, unless game_is_either_mode_two answers yes. */
 /* Waits for the player to reach a certain point, then plays a short series of messages once. */
@@ -345,10 +348,10 @@ void message_sequence_update(Moby *moby) {
     case 1:
         if (g_unlock_flag_c == 0 && g_message_sequence_flags[4] == 0 &&
             IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0 &&
-            req_push_queue(g_message_queue, 0x2D) != 0) {
-            req_push_queue(g_message_queue, 3);
-            req_push_queue(g_message_queue, 0x2E);
-            req_launch_queued(g_message_queue);
+            req_push_queue(&g_request_queue_l02, 0x2D) != 0) {
+            req_push_queue(&g_request_queue_l02, 3);
+            req_push_queue(&g_request_queue_l02, 0x2E);
+            req_launch_queued(&g_request_queue_l02);
             g_message_sequence_flags[4] = 1;
             moby_set_state(moby, 2, -1);
         }
@@ -375,7 +378,7 @@ extern void DrawWavyBeamToTarget(u8 *);
    by math_random_int_below(2), starts state 1 and draws the block's two phases (+4 and +0x14) with
    math_random_angle. Kind 1 keeps its slot record (the index at +0x18 of the block) alive, eases the
    block's float at +0xC to 0 or 1 by whether vec_distance_xy puts the actor farther than 64.0 from
-   g_camera_l02_position, registers DrawWavyBeamToTarget while it is nonzero, and when the entity found by
+   g_camera_eye_l02, registers DrawWavyBeamToTarget while it is nonzero, and when the entity found by
    moby_get_hit (a record whose halfword at +0xAA is 0x9C8) is within 5.0 starts state 2 and gives
    the slot up. Kind 2 only runs the common tail, which steps the two phases (FastAddRotations), puts
    0.5 * sin(phase) + the base at +8 into the actor's float at +0x18 and runs the counter at +0x10
@@ -385,7 +388,7 @@ extern void DrawWavyBeamToTarget(u8 *);
 void beam_emitter_update(Moby *moby) {
     MaktarBeamEmitterVars *vars = moby->pvars;
     Impact *hitRecord;
-    u8 *hitOwner;
+    Moby *hitOwner;
     s32 slot;
     float value;
 
@@ -409,32 +412,30 @@ void beam_emitter_update(Moby *moby) {
         if (moby->in_view != 0)
             part_throw_front_sparks(moby);
         {
-            u8 *soundRecord = (u8 *)g_sound_l02_record_table + vars->sound * 0x70;
 
-            if (*(u8 **)(soundRecord + 0x88) != moby || soundRecord[0x74] == 0)
+            if (g_sound_state.voices[vars->sound].moby != moby || g_sound_state.voices[vars->sound].state == 0)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
-        value = vec_distance_xy(moby->position, g_camera_l02_position);
+        value = vec_distance_xy(moby->position, g_camera_l02.pos);
         if (value > 64.0f)
             ApproachValue(&vars->power, 0.0f, PER_SEC(1));
         else
             ApproachValue(&vars->power, 1.0f, PER_SEC(1));
         if (vars->power != 0.0f)
-            gfx_add_draw_callback_first((void *)DrawWavyBeamToTarget, moby);
+            gfx_add_draw_callback_first(DrawWavyBeamToTarget, moby);
         hitRecord = moby_get_hit(moby, 0x10000, 0);
         if (hitRecord != 0) {
             hitOwner = hitRecord->source;
-            if (hitOwner != 0 && *(s16 *)(hitOwner + 0xAA) == 0x9C8 /* moby class 2504 */ &&
-                fast_vec_dist(moby->position, hitOwner + 0x10) < 5.0f) {
+            if (hitOwner != 0 && hitOwner->oclass == 0x9C8 /* moby class 2504 */ &&
+                fast_vec_dist(moby->position, hitOwner->position) < 5.0f) {
                 g_beam_emitter_id = 0xFFFF;
                 moby_set_state(moby, 2, -1);
                 moby->flags = (moby->flags | 0x41) & 0xEFFF;
                 moby->collision = 0;
                 slot = vars->sound;
                 if (slot != -1) {
-                    u8 *heldRecord = (u8 *)g_sound_l02_record_table + slot * 0x70;
 
-                    if (*(u8 **)(heldRecord + 0x88) == moby && heldRecord[0x74] != 0)
+                    if (g_sound_state.voices[slot].moby == moby && g_sound_state.voices[slot].state != 0)
                         snd_stop_voice(slot);
                 }
                 vars->sound = -1;
@@ -612,25 +613,24 @@ void spark_pod_update(Moby *moby) {
 /* restarts the shared effect object the level keeps at 0x1BE200 */
 /* Resets and re-arms the level's shared effect object so its effect starts again. */
 void level_reset_effect_object(void) {
-    char *p = g_mob_list;
+    ScenePlaybackState *p = &g_scene_playback_state_l02;
 
-    boss_draw_joint_glow_facing_cam(*(void **)(p + 0x198), 0);
-    boss_draw_joint_glow_facing_cam(*(void **)(p + 0x198), 1);
-    boss_draw_joint_glow(*(void **)(p + 0x198), 5);
-    boss_draw_joint_glow(*(void **)(p + 0x198), 6);
-    boss_draw_joint_four_glow(*(void **)(p + 0x198));
-    boss_draw_joint_four_glow_facing_cam(*(void **)(p + 0x198));
+    boss_draw_joint_glow_facing_cam(p->objects[3], 0);
+    boss_draw_joint_glow_facing_cam(p->objects[3], 1);
+    boss_draw_joint_glow(p->objects[3], 5);
+    boss_draw_joint_glow(p->objects[3], 6);
+    boss_draw_joint_four_glow(p->objects[3]);
+    boss_draw_joint_four_glow_facing_cam(p->objects[3]);
 }
 
 extern void path_draw_nearest_record_quad(u8 *);
 extern void DrawRadialQuadEffect(u8 *);
-extern int g_arena_state_words __attribute__((sda));
-extern char *g_moby_l02_pool __attribute__((sda));
+extern int g_current_game_mode_l02 __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 extern char g_stage_draw_callback[];
 extern int g_stage_controller_data[];
 
 typedef struct { u8 pad00[0x78]; int w78; u8 pad7C[0xB8 - 0x7C]; int wB8; } L02_Part;
-typedef struct { u8 pad00[0x30]; int mode; u8 pad34[0x198 - 0x34]; L02_Part *part; int w19C; } L02_Level;
 typedef struct { u8 pad00[4]; int ent; int armed; int ent2; } L02_CtlState;
 typedef struct { u8 pad00[0x6C]; float f6C; } L02_EntVars;
 typedef struct {
@@ -650,20 +650,20 @@ typedef struct {
 } L02_Ent;
 
 /* Controller of the level's moving entity (state byte at +0x20; the words at +0x4 and +0xC of
-   its state name two entities of the table g_moby_l02_pool). State 0 shows it (byte +0x30 = 0xFF),
-   clears the armed word at +0x8 and goes to state 1. State 1 follows g_arena_state_words: when it is 2
-   the mode of the level block g_mob_list decides. Mode 0 hands DrawRadialQuadEffect and the
+   its state name two entities of the table g_moby_pool_start_l02). State 0 shows it (byte +0x30 = 0xFF),
+   clears the armed word at +0x8 and goes to state 1. State 1 follows g_current_game_mode_l02: when it is 2
+   the mode of the level block g_scene_playback_state_l02 decides. Mode 0 hands DrawRadialQuadEffect and the
    handler at g_stage_draw_callback to the second entity and path_draw_nearest_record_quad to itself, and once
    (anim_start_blended resets the entity's mode first) pushes the first entity by -2 along its +0xD0
    axis. Mode 1 hands the two handlers to the second entity. Mode 6 does that too, then sets that
    entity's float at +0x6C to 100.0 and its flag 2, writes the colour 0x40FF00EA to three words of
    g_stage_controller_data and to the part at +0x198 of the block, and hands level_reset_effect_object to itself.
-   With g_arena_state_words not 2 it undoes the push (+2 along the axis) and clears the armed word. */
+   With g_current_game_mode_l02 not 2 it undoes the push (+2 along the axis) and clears the armed word. */
 /* Controller that switches a moving object and a nearby effect on or off depending on the current stage of the level. */
 void stage_controller_update(Moby *moby) {
     L02_CtlState *vars = moby->pvars;
-    L02_Level *level;
-    L02_Ent *target;
+    ScenePlaybackState *level;
+    Moby *target;
     float push[4];
     int color;
 
@@ -674,49 +674,49 @@ void stage_controller_update(Moby *moby) {
         vars->armed = 0;
         break;
     case 1:
-        if (g_arena_state_words != 2) {
+        if (g_current_game_mode_l02 != 2) {
             if (vars->armed != 0) {
-                target = (L02_Ent *)(g_moby_l02_pool + (vars->ent << 8));
+                target = &g_moby_pool_start_l02[vars->ent];
                 vars->armed = 0;
-                if (target->b43 != 0) {
+                if (target->next_seq != 0) {
                     anim_start_blended(target, 0, 0, 0);
-                    target->w48 = 0;
+                    *(int *)&target->anim_speed = 0;
                 }
-                vec_scale_to_length(push, target->dir, 2.0f);
-                FastVecAdd(target->pos, target->pos, push);
+                vec_scale_to_length(push, target->rot_rows[1], 2.0f);
+                FastVecAdd(target->position, target->position, push);
             }
         } else {
-            level = (L02_Level *)g_mob_list;
-            if (level->mode == 0) {
-                gfx_add_draw_callback_first(DrawRadialQuadEffect, g_moby_l02_pool + (vars->ent2 << 8));
-                gfx_add_draw_callback_first(g_stage_draw_callback, g_moby_l02_pool + (vars->ent2 << 8));
+            level = &g_scene_playback_state_l02;
+            if (level->selected == 0) {
+                gfx_add_draw_callback_first(DrawRadialQuadEffect, &g_moby_pool_start_l02[vars->ent2]);
+                gfx_add_draw_callback_first(g_stage_draw_callback, &g_moby_pool_start_l02[vars->ent2]);
                 gfx_add_draw_callback_first(path_draw_nearest_record_quad, moby);
                 if (vars->armed == 0) {
-                    target = (L02_Ent *)(g_moby_l02_pool + (vars->ent << 8));
+                    target = &g_moby_pool_start_l02[vars->ent];
                     vars->armed = 1;
-                    if (target->b43 != 1) {
+                    if (target->next_seq != 1) {
                         anim_start_blended(target, 1, 7, 0);
-                        target->w48 = 0;
+                        *(int *)&target->anim_speed = 0;
                     }
-                    vec_scale_to_length(push, target->dir, -2.0f);
-                    FastVecAdd(target->pos, target->pos, push);
+                    vec_scale_to_length(push, target->rot_rows[1], -2.0f);
+                    FastVecAdd(target->position, target->position, push);
                 }
-            } else if (level->mode == 1) {
-                gfx_add_draw_callback_first(DrawRadialQuadEffect, g_moby_l02_pool + (vars->ent2 << 8));
-                gfx_add_draw_callback_first(g_stage_draw_callback, g_moby_l02_pool + (vars->ent2 << 8));
-            } else if (level->mode == 6) {
+            } else if (level->selected == 1) {
+                gfx_add_draw_callback_first(DrawRadialQuadEffect, &g_moby_pool_start_l02[vars->ent2]);
+                gfx_add_draw_callback_first(g_stage_draw_callback, &g_moby_pool_start_l02[vars->ent2]);
+            } else if (level->selected == 6) {
                 color = 0x40FF00EA;
-                gfx_add_draw_callback_first(DrawRadialQuadEffect, g_moby_l02_pool + (vars->ent2 << 8));
-                gfx_add_draw_callback_first(g_stage_draw_callback, g_moby_l02_pool + (vars->ent2 << 8));
+                gfx_add_draw_callback_first(DrawRadialQuadEffect, &g_moby_pool_start_l02[vars->ent2]);
+                gfx_add_draw_callback_first(g_stage_draw_callback, &g_moby_pool_start_l02[vars->ent2]);
                 /* indexed, not `base + (n << 8)`: retail adds the shifted index first */
-                ((L02_Ent *)g_moby_l02_pool)[vars->ent2].vars->f6C = 100.0f;
-                ((L02_Ent *)g_moby_l02_pool)[vars->ent2].flags |= 2;
+                ((L02_Ent *)g_moby_pool_start_l02)[vars->ent2].vars->f6C = 100.0f;
+                ((L02_Ent *)g_moby_pool_start_l02)[vars->ent2].flags |= 2;
                 g_stage_controller_data[0x250 / 4] = color;
                 g_stage_controller_data[0x258 / 4] = color;
                 g_stage_controller_data[0x254 / 4] = color;
-                level->part->wB8 = level->w19C;
+                ((L02_Part *)level->objects[3])->wB8 = level->objects[4];
                 gfx_add_draw_callback_first(level_reset_effect_object, moby);
-                level->part->w78 = color;
+                ((L02_Part *)level->objects[3])->w78 = color;
             }
         }
         break;
@@ -728,7 +728,7 @@ extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 /* sda in this -G0 unit keeps the address of the ring table one `la`, retail's adjacent `lui`/`addiu`
    in the last call's setup (a plain declaration splits it and the scheduler lifts the `lui`). */
-extern char g_zero_l02_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
 
 /* A breakable placed in the world, numbered by the halfword at +0xB2. Whether it was broken before
    is kept in g_moby_nibble_table (one 1 KB table per planet, a 3-bit count in each nibble, the low bit of
@@ -739,8 +739,8 @@ extern char g_zero_l02_vector[] __attribute__((sda));
 /* A breakable object. A player attack destroys it, and the game remembers how many times it has been broken. */
 void breakable_l02_update(Moby *moby) {
     Impact *hitRecord;
-    u8 *hitOwner;
-    void *breakEffect;
+    Moby *hitOwner;
+    Moby *breakEffect;
     int id;
     int id2;    /* state 1 reads the number again into a register of its own, as retail does */
     int count;
@@ -763,11 +763,11 @@ void breakable_l02_update(Moby *moby) {
         break;
     case 1:
         hitRecord = moby_get_hit(moby, 0x10000, 0);
-        if (hitRecord != 0 && (hitOwner = hitRecord->source) != 0 && *(s16 *)(hitOwner + 0xAA) == 0x9C8 /* moby class 2504 */) {
+        if (hitRecord != 0 && (hitOwner = hitRecord->source) != 0 && hitOwner->oclass == 0x9C8 /* moby class 2504 */) {
             breakEffect = CreateMoby(0xE43 /* moby class 3651 */);
             if (breakEffect != 0)
                 moby_init_child_from_parent(breakEffect, moby);
-            part_spawn_masked_debris(moby, 0x3FFF, g_zero_l02_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris(moby, 0x3FFF, &g_zero_vector_l02, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             PlayMobySound(0, 0, moby);
             id2 = (u16)moby->uid;
             if (id2 & 1) {
@@ -786,7 +786,7 @@ void breakable_l02_update(Moby *moby) {
 }
 
 /* rac1-decomp src/core/00118A40.c: func_00119100 */
-/* Takes an argument its callers pass (e.g. r1_func_00112468) and ignores
+/* Takes an argument its callers pass (e.g. _close_r) and ignores
    it; an unused parameter costs no codegen. */
 /* Always returns -1, whatever it is given. */
 int return_minus_one(int unusedArg) {

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "globals/view_params.h"
 #include "pal_frames.h"
 #include "structs/vector.h"
 #include "enums/hero_state.h"
@@ -7,11 +9,11 @@
 #include "structs/camera.h"
 #include "globals/hud_float_params.h"
 
-extern HudFloatParams g_hud_float_params;
-extern u8 *g_launch_path_table[];
-extern CameraSystem g_camera_l00_state;
+extern ViewParams g_view_params_l00;
+extern LevelPath *g_paths_l00[];
+extern CameraSystem g_camera_l00;
 #define SDA_OBJ __attribute__((section(".sdata")))
-extern char *g_camera_def_table SDA_OBJ;
+extern char *g_camera_defs_l00 SDA_OBJ;
 
 typedef struct {
     u8 unknown00[0x20];
@@ -43,13 +45,13 @@ typedef struct {
    copies the start transform and fires the start event (PAL: 50 Hz duration). */
 void cam_path_motion_init_pal(u8 *object)
 {
-    PathConfig *data = *(PathConfig **)(g_camera_def_table + *(short *)(object + 0x84) * 32 + 0x1c);
+    PathConfig *data = *(PathConfig **)(g_camera_defs_l00 + *(short *)(object + 0x84) * 32 + 0x1c);
     MotionPrefix *motion;
     u8 *pathState;
     float *weights = data->weights;
     int accepted;
     float distance;
-    VecQuad *transform;
+    Camera *transform;
     u8 *position;
     data->active = 1;
     motion = (MotionPrefix *)(*(u8 **)(object + 0x70) + 0x40);
@@ -70,12 +72,12 @@ void cam_path_motion_init_pal(u8 *object)
     }
     accepted = 0;
     position = object + 0x30;
-    *(float *)(pathState + 0x30) = fast_arc_tan(1.0f, g_hud_float_params.scale) * 2.0f;
+    *(float *)(pathState + 0x30) = fast_arc_tan(1.0f, g_view_params_l00.fov) * 2.0f;
     if (data->initialized == 0 && data->pathIndex >= 0) {
         int i;
-        u8 *path = g_launch_path_table[data->pathIndex];
-        for (i = 0; i < *(int *)path; i++) {
-            float weight = *(float *)(path + (i << 4) + 0x1C);
+        LevelPath *path = g_paths_l00[data->pathIndex];
+        for (i = 0; i < path->count; i++) {
+            float weight = path->points[i].w;
             if (weight > 0.0f) {
                 weights[accepted] = weight;
                 if (weight > 180.0f)
@@ -83,9 +85,9 @@ void cam_path_motion_init_pal(u8 *object)
                 data->indices[accepted] = i;
                 accepted++;
             }
-            distance = fast_vec_dist((char *)(path + (i * 16 + 0x10)), (char *)(path + 0x10 + ((i + 1) % *(int *)path) * 16));
-            *(float *)(path + (i << 4) + 0x1C) = distance;
-            if (i < *(int *)path - 1)
+            distance = fast_vec_dist(&path->points[i], (char *)&path->points[((i + 1) % path->count)]);
+            path->points[i].w = distance;
+            if (i < path->count - 1)
                 motion->distance += distance;
         }
     }
@@ -93,7 +95,7 @@ void cam_path_motion_init_pal(u8 *object)
         data->speed = (motion->distance / IntToFloat(PAL_FRAMES(data->duration))) * 60.0f;
     if (data->secondPathIndex >= 0) {
         int i;
-        u8 *path = g_launch_path_table[data->secondPathIndex];
+        u8 *path = (unsigned char *)g_paths_l00[data->secondPathIndex];
         for (i = 0; i < *(int *)path; i++) {
             int byte_offset = i * 16;
             distance = fast_vec_dist((char *)(path + (byte_offset + 0x10)), (char *)(path + 0x10 + ((i + 1) % *(int *)path) * 16));
@@ -112,11 +114,11 @@ void cam_path_motion_init_pal(u8 *object)
     *(float *)(saved + 0x24) = 0.2f;
     vec_clear_128((VecQuad *)(saved + 0x30));
     }
-    transform = g_camera_l00_state.previous;
-    qcopy(position, transform + 3);
+    transform = g_camera_l00.previous;
+    qcopy(position, transform->pos);
     qcopy(object, transform);
-    qcopy(object + 0x10, transform + 1);
-    qcopy(object + 0x20, transform + 2);
+    qcopy(object + 0x10, transform->basis[1]);
+    qcopy(object + 0x20, transform->basis[2]);
     if (data->eventGate == 0)
         hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
     data->initialized = 1;

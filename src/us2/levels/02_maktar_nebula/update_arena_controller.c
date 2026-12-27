@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/level_chunks.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
@@ -68,22 +71,22 @@ extern unsigned short g_arena_fade_value __attribute__((section(".data")));
 extern int g_frame_counter[] __attribute__((sda));
 extern int g_arena_state_flag[] __attribute__((sda));
 extern int g_frame_counter_2[] __attribute__((sda));
-extern int g_arena_state_words[] __attribute__((sda));
-extern float g_zero_l02_vector[4] __attribute__((section(".sdata")));
-extern int g_level_script_flag __attribute__((sda));
-extern int g_arena_challenge_index[] __attribute__((sda));
+extern int g_current_game_mode_l02[] __attribute__((sda));
+extern Vec4 g_zero_vector_l02 __attribute__((section(".sdata")));
+extern int g_arena_active_l02 __attribute__((sda));
+extern int g_arena_challenge_index_l02[] __attribute__((sda));
 extern char *g_arena_challenge_table_2[14] __attribute__((sda));
 extern unsigned char g_arena_default_loadout[4] __attribute__((sda));
 extern int g_saved_hero_flag __attribute__((sda));
 extern char g_str_arena_panel_format[] __attribute__((section(".data")));
-extern float g_grab_highlight_level __attribute__((sda));
-extern char * g_moby_l02_pool[] __attribute__((sda));
-extern char * g_moby_l02_list_head[] __attribute__((sda));
-extern int g_challenge_progress_copy[] __attribute__((sda));
-extern char * g_matrix_l02_record_table[] __attribute__((sda));
+extern float g_black_fade_l02 __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[] __attribute__((sda));
+extern char * g_moby_list_head_l02[] __attribute__((sda));
+extern int g_arena_result_frame[] __attribute__((sda));
+extern Cuboid *g_cuboids_l02[] __attribute__((sda));
 extern char * g_boss_owner_slots[] __attribute__((sda));
-extern CameraSystem g_camera_l02_state __attribute__((section(".data")));
-extern int g_arena_l02_active_flag __attribute__((section(".data")));
+extern CameraSystem g_camera_l02 __attribute__((section(".data")));
+extern LevelChunks g_level_chunks_l02 __attribute__((section(".data")));
 extern char g_boss_damage_totals[] __attribute__((section(".data")));
 typedef struct MaktarState {
     u8 pad000[0x50];
@@ -119,9 +122,8 @@ typedef struct MaktarState {
     s32 track;            
     s32 track_volume;      
 } MaktarState;
-typedef struct { u8 pad0[0x284]; char *owner; s32 timer; } MaktarFlags;
 extern int g_current_map_index[] __attribute__((sda));
-extern WeaponRow g_weapon_l02_table[] __attribute__((section(".data")));
+extern WeaponRow g_weapon_table_l02[] __attribute__((section(".data")));
 #define OBJ ((Moby *)actor)
 
 /* Per-frame update of the Maktar arena controller (moby class 2905). It runs the challenge menu, starts each wave of enemies, and ends the challenge. */
@@ -131,7 +133,7 @@ void UpdateArenaController_us2(char *actor) {
     float pos[4];
     char text[112];
     blast_call_helper_no_args(actor);
-    g_level_script_flag = 1;
+    g_arena_active_l02 = 1;
     g_game_flag_table[2] = g_game_flag_table[arena_get_challenge_save_index(0)] != 0;
     switch (OBJ->state) {
     case 0:
@@ -163,10 +165,10 @@ void UpdateArenaController_us2(char *actor) {
             gfx_add_draw_callback_first(gfx_draw_screen_wipe_us2,actor);
             OBJ->state_time = 31;
         }
-        g_level_script_flag = 0;
+        g_arena_active_l02 = 0;
         break;
     case 2: {
-        char *a;
+        Cuboid *a;
         if (flag_set_first_pending(actor)) {
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->command=0;
             break;
@@ -176,32 +178,32 @@ void UpdateArenaController_us2(char *actor) {
                 f=IntToFloat(OBJ->state_time)*0.05f;
                 if (f<1.0f) f=IntToFloat(OBJ->state_time)*0.05f;
                 else f=1.0f;
-                g_grab_highlight_level=f;
+                g_black_fade_l02=f;
                 break;
             }
             st->fade=g_arena_fade_value;
             gfx_add_draw_callback_first(gfx_draw_screen_wipe_us2,actor);
-            if (g_arena_l02_active_flag!=1) load_scene_chunk(1,st->music);
-            a=g_matrix_l02_record_table[0]+st->camera*128;
-            hero_reset_position_and_direction(a+0x30,a+0x70,0x6f,1);
+            if (g_level_chunks_l02.current!=1) load_scene_chunk(1,st->music);
+            a=&g_cuboids_l02[0][st->camera];
+            hero_reset_position_and_direction(a->position,a->rotation,0x6f,1);
             level_capture_checkpoint_state(g_hero.motion.pos,g_hero.motion.rot);
             script_queue_keyed_request(st->music,st->volume);
-            vec_copy(pos, g_matrix_l02_record_table[0]+st->camera*128+0x30);
+            vec_copy(pos, g_cuboids_l02[0][st->camera].position);
             pos[2]+=2.0f;
-            SetCamera5Pose(pos,g_matrix_l02_record_table[0]+st->camera*128+0x70,1,0,0);
+            SetCamera5Pose(pos,g_cuboids_l02[0][st->camera].rotation,1,0,0);
             OBJ->command=2;
         } else if (OBJ->command==2) {
             gfx_add_draw_callback_first(gfx_draw_screen_wipe_us2,actor);
-            g_grab_highlight_level=0;
+            g_black_fade_l02=0;
             if (st->fade>0) break;
             if (!g_game_flag_table[5]) {
                 g_game_flag_table[5]=1; OBJ->command=1;
-                moby_set_flag_bit(g_moby_l02_pool[0]+st->gate1*256,1);
+                moby_set_flag_bit(&g_moby_pool_start_l02[0][st->gate1],1);
                 OBJ->state_time=0;
                 break;
             }
             goto begin_approach;
-        } else if (OBJ->command==1 && OBJ->state_time>=61 && g_arena_state_words[0]!=2) {
+        } else if (OBJ->command==1 && OBJ->state_time>=61 && g_current_game_mode_l02[0]!=2) {
         begin_approach:
             OBJ->command=3;
             hero_start_loader_state(0);
@@ -231,7 +233,7 @@ void UpdateArenaController_us2(char *actor) {
             if (OBJ->state==5) scene_start_count_views_us2(actor,st->cls);
             arena_run_scenery_setup(actor); arena_reset_group_enemies(actor);
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0);
-            hero_reset_position_and_direction(arena_get_camera_point(actor),g_zero_l02_vector,0x6f,1);
+            hero_reset_position_and_direction(arena_get_camera_point(actor),&g_zero_vector_l02,0x6f,1);
             level_capture_checkpoint_state(g_hero.motion.pos,g_hero.motion.rot);
             cutscene_setup_camera(actor);
         }
@@ -252,8 +254,8 @@ void UpdateArenaController_us2(char *actor) {
             if (OBJ->state_time<180) {
                 g_hero.reach_distance=200.0f;
                 arena_update_group_enemies(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect,actor);
-            } else { moby_set_flag_bit(g_moby_l02_pool[0]+st->gate2*256,1); OBJ->command=1; }
-        } else if (g_hero.health.hp>0 && g_arena_state_words[0]!=2 && OBJ->state_time>=241) {
+            } else { moby_set_flag_bit(&g_moby_pool_start_l02[0][st->gate2],1); OBJ->command=1; }
+        } else if (g_hero.health.hp>0 && g_current_game_mode_l02[0]!=2 && OBJ->state_time>=241) {
             OBJ->state=5; OBJ->pending_flags&=0xfe;
         }
         break;
@@ -273,8 +275,8 @@ void UpdateArenaController_us2(char *actor) {
             choice=g_game_flag_table[0x3c];
             if (choice && (!g_game_flag_table[arena_get_challenge_save_index(*(int *)((g_arena_challenge_table_2[choice]) + 8))] ||
                            (choice>=12 && !flag_is_byte_set()) ||
-                           (choice==7 && !g_arena_choice_enabled[(WeaponRow *)&g_weapon_l02_table[0].is_weapon].level) ||
-                           (choice==8 && !g_gravity_bomb_weapon_index[(WeaponRow *)&g_weapon_l02_table[0].is_weapon].level))) choice=0;
+                           (choice==7 && !g_arena_choice_enabled[(WeaponRow *)&g_weapon_table_l02[0].is_weapon].level) ||
+                           (choice==8 && !g_gravity_bomb_weapon_index[(WeaponRow *)&g_weapon_table_l02[0].is_weapon].level))) choice=0;
             st->result=choice;
             arena_start_announcer_message(actor,math_random_int_below(2));
         }
@@ -312,12 +314,12 @@ void UpdateArenaController_us2(char *actor) {
             st->wave++;
             for(i=5;i>=0;i--) st->counts[i]=0;
             st->lost=0;
-            { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(g->owner==st->owner) g->owner=0; }
+            { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==st->owner) g->follow.look_moby=0; }
             cls1=st->cls;
             cls3=(u16)st->cls;
             st->owner=0;
             if(st->wave>=*(short *)((g_arena_challenge_table_2[cls1]))) {
-                if(cls3-7U<2 || cls1==13) g_hero.beam_hit=g_saved_hero_flag;
+                if(cls3-7<2 || cls1==13) g_hero.beam_hit=g_saved_hero_flag;
                 tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 if(!st->cls && !g_game_flag_table[arena_get_challenge_save_index(0)]) moby_set_state(actor,11,-1);
                 else moby_set_state(actor,5,-1);
@@ -347,10 +349,10 @@ void UpdateArenaController_us2(char *actor) {
         }
         if(st->cls==7 && g_hero.items[0].item_id==ITEM_LANCER && g_arena_timer_a<=0) {
             allowed=1;
-            for(e=g_moby_l02_list_head[0];e;e=e->next) {
+            for(e=g_moby_list_head_l02[0];e;e=e->next) {
                 if(e->state==0xfe) continue;
                 if(e->state==0xfd) continue;
-                if(e->oclass==0xc89 || e->oclass==0xbfe) allowed=0;
+                if(e->oclass==MOBY_CLASS_HOMING_SHOT_2 || e->oclass==MOBY_CLASS_HOMING_MISSILE) allowed=0;
             }
             if(allowed) {
                 level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3101),-1);
@@ -359,7 +361,7 @@ void UpdateArenaController_us2(char *actor) {
             }
         } else if(st->cls==8 && g_hero.items[0].item_id==ITEM_GRAVITY_BOMB && g_arena_timer_b<=0) {
             allowed=1;
-            for(e=g_moby_l02_list_head[0];e;e=e->next) {
+            for(e=g_moby_list_head_l02[0];e;e=e->next) {
                 if(e->state==0xfe) continue;
                 if(e->state==0xfd) continue;
                 if((unsigned short)(e->oclass-0xc06)<=1) allowed=0;
@@ -371,7 +373,7 @@ void UpdateArenaController_us2(char *actor) {
             }
         } else if(st->cls==12) {
             if(g_hero.health.hp<g_current_map_index[4]) {
-                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(g->owner==st->owner) g->owner=0; }
+                { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==st->owner) g->follow.look_moby=0; }
                 st->owner=0;
                 level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3100),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
@@ -379,7 +381,7 @@ void UpdateArenaController_us2(char *actor) {
             }
             if(st->frames>=7201) {
                 part_queue_moby_for_glow(st->owner,0,chainblade_reset_to_idle);
-                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(g->owner==st->owner) g->owner=0; }
+                { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==st->owner) g->follow.look_moby=0; }
                 st->owner=0;
                 moby_set_state(actor,5,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
@@ -404,20 +406,20 @@ void UpdateArenaController_us2(char *actor) {
                 char *a, *b;
                 a=arena_claim_boss(actor,0x9f8,0); b=arena_claim_boss(actor,0xa44,1);
                 chainblade_set_helper(a,b); brawler_set_watched_entity(b,a); chainblade_advance_health_phase(a); st->owner=a;
-                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { CameraSystem *g=&g_camera_l02; if(!(char *)g->follow.look_moby) { g->follow.look_moby=a; g->follow.look_frames=0; } }
                 if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=a; FastMemSet(g_boss_damage_totals,0,224); }
                 if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=b; FastMemSet(buf+224,0,224); }
                 arena_start_announcer_message(actor,15); script_queue_keyed_request(st->track,st->track_volume);
             } else if(!st->counts[4] && *(unsigned char *)(row + 0x10)) {
                 char *a;
                 a=arena_claim_boss(actor,0x9f8,0); st->owner=a;
-                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { CameraSystem *g=&g_camera_l02; if(!(char *)g->follow.look_moby) { g->follow.look_moby=a; g->follow.look_frames=0; } }
                 { char *snd=st->owner; if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=snd; FastMemSet(g_boss_damage_totals,0,224); } }
                 arena_start_announcer_message(actor,14); script_queue_keyed_request(st->track,st->track_volume);
             } else if(!st->counts[5] && *(unsigned char *)(row + 0x11)) {
                 char *a;
                 a=arena_claim_boss(actor,0xa44,0); st->owner=a;
-                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { CameraSystem *g=&g_camera_l02; if(!(char *)g->follow.look_moby) { g->follow.look_moby=a; g->follow.look_frames=0; } }
                 { char *snd=st->owner; if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=snd; FastMemSet(buf+224,0,224); } }
                 arena_start_announcer_message(actor,20); script_queue_keyed_request(st->track,st->track_volume);
             }
@@ -431,7 +433,7 @@ void UpdateArenaController_us2(char *actor) {
         if(!(g_frame_counter_2[0]&3)) arena_pick_nearest_attackers(actor);
         arena_update_group_enemies(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect,actor);
         if(arena_get_challenge_progress_index(st->cls)!=-1) {
-            g_arena_challenge_index[0]=arena_get_challenge_progress_index(st->cls); g_challenge_progress_copy[0]=g_frame_counter[0];
+            g_arena_challenge_index_l02[0]=arena_get_challenge_progress_index(st->cls); g_arena_result_frame[0]=g_frame_counter[0];
         }
         break;
     }

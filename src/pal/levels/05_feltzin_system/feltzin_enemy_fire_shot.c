@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/flight_motion.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -13,12 +14,12 @@ extern void SpawnSpaceProjectile(char *object, int a1, int a2, int a3, float f0,
 void feltzin_enemy_fire_shot_pal(Moby *object)
 {
     FeltzinEnemyBVars *state = object->pvars;
-    char *effect_rec;
+    FlightMotion *effect_rec;
 
     effect_rec = moby_get_motion_data(object);
-    if (effect_rec == 0)
+    if ((char *)effect_rec == 0)
         return;
-    if (*(int *)(effect_rec + 0x120) == 0)
+    if ((int)effect_rec->target == 0)
         return;
     if (state->delay != 0)
         return;

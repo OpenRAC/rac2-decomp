@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -21,7 +22,7 @@ void part_free_when_expired_pal(void *param_1)
 
 extern void vec_set_length_xy(char *, char *, float);
 extern void ApproachValue(float *, float, float);
-extern float g_camera_yaw;
+extern CameraSystem g_camera;
 
 /* Advances one object: the halfword at offset 10 is capped at 12 and, when the
    sub-object's float at 0x30 is below the object's float at 0x18, the word at
@@ -73,23 +74,23 @@ void part_update_bubble_pal(char *self)
     vec[0] = *(float *)state;
     vec[1] = *(float *)(state + 4);
     vec[2] = *(float *)(state + 8);
-    f0 = vec_length_xy((void *)vec);
+    f0 = vec_length_xy(vec);
     vec_set_length_xy((char *)vec, (char *)vec, f0 * 0.96400005f);
-    FastVecAdd(self + 0x10, self + 0x10, (char *)vec);
+    FastVecAdd(self + 0x10, self + 0x10, vec);
     ApproachValue(&vec[2], 0.026f, 0.002f);
     *(float *)(state + 4) = vec[1];
     *(float *)state = vec[0];
     *(float *)(state + 8) = vec[2];
     f0 = FastAddRotations(*(float *)(state + 0x14), *(float *)(state + 0x18));
     *(float *)(state + 0x14) = f0;
-    angle = FastAddRotations(g_camera_yaw, DEG(90));
+    angle = FastAddRotations(g_camera.rot[2], DEG(90));
     f3 = FastSin(*(float *)(state + 0x14));
     f2 = f3 * *(float *)(state + 0x1C);
     f0 = FastCos(angle);
     vec[0] = f0 * f2;
     vec[1] = FastSin(angle) * f2;
     vec[2] = 0.0f;
-    FastVecAdd(self + 0x10, self + 0x10, (char *)vec);
+    FastVecAdd(self + 0x10, self + 0x10, vec);
 }
 
 typedef struct {

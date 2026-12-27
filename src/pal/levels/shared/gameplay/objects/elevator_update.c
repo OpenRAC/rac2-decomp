@@ -1,3 +1,4 @@
+#include "names.h"
 /* elevator_l02_l02_update_pal, the PAL copy of elevator_l02_update: the same C, where
  * 0.003888889f becomes 0.0056000003f, 0.0019444445f becomes 0.0028000001f and 0.5f becomes 0.6f.
  */
@@ -5,7 +6,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/cuboid.h"
-extern char g_sound_state[], g_camera_l02_position[];
+extern char g_sound_state[], g_camera_eye_l02[];
 extern void ref_L02_003EB8F8_02(void *);
 extern void ref_L02_003EB8F8_03(void *, int, int);
 extern float ref_L02_003EB8F8_04(float);
@@ -66,8 +67,8 @@ void elevator_l02_l02_update_pal(Moby *obj) {
         speed=0.0056000003f;
         delta_ptr=delta;
         if (data->direction) {
-            if (g_hero.motion.pos[2]<obj->position[2]-1.0f || *(float *)((u8 *)g_camera_l02_position + 8)<obj->position[2]) {
-                ref_L02_003EB8F8_06(delta_ptr,g_camera_l02_position,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x30);
+            if (g_hero.motion.pos[2]<obj->position[2]-1.0f || *(float *)((u8 *)g_camera_eye_l02 + 8)<obj->position[2]) {
+                ref_L02_003EB8F8_06(delta_ptr,g_camera_eye_l02,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x30);
                 ref_L02_003EB8F8_07(delta_ptr,delta_ptr,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x40);
                 if (ref_L02_003EB8F8_08(g_hero.motion.pos,data->waypoint) || (ref_L02_003EB8F8_04(delta[0])<1.0f && ref_L02_003EB8F8_04(delta[1])<1.0f)) {
                     if (obj->oclass==0xbf5) target+=5.0f; else target+=3.0f;

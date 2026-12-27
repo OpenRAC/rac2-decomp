@@ -17,7 +17,7 @@ extern int g_boss_bar_height_offset __attribute__((sda));
 extern int g_boss_bar_low_color __attribute__((sda));
 extern int g_boss_bar_mid_color[] __attribute__((sda));
 extern int g_boss_bar_high_color[] __attribute__((sda));
-extern float g_hud_label_scale[] __attribute__((sda));
+extern float g_hud_scale_l02[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 
 /* Draws the boss health bar. The bar gets shorter as health drops and changes colour from green toward red. */
@@ -38,7 +38,7 @@ void hud_draw_boss_health_bar(float fraction)
         color = math_lerp_int_fraction(g_boss_bar_mid_color[0], g_boss_bar_low_color, fraction + fraction - 1.0f);
     else
         color = math_lerp_int_fraction(g_boss_bar_high_color[0], g_boss_bar_mid_color[0], fraction + fraction);
-    t = (float)g_boss_bar_top[0] * g_hud_label_scale[0] + 0.5f;
+    t = (float)g_boss_bar_top[0] * g_hud_scale_l02[0] + 0.5f;
     do {
         top = t;
     } while (0);
@@ -46,7 +46,7 @@ void hud_draw_boss_health_bar(float fraction)
         top -= g_boss_bar_height_offset;
     left = g_boss_bar_left;
     right = left + width;
-    t = (float)g_boss_bar_bottom[0] * g_hud_label_scale[0] + 0.5f;
+    t = (float)g_boss_bar_bottom[0] * g_hud_scale_l02[0] + 0.5f;
     bottom = t;
     if (g_is_pal_video[0])
         bottom -= g_boss_bar_height_offset;

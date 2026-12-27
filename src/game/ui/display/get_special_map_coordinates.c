@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "enums/level.h"
 #include "structs/hero.h"
 #include "game/ui.h"
@@ -16,9 +17,9 @@ extern float g_map_bounds_x __attribute__((sda));
 extern float g_map_point_x_default_c __attribute__((sda));
 extern float g_map_point_x_offset __attribute__((sda));
 extern float g_map_point_x_default_a __attribute__((sda));
-extern int g_map_point_flag __attribute__((section(".sdata")));
+extern int g_arena_active __attribute__((section(".sdata")));
 extern int g_current_map_index __attribute__((section(".sdata")));
-extern int g_map_mode __attribute__((nosda));
+extern LevelChunks g_level_chunks __attribute__((nosda));
 
 extern float g_map_point_x_default_b __attribute__((sda));
 extern float g_map_variant_point_x[8] __attribute__((sda));
@@ -30,7 +31,7 @@ extern float g_map_variant_point_y[] __attribute__((section(".sdata")));
 int GetSpecialMapCoordinates(float unused_x, float unused_y, float *x, float *y, int unused_level)
 {
     int found = 0;
-    if (g_map_point_flag) {
+    if (g_arena_active) {
         if (g_current_map_index == LEVEL_MAKTAR_NEBULA) {
             *x = g_map_point_x_default_a;
             *y = absolute_D_001A9670[1];
@@ -46,11 +47,11 @@ int GetSpecialMapCoordinates(float unused_x, float unused_y, float *x, float *y,
         *x = g_map_variant_point_x[moby_get_current_variant_index() * 2];
         *y = g_map_variant_point_y[moby_get_current_variant_index() * 2];
     } else if (g_current_map_index == LEVEL_YEEDIL) {
-        if (g_map_mode == 2) {
+        if (g_level_chunks.current == 2) {
             found = 1;
             *x = g_map_point_x_default_c;
             *y = absolute_D_001A9680[1];
-        } else if (g_map_mode == 0) {
+        } else if (g_level_chunks.current == 0) {
             if (g_hero.motion.pos[0] >= g_map_bounds_x && g_hero.motion.pos[1] <= absolute_D_001A9410[1] &&
                 g_hero.motion.pos[0] <= absolute_D_001A9410[2] && g_hero.motion.pos[1] >= absolute_D_001A9410[3]) {
                 found = 1;

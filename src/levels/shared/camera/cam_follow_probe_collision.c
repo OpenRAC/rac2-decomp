@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -7,9 +9,9 @@
  * tuning value: retail schedules its load across the preceding halfword store, which only an
  * unchanging (const) read allows. */
 
-extern char g_follow_camera_object[];
+extern CameraSystem g_camera_l00;
 extern char D_L00_001BF220_1[];
-extern char g_collision_position[];
+extern CollisionHit g_collision_hit_l00;
 extern const float g_cam_collision_base_radius __attribute__((sda));
 extern int coll_find_nearby_shape_points(void *, float);
 extern int coll_test_point(void *, float, void *, void *);
@@ -32,11 +34,11 @@ void *cam_follow_probe_collision(char *object)
     int found_first = 0;
     int found_second = 0;
     int i = 0;
-    char *camera_object = g_follow_camera_object + 0x10;
+    char *camera_object = (char *)g_camera_l00.follow.pos;
 
     FastVecAdd(&probe_point, camera_state + 0xB0, movement);
     *(short *)(controller + 0x38) = 2;
-    hero_state = *(void **)(*(char **)g_follow_camera_object + 0x70);
+    hero_state = *(void **)((char *)g_camera_l00.current + 0x70);
     target = *(void **)(controller + 0x48);
     threshold = g_cam_collision_base_radius + *(float *)((char *)hero_state + 0x234) * *(float *)((char *)hero_state + 0x22C) *
               (*(float *)((char *)hero_state + 0x230) - 1.0f);
@@ -58,7 +60,7 @@ void *cam_follow_probe_collision(char *object)
             else
                 *(short *)(controller + 0x38) = 0;
         }
-        qcopy(&probe_point, g_collision_position);
+        qcopy(&probe_point, g_collision_hit_l00.pushed.i);
         i++;
     }
     result = cam_follow_constrain_distance(object, &probe_point, found_first, found_second);

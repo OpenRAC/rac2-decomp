@@ -29,7 +29,7 @@ s32 flag_is_third_pending_set(Moby *moby) {
     return moby->pending_flags & 4;
 }
 
-extern int g_ground_check_inhibit __attribute__((sda));
+extern int g_spherical_world __attribute__((sda));
 
 /* Rates how good a target is to aim at: its distance, made worse when it is off to the side, and worse again for the player. */
 float weapon_rate_aim_target(Moby *object, Moby *target)
@@ -37,11 +37,11 @@ float weapon_rate_aim_target(Moby *object, Moby *target)
     char *position = object->position;
     char *destination = target->position;
     float distance;
-    float value = vec_distance_xy(position, (float *)destination);
-    if (g_ground_check_inhibit != 0)
+    float value = vec_distance_xy(position, destination);
+    if (g_spherical_world != 0)
         value = fast_vec_dist(position, destination);
     distance = value;
-    if (g_ground_check_inhibit == 0) {
+    if (g_spherical_world == 0) {
         float angle = fast_arc_tan(target->position[0] - object->position[0],
                                   target->position[1] - object->position[1]);
         angle = FastDiffRots(angle, object->rot[2]);
@@ -100,7 +100,7 @@ void moby_rotate_about_point(Moby *self, VecQuad *point, float x, float y, float
     transform_vector(&work.current, &work.initial, work.matrix);
     FastVecSub(&work.delta, &work.previous, &work.current);
     FastVecAdd(self->position, self->position, &work.delta);
-    mat_get_euler_angles((float *)work.matrix, (float *)self->rot);
+    mat_get_euler_angles((float *)work.matrix, self->rot);
 }
 
 
@@ -126,7 +126,7 @@ int game_mode_is_requested(int value) {
 }
 
 
-extern char *moby_get_controller(void *);
+extern MoveController *moby_get_controller(void *);
 extern int moby_step_controller(void *, void *, float);
 
 /* Turns toward the target by a limited angle (with an optional side-to-side swing), then runs the movement step. */

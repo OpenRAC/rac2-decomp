@@ -16,10 +16,10 @@
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
 
 extern unsigned char g_miniturret_weapon_index[];
-extern int g_megaturret_shot_value __attribute__((sda));
-extern int g_miniturret_shot_value __attribute__((sda));
+extern int g_megaturret_shot_param_l00 __attribute__((sda));
+extern int g_miniturret_shot_param_l00 __attribute__((sda));
 
-extern WeaponRow g_weapon_l00_table[];
+extern WeaponRow g_weapon_table_l00[];
 
 typedef struct {
     VecQuad velocity;
@@ -66,12 +66,12 @@ char *miniturret_spawn_shot(Vec4 *position, Vec4 *velocity)
         quaternion_to_rotation_basis(&quaternion, rotation);
         multiply_matrix3x3(object->rot_rows, rotation, object->rot_rows);
         work->owner = 0;
-        work->f60 = (g_weapon_l00_table + g_miniturret_weapon_index[0])->unk_58;
+        work->f60 = (g_weapon_table_l00 + g_miniturret_weapon_index[0])->unk_58;
         work->f64 = 0;
         work->f50 = 0;
         work->f44 = 0;
         work->f4C = 1;
-        work->f40 = g_miniturret_shot_value;
+        work->f40 = g_miniturret_shot_param_l00;
         vec_clear_128(work->basis);
         *(float *)work->basis = 1;
         work->basis[2] = work->basis[0];
@@ -121,7 +121,7 @@ char *megaturret_spawn_shot(void *owner, Vec4 *position, Vec4 *velocity)
         work->f44 = 0;
         work->f60 = 10;
         work->f4C = 1;
-        work->f40 = g_megaturret_shot_value;
+        work->f40 = g_megaturret_shot_param_l00;
         vec_clear_128(work->basis);
         *(float *)work->basis = 1;
         work->basis[2] = work->basis[0];
@@ -146,7 +146,7 @@ char *megaturret_spawn_shot(void *owner, Vec4 *position, Vec4 *velocity)
 
 extern void *sheep_board_create_child(void *, void *, void *, unsigned int);
 
-extern char g_camera_l00_position[];
+extern char g_camera_eye_l00[];
 extern float g_shot_scale_table[2] __attribute__((sda));
 extern int g_shot_light_colors[2] __attribute__((sda));
 extern float g_twin_guns_speed __attribute__((sda));
@@ -154,7 +154,7 @@ extern float g_twin_guns_velocity_length __attribute__((sda));
 extern float g_twin_guns_step_rate __attribute__((sda));
 extern int g_goal_trail_flags[2] __attribute__((sda));
 extern Vec4 g_twin_guns_source_vector SDATA(D_L00_001AEDC0);
-extern int g_frame_l00_counter;
+extern int g_level_frame_count_l00;
 
 extern PadState g_pad_device_state, g_pad_state;
 
@@ -190,8 +190,8 @@ void twin_guns_update_and_fire(char *owner)
     Vec4 *source;
 
     for (i = 0; i < 2; ++i) {
-        matrix_mul_vec3(work->objects[i] + 0x10, &work->basis[i], g_camera_l00_position + 0x230);
-        FastVecAdd(work->objects[i] + 0x10, work->objects[i] + 0x10, g_camera_l00_position);
+        matrix_mul_vec3(work->objects[i] + 0x10, &work->basis[i], g_camera_eye_l00 + 0x230);
+        FastVecAdd(work->objects[i] + 0x10, work->objects[i] + 0x10, g_camera_eye_l00);
         FIELD(float, work->objects[i], 0x2C) =
             FIELD(float, FIELD(char *, work->objects[i], 0x24), 0x24) * g_shot_scale_table[i];
         moby_set_light_color(work->objects[i], g_shot_light_colors[i]);
@@ -230,7 +230,7 @@ void twin_guns_update_and_fire(char *owner)
         if (fast_dec_word_timer(&g_goal_trail_flags[i])) {
             FIELD(unsigned char, work->objects[i], 0x23) = 128;
         } else {
-            phase = IntToFloat(g_frame_l00_counter % 60);
+            phase = IntToFloat(g_level_frame_count_l00 % 60);
             period = IntToFloat(60);
             phase *= 2 * PI;
             phase /= period;

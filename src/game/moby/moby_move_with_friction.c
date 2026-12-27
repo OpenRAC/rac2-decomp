@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/spider_bot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -44,7 +45,7 @@ void moby_move_with_friction(Moby *object)
     moby_probe_surface_and_move(object);
     vehicle_align_to_ground_surface(object);
 }
-extern char *g_spider_bot_moby __attribute__((sda));
+extern char *g_hud_timer_a_state_l00 __attribute__((sda));
 /* These scalar symbols anchor eight adjacent small-data words in each table. */
 extern float g_spider_bot_threshold_table __attribute__((sda));
 extern int g_spider_bot_sound_table __attribute__((sda));
@@ -52,7 +53,7 @@ extern int g_spider_bot_sound_table __attribute__((sda));
 /* Plays a sound each time the tracked object's value crosses one of eight set levels. */
 void snd_play_on_threshold_cross(void)
 {
-    Moby *object = g_spider_bot_moby;
+    Moby *object = g_hud_timer_a_state_l00;
     if (object) {
         char *data = object->pvars;
         float current = moby_get_anim_value(object);
@@ -62,7 +63,7 @@ void snd_play_on_threshold_cross(void)
             float delta = current - threshold;
             if ((0.0f < delta || 0.0f < *(float *)(data + 0x2C) - threshold) &&
                 (delta < 0.0f || *(float *)(data + 0x2C) - threshold < 0.0f)) {
-                PlayMobySound((&g_spider_bot_sound_table)[i], 0, g_spider_bot_moby);
+                PlayMobySound((&g_spider_bot_sound_table)[i], 0, g_hud_timer_a_state_l00);
                 break;
             }
         }
@@ -101,7 +102,7 @@ void robot_draw_glow_effects(Moby *object)
 }
 
 extern unsigned short *g_moby_group_lists[];
-extern char *g_moby_pool_start __attribute__((sda));
+extern Moby *g_moby_pool_start __attribute__((sda));
 
 /* Walks the moby group list of the object's group id and raises the flag at data + 0x276
    on every peer of class 0xB0A whose class byte is not negative. */
@@ -110,12 +111,12 @@ void group_alert_peers_type_a(Moby *self)
     if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
-            char *base = g_moby_pool_start;
+            Moby *base = g_moby_pool_start;
             unsigned short *entry = list;
             int key;
             do {
-                Moby *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
-                if ((s8)object->state >= 0 && object->oclass == 0xB0A)
+                Moby *object = (char *)&base->bsphere[((*entry & 0x7FFF)) * 64];
+                if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_FLYING_ENEMY)
                     *(short *)(object->pvars + 0x276) = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
@@ -129,12 +130,12 @@ void group_alert_peers_type_b(Moby *self)
     if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
-            char *base = g_moby_pool_start;
+            Moby *base = g_moby_pool_start;
             unsigned short *entry = list;
             int key;
             do {
-                Moby *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
-                if ((s8)object->state >= 0 && object->oclass == 0xB0B)
+                Moby *object = (char *)&base->bsphere[((*entry & 0x7FFF)) * 64];
+                if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_ROBOT)
                     *(short *)(object->pvars + 0x276) = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
@@ -156,7 +157,7 @@ typedef struct {
 } AmmoSpawnData;
 
 extern unsigned int stub_empty_19(int);
-extern int g_ground_check_inhibit;
+extern int g_spherical_world;
 extern unsigned char g_extras_unlocked_flag;
 extern void UpdateWeaponAmmoPickup(void *);
 
@@ -180,7 +181,7 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
     *(VecQuad *)velocity = 0;
     velocity[2] = math_random_angle();
     vec_copy(rotation, velocity);
-    if (g_ground_check_inhibit) {
+    if (g_spherical_world) {
         gravity_get_up_direction(position, velocity, 1);
         rotation[1] = fast_arc_tan(velocity[2], vec_length_xy(velocity));
         rotation[2] = fast_arc_tan(velocity[0], velocity[1]);
@@ -206,7 +207,7 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
         data->weapon = weapon;
         data->f6C = (float)extra;
         data->f70 = 16;
-        if (g_ground_check_inhibit)
+        if (g_spherical_world)
             data->groundZ = gravity_get_center_distance(spawn->position);
         else
             data->groundZ = spawn->position[2];

@@ -18,10 +18,10 @@ extern void mpeg_fill_buffer_addresses(unsigned int *, unsigned int *, unsigned 
 /* Reports bufferA video error through the registered callback, or prints it if there is none. */
 void mpeg_report_error(void *mpeg, void *message) {
     MpegDecoder *bytes = mpeg;
-    void *callback_owner = bytes->mpeg;
+    sceMpeg *callback_owner = bytes->mpeg;
     /* the mpeg null test is retail's, after it has already dereferenced
        mpeg -- one of the "dead-looking guards" that must be written out */
-    if (callback_owner != 0 && mpeg != 0 && (int)bytes->handlers[0].func != 0) {
+    if ((void *)callback_owner != 0 && mpeg != 0 && (int)bytes->handlers[0].func != 0) {
         int event[4];
         event[0] = 0;
         event[1] = (int)message;
@@ -37,7 +37,7 @@ void mpeg_report_error(void *mpeg, void *message) {
 /* Stores a picture width and height and the same sizes counted in 16-pixel blocks. */
 /* rac1-decomp src/core/mpeg/demux.c: mpeg_set_frame_size() */
 int mpeg_set_picture_size(void *ref_image, int frame_width, int frame_height) {
-    struct MpegRefImage *image = (struct MpegRefImage *)((char *)ref_image);
+    struct MpegRefImage *image = (struct MpegRefImage *)(ref_image);
     image->width = frame_width;
     image->height = frame_height;
     image->mb_width = frame_width >> 4;
@@ -46,42 +46,41 @@ int mpeg_set_picture_size(void *ref_image, int frame_width, int frame_height) {
 }
 
 
-extern void r1_func_0012C990();
+extern void mpeg_load_default_quant_matrix();
 
-extern char r1_D_00153BE8[];
-
-extern void r1_func_0012C608(void *);
-
-extern void r1_func_0012C990(void *, int, int);
-
-extern int r1_func_00128A58(void *, int);
-
-extern void r1_func_00128E68(void *);
+extern char vertical_size_limit_error_message[];
 
 
-extern char r1_D_001330C0[];
+extern void mpeg_load_default_quant_matrix(void *, int, int);
+
+extern int mpeg_read_bits(void *, int);
+
+extern void mpeg_read_extension_data(void *);
 
 
-extern void r1_func_00128590(void *);
+extern char default_intra_quantiser_matrix[];
 
-extern char r1_D_00133100[];
+
+extern void mpeg_wait_ipu_idle(void *);
+
+extern char default_non_intra_quantiser_matrix[];
 
 /* rac1-decomp src/core/0012AC80.c: func_0012C4E0 */
 /*
  * _sequenceHeader (libmpeg.a:init.o): ISO/IEC 13818-2 6.2.2.1
  * sequence_header(), hardware-VLC variant matching mpeg2decode's
  * gethdr.c almost line for line but reading combined bitfields in one
- * Get_Bits (r1_func_00128A58) call each: a 32-bit fetch for
+ * Get_Bits (mpeg_read_bits) call each: a 32-bit fetch for
  * horizontal_size/vertical_size/aspect_ratio_information/frame_rate_code
  * (only the two sizes are kept, at +0x124/+0x128; a vertical_size
- * reading >= 0xAF1 is reported through r1_func_0012C468) and a 30-bit fetch
+ * reading >= 0xAF1 is reported through mpeg_report_error) and a 30-bit fetch
  * for bit_rate_value/marker_bit/vbv_buffer_size/constrained_parameters_
  * flag (bit_rate_value kept at +0x134, vbv_buffer_size at +0x138).
  * load_intra/non_intra_quantizer_matrix (+0x840/+0x844) gate the IPU
- * matrix load (r1_func_00128590/r1_func_00128560) or, when clear, _setDefaultQM
- * (r1_func_0012C990) with the reference decoder's default table. Ends with
- * extensionAndUserData (r1_func_00128E68) and a tail call into _initSeq
- * (r1_func_0012C608) with the object read back from +0x858.
+ * matrix load (mpeg_wait_ipu_idle/mpeg_send_ipu_command) or, when clear, _setDefaultQM
+ * (mpeg_load_default_quant_matrix) with the reference decoder's default table. Ends with
+ * extensionAndUserData (mpeg_read_extension_data) and a tail call into _initSeq
+ * (mpeg_init_seq) with the object read back from +0x858.
  */
 /* Reads the video sequence header: picture size, bit rate and quantizer tables. */
 void mpeg_read_sequence_header(void *decoder) {
@@ -92,51 +91,59 @@ void mpeg_read_sequence_header(void *decoder) {
 
     bytes->first_picture_structure = 0;
 
-    bits = r1_func_00128A58(bytes, 0x20);
+    bits = mpeg_read_bits(bytes, 0x20);
     bytes->horizontal_size = bits >> 20;
     height = (bits >> 8) & 0xFFF;
     bytes->vertical_size = height;
     if (height >= 0xAF1) {
-        r1_func_0012C468(bytes, r1_D_00153BE8);
+        mpeg_report_error(bytes, vertical_size_limit_error_message);
     }
 
-    bits = r1_func_00128A58(bytes, 0x1E);
+    bits = mpeg_read_bits(bytes, 0x1E);
     bytes->bit_rate = bits >> 12;
     bytes->vbv_buffer_size = (bits >> 1) & 0x3FF;
 
-    has_matrix = r1_func_00128A58(bytes, 1);
+    has_matrix = mpeg_read_bits(bytes, 1);
     bytes->load_intra_quantiser_matrix = has_matrix;
     if (has_matrix != 0) {
-        r1_func_00128590(bytes);
-        r1_func_00128560(bytes, 0x50000000);
-        r1_func_00128590(bytes);
+        mpeg_wait_ipu_idle(bytes);
+        mpeg_send_ipu_command(bytes, 0x50000000);
+        mpeg_wait_ipu_idle(bytes);
     } else {
-        r1_func_0012C990(bytes, 0x50000000, (int)r1_D_001330C0);
+        mpeg_load_default_quant_matrix(bytes, 0x50000000, (int)default_intra_quantiser_matrix);
     }
 
-    has_matrix = r1_func_00128A58(bytes, 1);
+    has_matrix = mpeg_read_bits(bytes, 1);
     bytes->load_non_intra_quantiser_matrix = has_matrix;
     if (has_matrix != 0) {
-        r1_func_00128590(bytes);
-        r1_func_00128560(bytes, 0x58000000);
-        r1_func_00128590(bytes);
+        mpeg_wait_ipu_idle(bytes);
+        mpeg_send_ipu_command(bytes, 0x58000000);
+        mpeg_wait_ipu_idle(bytes);
     } else {
-        r1_func_0012C990(bytes, 0x58000000, (int)r1_D_00133100);
+        mpeg_load_default_quant_matrix(bytes, 0x58000000, (int)default_non_intra_quantiser_matrix);
     }
 
-    r1_func_00128E68(bytes);
-    r1_func_0012C608(bytes->mpeg);
+    mpeg_read_extension_data(bytes);
+    mpeg_init_seq(bytes->mpeg);
 }
 
 /* rac1-decomp src/core/0012AC80.c: mpeg_init_seq (func_0012C608) */
 /* Works out the picture size in blocks and sets up the picture buffers when the size changes. */
 void mpeg_init_seq(sceMpeg *mpeg) {
-    int *picture_size = (int *)mpeg;
+    sceMpeg *picture_size = mpeg;
     MpegDecoder *decoder = mpeg->sys;
     int is_mpeg2 = decoder->is_mpeg2;
     int mb_height, width_pixels, height_pixels;
     unsigned int buffer_size, row_size;
-    unsigned int *desc0, *desc1, *desc2, *desc3, *desc4, *desc5, *desc6, *desc7, *desc8;
+    unsigned int *desc0;
+    MpegRefImage *desc1;
+    MpegRefImage *desc2;
+    MpegRefImage *desc3;
+    MpegRefImage *desc4;
+    MpegRefImage *desc5;
+    MpegRefImage *desc6;
+    MpegRefImage *desc7;
+    unsigned int *desc8;
 
     if (is_mpeg2 == 0) {
         decoder->picture_structure = 3;
@@ -156,44 +163,44 @@ void mpeg_init_seq(sceMpeg *mpeg) {
     width_pixels = decoder->mb_width << 4;
     {
     unsigned int *out_desc;
-    if (width_pixels != picture_size[0]) {
+    if (width_pixels != picture_size->width) {
         out_desc = (unsigned int *)&decoder->ref_image_store[8];
     } else {
-        if (height_pixels == picture_size[1])
+        if (height_pixels == picture_size->height)
             return;
         out_desc = (unsigned int *)&decoder->ref_image_store[8];
     }
-    picture_size[0] = width_pixels;
-    picture_size[1] = height_pixels;
+    picture_size->width = width_pixels;
+    picture_size->height = height_pixels;
     if ((width_pixels & 0xF) && (width_pixels & 0xE))
         out_desc = desc8;
     desc8 = out_desc;
     row_size = height_pixels * 0x180;
     desc0 = (unsigned int *)decoder->ref_image_store;
-    desc1 = (unsigned int *)&decoder->ref_image_store[1];
-    desc2 = (unsigned int *)&decoder->ref_image_store[2];
-    desc3 = (unsigned int *)&decoder->ref_image_store[3];
-    desc4 = (unsigned int *)&decoder->ref_image_store[4];
-    desc5 = (unsigned int *)&decoder->ref_image_store[5];
-    desc6 = (unsigned int *)&decoder->ref_image_store[6];
-    desc7 = (unsigned int *)&decoder->ref_image_store[7];
+    desc1 = &decoder->ref_image_store[1];
+    desc2 = &decoder->ref_image_store[2];
+    desc3 = &decoder->ref_image_store[3];
+    desc4 = &decoder->ref_image_store[4];
+    desc5 = &decoder->ref_image_store[5];
+    desc6 = &decoder->ref_image_store[6];
+    desc7 = &decoder->ref_image_store[7];
     buffer_size = (width_pixels * row_size) >> 8;
     mpeg_restore_counter(&decoder->heap);
     decoder->frame_buffers[0] = mpeg_alloc_aligned(decoder, &decoder->heap, buffer_size, 0x40);
     decoder->frame_buffers[1] = mpeg_alloc_aligned(decoder, &decoder->heap, buffer_size, 0x40);
     decoder->frame_buffers[2] = mpeg_alloc_aligned(decoder, &decoder->heap, buffer_size, 0x40);
     mpeg_fill_buffer_addresses(desc0, desc1, desc2,
-                  desc3, desc4, desc5,
-                  desc6, desc7, desc8,
+                  (unsigned int *)desc3, desc4, desc5,
+                  (unsigned int *)desc6, desc7, desc8,
                   decoder->frame_buffers[0], decoder->frame_buffers[1], decoder->frame_buffers[2], width_pixels, height_pixels);
     mpeg_set_picture_size(desc0, width_pixels, height_pixels);
-    mpeg_set_picture_size(desc1, width_pixels, height_pixels);
-    mpeg_set_picture_size(desc2, width_pixels, height_pixels);
-    mpeg_set_picture_size(desc3, width_pixels, height_pixels >> 1);
-    mpeg_set_picture_size(desc4, width_pixels, height_pixels >> 1);
-    mpeg_set_picture_size(desc5, width_pixels, height_pixels >> 1);
-    mpeg_set_picture_size(desc6, width_pixels, height_pixels >> 1);
-    mpeg_set_picture_size(desc7, width_pixels, height_pixels >> 1);
+    mpeg_set_picture_size((unsigned int *)desc1, width_pixels, height_pixels);
+    mpeg_set_picture_size((unsigned int *)desc2, width_pixels, height_pixels);
+    mpeg_set_picture_size((unsigned int *)desc3, width_pixels, height_pixels >> 1);
+    mpeg_set_picture_size((unsigned int *)desc4, width_pixels, height_pixels >> 1);
+    mpeg_set_picture_size((unsigned int *)desc5, width_pixels, height_pixels >> 1);
+    mpeg_set_picture_size((unsigned int *)desc6, width_pixels, height_pixels >> 1);
+    mpeg_set_picture_size((unsigned int *)desc7, width_pixels, height_pixels >> 1);
     mpeg_set_picture_size(desc8, width_pixels, height_pixels >> 1);
     }
 }
@@ -219,7 +226,7 @@ void mpeg_fill_buffer_addresses(unsigned int *frame0, unsigned int *frame1, unsi
     *bottom2 = (half2 & 0xFFFFFFF) | 0x20000000;
 }
 
-extern void r1_func_00128590(void *);
+extern void mpeg_wait_ipu_idle(void *);
 extern void mpeg_load_default_quant_matrix(void *, int, int);
 
 /* rac1-decomp src/core/0012AC80.c: func_001307B0 */
@@ -234,19 +241,19 @@ void mpeg_load_default_quant_matrix(void *decoder, int ipu_command, int matrix_a
     int interrupts_were_on;
 
     event[0] = 2;
-    r1_func_0012BC78(*(void **)(bytes + 0x858), event);
-    r1_func_00128590(bytes);
+    mpeg_dispatch_callback(*(void **)(bytes + 0x858), event);
+    mpeg_wait_ipu_idle(bytes);
     IPU_CMD = 0;
-    r1_func_00128590(bytes);
-    interrupts_were_on = r1_func_0011D960();
+    mpeg_wait_ipu_idle(bytes);
+    interrupts_were_on = DIntr();
     D4_MADR = matrix_address & 0x0FFFFFFF;
     D4_QWC = 4;
     D4_CHCR = 0x101;
     if (interrupts_were_on != 0) {
-        r1_func_0011D9A8();
+        EIntr();
     }
-    r1_func_00128560(bytes, ipu_command);
-    r1_func_00128590(bytes);
+    mpeg_send_ipu_command(bytes, ipu_command);
+    mpeg_wait_ipu_idle(bytes);
     event[0] = 3;
-    r1_func_0012BC78(*(void **)(bytes + 0x858), event);
+    mpeg_dispatch_callback(*(void **)(bytes + 0x858), event);
 }

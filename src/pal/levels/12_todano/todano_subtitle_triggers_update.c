@@ -16,7 +16,7 @@ typedef struct TodanoSubtitleTriggersUpdateVars {
     /* 0x10 */ s32 timer;
 } TodanoSubtitleTriggersUpdateVars;
 
-extern u8 *g_moby_list_start __attribute__((sda));
+extern Moby *g_moby_pool_start_l12 __attribute__((sda));
 
 
 extern int subtitle_request_voice_line_pal(int, int);
@@ -55,13 +55,13 @@ void todano_subtitle_triggers_update_pal(Moby *moby) {
                     g_subtitle_history[92].count++;
                 if (g_subtitle_history[92].last_time < PAL_FRAMES(g_frame_counter))
                     g_subtitle_history[92].last_time = PAL_FRAMES(g_frame_counter);
-                g_subtitle_history[92].level_mask = (g_subtitle_history[92].level_mask | (1u << g_current_map_index[0])) | 0x80000000u;
+                g_subtitle_history[92].level_mask = (g_subtitle_history[92].level_mask | (1 << g_current_map_index[0])) | 0x80000000;
             }
         }
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_08)) {
-            u8 *guide_moby = g_moby_list_start + (vars->unk_0C << 8);
+            Moby *guide_moby = &g_moby_pool_start_l12[vars->unk_0C];
 
-            if (guide_moby && *(s16 *)(guide_moby + 0xAA) == 0xFB8 && guide_moby[0x20] != 254 && guide_moby[0x20] != 253) {
+            if (guide_moby && guide_moby->oclass == 0xFB8 && guide_moby->state != 254 && guide_moby->state != 253) {
                 if (vars->timer < 0)
                     vars->timer = 0x2328;
                 else if (!vars->timer) {

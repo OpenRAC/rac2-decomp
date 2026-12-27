@@ -8,23 +8,9 @@
 #include "structs/memcard.h"
 #include "structs/hero.h"
 
-extern int g_frame_counter_3 MACRO_ADDR __attribute__((sda));
-extern int g_screen_height MACRO_ADDR __attribute__((sda));
 /* Frozen Batch A A15-struct-pad-20; acknowledged claim 6d4515f9ca5619f8d02349c6c2ad116dc989f5a4c317c4d31105f9a9271aa080. */
-typedef unsigned char BatchA_A15_u8;
-
-extern BatchA_A15_u8 g_menu_block_fields[];
 
 /* Frozen Batch A A10-twin-base-32; acknowledged claim b588059f8808a6607867ee41ec367b24cfb85d2f4cc33273a4392842e34233d5. */
-typedef unsigned char BatchA_A10_u8;
-
-extern BatchA_A10_u8 g_menu_block_fields_a[];
-
-extern BatchA_A10_u8 g_menu_block_fields_b[];
-
-typedef int BatchA_A12_s32;
-
-extern MenuSystem g_pause_menu_batch;
 
 /*
  * Disassembled at 0x002cd220
@@ -63,20 +49,12 @@ extern MenuSystem g_menu_system;
    line of the current height), from the start buffer or, when a0 is set, ending at
    0x3FB000, after setting the restore mode (2 with a0, else 1) and bumping the frame
    counter. */
-/* The menu entries are 0x50 apart; g_small_data_value holds the selection and g_frontend_done_flag
+/* The menu entries are 0x50 apart; g_last_map_index holds the selection and g_level_is_over
  * whether it is enabled. Both scalars and the enable flags are small data: the
  * -G0 compiler addresses them absolutely, and $gp-relative only in delay slots. */
-typedef struct { unsigned char value; } ResidentFlag;
-extern ResidentFlag g_unlock_flag_a __attribute__((sda));
-extern ResidentFlag g_unlock_flag_b __attribute__((sda));
-extern ResidentFlag g_unlock_flag_c __attribute__((sda));
-extern ResidentFlag g_unlock_flag_d __attribute__((sda));
-extern ResidentFlag g_unlock_flag_e __attribute__((sda));
 
 extern int menu_handle_step_simple(int);
 
-extern MenuGrid g_menu_cursor_object;
-extern MenuFlagTarget *g_menu_flag_target;
 /* Like part_update_drift with a second vector at +0x30 scaled into the motion. Its
  * address e is an integer: retail loads that vector's last two words only after
  * the first vector is stored, the order alias analysis gives an untraced base. */
@@ -84,7 +62,7 @@ extern MenuFlagTarget *g_menu_flag_target;
 /* A10-twin-base-32 freshly exact-verified under family reservation */
 /* reads two object fields, forms centre plus and minus half of a third, and issues two five-argument draw calls taking an id-derived value and a fixed 64-bit attribute */
 extern int g_save_menu_flags __attribute__((sda));
-extern int g_load_progress_counter __attribute__((sda));
+extern int g_level_loop_count __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
 extern void process_unlock_code_input_pal(void);
 extern void menu_enter_pause_mode_two(void);
@@ -104,7 +82,7 @@ void menu_update_pause_pal(void)
     if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) ++g_menu_system.card_idle_frames;
     else g_menu_system.card_idle_frames = 0;
     process_unlock_code_input_pal();
-    if ((g_save_menu_flags & 1) && g_menu_system.state == 4 && g_load_progress_counter >= 8) {
+    if ((g_save_menu_flags & 1) && g_menu_system.state == 4 && g_level_loop_count >= 8) {
         if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0)) return;
     }
     switch (g_menu_system.state) {

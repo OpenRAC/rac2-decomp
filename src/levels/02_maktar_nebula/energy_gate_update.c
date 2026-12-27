@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -14,13 +17,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern u8 *g_moby_l02_pool;
-extern u8 *g_matrix_l02_record_table;
-extern u8 g_camera_l02_position[];
+extern Moby *g_moby_pool_start_l02;
+extern Cuboid *g_cuboids_l02;
+extern CameraSystem g_camera_l02;
 extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
-extern VecQuad g_scratch_vec;
-extern float g_zero_l02_vector[] __attribute__((sda));
+extern CollisionHit g_collision_hit_l02;
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
 extern void *part_spawn_hero_relative(void *, void *, u32, float, s32, s32, s32);
 extern void energy_gate_draw_effect(u8 *);
 
@@ -47,7 +50,7 @@ void energy_gate_update(Moby *object)
         state->phase = 0;
         state->unk_24 = 0.5f;
         {
-        float visible = vec_distance_xy(g_camera_l02_position, object->position) > 66.0f ? 0.0f : 1.0f;
+        float visible = vec_distance_xy((unsigned char *)g_camera_l02.pos, object->position) > 66.0f ? 0.0f : 1.0f;
         state->visible = visible;
         }
         i = 3;
@@ -64,7 +67,7 @@ void energy_gate_update(Moby *object)
             s32 ready = 1;
             s32 i;
             for (i = 0, ids = (s32 *)state; i < 4; i++) {
-                if (!moby_is_state_two(g_moby_l02_pool + (*ids << 8))) {
+                if (!moby_is_state_two(&g_moby_pool_start_l02[*ids])) {
                     ready = 0;
                     break;
                 }
@@ -80,12 +83,12 @@ void energy_gate_update(Moby *object)
             s32 i;
             ids = (s32 *)state;
             i = 3;
-            do { DeleteMoby(g_moby_l02_pool + (*ids++ << 8)); } while (--i >= 0);
+            do { DeleteMoby(&g_moby_pool_start_l02[*ids++]); } while (--i >= 0);
             moby_set_group_enabled(state->group_id, 1);
             moby_mark_table_entry_flagged(object->mission);
             {
-                u8 *record = g_matrix_l02_record_table + (state->cuboid << 7);
-                level_capture_checkpoint_state(record + 0x30, record + 0x70);
+                Cuboid *record = &g_cuboids_l02[state->cuboid];
+                level_capture_checkpoint_state((unsigned char *)record->position, record->rotation);
             }
             DeleteMoby(object);
             return;
@@ -99,11 +102,11 @@ void energy_gate_update(Moby *object)
             if (CollLine(g_hero.motion.body_center, scratch[0].f, 2, g_hero.moby, 0)) {
                 s32 lifetime;
                 s32 shade;
-                scratch[1].q = g_scratch_vec;
+                scratch[1].q = *(VecQuad *)((u8 *)&g_collision_hit_l02 + 0x20);
                 scratch[1].f[2] += math_random_float_range(-0.5f, 0.5f);
                 lifetime = (u8)math_random_int_range(30, 60);
                 shade = (u8)math_random_int_below(255);
-                part_spawn_hero_relative(scratch[1].f, g_zero_l02_vector, 0x60106070, 1.0f, lifetime, shade, 0);
+                part_spawn_hero_relative(scratch[1].f, &g_zero_vector_l02, 0x60106070, 1.0f, lifetime, shade, 0);
             }
         }
         scale_vector(scratch[0].f, object, 0.0009765625f);
@@ -125,11 +128,11 @@ void energy_gate_update(Moby *object)
             }
             gfx_add_draw_callback_first(energy_gate_draw_effect, object);
         }
-        if (vec_distance_xy(object->position, g_camera_l02_position) > 68.0f)
+        if (vec_distance_xy(object->position, g_camera_l02.pos) > 68.0f)
             ApproachValue(&state->visible, 0.0f, PER_SEC_SQ(30));
         else
             ApproachValue(&state->visible, 1.0f, PER_SEC_SQ(30));
-    } else if (state->visible < 1.0f && vec_distance_xy(object->position, g_camera_l02_position) < 64.0f)
+    } else if (state->visible < 1.0f && vec_distance_xy(object->position, g_camera_l02.pos) < 64.0f)
         ApproachValue(&state->visible, 1.0f, PER_SEC_SQ(30));
 
     {
@@ -138,7 +141,7 @@ void energy_gate_update(Moby *object)
     ids = (s32 *)state;
     i = 3;
     do {
-    *out = !moby_is_state_two(g_moby_l02_pool + (*ids++ << 8));
+    *out = !moby_is_state_two(&g_moby_pool_start_l02[*ids++]);
     out++;
     } while (--i >= 0);
     }

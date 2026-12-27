@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -8,7 +9,7 @@ extern int g_vram_frame_base __attribute__((sda));
 extern int g_vram_cursor __attribute__((sda));
 extern unsigned char *g_dma_packet_cursor __attribute__((sda));
 extern unsigned char *g_render_frame_cursor __attribute__((sda));
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern int g_gfx_register_block_b[];
 extern void TfragProc(void);
 extern void gfx_build_render_list_markers(void);
@@ -27,9 +28,9 @@ void DrawTfrag(void)
     g_dma_packet_cursor = cursor;
     g_vram_cursor = g_vram_frame_base;
     set_identity_matrix(viewMatrix);
-    FastVecScale(viewMatrix + 12, g_camera_eye_state, -1024.0f);
+    FastVecScale(viewMatrix + 12, g_camera.pos, -1024.0f);
     viewMatrix[15] = 1.0f;
-    multiply_matrix((char *)viewMatrix, g_camera_eye_state - 0x100, (char *)viewMatrix);
+    multiply_matrix(viewMatrix, g_camera.view_matrix[0], viewMatrix);
     gfx_append_vif_unpack_data(5, viewMatrix, 4);
     gfx_append_vif_unpack_data(0x14D, viewMatrix, 4);
     FlushCache(0);

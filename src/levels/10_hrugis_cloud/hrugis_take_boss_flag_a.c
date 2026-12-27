@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ship_item.h"
 #include "structs/moby.h"
+#include "pvars/hrugis_cloud_boss.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
@@ -27,8 +28,8 @@ s32 hrugis_take_boss_flag_b(void) {
 extern s32 g_boss_flag_a __attribute__((sda));
 extern s32 g_boss_flag_b __attribute__((sda));
 extern u8 g_group_state_buffer[];
-extern u8 *g_group_moby_id_lists[];
-extern u8 *g_moby_pool_base;
+extern u8 *g_moby_group_lists_l10[];
+extern Moby *g_moby_pool_start_l10;
 
 /* Clears the arena's 128 records of 0x60 bytes and then walks the entry's two-byte
    id list, flagging every live object of one class. */
@@ -47,12 +48,12 @@ void hrugis_init_group_states(Moby *group) {
         *clear_ptr = 0;
         clear_ptr -= 0x18;
     }
-    id_list = g_group_moby_id_lists[group->group];
+    id_list = g_moby_group_lists_l10[group->group];
     if (id_list == 0)
         return;
     id_ptr = (u16 *)id_list;
     do {
-        moby = g_moby_pool_base + ((*id_ptr & 0x7FFF) << 8);
+        moby = &g_moby_pool_start_l10[*id_ptr & 0x7FFF];
         moby->state = 1;
         if ((s16)*id_ptr < 0)
             break;
@@ -66,42 +67,42 @@ void hrugis_init_group_states(Moby *group) {
 void hrugis_release_group_effects(Moby *group) {
     u16 *id_ptr;
     Moby *moby;
-    u8 *vars;
+    HrugisCloudBossVars *vars;
     u8 *id_list;
     u32 child_vars;
 
-    id_list = g_group_moby_id_lists[group->group];
+    id_list = g_moby_group_lists_l10[group->group];
     if (id_list == 0)
         return;
     id_ptr = (u16 *)id_list;
     do {
-        moby = g_moby_pool_base + ((*id_ptr & 0x7FFF) << 8);
+        moby = &g_moby_pool_start_l10[*id_ptr & 0x7FFF];
         vars = moby->pvars;
-        if (*(u8 **)(vars + 0x2C4) != 0) {
-            moby_detach_manipulator((s32)*(u8 **)(vars + 0x2C4), vars + 0x370);
-            moby_detach_manipulator((s32)*(u8 **)(vars + 0x2C4), vars + 0x3B0);
-            child_vars = *(u32 *)(*(u8 **)(*(u8 **)(vars + 0x2C4) + 0x68) + 0x18);
+        if (*(u8 **)(&vars->list_2C4) != 0) {
+            moby_detach_manipulator((s32)*(u8 **)(&vars->list_2C4), &vars->part_370.joint);
+            moby_detach_manipulator((s32)*(u8 **)(&vars->list_2C4), &vars->part_3B0.joint);
+            child_vars = *(u32 *)(*(u8 **)(*(u8 **)(&vars->list_2C4) + 0x68) + 0x18);
             if (child_vars != 0)
                 DeleteMoby(child_vars);
-            DeleteMoby((s32)*(u8 **)(vars + 0x2C4));
-            *(u32 *)(vars + 0x2C4) = 0;
+            DeleteMoby((s32)*(u8 **)(&vars->list_2C4));
+            vars->list_2C4 = 0;
         }
-        if (*(u8 **)(vars + 0x2C0) != 0) {
-            moby_detach_manipulator((s32)*(u8 **)(vars + 0x2C0), vars + 0x2F0);
-            moby_detach_manipulator((s32)*(u8 **)(vars + 0x2C0), vars + 0x330);
-            child_vars = *(u32 *)(*(u8 **)(*(u8 **)(vars + 0x2C0) + 0x68) + 0x18);
+        if (*(u8 **)(&vars->list_2C0) != 0) {
+            moby_detach_manipulator((s32)*(u8 **)(&vars->list_2C0), &vars->part_2F0.joint);
+            moby_detach_manipulator((s32)*(u8 **)(&vars->list_2C0), &vars->part_330.joint);
+            child_vars = *(u32 *)(*(u8 **)(*(u8 **)(&vars->list_2C0) + 0x68) + 0x18);
             if (child_vars != 0)
                 DeleteMoby(child_vars);
-            DeleteMoby((s32)*(u8 **)(vars + 0x2C0));
-            *(u32 *)(vars + 0x2C0) = 0;
+            DeleteMoby((s32)*(u8 **)(&vars->list_2C0));
+            vars->list_2C0 = 0;
         }
     } while ((s16)*id_ptr++ >= 0);
 }
 
 extern s32 g_selected_mission_kind __attribute__((sda));  /* the selected kind, -2 for none */
 extern s32 g_mission_initialized __attribute__((sda));
-extern s32 g_kind_choosing_flag __attribute__((sda));  /* set while a kind is being chosen */
-extern MissionState g_mission_state;
+extern s32 g_feltzin_needs_reset_l10 __attribute__((sda));  /* set while a kind is being chosen */
+extern MissionState g_level_challenge_state_l10;
 extern ShipItem g_ship_items_l10[];
 
 /* Resets the mission state and refills the reward slot of kind 6. */
@@ -109,16 +110,16 @@ void hrugis_reset_mission_state(void *object) {
     s32 slot;
 
     g_selected_mission_kind = -2;
-    g_kind_choosing_flag = 1;
-    g_mission_state.waiting = 1;
-    g_mission_state.health = 100;
+    g_feltzin_needs_reset_l10 = 1;
+    g_level_challenge_state_l10.waiting = 1;
+    g_level_challenge_state_l10.health = 100;
     g_mission_initialized = 0;
-    g_mission_state.rounds = 0;
+    g_level_challenge_state_l10.rounds = 0;
     slot = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
     g_ship_items_l10[slot].ammo = g_ship_items_l10[slot].max_ammo;
     entry_init_all_registered();
-    g_mission_state.unk_030 = 8.0f;
-    g_mission_state.unk_010 = 0;
+    g_level_challenge_state_l10.unk_030 = 8.0f;
+    g_level_challenge_state_l10.unk_010 = 0;
     hero_set_state_value_b(0);
     table_reset_working_values();
     level_clear_object_records();

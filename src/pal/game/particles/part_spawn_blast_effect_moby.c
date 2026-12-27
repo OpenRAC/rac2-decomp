@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "pvars/timed_particle_emitter.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -9,7 +11,7 @@
 /* part_spawn_blast_effect_moby_pal, the PAL copy of part_spawn_blast_effect_moby: the same C, where the small-data timers
    are ints scaled for 50 Hz, and each float goes straight to its field ahead of the next scale. */
 extern void part_emit_blast_and_shake_pal(void *, void *);
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern float g_blast_moby_height_limit __attribute__((sda));
 extern int g_blast_moby_first_id_a __attribute__((sda)), g_blast_moby_second_id __attribute__((sda));
 extern int g_blast_moby_first_id_b __attribute__((sda)), g_blast_moby_first_id_c __attribute__((sda));
@@ -19,7 +21,7 @@ extern int g_blast_moby_state_word __attribute__((sda)), g_blast_moby_extra_word
 char *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direction, float height)
 {
     float basis[4], offset[4], sphere[4];
-    Moby *self = CreateMoby(0xD4E);
+    Moby *self = CreateMoby(MOBY_CLASS_TIMED_PARTICLE_EMITTER);
     TimedParticleEmitterVars *state;
     int extra;
     if (self) {
@@ -55,7 +57,7 @@ char *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direc
         state->first_rest_rate = 1.0f / IntToFloat(state->first_rest);
         state->second_rest = state->second_time - PAL_FRAMES(g_blast_moby_first_id_c);
         state->second_rest_rate = 1.0f / IntToFloat(state->second_rest);
-        if (CollLine(self->position, g_camera_eye_state, 18, 0, 0)) {
+        if (CollLine(self->position, g_camera.pos, 18, 0, 0)) {
             state->seen_time = 0;
         } else {
             state->seen_time = PAL_FRAMES(g_blast_moby_state_short_a);

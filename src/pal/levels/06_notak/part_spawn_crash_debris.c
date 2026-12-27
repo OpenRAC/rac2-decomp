@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -17,7 +18,7 @@ void part_spawn_crash_debris_pal(Moby *moby)
     float spawn[4];
     int n = 5;
     int i;
-    char *p;
+    Particle *p;
 
     PlayMobySound(2, 0, moby);
     qcopy(pos, moby->position);
@@ -30,7 +31,7 @@ void part_spawn_crash_debris_pal(Moby *moby)
         spawn[1] = moby->position[1] + vel[1] * 8.0f;
         spawn[2] = g_debris_spawn_height - math_random_float_range(0.0f, 0.2f);
         p = part_spawn_water_drop_pal(spawn, vel, math_random_int_below(2), n * math_random_int_range(0x5A, 0x78));
-        if (p != 0)
-            *(float *)(p + 0xC) = *(float *)(p + 0xC) * math_random_float_range(4.0f, 6.0f);
+        if ((char *)p != 0)
+            p->size = p->size * math_random_float_range(4.0f, 6.0f);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -14,7 +15,7 @@ extern float g_single_flare_size_b __attribute__((sda));
 extern int g_single_flare_local_offset __attribute__((sda));
 extern unsigned int g_single_flare_color __attribute__((sda));
 extern float g_single_flare_facing_threshold __attribute__((sda));
-extern float g_camera_l02_position[4];
+extern CameraSystem g_camera_l02;
 
 
 /* Draws one glow flare at a joint, fading it out when the joint faces away from the camera. */
@@ -33,7 +34,7 @@ void chainblade_draw_joint_flare(char *self, int joint) {
     moby_transform_joint_point(self, joint, matrix);
     transform_vector(offset, &g_single_flare_local_offset, matrix);
     FastVecAdd(origin, origin, offset);
-    FastVecSub(toCamera, g_camera_l02_position, origin);
+    FastVecSub(toCamera, g_camera_l02.pos, origin);
     vec_scale_to_length(toCamera, toCamera, 1.0f);
     vec_copy(facing, matrix);
     facingDot = FastVecDot(toCamera, facing);

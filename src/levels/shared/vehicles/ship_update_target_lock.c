@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/ship_item.h"
 #include "structs/moby.h"
@@ -20,8 +22,8 @@ extern void *ship_find_lock_target(void *,void *,void *);
 extern ShipItem g_ship_items_l05[];
 extern int g_ship_lock_duration_alt __attribute__((sda)),g_ship_lock_duration_normal __attribute__((sda));
 extern float g_ship_lock_angle_limit __attribute__((sda));
-extern int g_feltzin_mission_index;
-extern char g_camera_l05_position[];
+extern int g_level_frame_count_l05;
+extern CameraSystem g_camera_l05;
 /* Keeps the ship's target lock. It looks for a new enemy to lock onto and drops the lock when the enemy dies, drifts off to the side or is hidden. */
 void ship_update_target_lock(Moby *object)
 {
@@ -30,7 +32,7 @@ void ship_update_target_lock(Moby *object)
  int index=slot_find_active_in_chain(SHIP_ITEM_MISSILE);
     int limit;
     Moby *target;
-    float *health;
+    TargetInfo *health;
     float length,dot;
     if(index<0 || g_ship_items_l05[index].ammo<=0) {
         state->target=0; state->next_target=0; state->unk_1C=0;
@@ -54,7 +56,7 @@ void ship_update_target_lock(Moby *object)
             if ((u8)target->state == 0xfe) goto invalid;
             if ((u8)target->state == 0xfd) goto invalid;
             health=moby_get_target_info(target);
-            if(health && *health<=0.0f) {
+            if(health && health->health<=0.0f) {
                 invalid:
                 state->unk_1C=state->target=0; return;
             }
@@ -65,7 +67,7 @@ void ship_update_target_lock(Moby *object)
             {
                 object->collision=0;
                 if(math_fabs((PI / 2)-FastArcSin(dot/length))>g_ship_lock_angle_limit*DEG(1) ||
-                   (g_feltzin_mission_index%5==0 && CollLine(g_camera_l05_position,(char *)state->target+0x10,16,(void *)state->target,0))) {
+                   (g_level_frame_count_l05%5==0 && CollLine((char *)g_camera_l05.pos,(char *)state->target+0x10,16,(void *)state->target,0))) {
                     state->target=0; state->next_target=0; state->unk_1C=0;
                 } else { if(++state->unk_1C>limit) state->unk_1C=limit; }
                 object->collision=object->pclass->collision;

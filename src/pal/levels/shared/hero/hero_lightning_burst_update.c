@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/point_light.h"
 #include "vector_math.h"
@@ -21,13 +23,11 @@ extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
    entry, scales each record's pair of floats and asks the slot manager to refresh
    them, then folds the two level globals into the table's offset. */
 
-
 /* gfx_draw_quad_sphere_large and gfx_draw_quad_sphere_small: two 64-face quad renderers. Each builds a textured
    packet from the level's $gp tuning words, scales a diagonal matrix by the object's size, and
    per face takes four corners and UVs from the face table, transforms them through the matrix,
    the object's basis (0xC0) and position (0x10) plus an offset, and draws the quad. */
 
-extern Vec4 g_quad_sphere_vertices[];
 /* One 0x30-byte joint of the chain vaporizer_set_chain_joint_offset lays out. */
 /* Places one joint of a table entry's chain at `position`: its angle, length and two
    rates come from level tuning values, then vaporizer_set_chain_joint_offset lays out its offset and
@@ -43,10 +43,11 @@ typedef struct {
     int light;
     float radius;
 } EffectState;
-extern Vec4 g_camera_l00_position, g_hero_l00_position;
-extern float g_lightning_burst_angles[137][2];
-extern char *g_area_hit_targets[];
-extern PointLight g_light_table[];
+extern CameraSystem g_camera_l00;
+extern CollisionHit g_collision_hit_l00;
+extern float g_blast_uv_angles_l00[137][2];
+extern Moby *g_nearby_mobys_l00[];
+extern PointLight g_point_lights_l00[];
 extern int g_lightning_burst_object __attribute__((sda));
 extern void part_claim_lightning_bolt_pal(char *, Vec4 *, int);
 extern void part_claim_debris_piece_pal(char *);
@@ -83,8 +84,8 @@ void hero_lightning_burst_update_pal(Moby *object)
         state->timer = 50;
         state->radius = 0.0f;
         for (i = 0; i < 137; i++) {
-            g_lightning_burst_angles[i][0] = math_random_angle();
-            g_lightning_burst_angles[i][1] = math_random_angle();
+            g_blast_uv_angles_l00[i][0] = math_random_angle();
+            g_blast_uv_angles_l00[i][1] = math_random_angle();
         }
     case 1:
         object->state = 2;
@@ -98,7 +99,7 @@ void hero_lightning_burst_update_pal(Moby *object)
             vec_build_spherical_offset(point.f, state->radius, first_angle, second_angle);
             FastVecAdd(&point, &point, g_hero.motion.body_center);
             if (CollLine(g_hero.motion.body_center, &point, 0, g_hero.moby, 0) != 0)
-                qcopy(&point, &g_hero_l00_position);
+                qcopy(&point, g_collision_hit_l00.point.i);
             part_claim_lightning_bolt_pal(object, &point, 8);
         }
         if (state->timer < 8 && (state->timer & 7) == 0)
@@ -108,7 +109,7 @@ void hero_lightning_burst_update_pal(Moby *object)
             object->state = 3;
             count = coll_process_hit(g_hero.motion.body_center, 0, object, 0, 15.0f);
             if (count > 0) {
-                hit = g_area_hit_targets;
+                hit = g_nearby_mobys_l00;
                 remaining = count;
                 do {
                     req = &request;
@@ -176,10 +177,10 @@ void hero_lightning_burst_update_pal(Moby *object)
         qcopy(state->second + 0x10, g_hero.moby->position);
     }
     if (state->light != -1) {
-        light = &g_light_table[state->light];
+        light = &g_point_lights_l00[state->light];
         vec_scale_to_length(&point, g_hero.ground_normal, 0.5f);
         FastVecAdd(&light->position, (Vec4 *)g_hero.moby->position, &point);
-        FastVecSub(&point, &g_camera_l00_position, &light->position);
+        FastVecSub(&point, g_camera_l00.pos, &light->position);
         vec_scale_to_length(&point, &point, 0.15f);
         FastVecAdd(&light->position, &light->position, &point);
         light->blue = progress;

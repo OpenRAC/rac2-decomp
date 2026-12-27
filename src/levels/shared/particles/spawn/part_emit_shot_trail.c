@@ -26,7 +26,7 @@ extern int FloatToInt(float value);
 #define ALPHA_LIGHT 64
 #define ALPHA_DARK 32
 
-extern PartTexByType g_part_tex_l00_by_type;
+extern PartTexByType g_particle_texture_table_l00;
 
 /* Leaves a line of light and dark clouds that sink, from the last position of a shot towards the one it has now. The
    line is as long as its pvars say, with ten clouds to a unit. */
@@ -68,7 +68,7 @@ void part_emit_shot_trail(Moby *moby, void *previous_position)
                                         size_step, 1.0f, 0, 0);
             FastVecAdd(place, place, step);
             if (particle) {
-                particle->texture = g_part_tex_l00_by_type.texture[0];
+                particle->texture = g_particle_texture_table_l00.texture[0];
                 particle->blend = alpha == ALPHA_LIGHT ? PARTICLE_ADDS : PARTICLE_BLENDS;
             }
             clouds_left--;

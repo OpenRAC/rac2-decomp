@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -9,8 +10,7 @@
 #include "structs/vector.h"
 
 extern f32 g_barlow_enemy_move_time __attribute__((sda));
-extern u8 g_probe_hit[];
-extern VecQuad g_scratch_direction_quad;
+extern CollisionHit g_collision_hit_l04;
 /* RAC1's counterpart MobySpringTurn (func_L00_002592B0, same body: clamp, spring
  * step, add to the moby's heading) returns void; no RAC2 caller uses a result. */
 extern void MobySpringTurn(void *, f32, float *, f32, f32, f32);
@@ -64,9 +64,9 @@ void barlow_enemy_update_movement(D428Object *object) {
         floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
         object->position[2] -= 2.0f;
         if (object->position[2] < floor) {
-            u8 *controller = g_probe_hit;
-            if (*(void **)(controller + 0x18) && moby_get_ride(*(void **)(controller + 0x18))) {
-                data->ground = *(void **)(controller + 0x18);
+            CollisionHit *controller = &g_collision_hit_l04;
+            if ((void *)controller->moby && moby_get_ride((void *)controller->moby)) {
+                data->ground = (void *)controller->moby;
             } else if (data->ground) {
                 data->ground = 0;
             }
@@ -74,7 +74,7 @@ void barlow_enemy_update_movement(D428Object *object) {
             data->velocity = 0;
             if (data->ground) {
                 rotation = object->rotation.q;
-                angles.q = g_scratch_direction_quad;
+                angles.q = *(VecQuad *)((u8 *)&g_collision_hit_l04 + 0x40);
                 mat_build_axis_angle_rotation(&angles, &rotation, object->rotation.f[2]);
             }
         }

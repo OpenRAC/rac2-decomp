@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "structs/gs_packet.h"
 #include "enums/game_mode.h"
@@ -42,16 +43,6 @@ typedef struct {
     int pendingFocus;
 } LocalMenuPage;
 
-/* The menu system g_menu_system: its current page, the page to open next and the flag that
- * keeps the menu from closing. */
-typedef struct {
-    char pad[0x14];
-    LocalMenuPage *owner;
-    int next;
-    char pad1[0x134 - 0x1C];
-    int active;
-} CtxB6;
-
 /* Qwen draft (branch qwen/autonomy, 385de342), checked by tools/check.py */
 int menu_process_request(short param_1, int param_2, int *param_3);
 
@@ -83,10 +74,7 @@ typedef unsigned int undefined4;
 
 extern undefined4 release_menu_stream_buffer(undefined4);
 
-#ifndef RAC2_T_TWO_F73AF1964
-#define RAC2_T_TWO_F73AF1964
 typedef struct { signed char a, b; } TWO;
-#endif
 
 extern int  GetIconFrame(int, int);
 
@@ -97,12 +85,6 @@ extern signed char g_menu_arrow_offset_a[];
 extern signed char g_menu_arrow_offset_b[];
 
 extern void menu_stream_chunk_table_init(int);
-
-extern void menu_clear_block_fields(void);
-
-extern void popup_set_flag_on(int);
-
-extern int D_L00_001A904C_8 __attribute__((sda));
 
 /* Starts a menu action using the two values stored in the menu object. */
 void menu_start_action(int args)
@@ -116,7 +98,6 @@ void menu_start_action(int args)
 
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
 extern MapOverlayState g_map_overlay_state;
-extern unsigned char g_map_selection_flag;
 
 /* Cancels a pending map choice by flipping its flag back and clearing the selection. */
 int map_page_leave(void)
@@ -124,13 +105,13 @@ int map_page_leave(void)
     if (g_music_state.read_state == CD_READ_IDLE) {
         int index = g_map_overlay_state.selected;
         if (index != -1) {
-            g_map_selection_flag = 0;
+            g_menu_system.map_is_read = 0;
             g_map_overlay_state.flags[index] ^= 0x1000;
             g_map_overlay_state.selected = -1;
         }
     }
     if (g_music_state.read_state != CD_READ_IDLE) {
-        State *state = &g_menu_system;
+        State *state = (MenuSystem *)&g_menu_system;
         if (state->active != 0) {
             load_request_disc_read_break();
             state->active = 0;
@@ -195,7 +176,7 @@ typedef struct {
     int selection;
 } Menu;
 extern IsPalVideo g_is_pal_video __attribute__((sda));
-extern int *g_map_select_list __attribute__((sda));
+extern int *g_map_id_list __attribute__((sda));
 
 /* Sound menu input: back and close, row navigation, volume sliders and the mode toggle. */
 int menu_sound_list_update(Menu *menu)
@@ -215,10 +196,10 @@ int menu_sound_list_update(Menu *menu)
         menu->selection = (previous + 2) % 3;
     if ((g_pad_state.pressed_unmasked & PAD_DOWN) != 0)
         menu->selection = (menu->selection + 1) % 3;
-    if (menu->selection != previous || ((CtxB6 *)&g_menu_system)->owner->pendingFocus != 0) {
+    if (menu->selection != previous || ((LocalMenuPage *)g_menu_system.current)->pendingFocus != 0) {
         snd_play_menu_sound_if_enabled(1, 0x11);
         if (menu->flags & 0x20)
-            map_set_current_and_refresh(g_map_select_list[menu->selection]);
+            map_set_current_and_refresh(g_map_id_list[menu->selection]);
     }
 
     old_slider1 = g_is_pal_video.slider1;
@@ -264,7 +245,6 @@ typedef struct { unsigned int key; unsigned int flags; } MenuChunkEntry;
 extern DiscTable g_disc_table;
 #define MACRO_ADDR __attribute__((section(".sdata")))
 extern MenuChunkEntry g_menu_chunk_table[] MACRO_ADDR;
-extern int g_block_load_disc_handle;
 
 /* Halves the stream length while it marks the slots whose key is older than the clock and
    (outside the mode) asks for the next block; the result picks state 1 or 3. */
@@ -290,7 +270,7 @@ int help_log_text_enter(char *object)
     }
     *(int *)(object + 0x50) = 0;
     if (g_music_state.read_state == CD_READ_IDLE) {
-        if (load_start_disc_read(g_block_load_disc_handle, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, g_disc_table.help_log_pictures.size) != 0)
+        if (load_start_disc_read(g_menu_system.help_text_buffer, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, g_disc_table.help_log_pictures.size) != 0)
             *(int *)(object + 0x50) = 1;
         else
             *(int *)(object + 0x50) = 3;
@@ -300,14 +280,13 @@ int help_log_text_enter(char *object)
     return 0;
 }
 
-extern short g_sequence_active_flag;
 extern int g_subtitle_entries __attribute__((sda));
 extern int g_block_load_object_word;
 
 /* Finishes the loader: stops a running read, then stores the loaded block values. */
 int help_log_text_leave(char *object)
 {
-    if (g_sequence_active_flag != 0 && *(int *)(object + 0x50) == 1)
+    if (g_music_state.read_state != 0 && *(int *)(object + 0x50) == 1)
         load_request_disc_read_break();
     menu_stream_chunk_table_init(1);
     {
@@ -343,16 +322,16 @@ int help_log_text_update(char *object)
     case 2:
         break;
     case 0:
-        if (g_sequence_active_flag == 0) {
+        if (g_music_state.read_state == 0) {
 
-            if (load_start_disc_read(g_block_load_disc_handle, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, g_disc_table.help_log_pictures.size))
+            if (load_start_disc_read(g_menu_system.help_text_buffer, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, g_disc_table.help_log_pictures.size))
                 loader->state = 1;
             else
                 loader->state = 3;
         }
         break;
     case 1:
-        if (g_sequence_active_flag == 0) {
+        if (g_music_state.read_state == 0) {
             char *data = g_menu_system.help_text_buffer;
             int *header = (int *)(data + ((int *)data)[g_language]);
             int count = *header++;
@@ -392,7 +371,7 @@ void menu_row_icon_draw(char *source, short *row, int first, int second, int x, 
     widget_set_visible(widget, 0);
     if ((&g_weapon_table[g_item_slot_to_record[row[3]]])->xp_next != 0) {
         widget_set_visible(widget, 1);
-        bar_set_value((char *)widget, g_help_entry_state[row[3]] >> 5);
+        bar_set_value(widget, g_help_entry_state[row[3]] >> 5);
         bar_set_max(widget, (&g_weapon_table[g_item_slot_to_record[row[3]]])->xp_next);
     }
     radial_menu_place_item(&g_ui[0]->hud, index, x, y, 0x80);
@@ -400,13 +379,11 @@ void menu_row_icon_draw(char *source, short *row, int first, int second, int x, 
 
 #define NOT_SDA __attribute__((section(".data")))
 
-extern unsigned char r1_D_001414F4 NOT_SDA;
-
 /* A short-returning inline keeps retail's branch: the select happens in
    HImode, which has no movcc pattern, so jump.c cannot turn it into the
    xori/movz a promoted `short` local gets. */
 static inline short pauseFlagState_r002D95D8(void) {
-    if (r1_D_001414F4 != 1) {
+    if (g_hero.vehicle_mode != 1) {
         return 3;
     }
     return 0;
@@ -663,16 +640,6 @@ typedef struct { short pad0[2]; short type; short id; short pad8; } MenuRow;
 typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
 typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
 
-/* g_menu_system seen through the fields this function reads. */
-typedef struct {
-    char pad0[0x14];
-    MenuOwner *owner;
-    char pad18[0x120];
-    int message_override, message;
-    char pad140[0x24];
-    int age;
-} PauseMenuPanelView;
-
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_game_flag_table[];
 extern void SetupGifPaging(int);
@@ -719,7 +686,7 @@ int menu_picture_draw(MenuPanel *menu)
     }
     if (menu->flags & 4) {
         unsigned int selection = (menu->mode < 4) ^ 1;
-        row = &((PauseMenuPanelView *)&g_menu_system)->owner->rows->rows[menu->choice[selection]];
+        row = &((MenuOwner *)g_menu_system.current)->rows->rows[menu->choice[selection]];
         if (row->type == 0) {
             short id = row->id;
             if (!g_item_owned_flags[id]) return 1;
@@ -730,7 +697,7 @@ int menu_picture_draw(MenuPanel *menu)
     if (menu->mode < 4) texture = load_texture_file(menu->texture[0]);
     else texture = load_texture_file(menu->texture[1]);
     if (menu->placement & 8)
-        DrawTexturedQuad(menu->x, (char *)menu->y, menu->width, menu->height, 0, 0,
+        DrawTexturedQuad(menu->x, menu->y, menu->width, menu->height, 0, 0,
                       menu->u_width, menu->v_height, 0x80808080ULL, texture);
     else
         DrawTexturedQuad(0, 0, g_screen_adjust_offsets.x, g_screen_adjust_offsets.y, 0, 0,
@@ -754,7 +721,7 @@ int controls_help_pictures_update(MenuStreamHandles *object)
     switch (object->state) {
     case 0:
         if (object->first != 0) {
-            if (g_sequence_active_flag != 0)
+            if (g_music_state.read_state != 0)
                 break;
             {
                 StreamReads *reads = (StreamReads *)&g_disc_table;
@@ -770,13 +737,13 @@ int controls_help_pictures_update(MenuStreamHandles *object)
         }
         break;
     case 1:
-        if (g_sequence_active_flag != 0)
+        if (g_music_state.read_state != 0)
             break;
         object->state = 2;
         break;
     case 2:
         if (object->second != 0) {
-            if (g_sequence_active_flag != 0)
+            if (g_music_state.read_state != 0)
                 break;
             {
                 StreamReads *reads = (StreamReads *)&g_disc_table;
@@ -792,7 +759,7 @@ int controls_help_pictures_update(MenuStreamHandles *object)
         }
         break;
     case 3:
-        if (g_sequence_active_flag != 0)
+        if (g_music_state.read_state != 0)
             break;
         object->state = 4;
         break;
@@ -810,11 +777,10 @@ typedef struct {
     char pad270[8];
     unsigned long long tex1;
 } Dialog;
-extern char *g_active_menu_object;
 extern char g_page_planet_missions[];
 extern int g_dialog_style_table[];
 /* The frame counter as an incomplete sda array: retail's tied absolute macro load. */
-extern int g_frame_counter_3[] __attribute__((sda));
+extern int g_play_frame_count[] __attribute__((sda));
 extern void hud_draw_sprite_region(unsigned long long, int, int, int, int, int, int, int, int, int);
 
 /* Draws the textured frame around the map dialog, scrolling the inner texture. */
@@ -839,7 +805,7 @@ int map_page_frame_draw(void)
     if (page >= 21 && page != 24)
         return 0;
 
-    if (g_active_menu_object == g_page_planet_missions) {
+    if ((char *)g_menu_system.current == g_page_planet_missions) {
         inset[1] = 50;
         inset[2] = 38;
         inset[3] = 25;
@@ -860,7 +826,7 @@ int map_page_frame_draw(void)
     }
     dialog = (Dialog *)&g_map_overlay_state;
     style = g_dialog_style_table[dialog->image];
-    scroll = (g_frame_counter_3[0] + dialog->image * 0x2AB) % 2048;
+    scroll = (g_play_frame_count[0] + dialog->image * 0x2AB) % 2048;
     border = inset[style];
 
     VU1_addGSregister(GS_REG_TEST, 0);
@@ -928,10 +894,9 @@ int menu_choice_list_update(ChoiceMenu *menu)
 /* Switches the menu draw hook to a different handler when flag 0x40 of the game flags is set. */
 int menu_select_draw_hook(void)
 {
-    extern s32 g_menu_select_draw_hook;
     extern void func_0025E680(void);
     if (g_pad_state.pressed_unmasked & PAD_CROSS)
-        g_menu_select_draw_hook = (s32)func_0025E680;
+        *(s32 *)&g_menu_system.next = (s32)func_0025E680;
     return 0;
 }
 
@@ -940,11 +905,9 @@ extern void subtitle_empty_a(int, int, int, int);
 /* Sets the screen clip box to the rectangle stored in the object. */
 int menu_set_clip_rect(char *p) { int x = *(int *)(p + 0x18); int y = *(int *)(p + 0x1C); int w = *(int *)(p + 0x20); int h = *(int *)(p + 0x24); subtitle_empty_a(x, x + w, y, y + h); return 2; }
 
-extern char *g_active_menu_object;
-
 /* Clears the menu lock flag and creates a new handle for the object. */
 int save_question_enter(char *object) {
-    *(int *)(g_active_menu_object + 0x12C) = 0;
+    *(int *)((char *)g_menu_system.current + 0x12C) = 0;
     *(int *)(object + 0x54) = menu_stream_chunk_claim_free(0);
     return 0;
 }
@@ -984,21 +947,19 @@ int save_question_update(void)
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
 /* MACRO_ADDR: lui/lw where retail has them, $gp-relative in a delay slot
-   (r1_func_0021F7D0, r1_func_002229B0). */
-extern int r1_D_0015EE84 MACRO_ADDR;
+   (update_quit_question, update_menu_chosen_planet). */
+extern int g_current_map_index MACRO_ADDR;
 
-extern int r1_D_001D48A8[];
+extern int in_level_movie_lists[];
 
 /* rac1-decomp src/game/pause.c: func_00222D70 */
-/* `r1_D_001D48A8[(unsigned)r1_D_0015EE84 % 19]`; the older near-miss
+/* `in_level_movie_lists[(unsigned)g_current_map_index % 19]`; the older near-miss
    predated MACRO_ADDR. */
 /* Picks an entry from a table of 19 and stores it in the object. */
 int in_level_movies_list_enter(char *object) {
-    *(int *)(object + 0x34) = r1_D_001D48A8[(unsigned int)r1_D_0015EE84 % 19];
+    *(int *)(object + 0x34) = in_level_movie_lists[(unsigned int)g_current_map_index % 19];
     return 0;
 }
-
-extern int g_menu_list_busy_flag;
 
 /* Handles input for a list of 30 entries: close, back, and moving up or down with wrap-around. */
 int sketchbook_list_update(char *object)
@@ -1007,7 +968,7 @@ int sketchbook_list_update(char *object)
     {
         int *state = (int *)&g_pad_state;
         if (state[0x1C4 / 4] & 0x900) {
-            if (g_menu_list_busy_flag == 0)
+            if (g_menu_system.close_locked == 0)
                 return 1;
         }
     }
@@ -1030,8 +991,6 @@ int sketchbook_list_update(char *object)
     return 0;
 }
 
-extern int g_menu_list_busy_flag;
-
 /* Handles input for a list of 12 entries: close, back, and stepping forward or back with wrap-around. */
 int epilogue_list_update(char *object)
 {
@@ -1039,7 +998,7 @@ int epilogue_list_update(char *object)
     {
         int *state = (int *)&g_pad_state;
         if (state[0x1C4 / 4] & 0x900) {
-            if (g_menu_list_busy_flag == 0)
+            if (g_menu_system.close_locked == 0)
                 return 1;
         }
     }

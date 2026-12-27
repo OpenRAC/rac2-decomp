@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/path.h"
+#include "globals/request_queue.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
@@ -10,10 +13,7 @@
 #include "structs/disc_table.h"
 #include "globals/scene_playback_state.h"
 
-#ifndef RAC2_T_T16_FD6E0D08A
-#define RAC2_T_T16_FD6E0D08A
 typedef struct { float x; float y; int pad[2]; } T16;
-#endif
 
 extern void *func_L00_0032C638_1(void *, void *);
 
@@ -42,8 +42,6 @@ typedef unsigned short BatchA_A11_u16;
 extern BatchA_A11_u8 BatchA_A11_D_001A63A8[];
 
 typedef struct __attribute__((packed)) { u8 mode[4]; } CdMode;
-
-extern CdMode g_cd_mode;
 
 extern u8 g_load_read_mode[] __attribute__((sda));
 
@@ -79,7 +77,7 @@ int path_follow_nodes(Moby *moby, char *path)
     heading = fast_arc_tan(((T16 *)(path + (*(short *)(follower + 0xC8) << 4)))[1].x - moby->position[0],
                 ((T16 *)(path + (*(short *)(follower + 0xC8) << 4)))[1].y - moby->position[1]);
     moby_step_controller(moby, &((T16 *)path)[*(short *)(follower + 0xCA) + 1], heading);
-    if (vec_distance_xy((T16 *)moby->position, &((T16 *)path)[*(short *)(follower + 0xC8) + 1])
+    if (vec_distance_xy(moby->position, &((T16 *)path)[*(short *)(follower + 0xC8) + 1])
         <= *(float *)(follower + 0x34)) {
         if (*(short *)(follower + 0xCA) == *(short *)(follower + 0xC8))
             return 1;
@@ -96,19 +94,19 @@ int path_follow_nodes(Moby *moby, char *path)
 int path_set_follower_nodes(void *moby, void *raw_path, int target_index, int start_index)
 {
     unsigned short *path = raw_path;
-    char *follower = moby_get_controller(moby);
+    MoveController *follower = moby_get_controller(moby);
     if (follower == 0)
         return 0;
-    *(unsigned short **)(follower + 0xC4) = path;
+    follower->path = path;
     if (target_index == -1)
-        *(short *)(follower + 0xCA) = path[0] - 1;
+        follower->path_goal = path[0] - 1;
     else
-        *(short *)(follower + 0xCA) = target_index;
-    *(short *)(follower + 0xC8) = start_index;
+        follower->path_goal = target_index;
+    follower->path_point = start_index;
     return 1;
 }
 
-extern float *g_path_table[];
+extern LevelPath *g_paths[];
 extern int path_push_point_away(int, float *, float *, float);
 
 /* Returns 1 while a moby is inside its controller's boundary polygon and clear of the edges by
@@ -116,25 +114,25 @@ extern int path_push_point_away(int, float *, float *, float);
    no boundary it just returns 0. */
 int coll_check_object_inside_polygon(Moby *moby)
 {
-    char *controller = moby_get_controller(moby);
+    MoveController *controller = moby_get_controller(moby);
     float pushed_position[4];
     float *position;
-    float *polygon;
-    if (controller == 0 || *(int *)(controller + 0x3C) == -1)
+    LevelPath *polygon;
+    if (controller == 0 || controller->area_path == -1)
         return 0;
-    polygon = g_path_table[*(int *)(controller + 0x3C)];
-    position = (float *)moby->position;
-    if (point_in_path_xy(position, polygon + 4, *(int *)polygon)) {
-        if (!path_push_point_away(*(int *)(controller + 0x3C), position, pushed_position, *(float *)controller))
+    polygon = g_paths[controller->area_path];
+    position = moby->position;
+    if (point_in_path_xy(position, polygon->points, polygon->count)) {
+        if (!path_push_point_away(controller->area_path, position, pushed_position, controller->radius))
             return 1;
     }
-    *(unsigned int *)(controller + 0x9C) |= 1;
+    *(unsigned int *)&controller->inner_flags |= 1;
     return 0;
 }
 
 extern unsigned int g_dma_packet_cursor __attribute__((sda));
 extern char *g_fs_aa_buffer_table __attribute__((section(".sdata")));
-extern char g_loader_movie[];
+extern RequestQueue g_request_queue;
 extern void text_draw_pulsing(void);
 extern void DrawSubtitles(void);
 extern char g_dma_screen_packet[];
@@ -160,7 +158,7 @@ void BuildFrameDmaChain(void *chain, int unusedMode)
     *(unsigned int *)(g_dma_packet_cursor + 0x1C) = VIF_DIRECT(37);
     g_dma_packet_cursor += 0x20;
     g_scene_playback_state.frame++;
-    if (*(int *)g_loader_movie)
+    if (*(int *)((u8 *)&g_request_queue))
         text_draw_pulsing();
     else
         DrawSubtitles();
@@ -199,7 +197,7 @@ void snd_start_bank_load(int source, int index) {
     unsigned long slot_address;
     status_table = status_table->banks;
     slot = (char *)status_table + index * 4;
-    *(unsigned int *)slot = 0xFFFFFFFFu;
+    *(unsigned int *)slot = 0xFFFFFFFF;
     slot_address = (unsigned long)(unsigned int)slot;
     snd_BankLoadFromEE_CB(source, load_store_callback_result, slot_address);
 }
@@ -246,7 +244,7 @@ void snd_start_music_stream(int index, int mode, int volume)
     first_location = offset + table->level_sound_base;
     second_location = table->level_sounds[index + 1].sector + table->level_sound_base;
     snd_PlayVAGStreamByLocEx_CB(first_location, second_location, 0, 0, (short)volume, 0, 1, 0, 0, 1,
-                  request_store_result_and_advance_alt, (unsigned int)&g_music_state.primary);
+                  request_store_result_and_advance_alt, (unsigned int)&g_music_state.primary.handle);
 }
 
 extern void request_store_result_move_to_end(int, long);
@@ -275,7 +273,7 @@ void snd_start_music_stream_no_loop(int index, int mode, int volume)
     first_location = offset + table->level_sound_base;
     second_location = table->level_sounds[index + 1].sector + table->level_sound_base;
     snd_PlayVAGStreamByLocEx_CB(first_location, second_location, 0, 0, (short)volume, 0, 1, 0, 0, 0,
-                  request_store_result_move_to_end, (unsigned int)&g_music_state.primary);
+                  request_store_result_move_to_end, (unsigned int)&g_music_state.primary.handle);
 }
 
 extern void request_resume_pending_result(int, long);
@@ -296,7 +294,7 @@ void snd_queue_music_transition_stream(int index, int mode, int volume)
 
     if (g_music_state.primary.state == STREAM_TO_BODY) return;
     handle = g_music_state.primary.handle;
-    if (handle == 0 || handle == 0xffffffffU) return;
+    if (handle == 0 || handle == 0xffffffff) return;
     table = &g_disc_table;
     if (!table->level_sounds[index + 1].sector) return;
     g_music_state.primary.state = STREAM_TO_BODY;
@@ -309,7 +307,7 @@ void snd_queue_music_transition_stream(int index, int mode, int volume)
     first_location = table->level_sounds[index + 3].sector + table->level_sound_base;
     g_music_state.primary.remaining_time = 48000;
     stream_flags = (mode & 1) << 2;
-    channel_address = (unsigned int)&g_music_state.primary;
+    channel_address = (unsigned int)&g_music_state.primary.handle;
     snd_PlayVAGStreamByLocEx_CB(first_location, second_location, 0, 0, (short)volume, 0, 1, handle, 0, stream_flags,
                   request_resume_pending_result, channel_address);
 }
@@ -380,7 +378,7 @@ int load_start_disc_read(int dest, int sector, int sectorCount)
     if (g_music_state.read_state == 0 && sectorCount != 0) {
         g_music_state.callback = 0;
         g_music_state.callback_data = 0;
-        if (CdStartRead(sector, sectorCount, dest, (CdMode *)((char *)&g_music_state + 0x40))) {
+        if (CdStartRead(sector, sectorCount, dest, &g_music_state.unk_40)) {
             g_music_state.read_dst = dest;
             g_music_state.read_state = 1;
             g_music_state.read_sector = sector;
@@ -409,7 +407,7 @@ int load_start_disc_read_with_callback(int dest, int sector, int sectorCount, in
 
 /* Reads disc sectors into memory and waits for the read to be handled. Always returns 1. */
 s32 load_read_disc_sectors_blocking(s32 dest, s32 sector, s32 sectorCount) {
-    CdMode mode = g_cd_mode;
+    CdMode mode = *(CdMode *)&g_music_state.unk_40;
     mode.mode[1] = g_load_read_mode[0];
     g_cd_error_retry_count[0] = 0; g_cd_error_seen = 0;
     CdStartRead(sector,sectorCount,dest,&mode);

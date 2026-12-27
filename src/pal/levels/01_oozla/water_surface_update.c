@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -20,7 +21,7 @@ typedef struct OwnedData {
 
 extern void STUB_printf(void *, int, int);
 extern float level_get_water_height_pal();
-extern char g_camera_l01_position[];
+extern CameraSystem g_camera_l01;
 extern float g_water_surface_height_offset __attribute__((sda));
 extern long long g_water_surface_param_b __attribute__((sda));
 extern long long g_water_surface_param_c __attribute__((sda));
@@ -53,7 +54,7 @@ void water_surface_update_pal(Moby *moby)
         moby_init_controller_params_pal(moby, (char *)vars + 0x60, 0, 0, &g_water_surface_param_a, 0, 0, 0, &g_water_surface_param_b, &g_water_surface_param_c, 0);
         return;
     case 1:
-        if (moby->in_view != 0 && vec_distance_xy(moby->position, g_camera_l01_position) < 32.0f) {
+        if (moby->in_view != 0 && vec_distance_xy(moby->position, g_camera_l01.pos) < 32.0f) {
             vars->f68 = level_get_water_height_pal() + g_water_surface_height_offset;
             moby_update_sway_pal(moby, (char *)vars + 0x60, 0);
         }

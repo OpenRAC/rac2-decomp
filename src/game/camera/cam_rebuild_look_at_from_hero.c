@@ -5,7 +5,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/camera.h"
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 
 /* Rebuilds the camera look-at data from the hero's current view. */
 void cam_rebuild_look_at_from_hero(void)
@@ -13,7 +13,7 @@ void cam_rebuild_look_at_from_hero(void)
     Vec4 first;
     Vec4 second;
     Vec4 third;
-    CamBlend *camera = &g_camera_l00_state.blend;
+    CamBlend *camera = &g_camera_l00.blend;
 
     vec_scale_to_length(first.f, g_hero.moby->rot_rows, 1.0f);
     vec_scale_to_length(second.f, g_hero.moby->rot_rows[1], 1.0f);

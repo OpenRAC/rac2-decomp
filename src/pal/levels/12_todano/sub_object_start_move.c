@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -7,21 +9,9 @@
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern u8 *g_moby_list_start __attribute__((sda));
-extern u16 *g_moby_l12_group_lists[];
 extern s32 g_tourist_wait_counter __attribute__((sda));
 extern void anim_start_blended_pal(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void part_spawn_explosion_with_sparks_pal(void *arg0, void *arg1, s32 arg2, f32 x, f32 y);
-extern s32 g_slot_timer_threshold __attribute__((sda));
-extern s32 g_guard_cooldown_min __attribute__((sda));
-extern s32 g_guard_cooldown_max __attribute__((sda));
-extern u16 g_slot_timer_reset_value __attribute__((sda));
-extern f32 g_slot_timer_effect_param __attribute__((sda));
-extern u8 *g_tracked_object_ptr __attribute__((sda));
-extern u8 *g_second_tracked_object __attribute__((sda));
-extern u8 g_hero_prev_position[];
-extern u8 *g_path_zone_table[];
-extern u8 g_item_owned_flags[] __attribute__((sda));
 
 /* Arms the measured sub-object on the first entry. */
 void sub_object_start_move_pal(Moby *moby, u8 *target_pos, u8 *target_rot, s32 release) {

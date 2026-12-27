@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/gs_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BlastVars {
@@ -34,10 +36,10 @@ extern int *g_blast_l00_ripple_particles MACRO_ADDR;
 extern short g_blast_ripple_quad_indices[][4][2];
 extern RippleVector g_blast_ripple_vertices[];
 extern float g_blast_ripple_uvs[][2];
-extern RippleVector g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 /* blast_draw_ripple_mesh builds and submits the 143 quads listed in g_blast_ripple_quad_indices: each corner is
    scaled, pushed along its own z by a ripple, moved to OBJECT and summed for the quad's centre. A
-   quad whose normal has a positive dot product with (centre - g_camera_l00_position) keeps an effect in
+   quad whose normal has a positive dot product with (centre - g_camera_eye_l00) keeps an effect in
    its table entry, placed at that centre, and is passed to draw_world_quad.
 
    The locals are declared together at the top, the counter and the two pointers last: gcc numbers
@@ -58,7 +60,7 @@ void blast_draw_ripple_mesh(Moby *object)
     float px, py, pz;
     float facing;
     int i;
-    char *self = object;
+    Moby *self = object;
     int index = 0;
     BlastVars *vars = object->pvars;
     tex_index = g_blast_ripple_texture_index;
@@ -74,7 +76,7 @@ void blast_draw_ripple_mesh(Moby *object)
     alpha |= alpha_d << 6;
     alpha |= alpha_fix << 32;
     quad.gs[3] = alpha;
-    frame_reg = 0xFF9000000260UL;
+    frame_reg = GS_TEX1_SMOOTH;
     quad.gs[2] = frame_reg;
     quad.gs[0] = 0;
     vec_clear_128(matrix[0]);
@@ -127,7 +129,7 @@ void blast_draw_ripple_mesh(Moby *object)
         }
         FastVecScale(center, center, 0.25f);
         qcopy(saved_center, center);
-        FastVecSub(normal, center, g_camera_l00_position);
+        FastVecSub(normal, center, g_camera_l00.pos);
         vec_scale_to_length(normal, normal, 1.0f);
         FastVecSub(edge1, quad.vertices[2], quad.vertices[0]);
         FastVecSub(edge2, quad.vertices[2], quad.vertices[1]);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/math.h"
@@ -8,12 +10,7 @@
 #include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
 
-extern u8 *g_beam_definition_table[] __attribute__((sda));
-extern u8 g_snivelak_boss_state;
-extern u8 *g_path_l16_table[];
-extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
-extern u8 *g_moby_instance_table[] __attribute__((sda));
-extern s32 g_group_id_limit[] __attribute__((sda));
+extern LevelPath *g_paths_l16[];
 
 /* Steers the object toward the next point of its path (the state's table and cursor at
    0x294/0x2A4); advances the cursor once within half a unit, and returns 1 when the path is done. */
@@ -22,11 +19,11 @@ s32 path_follow_points_pal(Moby *moby)
     float point[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     SnivelakAimingAndDebrisVars *state = moby->pvars;
-    u8 *path = g_path_l16_table[state->path];
+    LevelPath *path = g_paths_l16[state->path];
 
-    if (state->path_point >= *(s32 *)path)
+    if (state->path_point >= path->count)
         return 1;
-    qcopy(point, path + 16 + state->path_point * 16);
+    qcopy(point, &path->points[state->path_point]);
     FastVecSub(step, point, moby->position);
     vec_scale_to_length(step, step, 0.24000001f);
     hero_set_control_motion_and_step(moby, step);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/checkpoint.h"
@@ -28,8 +30,8 @@ typedef union { u8 b[0x1000]; s16 h[0x800]; u16 uh[0x800]; s32 i[0x400]; u32 ui[
 extern UsageStat g_subtitle_history[];
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
-extern u8 g_explosion_effect_desc[] MACRO_ADDR;
-extern s32 g_hero_frozen_flag MACRO_ADDR;
+extern Vec4 g_zero_vector_l18 MACRO_ADDR;
+extern s32 g_target_lock_disabled_l18 MACRO_ADDR;
 extern float g_receiver_aim_turn_rate __attribute__((sda));
 extern float g_receiver_aim_move_speed __attribute__((sda));
 extern s32 g_enemy_timer_min __attribute__((sda));
@@ -42,10 +44,10 @@ extern s32 g_receiver_targeting_frames __attribute__((sda));
 extern float g_receiver_targeting_distance __attribute__((sda));
 extern float g_receiver_offset_height __attribute__((sda));
 extern float g_receiver_sway_angle __attribute__((sda));
-extern s32 g_door_trigger_flags[] __attribute__((sda));
-extern u8 g_map_flags_table[] MACRO_ADDR;
-extern s32 g_moby_l18_table MACRO_ADDR;
-extern QuadBlock g_camera_l18_position[];
+extern s32 g_weapon_wheel_slot_seven_l18[] __attribute__((sda));
+extern u8 g_mission_flags_l18[] MACRO_ADDR;
+extern s32 g_moby_pool_start_l18 MACRO_ADDR;
+extern CameraSystem g_camera_l18;
 extern u8 g_receiver_flag_buffer[];
 extern s32 subtitle_request_voice_line_us2(s32, s32);
 extern void level_store_value_pair_us2(s32, void *);
@@ -87,8 +89,8 @@ void receiver_bot_update_us2(Moby *moby) {
         break;
     case 2:
         if (!(v->wake_flags & 1) && (v->aim.found == 1 || v->alert_timer != 0)
-            && (shooter_is_enemy_alive((void *)v->aim.moby) == 0
-                || moby_is_target_in_sight(moby, (void *)v->aim.moby) != 0)) {
+            && (shooter_is_enemy_alive(v->aim.moby) == 0
+                || moby_is_target_in_sight(moby, v->aim.moby) != 0)) {
             shooter_flag_group(moby, ((View *)moby)->b[0x21]);
             v->sight_area_now = v->alert_sight_area;
             v->move.area_path = v->alert_walk_area;
@@ -172,7 +174,7 @@ void receiver_bot_update_us2(Moby *moby) {
 
         v->move.radius = 0.7f;
         idx = v->carrier_slot;
-        if (idx != -1 && (m = (u8 *)((idx << 8) + g_moby_l18_table), *(s16 *)(m + 0xAA) == 0x114D)
+        if (idx != -1 && (m = (u8 *)((idx << 8) + g_moby_pool_start_l18), *(s16 *)(m + 0xAA) == 0x114D)
             && m[0x20] != 0xFE && m[0x20] != 0xFD) {
             if (m[0xBC] == 0) {
                 ((View *)moby)->b[0x23] = 0x80;
@@ -192,8 +194,8 @@ void receiver_bot_update_us2(Moby *moby) {
     case 12: {
         u8 *m;
 
-        *(QuadBlock *)moby->position = *(QuadBlock *)((u8 *)((v->carrier_slot << 8) + g_moby_l18_table) + 0x10);
-        m = (u8 *)((v->carrier_slot << 8) + g_moby_l18_table);
+        *(QuadBlock *)moby->position = *(QuadBlock *)((u8 *)((v->carrier_slot << 8) + g_moby_pool_start_l18) + 0x10);
+        m = (u8 *)((v->carrier_slot << 8) + g_moby_pool_start_l18);
         if (m[0xBC] == 2) {
             if (((View *)moby)->b[0x43] != 2)
                 anim_start_blended(moby, 2, 0, 10);
@@ -202,7 +204,7 @@ void receiver_bot_update_us2(Moby *moby) {
         break;
     }
     case 13:
-        if (((u8 *)((v->carrier_slot << 8) + g_moby_l18_table))[0xBC] == 3) {
+        if (((u8 *)((v->carrier_slot << 8) + g_moby_pool_start_l18))[0xBC] == 3) {
             u8 *t = ((View *)moby)->p[0x24 / 4];
 
             ((View *)moby)->b[0x30] = v->update_dist;
@@ -261,8 +263,8 @@ void receiver_bot_update_us2(Moby *moby) {
                       fast_arc_tan(g_hero.motion.pos[0] - ((View *)moby)->f[0x10 / 4],
                                     g_hero.motion.pos[1] - ((View *)moby)->f[0x14 / 4]),
                       &v->move.turn_velocity, 0, v->move.turn_accel, v->move.turn_braking, v->move.max_turn_speed);
-        g_door_trigger_flags[1] = 1;
-        qcopy(ref, g_camera_l18_position);
+        g_weapon_wheel_slot_seven_l18[1] = 1;
+        qcopy(ref, g_camera_l18.pos);
         g_hero.invulnerable_frames = 5;
         g_hero.move_lock_timer = 10;
         if (FastDecTimer(&v->take_over_timer) != 0) {
@@ -282,14 +284,14 @@ void receiver_bot_update_us2(Moby *moby) {
             hero_attach_to_object(HERO_AS_RECEIVER_BOT, HERO_STATE_RECEIVER_BOT_IDLE, moby);
             g_hero.motion.rot[2] = f;
             ((View *)moby)->f[0xF8 / 4] = f;
-            g_door_trigger_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l18[1] = 0;
             if (g_current_map_index == LEVEL_GRELBIN) {
                 if (((View *)g_subtitle_history)->uh[0x504 / 2] == 0)
                     subtitle_request_voice_line_us2(0xA14, 0x6B);
                 else
                     ((View *)g_subtitle_history)->uh[0x504 / 2] = 0xFFFF;
             }
-            g_hero_frozen_flag = 0;
+            g_target_lock_disabled_l18 = 0;
             moby_set_state(moby, RECEIVER_BOT_UNDER_CONTROL, RECEIVER_BOT_IS_CONTROLLED);
             h = v->sound;
             if (h != -1) {
@@ -328,7 +330,7 @@ void receiver_bot_update_us2(Moby *moby) {
         if ((g_hero.vehicle_mode != HERO_AS_RECEIVER_BOT || g_hero.moby != moby) && v->state_timer == 0) {
             if (g_hero.vehicle_mode != HERO_AS_RECEIVER_BOT)
                 level_store_value_pair_us2(0, 0);
-            g_hero_frozen_flag = 0;
+            g_target_lock_disabled_l18 = 0;
             v->move.area_path = v->alert_walk_area;
             v->sight_area_now = v->sight_area;
             v->path = -1;
@@ -337,7 +339,7 @@ void receiver_bot_update_us2(Moby *moby) {
                           v->turn_accel * DEG_PER_SEC_SQ(1), v->turn_speed * DEG_PER_SEC(1));
             ((View *)moby)->uh[0x34 / 2] &= 0xFFBE;
             sel = enemy_get_kind_index(moby);
-            SpawnExplosionEffects(moby, g_explosion_effect_desc, 0, 2.0f, (float)v->info.attack_damage[0], 5, 2, 9, 6.0f, 4.0f, 9.0f, 1.1f,
+            SpawnExplosionEffects(moby, &g_zero_vector_l18, 0, 2.0f, (float)v->info.attack_damage[0], 5, 2, 9, 6.0f, 4.0f, 9.0f, 1.1f,
                           sel, 0.0f, 1, 1, -2, 0, 0x850001);
             moby_set_state(moby, RECEIVER_BOT_GOES, -1);
         }
@@ -398,7 +400,7 @@ void receiver_bot_update_us2(Moby *moby) {
         break;
     case 12:
         sel = enemy_get_kind_index(moby);
-        SpawnExplosionEffects(moby, g_explosion_effect_desc, 0, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f,
+        SpawnExplosionEffects(moby, &g_zero_vector_l18, 0, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f,
                       sel, 15.0f, 1, 1, -1, 0, 0x810001);
     case 11: {
         u16 b2;
@@ -417,7 +419,7 @@ void receiver_bot_update_us2(Moby *moby) {
                 *q += 1;
         }
         g_level_l18_state.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
-        if (((View *)moby)->b[0xB0] == 0xFF || (!(g_map_flags_table[((View *)moby)->b[0xB0]] & 0x80) && (g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80)))
+        if (((View *)moby)->b[0xB0] == 0xFF || (!(g_mission_flags_l18[((View *)moby)->b[0xB0]] & 0x80) && (g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80)))
             g_level_l18_checkpoint.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         c = v->spawn_kind;
         if (c != 0 && c != 0xFE

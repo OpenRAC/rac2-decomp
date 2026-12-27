@@ -25,9 +25,9 @@ extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,s32,
 extern void part_spawn_scaled_bolts_pal(void *,s32,f32);
 extern u8 g_sound_state[], g_hero_position[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
-extern CameraSystem g_camera_l12_state;
-extern s32 g_flying_boss_piece_counter, g_scene_trigger_flag;
-extern u8 *g_moby_l12_list_end, *g_moby_list_start;
+extern CameraSystem g_camera_l12;
+extern s32 g_flying_boss_piece_counter, g_scene_trigger_flag_alt;
+extern u8 *g_moby_pool_end_l12, *g_moby_pool_start_l12;
 extern u8 g_explosion_piece_table_a __attribute__((sda)), g_explosion_piece_table_b __attribute__((sda)), g_explosion_piece_table_c __attribute__((sda));
 extern s32 g_explosion_piece_effect __attribute__((sda));
 extern f32 g_flying_boss_vec_scales[4] __attribute__((sda));
@@ -63,13 +63,13 @@ void flying_boss_update_pal(Moby *self) {
         if (vars->info.health<0.0f) {
             u8 *other;
             count=0;
-            for (other=g_moby_list_start;other<g_moby_l12_list_end;other+=0x100)
+            for (other=g_moby_pool_start_l12;other<g_moby_pool_end_l12;other+=0x100)
                 if (*(s16 *)(other+0xaa)==self->oclass && other[0x20]<2 && other!=self) count++;
             if (!count && !g_item_enabled_flags[ITEM_CLANK_ZAPPER]) {
                 g_item_enabled_flags[ITEM_CLANK_ZAPPER]=1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index_pal(0x1233,-1);
-                g_scene_trigger_flag=1;
+                g_scene_trigger_flag_alt=1;
             }
             i=g_flying_boss_piece_counter;
             if (i==0) moby_set_state(self,2,-1);
@@ -98,8 +98,8 @@ void flying_boss_update_pal(Moby *self) {
             }
         }
         if (self->rot[0]>DEG(82)) {
-            g_camera_l12_state.shake[2].amplitude=0.2f; g_camera_l12_state.shake[2].frames=75;
-            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=50; g_camera_l12_state.shake[0].frames_max=0;
+            g_camera_l12.shake[2].amplitude=0.2f; g_camera_l12.shake[2].frames=75;
+            g_camera_l12.shake[0].amplitude=0.2f; g_camera_l12.shake[0].frames=50; g_camera_l12.shake[0].frames_max=0;
             moby_set_state(self,8,-1);
         }
         break;
@@ -107,8 +107,8 @@ void flying_boss_update_pal(Moby *self) {
     case 4:
         if (flag_set_first_pending(self)) {
             vars->timer=217; vars->rise_speed=0;
-            g_camera_l12_state.shake[2].amplitude=0.1f; g_camera_l12_state.shake[2].frames=75;
-            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=50; g_camera_l12_state.shake[0].frames_max=0;
+            g_camera_l12.shake[2].amplitude=0.1f; g_camera_l12.shake[2].frames=75;
+            g_camera_l12.shake[0].amplitude=0.2f; g_camera_l12.shake[0].frames=50; g_camera_l12.shake[0].frames_max=0;
             self->update_dist=255;
         }
         part_l12_spawn_spark_spray_pal(self,0);
@@ -132,8 +132,8 @@ void flying_boss_update_pal(Moby *self) {
     case 3:
         if (flag_set_first_pending(self)) {
             vars->timer=150; vars->rise_speed=0;
-            g_camera_l12_state.shake[2].amplitude=0.1f; g_camera_l12_state.shake[2].frames=75;
-            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=50; g_camera_l12_state.shake[0].frames_max=0;
+            g_camera_l12.shake[2].amplitude=0.1f; g_camera_l12.shake[2].frames=75;
+            g_camera_l12.shake[0].amplitude=0.2f; g_camera_l12.shake[0].frames=50; g_camera_l12.shake[0].frames_max=0;
         }
         if (vars->timer) {
             {
@@ -157,7 +157,7 @@ void flying_boss_update_pal(Moby *self) {
         break;
     case 5: {
         u8 *other;
-        other=g_moby_list_start+(vars->linked_moby<<8);
+        other=g_moby_pool_start_l12+(vars->linked_moby<<8);
         if (other && other[0x20]!=254 && other[0x20]!=253) {
             if (vec_distance_xy(other+0x10,g_hero_position)<45.0f && other[0x31]) {
                 self->flags=(self->flags&0xffbe)|0x1000;

@@ -17,7 +17,7 @@
 
 /* ---- Particle ---- */
 
-extern int g_game_time;
+extern int g_level_frame_count;
 /* EE timer 0. KEPT: an array, so that its address comes from a lui/sw pair. */
 extern int g_ee_timer_registers[];
 
@@ -29,7 +29,7 @@ void part_update_fading_effect(Particle *particle)
     f32 velocity[4], start_velocity[4], end_velocity[4];
     float left;
 
-    if (g_game_time & 1) {
+    if (g_level_frame_count & 1) {
         particle->spin++;
     }
     if (phases->in_frames != 0) {
@@ -159,7 +159,7 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
     }
     if (enter) {
         dialog->last_step = dialog->step;
-        dialog->step_since = g_game_time;
+        dialog->step_since = g_level_frame_count;
         if (dialog->step != step->after) {
             u16 flags = step->flags;
 
@@ -246,7 +246,7 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
     }
     if (next != dialog->step) {
         dialog->step = next;
-        dialog->step_since = g_game_time;
+        dialog->step_since = g_level_frame_count;
         step = &dialog->steps[next];
         dialog->starts_itself = step->flags & DIALOG_STARTS_ITSELF;
         cutscene_run_dialogue_node(moby, dialog, 0);

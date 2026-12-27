@@ -10,9 +10,9 @@
    read as a word and scaled for 50 Hz at the store, and the callee is actor_pick_idle_message_pal. */
 
 
-extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[3] __attribute__((sda));
 
-extern u32 g_entity_group_lists[];
+extern u32 g_moby_group_lists_l02[];
 
 
 extern f32 g_arena_tally_sum_weight __attribute__((sda));
@@ -46,7 +46,7 @@ void arena_update_enemy_tally_pal(Moby *moby) {
     u16 *group_start;
 
     if (state->crowd_list != 0xFF) {
-        group_start = (u16 *)g_entity_group_lists[state->crowd_list];
+        group_start = (u16 *)g_moby_group_lists_l02[state->crowd_list];
         if (group_start != 0) {
             u16 *entry_ptr = group_start;
             Moby *member;
@@ -56,7 +56,7 @@ void arena_update_enemy_tally_pal(Moby *moby) {
             f32 value;
 
             do {
-                member = (char *)g_moby_l02_pool[0] + ((*entry_ptr & 0x7FFF) << 8);
+                member = (char *)g_moby_pool_start_l02[0] + ((*entry_ptr & 0x7FFF) << 8);
                 if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED &&
                     member->state != 1) {
                     kind = member->oclass;

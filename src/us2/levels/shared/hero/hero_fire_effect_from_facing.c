@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -6,21 +8,21 @@
 
 
 extern unsigned char g_seeker_weapon_index[];
-extern char g_cam_follow_matrix[];
+extern CameraSystem g_camera_l00;
 extern void vec_compute_object_to_target(void *, void *, void *, int, float);
-extern char *effect_spawn_owned_moby_us2(void *, void *, void *, void *, int);
+extern Moby *effect_spawn_owned_moby_us2(void *, void *, void *, void *, int);
 
 /* Fires the seeker effect from the hero's facing, aimed at the locked target when there is one (US2 copy of hero_fire_effect_from_facing). */
 void hero_fire_effect_from_facing_us2(char *position, char *owner) {
     float velocity[4];
     float angle;
     WeaponRow *weapon;
-    void *target;
+    Moby *target;
 
-    weapon = (WeaponRow *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
+    weapon = (WeaponRow *)&g_weapon_table_l00[g_seeker_weapon_index[0]].is_weapon;
     angle = weapon->shot_speed * PER_SEC(1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-        vec_scale_to_length(velocity, g_cam_follow_matrix, angle);
+        vec_scale_to_length(velocity, g_camera_l00.matrix[0], angle);
     } else if (g_hero.item_near_wall == 1) {
         vec_scale_to_length(velocity, owner + 0xD0, -angle);
     } else {

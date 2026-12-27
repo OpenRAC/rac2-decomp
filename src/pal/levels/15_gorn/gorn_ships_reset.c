@@ -22,9 +22,9 @@ typedef struct GornPath {
     GornPathPoint points[1];
 } GornPath;
 extern GornSlotEntry g_gorn_slot_table[];
-extern u16 *g_moby_list_address_table[];
-extern int g_path_l15_table[];
-extern Moby *g_moby_base[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l15[];
+extern int g_paths_l15[];
+extern Moby *g_moby_pool_start_l15[] __attribute__((sda));
 
 /* Clears the arena's 128 records of 0x60 bytes, then walks the entry's two-byte id list and puts
    every object back at its saved position, on the first point of its path. */
@@ -43,30 +43,30 @@ void gorn_ships_reset_pal(Moby *self) {
     for (i = 0; i < 128; i++) {
         slots[i].active = 0;
     }
-    list = g_moby_list_address_table[self->group];
+    list = g_moby_group_lists_l15[self->group];
     if (list == 0)
         return;
     cursor = list;
     do {
         id = *cursor & 0x7FFF;
-        state = g_moby_base[0][id].pvars;
-        motion = moby_get_motion_data(&g_moby_base[0][id]);
-        g_moby_base[0][id].parts_left = 0x3F;
-        GornCopyQuad(g_moby_base[0][id].position, state + 0x430);
-        set_identity_rotation_rows(((float *)g_moby_base[0][id].rot_rows[0]));
+        state = g_moby_pool_start_l15[0][id].pvars;
+        motion = moby_get_motion_data(&g_moby_pool_start_l15[0][id]);
+        g_moby_pool_start_l15[0][id].parts_left = 0x3F;
+        GornCopyQuad(g_moby_pool_start_l15[0][id].position, state + 0x430);
+        set_identity_rotation_rows(((float *)g_moby_pool_start_l15[0][id].rot_rows[0]));
         *(int *)(state + 0x27C) = 0;
         vec_clear_128(state + 0x400);
         self->alpha = 0x7F;
         self->flags &= 0xFFF7;
-        g_moby_base[0][id].state = 1;
-        path = (GornPath *)g_path_l15_table[*(int *)(state + 0x448)];
+        g_moby_pool_start_l15[0][id].state = 1;
+        path = (GornPath *)g_paths_l15[*(int *)(state + 0x448)];
         *(int *)(state + 0x44C) = 1;
-        GornCopyQuad(g_moby_base[0][id].position, path->points);
-        g_moby_base[0][id].position[3] = 0;
-        follower_set_state(&g_moby_base[0][id], 2);
+        GornCopyQuad(g_moby_pool_start_l15[0][id].position, path->points);
+        g_moby_pool_start_l15[0][id].position[3] = 0;
+        follower_set_state(&g_moby_pool_start_l15[0][id], 2);
         velocity = motion->velocity;
-        follower_set_push_vector(&g_moby_base[0][id], &path->points[(*(int *)(state + 0x44C))++]);
-        FastVecSub(velocity, motion->goal, g_moby_base[0][id].position);
+        follower_set_push_vector(&g_moby_pool_start_l15[0][id], &path->points[(*(int *)(state + 0x44C))++]);
+        FastVecSub(velocity, motion->goal, g_moby_pool_start_l15[0][id].position);
         vec_scale_to_length(velocity, velocity, 0.020000001f);
         motion->state_timer = 1666667;
         *(int *)(state + 0x450) = 0;

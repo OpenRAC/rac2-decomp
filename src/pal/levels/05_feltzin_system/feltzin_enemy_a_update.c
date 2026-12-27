@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/feltzin_enemy_a.h"
@@ -16,7 +17,7 @@ extern void *state_get_stored_pointer_value(char *object);
 extern void level_append_object(char *object, int a1, int a2, int a3);
 extern void follower_l05_update_pal(char *object);
 extern void follower_start_wander_pal(char *object);
-extern char *g_feltzin_target_mobys __attribute__((sda));
+extern Moby *g_moby_pool_start_l05 __attribute__((sda));
 typedef struct {
     char pad0[0x104];
     int x104, x108, pad10C, mode, pad114, pad118;
@@ -33,7 +34,7 @@ extern void tail_trail_spawn_marks_a_pal(char *obj);
 void feltzin_enemy_a_update_pal(Moby *object)
 {
     FeltzinEnemyAVars *state = object->pvars;
-    Target05 *motion;
+    FlightMotion *motion;
     VoicePoolRow *sound_rec;
     VoicePoolRow *near_sound_rec;
     char buf[0x10];
@@ -49,7 +50,7 @@ void feltzin_enemy_a_update_pal(Moby *object)
         return;
     }
     motion = (Target05 *)moby_get_motion_data(object);
-    if (motion->mode == 0)
+    if (motion->is_active == 0)
         return;
     {
         int one = 1;
@@ -57,11 +58,11 @@ void feltzin_enemy_a_update_pal(Moby *object)
         follower_l05_update_pal(object);
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 32.0f);
-        if (motion->mode == one) {
+        if (motion->is_active == one) {
             if (state->target != -1) {
-                motion->has_target = 1;
-                motion->target = g_feltzin_target_mobys + state->target * 256;
-                if (fast_vec_dist(motion->target + 0x10, object->position) < 10.0f) {
+                motion->wants_side_offset = 1;
+                motion->target = &g_moby_pool_start_l05[state->target];
+                if (fast_vec_dist((char *)motion->target + 0x10, object->position) < 10.0f) {
                     near_sound_rec = VOICE_ROW(state->sound_270);
                     if ((char *)near_sound_rec->voice.moby != object ||
                         near_sound_rec->voice.state == VOICE_FREE) {
@@ -71,7 +72,7 @@ void feltzin_enemy_a_update_pal(Moby *object)
                     }
                 }
             }
-            if (motion->x104 != 0)
+            if (motion->sees_target != 0)
                 feltzin_enemy_fire_burst_shot_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
@@ -86,31 +87,31 @@ void feltzin_enemy_a_update_pal(Moby *object)
 
 
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
-extern FeltzinChallengeState g_feltzin_challenge_state;
-extern char *g_feltzin_enemy_table __attribute__((sda));
+extern FeltzinChallengeState g_level_challenge_state_l05;
+extern Cuboid *g_spheres_l05 __attribute__((sda));
 
 /* Sets up a new enemy: starts it at a random spot around its spawn point and resets its timers. */
 void feltzin_enemy_init_position_pal(char *obj)
 {
     FeltzinEnemyAVars *state = ((Moby *)obj)->pvars;
-    char *table;
+    Cuboid *table;
     float radius, angle_a, angle_b;
 
     ((Moby *)obj)->state = 1;
     ((Moby *)obj)->flags = ((Moby *)obj)->flags | 0x100;
-    *(int *)(moby_get_motion_data(obj) + 0x148) = 0x14;
+    moby_get_motion_data(obj)->max_health = 0x14;
     moby_init_spawned_sub_object_pal(obj, 1);
-    table = g_feltzin_enemy_table + g_feltzin_challenge_state.count * 128;
+    table = &g_spheres_l05[g_level_challenge_state_l05.count];
     state->sound_26C = -1;
     state->sound_270 = -1;
     state->info.health = 20.0f;
     state->delay = 0;
     ((Moby *)obj)->scale = 0.02f;
-    radius = math_random_float_range(0.0f, *(float *)table);
+    radius = math_random_float_range(0.0f, table->axes[0][0]);
     angle_a = math_random_angle();
     angle_b = math_random_angle();
     vec_build_spherical_offset(((Moby *)obj)->position, radius, angle_a, angle_b);
-    FastVecAdd(((Moby *)obj)->position, table + 0x30, ((Moby *)obj)->position);
+    FastVecAdd(((Moby *)obj)->position, table->position, ((Moby *)obj)->position);
 }
 
 extern void SpawnSpaceProjectile(char *object, int a1, int a2, int a3, float f0, float f1, float f2,
@@ -120,12 +121,12 @@ extern void SpawnSpaceProjectile(char *object, int a1, int a2, int a3, float f0,
 void feltzin_enemy_fire_burst_shot_pal(char *object)
 {
     FeltzinEnemyAVars *state = ((Moby *)object)->pvars;
-    char *effect_rec;
+    FlightMotion *effect_rec;
 
     effect_rec = moby_get_motion_data(object);
     if (effect_rec == 0)
         return;
-    if (*(int *)(effect_rec + 0x120) == 0)
+    if (effect_rec->target == 0)
         return;
     if (state->delay != 0)
         return;
@@ -195,7 +196,7 @@ void feltzin_enemy_b_update_pal(Moby *object)
         if (motion->is_active == one) {
             if (state->target != -1) {
                 motion->wants_side_offset = 1;
-                motion->target = g_feltzin_target_mobys + state->target * 256;
+                motion->target = &g_moby_pool_start_l05[state->target];
             }
             if (motion->is_on_screen != 0 && motion->sees_target != 0)
                 feltzin_enemy_fire_shot_pal(object);

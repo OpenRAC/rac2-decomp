@@ -7,7 +7,7 @@ extern void moby_probe_ground(char *, char *);
 extern float math_facing_angle_from_vector(char *, float *, const void *);
 extern float vec_get_vertical_offset(char *, char *, char *);
 extern void vec_add_transformed_point(char *, char *, float, float, float);
-extern char g_creature_ground_ref_pos[] MACRO_ADDR;
+extern char g_spherical_world_center_l13[] MACRO_ADDR;
 
 /* Probes the ground under a creature and updates its grounded and airborne frame counters. Sets
    bits in the flags at state+0x94 when a height limit (1, 2) or the facing angle test (4) fails,
@@ -20,7 +20,7 @@ void creature_resolve_ground_coll(Moby *moby, MoveController *state, char *targe
     char *position;
     float height;
     moby_probe_ground(moby, state);
-    height = fast_vec_dist(moby->position, g_creature_ground_ref_pos);
+    height = fast_vec_dist(moby->position, g_spherical_world_center_l13);
     if (height < state->ground_height - state->max_step_up) {
         state->result |= 2;
         rejected = 1;
@@ -41,7 +41,7 @@ void creature_resolve_ground_coll(Moby *moby, MoveController *state, char *targe
     if (rejected) {
         qcopy(position, old_position);
         moby_probe_ground(moby, state);
-        height = fast_vec_dist(position, g_creature_ground_ref_pos);
+        height = fast_vec_dist(position, g_spherical_world_center_l13);
     }
     if (height <= state->ground_height + 0.005f) {
         vec_get_vertical_offset(moby, state->velocity, 0);

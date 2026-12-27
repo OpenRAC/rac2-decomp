@@ -9,6 +9,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 
+#include "moby_classes.h"
 #include "pvars/flying_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -42,7 +43,7 @@ extern int math_is_value_within_step_us2(void *, float);
 void flying_l22_enemy_update_us2(Moby *enemy) {
     Vec4 delta, temp, push, old, posx, negx, posy, negy, offset, scatter;
     FlyingEnemyVars *vars = enemy->pvars;
-    unsigned char *part;
+    Moby *part;
     Moby *hit;
     int collision, facing, visible, flags, i, choice;
     float distance;
@@ -61,7 +62,7 @@ void flying_l22_enemy_update_us2(Moby *enemy) {
         if (gravity_get_center_distance(enemy->position) - g_planet_radius > 9.2f) {
             qcopy(&temp, enemy->position);
             arena_push_point_out(&temp, 2.0f);
-            if (coll_test_point(&temp, 0, enemy, 5.0f) && (hit = g_collision_l22_hit) && hit->oclass == 0xDCE) {
+            if (coll_test_point(&temp, 0, enemy, 5.0f) && (hit = g_collision_l22_hit) && hit->oclass == MOBY_CLASS_TEXT_SHOW_MESSAGE_SOUND_CLEAR_FLAG) {
                 SpawnExplosion(hit->position, 0, 0x19, 0x14, 0x14, 0xA, 0xF, 1, 1, 0, 0, 0, 1.5f, 20.0f);
                 DeleteMoby(hit);
             }
@@ -109,7 +110,7 @@ void flying_l22_enemy_update_us2(Moby *enemy) {
                     delta.f[2] = math_fabs(delta.f[2]) * g_flyer_wander_z_scale;
                     matrix_mul_vec3(&delta, &delta, enemy->rot_rows);
                     part = cam_moby_create(enemy, 1, enemy->oclass, i, enemy->position, enemy->rot, &delta, 255, 30.0f, 15.0f);
-                    *(void **)(part + 0x64) = moby_fade_out_update;
+                    part->update = moby_fade_out_update;
                 }
                 FastVecSub(&temp, g_camera_l22_position, &delta);
                 vec_scale_to_length(&temp, &temp, 1.0f);

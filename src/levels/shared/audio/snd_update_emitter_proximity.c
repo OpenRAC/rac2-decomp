@@ -1,21 +1,22 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/voice.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
-extern char g_camera_l00_position[];
-extern char *g_slot_table __attribute__((section(".sdata")));
+extern CameraSystem g_camera_l00;
+extern char *g_level_sounds_l00 __attribute__((section(".sdata")));
 /* Starts a looping sound when the hero comes near this sound emitter and stops it when the hero moves away. */
 void snd_update_emitter_proximity(char *emitter) {
     int *state = *(int **)(emitter + 8);
     unsigned int flags;
     float distance;
     if (state[0] < 0) return;
-    distance = fast_vec_dist(g_camera_l00_position, emitter + 0x40);
+    distance = fast_vec_dist((char *)g_camera_l00.pos, emitter + 0x40);
     if (distance < *(float *)(emitter + 0xc)) {
         VoicePoolRow *sound_slot;
         flags = 0;
-        if (*(u8 *)(g_slot_table + state[0] * 32 + 0x18)) flags |= 4;
+        if (*(u8 *)(g_level_sounds_l00 + state[0] * 32 + 0x18)) flags |= 4;
         sound_slot = VOICE_ROW(state[4]);
         if ((char *)sound_slot->voice.owner_context == emitter && sound_slot->voice.state) return;
         if (fast_dec_word_timer(state + 3)) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -6,12 +7,12 @@
 extern int g_museum_water_front_buffer __attribute__((sda));
 extern float g_museum_water_ratio_numerator __attribute__((sda)), g_museum_water_ratio_denominator __attribute__((sda)), g_museum_water_depth_offset __attribute__((sda)), g_museum_water_vector_length __attribute__((sda));
 extern float g_museum_water_uv_scale __attribute__((sda)), g_museum_water_brightness_scale __attribute__((sda)), g_museum_water_brightness_min __attribute__((sda)), g_museum_water_brightness_max __attribute__((sda));
-extern float g_museum_water_heights[][24][24];
+extern float g_museum_water_grids_l30[][24][24];
 extern float g_museum_water_grid_points[24][24][2];
 extern float g_museum_water_refract_uv[24][24][2];
 extern float g_museum_water_reflect_uv[24][24][2];
 extern unsigned char g_museum_water_brightness[24][24];
-extern Vec4f g_camera_l30_position;
+extern CameraSystem g_camera_l30;
 
 /* Recomputes the 24-by-24 water grid's per-point rendering data: a surface normal from
    neighboring heights, then refraction and reflection texture coordinates and a brightness byte
@@ -28,21 +29,21 @@ void UpdateMuseumWaterGridOptics(Vec4f *origin)
             float normal_dot,ratio,normal_dot_sq,t,brightness,max_brightness,min_brightness;
             point.x=g_museum_water_grid_points[i][j][0];
             point.y=g_museum_water_grid_points[i][j][1];
-            point.z=g_museum_water_heights[g_museum_water_front_buffer][i][j];
+            point.z=g_museum_water_grids_l30[g_museum_water_front_buffer][i][j];
             point.w=1.0f;
             if(!(i<23 && j<23)) { normal.x=0; normal.y=0; normal.z=1; } else {
                 edge_a.x=point.x-g_museum_water_grid_points[i][j+1][0];
                 edge_a.y=point.y-g_museum_water_grid_points[i][j+1][1];
-                edge_a.z=point.z-g_museum_water_heights[g_museum_water_front_buffer][i][j+1];
+                edge_a.z=point.z-g_museum_water_grids_l30[g_museum_water_front_buffer][i][j+1];
                 edge_b.x=g_museum_water_grid_points[i][j+1][0]-g_museum_water_grid_points[i+1][j][0];
                 edge_b.y=g_museum_water_grid_points[i][j+1][1]-g_museum_water_grid_points[i+1][j][1];
-                edge_b.z=g_museum_water_heights[g_museum_water_front_buffer][i][j+1]-g_museum_water_heights[g_museum_water_front_buffer][i+1][j];
+                edge_b.z=g_museum_water_grids_l30[g_museum_water_front_buffer][i][j+1]-g_museum_water_grids_l30[g_museum_water_front_buffer][i+1][j];
                 edge_a.w=1; edge_b.w=1;
                 FastVecCross(&normal,&edge_a,&edge_b);
                 vec_scale_to_length(&normal,&normal,1.0f);
             }
             normal.w=1; FastVecAdd(&point,&point,origin);
-            FastVecSub(&to_camera,&g_camera_l30_position,&point); to_camera.w=1;
+            FastVecSub(&to_camera,(Vec4f *)g_camera_l30.pos,&point); to_camera.w=1;
             vec_scale_to_length(&view_dir,&to_camera,g_museum_water_vector_length);
             normal_dot=FastVecDot(&normal,&to_camera);
             normal_dot_sq=normal_dot*normal_dot;
@@ -51,7 +52,7 @@ void UpdateMuseumWaterGridOptics(Vec4f *origin)
             FastVecScale(&ray,&normal,ratio*normal_dot-t);
             FastVecScale(&view_dir,&view_dir,ratio);
             FastVecSub(&ray,&ray,&view_dir);
-            t=(g_museum_water_depth_offset+g_museum_water_heights[g_museum_water_front_buffer][i][j])/ray.z;
+            t=(g_museum_water_depth_offset+g_museum_water_grids_l30[g_museum_water_front_buffer][i][j])/ray.z;
             g_museum_water_refract_uv[i][j][0]=(point.x+ray.x*t-origin_x)*quarter+0.5f;
             g_museum_water_refract_uv[i][j][1]=(point.y+ray.y*t-origin_y)*quarter+0.5f;
             if(g_museum_water_refract_uv[i][j][0]>4.0f) g_museum_water_refract_uv[i][j][0]=4.0f;

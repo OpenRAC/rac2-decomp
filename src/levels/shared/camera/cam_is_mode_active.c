@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "pvars/expanding_effect.h"
 #include "pvars/spinning_collectible.h"
@@ -25,11 +27,11 @@ extern float g_expanding_effect_scales[] __attribute__((sda));
 extern int g_expanding_effect_alphas[] __attribute__((sda));
 extern int g_blast_slot_used[] __attribute__((sda));
 extern float g_limited_blast_count __attribute__((sda));
-extern char g_camera_l05_position[];
+extern CameraSystem g_camera_l05;
 extern void DrawExpandingBillboardEffect(void *);
 
-extern char *g_path_l05_entry_table MACRO_ADDR;
-extern char *g_feltzin_target_mobys MACRO_ADDR;
+extern Moby *g_camera_defs_l05 MACRO_ADDR;
+extern char *g_moby_pool_start_l05 MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
 extern float g_cam_look_a_x __attribute__((sda));
 extern float g_cam_look_a_y __attribute__((sda));
@@ -105,7 +107,7 @@ int cam_is_mode_active(void)
 }
 
 /* On the first pass seeds the slot's speed and timer, then picks the state's +0x40 rate from
-   the distance to g_camera_l05_position; afterwards either chains DrawExpandingBillboardEffect or releases the
+   the distance to g_camera_eye_l05; afterwards either chains DrawExpandingBillboardEffect or releases the
    slot and drops the live count. */
 void expanding_effect_update(Moby *object)
 {
@@ -115,13 +117,13 @@ void expanding_effect_update(Moby *object)
         g_expanding_effect_scales[state->slot] = 0.01f;
         g_expanding_effect_alphas[state->slot] = 0x80;
         object->state = 1;
-        if (fast_vec_dist(object->position, g_camera_l05_position) > 200.0f)
+        if (fast_vec_dist(object->position, g_camera_l05.pos) > 200.0f)
             state->size = 4.0f;
-        else if (fast_vec_dist(object->position, g_camera_l05_position) > 100.0f)
+        else if (fast_vec_dist(object->position, g_camera_l05.pos) > 100.0f)
             state->size = 2.0f;
-        else if (fast_vec_dist(object->position, g_camera_l05_position) > 25.0f)
+        else if (fast_vec_dist(object->position, g_camera_l05.pos) > 25.0f)
             state->size = 1.0f;
-        else if (fast_vec_dist(object->position, g_camera_l05_position) > 0.0f)
+        else if (fast_vec_dist(object->position, g_camera_l05.pos) > 0.0f)
             state->size = 0.5f;
     }
     if (!FastDecTimer(state)) {
@@ -142,9 +144,9 @@ void cam_load_parameter_set(char *object)
 {
     Record *record = *(Record **)(object + 0x70);
     Params *params = &record->params;
-    char *entry = *(char **)(g_path_l05_entry_table + *(short *)(object + 0x84) * 32 + 0x1C);
+    char *entry = *(char **)((u8 *)g_camera_defs_l05 + *(short *)(object + 0x84) * 32 + 0x1C);
     LookSettings *look =
-        *(LookSettings **)(g_feltzin_target_mobys + (*(int *)(entry + 0x20) << 8) + 0x68);
+        *(LookSettings **)(g_moby_pool_start_l05 + (*(int *)(entry + 0x20) << 8) + 0x68);
 
     look->a[0] = g_cam_look_a_x;
     look->a[1] = g_cam_look_a_y;
@@ -205,7 +207,7 @@ extern float g_collectible_spin_x __attribute__((sda));
 extern float g_collectible_spin_y __attribute__((sda));
 extern float g_collectible_spin_z __attribute__((sda));
 extern Moby *g_pickup_first_moby __attribute__((sda));
-extern Moby *g_moby_l05_list_head;
+extern Moby *g_moby_list_head_l05;
 
 /* Creates a collectible of class 0x126C at a position, unless that one has already been collected. */
 char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
@@ -217,7 +219,7 @@ char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
 
     if (kind >= 4 || collected[kind + (g_current_map_index_word << 2)] != 0)
         return 0;
-    moby = CreateMoby(0x126C);
+    moby = CreateMoby(MOBY_CLASS_SPINNING_COLLECTIBLE);
     if (moby != 0) {
         float x, y, z, random_angle;
 
@@ -250,8 +252,8 @@ char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
         moby_init_randomized_vars(moby);
         set_moby_color(moby, 0x82, 0x82, 0x82);
         if (g_pickup_first_moby == 0) {
-            for (listed = g_moby_l05_list_head; listed != 0; listed = listed->next) {
-                if (listed->oclass == 0xFBF)
+            for (listed = g_moby_list_head_l05; listed != 0; listed = listed->next) {
+                if (listed->oclass == MOBY_CLASS_EQUIPMENT_HOLDER)
                     g_pickup_first_moby = listed;
             }
         }
@@ -313,11 +315,6 @@ typedef struct Entry {
     int f58;
 } Entry;
 
-typedef struct Slot {
-    char pad0[0x1C];
-    Entry *entry;
-} Slot;
-
 typedef struct ActorVars {
     char pad0[0x38];
     float rate;
@@ -343,7 +340,7 @@ void cam_init_state(Object *object)
     Tail *tail;
     Entry *entry;
     ActorVars *vars;
-    Slot *table;
+    Moby *table;
     char *actors;
     float rate;
 
@@ -376,15 +373,15 @@ void cam_init_state(Object *object)
     cam_load_entry_vectors(object);
     gfx_set_clamped_view_distance(4096.0f);
 
-    table = (Slot *)g_path_l05_entry_table;
-    actors = g_feltzin_target_mobys;
+    table = g_camera_defs_l05;
+    actors = g_moby_pool_start_l05;
     tail = &object->state->tail;
     tail->f06 = 0;
     tail->f0C = 0;
     tail->f10 = 0;
     tail->f04 = 0;
     rate = g_cam_chase_goal_rate * PER_SEC(1);
-    entry = table[object->f84].entry;
+    entry = *(Entry **)&table->position[object->f84 * 8 + 3];
     entry->f58 = 0;
     vars = ((Moby *)(actors + (entry->index << 8)))->pvars;
     vars->rate = rate;

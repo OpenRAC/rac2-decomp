@@ -2,6 +2,7 @@
 #include "game/collision.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
 
@@ -13,7 +14,7 @@ char *directed_shot_create_pal(char *pos, char *dir, float *damage) {
     Moby *shot;
     TimedRecordVars *shot_vars;
     gravity_get_up_direction(pos, axis, 1);
-    shot = CreateMoby(0x118E);
+    shot = CreateMoby(MOBY_CLASS_TIMED_RECORD_2);
     if (shot) {
         shot_vars = shot->pvars;
         shot_vars->damage = *damage;

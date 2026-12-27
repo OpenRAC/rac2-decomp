@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/joba_turret_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,23 +31,20 @@ extern s32 g_timed_effect_chance __attribute__((sda));
 extern float g_timed_effect_gravity __attribute__((sda));
 extern float g_timed_effect_radius __attribute__((sda));
 
-extern s32 g_level_global_word __attribute__((sda));
-
-
 /* turret entry of the 0x4A0 rig: arms the sub-object, seeds its parameter block and the
    0.4/0.6/0.8 constant set, then runs the per-frame aim and fire path */
 
 /* The id-list walk of the 0x7FFF family (worker 02's matched skeleton): the entry's
    two-byte ids are addresses divided by 256 into the resident object bank, and bit 15
    of the last id ends the walk.  Returns 1 only from the third live 0xD98 object. */
-extern u8 *g_group_id_lists[];
-extern u8 *g_moby_l11_table __attribute__((sda));
+extern u8 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11 __attribute__((sda));
 
 /* Returns 1 when the object's group (byte 0x21) holds at least three live Joba security robots
    whose byte at 0x95 is 6 and whose attack mark (pvars + 0x366) is set. */
 s32 joba_group_has_three_live_objects(Moby *moby)
 {
-    u8 *moby_table;
+    Moby *moby_table;
     u8 *id_list;
     u16 *id_ptr;
     Moby *member;
@@ -53,15 +52,15 @@ s32 joba_group_has_three_live_objects(Moby *moby)
 
     if (moby->group == MOBY_NO_GROUP)
         return 0;
-    id_list = g_group_id_lists[moby->group];
+    id_list = g_moby_group_lists_l11[moby->group];
     if (id_list == 0)
         return 0;
     id_ptr = (u16 *)id_list;
-    moby_table = g_moby_l11_table;
+    moby_table = g_moby_pool_start_l11;
     count = 0;
     for (;;) {
-        member = moby_table + (*id_ptr & 0x7FFF) * 256;
-        if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED && member->oclass == 0xD98 /* moby class 3480 */
+        member = (unsigned char *)&moby_table->bsphere[((*id_ptr & 0x7FFF)) * 64];
+        if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED && member->oclass == MOBY_CLASS_SECURITY_ROBOT
             && member->behavior == 6 && *(s16 *)(member->pvars + 0x366) == 1) {
             count++;
             if (count >= 3)
@@ -73,7 +72,6 @@ s32 joba_group_has_three_live_objects(Moby *moby)
     }
     return 0;
 }
-
 
 extern s32 g_scene_effect_param_a __attribute__((sda));
 
@@ -92,8 +90,6 @@ void joba_submit_scene_effect_params(Moby *moby)
                 g_scene_effect_param_a, g_scene_effect_param_b,
                 vars->unk_4B8);
 }
-
-typedef Moby JobObject;
 
 /* The record behind an object's +0x68 pointer for the kind handled by the two functions below. */
 typedef struct {
@@ -191,8 +187,8 @@ void part_spawn_timed_effect_near_anchor(Moby *object)
 }
 
 extern s32 arena_is_point_in_inner_zone(s32, void *);
-extern char g_camera_l11_position[];
-extern s32 g_enemy_ai_frozen;
+extern CameraSystem g_camera_l11;
+extern s32 g_hollow_world_alt;
 extern void security_robot_deactivate(void *);
 extern void security_robot_update_pairing(void *);
 /* Two arguments: retail sets $a1 to the object moby_get_hit returned just before the call;
@@ -207,7 +203,7 @@ extern void security_robot_kill(void *, s32, s32);
 void turret_enemy_update(Moby *object)
 {
     JobState *state = object->pvars;
-    void *hit;
+    Impact *hit;
     float speed;
 
     if (object->state == 0) {
@@ -243,9 +239,9 @@ void turret_enemy_update(Moby *object)
         state->turret = 0;
         security_robot_deactivate(object);
     }
-    if (state->f36E == 0 && object->state != 18 && !g_enemy_ai_frozen) {
+    if (state->f36E == 0 && object->state != 18 && !g_hollow_world_alt) {
         object->flags |= 0x400;
-        if (object->in_view && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
+        if (object->in_view && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 22;
         }
@@ -328,9 +324,9 @@ void turret_enemy_update_b(Moby *object)
         state->info.weight = 3;
         flamethrower_robot_deactivate(object);
     }
-    if (state->active == 0 && object->state != 0xC && g_enemy_ai_frozen == 0) {
+    if (state->active == 0 && object->state != 0xC && g_hollow_world_alt == 0) {
         object->flags |= 0x400;
-        if (object->in_view != 0 && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
+        if (object->in_view != 0 && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 0x16;
         }
@@ -352,7 +348,7 @@ void turret_enemy_update_b(Moby *object)
             source = *(char **)(&hit->source);
             if (source != 0 && object->in_view == 0) {
                 kind = source->oclass;
-                if (kind == 0xA03 /* moby class 2563 */ || kind == 0xB89 /* moby class 2953 */)
+                if (kind == MOBY_CLASS_SND_EMITTER || kind == MOBY_CLASS_BEAM_HAZARD)
                     *(s32 *)(&hit->damage) = 0;
             }
         }

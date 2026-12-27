@@ -12,7 +12,7 @@ void part_update_colliding_spark_pal(char *p) {
  float v[4];char *q;
  if(!p)return;
  q=p+32;*(float *)(p+0xC)+=-120.00001f;
- FastVecAdd((char *)v,p+16,q);
+ FastVecAdd(v,p+16,q);
  if(*(float *)q!=0 || *(float *)(q+4)!=0 || *(float *)(q+8)!=0){
  if(CollLine(p+16,v,2,p,0)){vec_copy(p+0x10, g_coll_hit_position);vec_clear_128(q);*(float *)(p+0xC)+=*(float *)(p+0xC);}
  else {vec_copy(p+0x10, v);if(*(float *)(q+0xC)!=0)*(float *)(q+8)+=*(float *)(q+0xC);else *(float *)(q+8)+=-0.009072f;}}

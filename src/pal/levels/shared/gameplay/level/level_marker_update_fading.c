@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "pvars/level_marker.h"
 #include "structs/voice.h"
@@ -17,8 +18,8 @@ extern CheckpointState g_level_l19_checkpoint;
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
-extern u8 *g_moby_l19_array __attribute__((sda));
-extern u8 g_level_marker_flags[] MACRO_ADDR;
+extern Moby *g_moby_pool_start_l19 __attribute__((sda));
+extern u8 g_mission_flags_l19[] MACRO_ADDR;
 
 /* Shows a glowing level marker that fades out when its linked object is activated, then removes itself (PAL). */
 void level_marker_update_fading_pal(Moby *moby)
@@ -27,7 +28,7 @@ void level_marker_update_fading_pal(Moby *moby)
     float scale = 9.77f;
     int flags;
     int step;
-    if (moby->oclass == 0x1204)
+    if (moby->oclass == MOBY_CLASS_LEVEL_MARKER_FADING)
         scale = 6.2f;
     switch (moby->state) {
     case 0:
@@ -48,13 +49,13 @@ void level_marker_update_fading_pal(Moby *moby)
         VoicePoolRow *link = VOICE_ROW(vars->sound);
         int index;
         if ((u8 *)link->voice.moby != moby || link->voice.state == VOICE_FREE)
-            vars->sound = PlayMobySound(0, 4, (char *)moby);
+            vars->sound = PlayMobySound(0, 4, moby);
         index = vars->group_flag;
         if (index != -1) {
-            u8 *entry = g_moby_l19_array + index * 0x100;
-            if (entry && entry[0x20] != 0xfe && entry[0x20] != 0xfd) {
-                flags = g_moby_nibble_table[((int)(*(unsigned short *)(entry + 0xb2) << 16) >> 17) + g_current_map_index * 0x400];
-                if (*(unsigned short *)(entry + 0xb2) & 1) {
+            Moby *entry = &g_moby_pool_start_l19[index];
+            if (entry && entry->state != 0xfe && entry->state != 0xfd) {
+                flags = g_moby_nibble_table[((int)((unsigned short)entry->uid << 16) >> 17) + g_current_map_index * 0x400];
+                if ((unsigned short)entry->uid & 1) {
                     if ((flags >> 4) & 7)
                         goto active;
                     break;
@@ -93,7 +94,7 @@ void level_marker_update_fading_pal(Moby *moby)
             vars->light = -1;
         }
         g_level_l19_state.mobys.gone[moby->uid] = moby->mission + 2;
-        if (moby->mission == MISSION_NONE || (!(*(g_level_marker_flags + moby->mission) & 0x80) &&
+        if (moby->mission == MISSION_NONE || (!(*(g_mission_flags_l19 + moby->mission) & 0x80) &&
                 (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)))
             g_level_l19_checkpoint.mobys.gone[moby->uid] = moby->mission + 2;
         DeleteMoby(moby);

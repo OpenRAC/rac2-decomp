@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -13,7 +14,7 @@ typedef struct DrawScrollingTwoLayerRibbonVars {
 
 extern void beam_extend_trail_point(void *, int);
 extern void transform_reset_record(void *);
-extern char g_camera_l05_position[];
+extern CameraSystem g_camera_l05;
 
 /* Draw two textured strips along the points, scrolling the wider strip's U coordinate. */
 /* Draws a two-layer scrolling ribbon through a list of points, one band at a time. */
@@ -28,13 +29,13 @@ void DrawScrollingTwoLayerRibbon(Moby *obj, int count, Vec4 *points, int n)
     if (data->unk_24)
         color = 0x800040ff;
     inner.tex0 = GetEffectTextureDescriptor(43);
-    inner.tex1 = 0xff9000000260ULL;
+    inner.tex1 = GS_TEX1_SMOOTH;
     inner.alpha = ((u64)count << 32) | 0x68;
     inner.colors[1] = 0x7fffffff;
     inner.colors[0] = 0x7fffffff;
     inner.clamp = GS_CLAMP_REPEAT;
     outer.tex0 = GetEffectTextureDescriptor(43);
-    outer.tex1 = 0xff9000000260ULL;
+    outer.tex1 = GS_TEX1_SMOOTH;
     outer.clamp = GS_CLAMP_REPEAT;
     outer.alpha = ((u64)(count / 3) << 32) | 0x68;
     thin.q = 0;
@@ -66,7 +67,7 @@ void DrawScrollingTwoLayerRibbon(Moby *obj, int count, Vec4 *points, int n)
     outer.uv[3][1] = 1;
     FastVecSub(&tangent, points + 1, points);
     vec_scale_to_length(&tangent, &tangent, 1.0f);
-    FastVecSub(&view, g_camera_l05_position, points);
+    FastVecSub(&view, g_camera_l05.pos, points);
     FastVecCross(&right, &view, &tangent);
     vec_scale_to_length(&right, &right, 1.0f);
     FastVecCross(&view, &tangent, &right);
@@ -92,7 +93,7 @@ void DrawScrollingTwoLayerRibbon(Moby *obj, int count, Vec4 *points, int n)
             FastVecScale(outer.corners[3], outer.corners[2], -1.0f);
             FastVecSub(&tangent, following, current);
             vec_scale_to_length(&tangent, &tangent, 1.0f);
-            FastVecSub(&view, g_camera_l05_position, current);
+            FastVecSub(&view, g_camera_l05.pos, current);
             FastVecCross(&right, &view, &tangent);
             vec_scale_to_length(&right, &right, 1.0f);
             FastVecCross(&view, &tangent, &right);

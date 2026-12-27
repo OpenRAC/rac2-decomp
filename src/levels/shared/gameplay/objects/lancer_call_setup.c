@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -29,23 +30,23 @@ void moby_call_setup_c(char *object)
 {
     ref_L00_0042B688_00(object);
 }
-extern char g_moby_init_table_a[4] __attribute__((sda));
+extern char g_meter_vtable_a_l00[4] __attribute__((sda));
 
-extern char g_moby_init_table_b[4] __attribute__((sda));
+extern char g_meter_vtable_b_l00[4] __attribute__((sda));
 
 extern void object_destroy_with_type(char *);
 
 /* Stores the first shared data pointer in the object and then runs its common setup. */
 void moby_init_with_table_a(char *object)
 {
-    *(char **)object = g_moby_init_table_a;
+    *(char **)object = g_meter_vtable_a_l00;
     object_destroy_with_type(object);
 }
 
 /* Stores the second shared data pointer in the object and then runs its common setup. */
 void moby_init_with_table_b(char *object)
 {
-    *(char **)object = g_moby_init_table_b;
+    *(char **)object = g_meter_vtable_b_l00;
     object_destroy_with_type(object);
 }
 
@@ -59,7 +60,7 @@ void level_set_flag(void)
     ref_L00_00427290_00 = 1;
 }
 
-extern int g_hud_coord_active __attribute__((sda));
+extern int g_hud_mode_l00 __attribute__((sda));
 
 extern int g_level_l00_saved_value __attribute__((sda));
 
@@ -72,18 +73,18 @@ int level_get_saved_value(void)
 /* Returns another saved value from this level. */
 int level_get_saved_value_b(void)
 {
-    return g_hud_coord_active;
+    return g_hud_mode_l00;
 }
 
 extern float g_hero_linked_object_values __attribute__((sda));
 
-extern char g_hero_linked_object_params[];
+extern CameraSystem g_camera_l00;
 
 extern int g_control_mode_option;
 
 extern float g_cam_rotation_param;
 
-extern int g_hero_locked_flag;
+extern int g_spherical_world_l00;
 
 extern void TranslateObjectAndView(char *, float *);
 
@@ -106,14 +107,14 @@ void hero_refresh_linked_object(char *camera)
     char movement[16];
     char *velocity = g_hero.motion.platform_carry;
     char *self = camera;
-    char *extra_movement = g_hero_linked_object_params;
+    char *extra_movement = (char *)((u8 *)&g_camera_l00 + 0x3C0);
     float rotation_param = (&g_hero_linked_object_values)[g_control_mode_option];
     float yaw_step;
 
     g_cam_rotation_param = rotation_param;
     FastVecAdd(movement, velocity, extra_movement);
     yaw_step = *(float *)(velocity + 0xC);
-    if (g_hero_locked_flag != 0) {
+    if (g_spherical_world_l00 != 0) {
         yaw_step = 0.0f;
     }
     *(float *)(movement + 0xC) = FastAddRotations(yaw_step, *(float *)(extra_movement + 0xC));
@@ -156,7 +157,7 @@ extern int global_object_get_flag(void);
 extern void vec_clear_or_compute(void *, void *);
 extern void cam_clamp_segment_by_collision(void *, void *, void *, void *);
 
-extern CameraDefEntry *g_camera_def_table;
+extern CameraDefEntry *g_camera_defs_l00;
 extern float g_follow_position_param_a __attribute__((sda));
 extern float g_follow_position_param_b __attribute__((sda));
 
@@ -178,7 +179,7 @@ void moby_update_follow_position(Self *camera)
     float *camera_position;
     float height;
 
-    follow = g_camera_def_table[camera->idx].ent;
+    follow = g_camera_defs_l00[camera->idx].ent;
     if (tracked_moby_get_flag(camera) != 0 || global_object_get_flag() != 0) {
         qcopy(up, follow->moby->mE0);
     } else {
@@ -190,7 +191,7 @@ void moby_update_follow_position(Self *camera)
         follow->f2C = g_follow_position_param_b;
     }
     vec_scale_to_length(look_target, follow->moby->mE0, 0.25f);
-    FastVecAdd((char *)look_target, (char *)follow->moby + 0x10, (char *)look_target);
+    FastVecAdd(look_target, (char *)follow->moby + 0x10, look_target);
     FastVecSub(to_target, look_target, camera_position);
     vec_scale_to_length(camera, to_target, 1.0f);
     FastVecCross(camera->m10, camera, up);
@@ -204,8 +205,8 @@ void moby_update_follow_position(Self *camera)
     FastVecSub(flat, to_target, vertical);
     vec_scale_to_length(vertical, vertical, follow->height);
     vec_scale_to_length(offset, flat, follow->distance);
-    FastVecAdd((char *)offset, (char *)vertical, (char *)offset);
-    FastVecAdd((char *)wanted_position, (char *)look_target, (char *)offset);
+    FastVecAdd(offset, vertical, offset);
+    FastVecAdd(wanted_position, look_target, offset);
     cam_clamp_segment_by_collision(camera, clamped_position, look_target, wanted_position);
     lerp_vector(camera_position, camera_position, clamped_position, 0.1f);
 }

@@ -9,7 +9,7 @@
 extern int g_current_map_index;
 extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized_pal(int, int, int);
-extern int g_glow_ring_target_moby __attribute__((sda));
+extern Moby *g_glow_ring_target_moby __attribute__((sda));
 extern void glow_ring_draw_pulsing_sprites_2_pal(char *);
 
 /* Flies the pickup toward the player and adds to the first counter slot when it arrives. */
@@ -19,23 +19,23 @@ void homing_pickup_slot1_update_pal(Moby *object)
     float distance;
 
     if (g_glow_ring_target_moby != 0) {
-        distance = fast_vec_dist((void *)(g_glow_ring_target_moby + 0x10), object->position);
+        distance = fast_vec_dist((void *)g_glow_ring_target_moby->position, object->position);
 
         if (g_current_map_index == LEVEL_YEEDIL) {
-            vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, g_glow_ring_target_moby->position, state + 0x40,
                          0.012800001f, 0.0048f, 1.2800001f);
         } else if (distance < 60.0f) {
-            float *class_data = object->pclass;
-            float new_scale = class_data[9] * 0.022222223f * distance;
+            MobyClass *class_data = object->pclass;
+            float new_scale = class_data->scale * 0.022222223f * distance;
 
             object->scale = new_scale;
             {
-                float cap = class_data[9] * 0.3f;
+                float cap = class_data->scale * 0.3f;
 
                 if (new_scale < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, g_glow_ring_target_moby->position, state + 0x40,
                          0.008f, 0.0024f, 0.6f);
         }
         if (distance < 0.5f) {

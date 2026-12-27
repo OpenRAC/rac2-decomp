@@ -17,7 +17,7 @@
 
 extern PoolEffectSlots g_pool_effect_slots[3];
 extern char g_emitter_origin[] MACRO_ADDR;
-extern char *moby_get_target_info(void *object);
+extern TargetInfo *moby_get_target_info(void *object);
 
 extern char *Ffc961fca_FUN_002AD0B0(char *a1);
 
@@ -32,10 +32,6 @@ extern void Ffc961fca_FUN_00283698(char *dst, char *src);
 extern void Ffc961fca_FUN_00283098(char *dst, char *src, char *tail);
 
 extern void Ffc961fca_FUN_00283738(char *dst, char *src, char *tail);
-
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
 
 extern void DeleteMoby(void *);
 extern void refresh_moby_spatial_bounds_from_basis(void *);
@@ -126,7 +122,7 @@ void swingshot_hook_update(Moby *hook)
     }
 }
 
-extern char *g_turret_target_moby __attribute__((sda));
+extern Moby *g_turret_target_moby __attribute__((sda));
 extern float g_draw_frame_time_ratio[] __attribute__((sda));
 extern void moby_carry_with_surface(Moby *, char *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
@@ -136,7 +132,7 @@ extern void DeleteMoby(void *);
 void moby_fade_out_update(Moby *moby)
 {
     if (g_turret_target_moby != 0)
-        moby_carry_with_surface((char *)moby, g_turret_target_moby);
+        moby_carry_with_surface(moby, g_turret_target_moby);
     switch (moby->state) {
     case 0:
         if (cam_moby_update(moby) != 0 ||
@@ -231,9 +227,9 @@ typedef struct { int pad[3], state; } SupportPathEntry;
 typedef struct { int count, pad[3]; SupportPathEntry entries[1]; } SupportPath;
 extern int g_slot_play_counters[] MACRO_ADDR;
 extern CollisionHit g_collision_hit;
-extern SupportPath *g_path_table[];
+extern SupportPath *g_paths[];
 extern int moby_is_in_special_class_range(void *);
-extern char *moby_get_ride(void *);
+extern MobyRide *moby_get_ride(void *);
 extern int moby_get_attachment_rotation_angles(void *,void *,void *,void *,void *,void *);
 extern int GetFirstMobyInGroup(void *,int,int,int);
 extern int GetNextMobyInGroup(void *,void *,int,int);
@@ -384,7 +380,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
                     }
                 }
                 if ((vars->hC6 != 0 || (moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE)) && vars->above != 0 && vars->route_index != -1) {
-                    route = g_path_table[vars->route_index];
+                    route = g_paths[vars->route_index];
                     if (route->count == 0) {
                         vars->route_index = -1;
                     } else {
@@ -401,8 +397,8 @@ void GroundAttachedUpdate(SupportMoby *moby) {
                             }
                         } else {
                             route->entries[0].state = 0x11;
-                            for (i = 0; i < g_path_table[vars->route_index]->count; i++) {
-                                g_path_table[vars->route_index]->entries[i].state = 0;
+                            for (i = 0; i < g_paths[vars->route_index]->count; i++) {
+                                g_paths[vars->route_index]->entries[i].state = 0;
                             }
                         }
                     }
@@ -435,7 +431,7 @@ int moby_is_state_six(Moby *moby) {
 /* Returns 1 when the object is in state 1. */
 int moby_is_state_one(Moby *p) { return p->state == 1; }
 
-extern char g_nanotech_ball_axes[][16];
+extern char g_nanotech_ball_slot_offsets_l00[][16];
 
 typedef struct { char pad[0x30]; char *entries[1]; } SolEmitterData;
 
@@ -445,7 +441,7 @@ void emitter_get_slot_position(Moby *emitter, float *position, int index)
     char offset[16];
     NanotechBallVars *pvars = emitter->pvars;
     char *slot_particle;
-    math_apply_axis_rotation_to_quat(offset, g_nanotech_ball_axes[index], (char *)pvars + 0x20, pvars->spin);
+    math_apply_axis_rotation_to_quat(offset, g_nanotech_ball_slot_offsets_l00[index], (char *)pvars + 0x20, pvars->spin);
     slot_particle = ((SolEmitterData *)pvars)->entries[index];
     if (slot_particle && emitter->state == 2)
         vec_scale_to_length(offset, offset, *(float *)(slot_particle + 0x28));
@@ -518,7 +514,7 @@ void UpdateEffectSlots(void *owner)
 {
     int i;
     PoolEffectSlots *effect, *slot;
-    char *pvars;
+    TargetInfo *pvars;
     char up_offset[16] __attribute__((aligned(16)));
     float time_left_fraction;
     for (i = 0; i < 3; i++) {
@@ -551,7 +547,7 @@ void UpdateEffectSlots(void *owner)
             pvars = moby_get_target_info(effect->object);
             if (pvars) {
                 gravity_get_dir_at_object(effect->object, up_offset, 1);
-                FastVecScale(up_offset, up_offset, *(float *)(pvars + 0x10));
+                FastVecScale(up_offset, up_offset, pvars->aim_height);
                 FastVecAdd(effect->position, up_offset, effect->object + 16);
             } else {
                 qcopy(effect->position, effect->object + 16);

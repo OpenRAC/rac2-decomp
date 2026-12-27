@@ -1,12 +1,12 @@
 #include "common.h"
-extern int g_bolt_counter_base;
+#include "structs/ui_pal.h"
+extern UiState *g_ui_l00;
 extern void UpdateBoltCounter(int);
-extern int g_bolt_counter_base;
 
 /* Updates the bolt counter when it is enabled (PAL). */
 void hud_update_bolt_counter_if_enabled_pal(int amount)
 {
-    if (g_bolt_counter_base != 0) {
+    if ((int)g_ui_l00 != 0) {
         UpdateBoltCounter(amount);
     }
 }
@@ -16,7 +16,7 @@ extern void DrawBoltCounterDeltas(int);
 /* Draws the bolt counter deltas when it is enabled (PAL). */
 void hud_draw_bolt_counter_deltas_if_enabled_pal(int amount)
 {
-    if (g_bolt_counter_base != 0) {
+    if ((int)g_ui_l00 != 0) {
         DrawBoltCounterDeltas(amount);
     }
 }

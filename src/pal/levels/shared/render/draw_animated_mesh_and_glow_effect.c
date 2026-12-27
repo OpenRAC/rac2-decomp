@@ -19,7 +19,7 @@ extern int g_blend_mode_b __attribute__((sda));
 extern float g_quad_scale __attribute__((sda));
 extern float g_effect_slot_state __attribute__((sda));
 extern int g_quad_l05_color __attribute__((sda));
-extern CameraSystem g_camera_l05_state;
+extern CameraSystem g_camera_l05;
 extern int g_emitter_group_timers[][4], g_emitter_group_alphas[][4], g_emitter_group_fade_rates[][4];
 extern Vec4A g_emitter_group_positions[][4];
 extern float g_emitter_vertex_speeds[][4][137];
@@ -40,7 +40,7 @@ extern char *g_spawned_effect_mobys[] MACRO_ADDR;
 static inline void InitQuadD2618(WorldQuad *q, int texture)
 {
     q->tex0 = GetEffectTextureDescriptor(texture);
-    q->tex1 = 0xFF9000000260UL;
+    q->tex1 = GS_TEX1_SMOOTH;
     q->clamp = GS_CLAMP_REPEAT;
 }
 /* One axis of the object's rotation. */
@@ -57,15 +57,15 @@ static inline float PositionAxisD2618(char *object, int axis)
 static inline void FaceCameraD2618(float *rotation, Moby *object)
 {
     float x, y;
-    x = g_camera_l05_state.pos[0] - object->position[0];
-    y = g_camera_l05_state.pos[1] - PositionAxisD2618(object, 1);
+    x = g_camera_l05.pos[0] - object->position[0];
+    y = g_camera_l05.pos[1] - PositionAxisD2618(object, 1);
     rotation[0] = RotationAxisD2618(object, 0);
     rotation[1] = RotationAxisD2618(object, 1);
     rotation[2] = RotationAxisD2618(object, 2);
     rotation[3] = 0;
     rotation[2] = fast_arc_tan(x, y);
-    x = vec_distance_xy(object->position, g_camera_l05_state.pos);
-    rotation[1] = -fast_arc_tan(x, g_camera_l05_state.pos[2] - PositionAxisD2618(object, 2));
+    x = vec_distance_xy(object->position, g_camera_l05.pos);
+    rotation[1] = -fast_arc_tan(x, g_camera_l05.pos[2] - PositionAxisD2618(object, 2));
 }
 
 /* Faces the camera, then draws four layers of a 128-quad mesh, a growing flash quad and, in mode 0,
@@ -141,7 +141,7 @@ void DrawAnimatedMeshAndGlowEffect_pal(Moby *object)
                     if (g_glow_l05_quad_uvs[uv_index][0] > 8.0f)
                         g_glow_l05_quad_uvs[uv_index][0] -= 8.0f;
                 }
-                if (fast_vec_dist(object->position, g_camera_l05_state.pos) > 10.0f)
+                if (fast_vec_dist(object->position, g_camera_l05.pos) > 10.0f)
                     draw_world_quad(&quad, matrix, 0);
             }
         }

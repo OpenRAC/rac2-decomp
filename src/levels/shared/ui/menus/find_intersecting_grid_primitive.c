@@ -17,7 +17,7 @@ typedef struct CollisionCell {
 } CollisionCell;
 
 /* The grid base pointer uses the measured absolute macro-address form. */
-extern char *g_collision_grid_data[] __attribute__((sda));
+extern char *g_camera_collision_grid[] __attribute__((sda));
 
 /* Returns the first cell primitive intersecting the position and radius. */
 /* Looks up the collision grid cell at a position and returns the first shape that touches it. */
@@ -33,11 +33,11 @@ float *FindIntersectingGridPrimitive(float radius, VecQuad *position)
     if (x < 0 || y < 0 || x > 64 || y > 64) {
         STUB_printf(g_str_debug_grid_message);
     } else {
-        int cell = ((int *)g_collision_grid_data[0])[y * 64 + x];
+        int cell = ((int *)g_camera_collision_grid[0])[y * 64 + x];
         int i;
         if (!cell)
             return 0;
-        cell += (int)g_collision_grid_data[0];
+        cell += (int)g_camera_collision_grid[0];
         for (i = 0; i < ((CollisionCell *)cell)->count; i++) {
             CollisionPrimitive *primitive = &((CollisionCell *)cell)->primitives[i];
             float limit;

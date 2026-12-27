@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -14,7 +16,7 @@ extern float g_burst_speed_size __attribute__((sda));
 extern float g_burst_offset_length __attribute__((sda));
 extern float g_burst_angle_rate __attribute__((sda));
 extern float g_burst_spread_scale __attribute__((sda));
-extern char g_camera_l05_position[];
+extern CameraSystem g_camera_l05;
 extern char *space_debris_spawn_piece(char *, void *, int);
 extern char *part_spawn_spinning_spark_pal(void *, int, float, float, float, float, void *, int, int);
 /* Spawns three particle bursts at obj when moby_get_hit returns a record, unless the record is
@@ -34,7 +36,7 @@ int shot_spawn_impact_bursts_pal(Moby *obj)
     if (r) {
         unsigned short id = (u16)obj->oclass;
 
-        if ((unsigned char)r->kind != 1 || (short)id != 0x956) {
+        if ((unsigned char)r->kind != 1 || (short)id != MOBY_CLASS_SPACE_DEBRIS_PIECE_3) {
             index = moby_class_id_to_table_index((short)id);
             {
                 int kind = g_burst_kind_table[index];
@@ -45,8 +47,8 @@ int shot_spawn_impact_bursts_pal(Moby *obj)
                     speed *= 3.0f;
                 vec_scale_to_length(base, r->push, speed);
                 if ((unsigned char)r->kind != 0 && math_random_int_below(4) == 0) {
-                    FastVecSub(offset, obj->position, g_camera_l05_position);
-                    FastVecCross(center, offset, g_camera_l05_position + 0x250);
+                    FastVecSub(offset, obj->position, g_camera_l05.pos);
+                    FastVecCross(center, offset, g_camera_l05.matrix[2]);
                     math_apply_axis_rotation_to_quat(offset, center, offset, math_random_angle());
                     vec_scale_to_length(offset, offset, g_burst_offset_length * 0.020000001f);
                     FastVecAdd(base, base, offset);
@@ -75,7 +77,7 @@ int shot_spawn_impact_bursts_pal(Moby *obj)
                 int kind = 0x955;
 
                 size = g_burst_speed_size * 0.010000001f;
-                if (obj->oclass == 0x956) {
+                if (obj->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE_3) {
                     size += size;
                     kind = 0x971;
                 }
@@ -105,11 +107,11 @@ int shot_spawn_impact_bursts_pal(Moby *obj)
             count = (float)g_burst_particle_count_table[index];
             qcopy(center, obj->position);
             if ((unsigned char)r->kind == 0) {
-                vec_scale_to_length(base, g_camera_l05_position + 0x230, speed * 0.5f);
-                vec_scale_to_length(vel, g_camera_l05_position + 0x230, 0.5f);
+                vec_scale_to_length(base, g_camera_l05.matrix[0], speed * 0.5f);
+                vec_scale_to_length(vel, g_camera_l05.matrix[0], 0.5f);
                 FastVecAdd(center, center, vel);
                 angle = 0.060000002f;
-                if (obj->oclass == 0x955) {
+                if (obj->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE_2) {
                     count = 40.0f;
                     radius = 0.1f;
                     angle = 0.040000003f;

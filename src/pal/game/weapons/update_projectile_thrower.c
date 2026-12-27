@@ -8,7 +8,6 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 
-
 #include "enums/hero_state.h"
 #include "pvars/projectile_thrower.h"
 #include "structs/moby.h"
@@ -26,13 +25,11 @@ typedef struct {
     char pad2298[0x20]; unsigned char active; char pad22B9[3]; unsigned char locked;
 } ThrowHero;
 extern CollisionHit g_collision_hit;
-extern char g_active_camera[], g_camera_eye_state[], g_throw_moby_list[], g_weapon_table[];
+extern char g_camera[], g_camera_eye[], g_throw_moby_list[], g_weapon_table[];
 extern unsigned char g_throw_weapon_index;
 typedef struct { char pad[0x54]; float speed; char tail[0x88]; } ThrowClass;
 extern void moby_compute_throw_velocity(void *, void *, void *, float, float, float);
-extern unsigned int stub_empty_7(int, int);
 extern int stub_empty_5();
-extern void stub_empty_9(int);
 extern void stub_empty_10();
 extern void thrown_item_launch(void *, void *, void *);
 extern void *thrown_item_spawn(void *, void *, void *);
@@ -67,7 +64,7 @@ void UpdateProjectileThrower_pal(unsigned char *self)
     grip.f[1] = -0.15f;
     grip.f[2] = -0.05f;
     data = *(unsigned char **)((u8 *)self + 0x68);
-    copy_matrix3x4(matrix,g_active_camera);
+    copy_matrix3x4(matrix,g_camera);
     matrix_from_basis_rows(inverse,matrix);
     if (!data) return;
     qcopy(&position,self+0x10);
@@ -124,8 +121,8 @@ void UpdateProjectileThrower_pal(unsigned char *self)
                 velocity.f[0]=FastCos(angle)*distance;
                 velocity.f[1]=FastSin(angle)*distance;
                 velocity.f[2]=height;
-                FastVecAdd(&temp,g_camera_eye_state,&velocity);
-                if(CollLine(g_camera_eye_state,&temp,2,self,0) && (unsigned char *)g_collision_hit.moby!=g_hero.moby) {
+                FastVecAdd(&temp,g_camera_eye,&velocity);
+                if(CollLine(g_camera_eye,&temp,2,self,0) && (unsigned char *)g_collision_hit.moby!=g_hero.moby) {
                     qcopy(&end,g_collision_hit.point.f);
                     hit=1;
                     angle=fast_arc_tan(end.f[0]-launch.f[0],end.f[1]-launch.f[1]);
@@ -134,7 +131,7 @@ void UpdateProjectileThrower_pal(unsigned char *self)
                     end.f[0]=(FastCos(angle)*distance)*5.0f;
                     end.f[1]=(FastSin(angle)*distance)*5.0f;
                     end.f[2]=height*5.0f;
-                    FastVecAdd(&end,&end,g_camera_eye_state);
+                    FastVecAdd(&end,&end,g_camera_eye);
                 }
             }
         }

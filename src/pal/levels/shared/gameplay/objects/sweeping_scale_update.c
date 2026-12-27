@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-extern int g_game_l00_mode __attribute__((sda));
+extern int g_current_game_mode_l00 __attribute__((sda));
 
 /* Slides an object back and forth along one axis and shrinks it near both ends (PAL: 50 Hz speed). */
 void sweeping_scale_update_pal(Moby *moby)
@@ -15,7 +15,7 @@ void sweeping_scale_update_pal(Moby *moby)
     float near_dist;
     float fade_in;
     float scale;
-    int *model;
+    MobyClass *model;
 
     if (moby->state == 0) {
         moby->draw_dist = 0xAF0;
@@ -25,7 +25,7 @@ void sweeping_scale_update_pal(Moby *moby)
     }
     if (moby->state != 1)
         return;
-    if (g_game_l00_mode == GAME_MODE_CUTSCENE)
+    if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE)
         return;
 
     pos = moby->position[1];
@@ -42,7 +42,7 @@ void sweeping_scale_update_pal(Moby *moby)
         scale = 0.0f;
 
     model = moby->pclass;
-    moby->scale = *(float *)((char *)model + 0x24) * scale;
+    moby->scale = model->scale * scale;
     if (moby->position[1] <= -3000.0f)
         moby->position[1] = 3000.0f;
 }

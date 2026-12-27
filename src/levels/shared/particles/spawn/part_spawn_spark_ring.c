@@ -1,5 +1,7 @@
+#include "names.h"
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -16,7 +18,7 @@ extern float g_spark_ring_size __attribute__((sda));
 extern int g_spark_ring_color __attribute__((sda));
 extern u8 g_spark_ring_alpha __attribute__((sda));
 extern float g_spark_ring_max_growth __attribute__((sda)); /* how much a puff grows each frame, at most */
-extern float g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 /* out = vector turned around axis. */
 /* KEPT: the floats stand between the others; they go to registers of their own. */
@@ -35,7 +37,7 @@ void part_l00_spawn_spark_ring(Moby *moby)
 
     radius.q = 0;
     radius.f[2] = g_spark_ring_radius;
-    FastVecSub(&to_camera, g_camera_l00_position, moby->position);
+    FastVecSub(&to_camera, g_camera_l00.pos, moby->position);
     angle_step = (2 * PI) / IntToFloat(g_spark_ring_spark_count);
     for (i = 0; i < g_spark_ring_spark_count; i++) {
         Particle *particle;

@@ -5,30 +5,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 extern void protopet_reset_to_idle(u8 *);
-extern u8 *g_moby_l18_table MACRO_ADDR;
-typedef struct {
-    u8 reserved00[0x20];
-    float animation;
-    s16 mode;
-    u8 reserved26[2];
-    u8 kind, ready;
-    u8 reserved2A[6];
-    float blend;
-    u8 reserved34[0x14];
-    u8 duration;
-    u8 reserved49;
-    u8 speed;
-    u8 reserved4B[0x15];
-    u8 type;
-    u8 reserved61[0x1F];
-    float strength, secondary;
-    u8 reserved88[4];
-    float decay;
-    u8 reserved90[8];
-    s32 count;
-    u8 reserved9C[0x30];
-    s32 configuration;
-} InitializationFields;
+extern Moby *g_moby_pool_start_l18 MACRO_ADDR;
 
 /* Sets up a new Protopet: its timings, speeds, sizes and starting animation. */
 void protopet_init(Moby *object)
@@ -36,23 +13,23 @@ void protopet_init(Moby *object)
     ProtopetVars *state = object->pvars;
     s16 mode;
     s32 configuration;
-    InitializationFields *settings = (InitializationFields *)state;
-    settings->duration = FloatToInt(15.0f);
-    settings->speed = FloatToInt(6.0f);
+    ProtopetVars *settings = state;
+    settings->info.look_range = FloatToInt(15.0f);
+    settings->info.look_height = FloatToInt(6.0f);
     configuration = state->configuration;
-    settings->type = 17;
-    settings->ready = 1;
-    settings->count = 3;
-    settings->strength = 0.49f;
-    settings->secondary = 0.49f;
-    settings->configuration = configuration;
-    settings->decay = 0.4f;
-    if (settings->mode == 0) {
-        settings->mode = 16;
-        settings->animation = 16.0f;
+    settings->reaction.state = 17;
+    settings->info.unk_09 = 1;
+    settings->reaction.behavior = 3;
+    settings->reaction.radius = 0.49f;
+    settings->reaction.height = 0.49f;
+    settings->reaction.area_path = configuration;
+    settings->reaction.bounce = 0.4f;
+    if (settings->info.max_health == 0) {
+        settings->info.max_health = 16;
+        settings->info.health = 16.0f;
     }
-    settings->kind = 3;
-    settings->blend = 0.5f;
+    settings->info.weight = 3;
+    settings->info.aim_height = 0.5f;
     state->info.morph = 1;
     state->move.arrive_distance = 1.4f;
     state->move.clearance = 0.2f;
@@ -64,7 +41,7 @@ void protopet_init(Moby *object)
     moby_set_controller_speed_limits(object, PER_SEC_SQ(16), PER_SEC(8), DEG(0.2f), PER_SEC(DEG(720)));
     if (state->configuration != -1) state->move.area_path = state->configuration;
     state->full_scale = object->scale;
-    if (state->linked_moby != -1) state->linked_pet = g_moby_l18_table + (state->linked_moby << 8);
+    if (state->linked_moby != -1) state->linked_pet = &g_moby_pool_start_l18[state->linked_moby];
     object->collision = object->pclass->collision;
     moby_set_state(object, 6, 2);
     mode = state->mode;

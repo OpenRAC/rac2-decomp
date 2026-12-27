@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "enums/hero_state.h"
 #include "structs/ship_item.h"
 #include "structs/hero.h"
@@ -16,59 +17,42 @@
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
-/* The controller's instance data. */
-typedef struct {
-    s32 index;                  /* 0x00: copied to the mission state */
-    u8 pad04[0x28 - 0x04];
-    s32 moby;                   /* 0x28: index in the moby table */
-    u8 pad2C[0x34 - 0x2C];
-    s32 f34;                    /* 0x34 */
-    u8 pad38[0x40 - 0x38];
-    s32 f40;                    /* 0x40 */
-    s32 f44;                    /* 0x44 */
-    s32 f48;                    /* 0x48 */
-    s32 f4C;                    /* 0x4C */
-    s32 f50;                    /* 0x50 */
-    s32 timer;                  /* 0x54: counted down by fast_dec_word_timer */
-    s32 f58;                    /* 0x58 */
-    s32 f5C;                    /* 0x5C */
-} ControllerVars;
 
-extern MissionState g_mission_state;
+extern MissionState g_level_challenge_state_l10;
 extern ShipItem g_ship_items_l10[];
 extern GameFlagTable g_game_flag_table;
-extern Moby *g_moby_base_table;            /* the moby table */
+extern Moby *g_moby_pool_start_l10;            /* the moby table */
 extern s32 g_mission_timer_a;
 extern s32 g_mission_timer_b;
 extern void (*g_mission_reset_callback)(void);
 extern void (*g_mission_reset_alt_callback)(void);
-/* The completion counts while the level runs: kind 0 at g_mission_completion_counts (sda), 1 to 3
+/* The completion counts while the level runs: kind 0 at g_feltzin_challenge_data_l10 (sda), 1 to 3
    here (absolute). */
 extern s32 g_mission_completed_first;
 extern s32 g_mission_completed_second;
 extern s32 g_mission_completed_third;
-extern s32 g_mission_reward_state;
-extern f32 g_screen_l10_scale;
+extern s32 g_current_game_mode_l10;
+extern f32 g_hud_scale_l10;
 extern s32 g_item_state_words[];
 extern s32 g_selected_mission_kind __attribute__((sda));  /* the selected kind, -2 for none */
 extern Moby *g_hud_blink_moby __attribute__((sda));
-extern s32 g_kind_choosing_flag __attribute__((sda));  /* set while a kind is being chosen */
+extern s32 g_feltzin_needs_reset_l10 __attribute__((sda));  /* set while a kind is being chosen */
 extern s32 g_mission_record_index __attribute__((sda));  /* index of a g_ship_items_l10 record */
 extern s32 g_mission_initialized __attribute__((sda));
 extern s32 g_gate_pending_moby __attribute__((sda));
 extern s32 g_hud_label_sprite_first __attribute__((sda));
 extern s32 g_hud_label_sprite_second __attribute__((sda));
 extern s32 g_hud_label_sprite_third __attribute__((sda));
-extern s32 g_hud_setup_done __attribute__((sda));
-extern s32 g_hud_state_flag __attribute__((sda));
+extern s32 g_feltzin_intro_done_l10 __attribute__((sda));
+extern s32 g_feltzin_menu_opened_l10 __attribute__((sda));
 extern s32 g_state_frame_count __attribute__((sda));  /* frames in state 1 */
 extern s32 g_subtitle_second_queued __attribute__((sda));  /* subtitle 0xA18 queued */
-extern s32 g_mission_completion_counts __attribute__((sda));
+extern s32 g_feltzin_challenge_data_l10 __attribute__((sda));
 extern s32 g_no_first_completion_flag __attribute__((sda));  /* no kind 0 completion yet */
 extern s32 g_moby_enabled_flag __attribute__((sda));  /* vars->moby enabled */
 extern s32 g_subtitle_first_queued __attribute__((sda));  /* subtitle 0xA17 queued */
-extern s32 g_mission_reward_level __attribute__((sda));
-extern s32 g_hud_sprite_table_base MACRO_ADDR;
+extern s32 g_level_frame_count_l10 __attribute__((sda));
+extern UiState *g_ui_l10 MACRO_ADDR;
 extern s32 g_reward_active_flag __attribute__((sda));
 
 extern s32 status_any_record_nonzero(void);
@@ -100,20 +84,20 @@ void UpdateHrugisController(Moby *moby)
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
-        g_mission_state.idx = vars->index;
-        g_mission_state.unk_030 = 8.0f;
+        g_level_challenge_state_l10.idx = vars->index;
+        g_level_challenge_state_l10.unk_030 = 8.0f;
         g_selected_mission_kind = -2;
-        g_mission_state.unk_024 = 1;
+        g_level_challenge_state_l10.unk_024 = 1;
         g_hud_blink_moby = moby;
-        g_kind_choosing_flag = 1;
+        g_feltzin_needs_reset_l10 = 1;
         g_mission_record_index = 0;
         g_mission_initialized = 0;
         g_gate_pending_moby = 0;
         g_hud_label_sprite_first = 0;
         g_hud_label_sprite_second = 0;
         g_hud_label_sprite_third = 0;
-        g_hud_setup_done = 0;
-        g_hud_state_flag = 0;
+        g_feltzin_intro_done_l10 = 0;
+        g_feltzin_menu_opened_l10 = 0;
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
@@ -129,10 +113,10 @@ void UpdateHrugisController(Moby *moby)
         g_mission_timer_a = 540;
         g_mission_timer_b = 360;
         g_subtitle_second_queued = 0;
-        g_mission_state.reset = mission_reset_counters;
-        g_mission_state.reset_all = mission_reset_counters_alt;
-        g_mission_state.on_hit = ProcessObjectCollisionDamage;
-        g_mission_state.controller = moby;
+        g_level_challenge_state_l10.reset = mission_reset_counters;
+        g_level_challenge_state_l10.reset_all = mission_reset_counters_alt;
+        g_level_challenge_state_l10.on_hit = ProcessObjectCollisionDamage;
+        g_level_challenge_state_l10.controller = moby;
         hero_set_state_value_a(1);
         hero_set_state_value_b(0);
         while (!g_ship_items_l10[slot_find_active_in_chain(g_mission_record_index)].is_active
@@ -147,8 +131,8 @@ void UpdateHrugisController(Moby *moby)
         g_mission_completed_first = completed1;
         g_mission_completed_second = completed2;
         g_mission_completed_third = completed3;
-        g_mission_completion_counts = completed0;
-        if (!g_mission_completion_counts)
+        g_feltzin_challenge_data_l10 = completed0;
+        if (!g_feltzin_challenge_data_l10)
             g_no_first_completion_flag = 1;
         else
             g_no_first_completion_flag = 0;
@@ -160,21 +144,21 @@ void UpdateHrugisController(Moby *moby)
         s32 on = 1;
 
         level_select_random_object();
-        level_store_pair_with_increment((s32)(g_screen_l10_scale * -230.0f + 0.5f), 2);
-        if (g_mission_state.selection != g_selected_mission_kind) {
-            g_mission_state.selection = g_selected_mission_kind;
-            g_mission_state.unk_088 = 0;
+        level_store_pair_with_increment((s32)(g_hud_scale_l10 * -230.0f + 0.5f), 2);
+        if (g_level_challenge_state_l10.selection != g_selected_mission_kind) {
+            g_level_challenge_state_l10.selection = g_selected_mission_kind;
+            g_level_challenge_state_l10.unk_088 = 0;
         }
         if (!g_moby_enabled_flag) {
-            moby_set_flag_bit(&g_moby_base_table[vars->moby], 1);
+            moby_set_flag_bit(&g_moby_pool_start_l10[vars->moby], 1);
             g_moby_enabled_flag = on;
             g_state_frame_count = 0;
         }
-        if (g_state_frame_count++ < 5 || g_mission_reward_state == 2)
+        if (g_state_frame_count++ < 5 || g_current_game_mode_l10 == 2)
             break;
 
         hero_l00_set_move_state(HERO_STATE_RIDE, 0);
-        if (g_kind_choosing_flag) {
+        if (g_feltzin_needs_reset_l10) {
             hero_set_state_value_c(on);
             g_selected_mission_kind = LockedEntryMenuInput();
             if (g_selected_mission_kind != -2)
@@ -191,11 +175,11 @@ void UpdateHrugisController(Moby *moby)
             g_subtitle_second_queued = 1;
         }
         if (fast_dec_word_timer(&vars->unk_54))
-            g_mission_state.waiting = 0;
+            g_level_challenge_state_l10.waiting = 0;
         else
-            g_mission_state.waiting = 1;
+            g_level_challenge_state_l10.waiting = 1;
         hero_set_state_value_c(0);
-        if (g_selected_mission_kind != -2 && g_mission_reward_level >= 3) {
+        if (g_selected_mission_kind != -2 && g_level_frame_count_l10 >= 3) {
             switch (g_selected_mission_kind) {
             case 0:
                 mission_first_update(moby);
@@ -211,10 +195,10 @@ void UpdateHrugisController(Moby *moby)
                 break;
             }
         }
-        if (g_hud_sprite_table_base && !g_hud_setup_done && !g_reward_active_flag) {
+        if (g_ui_l10 && !g_feltzin_intro_done_l10 && !g_reward_active_flag) {
             level_store_value_pair(0, DrawHrugisMissionHud);
-            g_hud_state_flag = 0;
-            g_hud_setup_done = 1;
+            g_feltzin_menu_opened_l10 = 0;
+            g_feltzin_intro_done_l10 = 1;
         }
         break;
     }
@@ -222,8 +206,8 @@ void UpdateHrugisController(Moby *moby)
         break;
     case 3:
         if (!cam_is_mode_active()) {
-            g_mission_state.waiting = 0;
-            g_mission_state.rounds++;
+            g_level_challenge_state_l10.waiting = 0;
+            g_level_challenge_state_l10.rounds++;
             moby->state = 1;
         }
         break;

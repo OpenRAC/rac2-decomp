@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -9,9 +10,8 @@
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef int Quad __attribute__((mode(TI)));
-extern int g_hero_l11_input_blocked __attribute__((sda));
-extern char *g_hit_l11_result NOT_SDA;
+extern int g_hollow_world_l11 __attribute__((sda));
+extern CollisionHit g_collision_hit_l11 NOT_SDA;
 extern void flying_enemy_hit_and_init_pal(char *),enemy_count_frames_draw_glow(char *),enemy_reset_to_idle_pal(char *);
 extern void enemy_pick_random_home_spot(char *,char *);
 extern int enemy_aim_at_group_entity_in_cone_short_pal(char *,void *);
@@ -50,10 +50,10 @@ void flying_l11_enemy_update_pal(Moby *moby)
     int i,flags,clear;
     float *spin;
     if (moby->state==1) return;
-    if (vars->was_hit && !g_hero_l11_input_blocked && moby->state!=11 && moby->state!=10) return;
+    if (vars->was_hit && !g_hollow_world_l11 && moby->state!=11 && moby->state!=10) return;
     flying_enemy_hit_and_init_pal(moby);
     if (moby->state==1) return;
-    if (vars->was_hit && !g_hero_l11_input_blocked) return;
+    if (vars->was_hit && !g_hollow_world_l11) return;
     if (!vars->is_dying) {
         vars->target=0;
         if (moby->behavior==3) {
@@ -64,8 +64,8 @@ void flying_l11_enemy_update_pal(Moby *moby)
         }
     }
     node=0;
-    if ((char *)moby->parent) node=arena_get_center_point((char *)moby->parent);
-    if (vars->target) (*(Quad *)target=*(Quad *)((char *)vars->target+0x10)); else (*(Quad *)target=*(Quad *)g_hero.motion.pos);
+    if (moby->parent) node=arena_get_center_point((char *)moby->parent);
+    if (vars->target) (*(VecQuad *)target=*(VecQuad *)((char *)vars->target+0x10)); else (*(VecQuad *)target=*(VecQuad *)g_hero.motion.pos);
     if (vars->was_hit) {
         FastVecSub(delta,target,moby->position);
         angle=0;
@@ -128,7 +128,7 @@ void flying_l11_enemy_update_pal(Moby *moby)
         vec_scale_to_length(zero,moby->rot_rows[2],vars->move.clearance+vars->move.radius);
         FastVecAdd(delta,moby->position,zero);
         clear=1;
-        if (coll_test_point(delta,5,moby,vars->move.radius) && g_hit_l11_result && *(short *)((u8 *)g_hit_l11_result + 0xAA)==MOBY_CLASS_ARACHNOID) clear=0;
+        if (coll_test_point(delta,5,moby,vars->move.radius) && (char *)g_collision_hit_l11.moby && *(short *)((u8 *)(char *)g_collision_hit_l11.moby + 0xAA)==MOBY_CLASS_ARACHNOID) clear=0;
         if (clear) {
             moby->collision=moby->pclass->collision;
             moby_set_state(moby,5,2);
@@ -223,9 +223,9 @@ void flying_l11_enemy_update_pal(Moby *moby)
         vars->move.velocity[2]-=vars->move.gravity;
         hero_set_control_motion_and_step(moby,vars->move.velocity);
         FastVecScale(vars->spin,vars->spin,0.98f);
-        *(Quad *)zero=0;
+        *(VecQuad *)zero=0;
         zero[2]=vars->info.aim_height;
-        (*(Quad *)delta=*(Quad *)zero);
+        (*(VecQuad *)delta=*(VecQuad *)zero);
         moby_rotate_about_point(moby,delta,vars->spin[0],vars->spin[1],vars->spin[2]);
         euler_rotation_basis(moby->rot_rows,moby->rot);
         if (moby->position[2]<*(float *)((u8 *)(arena_get_center_point((char *)moby->parent)) + 8)+5.0f || !math_random_int_below(450) || moby->state_time>=301) {

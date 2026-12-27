@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
@@ -72,7 +73,6 @@ typedef struct {
     u8 pad_2c4[36];
     u16 f2e8;
 } OozlaSave;
-typedef Moby HintMoby;
 typedef struct {
     u8 pad00[0x75];
     u8 flags75;
@@ -86,15 +86,15 @@ typedef struct {
 } HintFlags;
 extern OozlaSave g_subtitle_history;
 extern UsageStat g_progress_statistics[];
-extern MusicStreamState g_hint_scene, g_music_state;
+extern MusicStreamState g_subtitle_state_l01, g_music_state;
 /* The game's flag bytes. They are read as D[k], a small symbol plus an offset, which the backend
    keeps as one two-instruction load, tied to its register and out of delay slots. */
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern s32 g_current_map_index MACRO_ADDR, g_player_stats MACRO_ADDR;
 extern HintFlags g_game_flag_table;
-extern u8 *g_swamp_patrol_positions __attribute__((sda)), *g_moby_l01_table __attribute__((sda));
-extern Moby *g_hint_moby_list __attribute__((sda));
+extern u8 *g_cuboids_l01 __attribute__((sda)), *g_moby_pool_start_l01 __attribute__((sda));
+extern Moby *g_moby_list_head_l01 __attribute__((sda));
 extern u32 g_frame_counter MACRO_ADDR;
 extern s32 level_get_table_entry_short(s32);
 extern void subtitle_begin_close(void);
@@ -126,13 +126,13 @@ void hint_message_controller_update(Moby *obj) {
         else
             hints->initialFlag = 0;
         if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && !g_game_flag_table.flag9b && hints->cameraIndex != -1) {
-            u8 *camera = g_swamp_patrol_positions + (hints->cameraIndex << 7);
+            u8 *camera = g_cuboids_l01 + (hints->cameraIndex << 7);
             hero_reset_position_and_direction(camera + 0x30, camera + 0x70, 0, 1);
             state_set_flag_one();
         }
     }
     if (hints->objectIndex != -1) {
-        Moby *door = (Moby *)(g_moby_l01_table + (hints->objectIndex << 8));
+        Moby *door = (Moby *)(g_moby_pool_start_l01 + (hints->objectIndex << 8));
         if (door) {
             Moby *child = *(Moby **)((u8 *)door->pvars + 0xc);
             if (!g_item_owned_flags[ITEM_GRAVITY_BOOTS]) {
@@ -152,8 +152,8 @@ void hint_message_controller_update(Moby *obj) {
             }
         }
     }
-    if ((!g_progress_statistics[9].count || (u32)(g_frame_counter - g_progress_statistics[9].last_time) > 108000U) &&
-        ((g_subtitle_history.f98 & (1U << g_current_map_index)) < 1U))
+    if ((!g_progress_statistics[9].count || (u32)(g_frame_counter - g_progress_statistics[9].last_time) > 108000) &&
+        ((g_subtitle_history.f98 & (1 << g_current_map_index)) < 1U))
         subtitle_request_voice_line(0x9b5, 12);
     if (!g_subtitle_history.f9c && IsPointInCuboid(g_hero.motion.pos, hints->area[0]) && !g_progress_statistics[1].count)
         subtitle_request_voice_line(0x9b6, 13);
@@ -167,7 +167,7 @@ void hint_message_controller_update(Moby *obj) {
     if (IsPointInCuboid(g_hero.motion.pos, hints->area[4]))
         g_subtitle_history.fc0 = 0xffff;
     if (g_item_owned_flags[ITEM_DYNAMO] && IsPointInCuboid(g_hero.motion.pos, hints->repeatArea) && !g_subtitle_history.fc0) {
-        if (g_subtitle_history.fc4 + g_subtitle_history.fc2 >= g_frame_counter - 2U) {
+        if (g_subtitle_history.fc4 + g_subtitle_history.fc2 >= g_frame_counter - 2) {
             g_subtitle_history.fc2++;
             if (g_subtitle_history.fc2 >= 180) {
                 subtitle_request_voice_line(0x9b9, 16);
@@ -180,7 +180,7 @@ void hint_message_controller_update(Moby *obj) {
         }
     }
     if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && IsPointInCuboid(g_hero.motion.pos, hints->lateArea) &&
-        (u32)(g_frame_counter - g_subtitle_history.fe8) > 3600U)
+        (u32)(g_frame_counter - g_subtitle_history.fe8) > 3600)
         subtitle_request_voice_line(0x9bc, 19);
     if (IsPointInCuboid(g_hero.motion.pos, hints->completeArea0) ||
         IsPointInCuboid(g_hero.motion.pos, hints->completeArea1)) {
@@ -197,7 +197,7 @@ void hint_message_controller_update(Moby *obj) {
         !g_subtitle_history.f2b8 && !g_game_flag_table.flags7b.bits.bit1)
         g_progress_statistics[37].count = 0;
     if (IsPointInCuboid(g_hero.motion.pos, hints->weaponArea) &&
-        (!g_progress_statistics[37].count || (u32)(g_frame_counter - g_progress_statistics[37].last_time) > 72000U) &&
+        (!g_progress_statistics[37].count || (u32)(g_frame_counter - g_progress_statistics[37].last_time) > 72000) &&
         g_hero.state.current != HERO_STATE_STAND_STILL && g_hero.state.current != HERO_STATE_DYING &&
         ((g_game_flag_table.flags7b.value ^ 1) & 1) && fast_dec_word_timer(&hints->messageTimer) &&
         g_subtitle_history.f2c0 >= 0)
@@ -211,9 +211,9 @@ void hint_message_controller_update(Moby *obj) {
     if (!g_map_visited_flags[2] && hints->departed)
         TriggerSubtitleInCuboid(0x9e4, 0x3b, 1, hints->messageArg, -1);
     if (!g_subtitle_history.f48) {
-        for (other = g_hint_moby_list; other; other = other->next) {
-            if (other->oclass == 0x326 && fast_vec_dist(other->position, g_hero.motion.pos) < 10.0f &&
-                !g_hint_scene.unk_00 && g_hint_scene.queued_secondary_track == -1 && !g_subtitle_history.f48 &&
+        for (other = g_moby_list_head_l01; other; other = other->next) {
+            if (other->oclass == MOBY_CLASS_NANOTECH_BALL && fast_vec_dist(other->position, g_hero.motion.pos) < 10.0f &&
+                !g_subtitle_state_l01.unk_00 && g_subtitle_state_l01.queued_secondary_track == -1 && !g_subtitle_history.f48 &&
                 !moby_is_state_one(other)) {
                 if (g_hero.health.hp < g_player_stats)
                     subtitle_request_voice_line(0x9af, 6);

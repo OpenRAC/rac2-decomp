@@ -24,11 +24,11 @@ typedef struct {
     float normal[4];
 } ProbeHit;
 
-extern CollisionHit g_probe_hit;
-#define hit ((ProbeHit *)&g_probe_hit)
+extern CollisionHit g_collision_hit_l04;
+#define hit ((ProbeHit *)&D_L04_001BFAC0)
 extern int g_current_map_index __attribute__((sda));
-extern int g_hero_l04_lock_flag_a __attribute__((sda));
-extern int g_hero_l04_lock_flag_b __attribute__((sda));
+extern int g_spherical_world_l04 __attribute__((sda));
+extern int g_hollow_world_l04 __attribute__((sda));
 extern int g_hero_l04_lock_flag_a_gp SDATA(D_L04_001A8FF0);
 
 extern void hero_build_relative_offset(void *, float, float, float, int);
@@ -117,7 +117,7 @@ void Hero_ProbeGround(void)
     if (hit->count > 0) {
         qcopy(g_hero.ground_point, hit->point);
         g_hero.ground_z = hit->point[2];
-        if (g_hero_l04_lock_flag_a) {
+        if (g_spherical_world_l04) {
             g_hero.ground_z = gravity_get_center_distance(hit->point);
         }
         g_hero.ground_distance = fast_vec_dist(g_hero.motion.pos, g_hero.ground_point);
@@ -153,7 +153,7 @@ tail:
         g_hero.gravity_dir[2] = -1;
         break;
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:
-        if (g_hero_l04_lock_flag_b) {
+        if (g_hollow_world_l04) {
             vec_compute_flat_direction_from_point(g_hero.motion.pos, g_hero.gravity_dir, 0);
         } else if (g_hero.gravity_override[3] != 0.0f) {
             ApproachValue(&g_hero.gravity_override[3], 0.0f, 1.0f);

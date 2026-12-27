@@ -1,5 +1,11 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/player_stats.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
+#include "structs/music.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/gs_packet.h"
 #include "structs/usage_stat.h"
@@ -56,24 +62,20 @@ typedef struct SndVars {
 } SndVars;
 
 extern void gfx_draw_scrolling_surface_quad(void *);
-extern char g_tether_l14_origin_vec[];
-extern char g_hero_state_block[];
+extern CameraSystem g_camera_l14;
 
-extern char g_hero_position[];
-extern char g_identity_l14_matrix[] __attribute__((sda));
+extern Vec4 g_zero_vector_l14 __attribute__((sda));
 /* The same entity-base pointer is read both absolutely and through $gp. */
-extern char *g_moby_l14_pool_gp SDATA(D_L14_001B259C);
+extern Moby *g_moby_l14_pool_gp SDATA(D_L14_001B259C);
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
 extern int coll_test_point(void *, int, void *, float);
 
 extern BillboardMatrix g_billboard_matrix;
 
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
-extern void part_draw_spark_quads(void *);
-extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
 extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 
-extern char g_path_probe_direction[];
+extern CollisionHit g_collision_hit_l14;
 
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 
@@ -91,9 +93,9 @@ typedef struct {
 extern UsageStat g_subtitle_history[];
 extern unsigned char g_help_prompt_flags;
 extern u8 g_moby_group_flags[];
-extern WeaponRow g_weapon_l14_table[];
-extern int g_shop_mode __attribute__((sda));
-extern short g_help_l14_prompt_flags[] __attribute__((sda));
+extern WeaponRow g_weapon_table_l14[];
+extern int g_current_game_mode_l14 __attribute__((sda));
+extern short g_weapon_wheel_slot_six_l14[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern void gfx_run_screen_update_steps(int);
@@ -101,7 +103,7 @@ extern void gfx_run_screen_update_steps(int);
 /* True once the gadget in slot 10 has been upgraded. */
 static inline int prisonGadgetUpgraded(void)
 {
-    int level = g_weapon_l14_table[g_item_slot_to_record[ITEM_WRENCH]].level;
+    int level = g_weapon_table_l14[g_item_slot_to_record[ITEM_WRENCH]].level;
 
     return level >= 2;
 }
@@ -124,7 +126,7 @@ static inline void prisonHelp(int msg, int idx)
         g_subtitle_history[idx].count++;
         if (g_subtitle_history[idx].last_time < g_frame_counter)
             g_subtitle_history[idx].last_time = g_frame_counter;
-        g_subtitle_history[idx].level_mask = (g_subtitle_history[idx].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+        g_subtitle_history[idx].level_mask = (g_subtitle_history[idx].level_mask | (1 << g_current_map_index)) | 0x80000000;
     }
 }
 
@@ -160,12 +162,12 @@ void help_prompt_update(Moby *obj)
     case 1:
         if (flag_set_first_pending(obj))
             st->count = 0;
-        if (IsPointInCuboid(g_hero_position, st->zone[0])) {
+        if (IsPointInCuboid(g_hero.motion.pos, st->zone[0])) {
             if (!prisonGadgetUpgraded())
                 moby_set_state(obj, 2, -1);
         }
         if (st->active) {
-            qcopy(vel, g_identity_l14_matrix);
+            qcopy(vel, &g_zero_vector_l14);
             vel[1] -= 0.1f;
             moby_rotate_about_point(st->moby, vel, 0.05f, 0.0f, 0.0f);
         }
@@ -173,7 +175,7 @@ void help_prompt_update(Moby *obj)
     case 2:
         if (flag_set_first_pending(obj))
             st->count = 0;
-        if (g_shop_mode != 2 && st->count >= 6) {
+        if (g_current_game_mode_l14 != 2 && st->count >= 6) {
             if (flag_is_byte_set())
                 menu_seek_chain_entry(10, 5);
             else
@@ -189,15 +191,15 @@ void help_prompt_update(Moby *obj)
         break;
     }
 
-    if (IsPointInCuboid(g_hero_position, st->zone[1]) && !(g_help_prompt_flags & 2))
+    if (IsPointInCuboid(g_hero.motion.pos, st->zone[1]) && !(g_help_prompt_flags & 2))
         prisonHelpTimed(0xA2C, 131);
-    if (IsPointInCuboid(g_hero_position, st->zone[2])) {
+    if (IsPointInCuboid(g_hero.motion.pos, st->zone[2])) {
         prisonHelp(0xA09, 96);
         g_subtitle_history[97].count = 0xFFFF;
     }
-    if (IsPointInCuboid(g_hero_position, st->zone[3]) && g_help_l14_prompt_flags[2])
+    if (IsPointInCuboid(g_hero.motion.pos, st->zone[3]) && g_weapon_wheel_slot_six_l14[2])
         prisonHelp(0xA0A, 97);
-    if (IsPointInCuboid(g_hero_position, st->hintZone) && !(g_moby_group_flags[st->row + g_current_map_index * 16] & 0x80) &&
+    if (IsPointInCuboid(g_hero.motion.pos, st->hintZone) && !(g_moby_group_flags[st->row + g_current_map_index * 16] & 0x80) &&
         g_subtitle_history[94].count < 2)
         prisonHelp(0xA07, 94);
     st->count++;
@@ -228,7 +230,7 @@ void path_compute_probe_direction(char *self, char *out_dir, int keep_direction)
     FastVecAdd(line_end, line_end, self + 16);
 
     if (CollLine(line_start, line_end, 2, self, 0))
-        vec_scale_to_length(out_dir, g_path_probe_direction, 1.0f);
+        vec_scale_to_length(out_dir, g_collision_hit_l14.normal.i, 1.0f);
     else
         vec_scale_to_length(out_dir, self + 224, -1.0f);
 
@@ -236,7 +238,7 @@ void path_compute_probe_direction(char *self, char *out_dir, int keep_direction)
         FastVecScale(out_dir, out_dir, -1.0f);
 }
 
-extern unsigned char *g_moby_l14_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 extern void route_init_pool_record(void *);
 
 typedef struct {
@@ -255,7 +257,7 @@ typedef struct {
    clears) bit 7 of the link between them in both nodes' four link bytes. The links of node 0
    serve as the base for both scans, and both scans read the two ids from their stack slots. */
 void path_set_link_blocked_flag(int index, void *first, void *second, int clear) {
-    Moby *self = g_moby_l14_pool + index * 256;
+    Moby *self = &g_moby_pool_start_l14[index];
     PrisonGraphState *state = self->pvars;
     int id0, id1;
     int i;
@@ -317,8 +319,6 @@ void space_l14_tourist_update(Moby *self)
     }
 }
 
-extern char g_tether_l14_origin_vec[];
-
 /* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
 void actor_restart_anim(Moby *self)
 {
@@ -338,7 +338,7 @@ void actor_restart_anim(Moby *self)
     vars->unk_778 = 0;
     vars->unk_77A = 0;
     if (self->in_view != 0) {
-        if (fast_vec_dist(self->position, g_tether_l14_origin_vec) < 24.0f) {
+        if (fast_vec_dist(self->position, g_camera_l14.pos) < 24.0f) {
             moby_update_ground_check(self);
             self->shadow_range = 0x16;
         }
@@ -375,19 +375,17 @@ typedef struct {
     int target;                 /* 0x98 */
 } PrisonLiftEntity;
 
-extern char *g_platform_projection_table __attribute__((sda));
+extern Cuboid *g_cuboids_l14 __attribute__((sda));
 extern int g_lift_l14_scene_flag;
 extern char g_lift_module_handler_arg[];
 extern u8 g_moby_group_flags[];
-extern char g_hero_position[];
 extern int g_current_map_index __attribute__((sda));
-extern int g_player_stats __attribute__((sda));
-extern int g_hero_mode_state __attribute__((sda));
-extern int g_lift_scene_mode __attribute__((sda));
-extern int g_lift_scene_count __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
+extern int g_current_game_mode_alt __attribute__((sda));
+extern int g_notice_style_l14 __attribute__((sda));
+extern int g_notice_owner_l14 __attribute__((sda));
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_help_unlocked_flags[] __attribute__((sda));
-extern short g_current_music_id[];
 extern u8 g_lift_scene_flag;
 
 extern void moby_activate_group_entities(void *);
@@ -402,9 +400,9 @@ extern void snd_queue_level_jingle(Moby *);
 /* Runs the prison lift scene: waits for the player, rides the lift, shows the guard and panel text, switches the music and opens the door. */
 void lift_scene_update(Moby *moby) {
     LiftSceneVars *state = moby->pvars;
-    unsigned char *lift = g_moby_l14_pool + state->lift * 256;
-    Moby *panel = g_moby_l14_pool + state->panel * 256;
-    Moby *guard = g_moby_l14_pool + state->guard * 256;
+    Moby *lift = &g_moby_pool_start_l14[state->lift];
+    Moby *panel = &g_moby_pool_start_l14[state->panel];
+    Moby *guard = &g_moby_pool_start_l14[state->guard];
     VecQuad pos;
 
     switch (moby->state) {
@@ -412,10 +410,10 @@ void lift_scene_update(Moby *moby) {
         moby->update_dist = 0xFF;
         state->fade_length = 0x7D;
         if (g_moby_group_flags[state->text5_c + g_current_map_index * 16] & 0x80) {
-            if (IsPointInCuboid(g_hero_position, state->enter_trigger)) {
-                hero_reset_position_and_direction(g_platform_projection_table + state->door_camera * 128 + 0x30,
-                                  g_platform_projection_table + state->door_camera * 128 + 0x70, 0, 1);
-                *(short *)(g_hero_position + 0x247C) = 0;
+            if (IsPointInCuboid(g_hero.motion.pos, state->enter_trigger)) {
+                hero_reset_position_and_direction(g_cuboids_l14[state->door_camera].position,
+                                  g_cuboids_l14[state->door_camera].rotation, 0, 1);
+                g_hero.pack_disabled = 0;
                 g_item_owned_flags[ITEM_HELI_PACK] = 1;
                 g_help_unlocked_flags[2] = 1;
                 g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
@@ -423,11 +421,11 @@ void lift_scene_update(Moby *moby) {
             }
             if (g_moby_group_flags[state->zone60 + g_current_map_index * 16] & 0x80) {
                 moby_activate_group_entities(moby);
-                moby_set_flag_bit(g_moby_l14_pool + state->door * 256, 1);
+                moby_set_flag_bit(&g_moby_pool_start_l14[state->door], 1);
             }
             moby_set_state(moby, 7, -1);
         } else {
-            *(short *)(g_hero_position + 0x247C) = 1;
+            g_hero.pack_disabled = 1;
             g_item_owned_flags[ITEM_HELI_PACK] = 0;
             g_help_unlocked_flags[2] = 0;
             g_item_owned_flags[ITEM_THRUSTER_PACK] = 0;
@@ -448,20 +446,20 @@ void lift_scene_update(Moby *moby) {
         }
         break;
     case 1:
-        if (IsPointInCuboid(g_hero_position, state->enter_trigger)) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->enter_trigger)) {
             level_l00_call_module_handler_with_arg_10((int)g_lift_module_handler_arg, 1);
-            g_lift_scene_mode = 2;
-            g_lift_scene_count = 8;
+            g_notice_style_l14 = 2;
+            g_notice_owner_l14 = 8;
             if (g_pad_state.pressed & PAD_TRIANGLE)
                 moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            Moby *liftNow = g_moby_l14_pool + state->lift * 256;
+            Moby *liftNow = &g_moby_pool_start_l14[state->lift];
             hero_reset_position_and_direction(liftNow->position, liftNow->rot, 0x6F, 1);
             SetHeroMode(1, 0x3F, liftNow);
-            if (g_current_music_id[0] != state->music7_c)
+            if (g_music_state.primary.track != state->music7_c)
                 script_queue_keyed_request(state->music7_c, state->music88);
         }
         part_update_slot_triggered_record(moby);
@@ -478,11 +476,11 @@ void lift_scene_update(Moby *moby) {
             hero_reset_carried_objects(0);
             hero_reset_position_and_direction(moby->position, moby->rot, 0, 1);
             moby_activate_group_entities(moby);
-            g_hero.health.hp = g_player_stats;
-            if (g_current_music_id[0] != state->music80)
+            g_hero.health.hp = *(int *)g_player_stats.unk_000;
+            if (g_music_state.primary.track != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
-        if (lift_is_moving(g_moby_l14_pool + state->panel * 256)) {
+        if (lift_is_moving(&g_moby_pool_start_l14[state->panel])) {
             moby_mark_table_entry_flagged(state->text64);
             level_capture_checkpoint_state(guard->position, guard->rot);
             state->next_state = 4;
@@ -491,20 +489,20 @@ void lift_scene_update(Moby *moby) {
         break;
     case 4:
         if (flag_set_first_pending(moby)) {
-            PrisonLiftEntity *beam;
+            Moby *beam;
             lift_request_start(panel);
             if (guard != 0 && guard->state != MOBY_FREE && guard->state != MOBY_DELETED)
                 DeleteMoby(guard);
-            beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
-            beam->target = 0;
+            beam = &g_moby_pool_start_l14[state->beam];
+            beam->collision = 0;
             beam->flags = (beam->flags | 0x41) & ~0x1000;
             hero_reset_position_and_direction(guard->position, guard->rot, 0x6F, 1);
             SetHeroMode(1, 0x3F, lift);
-            if (g_current_music_id[0] != state->music7_c)
+            if (g_music_state.primary.track != state->music7_c)
                 script_queue_keyed_request(state->music7_c, state->music88);
         }
         part_update_slot_triggered_record(moby);
-        if (IsPointInCuboid(g_hero_position, state->exit_trigger)) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->exit_trigger)) {
             moby_mark_table_entry_flagged(state->text58);
             level_capture_checkpoint_state(&pos, panel->rot);
             state->next_state = 5;
@@ -513,29 +511,29 @@ void lift_scene_update(Moby *moby) {
         break;
     case 5:
         if (flag_set_first_pending(moby)) {
-            PrisonLiftEntity *beam;
+            Moby *beam;
             DeleteMoby(lift);
-            beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
+            beam = &g_moby_pool_start_l14[state->beam];
             beam->flags = (beam->flags & ~0x41) | 0x1000;
-            beam->target = *(int *)(beam->info + 0x10);
-            qcopy(&pos, g_platform_projection_table + state->gate_camera * 128 + 0x30);
+            beam->collision = *(int *)((char *)beam->pclass + 0x10);
+            qcopy(&pos, g_cuboids_l14[state->gate_camera].position);
             if (g_hero.vehicle_mode == HERO_AS_CLANK)
                 hero_reset_carried_objects(0);
-            hero_reset_position_and_direction(&pos, g_platform_projection_table + state->gate_camera * 128 + 0x70, 0, 1);
+            hero_reset_position_and_direction(&pos, g_cuboids_l14[state->gate_camera].rotation, 0, 1);
             lift_set_moving_state(panel);
-            g_hero.health.hp = g_player_stats;
-            if (g_current_music_id[0] != state->music80)
+            g_hero.health.hp = *(int *)g_player_stats.unk_000;
+            if (g_music_state.primary.track != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
-        if (g_hero_mode_state != 2 && g_moby_l14_pool[state->switch_entity * 256 + 0x20] > 0x80) {
+        if (g_current_game_mode_alt != 2 && g_moby_pool_start_l14[state->switch_entity].state > 0x80) {
             moby_mark_table_entry_flagged(state->text5_c);
-            level_capture_checkpoint_state(g_platform_projection_table + state->door_camera * 128 + 0x30,
-                          g_platform_projection_table + state->door_camera * 128 + 0x70);
+            level_capture_checkpoint_state(g_cuboids_l14[state->door_camera].position,
+                          g_cuboids_l14[state->door_camera].rotation);
             g_item_owned_flags[ITEM_HELI_PACK] = 1;
             g_help_unlocked_flags[2] = 1;
             g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
             g_help_unlocked_flags[3] = 1;
-            *(short *)(g_hero_position + 0x247C) = 0;
+            g_hero.pack_disabled = 0;
             moby_set_state(moby, 7, -1);
         }
         break;
@@ -551,7 +549,7 @@ void lift_scene_update(Moby *moby) {
     case 7:
         if (flag_set_first_pending(moby))
             state->frames = 0;
-        if (g_hero_mode_state != 2 && state->frames >= 6 && g_current_music_id[0] != state->music84)
+        if (g_current_game_mode_alt != 2 && state->frames >= 6 && g_music_state.primary.track != state->music84)
             script_queue_keyed_request(state->music84, state->music88);
         state->frames++;
         break;
@@ -579,9 +577,9 @@ void snd_queue_level_jingle(Moby *self)
     gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, fade_color);
 }
 
-extern unsigned char *g_group_entity_lists[];
+extern unsigned char *g_moby_group_lists_l14[];
 
-/* The same global as g_moby_l14_pool, under a second name: this access is
+/* The same global as g_moby_pool_start_l14, under a second name: this access is
    $gp-relative, that one absolute. */
 extern unsigned char *D_L14_001B259C_1 __attribute__((sda));
 
@@ -596,15 +594,15 @@ void group_marker_alert_guards(Moby *self)
 
     if (self->group == 0xFF)
         return;
-    list_bytes = g_group_entity_lists[self->group];
+    list_bytes = g_moby_group_lists_l14[self->group];
     if (list_bytes == 0)
         return;
-    id_cursor = (unsigned short *)list_bytes;
+    id_cursor = list_bytes;
     moby_pool = D_L14_001B259C_1;
     for (;;) {
         member = (char *)(moby_pool + ((*id_cursor & 0x7FFF) << 8));
         if ((signed char)(s8)member->state >= 0) {
-            if (member->oclass == 0x112B /* moby class 4395 */) {
+            if (member->oclass == MOBY_CLASS_GUARD_2) {
                 *(unsigned short *)((unsigned int)member->pvars + 0x316) = 1;
             }
         }
@@ -710,10 +708,10 @@ void sliding_l14_gate_update(PrisonEntity *self)
 
     if (self->mode == 0) {
         /* Mark the group's members busy. */
-        if (g_group_entity_lists[group = state->group] && moby_count_group_not_in_state(group, -1) >= 2) {
+        if (g_moby_group_lists_l14[group = state->group] && moby_count_group_not_in_state(group, -1) >= 2) {
             unsigned short *list;
 
-            list = (unsigned short *)g_group_entity_lists[state->group];
+            list = g_moby_group_lists_l14[state->group];
             base = D_L14_001B259C_direct;
             do {
                 entry = *list;
@@ -722,9 +720,9 @@ void sliding_l14_gate_update(PrisonEntity *self)
             } while ((group = (short)*list++) >= 0);
         }
 
-        if (vec_distance_xy(&self->pos, g_hero_position) < 6.0f && flag_is_third_pending_set(self) &&
-            !IsPointInCuboid(g_hero_position, state->f14) &&
-            !IsPointInCuboid(g_hero_position, state->f18)) {
+        if (vec_distance_xy(&self->pos, g_hero.motion.pos) < 6.0f && flag_is_third_pending_set(self) &&
+            !IsPointInCuboid(g_hero.motion.pos, state->f14) &&
+            !IsPointInCuboid(g_hero.motion.pos, state->f18)) {
             self->mode = 1;
             self->f78 = 0x24C102;
             if (self->anim != 1)
@@ -732,10 +730,10 @@ void sliding_l14_gate_update(PrisonEntity *self)
             self->f98 = 0;
 
             /* Release the group's members. */
-            if (g_group_entity_lists[group = state->group] && moby_count_group_not_in_state(group, -1) >= 2) {
+            if (g_moby_group_lists_l14[group = state->group] && moby_count_group_not_in_state(group, -1) >= 2) {
                 unsigned short *list;
 
-                list = (unsigned short *)g_group_entity_lists[state->group];
+                list = (unsigned short *)g_moby_group_lists_l14[state->group];
                 base = D_L14_001B259C_direct;
                 do {
                     entry = *list;
@@ -743,7 +741,7 @@ void sliding_l14_gate_update(PrisonEntity *self)
                     other->flags &= 0xFFBC;
                 } while ((group = (short)*list++) >= 0);
             }
-        } else if (IsPointInCuboid(g_hero_position, state->f14)) {
+        } else if (IsPointInCuboid(g_hero.motion.pos, state->f14)) {
             self->mode = 5;
         }
 
@@ -751,14 +749,14 @@ void sliding_l14_gate_update(PrisonEntity *self)
             int id = state->linked[i];
 
             if (id != -1) {
-                other = (PrisonEntity *)(g_moby_l14_pool_gp + (id << 8));
+                other = (PrisonEntity *)&g_moby_l14_pool_gp[id];
                 if (other->f95 || (s8)other->mode < 0) {
                     if (state->f10) {
                         self->mode = 2;
                         qcopy(work_vec, self->pos);
                         work_vec[2] += 1.0f;
-                        prisonStartSound(2, 0, self);
-                        SpawnExplosionEffects(self, g_identity_l14_matrix, work_vec, 0.0f, 0.0f, 10, 3, 16,
+                        PlayMobySound(2, 0, self);
+                        SpawnExplosionEffects(self, &g_zero_vector_l14, work_vec, 0.0f, 0.0f, 10, 3, 16,
                             4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 0, 9, -1, 0, 0x810001);
                         return;
                     }
@@ -798,15 +796,15 @@ void sliding_l14_gate_update(PrisonEntity *self)
         FastVecAdd(left, left, left_offset);
         FastVecAdd(right, right, right_offset);
         if (coll_test_point(front, 0, self, 0.6f) || coll_test_point(left, 0, self, 0.68f) || coll_test_point(right, 0, self, 0.68f)) {
-            prisonStartSound(2, 0, self);
-            SpawnExplosionEffects(self, g_identity_l14_matrix, front, 0.0f, 0.0f, 10, 3, 16,
+            PlayMobySound(2, 0, self);
+            SpawnExplosionEffects(self, &g_zero_vector_l14, front, 0.0f, 0.0f, 10, 3, 16,
                 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 0, 9, -1, 0, 0x810001);
             DeleteMoby(self);
             return;
         }
     }
 
-    if (self->mode == 3 && IsPointInCuboid(g_hero_position, state->f14)) {
+    if (self->mode == 3 && IsPointInCuboid(g_hero.motion.pos, state->f14)) {
         self->mode = 4;
         if (self->anim != 3)
             anim_start_blended(self, 3, 0, 0);
@@ -862,9 +860,9 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
         v_cursor += 8;
     }
     qcopy(center, position);
-    FastVecSub(forward, g_tether_l14_origin_vec, center);
+    FastVecSub(forward, g_camera_l14.pos, center);
     vec_scale_to_length(forward, forward, 1.0f);
-    FastVecCross(right, forward, g_hero_state_block);
+    FastVecCross(right, forward, g_hero.gravity_dir);
     vec_scale_to_length(right, right, 1.0f);
     FastVecCross(up, right, forward);
     FastVecScale(offset, forward, distance);
@@ -924,8 +922,8 @@ void ambient_sound_surface_update(Moby *object)
             vars->delay = math_random_int_range(vars->delay_min, vars->delay_max);
         }
         if ((void *)g_sound_state.voices[vars->sound].moby != object || !g_sound_state.voices[vars->sound].state)
-            vars->sound = prisonStartSound(0, 4, object);
-        if (fast_dec_word_timer((int *)&vars->delay))
+            vars->sound = PlayMobySound(0, 4, object);
+        if (fast_dec_word_timer(&vars->delay))
             moby_set_state(object, 1, -1);
         break;
     case 3:
@@ -936,8 +934,8 @@ void ambient_sound_surface_update(Moby *object)
             vars->delay = math_random_int_range(vars->delay_min, vars->delay_max);
         }
         if ((void *)g_sound_state.voices[vars->sound].moby != object || !g_sound_state.voices[vars->sound].state)
-            vars->sound = prisonStartSound(1, 4, object);
-        if (fast_dec_word_timer((int *)&vars->delay))
+            vars->sound = PlayMobySound(1, 4, object);
+        if (fast_dec_word_timer(&vars->delay))
             moby_set_state(object, 1, -1);
         break;
     }

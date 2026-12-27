@@ -1,7 +1,6 @@
 #include "common.h"
 
 #include "structs.h"
-extern int g_screen_flag_enabled __attribute__((sda));
 
 extern int g_level_init_flag_a __attribute__((sda));
 

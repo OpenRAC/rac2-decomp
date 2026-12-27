@@ -11,12 +11,12 @@
 
 extern void SetBackgroundColor(int, int, int);
 
-extern int g_moby_hide_mode_a __attribute__((sda));
+extern int g_scene_switch_moby __attribute__((sda));
 extern int g_moby_hide_mode_b __attribute__((sda));
 
 extern int g_world_draw_callback_count[] __attribute__((sda));
 extern char *g_moby_pool_start;
-extern char *g_moby_context_aux;
+extern char *g_moby_pool_last;
 
 extern char *g_dma_packet_cursor;
 extern int g_shadow_pass_table[2] __attribute__((sda));
@@ -70,11 +70,11 @@ void moby_hide_all(int firstArg, int secondArg)
 
     game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK, 0, 0, 0);
     g_moby_hide_mode_b = secondArg;
-    g_moby_hide_mode_a = firstArg;
+    g_scene_switch_moby = firstArg;
     g_world_draw_callback_count[0] = 0;
     SetBackgroundColor(0, 0, 0);
     start = g_moby_pool_start;
-    end = g_moby_context_aux;
+    end = g_moby_pool_last;
     for (p = start; p < end; p += 0x100) {
         *(unsigned short *)(p + 0x34) |= 0x80;
     }

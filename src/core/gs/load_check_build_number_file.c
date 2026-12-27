@@ -2,21 +2,21 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-extern int r1_func_0011BF80(void *path, int mode);
+extern int sceOpen(void *path, int mode);
 
-extern int r1_func_0011C5C0(int fd, void *buf, int len);
+extern int sceRead(int fd, void *buf, int len);
 
-extern void r1_func_0011C208(int fd);
+extern int sceClose(int fd);
 
-extern int r1_func_00112380(void *arg0);
+extern int atoi(void *arg0);
 
-extern char r1_D_00153130[];
+extern char romver_path[];
 
 /* rac1-decomp src/core/00121D18.c: func_00121D18 */
 /* Read a small text file a byte at a time into a 0x100-byte stack buffer,
  * stopping at a NUL or the buffer limit, then strtol() the tail starting
  * 9 bytes before the end and compare it against a build number. Same
- * open/read/close triplet as r1_func_0012D2A0 above. */
+ * open/read/close triplet as scf_read_romver above. */
 /* Reads a small text file from disc and checks if the build number in it is newer than a fixed number. */
 int load_check_build_number_file(void) {
     int fd;
@@ -24,21 +24,21 @@ int load_check_build_number_file(void) {
     char *write_ptr;
     unsigned int length;
 
-    fd = r1_func_0011BF80(r1_D_00153130, 1);
+    fd = sceOpen(romver_path, 1);
     if (fd < 0) {
         return -1;
     }
     length = 0;
     write_ptr = buf;
     while (length < 0x100) {
-        r1_func_0011C5C0(fd, write_ptr, 1);
+        sceRead(fd, write_ptr, 1);
         if (*write_ptr++ == 0) {
             break;
         }
         length++;
     }
-    r1_func_0011C208(fd);
-    return 0x1315670 < r1_func_00112380(&buf[length - 9]);
+    sceClose(fd);
+    return 0x1315670 < atoi(&buf[length - 9]);
 }
 
 ASM_FUNC("asm/core", get_gs_display_offsets);
@@ -56,9 +56,9 @@ typedef struct {
     unsigned long display;
     unsigned long bgcolor;
 } GsDispEnv;
-extern void r1_func_00121DB8(int, int *, int *, int *, int *);
-extern char r1_D_00153140[];
-extern int r1_func_00121D18(void);
+extern void get_gs_display_offsets(int, int *, int *, int *, int *);
+extern char gs_def_disp_env_mode_error_msg[];
+extern int load_check_build_number_file(void);
 
 /* rac1-decomp src/core/00121D18.c: func_00125A20 */
 /* Fills a display settings structure for the given picture format, size and position, based on the TV mode. */
@@ -69,9 +69,9 @@ void sceGsSetDefDispEnv(GsDispEnv *disp, short psm, short w, short h, short dx, 
     short outMode;
     unsigned short interMode;
 
-    g_param = r1_func_00121D08();
-    if (g_param->outMode != 2 && g_param->outMode != 3 && r1_func_00121D18() != 0) {
-        r1_func_00121DB8(g_param->outMode, &dx1, &dy1, &dx2, &dy2);
+    g_param = gfx_get_data_block_address();
+    if (g_param->outMode != 2 && g_param->outMode != 3 && load_check_build_number_file() != 0) {
+        get_gs_display_offsets(g_param->outMode, &dx1, &dy1, &dx2, &dy2);
     } else {
         dy2 = 0;
         dx2 = 0;
@@ -137,7 +137,7 @@ void sceGsSetDefDispEnv(GsDispEnv *disp, short psm, short w, short h, short dx, 
                          (((unsigned long)(dy + dy1 + 35) & 0xFFF) << 12)) |
                         ((unsigned long)(w * 2 - 1) << 32);
     } else {
-        r1_func_0011A6C8(r1_D_00153140);
+        printf_to_deci2_console(gs_def_disp_env_mode_error_msg);
     }
     disp->bgcolor = 0;
 }
@@ -145,10 +145,10 @@ void sceGsSetDefDispEnv(GsDispEnv *disp, short psm, short w, short h, short dx, 
 /* rac1-decomp src/core/00122140.c: func_00122140 */
 /* Push a GS display-environment struct's quadword fields to the GS
  * privileged registers, picking the register set by the mode flag at
- * offset 6 of the GParam block (r1_func_00121D08's return). */
+ * offset 6 of the GParam block (gfx_get_data_block_address's return). */
 /* Writes the display settings to the graphics chip registers. */
 void sceGsPutDispEnv(GsDispEnv *env) {
-    GsGParam *g_param = r1_func_00121D08();
+    GsGParam *g_param = gfx_get_data_block_address();
 
     if (g_param->version == 1) {
         GS_PMODE = env->pmode;

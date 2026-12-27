@@ -10,8 +10,8 @@ extern void *pool_alloc_cell (s32, s32);
 extern void prompt_bar_init_us2 (s32, s32, const void *);
 extern void prompt_bar_set_text_offsets_us2 (s32, f32, f32, f32, f32, f32, f32);
 extern void popup_init_texts_hidden (s32);
-extern char g_popup_derived_arrays[];
-extern s32 g_popup_resource_table;
+extern char g_circle_menu_icon_data_l04[];
+extern UiState *g_ui_l04;
 extern s32 g_popup_layout_data __attribute__ ((sda));
 
 void popup_init_us2 (UiPopup *self, UiPool *arg)
@@ -32,10 +32,10 @@ void popup_init_us2 (UiPopup *self, UiPool *arg)
   self->row = 0;
   prompt_bar_init_us2 (&self->prompts, arg, &g_popup_layout_data);
   prompt_bar_set_text_offsets_us2 (&self->prompts, 64.0f, -164.0f, 10.0f, 136.0f, 10.0f, 99.0f);
-  sprite_init (&self->highlight, g_popup_derived_arrays, arg);
+  sprite_init (&self->highlight, g_circle_menu_icon_data_l04, arg);
   p = widget_get_colors (&self->highlight);
   *(s32 *) p = 0x70FFFEED;
-  sprite_set_image (&self->highlight, g_popup_resource_table + 0x8710, 214);
+  sprite_set_image (&self->highlight, (int)g_ui_l04->images, 214);
   popup_init_texts_hidden (self);
   self->flag = 0;
 }

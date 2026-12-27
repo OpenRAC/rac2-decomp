@@ -2,14 +2,14 @@
 #include "structs/vector.h"
 #include "game/math.h"
 
-/* Copies the xyz of the first vector of the object's 32-byte entry in the g_path_l05_entry_table
+/* Copies the xyz of the first vector of the object's 32-byte entry in the g_camera_defs_l05
    table (index at +0x84) to its record's +0x20 with w cleared and on into +0x30, then
    hands the entry's second vector, w cleared, to euler_rotation_basis. */
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
 
-extern char *g_path_l05_entry_table MACRO_ADDR;
+extern char *g_camera_defs_l05 MACRO_ADDR;
 
 typedef struct {
     float x;
@@ -24,7 +24,7 @@ typedef struct {
 void cam_load_entry_vectors(char *object)
 {
     char angle_buffer[16];
-    int table = (int)g_path_l05_entry_table;
+    int table = (int)g_camera_defs_l05;
     char *record = *(char **)(object + 0x70);
     V4 *start = (V4 *)(record + 0x20);
     V4 *entry_position = (V4 *)(*(short *)(object + 0x84) * 32 + table);

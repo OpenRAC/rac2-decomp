@@ -6,7 +6,6 @@
 #include "structs/menu.h"
 #include "structs/pad.h"
 
-extern MenuSystem g_menu_system;
 extern int g_page_viewer_long_cursor __attribute__((sda));
 extern int g_page_viewer_long_index[];
 extern int g_page_viewer_long_item[];

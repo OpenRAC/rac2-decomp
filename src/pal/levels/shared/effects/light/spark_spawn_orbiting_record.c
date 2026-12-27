@@ -12,17 +12,11 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 
-extern PointLight g_light_table[];
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
 extern void spark_spawn_orbit(char *, char *);
 
-extern CameraSystem g_camera_l00_state;
-
 /* The 128-bit unit four of these bodies copy whole. */
 /* Measured partial layouts; original type and game roles are unknown. */
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
 
 /* Measured partial layouts; original type and game roles are unknown. */
 /* Pass the owner and its pointer at offset 0x68 to the explicitly bound helper; original game role is unknown. */
@@ -104,8 +98,6 @@ void spark_spawn_orbiting_record_pal(Moby *self, Moby *target, int count)
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
 /* Implemented in gfx_draw_two_color_ribbon.c. */
-
-extern OrbitSparkEntry g_orbit_spark_records[];
 
 /* Claims the first free record of the sixteen 0xB0-byte records at g_orbit_spark_records, keeps the
    owner's pointer in it and fills the drawn values. The base and the output pointer are kept

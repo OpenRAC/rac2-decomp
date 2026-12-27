@@ -1,19 +1,19 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern void *part_spawn_cloud_pal(float *, float *, int, int, unsigned int, int,
                           float, float, float, float, float);
 extern char *part_spawn_spinning_spark_pal(char *p, float fa, float fb, float fc, float fd, int v, char *local,
                             unsigned int color, int flag);
 extern void *part_spawn_cloud_pal(float *out, float *dir, int a, int b, unsigned int color, int id,
                            float fa, float fb, float fc, float fd, float fe);
-extern char g_camera_l00_position[];
 
-/* Twenty times over: take the angle of the constant vector at g_camera_l00_position and the point,
+/* Twenty times over: take the angle of the constant vector at g_camera_eye_l00 and the point,
    scale the hero facing direction by a random small amount, spawn a particle at the point
    jittered by a random amount on each axis and fill the new record's fields, then spawn a
    second particle along a random direction with a random magnitude; the original game role
@@ -33,12 +33,12 @@ void part_l00_spawn_impact_spark_burst_pal(float *origin)
     Particle *particle;
     char *record;
 
-    FastVecSub((char *)to_camera, g_camera_l00_position, (char *)origin);
+    FastVecSub(to_camera, g_camera_l00.pos, origin);
     ang = fast_arc_tan(to_camera[0], to_camera[1]);
 
     for (i = 19; i >= 0; i--) {
         f = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)dir, g_hero.gravity_dir, -(f * PAL_SPEED(PER_SEC(1))));
+        FastVecScale(dir, g_hero.gravity_dir, -(f * PAL_SPEED(PER_SEC(1))));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         f = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
@@ -68,7 +68,7 @@ void part_l00_spawn_impact_spark_burst_pal(float *origin)
 }
 
 
-/* Twenty rounds: take the angle of the constant vector at g_camera_l00_position and the point,
+/* Twenty rounds: take the angle of the constant vector at g_camera_eye_l00 and the point,
    build a direction from a random step and a random magnitude, jitter the point by a
    random small amount on each axis and hand the result to the spawn helper with
    210000.0f, 500.0f, 1.0f, 0.0f and 1.0f; the original game role is unknown. */
@@ -85,7 +85,7 @@ void part_spawn_small_spark_burst_pal(float *origin)
     int id;
     int i;
 
-    FastVecSub((char *)to_camera, g_camera_l00_position, (char *)origin);
+    FastVecSub(to_camera, g_camera_l00.pos, origin);
     ang = fast_arc_tan(to_camera[0], to_camera[1]);
 
     for (i = 19; i >= 0; i--) {

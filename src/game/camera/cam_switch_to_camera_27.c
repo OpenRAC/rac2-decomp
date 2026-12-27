@@ -17,15 +17,15 @@ typedef struct {
 } CameraDefinition;
 
 extern void cam_switch_active(void *camera, void *target, int unk_mode);
-extern int g_camera_definition_table;
-extern char g_camera_eye_state[];
+extern int g_camera_defs;
+extern CameraSystem g_camera;
 
 /* Switches to camera 27 and gives it the caller's data. */
 void cam_switch_to_camera_27(VecQuad *first, VecQuad *second, void *user_data)
 {
     VecQuad vectors[4]; /* the caller's two, then the camera's eye and the vector after it */
     Camera *camera = cam_find_record(27);
-    CameraDefinition *definitions = (CameraDefinition *)g_camera_definition_table;
+    CameraDefinition *definitions = (CameraDefinition *)g_camera_defs;
     short index = camera->def_index;
     CameraData *data = definitions[index].data;
     char *eye;
@@ -35,7 +35,7 @@ void cam_switch_to_camera_27(VecQuad *first, VecQuad *second, void *user_data)
     data->user_data = user_data;
     vectors[0] = *first;
     vectors[1] = *second;
-    eye = g_camera_eye_state;
+    eye = (char *)g_camera.pos;
     vectors[2] = *(VecQuad *)eye;
     vectors[3] = *(VecQuad *)(eye + 0x10);
     cam_switch_active(camera, &vectors[3], one);

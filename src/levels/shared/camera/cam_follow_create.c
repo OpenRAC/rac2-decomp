@@ -16,7 +16,7 @@ extern BlendPrefix g_cam_follow_default_blend_a __attribute__((sda));
 extern BlendPrefix g_cam_follow_default_blend_b __attribute__((sda));
 extern BlendPrefix g_cam_follow_default_blend_c __attribute__((sda));
 
-extern s16 g_cam_follow_state_flag __attribute__((nosda));
+extern CameraSystem g_camera_l00 __attribute__((nosda));
 
 /* Creates a new camera that follows the given target and sets up its starting blend values. Returns the new camera. */
 void *cam_follow_create(u8 *target) {
@@ -26,7 +26,7 @@ void *cam_follow_create(u8 *target) {
     f32 zero;
 
     camera = cam_find_record(6);
-    g_cam_follow_state_flag = 0;
+    g_camera_l00.blend.phase = 0;
     cam_switch_active(camera);
     cam_follow_update_target(camera, target_obj);
     state = camera->state_buf;

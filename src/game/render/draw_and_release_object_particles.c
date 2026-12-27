@@ -5,24 +5,6 @@
 #include "structs/effect_record.h"
 #include "vector_math.h"
 
-
-typedef struct {
-    float v[4];
-    float f10;
-    float phase;
-    float half_size;
-    int f1C;
-    int f20;
-    int f24;
-    int f28;
-    int pad2C;
-    int f30;
-    int f34;
-    void *owner;
-    int pad3C;
-} F328Tail;
-
-
 extern EffectRecord g_object_particles[300];
 extern void gfx_set_gs_register_constant(void);
 extern void stub_no_op(void);

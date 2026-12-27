@@ -11,7 +11,7 @@
 #include "pvars/homing_pickup.h"
 #include "structs/moby.h"
 extern PlayerBolts g_player_bolts __attribute__((sda));
-extern int g_homing_pickup_target __attribute__((sda));
+extern Moby *g_homing_pickup_target __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned short g_map_flag_word __attribute__((nosda));
 extern void glow_ring_draw_pulsing_sprites_pal(char *);
@@ -26,23 +26,23 @@ void UpdateHomingPickup_pal(Moby *object)
     float distance;
 
     if (g_homing_pickup_target != 0) {
-        distance = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object->position);
+        distance = fast_vec_dist((void *)g_homing_pickup_target->position, object->position);
 
         if (g_current_map_index[0] == LEVEL_YEEDIL) {
-            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
+            vec_spring_to_target(object->position, g_homing_pickup_target->position, state->velocity,
                          PAL_ACCEL(PER_SEC_SQ(32)), PAL_ACCEL(0.0033333334f), PAL_SPEED(PER_SEC(64)));
         } else if (distance < 60.0f) {
-            float *class_data = object->pclass;
-            float new_scale = class_data[9] * PER_SEC_SQ(80) * distance;
+            MobyClass *class_data = object->pclass;
+            float new_scale = class_data->scale * PER_SEC_SQ(80) * distance;
 
             object->scale = new_scale;
             {
-                float cap = class_data[9] * 0.3f;
+                float cap = class_data->scale * 0.3f;
 
                 if (new_scale < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
+            vec_spring_to_target(object->position, g_homing_pickup_target->position, state->velocity,
                          PAL_ACCEL(PER_SEC_SQ(20)), PAL_ACCEL(PER_SEC_SQ(6)), PAL_SPEED(0.5f));
         }
         if (distance < 0.5f) {

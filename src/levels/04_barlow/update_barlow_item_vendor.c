@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "structs/checkpoint.h"
@@ -26,18 +27,18 @@ extern u32 g_scene_played_bits[];
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern WeaponRow g_weapon_l04_table[];
-extern char *g_moby_l04_pool[] __attribute__((sda));
-extern int g_game_tick_counter, g_game_l04_mode;
-extern int g_cutscene_flags[] __attribute__((sda));
-extern char g_request_l04_queue[];
+extern WeaponRow g_weapon_table_l04[];
+extern Moby *g_moby_pool_start_l04[] __attribute__((sda));
+extern int g_level_frame_count_l04, g_current_game_mode_l04;
+extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
+extern RequestQueue g_request_queue_l04;
 
 typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
 extern void moby_reset_matching_effects_alt(char *);
 
 /* Offers the item in slot 0x27 of g_item_slot_to_record for sale: compares the currency with
    its cost, and on purchase plays a cutscene, charges the cost and clears the
-   linked object's flags. g_cutscene_flags[1] is set while the cutscene runs. */
+   linked object's flags. g_weapon_wheel_slot_seven_l04[1] is set while the cutscene runs. */
 void UpdateBarlowItemVendor(Moby *object)
 {
     BarlowItemVendorVars *vars = object->pvars;
@@ -49,19 +50,19 @@ void UpdateBarlowItemVendor(Moby *object)
 
     switch ((u8)(s8)object->state) {
     case 0: {
-        char *child;
-        if (g_game_tick_counter < 2) return;
+        Moby *child;
+        if (g_level_frame_count_l04 < 2) return;
         if (g_skill_point_zone_flag) {
-            char *other;
+            Moby *other;
             unsigned index;
             int save;
-            other = g_moby_l04_pool[0] + vars->linked_moby*256;
-            other[0x20] = 2;
-            (*(OtherVars **)(other+0x68))->x9c = 0;
+            other = &g_moby_pool_start_l04[0][vars->linked_moby];
+            other->state = 2;
+            ((OtherVars *)other->pvars)->x9c = 0;
             save = g_current_map_index<<10;
-            g_level_l04_state.mobys.gone[((Moby *)other)->uid] = 0;
-            g_level_l04_checkpoint.mobys.gone[((Moby *)other)->uid] = 0;
-            index = (u16)((Moby *)other)->uid;
+            g_level_l04_state.mobys.gone[other->uid] = 0;
+            g_level_l04_checkpoint.mobys.gone[other->uid] = 0;
+            index = (u16)other->uid;
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
                 unsigned flags = *entry;
@@ -69,7 +70,7 @@ void UpdateBarlowItemVendor(Moby *object)
                 if (index&1) value = flags & 0x8f;
                 *entry = value;
             }
-            if (vars->moby_to_delete != -1) DeleteMoby(g_moby_l04_pool[0] + vars->moby_to_delete*256);
+            if (vars->moby_to_delete != -1) DeleteMoby(&g_moby_pool_start_l04[0][vars->moby_to_delete]);
             DeleteMoby(object);
             return;
         }
@@ -79,39 +80,39 @@ void UpdateBarlowItemVendor(Moby *object)
         }
         moby_reset_vars_defaults(object);
         vars->child = CreateMoby(0xd99 /* moby class 3481 */);
-        child = (void *)vars->child;
+        child = vars->child;
         if (child) {
-            (((char *)(void *)vars->child))[0x30] = (s8)object->update_dist;
+            (((char *)vars->child))[0x30] = (s8)object->update_dist;
             vars->child->draw_dist = object->draw_dist;
-            (((char *)(void *)vars->child))[0x31] = 1;
-            refresh_moby_spatial_bounds((void *)vars->child);
-            moby_copy_hero_light((u8 *)(void *)vars->child);
+            (((char *)vars->child))[0x31] = 1;
+            refresh_moby_spatial_bounds(vars->child);
+            moby_copy_hero_light(vars->child);
         }
         moby_set_state(object,1,-1);
         if (g_scene_played_bits[0x38 / sizeof(u32)] & 0x8000000) {
             if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
             moby_set_state(object,4,-1);
             if (vars->moby_to_delete != -1)
-                DeleteMoby(g_moby_l04_pool[0] + vars->moby_to_delete*256);
+                DeleteMoby(&g_moby_pool_start_l04[0][vars->moby_to_delete]);
         }
         break;
     }
     case 1: {
-        char *other = g_moby_l04_pool[0] + vars->moby_to_delete*256;
-        if (hero_is_reachable_for_count((u8 *)object,10,4.0f) &&
-            (!other || (u8)other[0x20] == 254 || (u8)other[0x20] == 253)) {
+        Moby *other = &g_moby_pool_start_l04[0][vars->moby_to_delete];
+        if (hero_is_reachable_for_count(object,10,4.0f) &&
+            (!other || (u8)(char)other->state == 254 || (u8)(char)other->state == 253)) {
             g_level_event_flag = 1;
             object->anim_speed = 1.0f;
             level_apply_index_for_key((int)object);
-            req_push_queue((u8 *)g_request_l04_queue,59);
-            req_launch_queued(g_request_l04_queue);
+            req_push_queue(&g_request_queue_l04,59);
+            req_launch_queued(&g_request_queue_l04);
             moby_set_state(object,2,-1);
         }
         break;
     }
     case 2:
-        g_cutscene_flags[1] = 1;
-        if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_seven_l04[1] = 1;
+        if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
             object->in_view = 0;
             object->flags |= 1;
         }
@@ -122,43 +123,43 @@ void UpdateBarlowItemVendor(Moby *object)
             qcopy(&rotation, object->rot);
             rotation.f[2] = FastAddRotations(rotation.f[2],DEG(180));
             hero_reset_position_and_direction(&target,&rotation,0,1);
-            g_cutscene_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l04[1] = 0;
             object->in_view = 1;
             object->flags &= 0xfffe;
             if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
-            if (g_player_bolts[0] < (&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price) moby_set_state(object,3,-1);
+            if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price) moby_set_state(object,3,-1);
             else moby_set_state(object,4,-1);
         }
         break;
     case 3:
-        if ((&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price < g_player_bolts[0]) moby_set_state(object,4,-1);
-        else if (hero_is_reachable_for_count((u8 *)object,10,2.5f)) {
+        if ((&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price < g_player_bolts[0]) moby_set_state(object,4,-1);
+        else if (hero_is_reachable_for_count(object,10,2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27a0,(&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price,-1);
+            text_print_localized_formatted(0x27a0,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key((int)object);
         }
         break;
     case 4:
-        if (g_player_bolts[0] < (&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price) {
+        if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price) {
             module_call_table_handler(180);
             moby_set_state(object,3,-1);
-        } else if (hero_is_reachable_for_count((u8 *)object,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
+        } else if (hero_is_reachable_for_count(object,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x279f,(&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price,-1);
+            text_print_localized_formatted(0x279f,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key((int)object);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                req_push_queue((u8 *)g_request_l04_queue,60);
-                req_launch_queued(g_request_l04_queue);
+                req_push_queue(&g_request_queue_l04,60);
+                req_launch_queued(&g_request_queue_l04);
                 moby_set_state(object,5,-1);
             }
         }
         break;
     case 5: {
-        char *other;
+        Moby *other;
         unsigned index;
         int save;
-        g_cutscene_flags[1] = 1;
-        if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_seven_l04[1] = 1;
+        if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
             object->in_view = 0;
             object->flags |= 1;
         }
@@ -169,25 +170,25 @@ void UpdateBarlowItemVendor(Moby *object)
             qcopy(&rotation, object->rot);
             rotation.f[2] = FastAddRotations(rotation.f[2],-DEG(90));
             hero_reset_position_and_direction(&target,&rotation,0,1);
-            g_cutscene_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l04[1] = 0;
             object->in_view = 1;
             object->flags &= 0xfffe;
             if (((u8 *)object)[0x21] != 255) moby_set_byte_on_group(((u8 *)object)[0x21],1);
             if (!g_skill_point_zone_flag) {
-                g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price;
+                g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price;
                 module_call_table_handler(180);
                 help_unlock_entry(39);
                 moby_handle_request_slot_state(39);
                 msg_box_show_short_text_id(0x122a,-1);
             }
-            if (vars->moby_to_switch_on != -1) g_moby_l04_pool[0][vars->moby_to_switch_on*256+0xbc] = 1;
-            other = g_moby_l04_pool[0] + vars->linked_moby*256;
-            other[0x20] = 2;
-            (*(OtherVars **)(other+0x68))->x9c = 0;
+            if (vars->moby_to_switch_on != -1) g_moby_pool_start_l04[0][vars->moby_to_switch_on].command = 1;
+            other = &g_moby_pool_start_l04[0][vars->linked_moby];
+            other->state = 2;
+            ((OtherVars *)other->pvars)->x9c = 0;
             save = g_current_map_index<<10;
-            g_level_l04_state.mobys.gone[((Moby *)other)->uid] = 0;
-            g_level_l04_checkpoint.mobys.gone[((Moby *)other)->uid] = 0;
-            index = (u16)((Moby *)other)->uid;
+            g_level_l04_state.mobys.gone[other->uid] = 0;
+            g_level_l04_checkpoint.mobys.gone[other->uid] = 0;
+            index = (u16)other->uid;
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
                 unsigned flags = *entry;
@@ -215,7 +216,7 @@ void UpdateBarlowItemVendor(Moby *object)
                 angle = fast_arc_tan(g_hero.motion.body_center[0]-object->position[0],g_hero.motion.body_center[1]-object->position[1]);
                 if (FastDiffRots(object->rot[2],angle) < DEG(90)) {
                     if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer_114 = 120;
-                    else fast_dec_word_timer((int *)&vars->timer_114);
+                    else fast_dec_word_timer(&vars->timer_114);
                 } else goto stopTracking;
             } else {
 stopTracking:
@@ -224,7 +225,7 @@ stopTracking:
                     qcopy(vars->look_target, g_hero.motion.body_center);
                 }
             }
-            if (fast_dec_word_timer((int *)&vars->timer_118)) {
+            if (fast_dec_word_timer(&vars->timer_118)) {
                 float turn = DEG(1);
                 vars->timer_118 = FloatToInt(math_random_float_range(180.0f,300.0f));
                 angle = FastAddRotations(object->rot[2],math_random_float_range(-90.0f,90.0f)*turn);
@@ -258,5 +259,5 @@ stopTracking:
     if (g_cheats) vars->talk_distance = 2.75f;
     joint_turn_update(object,vars,0,smoothing,blend);
     joint_turn_update(object,&vars->head_turn,1,smoothing,blend);
-    if ((int)(void *)vars->child) moby_copy_joint_transform_to_object(object,(void *)vars->child,2,0);
+    if ((int)vars->child) moby_copy_joint_transform_to_object(object,vars->child,2,0);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/particles.h"
@@ -24,10 +25,10 @@ typedef struct {
     unsigned char *b;
 } EffectTextures;
 extern unsigned char *g_particle_texture_table[];
-extern char g_default_effect_vector[] __attribute__((sda));
-extern CameraSystem g_active_camera;
+extern Vec4 g_zero_vector __attribute__((sda));
+extern CameraSystem g_camera;
 /* These typed interleavings preserve the EE integer and floating-point argument banks. */
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, int, int);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, int, int);
 
 typedef struct {
     int unused, mode;
@@ -42,7 +43,7 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
 {
     Vec4A pos, velocity, rotated;
     EmitExplosionParticlesVars *state = object->pvars;
-    char *particle;
+    Particle *particle;
     int i, sign;
     {
         float angle, size;
@@ -50,22 +51,22 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
         size = g_explosion_size_scale * state->spread * 210000.0f;
         {
             particle = part_spawn_gravity_fade(object->position, attachment, PAL_FRAMES(g_explosion_particle_kind), 0x388EF7, 0, 100, 0, angle, size, 0.0f, 0);
-            if (particle) particle[2] = g_part_tex_flash_puffs_table[0];
+            if (particle) particle->texture = g_part_tex_flash_puffs_table[0];
             particle = part_spawn_gravity_fade(object->position, attachment, PAL_FRAMES(g_explosion_particle_kind), 0x63F7, 0, 100, 0, angle, size, 0.0f, 0);
-            if (particle) particle[2] = g_part_tex_flash_puffs_table[0];
+            if (particle) particle->texture = g_part_tex_flash_puffs_table[0];
         }
         {
             int i;
             for (i = 0; i < 2; i++) {
                 particle = part_spawn_gravity_fade(object->position, attachment, PAL_FRAMES(g_explosion_particle_kind), 0x388EF7, 0, 127, 0, angle, size, 0.0f, 0);
-                if (particle) particle[2] = ((EffectTextures *)g_particle_texture_table)->b[5];
+                if (particle) particle->texture = ((EffectTextures *)g_particle_texture_table)->b[5];
             }
         }
         {
             int i;
             for (i = 0; i < 2; i++) {
                 particle = part_spawn_gravity_fade(object->position, attachment, PAL_FRAMES(g_explosion_particle_kind), 0x388EF7, 0, 127, 0, angle, size, 0.0f, 0);
-                if (particle) particle[2] = ((EffectTextures *)g_particle_texture_table)->b[6];
+                if (particle) particle->texture = ((EffectTextures *)g_particle_texture_table)->b[6];
             }
         }
     }
@@ -73,9 +74,9 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
         int i;
         for (i = 0; i < state->smoke_count; i++) {
             int spin, life;
-            char *particle;
+            Particle *particle;
             float facing, size, speed, angle;
-            facing = fast_arc_tan(g_active_camera.pos[0] - object->position[0], g_active_camera.pos[1] - object->position[1]);
+            facing = fast_arc_tan(g_camera.pos[0] - object->position[0], g_camera.pos[1] - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -92,16 +93,16 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
             FastVecAdd(&velocity, &velocity, attachment);
             particle = part_spawn_fading_drift(&pos, &velocity, PAL_FRAMES(life), 0x407FFF, spin, 127, 127, size * 210000.0f, state->spread * 2100.0f, 0.00584f, 1);
             particle = part_spawn_fading_drift(&pos, &velocity, PAL_FRAMES(life), 0x20FF, -(spin * 2), 48, 48, size * 1260000.0f, state->spread * 4200.0f, 0.00584f, 0);
-            if (particle) particle[2] = ((EffectTextures *)g_particle_texture_table)->a[0];
+            if (particle) particle->texture = ((EffectTextures *)g_particle_texture_table)->a[0];
         }
     }
     {
         int i;
         for (i = 0; i < state->spark_count; i++) {
             int spin, life;
-            char *particle;
+            Particle *particle;
             float facing, size, speed, angle;
-            facing = fast_arc_tan(g_active_camera.pos[0] - object->position[0], g_active_camera.pos[1] - object->position[1]);
+            facing = fast_arc_tan(g_camera.pos[0] - object->position[0], g_camera.pos[1] - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -123,9 +124,9 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
         int i;
         for (i = 0; i < state->flash_count; i++) {
             int spin, life;
-            char *particle;
+            Particle *particle;
             float facing, size, speed, angle;
-            facing = fast_arc_tan(g_active_camera.pos[0] - object->position[0], g_active_camera.pos[1] - object->position[1]);
+            facing = fast_arc_tan(g_camera.pos[0] - object->position[0], g_camera.pos[1] - object->position[1]);
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->spread;
@@ -168,14 +169,14 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
         FastVecAdd(&pos, &pos, attachment);
         part_spawn_shockwave_ring(object, object->position, &pos, PAL_FRAMES(16), 255, 0, 0, 40, state->spread * 3.5f);
     }
-    SpawnExplosionEffects(object, g_default_effect_vector, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, distance * state->spread, 0, 0, -1, 0, 0x810001);
+    SpawnExplosionEffects(object, &g_zero_vector, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, distance * state->spread, 0, 0, -1, 0, 0x810001);
     {
         float angle;
         sign = 1;
-        angle = fast_arc_tan(g_active_camera.pos[0] - object->position[0], g_active_camera.pos[1] - object->position[1]);
+        angle = fast_arc_tan(g_camera.pos[0] - object->position[0], g_camera.pos[1] - object->position[1]);
         for (i = 0; i < state->debris_count; i++) {
             float size, turn, height;
-            char *particle;
+            Particle *particle;
             sign = -sign;
             pos.x = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
             pos.y = object->position[1] + math_random_signed_float_range(0.0f, 1.0f) * state->spread;
@@ -187,13 +188,13 @@ void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, fl
             FastVecAdd(&velocity, &velocity, attachment);
             particle = SpawnSpinningSparkParticle(&pos, 0.0f, 1.0f, 1.01f, state->spread * 315000.0f, sign, &velocity, 0x7F60A0FF, 0);
             if (particle) {
-                EffectParticleData *data = (EffectParticleData *)(particle + 0x20);
-                *(short *)(particle + 0xA) = (math_random_int_range(40, 70) * 5 + 2) / 6;
-                particle[9] = FloatToInt(4.0f) + 64;
+                EffectParticleData *data = (EffectParticleData *)particle->data;
+                particle->timer = (math_random_int_range(40, 70) * 5 + 2) / 6;
+                particle->draw_range = FloatToInt(4.0f) + 64;
                 data->mode = 3;
                 data->growth = IntToFloat(PAL_FRAMES(math_random_int_range(1, 10)));
                 data->alpha = 64;
-                data->life = particle[0xA];
+                data->life = *(char *)&particle->timer;
             }
         }
     }

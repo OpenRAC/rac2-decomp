@@ -7,12 +7,13 @@
 #include "game/math.h"
 /* plasma_coil_draw_beams_pal, the PAL copy of plasma_coil_draw_beams: the same C, where rename part_spawn_sparks becomes part_spawn_sparks_pal. */
 #include "structs/moby.h"
+#include "pvars/plasma_coil_beam.h"
 extern float g_charge_weapon_effect_table[4][32];
 extern float g_plasma_coil_beam_points[5][4];
 extern float g_plasma_coil_anchor[4] MACRO_ADDR;
 extern float g_plasma_coil_angle_a __attribute__((sda));
 extern float g_plasma_coil_angle_b __attribute__((sda));
-extern float g_charge_min __attribute__((sda));
+extern float g_weapon_charge_hold_level __attribute__((sda));
 extern void part_update_wave_offsets(int, float *, int);
 extern void moby_get_attachment_point(char *, int, char *, char *);
 extern void part_spawn_random_effect(int, int, int, int, float);
@@ -26,7 +27,7 @@ void plasma_coil_draw_beams_pal(void *object)
     float points[5][4], attachments[5][4], matrix[4][4];
     float normal[4], side[4], endpoint[4], muzzle[4];
     Moby *moby = object;
-    char *state;
+    PlasmaCoilBeamVars *state;
     int lookup, i;
     float *first;
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
@@ -64,8 +65,8 @@ void plasma_coil_draw_beams_pal(void *object)
         int changed = 0;
         vec_spring_to_target(g_plasma_coil_anchor, points[1], &changed, PAL_SPEED(0.25f), 0.24000001f, PAL_SPEED(0.5f));
     }
-    part_spawn_random_effect((int)moby, (int)g_plasma_coil_anchor, 0x7F00397F, 0x40, 2.0f * *(float *)(state + 0x10) * 0.082499996f);
-    part_spawn_random_effect((int)moby, (int)g_plasma_coil_anchor, 0x7F0072FF, 0x78, 2.0f * *(float *)(state + 0x10) * 0.0375f);
+    part_spawn_random_effect((int)moby, (int)g_plasma_coil_anchor, 0x7F00397F, 0x40, 2.0f * state->strength * 0.082499996f);
+    part_spawn_random_effect((int)moby, (int)g_plasma_coil_anchor, 0x7F0072FF, 0x78, 2.0f * state->strength * 0.0375f);
     moby_get_attachment_point(moby, 1, (char *)points[2], (char *)attachments[2]);
     part_spawn_random_effect((int)moby, (int)points[2], 0x7F7F2020, 0x40, 0.055f);
     part_spawn_random_effect((int)moby, (int)points[2], 0x7FFF4040, 0x78, 0.025f);
@@ -76,52 +77,52 @@ void plasma_coil_draw_beams_pal(void *object)
     part_spawn_random_effect((int)moby, (int)points[4], 0x7F7F2020, 0x40, 0.055f);
     part_spawn_random_effect((int)moby, (int)points[4], 0x7FFF4040, 0x78, 0.025f);
     gfx_draw_lightning_arc(moby, points[0], g_plasma_coil_anchor, g_charge_weapon_effect_table[0]);
-    vec_compute_arc_side_direction(moby, g_plasma_coil_anchor, normal, *(float *)(state + 0x10) * 0.35f);
+    vec_compute_arc_side_direction(moby, g_plasma_coil_anchor, normal, state->strength * 0.35f);
     FastVecSub(side, g_plasma_coil_anchor, points[2]);
     vec_scale_to_length(side, side, 1.0f);
     FastVecCross(side, side, normal);
     vec_scale_to_length(side, side, 1.0f);
     FastVecCross(side, side, normal);
-    vec_scale_to_length(side, side, *(float *)(state + 0x10) * 0.45f);
+    vec_scale_to_length(side, side, state->strength * 0.45f);
     FastVecAdd(endpoint, side, g_plasma_coil_anchor);
     gfx_draw_lightning_arc(moby, points[2], endpoint, g_charge_weapon_effect_table[1]);
     part_spawn_random_effect((int)moby, (int)endpoint, 0x7F7F2020, 0x40, 0.055f);
     part_spawn_random_effect((int)moby, (int)endpoint, 0x7FFF4040, 0x78, 0.025f);
-    if (rand() % 11 == 0 && *(float *)(state + 0x10) > g_charge_min)
+    if (rand() % 11 == 0 && state->strength > g_weapon_charge_hold_level)
         part_spawn_sparks_pal(endpoint, 1, 0.0f);
     FastVecSub(side, g_plasma_coil_anchor, points[3]);
     vec_scale_to_length(side, side, 1.0f);
     FastVecCross(side, side, normal);
     vec_scale_to_length(side, side, 1.0f);
     FastVecCross(side, side, normal);
-    vec_scale_to_length(side, side, *(float *)(state + 0x10) * 0.45f);
+    vec_scale_to_length(side, side, state->strength * 0.45f);
     FastVecAdd(endpoint, side, g_plasma_coil_anchor);
     gfx_draw_lightning_arc(moby, points[3], endpoint, g_charge_weapon_effect_table[2]);
     part_spawn_random_effect((int)moby, (int)endpoint, 0x7F7F2020, 0x40, 0.055f);
     part_spawn_random_effect((int)moby, (int)endpoint, 0x7FFF4040, 0x78, 0.025f);
-    if (rand() % 11 == 0 && *(float *)(state + 0x10) > g_charge_min)
+    if (rand() % 11 == 0 && state->strength > g_weapon_charge_hold_level)
         part_spawn_sparks_pal(endpoint, 1, 0.0f);
     FastVecSub(side, g_plasma_coil_anchor, points[4]);
     vec_scale_to_length(side, side, 1.0f);
     FastVecCross(side, side, normal);
     vec_scale_to_length(side, side, 1.0f);
     FastVecCross(side, side, normal);
-    vec_scale_to_length(side, side, *(float *)(state + 0x10) * 0.45f);
+    vec_scale_to_length(side, side, state->strength * 0.45f);
     FastVecAdd(endpoint, side, g_plasma_coil_anchor);
     gfx_draw_lightning_arc(moby, points[4], endpoint, g_charge_weapon_effect_table[3]);
     part_spawn_random_effect((int)moby, (int)endpoint, 0x7F7F2020, 0x40, 0.055f);
     part_spawn_random_effect((int)moby, (int)endpoint, 0x7FFF4040, 0x78, 0.025f);
-    if (rand() % 11 == 0 && *(float *)(state + 0x10) > g_charge_min)
+    if (rand() % 11 == 0 && state->strength > g_weapon_charge_hold_level)
         part_spawn_sparks_pal(endpoint, 1, 0.0f);
-    moby_transform_joint_to_world(moby, 1, (char *)muzzle);
+    moby_transform_joint_to_world(moby, 1, muzzle);
     gfx_draw_lightning_arc(moby, muzzle, points[2], g_charge_weapon_effect_table[3]);
     part_spawn_random_effect((int)moby, (int)muzzle, 0x7F7F2020, 0x40, 0.055f);
     part_spawn_random_effect((int)moby, (int)muzzle, 0x7FFF4040, 0x78, 0.025f);
-    moby_transform_joint_to_world(moby, 2, (char *)muzzle);
+    moby_transform_joint_to_world(moby, 2, muzzle);
     gfx_draw_lightning_arc(moby, muzzle, points[3], g_charge_weapon_effect_table[2]);
     part_spawn_random_effect((int)moby, (int)muzzle, 0x7F7F2020, 0x40, 0.055f);
     part_spawn_random_effect((int)moby, (int)muzzle, 0x7FFF4040, 0x78, 0.025f);
-    moby_transform_joint_to_world(moby, 3, (char *)muzzle);
+    moby_transform_joint_to_world(moby, 3, muzzle);
     gfx_draw_lightning_arc(moby, muzzle, points[4], g_charge_weapon_effect_table[1]);
     part_spawn_random_effect((int)moby, (int)muzzle, 0x7F7F2020, 0x40, 0.055f);
     part_spawn_random_effect((int)moby, (int)muzzle, 0x7FFF4040, 0x78, 0.025f);

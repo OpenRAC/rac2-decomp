@@ -71,10 +71,6 @@ void level_setup_lighting(void *first, void *second, void *third) {
     g_water_lighting_setup_args[2] = third;
 }
 
-extern int g_menu_entry_ids[];
-extern LevelMenuText g_menu_l04_source_entries[];
-extern char g_menu_l04_entry_callback[];
-extern MenuPageItem g_menu_l04_entry_list[];
 /* Reloaded at each search step in retail. */
 extern int * volatile g_menu_volatile_ptr __attribute__((sda));
-extern struct { char pad[0x230]; int selected; } g_menu_l04_state;
+extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l04;

@@ -46,9 +46,9 @@ typedef struct { char pad[0x38]; int handle; int rest; } EffectHandleSlot;
 extern char *g_lava_gun_particle_slots __attribute__((sda));
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 extern char *g_lava_gun_beam_slots __attribute__((sda));
-extern char *g_area_hit_targets[];
-extern int g_hero_locked_flag;
-extern int g_game_l00_mode;
+extern Moby *g_nearby_mobys_l00[];
+extern int g_spherical_world_l00;
+extern int g_current_game_mode_l00;
 extern char ref_L00_00419C98_00[];
 extern int coll_process_hit(float, char *, int, char *, int);
 extern void ref_L00_00419C98_01(void *, char *);
@@ -99,12 +99,12 @@ void lava_l24_gun_update_pal(Moby *moby)
         if (!snd_is_voice_playing_for_owner(moby,vars->handle)) vars->handle=PlayMobySound(0,4,moby);
         if (((unsigned char *)moby)[0x43]!=2) anim_start_blended(moby,2,0,0);
         hit_count=coll_process_hit(0.5f,vars,16,moby,0);
-        if (hit_count>0) { int targets_left; hit_target=g_area_hit_targets; targets_left=hit_count; do {
+        if (hit_count>0) { int targets_left; hit_target=g_nearby_mobys_l00; targets_left=hit_count; do {
             if (*hit_target!=g_hero.moby) {
             FastVecSub(&direction,*hit_target+0x10,moby->position);
             vec_scale_to_length(&direction,&direction,1.0f);
             vec_scale_to_length(&packet,&packet,1.0f);
-            make_hit_descriptor(&packet,moby,0x910000,&direction,(&g_weapon_l00_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage);
+            make_hit_descriptor(&packet,moby,0x910000,&direction,(&g_weapon_table_l00[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage);
             packet.u.word=direction.word; packet.u.position[3]=HIT_PUSH_MARK;
             packet.flags=1; packet.a=9; packet.b=1; packet.id=*(short *)(*hit_target+0xaa);
             QueueMobyImpact(*hit_target,&packet);
@@ -129,7 +129,7 @@ void lava_l24_gun_update_pal(Moby *moby)
     if (g_hero.lock_target) {
         g_hero.aim_target=g_hero.lock_target;
         vec_compute_object_to_target(g_hero.lock_target,vars,emit_vec,vars->unk_50*0.05f);
-        if (g_hero_locked_flag) { FastVecScale(&direction,moby->rot_rows[2],0.02f); FastVecAdd(emit_vec,emit_vec,&direction); }
+        if (g_spherical_world_l00) { FastVecScale(&direction,moby->rot_rows[2],0.02f); FastVecAdd(emit_vec,emit_vec,&direction); }
         else emit_vec[2]+=0.02f;
     }
     qcopy(vars->unk_10,vars);
@@ -140,5 +140,5 @@ void lava_l24_gun_update_pal(Moby *moby)
     if (vars->unk_50!=0) { lava_gun_update_blobs(moby); lava_gun_update_ring_entries(moby); }
     else { vars->unk_44=0; vars->unk_3C=0; vars->unk_48=0; vars->unk_40=0; }
     part_l00_update_effect_slots_2(moby);
-    if (g_game_l00_mode!=GAME_MODE_CUTSCENE && ((unsigned char *)moby)[0x31]) ref_L00_00419C98_01(ref_L00_00419C98_00,moby);
+    if (g_current_game_mode_l00!=GAME_MODE_CUTSCENE && ((unsigned char *)moby)[0x31]) ref_L00_00419C98_01(ref_L00_00419C98_00,moby);
 }

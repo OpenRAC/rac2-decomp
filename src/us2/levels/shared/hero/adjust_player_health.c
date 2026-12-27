@@ -1,9 +1,10 @@
 #include "common.h"
+#include "globals/player_stats.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "globals/player_damage_scale.h"
 
-extern s32 g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern PlayerDamageScale g_player_damage_scale;
 extern void module_l00_call_handler_with_arg_4_us2(int argument);
 
@@ -20,7 +21,7 @@ void AdjustPlayerHealth_us2(int amount)
     damage = amount;
     mode = g_hero.vehicle_mode;
     if (mode == HERO_AS_RATCHET && amount > 0) {
-        level = *(s16 *)((u8 *)g_player_stats + 0x18);
+        level = *(s16 *)((u8 *)&g_player_stats + 0x18);
         level = level < 5 ? level : 4;
         level = level > -1 ? level : 0;
         scale = g_player_damage_scale;

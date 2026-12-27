@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "pvars/effect_with.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
@@ -21,13 +23,13 @@
 #include "structs/moby_blocks.h"
 
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
-extern Vec4 g_billboard_corner_table[4];
+extern Vec4 g_billboard_corners_l00[4];
 
 extern void part_l00_spawn_explosion_burst_2(char *, char *);
 extern void SpawnBurstParticles(char *, char *);
 extern void part_spawn_explosion_burst_with_drift(char *, char *, char *);
 extern char ref_L00_004195C8_00[];
-extern char g_camera_l00_state[];
+extern CameraSystem g_camera_l00;
 typedef struct SpawnState {
     short life;
     short timer;
@@ -53,10 +55,6 @@ typedef struct AttachedSpawnState {
     char *parent;
 } AttachedSpawnState;
 
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
-
 extern void func_002E6EF8(char *callback, char *object);
 
 extern char ref_L00_00415A38_00[];
@@ -64,7 +62,7 @@ extern char ref_L00_00415A38_00[];
 extern char ref_L00_00414350_00[];
 
 extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
-extern char g_default_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
 
 /* One of the twenty-four 0xB0-byte records at g_spark_l00_records (claimed by spark_record_claim,
    updated by spark_records_update). Measured layout; field roles are inferred from those two. */
@@ -93,13 +91,8 @@ extern EffectRecord g_spark_l00_records[24];
 extern void UpdateWaveLineEffect(char *);
 /* Preserve the object argument passed to the empty callback in retail. */
 extern void func_L00_00414018_1(char *);
-extern VecQuad g_hero_l00_position;
-extern void part_emit_spark_burst_at_moby(char *);
-extern void spark_record_claim(char *, void *, int);
 extern void part_spawn_drifting_particles(char *);
-extern void beam_glow_sprites_update_owned(char *);
 extern void spark_records_update(Moby *);
-extern void ref_L00_004170A8_00(void (*)(char *), char *);
 
 /* Updates the wave line effect (moby class 4501). It follows the hero and its target, and lets go of its sound when it stops. */
 void wave_line_update(Moby *object)
@@ -156,17 +149,17 @@ void wave_line_reset_effect(Moby *object)
     int i;
 
     for (i = 0; i < 10; i++) {
-        *(int *)(((char *)state->point_buffer) + i * 16) = 0;
-        *(int *)(((char *)state->point_buffer) + i * 16 + 4) = 0;
-        *(int *)(((char *)state->point_buffer) + i * 16 + 8) = 0;
-        *(float *)(((char *)state->point_buffer) + i * 16 + 12) = 1.0f;
+        *(int *)((state->point_buffer) + i * 16) = 0;
+        *(int *)((state->point_buffer) + i * 16 + 4) = 0;
+        *(int *)((state->point_buffer) + i * 16 + 8) = 0;
+        *(float *)((state->point_buffer) + i * 16 + 12) = 1.0f;
     }
 
     for (i = 0; i < 20; i++) {
-        *(int *)(((char *)state->state_buffer) + i * 16) = 0;
-        *(int *)(((char *)state->state_buffer) + i * 16 + 4) = 0;
-        *(int *)(((char *)state->state_buffer) + i * 16 + 8) = 0;
-        *(float *)(((char *)state->state_buffer) + i * 16 + 12) = 1.0f;
+        *(int *)((state->state_buffer) + i * 16) = 0;
+        *(int *)((state->state_buffer) + i * 16 + 4) = 0;
+        *(int *)((state->state_buffer) + i * 16 + 8) = 0;
+        *(float *)((state->state_buffer) + i * 16 + 12) = 1.0f;
     }
 
     state->phase2 = 0;
@@ -198,9 +191,9 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
         state = (ParentedSpawnState *)self->pvars;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        FastVecSub(direction, g_camera_l00_state + 0x140, object->position);
+        FastVecSub(direction, g_camera_l00.pos, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object->position, (char *)up, 1);
+        gravity_get_up_direction(object->position, up, 1);
         qcopy(object->rot_rows, direction);
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
@@ -223,22 +216,22 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
         state->parent = parent;
         qzero_nc(attachment);
         if (parent)
-            moby_transform_point_by_attachment(object, parent, object->position, (char *)attachment);
+            moby_transform_point_by_attachment(object, parent, object->position, attachment);
         qcopy(sphere, object->position);
         ((float *)sphere)[3] = size*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
             state->fade = 0.1f;
-            if (fast_vec_dist(position, g_camera_l00_state + 0x140) < 48.0f && trigger != 0) {
-                CameraSystem *manager = g_camera_l00_state;
+            if (fast_vec_dist(position, g_camera_l00.pos) < 48.0f && trigger != 0) {
+                CameraSystem *manager = (char *)&g_camera_l00;
                 manager->shake[0].frames_max = 0;
                 manager->shake[0].frames = 20;
                 manager->shake[0].amplitude = 0.075f;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
-                if ((PI / 2) - FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370)) < DEG(26))
+                if ((PI / 2) - FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0])) < DEG(26))
                     state->flags = 1;
                 else
                     state->flags = 0;
@@ -301,11 +294,11 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)frame.row, (char *)(g_camera_l00_state + 0x140), (char *)&frame.position);
-    vec_scale_to_length((char *)frame.row, (char *)frame.row, 1.0f);
-    FastVecCross((char *)&frame.row[1], (char *)frame.row, g_hero.gravity_dir);
+    FastVecSub(frame.row, g_camera_l00.pos, (char *)&frame.position);
+    vec_scale_to_length(frame.row, frame.row, 1.0f);
+    FastVecCross((char *)&frame.row[1], frame.row, g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
-    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)frame.row);
+    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], frame.row);
     if (roll != 0.0f) {
         scratch.angles.q = 0;
         scratch.angles.f[0] = roll;
@@ -317,7 +310,7 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
     {
         Vec4 *vertex = packet.corners;
         int count;
-        corner = g_billboard_corner_table;
+        corner = g_billboard_corners_l00;
         count = 3;
         do {
             FastVecScale(vertex, corner, size);
@@ -346,7 +339,7 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
         }
         FastVecScale(&scratch.u.projection.center, &scratch.u.projection.center, 0.25f);
         for (i = 0; i < 4; ++i) {
-            FastVecSub((char *)&scratch.u.projection.point, (char *)packet.corners[i],
+            FastVecSub((char *)&scratch.u.projection.point, packet.corners[i],
                           (char *)&scratch.u.projection.center);
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
@@ -387,7 +380,7 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
 char *explosion_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
-    Moby *object = CreateMoby(0x139d /* moby class 5021 */);
+    Moby *object = CreateMoby(MOBY_CLASS_EXPLOSION_3);
     SpawnState *state;
     Moby *self;
     char *camera;
@@ -400,10 +393,10 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
         object->state = 0;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        camera = g_camera_l00_state + 0x140;
+        camera = (char *)g_camera_l00.pos;
         FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object->position, (char *)up, 1);
+        gravity_get_up_direction(object->position, up, 1);
         qcopy(object->rot_rows, direction);
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
@@ -434,9 +427,9 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l00_state + 0x370));
+                angle = FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0]));
                 if ((PI / 2) - angle < DEG(26))
                     state->flags = 1;
                 else
@@ -496,11 +489,11 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)frame.row, (char *)(g_camera_l00_state + 0x140), (char *)&frame.position);
-    vec_scale_to_length((char *)frame.row, (char *)frame.row, 1.0f);
-    FastVecCross((char *)&frame.row[1], (char *)frame.row, g_hero.gravity_dir);
+    FastVecSub(frame.row, g_camera_l00.pos, (char *)&frame.position);
+    vec_scale_to_length(frame.row, frame.row, 1.0f);
+    FastVecCross((char *)&frame.row[1], frame.row, g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
-    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)frame.row);
+    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], frame.row);
     if (roll != 0.0f) {
         scratch.angles.q = 0;
         scratch.angles.f[0] = roll;
@@ -512,7 +505,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
     {
         Vec4 *vertex = packet.corners;
         int count;
-        corner = g_billboard_corner_table;
+        corner = g_billboard_corners_l00;
         count = 3;
         do {
             FastVecScale(vertex, corner, size);
@@ -541,7 +534,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
         }
         FastVecScale(&scratch.u.projection.center, &scratch.u.projection.center, 0.25f);
         for (i = 0; i < 4; ++i) {
-            FastVecSub((char *)&scratch.u.projection.point, (char *)packet.corners[i],
+            FastVecSub((char *)&scratch.u.projection.point, packet.corners[i],
                           (char *)&scratch.u.projection.center);
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
@@ -582,7 +575,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
 char *spark_effect_spawn(VecQuad *position, int kind, char *parent)
 {
     VecQuad direction[1], up[1];
-    Moby *object = CreateMoby(0x139E /* moby class 5022 */);
+    Moby *object = CreateMoby(MOBY_CLASS_SPARK_EFFECT);
     if (object != 0) {
         AttachedSpawnState *state = (AttachedSpawnState *)object->pvars;
         char *first = object->position;
@@ -594,9 +587,9 @@ char *spark_effect_spawn(VecQuad *position, int kind, char *parent)
         qcopy(first, position);
         object->position[3] = 1.0f;
         second = object->rot_rows;
-        FastVecSub(direction, g_camera_l00_state + 0x140, first);
+        FastVecSub(direction, g_camera_l00.pos, first);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(first, (char *)up, 1);
+        gravity_get_up_direction(first, up, 1);
         qcopy(second, direction);
         third = object->rot_rows[1];
         FastVecCross(third, second, up);
@@ -619,8 +612,8 @@ void part_spawn_drifting_particles(char *object)
     int i;
 
     for (i = 24; i >= 0; i--) {
-        heading = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - ((Moby *)object)->position[0],
-                                ((CameraSystem *)g_camera_l00_state)->pos[1] - ((Moby *)object)->position[1]);
+        heading = fast_arc_tan(g_camera_l00.pos[0] - ((Moby *)object)->position[0],
+                                g_camera_l00.pos[1] - ((Moby *)object)->position[1]);
         speed = math_random_signed_float_range(1.0f, 2.0f);
         FloatToInt(speed);
         spawn[0] = ((Moby *)object)->position[0] + math_random_signed_float_range(-0.25f, 0.25f);
@@ -632,7 +625,7 @@ void part_spawn_drifting_particles(char *object)
         spawn[4] = FastCos(angle) * PER_SEC(1) * speed;
         spawn[5] = FastSin(angle) * PER_SEC(1) * speed;
         spawn[6] = 0.075f;
-        part_l00_spawn_spinning(spawn, g_default_vector, 300);
+        part_l00_spawn_spinning(spawn, &g_zero_vector_l00, 300);
     }
 }
 
@@ -664,8 +657,8 @@ void spark_records_update(Moby *object)
             offset.f[0] = -0.15f;
             offset.f[1] = -0.8f;
             offset.f[3] = 1.0f;
-            matrix_mul_vec3(&transformed, &offset, ((char *)state->parent_moby) + 0xC0);
-            FastVecAdd(&transformed, &transformed, ((char *)state->parent_moby) + 0x10);
+            matrix_mul_vec3(&transformed, &offset, (state->parent_moby) + 0xC0);
+            FastVecAdd(&transformed, &transformed, (state->parent_moby) + 0x10);
             qcopy(&record->start, &transformed);
         }
         FastVecAdd(&record->end, &record->start, &delta);
@@ -750,7 +743,7 @@ void effect_init_transform_record(WorldQuad *record)
 char *blue_explosion_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
-    Moby *object = CreateMoby(0x139f /* moby class 5023 */);
+    Moby *object = CreateMoby(MOBY_CLASS_EXPLOSION_RELEASE_HANDLE);
     SpawnState *state;
     Moby *self;
     char *camera;
@@ -763,10 +756,10 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
         object->state = 0;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        camera = g_camera_l00_state + 0x140;
+        camera = (char *)g_camera_l00.pos;
         FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object->position, (char *)up, 1);
+        gravity_get_up_direction(object->position, up, 1);
         qcopy(object->rot_rows, direction);
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
@@ -797,9 +790,9 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l00_state + 0x370));
+                angle = FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0]));
                 if ((PI / 2) - angle < DEG(26))
                     state->flags = 1;
                 else

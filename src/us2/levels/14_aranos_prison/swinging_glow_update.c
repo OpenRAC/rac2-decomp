@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "pvars/swinging_glow.h"
 #include "structs/moby.h"
@@ -15,9 +16,9 @@
 /* Widen the packed high channels before combining the low channel, retaining
  * the original color-expression grouping with the pinned compiler. */
 
-extern char *g_moby_l14_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 /* One unsplit `la`: it cannot fill the guard branch'vars delay slot, so the slot comes from the target. */
-extern char g_identity_l14_matrix[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l14 MACRO_ADDR;
 
 /* Swinging glow update (USA v2.00): turns the glowing bar about its pivot when the hero is near,
    pulsing its colour. */
@@ -29,7 +30,7 @@ void swinging_glow_update_us2(Moby *moby) {
     switch ((unsigned char)(s8)moby->state) {
     case 0:
         if (vars->linked_moby >= 0) {
-            vars->pivot_moby = g_moby_l14_pool + (vars->linked_moby << 8);
+            vars->pivot_moby = &g_moby_pool_start_l14[vars->linked_moby];
             moby->glow_color = 0x80404040;
             moby->flags |= MOBY_GLOWS;
             vars->glow_frames = 0;
@@ -72,10 +73,10 @@ void swinging_glow_update_us2(Moby *moby) {
             moby->rot[2] += vars->unk_04;
         }
         if (vars->pivot_moby) {
-            qcopy(pivot, g_identity_l14_matrix);
+            qcopy(pivot, &g_zero_vector_l14);
             pivot[2] -= 0.5f;
             moby_rotate_about_point(vars->pivot_moby, pivot, vars->unk_04, 0.0f, 0.0f);
-            euler_rotation_basis(((char *)vars->pivot_moby) + 0xC0, ((char *)vars->pivot_moby) + 0xF0);
+            euler_rotation_basis((vars->pivot_moby) + 0xC0, (vars->pivot_moby) + 0xF0);
         }
         break;
     case 3:

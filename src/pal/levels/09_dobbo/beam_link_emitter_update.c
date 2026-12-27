@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/animation.h"
+#include "moby_classes.h"
 #include "structs/level_floors.h"
 
 #include "structs/moby.h"
@@ -11,7 +13,7 @@
 /* beam_link_emitter_update_pal, the PAL copy of UpdateBeamLinkEmitter: the same C, where the reloaded
    timers are scaled to 50 Hz and the frame time 1/60 becomes 0.02. */
 
-extern LevelFloors g_level_l09_floors;
+extern LevelChunks g_level_chunks_l09;
 
 struct DobboMoby;
 extern void counter_tick_release_sounds(unsigned char *);
@@ -35,15 +37,15 @@ void beam_link_emitter_update_pal(Moby *moby)
     Vec4 point, direction;
     int i;
 
-    if (g_level_l09_floors.cuts) {
-        if (moby->position[2] < g_level_l09_floors.height && g_level_l09_floors.floor == 1)
+    if (g_level_chunks_l09.count) {
+        if (moby->position[2] < g_level_chunks_l09.plane_points[0][2] && g_level_chunks_l09.current == 1)
             return;
-        if (g_level_l09_floors.height < moby->position[2] && g_level_l09_floors.floor == 0)
+        if (g_level_chunks_l09.plane_points[0][2] < moby->position[2] && g_level_chunks_l09.current == 0)
             return;
-        if (g_level_l09_floors.cuts == 2) {
-            if (g_level_l09_floors.second_height < moby->position[2] && g_level_l09_floors.floor == 1)
+        if (g_level_chunks_l09.count == 2) {
+            if (g_level_chunks_l09.plane_points[1][2] < moby->position[2] && g_level_chunks_l09.current == 1)
                 return;
-            if (moby->position[2] < g_level_l09_floors.second_height && g_level_l09_floors.floor == 2)
+            if (moby->position[2] < g_level_chunks_l09.plane_points[1][2] && g_level_chunks_l09.current == 2)
                 return;
         }
     }
@@ -93,7 +95,7 @@ void beam_link_emitter_update_pal(Moby *moby)
                 first_link = (unsigned char *)spawn_beam_link_pal(&point, &direction,
                     (struct DobboMoby *)moby, 0, (i / 2) * *(short *)(vars + 0xA0) + *(short *)(vars + 0xA2),
                     *(float *)(vars + 0x94), (float)vars[0x34], *(float *)(vars + 0x80));
-                if (first_link && first_link->oclass == 0xD09 && first_link->state != MOBY_FREE && first_link->state != MOBY_DELETED) {
+                if (first_link && first_link->oclass == MOBY_CLASS_BEAM_LINK && first_link->state != MOBY_FREE && first_link->state != MOBY_DELETED) {
                     moby_transform_joint_to_world(moby, i + 1, &point);
                     second_link = (unsigned char *)spawn_beam_link_pal(&point, &direction,
                         (struct DobboMoby *)moby, (struct DobboMoby *)first_link,

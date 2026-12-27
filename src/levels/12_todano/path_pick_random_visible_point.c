@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pvars/todano_path_wandering.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -6,7 +7,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 
-extern s32 *g_path_zone_table[];
+extern LevelPath *g_paths_l12[];
 extern f32 g_wanderer_min_sight_dist __attribute__((sda));
 
 
@@ -21,7 +22,7 @@ s32 path_pick_random_visible_point(Moby *object, s32 limit)
     f32 target[4] __attribute__((aligned(16)));
     f32 to[4] __attribute__((aligned(16)));
     TodanoPathWanderingVars *state = object->pvars;
-    s32 *list = g_path_zone_table[state->zone];
+    LevelPath *list = g_paths_l12[state->zone];
     f32 dist;
     s32 steps;
     s32 current;
@@ -30,12 +31,12 @@ s32 path_pick_random_visible_point(Moby *object, s32 limit)
 
     qcopy(from, object->position);
     from[2] += 0.5f;
-    qcopy(target, (VecQuad *)list + state->target + 1);
+    qcopy(target, &list->points[state->target]);
     for (i = 0; i < 30; i++) {
-        pick = math_random_int_below(list[0]);
+        pick = math_random_int_below(list->count);
         if (pick == state->number)
             continue;
-        qcopy(to, (VecQuad *)list + pick + 1);
+        qcopy(to, &list->points[pick]);
         to[2] += 0.5f;
         if (limit != 0) {
             dist = vec_distance_xy(to, target);

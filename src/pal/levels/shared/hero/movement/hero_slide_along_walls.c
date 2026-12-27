@@ -49,13 +49,13 @@ void hero_slide_along_walls_pal(int force) {
     FastVecAdd(extended_end, extended_end, extended_start);
     {
         Hero *hero = &g_hero;
-        if (CollLine(extended_start, extended_end, 2, (void *)hero->moby, 0) && g_collision_l22_result.surface > 0)
+        if (CollLine(extended_start, extended_end, 2, hero->moby, 0) && g_collision_l22_result.surface > 0)
             hit = GetCollHitMaterial();
     }
     angle = 0;
     {
         Hero *hero = &g_hero;
-        if (CollLine(start, end, 2, (void *)hero->moby, 0) && g_collision_l22_result.surface > 0)
+        if (CollLine(start, end, 2, hero->moby, 0) && g_collision_l22_result.surface > 0)
             angle = cam_get_view_space_angle(g_collision_l22_result.normal.f);
     }
     if (angle >= DEG(50) || hit == 8 || hit == 12) {

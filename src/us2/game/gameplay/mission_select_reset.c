@@ -14,8 +14,6 @@ void mission_select_reset_us2(void)
 
 /* Original assembly: RAC1 game/render/miscproc.c, func_0020C230. */
 
-extern MapMarkerEntry g_map_marker_table[];
-
 /* Progress-condition dispatcher. The retail dispatch reads the code-address table it
    already has at g_progress_condition_jumps (twelve entries, one per condition) and jumps through it;
    `cases` only keeps the labels alive. The bodies are laid out in the retail's order,

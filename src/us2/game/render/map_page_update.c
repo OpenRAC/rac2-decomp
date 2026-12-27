@@ -14,26 +14,6 @@ typedef struct {
     int back;
 } MapPage;
 typedef struct {
-    char reserved[8];
-    int state;
-    char reservedC[8];
-    MapPage *current;
-    int next;
-    char reserved1C[0x28 - 0x1C];
-    int mode;
-    char reserved2C[0xDB - 0x2C];
-    unsigned char pending;
-    char reservedDC[0xF4 - 0xDC];
-    int warp;
-    char reservedF8[8];
-    MapPage *saved_page;
-    int saved_state;
-    char reserved108[0x134 - 0x108];
-    int locked;
-    char reserved138[8];
-    int saved_mode;
-} MapMenu;
-typedef struct {
     int mask, chunks, pixels, palette, texture, layer1, layer2;
 } MapHeader;
 typedef struct {
@@ -56,12 +36,12 @@ typedef struct {
 } MapState;
 extern MapState g_map_overlay_state;
 extern DiscTable g_disc_table;
-extern char g_page_planet_missions[], g_page_map_missions[], g_loader_movie[];
+extern char g_page_planet_missions[], g_page_map_missions[], g_request_queue[];
 extern int g_scene_played_bits[];
 extern int g_vram_frame_base __attribute__((sda));
 extern int g_loader_state_word;
 extern int D_001A7478_sda __attribute__((sda));
-extern int *g_map_select_list __attribute__((sda));
+extern int *g_map_id_list __attribute__((sda));
 extern int g_current_map_index;
 extern unsigned char g_map_overlay_flag, g_map_unlocked_flags[];
 extern char g_map_occlusion_data[];
@@ -122,17 +102,17 @@ close_map:
                 g_menu_system.saved_decode_mode = saved_mode;
             }
             D_001A7478_sda = 2;
-            req_push_queue(g_loader_movie, mapped);
-            req_launch_queued(g_loader_movie);
+            req_push_queue(g_request_queue, mapped);
+            req_launch_queued(g_request_queue);
             goto close_map;
         }
         table_index = map_find_table_index(g_map_overlay_state.level);
         if (table_index >= 0) {
             if ((g_pad_state.pressed_unmasked & PAD_R1) && table_index < 27) {
-                if (g_map_select_list[table_index + 1] || !g_current_map_index) map_set_current_and_refresh(g_map_select_list[table_index + 1]);
+                if (g_map_id_list[table_index + 1] || !g_current_map_index) map_set_current_and_refresh(g_map_id_list[table_index + 1]);
             }
             if ((g_pad_state.pressed_unmasked & PAD_L1) && table_index) {
-                if (g_map_select_list[table_index - 1] || !g_current_map_index) map_set_current_and_refresh(g_map_select_list[table_index - 1]);
+                if (g_map_id_list[table_index - 1] || !g_current_map_index) map_set_current_and_refresh(g_map_id_list[table_index - 1]);
             }
         }
         if (g_map_overlay_state.level != previous_level) {

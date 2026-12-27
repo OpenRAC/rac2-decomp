@@ -9,35 +9,35 @@
 typedef struct { int f0; unsigned char *toggle; int pad8[2]; int flags; } ListEntry;
 typedef struct { char pad0[0x34]; ListEntry *list; int cursor; int timer; } ListMenu;
 extern MenuSystem g_menu_system;
-extern float g_screen_fade __attribute__((sda));
+extern float g_black_fade __attribute__((sda));
 extern unsigned char D_001B1F10_sda __attribute__((sda));
 extern unsigned char g_render_flag_byte;
 
 /* Toggle list input: counts down the fade, handles close and back, moves the cursor and flips the selected entry's switch or starts the action. */
 int menu_toggle_list_update_pal(ListMenu *object)
 {
-    char *root = (char *)&g_menu_system;
-    int active = *(ListMenu **)(*(char **)(root + 0x14) + 0xE8) == object;
+    MenuSystem *root = &g_menu_system;
+    int active = *(ListMenu **)((char *)root->current + 0xE8) == object;
     int flags;
     int old;
 
     if (object->timer != 0) {
         int timer_left = --object->timer;
-        g_screen_fade = (float)(timer_left < 5 ? timer_left : 4) * 0.25f;
+        g_black_fade = (float)(timer_left < 5 ? timer_left : 4) * 0.25f;
         return 0;
     }
     if (!active)
         return 0;
     {
-        int *state = (int *)&g_pad_state;
-        if (state[0x1C4 / 4] & 0x900) {
-            if (*(int *)(root + 0x134) == 0)
+        PadState *state = &g_pad_state;
+        if ((int)state->pressed_unmasked & 0x900) {
+            if (root->close_locked == 0)
                 return 1;
         }
     }
     {
-        int *state = (int *)&g_pad_state;
-        flags = state[0x1C4 / 4];
+        PadState *state = &g_pad_state;
+        flags = state->pressed_unmasked;
     }
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();

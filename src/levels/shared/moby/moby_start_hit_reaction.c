@@ -12,7 +12,7 @@
 
 extern int moby_pick_random_matching(void *, int, int *, float *, float *, float *, float *,
                          float *, float *, float *);
-extern int g_tether_l05_active_flag;
+extern int g_spherical_world_l05;
 extern int moby_steer_toward_nearby(void *, void *, void *, float, float, float);
 
 /* Select a reaction animation and initialize its velocity and timers. */
@@ -118,7 +118,7 @@ play:
     if (reaction == 1)
         return 0;
     if (valid) {
-        if (g_tether_l05_active_flag) {
+        if (g_spherical_world_l05) {
             length = vec_get_vertical_offset(object, vector, 0);
             if (length < 1.0f)
                 length = 1.0f;

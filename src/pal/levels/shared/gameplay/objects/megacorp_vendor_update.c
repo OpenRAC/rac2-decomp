@@ -12,7 +12,7 @@
 #include "pvars/megacorp_vendor11.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern int g_frame_counter_4;
+extern int g_level_frame_count_alt2;
 extern int g_current_map_index __attribute__((section(".sdata")));
 extern float g_vendor_glow_phase __attribute__((sda));
 extern float g_vendor_rotation_a __attribute__((sda));
@@ -25,7 +25,8 @@ extern void DrawVendorEffects(void);
 /* Updates a MegaCorp vendor: pulses its glow, spawns its display child, shows the buy prompt when the hero is near and facing it, and starts the shop when the button is pressed (PAL). */
 void megacorp_vendor_update_pal(Moby *moby) {
     MegacorpVendor11Vars *vars=moby->pvars;
-    unsigned char *hero, *near_hero;
+    HeroMotion *hero;
+    HeroMotion *near_hero;
     Moby *child;
     int color,other;
     int i,can_use,show,accepted;
@@ -59,9 +60,9 @@ case 0:
 case 1:
         if(vars->glow>0) vars->glow-=0.1f;
         if(vars->glow<=0) vars->child->flags|=1;
-        if(!(g_frame_counter_4&7)) {
+        if(!(g_level_frame_count_alt2&7)) {
             hero=(unsigned char *)&g_hero.motion;
-            if(vec_distance_xy(moby->position,hero)<=16.0f && math_fabs(moby->position[2]-*(float *)(hero + 8))<=8.0f) {
+            if(vec_distance_xy(moby->position,hero)<=16.0f && math_fabs(moby->position[2]-hero->pos[2])<=8.0f) {
                 moby->state=2;vars->child->flags&=0xFFFE;
                 if(vars->bit==2) save_mark_matching_level_slots();
                 level_set_bit_in_flag_table(g_current_map_index,vars->bit);
@@ -83,8 +84,8 @@ case 2:
         if(vars->glow<1) vars->glow+=0.1f;
         near_hero=(unsigned char *)&g_hero.motion;
         distance=vec_distance_xy(moby->position,near_hero);
-        height=math_fabs(moby->position[2]-*(float *)(near_hero + 8));
-        if(!(g_frame_counter_4&7) && (distance>18.0f || height>10.0f)) {moby->state=1;return;}
+        height=math_fabs(moby->position[2]-near_hero->pos[2]);
+        if(!(g_level_frame_count_alt2&7) && (distance>18.0f || height>10.0f)) {moby->state=1;return;}
         if(vars->bit!=3) {
             ref_L01_003808C0_00(DrawVendorEffects,moby);
             build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);

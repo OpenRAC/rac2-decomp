@@ -8,14 +8,6 @@
 /* camera_page_update_pal, the PAL copy of camera_page_update: the same C, where g_frame_counter is scaled to 50 Hz in both maximum tests and their stores. */
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern MenuSystem g_menu_system;
-typedef struct {
-    char pad[0x1d4];
-    unsigned short count;
-    unsigned short unused;
-    unsigned int maximum;
-    unsigned int levels;
-} Statistics;
 extern UsageStat g_progress_statistics[];
 extern int menu_update_camera_screen_pal(int);
 
@@ -26,13 +18,13 @@ int camera_page_update_pal(void)
     if (flags & 0x10) {
         if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
         if (PAL_FRAMES(g_frame_counter) > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = PAL_FRAMES(g_frame_counter);
-        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
         return menu_go_back();
     }
     if (flags & 0x900) {
         if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
         if (PAL_FRAMES(g_frame_counter) > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = PAL_FRAMES(g_frame_counter);
-        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
         result = 1;
     } else menu_update_camera_screen_pal(flags);
     return result;

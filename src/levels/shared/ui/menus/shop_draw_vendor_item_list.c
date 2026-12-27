@@ -12,14 +12,14 @@
  * the lower pseudo `wanted` takes $a2 as in retail). Incomplete SDA arrays keep
  * the absolute rematerialisation in this G0 unit.
  */
-extern float g_menu_slide_scale[] __attribute__((sda));
+extern float g_pal_aspect_scale_l00[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern ScreenWidth g_screen_width __attribute__((sda));
 extern int g_screen_height[] __attribute__((sda));
-extern VendorState g_level_vendor_state;
+extern VendorState g_vendor_menu_state_l00;
 typedef struct { int key; unsigned int color; } MenuColor;
 extern MenuColor g_menu_color_table[];
-#define MY(y) ((int)(g_menu_slide_scale[0]*(y)+0.5f)+(g_is_pal_video[0]?4:0))
+#define MY(y) ((int)(D_L00_001B25E0[0]*(y)+0.5f)+(g_is_pal_video[0]?4:0))
 /* Returns an alpha value for a list row from how far its y position is from 256: 128 at 256,
    falling by 0.75 per unit of distance. */
 static __inline__ int fade(int row_y)
@@ -38,24 +38,24 @@ void shop_draw_vendor_item_list(void)
     unsigned int colors[4];
 
     bottom=MY(382.0f);
-    top=(int)(g_menu_slide_scale[0]*320.0f+0.5f);
+    top=(int)(g_pal_aspect_scale_l00[0]*320.0f+0.5f);
     VU1_setScissor(58,456,top,bottom);
-    if (g_level_vendor_state.row_scroll<0) g_level_vendor_state.row_scroll+=4;
-    else if(g_level_vendor_state.row_scroll>0) g_level_vendor_state.row_scroll-=4;
+    if (g_vendor_menu_state_l00.row_scroll<0) g_vendor_menu_state_l00.row_scroll+=4;
+    else if(g_vendor_menu_state_l00.row_scroll>0) g_vendor_menu_state_l00.row_scroll-=4;
     color=0xf0f0b0;
-    pulse=(subtract_integer_with_clamp(((g_level_vendor_state.timer<<2)&63)-32)+64)*0x10202;
+    pulse=(subtract_integer_with_clamp(((g_vendor_menu_state_l00.timer<<2)&63)-32)+64)*0x10202;
     DrawFramebufferRect(229,MY(325.0f),285,MY(381.0f),g_screen_width.width,g_screen_height[0],0x80000000|pulse);
     DrawFramebufferRect(231,MY(327.0f),283,MY(379.0f),g_screen_width.width,g_screen_height[0],0x80442d00);
-    y=g_level_vendor_state.row_scroll-47;
+    y=g_vendor_menu_state_l00.row_scroll-47;
     { int i;
     for(i=-5;i<7;i++,y+=56) {
         int item_index, top_alpha,bottom_alpha;
         double d;
         char *text;
         VendorShipRow *row;
-        item_index=i+g_level_vendor_state.selected;
-        if(item_index<0 || item_index>=g_level_vendor_state.row_count) continue;
-        row=&g_level_vendor_state.rows.ship_parts[item_index];
+        item_index=i+g_vendor_menu_state_l00.selected;
+        if(item_index<0 || item_index>=g_vendor_menu_state_l00.row_count) continue;
+        row=&g_vendor_menu_state_l00.rows.ship_parts[item_index];
         text=GetIconFrame(0xea97,row->icon_frame);
         top_alpha=fade(y+2);
         bottom_alpha=fade(y+40);
@@ -78,7 +78,7 @@ void shop_draw_vendor_item_list(void)
                 key=*(int *)((char *)g_menu_color_table+off);
                 if(key) {
                     j++;
-                    wanted=&g_level_vendor_state.rows.ship_parts[item_index].text;
+                    wanted=&g_vendor_menu_state_l00.rows.ship_parts[item_index].text;
                     if(*wanted!=key) goto top;
                     color=*(unsigned int *)((char *)g_menu_color_table+(off+4));
                 }
@@ -86,12 +86,12 @@ void shop_draw_vendor_item_list(void)
             label=GetIconFrame(0xea97,one);
             colors[2]=colors[0]=top_alpha|color;
             colors[3]=colors[1]=bottom_alpha|color;
-            hud_draw_sprite_gradient(label,y+2,MY(332.0f),40,(int)(g_menu_slide_scale[0]*40.0f+0.5f),colors);
+            hud_draw_sprite_gradient(label,y+2,MY(332.0f),40,(int)(g_pal_aspect_scale_l00[0]*40.0f+0.5f),colors);
             color=0xf0f0b0;
         }
         colors[3]=colors[1]=bottom_alpha|color;
         colors[2]=colors[0]=top_alpha|color;
-        hud_draw_sprite_gradient(text,y+2,MY(332.0f),40,(int)(g_menu_slide_scale[0]*40.0f+0.5f),colors);
+        hud_draw_sprite_gradient(text,y+2,MY(332.0f),40,(int)(g_pal_aspect_scale_l00[0]*40.0f+0.5f),colors);
     }
     }
 }

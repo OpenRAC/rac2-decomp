@@ -74,7 +74,6 @@ int old_options_page_enter(void)
     return 0;
 }
 
-extern MenuSystem g_menu_system;
 extern int resident_item_list_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the current message to the page handler. */

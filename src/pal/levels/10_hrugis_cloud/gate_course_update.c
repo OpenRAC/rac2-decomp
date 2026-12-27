@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -7,6 +9,7 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "game/particles.h"
+#include "moby_classes.h"
 #include "globals/mission_state.h"
 
 #include "structs/vector.h"
@@ -43,10 +46,10 @@ extern int g_gate_scan_start_index __attribute__((sda)), g_gate_l10_path_index _
 extern int g_gate_frame_counter __attribute__((sda));
 extern int g_gate_search_flag __attribute__((sda));
 extern int g_mission_time_value MACRO_ADDR;
-extern MissionState g_mission_state;
-extern GatePath *g_gate_l10_path_table[];
-extern char *g_moby_base_table[] __attribute__((sda));
-extern char g_view_origin_vec[];
+extern MissionState g_level_challenge_state_l10;
+extern LevelPath *g_paths_l10[];
+extern char *g_moby_pool_start_l10[] __attribute__((sda));
+extern CameraSystem g_camera_l10;
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
 extern void cloud_destroy_leftover_objects(void);
@@ -81,7 +84,7 @@ void gate_course_update_pal(GateObject *p)
         g_gate_l10_path_index = 0;
         g_gate_frame_counter = 0;
         g_mission_time_value = 0;
-        g_mission_state.waiting = 0;
+        g_level_challenge_state_l10.waiting = 0;
         music_Unpause();
         cloud_destroy_leftover_objects();
         if (g_gate_pending_moby)
@@ -89,7 +92,7 @@ void gate_course_update_pal(GateObject *p)
         entry_init_all_registered();
         g_gate_pending_moby = 0;
         hero_set_state_value_b(1);
-        g_mission_state.unk_038 = *(int *)(st + 0x20);
+        g_level_challenge_state_l10.unk_038 = *(int *)(st + 0x20);
         hero_set_state_value_a(0);
         list = level_get_object_list();
         count = level_get_saved_value();
@@ -97,7 +100,7 @@ void gate_course_update_pal(GateObject *p)
             if (list[i]->classId == 0xf82)
                 entry_spawn_list_objects_with_flag_pal(list[i], 1);
         }
-        path = g_gate_l10_path_table[*(int *)(st + 0x20)];
+        path = (GatePath *)g_paths_l10[*(int *)(st + 0x20)];
         while ((!g_gate_first || !g_gate_second) && g_gate_l10_path_index != path->count) {
             if (path->points[g_gate_l10_path_index].v.w != -1) {
                 obj = CreateMoby(0x114a);
@@ -134,7 +137,7 @@ void gate_course_update_pal(GateObject *p)
         return;
     }
 
-    if (level_get_saved_value_b(level_find_object_by_class_id(0xf82))) {
+    if (level_get_saved_value_b(level_find_object_by_class_id(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gate_search_flag = 1;
         if (fast_dec_word_timer((int *)(st + 0x50))) {
             g_gate_search_flag = 0;
@@ -162,8 +165,8 @@ void gate_course_update_pal(GateObject *p)
     if (g_mission_time_value < 2)
         return;
 
-    other = g_moby_base_table[0] + (*(int *)(st + 0x24) << 8);
-    qcopy(&pos, g_view_origin_vec);
+    other = g_moby_pool_start_l10[0] + (*(int *)(st + 0x24) << 8);
+    qcopy(&pos, g_camera_l10.pos);
     FastVecSub(&v2, &pos, &g_gate_first->position);
     vec_scale_to_length(&v2, &v2, 1);
     FastVecSub(&v1, other + 0x10, &g_gate_first->position);
@@ -172,7 +175,7 @@ void gate_course_update_pal(GateObject *p)
     d2 = FastVecDot(&g_gate_first->forward, &v2);
 
     if ((d1 != g_gate_best_player_dot && d1 > 0) || (d2 != g_gate_best_view_dot && d2 > 0)) {
-        path = g_gate_l10_path_table[*(int *)(st + 0x20)];
+        path = (GatePath *)g_paths_l10[*(int *)(st + 0x20)];
         if (fast_vec_dist(&pos, &g_gate_first->position) <= 1.25f
             || fast_vec_dist(other + 0x10, &g_gate_first->position) <= 1.25f) {
             snd_play_from_class_bank(15, 0, p, 0xfbf);

@@ -42,9 +42,9 @@ void level_start_progress_cue(void) {
         if ((*(s32 *)((s8 *)level_state + 0x30)) == 2) {
             progress = (*(s32 *)((s8 *)level_state + 0x34));
             cue_id = -1;
-            if ((u32)(progress - 0x1B9) < 0xB3U) {
+            if ((u32)(progress - 0x1B9) < 0xB3) {
                 cue_id = 0x46;
-            } else if ((u32)(progress - 0x321) < 0x95U) {
+            } else if ((u32)(progress - 0x321) < 0x95) {
                 cue_id = 0x47;
             } else {
                 limit = 0x44B;

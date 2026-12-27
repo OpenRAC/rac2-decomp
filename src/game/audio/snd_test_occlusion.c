@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -30,7 +31,7 @@
  */
 
 
-extern s8 g_camera_eye_state[];
+extern CameraSystem g_camera;
 #define EAR_PART 0.75f /* only this far towards what is hit */
 #define COLL_NO_SHAPES 0x2 /* of mobys only triangles, not the balls and other shapes that some have instead */
 #define COLL_SKIPS_OPEN 0x80 /* not the triangles marked with 0x80, which let the camera and sounds through */
@@ -41,9 +42,9 @@ extern s8 g_camera_eye_state[];
 int snd_test_occlusion(SoundVoice *voice, void *ear) {
     float end[4];
 
-    FastVecSub(end, &voice->position, g_camera_eye_state);
+    FastVecSub(end, &voice->position, g_camera.pos);
     FastVecScale(end, end, EAR_PART);
     clamp_vector_length(end, end, 64.0f);
-    FastVecAdd(end, end, g_camera_eye_state);
+    FastVecAdd(end, end, g_camera.pos);
     return CollLine(ear, end, COLL_SOUND, (int)voice->moby, 0);
 }

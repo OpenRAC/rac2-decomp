@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -48,7 +49,7 @@ void destructible_object_update_pal(Moby *object)
         if (hit) {
             owner = hit->source;
             excluded = 0;
-            if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xf9e)) excluded = 1;
+            if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == MOBY_CLASS_FIREBALL)) excluded = 1;
             if (excluded) break;
             damage = moby_update_aim_target_strength_pal(object, hit);
             object->hit_slot = MOBY_NO_HIT;
@@ -59,7 +60,7 @@ void destructible_object_update_pal(Moby *object)
                 PlayMobySound(0, 0, object);
                 FastVecSub(direction, object->position, g_hero.motion.pos);
                 vec_transform_and_set_height(object, direction, direction, 0, 0.0f);
-                vec_scale_to_length((char *)direction, (char *)direction, 0.120000005f);
+                vec_scale_to_length(direction, direction, 0.120000005f);
                 part_spawn_masked_debris_pal(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);
                 SetDeathBits_pal(object, 0, 3);
                 DeleteMoby(object);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
@@ -18,14 +19,14 @@
 #include "game/hero.h"
 #include "structs/usage_stat.h"
 
-extern int g_frame_l00_counter __attribute__((section(".sdata")));
+extern int g_level_frame_count_l00 __attribute__((section(".sdata")));
 /* part_emit_sparkle_pal, the PAL copy of part_emit_sparkle: the same C, where the kind, duration and size take the 50 Hz scale, 0.016666668f becomes 0.020000001f and 0.0011111111f becomes 0.0016000001f. */
 void part_emit_sparkle_pal(Moby *actor) {
     char *state = actor->pvars;
     float offset[4], velocity[4], jitter[4];
     float *jitter_point, *velocity_point;
     int first_color, last_color, kind, duration, size, count;
-    if (g_frame_l00_counter & 7) return;
+    if (g_level_frame_count_l00 & 7) return;
     jitter_point = jitter;
     velocity_point = velocity;
     count = 0;
@@ -126,10 +127,10 @@ void spark_particle_update_pal(Moby *object)
 
 /* visibomb_gun_update_pal, the PAL copy of visibomb_gun_update: the same C, where 40, 23 and 60 become 33, 19 and 50, and the time stat takes the 50 Hz scale at each read. */
 extern UsageStat g_statistics_table[];
-extern int g_game_l00_mode[] __attribute__((sda)), g_requested_l00_game_mode[] __attribute__((sda));
+extern int g_current_game_mode_l00[] __attribute__((sda)), g_requested_game_mode_l00[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((section(".sdata")));
 extern unsigned int g_current_map_index[] __attribute__((sda));
-extern char *g_follow_camera_object;
+extern CameraSystem g_camera_l00;
 extern void anim_start_blended_pal(void *, int, int, int), level_start_timed_object_once_pal(void);
 extern char *visibomb_create_missile_pal(char *, char *, float, float);
 /* Starts the tether when the shared input and movement gates permit it. */
@@ -144,10 +145,10 @@ void visibomb_gun_update_pal(Moby *actor) {
     fast_dec_word_timer(state);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) ready = 0; }
     else g_hero.weapon_cooldown = 33;
-    if (g_game_l00_mode[0] || g_requested_l00_game_mode[0] != -2 || !(g_pad_state.pressed & g_hero.items[0].button_mask) || state->fire_delay || state->missile || g_hero.item_use_locked) goto finish;
+    if (g_current_game_mode_l00[0] || g_requested_game_mode_l00[0] != -2 || !(g_pad_state.pressed & g_hero.items[0].button_mask) || state->fire_delay || state->missile || g_hero.item_use_locked) goto finish;
     if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_GLIDE || g_hero.state.control_mode == HERO_MODE_ATTACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GRAPPLE_SWING || g_hero.state.control_mode == HERO_MODE_NO_CONTROL || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_THRUSTER_SLAM || g_hero.state.control_mode >= 13 || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) goto finish;
-    if ((g_follow_camera_object && *(short *)(g_follow_camera_object + 0x86) == 5) || !g_hero.grounded_frames || g_hero.items[0].ready_frames < 19) goto finish;
-    if (g_hero.ground_moby && (g_hero.ground_moby->oclass == 0x13E || g_hero.ground_moby->oclass == MOBY_CLASS_TELEPORTER) && ready) goto finish;
+    if (((char *)g_camera_l00.current && *(short *)((char *)g_camera_l00.current + 0x86) == 5) || !g_hero.grounded_frames || g_hero.items[0].ready_frames < 19) goto finish;
+    if (g_hero.ground_moby && (g_hero.ground_moby->oclass == MOBY_CLASS_TELEPORTER_3 || g_hero.ground_moby->oclass == MOBY_CLASS_TELEPORTER) && ready) goto finish;
     if (weapon_spend_ammo(-1, 1)) {
         pitch = 0.0f;
         heading = g_hero.held_pose_rot[2];
@@ -164,7 +165,7 @@ void visibomb_gun_update_pal(Moby *actor) {
         *(char **)&state->missile = visibomb_create_missile_pal(actor, (char *)point, heading, pitch);
         if (g_statistics_table[14].count < 0xFFFF) g_statistics_table[14].count++;
         if (g_statistics_table[14].last_time < PAL_FRAMES(g_frame_counter)) g_statistics_table[14].last_time = PAL_FRAMES(g_frame_counter);
-        g_statistics_table[14].level_mask |= 1U << g_current_map_index[0];
+        g_statistics_table[14].level_mask |= 1 << g_current_map_index[0];
         g_statistics_table[14].level_mask |= 0x80000000;
         state->fire_delay = 50;
         goto finish;

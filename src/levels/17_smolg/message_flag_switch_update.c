@@ -12,9 +12,9 @@ extern GameFlagTable g_game_flag_table;
 /* Two level globals that retail reaches both ways: absolutely, as the assembler
    expands an access to an object of unknown size (the incomplete sda arrays), and
    through $gp (the SDATA views of the same storage). */
-extern s32 g_message_switch_state[] __attribute__((sda));
+extern s32 g_occl_fallback_mode_l17[] __attribute__((sda));
 extern s32 g_message_switch_state_gp SDATA(D_L17_001B27CC);
-extern f32 g_message_switch_float_param[] __attribute__((sda));
+extern f32 g_death_height_l17[] __attribute__((sda));
 extern f32 g_message_switch_float_param_gp SDATA(D_L17_001B2868);
 
 
@@ -26,9 +26,9 @@ void message_flag_switch_update(Moby *self) {
 
     self->update_dist = 0xFF;
     if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_00) != 0) {
-        g_message_switch_state[0] = 2;
+        g_occl_fallback_mode_l17[0] = 2;
         g_message_switch_float_param_gp = 55.0f;
-    } else if (g_message_switch_state[0] == 2) {
+    } else if (g_occl_fallback_mode_l17[0] == 2) {
         g_message_switch_state_gp = 0;
     }
 
@@ -45,7 +45,7 @@ void message_flag_switch_update(Moby *self) {
         if (flag_set_first_pending(self) != 0) {
             script_queue_keyed_request(state->request_key_10, state->request);
             ((u8 *)&g_game_flag_table)[0x85] = 1;
-            g_message_switch_float_param[0] = 75.0f;
+            g_death_height_l17[0] = 75.0f;
         }
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_04) == 0) {
             moby_set_state(self, 2, -1);

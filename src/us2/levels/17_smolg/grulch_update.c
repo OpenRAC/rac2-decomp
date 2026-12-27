@@ -1,3 +1,4 @@
+#include "names.h"
 /*
  * grulch_update_us2, the USA v2.00 copy of grulch_update: the same C, where each
  * SetDeathBits(object,0,3) now tests the short at 0xB4 and passes 0x1000 when it is zero.
@@ -5,7 +6,9 @@
  */
 
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,10 +22,10 @@
 #include "game/audio.h"
 
 
-extern int g_grulch_disabled_flag[];
-extern int g_spark_effect_state MACRO_ADDR;
+extern LevelChunks g_level_chunks_l17;
+extern int g_current_game_mode_l17 MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
-extern char *g_moby_l17_pool[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l17[] __attribute__((sda));
 extern float g_grulch_near_distance SDATA(D_L17_001B0CAC);
 extern float g_grulch_approach_speed_a SDATA(D_L17_001B0CB0);
 extern float g_grulch_approach_speed_b SDATA(D_L17_001B0CB4);
@@ -46,9 +49,9 @@ void grulch_update_us2(Moby *object)
     Moby *other;
     int flags;
     float angle;
-    if (g_grulch_disabled_flag[0]) return;
+    if (g_level_chunks_l17.current) return;
     vars=object->pvars;
-    if (g_spark_effect_state==2) {
+    if (g_current_game_mode_l17==2) {
         if (!object->in_view) return;
         vars->is_calm=1;
         object->collision=0;
@@ -63,30 +66,30 @@ void grulch_update_us2(Moby *object)
     grulch_init_state_check_hits(object);
     fast_dec_word_timer((int *)&vars->timer_440);
     if (vars->partner!=-1) {
-        other=(char *)((vars->partner<<8)+(u32)g_moby_l17_pool[0]);
-        if (other->oclass==0x929) platform_set_path_index(other,object);
+        other=(char *)((vars->partner<<8)+(u32)g_moby_pool_start_l17[0]);
+        if (other->oclass==MOBY_CLASS_FALLING_OBJECT) platform_set_path_index(other,object);
     }
     switch(object->behavior) {
     case 0:
         if (vars->linked_moby==-1 || vars->linked_moby_2==-1 ||
-            g_moby_l17_pool[0]+(vars->linked_moby_2<<8)==object ||
-            !(g_moby_l17_pool[0]+(vars->linked_moby_2<<8)) ||
-            *(u8 *)((u8 *)(g_moby_l17_pool[0]+(vars->linked_moby_2<<8)) + 0x20)==0xFE ||
-            *(u8 *)((u8 *)(g_moby_l17_pool[0]+(vars->linked_moby_2<<8)) + 0x20)==0xFD ||
-            !ride_platform_can_start(g_moby_l17_pool[0]+(vars->linked_moby<<8))) {
+            &g_moby_pool_start_l17[0][vars->linked_moby_2]==object ||
+            !&g_moby_pool_start_l17[0][vars->linked_moby_2] ||
+            g_moby_pool_start_l17[0][vars->linked_moby_2].state==0xFE ||
+            g_moby_pool_start_l17[0][vars->linked_moby_2].state==0xFD ||
+            !ride_platform_can_start(&g_moby_pool_start_l17[0][vars->linked_moby])) {
             fast_dec_word_timer((int *)(&vars->timer_41C));
             if(vars->idle_count==1 && vars->timer_440==0) {
                 grulch_activate_group_members(object);
                 if(vars->linked_moby!=-1) {
-                    if(!ride_platform_can_start(g_moby_l17_pool[0]+(vars->linked_moby<<8))) break;
-                    ride_platform_start(g_moby_l17_pool[0]+(vars->linked_moby<<8));
-                    { char *entity_base = g_moby_l17_pool[0];
+                    if(!ride_platform_can_start(&g_moby_pool_start_l17[0][vars->linked_moby])) break;
+                    ride_platform_start(&g_moby_pool_start_l17[0][vars->linked_moby]);
+                    { Moby *entity_base = g_moby_pool_start_l17[0];
                     object->flags&=0xFFBE;
                     object->collision=object->pclass->collision;
-                    if(*(short *)((u8 *)((vars->linked_moby<<8)+(u32)entity_base) + 0xAA)==0x929) {
+                    if(*(short *)((u8 *)entity_base + 0xAA + (vars->linked_moby) * 256)==0x929) {
                         moby_set_state(object,8,3);
                         anim_start_immediate(object,9,0);
-                        object->rot[2]=*(float *)((u8 *)((char *)((vars->linked_moby<<8)+(u32)g_moby_l17_pool[0])) + 0xF8);
+                        object->rot[2]=g_moby_pool_start_l17[0][vars->linked_moby].rot[2];
                         vars->linked_moby=-1;
                     } else {
                         vars->linked_moby=-1;

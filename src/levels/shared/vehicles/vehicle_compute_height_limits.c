@@ -5,18 +5,6 @@
 #include "pvars/sandfly.h"
 #include "game/collision.h"
 
-typedef struct Mount {
-    u8 pad00[0x158];
-    f32 f158;
-    u8 pad15C[0x1B0 - 0x15C];
-    f32 f1B0;
-    f32 f1B4;
-    u8 pad1B8[0x1D0 - 0x1B8];
-    f32 f1D0;
-    f32 f1D4;
-} Mount;
-
-
 /* The mount's floor under the entry, raised to its minimum, and the ceiling over the hero. */
 /* Works out how low and how high the ridden vehicle may go, from the ground below it and the hero's height. */
 void vehicle_compute_height_limits(Moby *entry)

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pal_units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "pvars/bouncing_blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -22,7 +23,7 @@ char *tumbling_debris_create_pal(VecQuad *position,VecQuad *velocity,int lifetim
     BouncingBlastProjectileVars *state;
     float rotation;
     int duration;
-    object=CreateMoby(3790);
+    object=CreateMoby(MOBY_CLASS_BOUNCING_BLAST_PROJECTILE);
     if(object) {
         state=object->pvars;
         object->draw_dist=255; object->update_dist=255; object->state=0;

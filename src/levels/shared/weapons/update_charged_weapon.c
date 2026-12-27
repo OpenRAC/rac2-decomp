@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -10,6 +11,7 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "moby_classes.h"
 #include "globals/charge_weapon_effects.h"
 /* Shared weapon update (same code as UpdateMuseumChargedWeapon): initializes its effect
  * records, draws the aiming reticle, advances the charge/recovery cycle and spawns
@@ -25,13 +27,13 @@
 typedef struct { float f[4]; } __attribute__((aligned(16))) ChargeWeaponVec;
 typedef struct { float values[18]; char pad[8]; ChargeWeaponVec a, b; char tail[16]; } ChargeWeaponEffect;
 extern ChargeWeaponEffect g_charge_weapon_effect_table[];
-extern char g_camera_l00_position[0x100];
+extern CameraSystem g_camera_l00;
 extern unsigned char g_charged_beam_weapon_index NOT_SDA;
 extern ChargeWeaponEffects g_charge_weapon_effects __attribute__((sda));
-extern char *g_area_hit_targets[];
+extern Moby *g_nearby_mobys_l00[];
 extern int g_charge_weapon_state __attribute__((sda)), g_charge_weapon_initialized __attribute__((sda)), g_charge_cooldown_timer __attribute__((sda));
 extern char *g_charge_weapon_moby __attribute__((sda));
-extern float g_charge_rate_up __attribute__((sda)), g_charge_rate_down __attribute__((sda)), g_charge_min __attribute__((sda)), g_charge_boost_rate __attribute__((sda)), g_charge_max __attribute__((sda));
+extern float g_charge_rate_up __attribute__((sda)), g_charge_rate_down __attribute__((sda)), g_weapon_charge_hold_level __attribute__((sda)), g_charge_boost_rate __attribute__((sda)), g_charge_max __attribute__((sda));
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
 extern int sheepinator_is_mode_four(void),weapon_spend_ammo(int,int);
 extern int coll_process_hit(void *, float, int, void *, int);
@@ -43,7 +45,7 @@ void UpdateChargedWeapon(Moby *obj) {
     int unused;
     Moby *hit = 0;
     ChargeWeaponVars *weapon_vars = obj->pvars;
-    WeaponRow *material = (WeaponRow *)&g_weapon_l00_table[g_charged_beam_weapon_index].is_weapon;
+    WeaponRow *material = (WeaponRow *)&g_weapon_table_l00[g_charged_beam_weapon_index].is_weapon;
     float speed = material->shot_speed * PER_SEC(1);
     int i, enabled, count;
     switch (obj->state) {
@@ -111,7 +113,7 @@ void UpdateChargedWeapon(Moby *obj) {
                 FastVecAdd(&target,&delta,hit->position);
             }
             {
-                float scale=math_fabs(0.9f-fast_vec_dist(g_camera_l00_position,&target)*0.006666667f*0.65f);
+                float scale=math_fabs(0.9f-fast_vec_dist((char *)g_camera_l00.pos,&target)*0.006666667f*0.65f);
                 hud_add_moby_marker(obj, scale, 0xFF0FFF0F, &target, 38, 0, -1, 90, 4);
             }
         }
@@ -122,7 +124,7 @@ void UpdateChargedWeapon(Moby *obj) {
                     PlayMobySound(2,0,obj);
                     switch (g_charge_weapon_state) {
                     case 0:
-                        g_charge_weapon_state=1; weapon_vars->charge=g_charge_min; weapon_vars->timer=0.5f;
+                        g_charge_weapon_state=1; weapon_vars->charge=g_weapon_charge_hold_level; weapon_vars->timer=0.5f;
                         break;
                     case 2:
                         g_charge_weapon_state=1; weapon_vars->timer=0.5f;
@@ -135,9 +137,9 @@ void UpdateChargedWeapon(Moby *obj) {
         }
         switch (g_charge_weapon_state) {
         case 0:
-            if (weapon_vars->charge<g_charge_min) {
+            if (weapon_vars->charge<g_weapon_charge_hold_level) {
                 weapon_vars->charge+=g_charge_boost_rate;
-                if (weapon_vars->charge>g_charge_min) weapon_vars->charge=g_charge_min;
+                if (weapon_vars->charge>g_weapon_charge_hold_level) weapon_vars->charge=g_weapon_charge_hold_level;
             }
             break;
         case 1:
@@ -148,9 +150,9 @@ void UpdateChargedWeapon(Moby *obj) {
                 else vec_scale_to_length(&velocity,g_hero.facing,speed);
                 count=coll_process_hit(&target, 1.0f, 0, obj, 0);
                 for(i=0;i<count;i++) {
-                    Moby *candidate=g_area_hit_targets[i];
+                    Moby *candidate=g_nearby_mobys_l00[i];
                     TargetInfo *details=moby_get_target_info(candidate);
-                    if (candidate==g_hero.moby || !(candidate->flags&MOBY_IS_TARGET) || candidate->oclass==0xC87 /* moby class 3207 */ || candidate->oclass==0xECC /* moby class 3788 */) continue;
+                    if (candidate==g_hero.moby || !(candidate->flags&MOBY_IS_TARGET) || candidate->oclass==MOBY_CLASS_DECAYING_ENEMY || candidate->oclass==0xECC /* moby class 3788 */) continue;
                     qcopy(&point,candidate->position);
                     if (details) {
                         moby_forward_position_call(candidate,&delta,1);
@@ -180,7 +182,7 @@ void UpdateChargedWeapon(Moby *obj) {
             break;
         case 2:
             weapon_vars->charge-=g_charge_rate_down;
-            if (weapon_vars->charge<=g_charge_min) { weapon_vars->charge=g_charge_min; g_charge_weapon_state=0; }
+            if (weapon_vars->charge<=g_weapon_charge_hold_level) { weapon_vars->charge=g_weapon_charge_hold_level; g_charge_weapon_state=0; }
             break;
         }
         if (obj->in_view) ref_L00_003E8180_00(plasma_coil_draw_beams,obj);

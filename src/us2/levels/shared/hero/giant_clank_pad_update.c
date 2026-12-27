@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -30,19 +31,19 @@ extern int g_dust_color_end __attribute__((sda));
 extern int g_dust_count_min __attribute__((sda));
 extern int g_dust_count_max __attribute__((sda));
 extern float g_dust_height_offset __attribute__((sda));
-extern int g_input_block_flag __attribute__((sda));
+extern int g_notice_owner_l00 __attribute__((sda));
 extern int g_current_map_index __attribute__((section(".sdata")));
-extern int g_dobbo_setting_flags[] __attribute__((sda));
+extern int g_weapon_wheel_slot_six_l09[] __attribute__((sda));
 
 extern u8 g_game_flag_table[];
-extern char g_request_l09_queue[];
+extern RequestQueue g_request_queue_l09;
 
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, int, float);
 
 /* Throws one dust puff at a random point around the object, then runs its state: 0 arms it,
    1 keeps its sound slot and, while the player stands on it, shows a message on levels 9 and
-   18 and moves on when bit 0x10 of g_pad_state.pressed is set and g_input_block_flag is 4; 2 waits for
-   req_push_queue on g_request_l09_queue; 3 and 4 finish it. The frame counter at +0x96 saturates.
+   18 and moves on when bit 0x10 of g_pad_state.pressed is set and g_notice_owner_l00 is 4; 2 waits for
+   req_push_queue on g_request_queue_l09; 3 and 4 finish it. The frame counter at +0x96 saturates.
    The vector clear is qzero_nc: retail clears through a register address. */
 void giant_clank_pad_update_us2(Moby *moby)
 {
@@ -95,7 +96,7 @@ void giant_clank_pad_update_us2(Moby *moby)
         } else if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
             TryClaimNotice(4, 0x1306, 1);
         }
-        if (!(g_pad_state.pressed & PAD_TRIANGLE) || g_input_block_flag != 4)
+        if (!(g_pad_state.pressed & PAD_TRIANGLE) || g_notice_owner_l00 != 4)
             break;
         if (g_current_map_index == LEVEL_DOBBO || g_current_map_index == LEVEL_DAMOSEL)
             moby_set_state(moby, 2, -1);
@@ -104,26 +105,26 @@ void giant_clank_pad_update_us2(Moby *moby)
         break;
     case 2:
         if (g_current_map_index == LEVEL_DOBBO) {
-            if (req_push_queue(g_request_l09_queue, 100)) {
-                req_launch_queued(g_request_l09_queue);
+            if (req_push_queue(&g_request_queue_l09, 100)) {
+                req_launch_queued(&g_request_queue_l09);
                 moby_set_state(moby, 3, -1);
             }
         } else if (g_current_map_index == LEVEL_DAMOSEL) {
-            if (req_push_queue(g_request_l09_queue, 0x92)) {
-                req_launch_queued(g_request_l09_queue);
+            if (req_push_queue(&g_request_queue_l09, 0x92)) {
+                req_launch_queued(&g_request_queue_l09);
                 moby_set_state(moby, 3, -1);
             }
         }
         break;
     case 3:
         if (game_is_either_mode_two()) {
-            g_dobbo_setting_flags[2] = 1;
+            g_weapon_wheel_slot_six_l09[2] = 1;
             break;
         }
     case 4: {
         int map_index;
 
-        g_dobbo_setting_flags[2] = 0;
+        g_weapon_wheel_slot_six_l09[2] = 0;
         moby->in_view = 1;
         map_index = g_current_map_index;
         moby->flags &= ~MOBY_HIDDEN;

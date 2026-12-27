@@ -15,13 +15,7 @@ extern void gfx_setup_offscreen_target(int, int, float);
 extern void gfx_call_sync_helper(void);
 typedef struct { Vec4f position; float angles[4]; Vec4f vertices[4]; float width, height; Moby *moby; } CaptureObject;
 extern ScenePlaybackState g_scene_playback_state;
-typedef struct {
-    char reserved0[0x140];
-    Vec4f position;
-    char reserved150[0x370 - 0x150];
-    Vec4f matrix[4];
-} CaptureCamera;
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern ViewParams g_view_params;
 extern char g_preview_camera_matrix[];
 extern Vec4f g_preview_quad_a __attribute__((sda));
@@ -54,7 +48,7 @@ void gfx_render_object_preview_to_texture(void)
         moby->flags |= 1;
         tex_upload_object_textures(scene, -1);
         moby->flags &= ~1;
-        view_matrix = g_active_camera.matrix[0];
+        view_matrix = g_camera.matrix[0];
         FastMemCopy(saved_matrix, view_matrix, 0x40);
         view_position = view_matrix - 0x230;
         qcopy(&saved_position, view_position);
@@ -81,9 +75,9 @@ void gfx_render_object_preview_to_texture(void)
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128)); VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_EDGE);
         gfx_append_vu1_preset_a(); mem_restore_scratch_area(); tex_run_upload_and_setup();
         quad.tex0 = g_quad_texture[0];
-        quad.tex1 = 0xFF9000000260UL;
+        quad.tex1 = GS_TEX1_SMOOTH;
         quad.clamp = GS_CLAMP_EDGE;
-        quad.alpha = 0x8000000044UL;
+        quad.alpha = GS_BLEND_MIX | GS_BLEND_FIXED(128);
         for (i = 0; i < 4; i++) {
             quad.colors[i] = 0x80808080;
             quad.uv[i][0] = object->width * g_preview_quad_u[i] + 0.5f;

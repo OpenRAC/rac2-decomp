@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -6,7 +7,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "structs/flight_motion.h"
-extern unsigned char *g_camera_state_ptr;
+extern CameraSystem g_camera;
 extern void follower_clamp_range_spawn_sparks(unsigned char *);
 extern void follower_check_hazard_contact(unsigned char *);
 extern void follower_move_toward_target(unsigned char *);
@@ -18,7 +19,7 @@ void follower_update(Moby *owner)
 {
     Vec4 move_vec, extra_vec, frame[3], zero, up, basis[3], test, rotated;
     FlightMotion *vars = moby_get_motion_data(owner);
-    unsigned char *cam;
+    Camera *cam;
     unsigned char *target;
     float spin_dir;
     if (!vars) return;
@@ -34,7 +35,7 @@ void follower_update(Moby *owner)
     follower_move_toward_target(owner);
     follower_limit_speed(owner);
     UpdateBankedOrientation(owner);
-    cam = g_camera_state_ptr;
+    cam = g_camera.current;
     switch(follower_get_state(owner)) {
     case 7:
         vec_scale_to_length(&move_vec,*(unsigned char **)(&vars->target)+0xC0,-50.0f);
@@ -55,7 +56,7 @@ void follower_update(Moby *owner)
         move_vec.f[1]=-FastCos(vars->circle_angle)*vars->circle_radius;
         move_vec.f[3]=0.0f;
         vars->circle_angle=FastAddRotations(vars->circle_angle,vars->circle_direction*PER_SEC(DEG(45)));
-        qcopy(&basis[2],cam+0x20);
+        qcopy(&basis[2],cam->basis[2]);
         FastVecCross(&basis[1],&up,&basis[2]);
         vec_scale_to_length(&basis[1],&basis[1],1.0f);
         FastVecCross(basis,&basis[2],&basis[1]);

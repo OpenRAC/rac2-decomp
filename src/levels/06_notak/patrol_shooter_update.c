@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/path.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -12,12 +16,12 @@
 
 extern void actor_init_and_check_hits(char *);
 extern void actor_choose_idle_anim(char *);
-extern int *g_path_list[];
+extern LevelPath *g_paths_l06[];
 
 extern void part_emit_spark_burst_remove(char *);
 extern int actor_find_path_area_point(char *, char *);
 extern int actor_steer_toward_goal(char *, char *, float, float, float, float);
-extern char *g_hit_l06_result;
+extern CollisionHit g_collision_hit_l06;
 extern void *g_child_slot_used[6];
 extern void part_spawn_colored_burst(float *, int);
 extern char *moby_spawn_child_in_slot(char *, float *, float *, int, float);
@@ -28,14 +32,14 @@ extern void actor_aim_body_at_target(char *);
 void patrol_shooter_update(Moby *moby)
 {
     PatrolShooterVars *vars = moby->pvars;
-    int *path_data;
+    LevelPath *path_data;
     int hit_flags;
     float pos[4], target[4], direction[4];
     float frame, saved_w, ground_height;
     int i;
 
     actor_init_and_check_hits(moby);
-    path_data = g_path_list[vars->path];
+    path_data = g_paths_l06[vars->path];
     switch (moby->behavior) {
     case 0:
         if (vars->sees_near == 1) {
@@ -62,7 +66,7 @@ void patrol_shooter_update(Moby *moby)
     case 2:
         if (vars->sees_near != 1 && vars->sees_far != 1 && ((s8)moby->anim_flags & MOBY_ANIM_ENDED)) {
             if (vars->path != -1)
-                vars->path_point = path_data[0] - 1;
+                vars->path_point = path_data->count - 1;
             vars->alert_scale = 2.0f;
             moby_set_state(moby, 14, 4);
             vars->attack_delay = math_random_int_range(580, 600);
@@ -173,7 +177,7 @@ void patrol_shooter_update(Moby *moby)
                 pos[0] = FastCos(moby->rot[2]) * 0.16f;
                 pos[1] = FastSin(moby->rot[2]) * 0.16f;
                 pos[2] = 0.0f;
-                FastVecAdd(moby->position, (char *)pos, moby->position);
+                FastVecAdd(moby->position, pos, moby->position);
                 ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
                 moby->position[2] -= PER_SEC(10);
                 if (moby->position[2] < ground_height)
@@ -185,7 +189,7 @@ void patrol_shooter_update(Moby *moby)
             target[0] = FastCos(moby->rot[2]);
             target[1] = FastSin(moby->rot[2]);
             target[2] = 0.0f;
-            FastVecAdd((char *)pos, (char *)target, (char *)pos);
+            FastVecAdd(pos, target, pos);
         } else {
             frame = moby_get_anim_value(moby);
             if ((unsigned char)(s8)moby->seq == (unsigned char)(s8)moby->next_seq &&
@@ -194,7 +198,7 @@ void patrol_shooter_update(Moby *moby)
                 pos[0] = FastCos(moby->rot[2]) * 0.16f;
                 pos[1] = FastSin(moby->rot[2]) * 0.16f;
                 pos[2] = 0.0f;
-                FastVecAdd(moby->position, (char *)pos, moby->position);
+                FastVecAdd(moby->position, pos, moby->position);
                 moby->position[3] = saved_w;
             }
             qcopy(pos, moby->position);
@@ -202,10 +206,10 @@ void patrol_shooter_update(Moby *moby)
             target[0] = FastCos(moby->rot[2]);
             target[1] = FastSin(moby->rot[2]);
             target[2] = 0.0f;
-            FastVecAdd((char *)pos, (char *)target, (char *)pos);
-            if (coll_test_point((char *)pos, 0, moby, 0.5f)) {
-                Moby *hit_moby = g_hit_l06_result;
-                if (hit_moby && hit_moby->oclass == 0xFDC /* moby class 4060 */)
+            FastVecAdd(pos, target, pos);
+            if (coll_test_point(pos, 0, moby, 0.5f)) {
+                Moby *hit_moby = g_collision_hit_l06.moby;
+                if (hit_moby && hit_moby->oclass == MOBY_CLASS_WAKE_ACTORS_TRIGGER)
                     part_emit_spark_burst_remove(hit_moby);
             }
         }
@@ -221,15 +225,15 @@ void patrol_shooter_update(Moby *moby)
         break;
     case 8:
         if (vars->path != -1) {
-            char *waypoint = (char *)(path_data + 4) + vars->path_point * 16;
+            Vec4A *waypoint = &path_data->points[vars->path_point];
             actor_steer_toward_goal(moby, waypoint,
                 fast_arc_tan(vars->aim.position[0] - moby->position[0],
                             vars->aim.position[1] - moby->position[1]),
                 8.0f, 0.25f, 0.0f);
-            if (vec_distance_xy(moby->position, (char *)(path_data + 4) + vars->path_point * 16) < 1.5f)
+            if (vec_distance_xy(moby->position, &path_data->points[vars->path_point]) < 1.5f)
                 ++vars->path_point;
             {
-                int count = path_data[0];
+                int count = path_data->count;
                 if (vars->path_point >= count) {
                     vars->is_firing = 0;
                     vars->path_point = count - 1;
@@ -298,8 +302,8 @@ void patrol_shooter_update(Moby *moby)
         } else if (math_is_value_within_step(moby, 2.0f)) {
             moby_transform_joint_to_world(moby, 0, pos);
             qcopy(target, vars->aim.position);
-            FastVecSub((char *)direction, (char *)target, (char *)pos);
-            vec_scale_to_length((char *)direction, (char *)direction, PER_SEC(10));
+            FastVecSub(direction, target, pos);
+            vec_scale_to_length(direction, direction, PER_SEC(10));
             vars->child_slot = -1;
             for (i = 0; i < 6; i++) {
                 if (!g_child_slot_used[i]) {

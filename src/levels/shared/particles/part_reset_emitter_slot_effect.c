@@ -3,6 +3,8 @@
  * functions stay together because they are one compiled object.
  */
 #include "common.h"
+#include "structs/flight_motion.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/point_route.h"
 #include "pvars/space_explosion.h"
@@ -129,8 +131,8 @@ typedef struct {
     /* 0x40 */ u8 unk_40[0x40];
 } SpawnArea;
 
-extern SpawnArea *g_feltzin_enemy_table __attribute__((sda));
-extern FeltzinChallengeState g_feltzin_challenge_state;
+extern SpawnArea *g_spheres_l05 __attribute__((sda));
+extern FeltzinChallengeState g_level_challenge_state_l05;
 
 /* Starts a moby at a random place in the area of the current challenge, very small at first. */
 void moby_init_effect_from_table(Moby *moby)
@@ -141,9 +143,9 @@ void moby_init_effect_from_table(Moby *moby)
 
     moby->state = 1;
     moby->flags = moby->flags | MOBY_OWN_MATRIX;
-    *(int *)(moby_get_motion_data(moby) + 0x148) = 1;
+    moby_get_motion_data(moby)->max_health = 1;
     moby_init_spawned_sub_object(moby, 1);
-    area = g_feltzin_enemy_table + g_feltzin_challenge_state.count;
+    area = g_spheres_l05 + g_level_challenge_state_l05.count;
     vars->timer = 120;
     vars->sound_1C0 = -1;
     vars->sound_1C4 = -1;
@@ -394,11 +396,10 @@ void effect_set_enabled(Moby *moby, int enabled)
 
 #define EXPLOSION_CLASS 4458
 
-extern char g_camera_l05_position[];
+extern CameraSystem g_camera_l05;
 /* KEPT: called with two arguments; the function itself takes only the moby. */
 extern void part_spawn_large_explosion(void *moby, void *up);
 
-#define CAMERA ((CameraState *)(g_camera_l05_position - 0x140))
 
 /* Makes an explosion that faces the camera, with a flash when it is in view within 128 units. With shake the camera
    shakes within 48 units. Returns the moby, or 0 when there is none left. */
@@ -417,7 +418,7 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
         moby->state = 0;
         qcopy(moby->position, position);
         moby->position[3] = 1.0f;
-        FastVecSub(to_camera, g_camera_l05_position, moby->position);
+        FastVecSub(to_camera, g_camera_l05.pos, moby->position);
         vec_scale_to_length(to_camera, to_camera, 1.0f);
         gravity_get_up_direction(moby->position, up, 1);
         qcopy(moby->rot_rows[0], to_camera);
@@ -444,19 +445,19 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             vars->flash_frames = 10;
             vars->flash_step = 0.1f;
-            if ((fast_vec_dist(position, g_camera_l05_position) < 48.0f) && shake) {
-                CameraState *camera = CAMERA;
+            if ((fast_vec_dist(position, g_camera_l05.pos) < 48.0f) && shake) {
+                CameraSystem *camera = ((CameraState *)&g_camera_l05);
 
-                camera->view.shake_timer = 0;
-                camera->view.shake_duration = 40;
-                camera->view.shake = 0.075f;
+                camera->shake[0].frames_max = 0;
+                camera->shake[0].frames = 40;
+                camera->shake[0].amplitude = 0.075f;
             }
             /* BUG: has_flash was set to 0 just above, so this never runs. */
             if (vars->has_flash) {
-                FastVecSub(from_camera, moby->position, g_camera_l05_position);
+                FastVecSub(from_camera, moby->position, g_camera_l05.pos);
                 vec_scale_to_length(from_camera, from_camera, 1.0f);
                 /* Whether it is within 26 degrees of the middle of the screen. */
-                if ((PI / 2) - FastArcSin(FastVecDot(from_camera, CAMERA->forward)) < DEG(26)) {
+                if ((PI / 2) - FastArcSin(FastVecDot(from_camera, g_camera_l05.matrix[0])) < DEG(26)) {
                     vars->has_flash = 1;
                 } else {
                     vars->has_flash = 0;
@@ -471,12 +472,6 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
     return moby;
 }
 
-/* The own data of an effect that is drawn for a while. */
-typedef struct {
-    /* 0x00 */ s16 timer;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 timer_2;
-} TimedEffect;
 
 extern int ref_L05_00424C88_00; /* linker name; the function that draws the effect (assumed) */
 extern void ref_L05_00424C88_01(void *draw, void *moby); /* linker name; a gfx_add_draw_callback function */

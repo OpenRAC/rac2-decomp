@@ -2,10 +2,10 @@
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
 
-typedef struct {Vec4 corners[4];u32 colors[4];Vec4 uv[2];u64 state[4];} SurfacePacket;
 extern void mat_build_basis_from_vecs(void *,void *,void *);
 /* Retail translates the matrix along its first axis by the incoming f12 value. */
 extern void moby_add_scaled_vec_to_offset(char *,float);
@@ -15,7 +15,7 @@ extern void part_l03_init_effect_record(unsigned char *,int,int,int);
 void gfx_draw_scrolling_surface_quad(void *argument)
 {
     Moby *object=argument;
-    SurfacePacket packet;
+    WorldQuad packet;
     float matrix[16];
     Vec4 transformed,source;
     char *state=object->pvars;
@@ -33,14 +33,14 @@ void gfx_draw_scrolling_surface_quad(void *argument)
     case 2:
         texture=math_random_int_range(0,1);
         part_l03_init_effect_record((unsigned char *)&packet,*(int *)((u8 *)state + (0x28+texture*4)),2,(int)0x80808080);
-        packet.uv[0].f[0]=math_random_float_range(0.0f,1.0f-*(float *)((u8 *)state + 8));
-        packet.uv[0].f[1]=math_random_float_range(0.0f,1.0f-*(float *)((u8 *)state + 8));
-        packet.uv[0].f[2]=packet.uv[0].f[0];
-        packet.uv[0].f[3]=packet.uv[0].f[1]+*(float *)((u8 *)state + 8);
-        packet.uv[1].f[0]=packet.uv[0].f[0]+*(float *)((u8 *)state + 8);
-        packet.uv[1].f[1]=packet.uv[0].f[1];
-        packet.uv[1].f[2]=packet.uv[0].f[0]+*(float *)((u8 *)state + 8);
-        packet.uv[1].f[3]=packet.uv[0].f[1]+*(float *)((u8 *)state + 8);
+        packet.uv[0][0]=math_random_float_range(0.0f,1.0f-*(float *)((u8 *)state + 8));
+        packet.uv[0][1]=math_random_float_range(0.0f,1.0f-*(float *)((u8 *)state + 8));
+        packet.uv[1][0]=packet.uv[0][0];
+        packet.uv[1][1]=packet.uv[0][1]+*(float *)((u8 *)state + 8);
+        packet.uv[2][0]=packet.uv[0][0]+*(float *)((u8 *)state + 8);
+        packet.uv[2][1]=packet.uv[0][1];
+        packet.uv[3][0]=packet.uv[0][0]+*(float *)((u8 *)state + 8);
+        packet.uv[3][1]=packet.uv[0][1]+*(float *)((u8 *)state + 8);
         break;
     case 3:
         texture=(*(int *)((u8 *)state + 0x0C)/ *(int *)((u8 *)state + 0x3C))%3;

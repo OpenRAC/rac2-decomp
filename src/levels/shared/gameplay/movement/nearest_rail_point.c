@@ -11,10 +11,10 @@
 #include "structs/vector.h"
 
 typedef struct { Vec4 sphere; int *path; int mode; int pad[2]; } RailEntry;
-extern RailEntry *g_rail_table[] __attribute__((sda));
+extern RailEntry *g_rails_l00[] __attribute__((sda));
 extern int g_rail_count[] __attribute__((sda));
 
-#define RAILS (g_rail_table[0])
+#define RAILS (D_L00_001B16C0[0])
 
 /* Find an eligible nearby path and return its projection and owner metadata. */
 int nearest_rail_point(Vec4 *source, void **pathOut, Vec4 *destination,

@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "pvars/damosel_triggered_mover.h"
 #include "pvars/fireball.h"
@@ -23,7 +26,7 @@ extern float g_fireball_size_factor __attribute__((sda));
 /* Creates a bouncing fireball (moby class 3998) at a position with a given direction, owner and strength, and returns it. */
 char *fireball_spawn(int owner, char *position, char *velocity, int value, float scale, float extra)
 {
-    Moby *object = CreateMoby(0xf9e /* moby class 3998 */);
+    Moby *object = CreateMoby(MOBY_CLASS_FIREBALL);
     FireballVars *state;
     float angle;
     float size_factor;
@@ -59,13 +62,13 @@ typedef union { int i; float f; } Word;
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[];
 
-extern Cuboid *g_waypoint_table MACRO_ADDR;
-extern u8 *g_moby_l18_table;
-extern int g_hero_l18_attached_flag NOT_SDA;
+extern Cuboid *g_cuboids_l18 MACRO_ADDR;
+extern Moby *g_moby_pool_start_l18;
+extern CameraSystem g_camera_l18 NOT_SDA;
 extern void moby_set_state(void *,int,int);
 extern void DeleteMoby(void *);
 extern void moby_mark_table_entry_flagged(int);
-extern void *moby_get_hit(void *,int,int);
+extern Impact *moby_get_hit(void *,int,int);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern float math_move_angle_toward_target(float,float,float);
@@ -93,27 +96,27 @@ void triggered_l18_mover_update(Moby *obj)
         vec_copy(state->start_position, obj->position);
         vec_copy(state->start_rotation, obj->rot);
         if (g_level_l18_checkpoint.mobys.gone[state->linked_moby] ||
-            ((*(&obj->mission))!=255 && (*((u8 *)((u8 *)state)+0x92)) && (g_moby_group_flags[(*(&obj->mission))+g_current_map_index*16]&128)) ||
+            ((*(&obj->mission))!=255 && (*((u8 *)(state)+0x92)) && (g_moby_group_flags[(*(&obj->mission))+g_current_map_index*16]&128)) ||
             (state->region!=-1 && coll_point_inside_region(g_hero.motion.pos,state->region))) {
-            qcopy_nc(obj->position,g_waypoint_table[state->target_cuboid].position);
-            qcopy_nc(obj->rot,g_waypoint_table[state->target_cuboid].rotation);
+            qcopy_nc(obj->position,g_cuboids_l18[state->target_cuboid].position);
+            qcopy_nc(obj->rot,g_cuboids_l18[state->target_cuboid].rotation);
             obj->flags|=2;
-            if (!(*((u8 *)((u8 *)state)+0x91))) { DeleteMoby(obj); return; }
+            if (!(*((u8 *)(state)+0x91))) { DeleteMoby(obj); return; }
             moby_set_state(obj,3,-1);
         } else moby_set_state(obj,1,-1);
         break;
     case 1:
         if (!(*(&obj->command)) && !flag_is_third_pending_set(obj) && state->linked_moby!=-1 &&
-            (*((u8 *)(g_moby_l18_table+state->linked_moby*256)+0x20))!=254 &&
-            (*((u8 *)(g_moby_l18_table+state->linked_moby*256)+0x20))!=253 &&
-            !((*(&obj->mission))!=255 && (*((u8 *)((u8 *)state)+0x92)) && (g_moby_group_flags[(*(&obj->mission))+g_current_map_index*16]&128)) &&
+            (*&g_moby_pool_start_l18[state->linked_moby].state)!=254 &&
+            (*&g_moby_pool_start_l18[state->linked_moby].state)!=253 &&
+            !((*(&obj->mission))!=255 && (*((u8 *)(state)+0x92)) && (g_moby_group_flags[(*(&obj->mission))+g_current_map_index*16]&128)) &&
             (state->region==-1 || !coll_point_inside_region(g_hero.motion.pos,state->region))) goto effects;
-        if (state->linked_moby_2!=-1) (*((u8 *)(g_moby_l18_table+state->linked_moby_2*256)+0xBC))=1;
-        if ((*((u8 *)((u8 *)state)+0x93))) moby_mark_table_entry_flagged((*(&obj->mission)));
+        if (state->linked_moby_2!=-1) (*&g_moby_pool_start_l18[state->linked_moby_2].command)=1;
+        if ((*((u8 *)(state)+0x93))) moby_mark_table_entry_flagged((*(&obj->mission)));
         moby_set_state(obj,2,-1);
     effects:
-        if (!(*((u8 *)((u8 *)state)+0x91)) && moby_get_hit(obj,0x40000,0)) {
-            if (state->linked_moby_2!=-1) (*((u8 *)(g_moby_l18_table+state->linked_moby_2*256)+0xBC))=1;
+        if (!(*((u8 *)(state)+0x91)) && moby_get_hit(obj,0x40000,0)) {
+            if (state->linked_moby_2!=-1) (*&g_moby_pool_start_l18[state->linked_moby_2].command)=1;
             FastVecAdd(delta,obj->rot_rows[1],obj->rot_rows[2]);
             vec_scale_to_length(delta,delta,1.0f/12.0f);
             FastVecAdd(offset,obj->position,obj->rot_rows[2]);
@@ -123,7 +126,7 @@ void triggered_l18_mover_update(Moby *obj)
             (*(&obj->in_view))=0;
             obj->collision=0;
             if (obj->oclass==0x10ED /* moby class 4333 */) PlayMobySound(0,0,obj);
-            if ((*((u8 *)((u8 *)state)+0x93))) moby_mark_table_entry_flagged((*(&obj->mission)));
+            if ((*((u8 *)(state)+0x93))) moby_mark_table_entry_flagged((*(&obj->mission)));
             moby_set_state(obj,2,-1);
         }
         (*(&obj->hit_slot))=255;
@@ -134,17 +137,17 @@ void triggered_l18_mover_update(Moby *obj)
         if (state->progress>1) state->progress=1;
         ease=1.0f-FastCos(state->progress*PI);
         ease*=0.5f;
-        FastVecSub(delta,g_waypoint_table[state->target_cuboid].position,state->start_position);
+        FastVecSub(delta,g_cuboids_l18[state->target_cuboid].position,state->start_position);
         FastVecScale(delta,delta,ease);
         FastVecAdd(obj->position,state->start_position,delta);
-        (((Word *)(&obj->rot[2]))->f)=math_move_angle_toward_target(state->start_rotation[2],g_waypoint_table[state->target_cuboid].rotation[2],ease);
-        (((Word *)(&obj->rot[1]))->f)=math_move_angle_toward_target(state->start_rotation[1],g_waypoint_table[state->target_cuboid].rotation[1],ease);
-        (((Word *)obj->rot)->f)=math_move_angle_toward_target(state->start_rotation[0],g_waypoint_table[state->target_cuboid].rotation[0],ease);
+        (((Word *)(&obj->rot[2]))->f)=math_move_angle_toward_target(state->start_rotation[2],g_cuboids_l18[state->target_cuboid].rotation[2],ease);
+        (((Word *)(&obj->rot[1]))->f)=math_move_angle_toward_target(state->start_rotation[1],g_cuboids_l18[state->target_cuboid].rotation[1],ease);
+        (((Word *)obj->rot)->f)=math_move_angle_toward_target(state->start_rotation[0],g_cuboids_l18[state->target_cuboid].rotation[0],ease);
         if (state->progress>=1) moby_set_state(obj,3,-1);
         break;
     case 3:
-        if (state->linked_moby_2!=-1 && (*((u8 *)(g_moby_l18_table+state->linked_moby_2*256)+0xBC))) break;
-        if ((*((u8 *)((u8 *)state)+0x90))) { g_hero_l18_attached_flag=0; hero_detach_from_object(0); }
+        if (state->linked_moby_2!=-1 && (*&g_moby_pool_start_l18[state->linked_moby_2].command)) break;
+        if ((*((u8 *)(state)+0x90))) { g_camera_l18.in_water=0; hero_detach_from_object(0); }
         obj->flags|=2;
         break;
     }

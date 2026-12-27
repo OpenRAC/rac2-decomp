@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,17 +14,17 @@
 #include "game/particles.h"
 #include "globals/setting_slot_entry.h"
 
-extern int g_shot_record_last_alloc __attribute__((sda));
+extern int g_health_drain_attacker_l00 __attribute__((sda));
 
 /* Allocates a record and tags it released-empty; returns it, or zero when the allocation failed. */
 void *shot_alloc_record(int unused)
 {
-    Moby *p = (char *)CreateMoby(0x1136);
+    Moby *p = (char *)CreateMoby(MOBY_CLASS_PART_ATTACHED_GLOW_EFFECTS);
 
     if (p != 0) {
         int v = 0xFF;
 
-        g_shot_record_last_alloc = (int)p;
+        g_health_drain_attacker_l00 = (int)p;
         p->state = 1;
         p->draw_dist = v;
         p->update_dist = v;
@@ -38,81 +41,81 @@ typedef struct {
 
 typedef struct { SettingRow rows[238]; } SettingsBank;
 
-extern SettingSlotEntry g_setting_slot_table[30];
-extern SettingsBank g_shot_settings_bank;
+extern SettingSlotEntry g_health_drain_slots_l00[30];
+extern SettingsBank g_health_drain_table_l00;
 
 /* Sets up the shot tables at level start: clears 30 slots and fills in default values for two copies of 119 table rows. */
 void shot_init_tables(void) {
     int i;
 
     for (i = 29; i >= 0; i--)
-        g_setting_slot_table[i].active = 0;
-    g_shot_record_last_alloc = 0;
+        g_health_drain_slots_l00[i].active = 0;
+    g_health_drain_attacker_l00 = 0;
     shot_alloc_record(0);
     for (i = 119; i < 238; i++) {
-        g_shot_settings_bank.rows[i - 119].multiplier = 1.0f;
-        g_shot_settings_bank.rows[i].multiplier = 1.0f;
+        g_health_drain_table_l00.rows[i - 119].multiplier = 1.0f;
+        g_health_drain_table_l00.rows[i].multiplier = 1.0f;
     }
-    g_shot_settings_bank.rows[30].amount = 2.0f;
-    g_shot_settings_bank.rows[30].scale = 0.67f;
-    g_shot_settings_bank.rows[30].kind = 4;
-    g_shot_settings_bank.rows[60].amount = 2.0f;
-    g_shot_settings_bank.rows[60].scale = 0.67f;
-    g_shot_settings_bank.rows[60].kind = 4;
-    g_shot_settings_bank.rows[23].amount = 10.0f;
-    g_shot_settings_bank.rows[23].scale = 5.00f;
-    g_shot_settings_bank.rows[23].kind = 2;
-    g_shot_settings_bank.rows[66].amount = 10.0f;
-    g_shot_settings_bank.rows[66].scale = 5.00f;
-    g_shot_settings_bank.rows[66].kind = 2;
-    g_shot_settings_bank.rows[41].amount = 1.0f;
-    g_shot_settings_bank.rows[41].scale = 2.00f;
-    g_shot_settings_bank.rows[41].kind = 3;
-    g_shot_settings_bank.rows[64].amount = 1.0f;
-    g_shot_settings_bank.rows[64].scale = 2.00f;
-    g_shot_settings_bank.rows[64].kind = 3;
-    g_shot_settings_bank.rows[24].amount = 2.0f;
-    g_shot_settings_bank.rows[24].scale = 2.00f;
-    g_shot_settings_bank.rows[24].kind = 2;
-    g_shot_settings_bank.rows[67].amount = 2.0f;
-    g_shot_settings_bank.rows[67].scale = 2.00f;
-    g_shot_settings_bank.rows[67].kind = 2;
-    g_shot_settings_bank.rows[31].amount = 1.0f;
-    g_shot_settings_bank.rows[31].scale = 1.00f;
-    g_shot_settings_bank.rows[31].kind = 1;
-    g_shot_settings_bank.rows[61].amount = 1.0f;
-    g_shot_settings_bank.rows[61].scale = 1.00f;
-    g_shot_settings_bank.rows[61].kind = 1;
-    g_shot_settings_bank.rows[149].amount = 10.0f;
-    g_shot_settings_bank.rows[149].scale = 4.00f;
-    g_shot_settings_bank.rows[149].kind = 6;
-    g_shot_settings_bank.rows[179].amount = 10.0f;
-    g_shot_settings_bank.rows[179].scale = 4.00f;
-    g_shot_settings_bank.rows[179].kind = 6;
-    g_shot_settings_bank.rows[142].amount = 10.0f;
-    g_shot_settings_bank.rows[142].scale = 8.00f;
-    g_shot_settings_bank.rows[142].kind = 3;
-    g_shot_settings_bank.rows[185].amount = 10.0f;
-    g_shot_settings_bank.rows[185].scale = 8.00f;
-    g_shot_settings_bank.rows[185].kind = 3;
-    g_shot_settings_bank.rows[160].amount = 2.0f;
-    g_shot_settings_bank.rows[160].scale = 4.00f;
-    g_shot_settings_bank.rows[160].kind = 3;
-    g_shot_settings_bank.rows[183].amount = 2.0f;
-    g_shot_settings_bank.rows[183].scale = 4.00f;
-    g_shot_settings_bank.rows[183].kind = 3;
-    g_shot_settings_bank.rows[143].amount = 6.0f;
-    g_shot_settings_bank.rows[143].scale = 2.00f;
-    g_shot_settings_bank.rows[143].kind = 3;
-    g_shot_settings_bank.rows[186].amount = 6.0f;
-    g_shot_settings_bank.rows[186].scale = 2.00f;
-    g_shot_settings_bank.rows[186].kind = 3;
-    g_shot_settings_bank.rows[150].amount = 1.0f;
-    g_shot_settings_bank.rows[150].scale = 1.00f;
-    g_shot_settings_bank.rows[150].kind = 1;
-    g_shot_settings_bank.rows[180].amount = 1.0f;
-    g_shot_settings_bank.rows[180].scale = 1.00f;
-    g_shot_settings_bank.rows[180].kind = 1;
+    g_health_drain_table_l00.rows[30].amount = 2.0f;
+    g_health_drain_table_l00.rows[30].scale = 0.67f;
+    g_health_drain_table_l00.rows[30].kind = 4;
+    g_health_drain_table_l00.rows[60].amount = 2.0f;
+    g_health_drain_table_l00.rows[60].scale = 0.67f;
+    g_health_drain_table_l00.rows[60].kind = 4;
+    g_health_drain_table_l00.rows[23].amount = 10.0f;
+    g_health_drain_table_l00.rows[23].scale = 5.00f;
+    g_health_drain_table_l00.rows[23].kind = 2;
+    g_health_drain_table_l00.rows[66].amount = 10.0f;
+    g_health_drain_table_l00.rows[66].scale = 5.00f;
+    g_health_drain_table_l00.rows[66].kind = 2;
+    g_health_drain_table_l00.rows[41].amount = 1.0f;
+    g_health_drain_table_l00.rows[41].scale = 2.00f;
+    g_health_drain_table_l00.rows[41].kind = 3;
+    g_health_drain_table_l00.rows[64].amount = 1.0f;
+    g_health_drain_table_l00.rows[64].scale = 2.00f;
+    g_health_drain_table_l00.rows[64].kind = 3;
+    g_health_drain_table_l00.rows[24].amount = 2.0f;
+    g_health_drain_table_l00.rows[24].scale = 2.00f;
+    g_health_drain_table_l00.rows[24].kind = 2;
+    g_health_drain_table_l00.rows[67].amount = 2.0f;
+    g_health_drain_table_l00.rows[67].scale = 2.00f;
+    g_health_drain_table_l00.rows[67].kind = 2;
+    g_health_drain_table_l00.rows[31].amount = 1.0f;
+    g_health_drain_table_l00.rows[31].scale = 1.00f;
+    g_health_drain_table_l00.rows[31].kind = 1;
+    g_health_drain_table_l00.rows[61].amount = 1.0f;
+    g_health_drain_table_l00.rows[61].scale = 1.00f;
+    g_health_drain_table_l00.rows[61].kind = 1;
+    g_health_drain_table_l00.rows[149].amount = 10.0f;
+    g_health_drain_table_l00.rows[149].scale = 4.00f;
+    g_health_drain_table_l00.rows[149].kind = 6;
+    g_health_drain_table_l00.rows[179].amount = 10.0f;
+    g_health_drain_table_l00.rows[179].scale = 4.00f;
+    g_health_drain_table_l00.rows[179].kind = 6;
+    g_health_drain_table_l00.rows[142].amount = 10.0f;
+    g_health_drain_table_l00.rows[142].scale = 8.00f;
+    g_health_drain_table_l00.rows[142].kind = 3;
+    g_health_drain_table_l00.rows[185].amount = 10.0f;
+    g_health_drain_table_l00.rows[185].scale = 8.00f;
+    g_health_drain_table_l00.rows[185].kind = 3;
+    g_health_drain_table_l00.rows[160].amount = 2.0f;
+    g_health_drain_table_l00.rows[160].scale = 4.00f;
+    g_health_drain_table_l00.rows[160].kind = 3;
+    g_health_drain_table_l00.rows[183].amount = 2.0f;
+    g_health_drain_table_l00.rows[183].scale = 4.00f;
+    g_health_drain_table_l00.rows[183].kind = 3;
+    g_health_drain_table_l00.rows[143].amount = 6.0f;
+    g_health_drain_table_l00.rows[143].scale = 2.00f;
+    g_health_drain_table_l00.rows[143].kind = 3;
+    g_health_drain_table_l00.rows[186].amount = 6.0f;
+    g_health_drain_table_l00.rows[186].scale = 2.00f;
+    g_health_drain_table_l00.rows[186].kind = 3;
+    g_health_drain_table_l00.rows[150].amount = 1.0f;
+    g_health_drain_table_l00.rows[150].scale = 1.00f;
+    g_health_drain_table_l00.rows[150].kind = 1;
+    g_health_drain_table_l00.rows[180].amount = 1.0f;
+    g_health_drain_table_l00.rows[180].scale = 1.00f;
+    g_health_drain_table_l00.rows[180].kind = 1;
 }
 
 typedef float Vector[4] __attribute__((aligned(16)));
@@ -141,9 +144,8 @@ typedef struct ProjectileState {
     /* 0x54 */ int handle;
 } ProjectileState;
 
-extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
-extern float g_camera_l00_position[4]; /* camera position */
-extern float g_hero_l00_position[4];    /* collision hit point */
+extern CameraSystem g_camera_l00;
+extern CollisionHit g_collision_hit_l00;
 extern char g_shot_history_points[];
 extern char g_homing_moby_index_list[] MACRO_ADDR;
 
@@ -168,7 +170,7 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
             g_shot_record_next_index = 0;
         s->index = g_shot_record_next_index;
         g_shot_record_next_index = (g_shot_record_next_index + 1) % 32;
-        scale = (&g_weapon_l00_table[g_targeted_weapon_index])->shot_speed * (1.0f / 60.0f);
+        scale = (&g_weapon_table_l00[g_targeted_weapon_index])->shot_speed * (1.0f / 60.0f);
         qcopy(m->position, position);
         if (target) {
             FastVecScale(offset, target->rot_rows[2], height);
@@ -178,15 +180,15 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
         }
 
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-            qcopy(m->rot_rows[0], g_cam_follow_matrix[0]);
-            qcopy(m->rot_rows[1], g_cam_follow_matrix[1]);
-            qcopy(m->rot_rows[2], g_cam_follow_matrix[2]);
-            qcopy(m->position, g_camera_l00_position);
-            FastVecScale(offset, g_cam_follow_matrix[2], -0.2f);
+            qcopy(m->rot_rows[0], g_camera_l00.matrix[0]);
+            qcopy(m->rot_rows[1], g_camera_l00.matrix[1]);
+            qcopy(m->rot_rows[2], g_camera_l00.matrix[2]);
+            qcopy(m->position, g_camera_l00.pos);
+            FastVecScale(offset, g_camera_l00.matrix[2], -0.2f);
             FastVecAdd(m->position, m->position, offset);
-            FastVecScale(tmp1, g_cam_follow_matrix[1], -0.25f);
+            FastVecScale(tmp1, g_camera_l00.matrix[1], -0.25f);
             FastVecAdd(m->position, m->position, tmp1);
-            FastVecScale(tmp2, g_cam_follow_matrix[0], 0.0f);
+            FastVecScale(tmp2, g_camera_l00.matrix[0], 0.0f);
             FastVecAdd(m->position, m->position, tmp2);
             if (target) {
                 FastVecSub(m->rot_rows[0], aim, m->position);
@@ -195,10 +197,10 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
                 vec_scale_to_length(m->rot_rows[1], m->rot_rows[1], 1.0f);
                 FastVecCross(m->rot_rows[2], m->rot_rows[1], m->rot_rows[0]);
             } else {
-                FastVecScale(tmp3, g_cam_follow_matrix[0], 30.0f);
-                FastVecAdd(tmp3, g_camera_l00_position, tmp3);
-                if (CollLine(g_camera_l00_position, tmp3, 0, g_hero.moby, 0))
-                    qcopy(tmp3, g_hero_l00_position);
+                FastVecScale(tmp3, g_camera_l00.matrix[0], 30.0f);
+                FastVecAdd(tmp3, g_camera_l00.pos, tmp3);
+                if (CollLine(g_camera_l00.pos, tmp3, 0, g_hero.moby, 0))
+                    qcopy(tmp3, g_collision_hit_l00.point.f);
                 FastVecSub(tmp4, tmp3, m->position);
                 vec_scale_to_length(m->rot_rows[0], tmp4, 1.0f);
                 FastVecCross(m->rot_rows[1], m->rot_rows[0], g_hero.moby->rot_rows[2]);
@@ -258,7 +260,7 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
         offset[2] = ((float *)position)[2];
         if (CollLine(offset, position, 0, g_hero.moby, 0)) {
             m->command = 1;
-            qcopy(m->position, g_hero_l00_position);
+            qcopy(m->position, g_collision_hit_l00.point.f);
         }
         moby_get_offset_point(m, g_shot_history_points + s->index * 64);
         refresh_moby_spatial_bounds(m);

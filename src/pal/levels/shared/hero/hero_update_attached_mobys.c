@@ -11,9 +11,9 @@
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
 extern void cancel_hero_item_animation_pal(void);
-extern WeaponRow g_weapon_l01_table[];
+extern WeaponRow g_weapon_table_l01[];
 extern char g_hero[];
-extern char g_hero_attached_moby_buffers[];
+extern char g_item_matrix_buffers_l01[];
 typedef struct MobyModel {
     char pad00[0x10];
     int f10;
@@ -94,11 +94,11 @@ void hero_update_attached_mobys_pal(void)
         Moby **slot = &player->attached[i];
 
         if (*slot) {
-            (*slot)->buffer0 = g_hero_attached_moby_buffers + i * 0xC00;
-            (*slot)->buffer1 = g_hero_attached_moby_buffers + 0x600 + i * 0xC00;
+            (*slot)->buffer0 = g_item_matrix_buffers_l01 + i * 0xC00;
+            (*slot)->buffer1 = g_item_matrix_buffers_l01 + 0x600 + i * 0xC00;
             weapon_id = hero_slot_item_id(0);
             if (weapon_id == player->weapon_id) {
-                weapon = (WeaponRow *)&g_weapon_l01_table[g_item_slot_to_record[weapon_id]].is_weapon;
+                weapon = (WeaponRow *)&g_weapon_table_l01[g_item_slot_to_record[weapon_id]].is_weapon;
                 animation = weapon->fire_anim_arms;
                 if (player->state == 12)
                     animation = weapon->fire_anim_arms_crouch;

@@ -65,7 +65,7 @@ extern unsigned char g_game_flag_table[0x100];
 extern int g_challenge_score_words[2];
 extern int g_player_bolts;
 extern unsigned char g_item_enabled_flags __attribute__((sda));
-extern int g_scene_trigger_flag;
+extern int g_scene_trigger_flag_alt;
 extern int arena_get_challenge_flag_index(int);
 extern int arena_queue_voice_line(char *, int);
 extern int moby_compute_scaled_entry_value_shifted(int);
@@ -76,7 +76,7 @@ extern void value_set_entry_by_index_us2(int, int);
    a1 == 0 and a1 == 1 with no count yet it plays scene 1 or 3 and keeps the hero's word at
    +0x22C8; otherwise it takes scene math_random_int_below(2) + 0x1E, adds the two scores and starts
    module_l00_call_handler_with_arg_4_us2(0x168). For a1 == 10
-   with the once-only byte clear it sets it, starts snd_play_from_global_bank and raises g_scene_trigger_flag. */
+   with the once-only byte clear it sets it, starts snd_play_from_global_bank and raises g_scene_trigger_flag_alt. */
 void arena_start_challenge_result_scene_us2(Moby *moby, int challenge) {
     JobaArenaVars *state = moby->pvars;
     int saved;
@@ -105,7 +105,7 @@ void arena_start_challenge_result_scene_us2(Moby *moby, int challenge) {
         g_item_enabled_flags = 1;
         snd_play_from_global_bank(1, 0, 0);
         value_set_entry_by_index_us2(0x1233, -1);
-        g_scene_trigger_flag = 1;
+        g_scene_trigger_flag_alt = 1;
     }
     g_game_flag_table[arena_get_challenge_flag_index(challenge)] += 1;
     MemcardSave(0, -1);

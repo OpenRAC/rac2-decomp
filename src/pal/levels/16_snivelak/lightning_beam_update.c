@@ -11,11 +11,11 @@
 #include "game/render.h"
 
 
-extern char *g_moby_instance_table;
+extern Moby *g_moby_pool_start_l16;
 
 extern int g_beam_active_flag __attribute__((sda));
 extern int g_beam_done_flag __attribute__((sda));
-extern int g_beam_age_limit __attribute__((sda));
+extern int g_streak_fade_end_l16 __attribute__((sda));
 extern int g_beam_blocked_flag __attribute__((sda));
 extern void start_vendor_beam_pulse_pal(void *);
 extern void streak_effect_update(void *);
@@ -47,7 +47,7 @@ void lightning_l16_beam_update_pal(Moby *object)
     VoicePoolRow *record;
     if (object->state != 0) {
         if (object->state == 1) {
-            target = g_moby_instance_table + state->linked_moby * 256;
+            target = &g_moby_pool_start_l16[state->linked_moby];
             if (target == 0 || target->state == 254 || target->state == 253) {
                 if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
                     clear_link(state);
@@ -102,7 +102,7 @@ active:
     if (state->on_frames) {
         if (g_beam_done_flag == 0)
             streak_effect_update(object);
-        if (g_beam_age_limit < state->on_frames && g_beam_blocked_flag == 0)
+        if (g_streak_fade_end_l16 < state->on_frames && g_beam_blocked_flag == 0)
             gfx_add_draw_callback_third(gfx_draw_electric_beam, object);
     }
 }

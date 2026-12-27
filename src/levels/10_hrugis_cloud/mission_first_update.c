@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/point_light.h"
+#include "moby_classes.h"
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -18,34 +21,32 @@ extern int g_cloud_puff_index __attribute__((sda));
 
 extern u8 g_cloud_puff_data[];
 
-extern void func_00307C68(char *a0, int a1, int a2, int a3, f32 f12, f32 f13, f32 f14);
-
 /* Three func_00307C68(p + 0x10, 11, colour, 1, ...) calls, each colour with a random
-   alpha byte; the first alpha also sets +0x1C of this level's g_cloud_puff_table record. */
-extern int g_mission_progress_flag __attribute__((section(".data")));
+   alpha byte; the first alpha also sets +0x1C of this level's g_point_lights_l10 record. */
+extern int g_player_view_mode_l10 __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, int);
 extern int g_hud_blink_timer_first __attribute__((sda));
 extern int g_hud_blink_timer_second __attribute__((sda));
 extern int g_no_first_completion_flag __attribute__((sda));
-extern int g_mission_completion_counts __attribute__((sda));
+extern int g_feltzin_challenge_data_l10 __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
-extern char *g_moby_base_table;
+extern Moby *g_moby_pool_start_l10;
 extern void *CreateEnergyStrip(void *, void *, int, int, int, int, float, int, int, float, float, float);
 extern void mission_store_completion_counts(void);
 
-extern MissionState g_mission_state;
-extern u8 *g_spot_record_table;
+extern MissionState g_level_challenge_state_l10;
+extern Cuboid *g_spheres_alt;
 extern void hrugis_set_group_states(void *);
 extern void hrugis_finish_mission_reward(void *, int);
 extern void hrugis_reset_mission_state(void *);
 
-extern u8 g_cloud_puff_table[];
+extern PointLight g_point_lights_l10[];
 
 /* First call: resets the g_mission_initialized block, marks every class-0xF85 moby, spawns 75
    objects and the effect box. Then, until the 0xF85 moby reports done, each timer expiry
-   either closes the g_no_first_completion_flag sequence (with g_mission_completion_counts raised around the
+   either closes the g_no_first_completion_flag sequence (with g_feltzin_challenge_data_l10 raised around the
    MemcardSave call, which returns an int) or restarts state 0 through hrugis_finish_mission_reward. */
 void mission_first_update(Moby *object)
 {
@@ -56,7 +57,7 @@ void mission_first_update(Moby *object)
     int i;
     if (!g_mission_initialized) {
         union { VecQuad q; float f[4]; } av, bv;
-        g_mission_progress_flag = 0;
+        g_player_view_mode_l10 = 0;
         g_mission_initialized = 1;
         g_hud_blink_timer_first = 0;
         g_hud_blink_timer_second = 0;
@@ -66,7 +67,7 @@ void mission_first_update(Moby *object)
         moby_list = level_get_object_list();
         result = level_get_saved_value();
         for (i = 0; i < result; i++) {
-            if (((Moby *)moby_list[i])->oclass == 0xF85 /* moby class 3973 */) entry_spawn_list_objects_with_flag(moby_list[i], 1);
+            if (((Moby *)moby_list[i])->oclass == MOBY_CLASS_HRUGIS_BOSS) entry_spawn_list_objects_with_flag(moby_list[i], 1);
         }
         cloud_destroy_leftover_objects();
         cloud_spawn_objects(75,16);
@@ -75,18 +76,18 @@ void mission_first_update(Moby *object)
         bv.f[0] = 476.13f; bv.f[1] = 415.41f; bv.f[2] = 502.79f;
         CreateEnergyStrip(&av, &bv, 1, 2000000, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402f, 1.12225f);
     }
-    target_moby = level_find_object_by_class_id(0xF85 /* moby class 3973 */);
+    target_moby = level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BOSS);
     result = target_moby ? group_count_alive(target_moby) : 0;
     if (!result) {
         entry_init_all_registered();
         if (g_no_first_completion_flag) {
             if (fast_dec_word_timer(&vars->timer_58)) {
                 *(int *)((char *)vars + 0x58) = 10;
-                g_mission_completion_counts++;
+                g_feltzin_challenge_data_l10++;
                 mission_store_completion_counts();
                 MemcardSave(0,-1);
-                g_mission_completion_counts--;
-                moby_set_flag_bit(g_moby_base_table + *(int *)((char *)vars + 0x2C) * 256,1);
+                g_feltzin_challenge_data_l10--;
+                moby_set_flag_bit(&g_moby_pool_start_l10[*(int *)((char *)vars + 0x2C)],1);
                 g_state_frame_count = 0;
                 g_no_first_completion_flag = 0;
                 hero_set_state_value_c(1);
@@ -112,7 +113,7 @@ void mission_second_update(u8 *moby) {
 
     if (g_mission_initialized == 0) {
         g_mission_initialized = 1;
-        g_mission_state.waiting = 0;
+        g_level_challenge_state_l10.waiting = 0;
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
@@ -126,8 +127,8 @@ void mission_second_update(u8 *moby) {
                 break;
             case 0xF93 /* moby class 3987 */:
                 entry_spawn_list_objects_with_flag(current, 1);
-                moby_scatter_group_on_radius(moby_list[i], g_spot_record_table + g_mission_state.idx * 128 + 0x30, 64.0f);
-                moby_set_group_random_push(moby_list[i], g_spot_record_table + g_mission_state.idx * 128 + 0x30, 64.0f);
+                moby_scatter_group_on_radius(moby_list[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
+                moby_set_group_random_push(moby_list[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
                 hrugis_set_group_states(moby_list[i]);
                 break;
             }
@@ -135,12 +136,12 @@ void mission_second_update(u8 *moby) {
         cloud_destroy_leftover_objects();
         cloud_spawn_objects(0x2D, 12);
     }
-    target_moby = level_find_object_by_class_id(0xF93 /* moby class 3987 */);
+    target_moby = level_find_object_by_class_id(MOBY_CLASS_FLYING_ENEMY_4);
     targets_left = target_moby ? group_count_alive(target_moby) : 0;
     if (targets_left == 0) {
         hrugis_finish_mission_reward(moby, 1);
     }
-    if (list_count_ready_objects(level_find_object_by_class_id(0xCBE /* moby class 3262 */)) == 0) {
+    if (list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BEAM)) == 0) {
         FadeToBlack(0x1E);
         hero_set_state_value_c(0);
         hrugis_reset_mission_state(moby);
@@ -177,12 +178,12 @@ void cloud_puff_startup_update(u8 *moby) {
 }
 
 /* The cloud puff's burst: three layers of particles at the object's position, coloured
-   0x800000, 0x808080 and 0x804040 under random alphas, then the entry of g_cloud_puff_table
+   0x800000, 0x808080 and 0x804040 under random alphas, then the entry of g_point_lights_l10
    named by g_cloud_puff_index takes half of a value for the first alpha at +0x1C. */
 void part_spawn_cloud_puff_burst(u8 *object)
 {
     int alpha;
-    u8 *entry;
+    PointLight *entry;
 
     alpha = math_random_int_range(1, 0x80) << 24;
     object += 0x10;
@@ -192,6 +193,6 @@ void part_spawn_cloud_puff_burst(u8 *object)
                   math_random_angle());
     gfx_draw_billboard_quad(object, 0xB, (math_random_int_range(0, 0x80) << 24) | 0x804040, 1,
                   math_random_float_range(8.0f, 17.0f), 0.05f, math_random_angle());
-    entry = g_cloud_puff_table + (g_cloud_puff_index << 5);
-    *(f32 *)(entry + 0x1C) = IntToFloat(alpha >> 24) * 0.5f;
+    entry = &g_point_lights_l10[g_cloud_puff_index];
+    entry->radius = IntToFloat(alpha >> 24) * 0.5f;
 }

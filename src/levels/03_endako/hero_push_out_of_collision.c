@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -6,22 +7,12 @@
 #include "game/hero.h"
 #include "game/camera.h"
 
-/* Collision query output; the push-out loop reads position, normal and point. */
-typedef struct {
-    unsigned char pad_0[0x8];
-    void *moby;
-    unsigned char pad_c[0x4];
-    VecQuad point;
-    VecQuad position;
-    VecQuad normal;
-} CollisionView;
 
-extern unsigned char g_collision_view_buffer[];
-#define HIT ((CollisionView *)g_collision_view_buffer)
+extern CollisionHit g_collision_hit_l03;
 
 /* Field names follow RAC1's hero collision step (hero_collision.c). */
 
-extern int g_hero_l03_block_flag __attribute__((sda));
+extern int g_spherical_world_l03 __attribute__((sda));
 
 extern int coll_test_point(float, void *, int, void *);
 extern int coll_capsule(float, void *, int, void *, float);
@@ -36,14 +27,14 @@ int hero_l03_push_out_of_collision(int mode)
     int facingUp, iteration, hit;
 
     if (g_hero.collision_off_frames) return 1;
-    qcopy(&previous, (VecQuad *)g_hero.motion.pos);
+    qcopy(&previous, g_hero.motion.pos);
     vec_clear_128(&offset);
     if (g_hero.path_constrain_pending) {
         hero_check_timed_condition();
         g_hero.path_constrain_pending = 0;
     }
     facingUp = 0;
-    if (FastVecDot((Vec4A *)&g_hero.rot_matrix[8], (Vec4A *)g_hero.gravity_dir) > -0.92f) facingUp = 1;
+    if (FastVecDot((Vec4A *)&g_hero.rot_matrix[8], g_hero.gravity_dir) > -0.92f) facingUp = 1;
     switch (g_hero.state.control_mode) {
     case HERO_MODE_SWIM:
         break;
@@ -58,7 +49,7 @@ int hero_l03_push_out_of_collision(int mode)
                 cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 5.0f);
             } else if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL || g_hero.ground_tilt_timer) {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, 0.6f);
-            } else if (g_hero_l03_block_flag) {
+            } else if (g_spherical_world_l03) {
                 cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 0.77f);
             } else {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, g_hero.capsule_bottom);
@@ -68,10 +59,10 @@ int hero_l03_push_out_of_collision(int mode)
         }
         break;
     }
-    FastVecAdd((VecQuad *)g_hero.motion.pos, (VecQuad *)g_hero.motion.pos, &offset);
+    FastVecAdd((VecQuad *)g_hero.motion.pos, g_hero.motion.pos, &offset);
     for (iteration = 0; iteration < 8; ++iteration) {
         if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-            if (!coll_test_point(0.45f, (VecQuad *)g_hero.motion.pos, 0xd24, g_hero.moby)) break;
+            if (!coll_test_point(0.45f, g_hero.motion.pos, 0xd24, g_hero.moby)) break;
         } else {
             Hero *player = (((Hero *)&g_hero));
             if (player->gravity_mode || facingUp) {
@@ -89,14 +80,14 @@ int hero_l03_push_out_of_collision(int mode)
                 if (!hit) break;
             }
         }
-        qcopy((VecQuad *)g_hero.motion.pos, &HIT->position);
-        qcopy((VecQuad *)g_hero.wall_contact_normal, &HIT->normal);
-        qcopy((VecQuad *)g_hero.wall_contact_point, &HIT->point);
+        qcopy((VecQuad *)g_hero.motion.pos, &g_collision_hit_l03.pushed.q);
+        qcopy((VecQuad *)g_hero.wall_contact_normal, &g_collision_hit_l03.normal.q);
+        qcopy((VecQuad *)g_hero.wall_contact_point, &g_collision_hit_l03.point.q);
         g_hero.wall_hit = 1;
-        g_hero.coll_hit_moby = HIT->moby;
+        g_hero.coll_hit_moby = (void *)g_collision_hit_l03.moby;
     }
-    FastVecSub((VecQuad *)g_hero.motion.pos, (VecQuad *)g_hero.motion.pos, &offset);
-    FastVecSub(&displacement, (VecQuad *)g_hero.motion.pos, &previous);
+    FastVecSub((VecQuad *)g_hero.motion.pos, g_hero.motion.pos, &offset);
+    FastVecSub(&displacement, g_hero.motion.pos, &previous);
     if (FastVecLength(&displacement) > g_hero.capsule_radius * 1.5f) {
         if (mode == 15) {
             if (displacement.x > 512.0f) displacement.x = 512.0f;

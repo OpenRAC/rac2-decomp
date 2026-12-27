@@ -12,15 +12,15 @@
  * redundant-insn search"). */
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern s32 g_hero_frozen_flag MACRO_ADDR;
+extern s32 g_target_lock_disabled_l18 MACRO_ADDR;
 extern u8 *shooter_fire_shot(u8 *, s32);
 /* Handles the player grabbing and letting go of a held object, and triggers its pickup effect. */
 void hero_update_held_grab(void)
 {
     Moby *object;
     object = g_hero.moby;
-    if (object->oclass != 0xEC0) {
-        if ((g_pad_state.held & PAD_SQUARE) && g_hero_frozen_flag == 0 && g_hero.move_lock_timer == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
+    if (object->oclass != MOBY_CLASS_RECEIVER_BOT_2) {
+        if ((g_pad_state.held & PAD_SQUARE) && g_target_lock_disabled_l18 == 0 && g_hero.move_lock_timer == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
             g_hero.item_anim_active = 1;
             g_hero.item_anim_held = 1;
             if (object->next_seq != 11) {

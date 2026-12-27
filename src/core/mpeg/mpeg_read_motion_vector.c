@@ -12,9 +12,7 @@ extern void mpeg_read_motion_vector(void *, int *, int *, int, int, int, int, in
 
 extern void mpeg_decode_motion_vector(int *, int, int, int, int);
 
-extern void mpeg_send_ipu_command(MpegDecoder *, unsigned int);
-
-extern int r1_D_00132F70[];
+extern int IpuCommandTable[];
 
 extern void mpeg_wait_ipu_idle(MpegDecoder *);
 
@@ -57,19 +55,19 @@ void mpeg_read_motion_vector(void *decoder_ptr, int *PMV, int *dmvector, int h_r
 /* Sends a command to the video decoder chip and remembers how many bits it will use. */
 void mpeg_send_ipu_command(MpegDecoder *decoder_ptr, unsigned int command) {
     IPU_CMD = command;
-    decoder_ptr->ipu_cmd_status = r1_D_00132F70[command >> 28];
+    decoder_ptr->ipu_cmd_status = IpuCommandTable[command >> 28];
 }
 
 /* rac1-decomp src/core/00125630.c: func_00128590 */
 /* Spins until the VIF1 DMA channel (D_CHCR 0x10002010) reports idle,
-   nudging the IOP via r1_func_0012BCC8 every 5001 spins so a stalled
+   nudging the IOP via mpeg_send_event_one every 5001 spins so a stalled
    stream cannot deadlock. Same wait loop documented on mpeg_peek_bits. */
 void mpeg_wait_ipu_idle(MpegDecoder *decoder_ptr) {
     int counter = 0;
 
     while ((((int)IPU_CTRL) & 0x80004000) == 0x80000000) {
         if (counter++ >= 0x1389) {
-            r1_func_0012BCC8((int)decoder_ptr->mpeg);
+            mpeg_send_event_one((int)decoder_ptr->mpeg);
             counter = 0;
         }
     }
@@ -79,7 +77,7 @@ void mpeg_wait_ipu_idle(MpegDecoder *decoder_ptr) {
 /*
  * IPU wait: the same spin as mpeg_wait_ipu_idle, while IPU_CMD (0x10002000,
  * read as a 64-bit word) is negative (busy) and IPU_CTRL (0x10002010)
- * bit 0x4000 is clear, kicking r1_func_0012BCC8 every 5001 spins. Returns
+ * bit 0x4000 is clear, kicking mpeg_send_event_one every 5001 spins. Returns
  * the raw 64-bit IPU_CMD word; mpeg_peek_bits and mpeg_skip_bits narrow it
  * with dsll32/dsra32, so the return type is `long`.
  *
@@ -94,7 +92,7 @@ long mpeg_wait_ipu_command_done(MpegDecoder *decoder_ptr) {
     int counter = 0;
     while ((v = ((long)IPU_CMD64)) < 0 && (((int)IPU_CTRL) & 0x4000) == 0) {
         if (counter++ >= 0x1389) {
-            r1_func_0012BCC8((int)decoder_ptr->mpeg);
+            mpeg_send_event_one((int)decoder_ptr->mpeg);
             counter = 0;
         }
     }

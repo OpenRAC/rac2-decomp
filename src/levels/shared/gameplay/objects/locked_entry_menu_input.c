@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "enums/game_mode.h"
 #include "structs/pad.h"
 #include "game/audio.h"
 #include "game/save.h"
 
-extern int g_hud_timer_table_base[] __attribute__((sda));
+extern UiState *g_ui_alt[] __attribute__((sda));
 extern int g_feltzin_intro_done __attribute__((sda));
 extern int g_feltzin_menu_opened __attribute__((sda));
 extern int g_feltzin_needs_reset __attribute__((sda));
@@ -23,7 +24,7 @@ int LockedEntryMenuInput(void)
 {
     unsigned int buttons;
 
-    if (g_hud_timer_table_base[0] && !g_feltzin_menu_opened) {
+    if (g_ui_alt[0] && !g_feltzin_menu_opened) {
         level_store_value_pair(0, ref_L05_0041ED18_00);
         g_feltzin_intro_done = 0;
         g_feltzin_menu_opened = 1;

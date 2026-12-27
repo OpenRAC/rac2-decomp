@@ -1,5 +1,7 @@
 /* crate_update_pal, the PAL copy of CrateUpdate: the same C, where rename UpdateCrateStackMotion becomes UpdateCrateStackMotion_pal; rename DestroyCrate becomes DestroyCrate_pal; rename crate_drop_loot becomes crate_drop_loot_pal; wrap math_random_float_range(5.0f, 15.0f) (({e}) * 5.0f + 2.0f) * 0.16; wrap math_random_float_range(5.0f, 15.0f) (({e}) * 5.0f + 2.0f) * 0.16. */
 #include "common.h"
+#include "structs/impact.h"
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -13,7 +15,6 @@
  * (OpenRAC/rac1-decomp, src/overlays/shared/morphoray_chicken_and_drones.c, GPL-3.0).
  * States: 0 initialize, 1 process hits, 2 class-change cooldown, 3 broken, 4 reactivation delay,
  * 5 detonation countdown, 6 wait to respawn. */
-typedef Moby CrateMoby;
 
 /* The hit message moby_get_hit returns. */
 typedef struct {
@@ -39,7 +40,7 @@ typedef struct {
     int fA8;                    /* 0xA8 */
     int flags;                  /* 0xAC: 0xC runs the stack motion, clear bit 0 attaches to the ground */
     char padB0[4];
-    int frame;                  /* 0xB4: g_game_time when last updated */
+    int frame;                  /* 0xB4: g_level_frame_count when last updated */
     long long savedColor;       /* 0xB8 */
     char padC0[6];
     short fC6;                  /* 0xC6 */
@@ -63,7 +64,7 @@ typedef struct {
     char pad24[0xC];
 } __attribute__((aligned(16))) CrateBurst;
 
-extern int g_game_time MACRO_ADDR;   /* the frame counter */
+extern int g_level_frame_count MACRO_ADDR;   /* the frame counter */
 extern char g_nearby_mobys[];
 
 extern void UpdateCrateStackMotion_pal(Moby *);
@@ -79,12 +80,12 @@ void crate_update_pal(Moby *moby)
     float position[4] __attribute__((aligned(16)));
     Moby *found;
     CrateVars *vars = moby->pvars;
-    CrateHit *hit;
+    Impact *hit;
     int touched;
     CrateColl *coll = &vars->coll;
 
     if (vars->flags & 0xC) {
-        if (vars->frame != g_game_time) {
+        if (vars->frame != g_level_frame_count) {
             UpdateCrateStackMotion_pal(moby);
         }
     }
@@ -143,10 +144,10 @@ void crate_update_pal(Moby *moby)
             moby->state = 5;
             break;
         }
-        if (hit != 0 && hit->f2C > 0.0f) {
+        if (hit != 0 && hit->damage > 0.0f) {
             int do_hit = 1;
 
-            if (moby->oclass == 0x1F6 && !(hit->flags & 0x20000)) {
+            if (moby->oclass == MOBY_CLASS_METAL_CRATE && !(hit->flags & 0x20000)) {
                 do_hit = 0;
             }
             if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE) {
@@ -160,7 +161,7 @@ void crate_update_pal(Moby *moby)
                 do_hit = 0;
             }
             if (do_hit) {
-                DestroyCrate_pal(moby, moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE, hit);
+                DestroyCrate_pal(moby, moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE, (CrateHit *)hit);
                 crate_drop_loot_pal(moby);
             }
             moby->hit_slot = 255;

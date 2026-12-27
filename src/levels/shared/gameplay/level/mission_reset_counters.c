@@ -5,14 +5,12 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/text.h"
-extern char g_mission_state[];
+extern char g_level_challenge_state_l10[];
 extern ShipItem g_ship_items_l10[];
-extern int g_selected_mission_kind __attribute__((sda));
 extern int g_mission_initialized __attribute__((sda));
 extern char *g_hud_blink_moby __attribute__((sda));
 extern void *g_gate_first __attribute__((sda));
 extern void *g_gate_second __attribute__((sda));
-extern int g_kind_choosing_flag __attribute__((sda));
 extern int g_reward_active_flag __attribute__((sda));
 
 /* Resets the mission's shared counters and removes its two temporary objects. */
@@ -21,7 +19,7 @@ void mission_reset_counters(void) {
     int i;
     entry_init_all_registered();
     hero_set_state_value_a(1);
-    state = g_mission_state;
+    state = g_level_challenge_state_l10;
     *(int *)(state + 0x28) = 100;
     *(int *)(state + 0x10) = 0;
     *(int *)(state + 0xC) = 0;

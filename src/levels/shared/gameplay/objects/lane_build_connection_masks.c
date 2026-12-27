@@ -64,7 +64,7 @@ void lane_build_connection_masks(Moby *obj) {
                     s32 count0 ;
                     f32 *scan0;
                     limit_first = 1.0f;
-                    mask_first = (s32)(1u << j);
+                    mask_first = (s32)(1 << j);
                     distances[3] = last_distance;
                     scan0 = &distances[0];
                     count0 = 1;
@@ -79,7 +79,7 @@ void lane_build_connection_masks(Moby *obj) {
                 k = 2;
                 do {
                     if (distances[k] < 1.0f) {
-                        *(s32 *)((( *(s32 *)lane_a) << 4) + (s32)lane_a + 0xC) |= (s32)(1u << j);
+                        *(s32 *)((( *(s32 *)lane_a) << 4) + (s32)lane_a + 0xC) |= (s32)(1 << j);
                     }
                     k++;
                 } while (k < 4);

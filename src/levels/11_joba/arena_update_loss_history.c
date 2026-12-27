@@ -1,12 +1,13 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
 #include "game/audio.h"
 #include "game/math.h"
 
-extern u8 *g_group_id_lists[];
-extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
+extern u8 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
 extern void joba_boss_start_random_action(u8 *, int, float, float);
 /* Tallies the group's living members and their health, records the losses in
  * the four-slot history and stores their weighted sum at 0x14C. Built with -g:
@@ -20,7 +21,8 @@ void arena_update_loss_history(Moby *object)
     int active, i, slot, kind;
     float total, weights, energy, motion;
     Moby *member;
-    u8 *detail, *members;
+    u8 *detail;
+    Moby *members;
     typedef struct { u8 pad[0x20]; float health; } MemberHealth;
     struct HistoryFields { int count; float energy, motion; int pad; };
     struct StateHistory { u8 pad[0x50]; struct HistoryFields history[4]; };
@@ -29,47 +31,47 @@ void arena_update_loss_history(Moby *object)
     u8 *energies;
     u8 *motions;
     if (state->crowd_list == 255) return;
-    groupList = (short *)g_group_id_lists[state->crowd_list];
+    groupList = (short *)g_moby_group_lists_l11[state->crowd_list];
     if (groupList == 0) return;
     list = groupList;
     if (object->state == 9 && object->command == 0) return;
     state->frames = 0;
     active=0; total=0.0f;
-    members=g_moby_l11_table;
+    members=g_moby_pool_start_l11;
     do {
-        member = members + ((*list & 0x7fff) << 8);
+        member = (unsigned char *)&members->bsphere[((*list & 0x7fff)) * 64];
         if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED && member->state != 1) {
             kind = member->oclass;
-            if (kind == 0xd98 /* Joba security robot */) {
+            if (kind == MOBY_CLASS_SECURITY_ROBOT /* Joba security robot */) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
-            } else if (kind == 0xdcf /* Joba smasher robot */) {
+            } else if (kind == MOBY_CLASS_SMASHER_ROBOT /* Joba smasher robot */) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
-            } else if (kind == 0xdf4 /* moby class 3572 */) {
+            } else if (kind == MOBY_CLASS_FLAMETHROWER_ROBOT) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
-            } else if (kind == 0xdf7 /* moby class 3575 */) {
+            } else if (kind == MOBY_CLASS_DRONE) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
-            } else if (kind == 0xdf9 /* Joba fighter */) {
+            } else if (kind == MOBY_CLASS_JOBA_COMBAT_ACTOR /* Joba fighter */) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;
-            } else if (kind == 0xd37 /* moby class 3383 */) {
+            } else if (kind == MOBY_CLASS_FLYING_ENEMY_2) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 state->frames++;
                 if (hp->health > 0.0f) active++;
-            } else if (kind == 0xd4a /* moby class 3402 */) {
+            } else if (kind == MOBY_CLASS_ROTOR_GROUP_STATE) {
                 MemberHealth *hp = member->pvars;
                 active++;
                 total += hp->health;
-            } else if (kind == 0xd4b /* moby class 3403 */) {
+            } else if (kind == MOBY_CLASS_TUMBLE_AND_FIRE_STATES) {
                 MemberHealth *hp = member->pvars;
                 total += hp->health;
                 if (hp->health > 0.0f) active++;

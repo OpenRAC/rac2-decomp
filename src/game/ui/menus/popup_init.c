@@ -9,9 +9,9 @@ extern void *pool_alloc_cell (s32, s32);
 
 extern void popup_init_texts_hidden (s32);
 
-extern char g_popup_derived_arrays[];
+extern char g_circle_menu_icon_data_l04[];
 
-extern s32 g_popup_resource_table;
+extern UiState *g_ui_l04;
 
 extern s32 g_popup_layout_data __attribute__ ((sda));
 
@@ -34,10 +34,10 @@ void popup_init (UiPopup *popup, UiPool *parent)
   popup->row = 0;
   prompt_bar_init (&popup->prompts, parent, &g_popup_layout_data);
   prompt_bar_set_text_offsets (&popup->prompts, 64.0f, -164.0f, 10.0f, 136.0f, 10.0f, 99.0f);
-  sprite_init (&popup->highlight, g_popup_derived_arrays, parent);
+  sprite_init (&popup->highlight, g_circle_menu_icon_data_l04, parent);
   cell = widget_get_colors (&popup->highlight);
   *(s32 *) cell = 0x70FFFEED;
-  sprite_set_image (&popup->highlight, g_popup_resource_table + 0x8710, 214);
+  sprite_set_image (&popup->highlight, (int)g_ui_l04->images, 214);
   popup_init_texts_hidden (popup);
   popup->flag = 0;
 }

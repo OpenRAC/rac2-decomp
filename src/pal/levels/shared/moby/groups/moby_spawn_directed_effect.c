@@ -1,6 +1,7 @@
 /* moby_spawn_directed_effect_pal, the PAL copy of space_shot_spawn: the same C, where the step 1/60 becomes 0.020000001f and the timer takes the 50 Hz scale, stored after the rate. */
 #include "common.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -27,9 +28,9 @@ Moby *moby_spawn_directed_effect_pal(float *pos, float *vec, int param, Moby *pa
     Moby *obj;
 
     if (flag != 0)
-        obj = CreateMoby(0x12D8);
+        obj = CreateMoby(MOBY_CLASS_HOMING_PROJECTILE_4);
     else
-        obj = CreateMoby(0x1173);
+        obj = CreateMoby(MOBY_CLASS_HOMING_PROJECTILE_3);
     if (obj != 0) {
         SpawnState *st;
         float step;

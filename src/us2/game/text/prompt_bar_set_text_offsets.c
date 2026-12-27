@@ -1,18 +1,11 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 
-
-#ifndef RAC2_T_ENTRY_F624A0727
-#define RAC2_T_ENTRY_F624A0727
-#endif
-
-
 extern void *F8b17817c_FUN_003361A8(char *block);
 
 extern char *F8b17817c_FUN_00336968(char *block);
 
 extern void *F8b17817c_FUN_003366D0(char *block);
-
 
 /* Sets where the three text labels sit relative to the bar position. */
 void prompt_bar_set_text_offsets_us2(UiPromptBar *bar, f32 textAX, f32 textAY, f32 textBX, f32 textBY, f32 textCX, f32 textCY) {
@@ -35,7 +28,6 @@ void prompt_bar_set_texts_us2(UiPromptBar *object, unsigned int textA, unsigned 
 /* Measured target: byte-identical across all 27 levels. */
 /* Sets the spacing value used when the button prompt icons are placed. */
 void prompt_bar_set_spacing_us2(UiPromptBar *bar, f32 spacing) { bar->spacing = spacing; }
-
 
 /* Cleans up all pictures and texts of the map screen and gives the screen back. */
 char *map_screen_construct_us2(UiMapScreen *object)

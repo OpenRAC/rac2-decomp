@@ -7,17 +7,6 @@
 
 #include "structs/moby.h"
 #include "pvars/mutant_firefly.h"
-typedef struct State {
-    char pad0[0x114];
-    int f114;
-    char pad118[0x230 - 0x118];
-    int timer230;
-    char pad234[0x238 - 0x234];
-    int timer238;
-    int timer23C;
-    char pad240[0x290 - 0x240];
-    int f290;
-} State;
 
 /* Counts down the moby's timers and fades its colour towards the glow colour or back to dark (PAL: 50 Hz timings). */
 void firefly_update_timers_and_color_pal(Moby *moby)
@@ -44,7 +33,7 @@ void firefly_update_timers_and_color_pal(Moby *moby)
     /* Pack the current colour as 0x80BBGGRR, then blend it towards the target. */
     get_moby_color(moby, &red, &green, &blue);
     {
-        unsigned int alpha_green = (green << 8) | 0x80000000u;
+        unsigned int alpha_green = (green << 8) | 0x80000000;
         unsigned int alpha_blue_green = (blue << 16) | alpha_green;
         color = alpha_blue_green | red;
     }

@@ -7,8 +7,8 @@
 #include "structs/flight_motion.h"
 #include "globals/follower_tuning_entry.h"
 
-extern FollowerTuningEntry *g_follower_tuning_table[] __attribute__((sda));
-extern int g_moby_motion_state_words[];
+extern FollowerTuningEntry *g_spheres[] __attribute__((sda));
+extern int g_level_challenge_state[];
 extern void *part_spawn_ground_effect(void *, unsigned int, unsigned int, unsigned int, s32, float *, float, float, float, s32);
 extern unsigned int scene_get_state_word(void);
 
@@ -27,7 +27,7 @@ void follower_clamp_range_spawn_sparks_pal(Moby *a0)
 
     s2 = moby_get_motion_data(a0);
     if (s2 != 0 && !scene_get_state_word() && follower_get_state(a0) != 2) {
-        s0 = &g_follower_tuning_table[0][g_moby_motion_state_words[0]];
+        s0 = &g_spheres[0][g_level_challenge_state[0]];
         s3 = s0->unk_030;
         FastVecSub(v, a0->position, s3);
         f = FastVecLength(v);

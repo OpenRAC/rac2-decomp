@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/vendor.h"
-extern VendorState g_level_vendor_state;
+extern VendorState g_vendor_menu_state_l00;
 extern int g_purchase_dialog_selection __attribute__((sda));
 extern int g_purchase_dialog_result __attribute__((sda));
 extern void VendorPurchaseDialogUpdate(int *a, int *b);
@@ -13,9 +13,9 @@ void shop_dispatch_purchase_confirm_pal(void)
 {
     int v;
 
-    if (g_level_vendor_state.buy_step == 0)
+    if (g_vendor_menu_state_l00.buy_step == 0)
         return;
-    v = g_level_vendor_state.mode;
+    v = g_vendor_menu_state_l00.mode;
     if (v == 0)
         VendorPurchaseDialogUpdate(&g_purchase_dialog_selection, &g_purchase_dialog_result);
     else if (v == 1)

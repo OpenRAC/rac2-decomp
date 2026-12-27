@@ -6,13 +6,8 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-extern u8 *g_moby_l04_group_lists[];
-extern u8 *g_moby_l04_pool __attribute__((sda));
-extern s32 g_screen_width __attribute__((sda));
-extern s32 g_screen_height;
-extern f32 g_race_float_extra __attribute__((sda));
-extern u16 **g_light_id_lists;
-extern u8 *g_light_record_table;
+extern u16 **g_instance_groups_l04;
+extern u8 *g_tie_table_l04;
 extern u8 g_barlow_burst_scatter_a[8] __attribute__((sda));
 extern u8 g_barlow_burst_scatter_b[8] __attribute__((sda));
 extern u8 g_barlow_burst_scatter_c[8] __attribute__((sda));
@@ -23,13 +18,6 @@ extern void part_spawn_scaled_bolts_pal(void *moby, s32 a1, f32 f12);
 extern void SpawnExplosionEffects_pal(void *o, void *a, void *b, f32 f0, f32 f1, s32 i0, s32 i1, s32 i2,
                           f32 f2, f32 f3, f32 f4, f32 f5, s32 i3, f32 f6, s32 i4, s32 i5, s32 i6,
                           s32 i7, s32 i8);
-extern s32 g_game_l04_mode;
-extern u8 g_cheats;
-extern u8 g_effect_reset_byte_a;
-extern u8 g_effect_reset_byte_b;
-extern f32 g_effect_scale_x;
-extern f32 g_effect_scale_y;
-extern f32 g_effect_scale_z;
 
 /* State 0 arms the object and moves it to vars 1; vars 1 moves to vars 2 once moby_get_hit
    finds a match while the vars word is clear; vars 2 makes the three SpawnExplosionEffects_pal calls,
@@ -69,11 +57,11 @@ void barlow_effect_burst_update_pal(Moby *moby)
         SpawnExplosionEffects_pal(moby, origin, offset, 0.0f, 0.0f, 5, 1, 1, 0.0f, 0.0f, 9.0f, 2.25f, -1, 0.0f, 0, 0, -1,
                       2, 0x810001);
         if (vars->light_list != 0) {
-            for (light_ids = g_light_id_lists[vars->light_list];
+            for (light_ids = g_instance_groups_l04[vars->light_list];
                  light_ids != 0 &&
-                 ((light_ids != 0 && (s16)light_ids[-1] >= 0) || light_ids == g_light_id_lists[vars->light_list]);
+                 ((light_ids != 0 && (s16)light_ids[-1] >= 0) || light_ids == g_instance_groups_l04[vars->light_list]);
                  light_ids++) {
-                light = g_light_record_table + ((*light_ids & 0x7FFF) << 5);
+                light = g_tie_table_l04 + ((*light_ids & 0x7FFF) << 5);
                 if (light == 0)
                     break;
                 light[0x1E] |= 4;

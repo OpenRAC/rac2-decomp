@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "structs/pad.h"
 #include "structs/usage_stat.h"
@@ -22,7 +23,7 @@ extern PoolEffectSlots g_pool_effect_slots[3];
 extern UsageStat g_statistics_table[];
 extern char g_dynamo_joint_position[] __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern int g_dynamo_launch_mode __attribute__((sda));
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
@@ -68,7 +69,7 @@ void dynamo_update_pal(Moby *moby)
             break;
         state->target = FindNearestEligibleTarget(moby);
         if (state->target != 0) {
-            distance = fast_vec_dist(g_camera_eye_state, state->target + 0x10) * 0.02f;
+            distance = fast_vec_dist((char *)g_camera.pos, state->target + 0x10) * 0.02f;
             qcopy(pos, state->target + 0x10);
             hud_add_moby_marker(math_fabs(0.9f - distance * 0.65f), 0.0f, 90.0f, moby, 0xFF0FFF0F, pos, 0x26,
                           -1, 4);

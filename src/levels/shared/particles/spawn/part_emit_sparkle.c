@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -8,7 +9,7 @@ extern void part_emit_sparkle(struct Moby *moby);
 extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
     int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
-extern int g_frame_l00_counter MACRO_ADDR;
+extern int g_level_frame_count_l00 MACRO_ADDR;
 /* out = velocity with gravity at the position added for an amount. */
 
 /* Every eighth frame, throws an orange spark that flies with half the moby's velocity and then falls. */
@@ -19,7 +20,7 @@ void part_emit_sparkle(Moby *moby)
     float *jitter_pointer, *end_pointer;
     int start_color, end_color, in_frames, mid_frames, out_frames, count;
 
-    if (g_frame_l00_counter & 7) {
+    if (g_level_frame_count_l00 & 7) {
         return;
     }
     jitter_pointer = jitter;

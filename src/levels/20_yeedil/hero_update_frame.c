@@ -17,7 +17,7 @@
 
 
 /* 0x1AEFF0 + 0xF10 : the level word hero_l20_update_frame reads through $gp. */
-extern s32 g_hero_hazard_flag __attribute__((sda));
+extern s32 g_target_lock_disabled_l20 __attribute__((sda));
 
 /* 0x1AEFF0 - 0x7C60 : the word the retail reads both absolutely and through
    $gp, so it needs two names: the sda one is the $gp form, the plain one the
@@ -65,7 +65,7 @@ void hero_l20_update_frame(void)
         UpdateHeroMotionResponseParameters();
     }
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
-        if (g_hero_hazard_flag == 0) {
+        if (g_target_lock_disabled_l20 == 0) {
             if (g_hero.move_lock_timer == 0) {
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                     if (FastDecTimer(*(int *)((int)g_hero.moby + 0x68) + 0x3BC) != 0) {
@@ -122,7 +122,7 @@ void hero_l20_update_frame(void)
 
         coll_clear_map_bits_around_pos(pos);
         g = pos - 0x80;
-        if (*(u8 *)(g + 0x22B4) == 4 && g_hero_hazard_flag == 0 && *(s16 *)(g + 0x1E0) == 0 &&
+        if (*(u8 *)(g + 0x22B4) == 4 && g_target_lock_disabled_l20 == 0 && *(s16 *)(g + 0x1E0) == 0 &&
             *(int *)(g + 0x2294) != 0x6F)
             receiver_bot_start_sequence(*(int *)(g + 0x2290));
     }

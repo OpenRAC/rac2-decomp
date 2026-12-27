@@ -22,21 +22,13 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
 
-typedef struct {
-    f32 velocity[3];
-    s32 ignored_moby; /* the line does not hit it (assumed) */
-} LineMotion;
 
-/* The type's own data, at Particle.data. */
-typedef struct {
-    f32 tail[4]; /* the far end of the line */
-    LineMotion motion;
-} LineShot;
 
 
 /* Type 49 as a whole: its struct is not only of the data. */
@@ -49,7 +41,7 @@ typedef struct BeamShotParticle {
     Vec4 vel; /* 0x30; w: the moby it does not hit */
 } BeamShotParticle;
 #define COLL_BOTH_SIDES 0x10 /* triangles count from behind too */
-extern Vec4 g_coll_hit_position;
+extern CollisionHit g_collision_hit;
 
 /* Updates a flying line of light. In the frame where it hits something it ends at that point,
    and in the next one it is gone. */
@@ -68,7 +60,7 @@ void part_update_streak_collision(BeamShotParticle *part) {
     if (FastDecTimer(&part->timer)) {
         part_kill(part);
     } else if (CollLine(back, front, COLL_BOTH_SIDES, vel->i[3], 0)) {
-        part->front.q = g_coll_hit_position.q;
+        part->front.q = *(VecQuad *)((u8 *)&g_collision_hit + 0x20);
         part->timer = 0;
     }
 }

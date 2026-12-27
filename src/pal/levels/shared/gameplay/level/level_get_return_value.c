@@ -1,14 +1,12 @@
 #include "common.h"
 #include "game/gameplay.h"
 
-extern int g_menu_mode __attribute__((sda));
 extern int g_level_return_value __attribute__((sda));
 
 /* Returns the level return value. */
 int level_get_return_value_pal(void) {
     return g_level_return_value;
 }
-
 
 /* save_build_file_names_pal, the PAL copy of save_build_file_names: the same C, unchanged. */
 extern unsigned char g_save_name_source[];

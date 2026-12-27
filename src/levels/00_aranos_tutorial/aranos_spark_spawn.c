@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "structs/collision.h"
@@ -61,8 +62,8 @@ typedef struct AranosMoby {
     Vec4 rotation;
 } AranosMoby;
 
-extern float g_frame_time_used __attribute__((sda));
-extern float g_effect_fade_value_b __attribute__((sda));
+extern float g_frame_time_scale_l00 __attribute__((sda));
+extern float g_draw_frame_time_ratio_l00 __attribute__((sda));
 extern void glow_fade_update(void *);
 
 
@@ -70,8 +71,8 @@ extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_projectile_model_ref __attribute__((sda));
-extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
-extern CollisionHit g_collision_result;
+extern int g_ripple_surfaces_l00 __attribute__((sda)), g_ripple_surface_count_l00 __attribute__((sda));
+extern CollisionHit g_collision_hit_l00;
 
 extern unsigned char *g_aranos_spark_table[];
 
@@ -187,8 +188,8 @@ void gfx_draw_object_multi_pass(void *obj) {
 /* AranosMoby.matrix as the three rows it holds. */
 typedef struct { char pad[0xC0]; float matrix[3][4]; } AranosMatrixView;
 
-extern AranosMoby *g_launch_moby_list[];
-extern int g_game_l00_mode __attribute__((sda));
+extern AranosMoby *g_equipment_pieces_l00[];
+extern int g_current_game_mode_l00 __attribute__((sda));
 
 /* Moves every attached object of the null-terminated list onto obj, taking its orientation. */
 void SnapMobyListToParent(AranosMoby *obj) {
@@ -198,42 +199,42 @@ void SnapMobyListToParent(AranosMoby *obj) {
     int i = 0, j;
     Vec4 *source;
 
-    if (g_launch_moby_list[0]) {
+    if (g_equipment_pieces_l00[0]) {
         do {
-            g_launch_moby_list[i]->flags &= 0xFFBE;
-            g_launch_moby_list[i]->flags |= 0x1000;
-            g_launch_moby_list[i]->f98 = *(int *)((char *)g_launch_moby_list[i]->model + 0x10);
+            g_equipment_pieces_l00[i]->flags &= 0xFFBE;
+            g_equipment_pieces_l00[i]->flags |= 0x1000;
+            g_equipment_pieces_l00[i]->f98 = *(int *)((char *)g_equipment_pieces_l00[i]->model + 0x10);
             /* Retail stores these two saves and never reads them back. */
-            qcopy_nc(&position, &g_launch_moby_list[i]->position);
-            qcopy_nc(&rotation, &g_launch_moby_list[i]->rotation);
+            qcopy_nc(&position, &g_equipment_pieces_l00[i]->position);
+            qcopy_nc(&rotation, &g_equipment_pieces_l00[i]->rotation);
             /* A statement of its own: the longer life lets loop hoist it on its first pass. */
             source = &obj->position;
-            qcopy(&g_launch_moby_list[i]->position, source);
+            qcopy(&g_equipment_pieces_l00[i]->position, source);
             moby_transform_joint_point(obj, 0, matrix);
             for (j = 0; j < 3; j++) {
                 float *row = matrix[j];
-                ((AranosMatrixView *)g_launch_moby_list[i])->matrix[j][0] = row[0];
-                ((AranosMatrixView *)g_launch_moby_list[i])->matrix[j][1] = row[1];
-                ((AranosMatrixView *)g_launch_moby_list[i])->matrix[j][2] = row[2];
+                ((AranosMatrixView *)g_equipment_pieces_l00[i])->matrix[j][0] = row[0];
+                ((AranosMatrixView *)g_equipment_pieces_l00[i])->matrix[j][1] = row[1];
+                ((AranosMatrixView *)g_equipment_pieces_l00[i])->matrix[j][2] = row[2];
             }
-            if (g_game_l00_mode == GAME_MODE_CUTSCENE) {
+            if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
                 offset.q = 0;
                 offset.f[0] = -4.1919f;
                 offset.f[2] = -1.355f;
                 moby_transform_joint_to_world(obj, 1, &transformed);
-                matrix_mul_vec3(&offset, &offset, g_launch_moby_list[i]->matrix);
+                matrix_mul_vec3(&offset, &offset, g_equipment_pieces_l00[i]->matrix);
                 FastVecAdd(&transformed, &transformed, &offset);
-                qcopy(&g_launch_moby_list[i]->position, &transformed);
+                qcopy(&g_equipment_pieces_l00[i]->position, &transformed);
             }
-            mat_get_euler_angles(g_launch_moby_list[i]->matrix, &g_launch_moby_list[i]->rotation);
-            refresh_moby_spatial_bounds_from_basis(g_launch_moby_list[i]);
-            if (g_game_l00_mode != GAME_MODE_PLAY) {
-                g_launch_moby_list[i]->f98 = 0;
+            mat_get_euler_angles(g_equipment_pieces_l00[i]->matrix, &g_equipment_pieces_l00[i]->rotation);
+            refresh_moby_spatial_bounds_from_basis(g_equipment_pieces_l00[i]);
+            if (g_current_game_mode_l00 != GAME_MODE_PLAY) {
+                g_equipment_pieces_l00[i]->f98 = 0;
             } else if (obj->f98) {
-                g_launch_moby_list[i]->f98 = *(int *)((char *)g_launch_moby_list[i]->model + 0x10);
+                g_equipment_pieces_l00[i]->f98 = *(int *)((char *)g_equipment_pieces_l00[i]->model + 0x10);
             }
             i++;
-        } while (g_launch_moby_list[i]);
+        } while (g_equipment_pieces_l00[i]);
     }
 }
 
@@ -266,7 +267,7 @@ void projectile_falling_update(Moby *obj) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -278,14 +279,14 @@ void projectile_falling_update(Moby *obj) {
         if (!GetCollHitMaterial() && ctx->target_pitch < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_ripple_object, g_ripple_param, 1,
+            RippleDisturb(g_ripple_surfaces_l00, g_ripple_surface_count_l00, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
             ctx->fade_frames = 1;
             vec_clear_128(ctx);
             ctx->target_pitch = -PER_SEC(1.5f);
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
-            frame.position.f[2] = g_collision_result.point.f[2];
+            frame.position.f[2] = g_collision_hit_l00.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
                 effect[0x23] = 0x70;
@@ -302,36 +303,36 @@ void projectile_falling_update(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the &g_collision_result record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_hit_l00 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Moby *model;
             Moby *hit;
-            hit = g_collision_result.moby;
+            hit = g_collision_hit_l00.moby;
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 <= 0x121) {
-                    model = g_collision_result.moby;
+                    model = g_collision_hit_l00.moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &g_collision_result.point);
-                        reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
+                        qcopy(obj->position, &g_collision_hit_l00.point);
+                        reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                        vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                     }
                 }
             } else {
-                if (g_collision_result.surface >= 1) {
+                if (g_collision_hit_l00.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &g_collision_result.point);
-                    reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
+                    qcopy(obj->position, &g_collision_hit_l00.point);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                 }
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer_18)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
+        FastVecAdd(&frame.velocity, &frame.velocity, ctx);
     }
     if (obj->command) {
         effect_slot_free(ctx->effect);
@@ -363,7 +364,7 @@ void projectile_bouncing_update(Moby *obj) {
     if (ctx->timer_18 < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_weapon_l00_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_table_l00[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -373,35 +374,35 @@ void projectile_bouncing_update(Moby *obj) {
     frame.packet.strength = 1;
     ctx->fade_frames++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        hit = g_collision_result.moby;
+        hit = g_collision_hit_l00.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 < 0x122) {
-                model = g_collision_result.moby;
+                model = g_collision_hit_l00.moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &g_collision_result.point;
+                        Vec4 *source = &g_collision_hit_l00.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                 }
             }
         } else {
-            if (g_collision_result.surface > 0) {
+            if (g_collision_hit_l00.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &g_collision_result.point);
-                reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
+                qcopy(position, &g_collision_hit_l00.point);
+                reflect_vector(&frame.velocity, ctx, &g_collision_hit_l00.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer_18)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
+        FastVecAdd(&frame.velocity, &frame.velocity, ctx);
     }
     if (obj->command) {
         effect_slot_free(ctx->effect);
@@ -415,7 +416,7 @@ void projectile_bouncing_update(Moby *obj) {
 /* The level's copy of flyer_update_states (src/game/gameplay/flyer_update_states.c): same instructions, its own path table. */
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-extern char *g_launch_path_table[];
+extern LevelPath *g_paths_l00[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
@@ -426,7 +427,7 @@ void path_walker_update(Moby *self)
     PathWalkerVars *d = self->pvars;
     int flags, n, i;
     VoicePoolRow *sound;
-    char *path;
+    LevelPath *path;
     float target[4], delta[4];
     float f, height, savedHeight;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
@@ -515,18 +516,18 @@ void path_walker_update(Moby *self)
         }
         break;
     case 4:
-        path=g_launch_path_table[d->launch_path];
-        if (d->path_point>=*(int *)path) {
+        path=(char *)g_paths_l00[d->launch_path];
+        if (d->path_point>=path->count) {
             d->launch_path=-1;
             d->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
         } else {
-            qcopy(target,path+0x10+d->path_point*16);
+            qcopy(target,&path->points[d->path_point]);
             FastVecSub(delta,target,self->position);
             vec_scale_to_length(delta,delta,d->move.speed);
             FastVecAdd(self->position,self->position,delta);
             if (vec_distance_xy(self->position,target)<0.5f) d->path_point++;
-            if (d->path_point>=*(int *)path-6 && d->move.speed>=PER_SEC(6))
+            if (d->path_point>=path->count-6 && d->move.speed>=PER_SEC(6))
                 d->move.speed-=PER_SEC_SQ(8);
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
@@ -639,7 +640,7 @@ void random_turner_update(Moby *obj) {
     }
     if (obj->state != 1) return;
     limit = ctx->turn_limit * DEG(1);
-    math_spring_float_to_goal(obj->rot, (float *)ctx, limit,
+    math_spring_float_to_goal(obj->rot, ctx, limit,
         DEG_PER_SEC(3), DEG_PER_SEC(3), PER_SEC(DEG(15)));
     euler_rotation_basis(obj->rot_rows, obj->rot);
     if (fast_dec_word_timer(&ctx->timer) != 0) {
@@ -663,7 +664,7 @@ void aranos_spark_burst_update(AranosMoby *obj) {
         Vec4 velocity, offset, position;
     } frame;
     AranosSparkerCtx *ctx = obj->ctx;
-    AranosMoby *child;
+    Moby *child;
     Moby *childctx;
     int type, i;
     float life;
@@ -687,7 +688,7 @@ void aranos_spark_burst_update(AranosMoby *obj) {
         unsigned char alpha;
         int count = 5, n;
 
-        if (g_frame_time_used < 0.85f && g_effect_fade_value_b < 0.85f)
+        if (g_frame_time_scale_l00 < 0.85f && g_draw_frame_time_ratio_l00 < 0.85f)
             count = 14;
         for (n = 0; n < count; n++) {
             vec_random_direction(&frame.offset, 0.85f, 1.95f);
@@ -708,9 +709,9 @@ void aranos_spark_burst_update(AranosMoby *obj) {
             }
             child = cam_moby_create(obj, type, 0x43E, math_random_int_below(4), &frame.offset, &obj->rotation, &frame.velocity,
                                   0xFF, 180.0f, life);
-            ctx->sparks[n] = child;
+            ctx->sparks[n] = (AranosMoby *)child;
             if (child) {
-                child->hook = glow_fade_update;
+                child->update = glow_fade_update;
                 life = math_random_float_range(0.75f, 5.0f);
                 ctx->sparks[n]->f2C = ctx->sparks[n]->model->f24 * life;
                 childctx = ctx->sparks[n]->ctx;

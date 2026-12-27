@@ -11,7 +11,7 @@
 extern int g_menu_panel_active[] __attribute__((sda));
 extern int g_menu_panel_flag[] __attribute__((sda));
 
-extern int *g_map_select_list __attribute__((section(".sdata")));
+extern int *g_map_id_list __attribute__((section(".sdata")));
 extern int *g_map_select_list_entries __attribute__((sda));
 extern unsigned char g_map_overlay_flag __attribute__((section(".sdata")));
 extern int map_is_entry_available(int);
@@ -42,12 +42,12 @@ extern int g_map_used_slot_table[];
    slot of the bail-out branch, so the body needs the -G8 small-data profile.
 
    Measured shape note: the table pointer must be reached through the global
-   itself (`g_map_id_table[i]`), not through a local `int *` copy.  With a local the
+   itself (`g_map_id_list_l01[i]`), not through a local `int *` copy.  With a local the
    allocator keeps one register for the whole live range (26 instructions);
    with the global gcc loads it into $v1, hoists the loop-invariant value and
    emits the retail `move $a2,$v1` copy at the block boundary (28 instructions,
    byte-identical). */
-extern int *g_map_id_table __attribute__((sda));
+extern int *g_map_id_list_l01 __attribute__((sda));
 
 extern int g_current_map_index_small __attribute__((sda));
 
@@ -68,7 +68,7 @@ typedef struct {
     DobboFormatRow396 *rows;
 } DobboFormatRoot396;
 
-extern DobboFormatRoot396 g_format_root;
+extern DobboFormatRoot396 g_map_overlay_state_l00;
 
 extern const char g_str_amount_format[];
 
@@ -256,7 +256,7 @@ int PickNextMap(void)
     level = g_map_overlay_state[0x230 / 4];
     index = 0;
     if (level < 0x1C) {
-        p = g_map_select_list;
+        p = g_map_id_list;
         while (*p != level) {
             p++;
             index++;
@@ -293,9 +293,9 @@ int map_find_table_index(int mapId)
     int i;
 
     for (i = 0; i < 28; i++)
-        if (g_map_id_table[i] == mapId) { index = i; break; }
+        if (g_map_id_list_l01[i] == mapId) { index = i; break; }
 
-    if (g_map_id_table[index] == 0)
+    if (g_map_id_list_l01[index] == 0)
         index = g_current_map_index_small ? -1 : index;
 
     return index;
@@ -578,7 +578,7 @@ void map_expand_mask_to_pixels(char *dst, unsigned char *src)
 void text_format_localized_amount(int index, unsigned char *output)
 {
     unsigned char temporary[80];
-    const unsigned char *source = GetLocalizedString(g_format_root.rows[index].text_id);
+    const unsigned char *source = GetLocalizedString(g_map_overlay_state_l00.rows[index].text_id);
     unsigned char *p = temporary;
     if (!source)
         return;
@@ -590,11 +590,11 @@ void text_format_localized_amount(int index, unsigned char *output)
     }
     ++source;
     if (*source == 'b') {
-        int key = g_format_root.rows[index].mapped_key;
-        WeaponRow *record = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[key]].is_weapon;
-        sprintf((char *)temporary, g_str_amount_format, record->price);
+        int key = g_map_overlay_state_l00.rows[index].mapped_key;
+        WeaponRow *record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[key]].is_weapon;
+        sprintf(temporary, g_str_amount_format, record->price);
     } else {
-        sprintf((char *)temporary, g_str_amount_plain);
+        sprintf(temporary, g_str_amount_plain);
     }
     ++source;
     while (*p)
@@ -605,7 +605,7 @@ void text_format_localized_amount(int index, unsigned char *output)
 }
 
 extern int g_map_band_offsets[];
-extern void *g_map_band_colours[];
+extern void *g_map_targets_l00[];
 extern float g_map_marker_table[];
 
 /* Copies the colour entries of one band of the resident table.
@@ -629,7 +629,7 @@ void map_copy_band_colours(void)
     last = g_map_band_offsets[band + 1];
     if (first >= last)
         return;
-    table = g_map_band_colours;
+    table = g_map_targets_l00;
     colours = g_map_marker_table;
     dst = &colours[first * 4];
     src = &table[first];
@@ -651,15 +651,6 @@ void map_empty_stub(void)
 {
 }
 
-typedef struct {
-    char reserved00[0x10];
-    int field10;
-    char reserved14[0x150];
-    int field164;
-    int field168;
-    char reserved16c[0x10];
-    int field17c;
-} SharedState;
 extern int g_save_menu_screen[] __attribute__((sda));
 
 extern unsigned int g_save_menu_flags[] __attribute__((sda));

@@ -5,22 +5,13 @@
 #include "game/moby.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 extern f32 g_debris_velocity_scale __attribute__((sda));
-extern s32 g_ribbon_l11_point_count __attribute__((sda));
-extern f32 g_ribbon_jitter __attribute__((sda));
-extern f32 g_ribbon_direction_min __attribute__((sda));
-extern f32 g_ribbon_direction_max __attribute__((sda));
-extern f32 g_ribbon_width_min __attribute__((sda));
-extern f32 g_ribbon_width_max __attribute__((sda));
-extern f32 g_ribbon_height_min __attribute__((sda));
-extern f32 g_ribbon_height_max __attribute__((sda));
-extern f32 g_ribbon_offset_scale __attribute__((sda));
 extern s32 g_debris_lifetime_base __attribute__((sda));
 extern f32 g_debris_l11_scale_factor __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-extern WeaponRow g_weapon_l11_table[];
 
 /* Scales the state's vector by the level's factor, clamps its timer to the state's
    limit, and runs the two animation angles through the engine's wrap function. */
@@ -71,7 +62,7 @@ extern u8 g_joba_choice_table[];
    rates, a random lifetime around g_debris_lifetime_base frames and the level's scale (doubled
    when the current selection record is enabled). */
 Moby *debris_l11_spawn_piece_pal(void *unused, f32 *position, f32 *motion) {
-    Moby *obj = CreateMoby(0x1AC);
+    Moby *obj = CreateMoby(MOBY_CLASS_FEATHER);
 
     if (obj != 0) {
         Piece *vars;

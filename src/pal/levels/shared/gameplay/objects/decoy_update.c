@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "moby_classes.h"
 #include "structs/move_query.h"
@@ -16,9 +17,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int g_hero_action_blocked_flag MACRO_ADDR;
-extern Vec4 g_hero_l00_velocity;
-extern u16 g_decoy_moby_index_list[] MACRO_ADDR;
+extern int g_hollow_world_l00 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l00;
+extern u16 g_decoy_moby_index_list_l00[] MACRO_ADDR;
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
@@ -75,7 +76,7 @@ void decoy_update_pal(Moby *actor) {
         collision = CollideSweptSphere(&scratch.phase.query);
         qcopy(actor->position, &scratch.phase.query.end);
         qcopy(state->destination, &scratch.phase.query.velocity);
-        if (g_hero_action_blocked_flag && actor->position[2] < 462.43f) {
+        if (g_hollow_world_l00 && actor->position[2] < 462.43f) {
             vec_add_random_offset(scratch.scatter.f, PAL_SPEED(0.5f));
             SpawnExplosionEffects_pal(actor, &scratch.scatter, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
@@ -89,7 +90,7 @@ void decoy_update_pal(Moby *actor) {
             state->parent = hit;
         }
         {
-            FastVecScale(&scratch.desired, &g_hero_l00_velocity, 0.0009765625f);
+            FastVecScale(&scratch.desired, g_collision_hit_l00.normal.i, 0.0009765625f);
             vec_scale_to_length(&scratch.desired, &scratch.desired, 1);
             vec_scale_to_length(&scratch.forward, actor->rot_rows[2], 1);
             FastVecCross(&scratch.axis, &scratch.forward, &scratch.desired);
@@ -129,7 +130,7 @@ response_done:
         break;
     case 6:
         effect_slot_free(state->effect_slot);
-        if (!state->is_listed) RemoveMobyFromIndexList((int)actor, g_decoy_moby_index_list);
+        if (!state->is_listed) RemoveMobyFromIndexList((int)actor, g_decoy_moby_index_list_l00);
         DeleteMoby(actor);
         return;
     }

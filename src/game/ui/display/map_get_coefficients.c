@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "enums/level.h"
 #include "globals/map_coefficient_table2.h"
 
@@ -7,7 +8,7 @@
 
 extern int g_current_map_index;
 
-extern int g_map_mode __attribute__((nosda));
+extern LevelChunks g_level_chunks __attribute__((nosda));
 
 extern int g_map_coefficient_table __attribute__((sda));
 
@@ -17,7 +18,7 @@ extern MapCoefficientTable2 g_map_coefficient_table_2[];
 float *map_get_coefficients(int levelIndex)
 {
     if (g_current_map_index == LEVEL_YEEDIL) {
-        int value = g_map_mode;
+        int value = g_level_chunks.current;
 
         return (int)((char *)&g_map_coefficient_table + (value % 2) * 16);
     }

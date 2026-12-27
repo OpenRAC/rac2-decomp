@@ -47,7 +47,7 @@ void gfx_update_color_fade_pal(void *owner, DecoyVars *obj)
     if (obj->unk_00 == 0)
         return;
 
-    if (FastDecTimer((char *)obj) != 0) {
+    if (FastDecTimer(obj) != 0) {
         if (obj->unk_02 != 0) {
             set_moby_color(owner, obj->unk_04, obj->unk_05, obj->unk_06);
             return;

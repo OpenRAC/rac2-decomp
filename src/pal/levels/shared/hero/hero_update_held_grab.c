@@ -1,11 +1,12 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern s32 g_hero_frozen_flag MACRO_ADDR;
+extern s32 g_target_lock_disabled_l18 MACRO_ADDR;
 extern void set_hero_animation_pal(s32, s32, float);
 extern u8 *shooter_fire_shot_pal(u8 *, s32);
 
@@ -14,8 +15,8 @@ void hero_update_held_grab_pal(void)
 {
     Moby *object;
     object = g_hero.moby;
-    if (object->oclass != 0xEC0) {
-        if ((g_pad_state.held & PAD_SQUARE) && g_hero_frozen_flag == 0 && g_hero.move_lock_timer == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
+    if (object->oclass != MOBY_CLASS_RECEIVER_BOT_2) {
+        if ((g_pad_state.held & PAD_SQUARE) && g_target_lock_disabled_l18 == 0 && g_hero.move_lock_timer == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
             g_hero.item_anim_active = 1;
             g_hero.item_anim_held = 1;
             if (object->next_seq != 11) {

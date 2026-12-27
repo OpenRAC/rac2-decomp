@@ -5,19 +5,15 @@
 
      /* DeleteSema */
 
-typedef signed int s32_1B4C8;
+extern int fio_iob_sema;
 
+extern char fio_iob[];
 
-extern int r1_D_0012FDA0;
-
-extern char r1_D_00157E80[];
-
-
-extern int r1_D_0012FD9C;
+extern int fio_wait_sema;
 
 extern void iop_file_init_lock_sema(void);
 
-extern int r1_D_0012FD9C NOT_SDA;
+extern int fio_wait_sema NOT_SDA;
 
 /* rac1-decomp src/core/00119D88.c: func_0011B7F8 */
 /* The out-of-range guard comes first and returns 0: 2.9-ee then branches
@@ -28,13 +24,13 @@ extern int r1_D_0012FD9C NOT_SDA;
 void *iop_file_get_slot(unsigned int index) {
     void *slot;
     iop_file_init_semaphores();
-    r1_func_00118CB0(r1_D_0012FDA0);
+    WaitSema(fio_iob_sema);
     if (index >= 0x20) {
-        r1_func_00118C90(r1_D_0012FDA0);
+        SignalSema(fio_iob_sema);
         return 0;
     }
-    slot = &r1_D_00157E80[index * 0x10];
-    r1_func_00118C90(r1_D_0012FDA0);
+    slot = &fio_iob[index * 0x10];
+    SignalSema(fio_iob_sema);
     return slot;
 }
 
@@ -68,12 +64,11 @@ typedef struct {
 typedef struct {
     u8 b[0x40];
 } __attribute__((packed)) FsStat;
-extern volatile s32 r1_D_0012FD10[];
-extern u32 r1_D_0012FD90[];
-extern s32 r1_D_0012FD98[];
-extern u8 r1_D_00157600[];
-extern void *r1_func_00115248(void *, const void *, u32);
-
+extern volatile s32 fio_async_semas[];
+extern u32 sif_file_completion_bank_index[];
+extern s32 fs_double_buffered[];
+extern u8 fs_receive_buffers[];
+extern void *func_001153D4(void *, const void *, u32);
 
 /* rac1-decomp src/core/00119D88.c: func_0011D9C0 */
 /* Handles the reply to a file request from the IOP: copies the returned data to its destination and wakes the waiting thread. */
@@ -89,16 +84,16 @@ void iop_file_handle_reply(s32 *message) {
     u8 *packet;
     u8 *reply_buffers;
     u8 *copy_dest;
-    u32 *bank = r1_D_0012FD90;
+    u32 *bank = sif_file_completion_bank_index;
     s32 bank_index;
     s32 i;
     s64 ret;
     u32 byte_count;
     u32 packet_addr;
 
-    bank_index = r1_D_0012FD98[0] != 0 ? message[3] : 0;
+    bank_index = fs_double_buffered[0] != 0 ? message[3] : 0;
     *bank = bank_index;
-    reply_buffers = r1_D_00157600;
+    reply_buffers = fs_receive_buffers;
     packet_addr = (u32)reply_buffers;
     packet_addr += (u32)bank_index * 0x440;
     packet = (u8 *)(packet_addr | 0x20000000);
@@ -108,7 +103,7 @@ void iop_file_handle_reply(s32 *message) {
     header.dest = header_src->dest;
     header.size = header_src->size;
     if (header.ret.v >= 0) {
-        r1_func_00115248((void *)header.dest.v, packet + 0x10, header.size.v);
+        func_001153D4((void *)header.dest.v, packet + 0x10, header.size.v);
     }
     switch (header.func.v) {
     /* A read reply also carries two short runs of bytes to copy by hand, probably the unaligned
@@ -147,34 +142,34 @@ void iop_file_handle_reply(s32 *message) {
             target.b.size.v = 0x400;
             byte_count = 0x400;
         }
-        r1_func_00115248((void *)target.b.dest.v, packet + 0x1C, byte_count);
+        func_001153D4((void *)target.b.dest.v, packet + 0x1C, byte_count);
         break;
     }
     /* A negative value is a negated semaphore id: its slot in the table is freed and nothing is
        signalled. */
     if (header.ret.v < 0) {
-        u32 semaphore = 0u - (u32)header.ret.v;
+        u32 semaphore = 0 - (u32)header.ret.v;
         ret = (s32)semaphore;
         header.ret.v = (s32)semaphore;
         for (i = 0; i < 32; i++) {
-            if (((s32 *)r1_D_0012FD10)[i] == ret) {
-                r1_D_0012FD10[i] = -1;
+            if (((s32 *)fio_async_semas)[i] == ret) {
+                fio_async_semas[i] = -1;
                 break;
             }
         }
         return;
     }
-    r1_func_00118CA0(header.ret.v);
+    iSignalSema(header.ret.v);
 }
 
 /* rac1-decomp src/core/00119D88.c: func_0011BBF0 */
 /* Creates the file system lock the first time it is called. */
 void iop_file_init_lock_sema(void) {
     int buf[8];
-    if (r1_D_0012FD9C == -1) {
+    if (fio_wait_sema == -1) {
         buf[5] = 0;
         buf[2] = 1;
         buf[1] = 1;
-        r1_D_0012FD9C = r1_func_00118C70(buf);
+        fio_wait_sema = CreateSema(buf);
     }
 }

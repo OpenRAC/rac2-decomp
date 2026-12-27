@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/animation.h"
@@ -20,15 +23,15 @@ extern float g_sweeper_bot_speed_slow SDATA(D_L03_001B1BA0) __attribute__((sda))
 extern float g_sweeper_bot_idle_scale SDATA(D_L03_001B1B90) __attribute__((sda));
 extern float g_sweeper_bot_turn_range SDATA(D_L03_001B1B98) __attribute__((sda));
 extern float g_sweeper_bot_local_offset[4] SDATA(D_L03_001B1BB0) __attribute__((sda));
-extern u8 g_camera_pose_buffer[];
-extern u8 g_effect_descriptor_default[] NOT_SDA __attribute__((sda));
+extern CameraSystem g_camera_l03;
+extern Vec4 g_zero_vector_l03 NOT_SDA __attribute__((sda));
 extern float g_sweeper_bot_turn_range_abs[] __asm__("D_L03_001B1B98") __attribute__((sda));
 extern int g_bot_hit_count;
-extern int g_bot_hit_flag[] __attribute__((sda));
+extern int g_scene_trigger_flag_l03[] __attribute__((sda));
 extern u8 g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
-extern u8 *g_linked_effect_records[] __attribute__((sda));
+extern Cuboid *g_cuboids_l03[] __attribute__((sda));
 extern u8 *g_linked_effect_records_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
-extern u8 *g_collision_hit_result NOT_SDA;
+extern CollisionHit g_collision_hit_l03 NOT_SDA;
 extern void sweeper_bot_update_core_us2(void *);
 extern void moby_set_state(void *,int,int);
 extern int moby_dispatch_action_by_kind(void *,void *);
@@ -58,7 +61,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
     switch(moby->behavior) {
     case 0:
         if(vars->cuboid_index!=-1) {
-            hit=IsPointInCuboid(g_camera_pose_buffer,vars->cuboid_index);
+            hit=IsPointInCuboid((unsigned char *)g_camera_l03.pos,vars->cuboid_index);
             if(!hit) { moby->in_view=0; moby->flags|=1; return; }
             moby->in_view=1; moby->flags&=0xfffe;
         }
@@ -95,11 +98,11 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
             FastVecSub(&push_dir,moby->position,g_hero.motion.pos);
             push_dir.f[2]=0;
             vec_scale_to_length(&push_dir,&push_dir,PER_SEC(6));
-            part_spawn_masked_debris(moby,31,g_effect_descriptor_default,3.0f,6.0f,3.0f,6.0f,255);
+            part_spawn_masked_debris(moby,31,&g_zero_vector_l03,3.0f,6.0f,3.0f,6.0f,255);
             if(g_hero.state.current==HERO_STATE_RIDE) {
                 g_bot_hit_count=g_bot_hit_count+1;
                 if(g_bot_hit_count>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
-                    g_item_enabled_flags[ITEM_PLASMA_COIL]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_us2(0x1233,-1); g_bot_hit_flag[0]=1;
+                    g_item_enabled_flags[ITEM_PLASMA_COIL]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_us2(0x1233,-1); g_scene_trigger_flag_l03[0]=1;
                 }
             }
             SetDeathBits_us2(moby,0,3);
@@ -114,7 +117,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
     }
     switch(moby->state) {
     case 1:
-        if(moby->in_view && moby->state_time>10 && vec_distance_xy(moby->position,g_camera_pose_buffer)<50.0f) {
+        if(moby->in_view && moby->state_time>10 && vec_distance_xy(moby->position,(unsigned char *)g_camera_l03.pos)<50.0f) {
             speed=math_random_float_range(2.0f,5.0f); angle=math_random_angle();
             vars->velocity_x=FastCos(angle)*speed;
             vars->velocity_y=FastSin(angle)*speed; vars->velocity_z=0;
@@ -199,13 +202,13 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
                 position.f[2]=coll_probe_ground_height_below(&position,0,0.5f); qcopy(&push_dir,&position);
                 push_dir.f[2]+=vars->move.radius+0.1f;
                 coll_test_point(&push_dir,0,moby,vars->move.radius);
-                if(!g_collision_hit_result || *(s16 *)((u8 *)g_collision_hit_result + 0xaa)!=0xff3) {
+                if(!(u8 *)g_collision_hit_l03.moby || *(s16 *)((u8 *)(u8 *)g_collision_hit_l03.moby + 0xaa)!=0xff3) {
                     moby_set_flag_bit(moby,0); vars->move.area_path=-1; sweeper_bot_reset_delays(moby);moby_set_state(moby,9,-1);
                     moby->flags=(moby->flags&0xffbe)|0x1000; moby->collision=moby->pclass->collision;
                     if(moby->next_seq)anim_start_blended(moby,0,0,0);
                     vars->reaction.flags=0;
                     coll_sweep_from_object(moby,&push_dir,0x10001,0,1,0,vars->move.radius,2.0f,1.0f);
-                    moby_fuse_linked_objects(moby,&position,g_linked_effect_records[0]+vars->home_cuboid*128+0x70,0,0);
+                    moby_fuse_linked_objects(moby,&position,g_cuboids_l03[0][vars->home_cuboid].rotation,0,0);
                 } else {vars->timer_2D8=math_random_int_range(10,20);}
             } else if(vec_distance_xy(g_hero.motion.pos,vars->home)>5.0f) {
                 moby_set_flag_bit(moby,0);sweeper_bot_reset_delays(moby); vars->reaction.flags=0;vars->info.health=(float)vars->info.max_health;
@@ -220,7 +223,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
     case 9:
         if(!vars->has_noticed) {PlayMobySound(3,0,moby);vars->has_noticed=1;}
         position.q=0;position.f[0]=6.0f;position.f[3]=1.0f;
-        transform_vector(&position,&position,g_linked_effect_records[0]+vars->home_cuboid*128);
+        transform_vector(&position,&position,&g_cuboids_l03[0][vars->home_cuboid]);
         moby_l01_turn_toward_target(moby,&position);
         if(path_check_point_reached(moby)) {vars->move.area_path=vars->path;moby_set_state(moby,5,2);}
         break;

@@ -1,16 +1,17 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pvars/path_follower.h"
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
-extern u8 *g_path_l11_table[];
+extern LevelPath *g_paths_l11[];
 /* Moves the object along a stored path, waits at each end, then goes back the other way. */
 void path_l11_follower_update(u8 *moby_arg) {
     Moby *moby = moby_arg;
     PathFollowerVars *vars = moby->pvars;
-    u8 *path;
+    LevelPath *path;
     s32 segment;
     f32 blend;
     switch (moby->state) {
@@ -21,7 +22,7 @@ void path_l11_follower_update(u8 *moby_arg) {
         }
         moby->update_dist = 255;
         moby_set_state(moby, 1, -1);
-        qcopy(moby->position, g_path_l11_table[vars->path] + 0x10);
+        qcopy(moby->position, g_paths_l11[vars->path]->points);
         vars->acceleration = PER_SEC_SQ(4) / (vars->speed_scale * vars->speed_scale);
         vars->wait_frames = (s32)(vars->wait_time * 60.0f);
         break;
@@ -32,15 +33,15 @@ void path_l11_follower_update(u8 *moby_arg) {
         }
         break;
     case 2:
-        path = g_path_l11_table[vars->path];
+        path = g_paths_l11[vars->path];
         math_step_value_toward_target(&vars->amount, &vars->velocity, (f32)vars->goal_end, vars->acceleration, vars->acceleration, 1.0f);
-        segment = FloatToInt(vars->amount * (f32)(*(s32 *)path - 1));
-        blend = vars->amount * (f32)(*(s32 *)path - 1) - (f32)segment;
-        if (segment > *(s32 *)path - 2) {
-            segment = *(s32 *)path - 2;
+        segment = FloatToInt(vars->amount * (f32)(path->count - 1));
+        blend = vars->amount * (f32)(path->count - 1) - (f32)segment;
+        if (segment > path->count - 2) {
+            segment = path->count - 2;
             blend = 1.0f;
         }
-        lerp_vector(moby->position, path + 0x10 + segment * 16, path + 0x20 + segment * 16, blend);
+        lerp_vector(moby->position, &path->points[segment], (unsigned char *)&path->points[segment + 1], blend);
         if (vars->goal_end ? vars->amount >= (f32)vars->goal_end : vars->amount <= (f32)vars->goal_end) {
             moby_set_state(moby, 1, -1);
             vars->wait_frames = (s32)(vars->wait_time * 60.0f);

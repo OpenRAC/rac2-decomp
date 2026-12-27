@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,8 +12,8 @@
 #include "game/math.h"
 #include "globals/hoverbike_axes.h"
 
-extern char g_camera_l04_position[];
-extern VecQuad g_collision_quad;
+extern CameraSystem g_camera_l04;
+extern CollisionHit g_collision_hit_l04;
 /* const: retail loads the three rows past the flag stores before them. */
 extern const HoverbikeAxes g_hoverbike_axes;
 
@@ -52,20 +54,20 @@ void enemy_hoverbike_update(Moby *bike)
     bike->scale = bike->pclass->scale * 0.25f;
     bike->update_dist = 0xFF;
     bike->draw_dist = 0x7F;
-    if (bike->in_view != 0 && fast_vec_dist(bike->position, g_camera_l04_position) < 9.0f) {
+    if (bike->in_view != 0 && fast_vec_dist(bike->position, g_camera_l04.pos) < 9.0f) {
         moby_update_ground_check(bike);
         bike->shadow_range = 8;
     }
     if ((void *)vars->target != 0) {
-        if ((((u8 *)(void *)vars->target))[0x20] == 1 || (((u8 *)(void *)vars->target))[0x20] == 4 || (((u8 *)(void *)vars->target))[0x20] == 0)
+        if ((((u8 *)vars->target))[0x20] == 1 || (((u8 *)vars->target))[0x20] == 4 || (((u8 *)vars->target))[0x20] == 0)
             return;
-        if ((((u8 *)(void *)vars->target))[0x20] == 2 && (u8)((((u8 *)(void *)vars->target))[0xBC] - 5) < 2)
+        if ((((u8 *)vars->target))[0x20] == 2 && (u8)((((u8 *)vars->target))[0xBC] - 5) < 2)
             vars->place_penalty++;
     }
     switch (bike->state) {
     case 0:
         if (coll_test_point(bike->position, 4, bike, vars->radius))
-            *(VecQuad *)bike->position = g_collision_quad;
+            vec_copy(bike->position, ((u8 *)&g_collision_hit_l04 + 0x30));
         vec_copy(vars->saved_position, bike->position);
         vec_copy(vars->saved_rotation, bike->rot);
         dst = ((u8 *)vars->left_trail);
@@ -95,7 +97,7 @@ void enemy_hoverbike_update(Moby *bike)
     case 1:
         break;
     case 2:
-        if ((void *)vars->target != 0 && (((u8 *)(void *)vars->target))[0x20] == 2 && (((u8 *)(void *)vars->target))[0xBC] == 0)
+        if ((void *)vars->target != 0 && (((u8 *)vars->target))[0x20] == 2 && (((u8 *)vars->target))[0xBC] == 0)
             return;
         UpdateRouteFollowerPace(bike, vars);
         racer_update_boost_pad_contact(bike, vars);
@@ -106,14 +108,14 @@ void enemy_hoverbike_update(Moby *bike)
     case 3:
         if (bike->state_time == 0) {
             nearest_point = FindNearestRoutePointIndex(bike, vars->route, 1);
-            *(VecQuad *)bike->position = *(VecQuad *)(((u8 *)vars->route) + nearest_point * 16 + 0x10);
-            target_distance = IntToFloat(nearest_point) * *(f32 *)(((u8 *)vars->route) + 0x1C) +
+            vec_copy(bike->position, ((vars->route) + nearest_point * 16 + 0x10));
+            target_distance = IntToFloat(nearest_point) * *(f32 *)((vars->route) + 0x1C) +
                 (vars->near_hero != 0 ? 15.0f : 5.0f);
             vars->target_distance = target_distance;
-            anim_sample_key_track(target_distance, *(f32 *)(((u8 *)vars->route) + 0x1C), vars->route,
+            anim_sample_key_track(target_distance, *(f32 *)((vars->route) + 0x1C), vars->route,
                           &vars->old_index, &vars->route_node, vars->route_target);
         }
-        if (bike->state_time >= 300 && (leader = (void *)vars->target) != 0) {
+        if (bike->state_time >= 300 && (leader = vars->target) != 0) {
             pos = bike->position;
             leader_vars = leader->pvars;
             FastVecSub(u.d, pos, leader->position);
@@ -131,7 +133,7 @@ void enemy_hoverbike_update(Moby *bike)
     case 4:
         bike->anim_speed = 0;
         if ((void *)vars->child != 0)
-            *(s32 *)(((u8 *)(void *)vars->child) + 0x48) = 0;
+            *(s32 *)(((u8 *)vars->child) + 0x48) = 0;
         bike->state = 1;
         break;
     }

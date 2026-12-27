@@ -3,7 +3,7 @@
 #include "structs/moby_blocks.h"
 
 
-extern void *moby_get_controller(u8 *);
+extern MoveController *moby_get_controller(u8 *);
 
 /* Sets the speed and turning limits in an object's movement controller. */
 void moby_set_controller_speed_limits(u8 *object, float x, float y, float z, float w)

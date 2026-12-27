@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/vector.h"
@@ -27,20 +29,15 @@ extern void moby_update_ground_check(struct Moby *moby);
 
 /* ---- The falling particles ---- */
 
-/* The own data of the moby that lets the particles fall, as far as this file reads it. */
-typedef struct {
-    u8 unk_00[0x35];
-    /* 0x35 */ u8 damage; /* of the hit below its joints */
-} FallingVars;
 
 extern int coll_sweep_from_object(void *moby, void *start, f32 radius, int flags, f32 damage, f32 scale, int first, int second, int mode);
 extern float g_falling_part_hero_range __attribute__((sda));
 extern float g_falling_l09_part_drop __attribute__((sda)); /* how far below a joint it looks */
 extern float g_falling_part_sweep_radius __attribute__((sda));
 /* KEPT: MACRO_ADDR: retail reads these three by their address, and a load in a delay slot through $gp. */
-extern float g_hero_busy_amount_b MACRO_ADDR; /* above 0.95 the level draws less (assumed) */
-extern float g_hero_busy_amount_a MACRO_ADDR; /* the same */
-extern int g_frame_l09_counter MACRO_ADDR;
+extern float g_draw_frame_time_ratio_l09 MACRO_ADDR; /* above 0.95 the level draws less (assumed) */
+extern float g_frame_time_scale_l09 MACRO_ADDR; /* the same */
+extern int g_level_frame_count_l09 MACRO_ADDR;
 
 /* Lets particles fall from joints 5 to 7 of a moby, and hits what is below them while the hero is near. When it is in
    view and the level is not busy, joints 3 and 4 also throw some out behind it. */
@@ -58,12 +55,12 @@ void part_spawn_falling(Moby *moby)
             velocity.f[2] -= g_falling_l09_part_drop;
             coll_sweep_from_object(moby, &velocity, g_falling_part_sweep_radius, 0x10001, (float)vars->info.attack_damage[0], 2.0f, 0, 1, 0);
         }
-        if ((!(g_hero_busy_amount_b > 0.95f) && !(g_hero_busy_amount_a > 0.95f) && moby->in_view)
+        if ((!(g_draw_frame_time_ratio_l09 > 0.95f) && !(g_frame_time_scale_l09 > 0.95f) && moby->in_view)
             || math_random_int_below(2)) {
             down.q = 0;
             down.f[2] = -(math_random_float_range(4.5f, 5.5f) * PER_FRAME);
             velocity.q = (VecQuad)down.q;
-            if (g_frame_l09_counter & 1) {
+            if (g_level_frame_count_l09 & 1) {
                 part_spawn_scaling(&position, &velocity, 0xCF0000FF, 0xCF, math_random_int_range(18, 22), 180, -10, 1);
             } else {
                 part_spawn_scaling(&position, &velocity, 0x6000FFFF, 0x80, math_random_int_range(20, 24), 350, -10, 1);
@@ -73,11 +70,11 @@ void part_spawn_falling(Moby *moby)
             part_spawn_scaling(&position, &velocity, 0xEFFF7F4F, 0xFF0000, life, size, -size, 1);
         }
     }
-    if (!(g_hero_busy_amount_b > 0.95f) && !(g_hero_busy_amount_a > 0.95f) && moby->in_view) {
+    if (!(g_draw_frame_time_ratio_l09 > 0.95f) && !(g_frame_time_scale_l09 > 0.95f) && moby->in_view) {
         for (j = 3; j < 5; j++) {
             vec_scale_to_length(&velocity, moby->rot_rows, -(math_random_float_range(4.5f, 5.5f) * PER_FRAME));
             moby_transform_joint_to_world(moby, j, &position);
-            if (g_frame_l09_counter & 1) {
+            if (g_level_frame_count_l09 & 1) {
                 part_spawn_scaling(&position, &velocity, 0xCF0000FF, 0xCF, math_random_int_range(18, 22), 50, -10, 1);
             } else {
                 part_spawn_scaling(&position, &velocity, 0x6000FFFF, 0x80, math_random_int_range(20, 24), 100, -10, 1);
@@ -104,8 +101,8 @@ typedef struct {
 
 extern int g_current_map_index __attribute__((sda));
 extern int g_release_busy_flag __attribute__((sda));
-extern Moby *g_moby_record_table __attribute__((sda)); /* the mobys of the level */
-extern f32 g_camera_l09_position[];
+extern Moby *g_moby_pool_start_l09 __attribute__((sda)); /* the mobys of the level */
+extern CameraSystem g_camera_l09;
 extern void walker_init(Moby *moby);
 extern int moby_is_hero_or_special(Moby *moby);
 extern int weapon_select_aim_target(Moby *moby, int target, f32 a4, f32 a5, int a2, int a3);
@@ -122,7 +119,7 @@ void enemy_step_animation(Moby *moby)
         walker_init(moby);
     }
     if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, g_camera_l09_position) < 32.0f) {
+        if (fast_vec_dist(moby->position, g_camera_l09.pos) < 32.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 30;
         }
@@ -132,7 +129,7 @@ void enemy_step_animation(Moby *moby)
         if (g_current_map_index == LEVEL_DOBBO) {
             held_moby = vars->held_moby;
             if (held_moby != -1) {
-                if (moby_is_hero_or_special(g_moby_record_table + held_moby) == 0) {
+                if (moby_is_hero_or_special(g_moby_pool_start_l09 + held_moby) == 0) {
                     g_release_busy_flag = 0;
                 }
                 vars->held_moby = -1;
@@ -150,10 +147,10 @@ extern int g_trooper_rearm_threshold __attribute__((sda));
 extern int g_trooper_spawn_delay_min __attribute__((sda));
 extern int g_trooper_spawn_delay_max __attribute__((sda));
 extern u16 g_trooper_rearm_timer_init __attribute__((sda));
-extern int g_max_l09_group_id __attribute__((sda));
-/* g_moby_record_table. KEPT: another name with a size above 8, because retail reads it by its address here. */
+extern int g_moby_group_count_l09 __attribute__((sda));
+/* g_moby_pool_start_l09. KEPT: another name with a size above 8, because retail reads it by its address here. */
 extern Moby *D_L09_001B285C_1[3] __attribute__((sda));
-extern u16 *g_track_entry_table[]; /* each entry: the number of a moby, the last one with the top bit set */
+extern u16 *g_moby_group_lists_l09[]; /* each entry: the number of a moby, the last one with the top bit set */
 
 /* Counts the trooper legs in a moby's group that have the wanted squad value. -1 when that is 0. */
 int trooper_legs_count_with_value(Moby *moby, int wanted_value)
@@ -167,9 +164,9 @@ int trooper_legs_count_with_value(Moby *moby, int wanted_value)
         return -1;
     }
     /* The first entry has none before it to look at. */
-    for (id = g_track_entry_table[moby->group];
-         (moby->group != MOBY_NO_GROUP) && (moby->group <= g_max_l09_group_id) && (id != 0)
-             && (((id != 0) && ((s16)id[-1] >= 0)) || (id == g_track_entry_table[moby->group]));
+    for (id = g_moby_group_lists_l09[moby->group];
+         (moby->group != MOBY_NO_GROUP) && (moby->group <= g_moby_group_count_l09) && (id != 0)
+             && (((id != 0) && ((s16)id[-1] >= 0)) || (id == g_moby_group_lists_l09[moby->group]));
          id++) {
         member = D_L09_001B285C_1[0] + (*id & 0x7FFF);
         if (member == 0) {
@@ -196,9 +193,9 @@ int trooper_legs_find_largest_value(Moby *moby)
     int largest = 0;
     int value;
 
-    for (id = g_track_entry_table[moby->group];
-         (moby->group != MOBY_NO_GROUP) && (moby->group <= g_max_l09_group_id) && (id != 0)
-             && (((id != 0) && ((s16)id[-1] >= 0)) || (id == g_track_entry_table[moby->group]));
+    for (id = g_moby_group_lists_l09[moby->group];
+         (moby->group != MOBY_NO_GROUP) && (moby->group <= g_moby_group_count_l09) && (id != 0)
+             && (((id != 0) && ((s16)id[-1] >= 0)) || (id == g_moby_group_lists_l09[moby->group]));
          id++) {
         member = D_L09_001B285C_1[0] + (*id & 0x7FFF);
         if (member == 0) {
@@ -242,20 +239,12 @@ void trooper_rearm_spawn_timers(Moby *moby)
 
 /* ---- A projectile ---- */
 
-/* Its own data, as far as this file reads it. */
-typedef struct {
-    /* 0x00 */ f32 velocity[4];
-    u8 unk_10[0x28];
-    /* 0x38 */ s32 timer; /* in frames */
-    /* 0x3C */ Moby *owner;
-    /* 0x40 */ f32 damage;
-} ProjectileVars;
 
 #define ANGLE_6 PER_SEC(DEG(360)) /* 6 degrees */
 #define NO_HIT_CLASS 0x4E /* moby class 78: it takes no hit */
 
-extern Moby *g_collision_hit_object NOT_SDA; /* what the last collision query hit, 0: the level */
-extern float g_default_particle_vec[] MACRO_ADDR;
+extern CollisionHit g_collision_hit_l09 NOT_SDA;
+extern Vec4 g_zero_vector_l09 MACRO_ADDR;
 extern void make_hit_descriptor(void *hit, Moby *source, int flags, void *push, float damage);
 extern int coll_process_hit(void *position, float radius, int flags, void *ignored, HitInfo *hit);
 
@@ -284,8 +273,8 @@ void projectile_update_trail_impact(Moby *moby)
     }
     moby->rot[0] = FastAddRotations(moby->rot[0], ANGLE_6);
     FastVecAdd(f.next_position, moby->position, vars->velocity);
-    is_busy = (g_hero_busy_amount_a > 0.9f) || (g_hero_busy_amount_b > 0.9f);
-    if (!is_busy || !(g_frame_l09_counter & 1)) {
+    is_busy = (g_frame_time_scale_l09 > 0.9f) || (g_draw_frame_time_ratio_l09 > 0.9f);
+    if (!is_busy || !(g_level_frame_count_l09 & 1)) {
         /* The smoke flies on with a part of the velocity, a little to a random side. */
         speed = FastVecLength(vars->velocity);
         f.shared.effects.random.q = 0;
@@ -323,7 +312,7 @@ void projectile_update_trail_impact(Moby *moby)
     f.shared.hit.kind = 4;
     has_hit = CollLine(moby->position, f.next_position, 0, moby, &f.shared.hit);
     if (has_hit || coll_test_point(moby->position, 1, moby, 0.3f) || fast_dec_word_timer(&vars->unk_38)) {
-        hit_moby = g_collision_hit_object;
+        hit_moby = (Moby *)g_collision_hit_l09.moby;
         if (hit_moby) {
             if (hit_moby == vars->owner) {
                 qcopy(moby->position, f.next_position);
@@ -333,12 +322,12 @@ void projectile_update_trail_impact(Moby *moby)
                 coll_process_hit(moby->position, 0.5f, 0, vars->owner, &f.shared.hit);
             }
             /* KEPT: the calls stand in both branches: with shared ones the compiler joins the ends of the branches. */
-            SpawnExplosionEffects(moby, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f, 0.666f, -1,
+            SpawnExplosionEffects(moby, &g_zero_vector_l09, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f, 0.666f, -1,
                                   0.0f, 0, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, moby);
             DeleteMoby(moby);
         } else {
-            SpawnExplosionEffects(moby, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 8, 0.0f, 0.0f, 9.0f, 0.5f, -1,
+            SpawnExplosionEffects(moby, &g_zero_vector_l09, 0, 0.0f, 0.0f, 0, 2, 8, 0.0f, 0.0f, 9.0f, 0.5f, -1,
                                   0.0f, 0, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, moby);
             DeleteMoby(moby);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "game/math.h"
 #include "vector_math.h"
 
@@ -8,8 +9,8 @@
 #include "globals/mission_state.h"
 
 extern u8 *SpawnFreeLevelObjectById_pal(s32, s32);
-extern u8 *g_curve_point_records MACRO_ADDR;
-extern MissionState g_mission_state;
+extern Cuboid *g_spheres_l10 MACRO_ADDR;
+extern MissionState g_level_challenge_state_l10;
 extern f32 g_child_curve_distance NOT_SDA;
 extern s32 g_boss_flag_a __attribute__((sda));
 
@@ -21,7 +22,10 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     f32 closest[4] __attribute__((aligned(16)));
     f32 correction[4] __attribute__((aligned(16)));
     HrugisCloudBossVars *vars = obj->pvars;
-    u8 *best, *p, *target, *child_pos;
+    Cuboid *best;
+    u8 *child_pos;
+    Cuboid *target;
+    Cuboid *p;
     s32 *index;
     f32 distance, d, scale;
     s32 i;
@@ -33,27 +37,27 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     distance = g_child_curve_distance;
     best = 0;
     for (index = (s32 *)vars->shots, i = 3; i >= 0; i--, index++) {
-        p = g_curve_point_records + *index * 128;
-        d = fast_vec_dist(p + 0x30, obj->position);
+        p = &g_spheres_l10[*index];
+        d = fast_vec_dist(p->position, obj->position);
         if (d < distance) {
             distance = d;
             best = p;
         }
     }
     if (!best) return;
-    target = g_curve_point_records + g_mission_state.idx * 128;
-    child_pos = ((u8 *)vars->childpos) + 0x10;
-    qcopy(child_pos, best + 0x30);
-    FastVecSub(delta, target + 0x30, child_pos);
+    target = &g_spheres_l10[g_level_challenge_state_l10.idx];
+    child_pos = (vars->childpos) + 0x10;
+    qcopy(child_pos, best->position);
+    FastVecSub(delta, target->position, child_pos);
     delta[3] = 0;
-    vec_scale_to_length(((u8 *)vars->childpos) + 0xC0, delta, 1.0f);
-    FastVecCross(((u8 *)vars->childpos) + 0xD0, ((u8 *)vars->childpos) + 0xC0, up);
-    *(s32 *)(((u8 *)vars->childpos) + 0xDC) = 0;
-    vec_scale_to_length(((u8 *)vars->childpos) + 0xD0, ((u8 *)vars->childpos) + 0xD0, 1.0f);
-    FastVecCross(((u8 *)vars->childpos) + 0xE0, ((u8 *)vars->childpos) + 0xD0, ((u8 *)vars->childpos) + 0xC0);
-    *(s32 *)(((u8 *)vars->childpos) + 0xEC) = 0;
+    vec_scale_to_length((vars->childpos) + 0xC0, delta, 1.0f);
+    FastVecCross((vars->childpos) + 0xD0, (vars->childpos) + 0xC0, up);
+    *(s32 *)((vars->childpos) + 0xDC) = 0;
+    vec_scale_to_length((vars->childpos) + 0xD0, (vars->childpos) + 0xD0, 1.0f);
+    FastVecCross((vars->childpos) + 0xE0, (vars->childpos) + 0xD0, (vars->childpos) + 0xC0);
+    *(s32 *)((vars->childpos) + 0xEC) = 0;
     /* Retail keeps the saved position pointer live across these copies. */
-    qcopy_nc(vars->segment_start, ((u8 *)vars->childpos) + 0x10);
+    qcopy_nc(vars->segment_start, (vars->childpos) + 0x10);
     qcopy_nc(vars->segment_end, obj->position);
     d = fast_vec_dist(vars->segment_start, vars->segment_end);
     scale = math_ease_out_quad(d * 0.00195313f) * 160.0f;
@@ -63,7 +67,7 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     FastVecSub(correction, vars->previous, closest);
     FastVecScale(correction, correction, -1.0f);
     FastVecAdd(vars->previous, closest, correction);
-    FastVecSub(delta, target + 0x30, vars->segment_end);
+    FastVecSub(delta, target->position, vars->segment_end);
     vec_scale_to_length(scaled, delta, scale);
     FastVecAdd(vars->point, scaled, vars->segment_end);
     math_closest_point_on_segment(closest, vars->segment_start, vars->segment_end, vars->point);

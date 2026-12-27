@@ -17,7 +17,7 @@ extern u32 g_snivelak_fire_small_param_b;
 extern u32 g_snivelak_fire_big_end_param __attribute__((sda));
 extern u32 g_snivelak_fire_mid_end_param;
 extern u32 g_snivelak_fire_small_end_param;
-extern s32 g_frame_l16_counter;
+extern s32 g_level_frame_count_l16;
 
 
 /* The burst of part_spawn_spark_bursts, from the object's two attachment points (moby_transform_joint_to_world)
@@ -37,7 +37,7 @@ void snivelak_emit_fire_burst(char *moby) {
         fall[2] = -(speed * rate);
         vec_copy(velocity, fall);
         moby_transform_joint_to_world(moby, i, position);
-        if (g_frame_l16_counter & 1) {
+        if (g_level_frame_count_l16 & 1) {
             part_spawn_scaling(position, velocity, g_snivelak_fire_big_param_a, g_snivelak_fire_big_param_b, math_random_int_range(0x12, 0x16), g_snivelak_fire_big_end_param, -10, 1);
         } else {
             part_spawn_scaling(position, velocity, g_snivelak_fire_mid_param_a, g_snivelak_fire_mid_param_b, math_random_int_range(0x14, 0x18), g_snivelak_fire_mid_end_param, -10, 1);

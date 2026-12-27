@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/bouncing_debris2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -7,7 +8,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 
-extern VecQuad g_debris_hit_state[2];
+extern CollisionHit g_collision_hit_l16;
 /* Moves a bouncing object (moby class 2688) by its velocity, bounces it off walls and fades it out when it stops or gets old. */
 void bouncing_l16_debris_update(Moby *object)
 {
@@ -20,11 +21,11 @@ void bouncing_l16_debris_update(Moby *object)
     object->rot[1]=FastAddRotations(object->rot[1],state->roll_speed);
     object->rot[2]=FastAddRotations(object->rot[2],*(f32 *)&state->timer_18);
     if (coll_test_point(object->position,0,object,1.5f)!=0) {
-        *(VecQuad *)object->position=g_debris_hit_state[0];
-        if (FastVecDot(state,&g_debris_hit_state[1])<0.0f) {
-            vec_scale_to_length(&g_debris_hit_state[1],&g_debris_hit_state[1],1.0f);
+        vec_copy(object->position, ((u8 *)&g_collision_hit_l16 + 0x30));
+        if (FastVecDot(state,&g_collision_hit_l16.normal.q)<0.0f) {
+            vec_scale_to_length(&g_collision_hit_l16.normal.q,&g_collision_hit_l16.normal.q,1.0f);
             speed=FastVecLength(state);
-            FastVecScale(correction,&g_debris_hit_state[1],-FastVecDot(state,&g_debris_hit_state[1])*1.25f);
+            FastVecScale(correction,&g_collision_hit_l16.normal.q,-FastVecDot(state,&g_collision_hit_l16.normal.q)*1.25f);
             FastVecAdd(state,state,correction);
             vec_scale_to_length(state,state,speed*0.5f);
         }

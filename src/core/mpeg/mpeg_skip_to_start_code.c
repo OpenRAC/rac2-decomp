@@ -44,53 +44,53 @@ int mpeg_read_slice_header_extra(MpegDecoder *decoder_ptr) {
 }
 
 
-extern int r1_func_00128A58_0012CBC0(void *, int);
+extern int mpeg_read_bits(void *, int);
 
-extern void r1_func_00129180_0012CBC0(void *);
+extern void mpeg_skip_extra_info_bits(void *);
 
 extern void mpeg_read_picture_header(void *);
 
-extern void r1_func_00128E68_0012CBC0(void *);
+extern void mpeg_read_extension_data(void *);
 
-extern void r1_func_001291C8_0012CBC0(void *, int);
+extern void mpeg_update_temporal_tracking(void *, int);
 
-extern int r1_func_00128A58_0012CBC0();
+extern int mpeg_read_bits();
 
-extern void r1_func_00128E68_0012CBC0();
+extern void mpeg_read_extension_data();
 
-extern void r1_func_00129180_0012CBC0();
+extern void mpeg_skip_extra_info_bits();
 
-extern void r1_func_001291C8_0012CBC0();
+extern void mpeg_update_temporal_tracking();
 
 /* rac1-decomp src/core/00125630.c: func_00128DA0 */
 /* pictureHeader (libmpeg.a:mpc.o): ISO/IEC 13818-2 6.2.3 picture_header().
  * temporal_reference (+bits 10) is kept live across the whole function to
- * feed r1_func_001291C8_0012CBC0 (updateTempTackData) at the end. picture_coding_type
+ * feed mpeg_update_temporal_tracking (updateTempTackData) at the end. picture_coding_type
  * (+0x150) is re-read from the struct at each use rather than kept in a
  * local -- it must survive calls that could (as far as the compiler
  * knows) touch the struct. P_TYPE/B_TYPE (2/3) is the classic
- * (x-2)<2u range check; B_TYPE alone is a plain ==3.
+ * (x-2)<2 range check; B_TYPE alone is a plain ==3.
  */
 /* Reads a picture header: its type and the precision of its motion vectors. */
 void mpeg_read_picture_header(void *decoder_ptr) {
     MpegDecoder *s = decoder_ptr;
-    int temporal_reference = r1_func_00128A58_0012CBC0(s, 10);
+    int temporal_reference = mpeg_read_bits(s, 10);
 
-    s->picture_coding_type = r1_func_00128A58_0012CBC0(s, 3);   /* picture_coding_type */
-    r1_func_00128A58_0012CBC0(s, 16);                         /* vbv_delay, discarded */
+    s->picture_coding_type = mpeg_read_bits(s, 3);   /* picture_coding_type */
+    mpeg_read_bits(s, 16);                         /* vbv_delay, discarded */
 
     if ((unsigned int)(s->picture_coding_type - 2) < 2) {
-        s->full_pel_forward_vector = r1_func_00128A58_0012CBC0(s, 1);  /* full_pel_forward_vector */
-        s->forward_f_code = r1_func_00128A58_0012CBC0(s, 3);  /* forward_f_code */
+        s->full_pel_forward_vector = mpeg_read_bits(s, 1);  /* full_pel_forward_vector */
+        s->forward_f_code = mpeg_read_bits(s, 3);  /* forward_f_code */
     }
     if (s->picture_coding_type == MPEG_PICTURE_B) {
-        s->full_pel_backward_vector = r1_func_00128A58_0012CBC0(s, 1);  /* full_pel_backward_vector */
-        s->backward_f_code = r1_func_00128A58_0012CBC0(s, 3);  /* backward_f_code */
+        s->full_pel_backward_vector = mpeg_read_bits(s, 1);  /* full_pel_backward_vector */
+        s->backward_f_code = mpeg_read_bits(s, 3);  /* backward_f_code */
     }
 
-    r1_func_00129180_0012CBC0(s);   /* extra_bit_information */
-    r1_func_00128E68_0012CBC0(s);   /* extension_and_user_data */
-    r1_func_001291C8_0012CBC0(s, temporal_reference);  /* Update_Temporal_Reference_Tacking_Data */
+    mpeg_skip_extra_info_bits(s);   /* extra_bit_information */
+    mpeg_read_extension_data(s);   /* extension_and_user_data */
+    mpeg_update_temporal_tracking(s, temporal_reference);  /* Update_Temporal_Reference_Tacking_Data */
 }
 
 

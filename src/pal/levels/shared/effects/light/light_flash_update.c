@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "game/particles.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -7,8 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct { char pad0[0xc]; short light; short timer; } FlashState;
-typedef struct { float color[4]; float position[4]; } LightRecord;
-extern LightRecord g_light_table[];
+extern PointLight g_point_lights_l00[];
 
 /* Drives a short light flash from a countdown timer: while the timer is 13 or more the
    intensity ramps up as (15 - timer) / 3, below that it fades as timer / 12 (the three
@@ -58,12 +58,12 @@ void light_flash_update_pal(Moby *object, void *origin)
         if (state->light == -1) {
             state->light = part_l00_alloc_effect_slot_2(position, 14.0f, 0.0f, a, b, c);
         } else {
-            LightRecord *light = &g_light_table[state->light];
+            PointLight *light = &g_point_lights_l00[state->light];
             qcopy(light->position, position);
-            light->position[3] = 14.0f;
-            light->color[0] = a;
-            light->color[1] = b;
-            light->color[2] = c;
+            light->radius = 14.0f;
+            light->red = a;
+            light->green = b;
+            light->blue = c;
         }
         FastDecTimer(&state->timer);
     } else if (state->light != -1) {

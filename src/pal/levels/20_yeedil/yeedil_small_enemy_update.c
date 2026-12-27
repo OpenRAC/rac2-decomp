@@ -12,7 +12,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int g_hero_vehicle_mode, g_frame_l20_counter;
+extern int g_current_game_mode_l20, g_level_frame_count_l20;
 extern int g_level_l20_progress_stage[];
 extern float g_yeedil_small_speed_a __attribute__((sda));
 extern float g_yeedil_small_speed_b __attribute__((sda));
@@ -45,7 +45,7 @@ void yeedil_small_enemy_update_pal(Moby *obj) {
     int hit;
 
     yeedil_small_enemy_init_damage_pal(obj);
-    if (g_hero_vehicle_mode == 2) {
+    if (g_current_game_mode_l20 == 2) {
         if (g_level_l20_progress_stage[0] >= 5) DeleteMoby(obj);
         return;
     }
@@ -80,7 +80,7 @@ void yeedil_small_enemy_update_pal(Moby *obj) {
             st->turns_left = (st->turns_left + 1) & 1;
         }
         moby_turn_toward_target_and_step_pal(obj, g_hero.motion.pos, st->turns_left ? st->turn_speed : - st->turn_speed);
-        if ((g_frame_l20_counter & 15) == (((int)obj >> 8) & 15) && yeedil_small_enemy_can_attack(obj)) {
+        if ((g_level_frame_count_l20 & 15) == (((int)obj >> 8) & 15) && yeedil_small_enemy_can_attack(obj)) {
             st->unk_280 = 1;
             moby_set_state(obj, 3, -1);
         }
@@ -150,11 +150,11 @@ void yeedil_small_enemy_update_pal(Moby *obj) {
         break;
     case 1:
         if (flag_set_first_pending(obj)) {
-            char *data = obj->pclass;
-            int flags = *(int *)(data + 0x10);
+            MobyClass *data = obj->pclass;
+            int flags = data->collision;
             obj->ray_collision = 2;
             obj->collision = flags;
-            obj->flags = *(u16 *)(data + 0x44) | 0x1000;
+            obj->flags = data->flags | 0x1000;
             matrix_mul_vec3(&v, st->eye_offset, obj->rot_rows);
             FastVecAdd(obj->position, &v, obj->position);
             obj->position[2] = coll_probe_ground_height_below(obj->position, 0, 0.5f);

@@ -18,21 +18,9 @@ typedef struct {
     int nearSound;              /* 0x1C0 */
 } ObjVars;
 
-typedef struct {
-    char pad000[0x104];
-    int target_in_view_cone;    /* 0x104 */
-    int target_visible;         /* 0x108 */
-    char pad10C[4];
-    int state110;               /* 0x110 */
-    char pad114[8];
-    int hasTarget;              /* 0x11C */
-    char *targetObject;         /* 0x120 */
-} ObjCommon;
-
-
 extern void moby_init_reach_and_position(char *);
 extern void moby_activate_link_list(void);
-extern int g_feltzin_target_mobys __attribute__((sda));
+extern Moby *g_moby_pool_start_l05 __attribute__((sda));
 extern void moby_spawn_effect_once(char *);
 extern void space_draw_tail_trails(char *);
 
@@ -59,11 +47,11 @@ void space_enemy_move_and_fire(Moby *moby)
         moby_check_player_in_view_and_range(moby, 0, 176.0f);
         if (motion->is_active == 1) {
             if (pvars->target != -1) {
-                char *target;
+                Moby *target;
                 motion->wants_side_offset = 1;
-                target = (char *)(g_feltzin_target_mobys + (pvars->target << 8));
+                target = &g_moby_pool_start_l05[pvars->target];
                 motion->target = target;
-                if (fast_vec_dist(target + 0x10, moby->position) < 10.0f) {
+                if (fast_vec_dist(target->position, moby->position) < 10.0f) {
                     VoicePoolRow *sound = VOICE_ROW(pvars->nearSound);
                     if (((char *)sound->voice.moby != moby || sound->voice.state == VOICE_FREE) && math_random_int_below(400) == 0)
                         pvars->nearSound = snd_play_from_class_bank(14, 0, moby, 0xFBF);

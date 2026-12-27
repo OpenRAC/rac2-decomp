@@ -16,7 +16,7 @@
 extern char g_subtitle_history[];
 extern unsigned char g_hero_frame_flag __attribute__((nosda));
 extern int g_current_map_index;
-extern int g_hero_frozen_flag;
+extern int g_target_lock_disabled_l18;
 extern int D_L18_001AFBB0_sda __attribute__((sda));
 extern int D_001A7390_sda __attribute__((sda));
 
@@ -39,7 +39,7 @@ void hero_l18_update_frame_pal(void)
     ref_L18_002C41F0_00();
 
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
-        if (g_hero_frozen_flag == 0) {
+        if (g_target_lock_disabled_l18 == 0) {
             if (g_hero.move_lock_timer == 0) {
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                     if (FastDecTimer(*(int *)((int)g_hero.moby + 0x68) + 0x3BC) != 0) {

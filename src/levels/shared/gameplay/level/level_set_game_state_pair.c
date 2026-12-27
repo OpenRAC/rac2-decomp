@@ -1,14 +1,13 @@
 #include "common.h"
-typedef struct { int a; int b; } Pair;
-typedef struct { char pad[0x7370]; Pair pair[4]; } State;
-extern char *g_hud_l08_text_table[] __attribute__((sda));
-/* Stores a pair of values in one of four slots of the global game state, if it exists. Returns 1 on success. */
-int level_set_game_state_pair(int value_a, int value_b, unsigned int index)
+#include "structs/ui.h"
+
+extern UiState *g_ui_l08 __attribute__((sda));
+/* Sets the two hooks of a slot (0 to 3) of the UI, if there is one. Returns 1 on success. */
+int level_set_game_state_pair(void *update_func, void *draw_func, unsigned int index)
 {
-    if (g_hud_l08_text_table[0] != 0 && index < 4) {
-        State *state = (State *)(g_hud_l08_text_table[0] + 0x38000);
-        state->pair[index].a = value_a;
-        state->pair[index].b = value_b;
+    if (g_ui_l08 != 0 && index < 4) {
+        g_ui_l08->hooks[index].update = update_func;
+        g_ui_l08->hooks[index].draw = draw_func;
         return 1;
     }
     return 0;

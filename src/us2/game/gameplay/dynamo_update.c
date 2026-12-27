@@ -1,5 +1,6 @@
 /* dynamo_update_us2, the USA v2.00 copy of dynamo_update: the same C, where rename stub_empty_8 becomes func_US2_0026F750; rename stub_empty_10 becomes stub_empty_11. */
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/pad.h"
 #include "structs/usage_stat.h"
 #include "structs/weapon_row.h"
@@ -22,7 +23,7 @@ extern PoolEffectSlots g_pool_effect_slots[3];
 extern UsageStat g_statistics_table[];
 extern char g_dynamo_joint_position[] __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern int g_dynamo_launch_mode __attribute__((sda));
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
@@ -68,7 +69,7 @@ void dynamo_update_us2(Moby *moby)
             break;
         vars->target = FindNearestEligibleTarget(moby);
         if (vars->target != 0) {
-            dist = fast_vec_dist(g_camera_eye_state, vars->target + 0x10) * 0.02f;
+            dist = fast_vec_dist((char *)g_camera.pos, vars->target + 0x10) * 0.02f;
             qcopy(pos, vars->target + 0x10);
             hud_add_moby_marker(math_fabs(0.9f - dist * 0.65f), 0.0f, 90.0f, moby, 0xFF0FFF0F, pos, 0x26,
                           -1, 4);

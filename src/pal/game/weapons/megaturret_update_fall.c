@@ -6,7 +6,6 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float g_projectile_speed __attribute__((sda));
 
 extern float g_object_direction_scale __attribute__((sda));
 

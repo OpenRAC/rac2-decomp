@@ -44,11 +44,11 @@ void UpdateHeroJointEffect_pal(void)
         }
     }
     if ((g_hero.moby->flags ^ 1) & 1) {
-        moby_transform_joint_to_world(g_hero.moby, 7, (char *)joint);
+        moby_transform_joint_to_world(g_hero.moby, 7, joint);
         qcopy((VecQuad *)g_hero.glow_pos[3], joint);
         hero_queue_glow_draw_routine();
         if (g_hero.antenna_moby) {
-            moby_transform_joint_point(g_hero.moby, 7, (char *)matrix);
+            moby_transform_joint_point(g_hero.moby, 7, matrix);
             qcopy_nc(g_hero.antenna_moby->position, matrix + 12);
             copy_matrix3x4(g_hero.antenna_moby->rot_rows, matrix);
             refresh_moby_spatial_bounds(g_hero.antenna_moby);

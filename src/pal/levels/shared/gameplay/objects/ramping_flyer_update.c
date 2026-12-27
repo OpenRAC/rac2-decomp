@@ -20,7 +20,7 @@ extern u8 g_camera_l22_position[];
 void ramping_flyer_update_pal(u8 *moby) {
     Moby *obj = moby;
     RampingFlyerVars *vars = obj->pvars;
-    u8 *class_data = obj->pclass;
+    MobyClass *class_data = obj->pclass;
     Moby *slot;
     u8 *dst;
     u8 *buf;
@@ -28,9 +28,9 @@ void ramping_flyer_update_pal(u8 *moby) {
     f32 dist;
     f32 x, y, z, angle, scale, control_speed;
 
-    obj->scale = *(f32 *)(class_data + 0x24)
+    obj->scale = class_data->scale
         * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * vars->ramp);
-    slot = (u8 *)vars->target;
+    slot = vars->target;
     if (slot == 0 || slot->state == MOBY_FREE || slot->state == MOBY_DELETED) {
         DeleteMoby(obj);
         return;
@@ -46,7 +46,7 @@ void ramping_flyer_update_pal(u8 *moby) {
     offset[2] = z;
     matrix_mul_vec3(offset, offset, g_camera_l22_position + 0x230);
     buf = (u8 *)(offset + 4);
-    FastVecAdd(buf, (u8 *)offset, g_camera_l22_position);
+    FastVecAdd(buf, offset, g_camera_l22_position);
     qcopy(dst, buf);
     obj->rot[2] = fast_arc_tan(vars->goal_x - obj->position[0],
                                          vars->goal_y - obj->position[1]);

@@ -6,23 +6,7 @@
 #include "game/audio.h"
 #include "vector_math.h"
 
-extern s32 func_003351C0(s32 mode);
-extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
 extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
-extern u8 *func_0037B670(u8 *arg0);
-extern s32 func_003062A0(u8 *a0);
-extern s32 func_0037D390(u8 *arg0, s32 a1, s32 a2, s32 a3);
-extern s32 func_00335200(s32 a0, s32 a1);
-extern f32 func_00309138(f32 f12);
-extern f32 func_00309120(f32 f12);
-extern s32 func_0037D6E0(u8 *a0);
-extern u8 *g_unused_pointer_table[];
-extern u8 *g_moby_pool_base;
-extern u8 g_group_state_buffer[];
-extern u8 g_effect_l10_record_table[];
-extern u8 g_mission_state[];
-extern s32 g_unused_sda_word_a __attribute__((sda));
-extern s32 g_unused_sda_word_b __attribute__((sda));
 
 /* Sets the Hrugis boss up: its state, health, size and timers (PAL copy of hrugis_boss_init). */
 void hrugis_boss_init_pal(Moby *moby) {

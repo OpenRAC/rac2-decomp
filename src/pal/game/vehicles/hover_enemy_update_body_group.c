@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -6,17 +8,18 @@
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
 extern void hover_enemy_init_pal(void *), SetDeathBits_pal(void *,int,int), hover_enemy_alert_group(void *), group_pick_nearest_target(void *);
 extern int weapon_select_aim_target(void *,int,int,int,float,float);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
-extern char g_camera_eye_state[];
-extern char g_default_effect_vector[16] MACRO_ADDR;
+extern CameraSystem g_camera;
+extern Vec4 g_zero_vector MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
 extern short *g_moby_group_lists[];
-extern char *g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 
 /* Per-frame body update of the hovering enemy: ground checks, damage reactions and alerting its group (PAL build). */
 void hover_enemy_update_body_group_pal(Moby *self)
@@ -29,7 +32,7 @@ void hover_enemy_update_body_group_pal(Moby *self)
     short *list;
     Moby *other;
     if(self->state==0) hover_enemy_init_pal(self);
-    if(self->in_view && fast_vec_dist(self->position,g_camera_eye_state)<24.0f) {
+    if(self->in_view && fast_vec_dist(self->position,(char *)g_camera.pos)<24.0f) {
         moby_update_ground_check(self);
         self->shadow_range=22;
     }
@@ -50,7 +53,7 @@ void hover_enemy_update_body_group_pal(Moby *self)
                 mat_get_euler_angles(self->rot_rows,self->rot);
                 self->flags&=~MOBY_OWN_MATRIX;
             }
-            qcopy(pos_a,g_default_effect_vector);
+            qcopy(pos_a,&g_zero_vector);
             pos_a[2]+=0.5f;
             moby_rotate_about_point(self,pos_a,0.05f,0.05f,0.0f);
         }
@@ -77,9 +80,9 @@ void hover_enemy_update_body_group_pal(Moby *self)
         if((result==4 || result==5) && g_moby_group_count>=self->group && moby_count_group_not_in_state(self->group,-1)>=2) {
             list=g_moby_group_lists[self->group];
             do {
-                other=g_moby_pool_start+((*list&0x7FFF)<<8);
-                if(other->oclass==0x9B4 && *(int *)((u8 *)((char *)other->pvars) + 0x2A4)==0) {
-                    *(int *)((u8 *)((char *)other->pvars) + 0x2A4)=1;
+                other=&g_moby_pool_start[*list&0x7FFF];
+                if(other->oclass==MOBY_CLASS_SHOOTING_ENEMY && *(int *)((u8 *)(other->pvars) + 0x2A4)==0) {
+                    *(int *)((u8 *)(other->pvars) + 0x2A4)=1;
                     break;
                 }
             } while(*list++>=0);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "structs/pad.h"
 #include "pvars/flashing_ring.h"
@@ -17,9 +18,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 
-
 extern float g_vendor_logo_spin_speed __attribute__((sda));
-
 
 /* grows a moby out of the ground the first time, then spins it down */
 /* Updates the Megacorp Vendor Logo: it spins and turns its inner part the opposite way. */
@@ -47,23 +46,6 @@ void megacorp_vendor_logo_update(Moby *moby)
 
 /* spins the moby's wheels down and leans them, then steps the frame counter */
 
-extern float g_collectible_height_scale __attribute__((sda));
-
-extern float g_bob_base_height __attribute__((sda));
-
-extern float g_bob_l01_amplitude __attribute__((sda));
-
-extern float g_bolt_bob_spin_speed __attribute__((sda));
-
-extern int g_sparkle_chance __attribute__((sda));
-
-extern float func_002E3A60(float);
-
-extern int func_003104E8(int);
-
-extern void part_draw_bolt_glow_rings(char *);
-
-
 /* turns each of the three carried objects with a swinging pitch */
 
 struct Carrier;
@@ -74,7 +56,6 @@ typedef struct Carrier {
     float swing;
     float t;
 } Carrier;
-
 
 /* The level's per-frame lift and heading: they sit at another address in every level. */
 extern float g_carried_object_lift_height __attribute__((sda));
@@ -129,9 +110,7 @@ extern float g_sparkle_scale_a __attribute__((sda));
 
 extern float g_sparkle_scale_b __attribute__((sda));
 
-
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
-
 
 /* builds the tilt of a hanging chain over three steps and draws it */
 /* Spawns three small sparkles at the moby, each with a random drift. */
@@ -196,28 +175,9 @@ void part_spawn_sparkle_trail_above_ground(Moby *moby)
     } while (i >= 0);
 }
 
-extern float g_wind_min_count __attribute__((sda));
-
-extern float g_wind_max_count __attribute__((sda));
-
-extern float g_wind_x __attribute__((sda));
-
-extern float g_wind_change_delay __attribute__((sda));
-
-extern float g_level_float_param_2 __attribute__((nosda));
-
-extern int g_level_int_param __attribute__((nosda));
-
-extern float func_00310580(float, float);
-
-extern float func_002E35D0(char *);
-
-extern float func_002E35A0(float *);
-
 extern char *g_glow_manager_moby MACRO_ADDR;
 
 extern int g_glow_queue_count MACRO_ADDR;
-
 
 /* makes sure a live moby of class 0xC41 exists, then queues this moby in one of its 0x40 slots
    with its colour and a callback; with the queue full it runs the callback or deletes the moby */
@@ -238,9 +198,9 @@ void part_queue_moby_for_glow(Moby *moby, int extra, void (*callback)(char *))
     int green;
     int blue;
     int count;
-    if (manager == 0 || manager->oclass != 0xC41 /* moby class 3137 */ ||
+    if (manager == 0 || manager->oclass != MOBY_CLASS_FADING_MOBY_LIST ||
         manager->state == MOBY_FREE || manager->state == MOBY_DELETED) {
-        Moby *new_manager = CreateMoby(0xC41 /* moby class 3137 */);
+        Moby *new_manager = CreateMoby(MOBY_CLASS_FADING_MOBY_LIST);
         g_glow_manager_moby = new_manager;
         new_manager->update_dist = 0xFF;
     }
@@ -266,7 +226,6 @@ void part_queue_moby_for_glow(Moby *moby, int extra, void (*callback)(char *))
 }
 
 extern void moby_release_and_reset_impact_slot(char *);
-
 
 extern const int g_flashing_ring_color_a __attribute__((sda));
 
@@ -338,15 +297,14 @@ void flashing_ring_update(Moby *moby)
     }
 }
 
-
 extern void CalculateAimedLaunchVelocity(void *, void *, int, float, float, float, float, int);
 extern char *spider_bot_spawn(void *, void *);
 extern void ref_L01_003B2598_00(void (*)(void *), void *);
 extern void helper_update_hit_test(void *);
-extern char *g_spiderbot_glove_target __attribute__((sda));
-extern int g_hero_l01_control_mode MACRO_ADDR;
-extern int g_hero_aux_mode MACRO_ADDR;
-extern int g_hero_input_lock_alt MACRO_ADDR;
+extern char *g_active_pickup_object_l01 __attribute__((sda));
+extern int g_current_game_mode_l01 MACRO_ADDR;
+extern int g_requested_game_mode_l01 MACRO_ADDR;
+extern int g_hollow_world_l01 MACRO_ADDR;
 
 /* Updates the Spiderbot Glove pickup: checks that the hero may use it, lets the hero grab it with the button, and plays its use effect. */
 void spiderbot_glove_update(Moby *moby) {
@@ -358,9 +316,8 @@ void spiderbot_glove_update(Moby *moby) {
     int result, state, ready;
     float height;
 
-
     if (g_hero.items[0].state == HERO_ITEM_RELEASED)
-        g_spiderbot_glove_target = 0;
+        g_active_pickup_object_l01 = 0;
     moby_transform_joint_to_world(moby, 0, pos);
     moby_vars->is_shown = 0;
     sweep = sweep_storage;
@@ -368,9 +325,9 @@ void spiderbot_glove_update(Moby *moby) {
     CalculateAimedLaunchVelocity(sweep, pos, 0, 1.6f, height, PER_SEC(8), PER_SEC_SQ(11), 0);
     moby_vars->has_hit = coll_trace_projectile_to_impact(pos, sweep, moby_vars, moby_vars->normal, moby, &hit, &aux, PER_SEC_SQ(11));
     result = weapon_get_group(aux);
-    if (g_hero_l01_control_mode || g_hero_aux_mode != -2)
+    if (g_current_game_mode_l01 || g_requested_game_mode_l01 != -2)
         moby_vars->is_shown = 1;
-    if (g_hero_input_lock_alt && moby_vars->hero_distance < 462.43f)
+    if (g_hollow_world_l01 && moby_vars->hero_distance < 462.43f)
         moby_vars->is_shown = 1;
     if (result || !moby_vars->has_hit || !moby_vars->is_valid)
         goto blocked;
@@ -380,9 +337,9 @@ void spiderbot_glove_update(Moby *moby) {
         state == HERO_STATE_FATAL_FALL || state == HERO_STATE_BOUNCE_JUMP)
         goto blocked;
     if (g_hero.ground_moby && (g_hero.ground_moby->oclass == MOBY_CLASS_TAXI ||
-                                  g_hero.ground_moby->oclass == 0xB21 /* moby class 2849 */))
+                                  g_hero.ground_moby->oclass == MOBY_CLASS_FLOATING_PLATFORM))
         goto blocked;
-    if (hit && (hit->oclass == 0xB21 /* moby class 2849 */ || hit->oclass == 0xB5B /* moby class 2907 */))
+    if (hit && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == 0xB5B /* moby class 2907 */))
         goto blocked;
     moby_get_facing_direction(moby_vars, normal);
     if (!(FastVecDot(moby_vars->normal, normal) < 0.75f))
@@ -399,7 +356,7 @@ timer:
         g_hero.weapon_cooldown = 40;
     switch (moby->state) {
     case 0:
-        g_spiderbot_glove_target = moby;
+        g_active_pickup_object_l01 = moby;
         moby->state = 1;
         moby_vars->is_valid = 1;
         moby_vars->has_hit = 0;

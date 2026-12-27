@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -10,7 +11,7 @@
 
 extern char *part_spawn_ground_effect(void *, int, int, float, float, float, int, int, void *, int);
 extern void *part_spawn_spinning_particle(void *, void *, int, int, float, float, int, int, int, int, int);
-extern char g_camera_l11_position[];
+extern CameraSystem g_camera_l11;
 extern float g_smoke_spray_speed_min __attribute__((sda));
 extern float g_smoke_spray_speed_max __attribute__((sda));
 extern float g_smoke_spray_rise_min __attribute__((sda));
@@ -29,7 +30,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
     Particle *effect;
     float size, speed, angle, azimuth;
 
-    FastVecSub(axis, g_camera_l11_position, origin);
+    FastVecSub(axis, g_camera_l11.pos, origin);
     axis[2] = 0;
     up[0] = 0;
     up[1] = 0;
@@ -43,7 +44,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
         angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(vel, axis, up, angle);
         speed = math_random_float_range(g_smoke_spray_speed_min, g_smoke_spray_speed_max) * 0.020000001f;
-        vec_scale_to_length((char *)vel, vel, speed);
+        vec_scale_to_length(vel, vel, speed);
         vel[2] = math_random_float_range(g_smoke_spray_rise_min, g_smoke_spray_rise_max) * 0.020000001f;
         qcopy(pos, origin);
         pos[0] += math_random_signed_float_range(0, 0.15f);
@@ -51,14 +52,14 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
         pos[2] += math_random_signed_float_range(0, 0.15f);
         if (!mode) {
             if (!(rand() & 1)) {
-                FastVecScale((char *)vel, vel, 1.5f);
+                FastVecScale(vel, vel, 1.5f);
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_a, size * 0.35f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
                     effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_b, size * 0.245f, size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
             } else {
-                FastVecSub(to_hero, g_camera_l11_position, pos);
-                vec_scale_to_length((char *)to_hero, to_hero, speed);
+                FastVecSub(to_hero, g_camera_l11.pos, pos);
+                vec_scale_to_length(to_hero, to_hero, speed);
                 FastVecAdd(vel, vel, to_hero);
                 effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_a, size * 2.05f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
@@ -67,14 +68,14 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
             }
         } else {
             if (!(rand() & 1)) {
-                FastVecScale((char *)vel, vel, 1.5f);
+                FastVecScale(vel, vel, 1.5f);
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_a, size * 0.3f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
                     effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_b, size * (0.3f * 0.7f), size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
             } else {
-                FastVecSub(to_hero, g_camera_l11_position, pos);
-                vec_scale_to_length((char *)to_hero, to_hero, speed);
+                FastVecSub(to_hero, g_camera_l11.pos, pos);
+                vec_scale_to_length(to_hero, to_hero, speed);
                 FastVecAdd(vel, vel, to_hero);
                 effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_a, size * 0.25f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
@@ -89,8 +90,8 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
         angle = math_random_float_range(-DEG(55), -DEG(80));
         azimuth = math_random_angle();
         vec_build_spherical_offset(to_hero, math_random_float_range(0, 0.5f) * 0.020000001f, azimuth, angle);
-        FastVecSub(step, g_camera_l11_position, origin);
-        vec_scale_to_length((char *)step, step, 0.15f);
+        FastVecSub(step, g_camera_l11.pos, origin);
+        vec_scale_to_length(step, step, 0.15f);
         FastVecAdd(origin, origin, step);
         size = math_random_float_range(30000, 60000);
         out[0] = origin[0] + math_random_signed_float_range(0, 0.15f);

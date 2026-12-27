@@ -8,7 +8,7 @@
 
 extern int coll_process_hit(float, int, int, int, int);
 extern int StartAttachedEffect_pal(int, int, int);
-extern int g_area_hit_targets[];
+extern int g_nearby_mobys_l00[];
 typedef struct {
     float head[4];
     float vec[4];
@@ -26,15 +26,15 @@ void homing_shot_spawn_explosion_pal(Moby *moby, void *direction, int node_arg)
 
     knockback.arg = node_arg;
     FastVecScale(knockback.head, direction, -3.0f);
-    entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
+    entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
     scale = entry->damage_more[0];
     count = coll_process_hit(entry->level != 0 ? 3.0f : 4.0f, (int)moby->position, 0x10, (int)moby, 0);
     for (i = 0; i < count; i++) {
-        if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]])->level != 0)
-            StartAttachedEffect_pal(g_area_hit_targets[i], 0x45, (int)moby->parent);
+        if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]])->level != 0)
+            StartAttachedEffect_pal(g_nearby_mobys_l00[i], 0x45, (int)moby->parent);
         else
-            StartAttachedEffect_pal(g_area_hit_targets[i], 0x1B, (int)moby->parent);
+            StartAttachedEffect_pal(g_nearby_mobys_l00[i], 0x1B, (int)moby->parent);
     }
     vec_copy(knockback.vec, moby->position);
-    moby_queue_knockback_for_nodes(moby, knockback.vec, g_area_hit_targets, count, knockback.arg, 0x810000, 3, 1, scale, 1.0f, 1.0f);
+    moby_queue_knockback_for_nodes(moby, knockback.vec, g_nearby_mobys_l00, count, knockback.arg, 0x810000, 3, 1, scale, 1.0f, 1.0f);
 }

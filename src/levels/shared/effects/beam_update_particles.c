@@ -17,7 +17,7 @@ typedef struct {
     float pos[9];
     float vel[9];
 } Particle;
-extern int g_hero_locked_flag[] __attribute__((sda));
+extern int g_spherical_world_l00[] __attribute__((sda));
 
 /* Moves every active beam particle along its path and counts how many are still alive. */
 int beam_update_particles(Moby *object)
@@ -41,7 +41,7 @@ int beam_update_particles(Moby *object)
                 *(VecQuad *)local[0] = 0;
                 local[0][2] = 1.0f;
                 local[0][3] = 1.0f;
-                if (g_hero_locked_flag[0] != 0)
+                if (g_spherical_world_l00[0] != 0)
                     gravity_get_up_direction(&base[i], local[0], 1);
                 FastVecScale(scaled, local[0], base[i].scale);
                 FastVecAdd(&base[i], &base[i], scaled);

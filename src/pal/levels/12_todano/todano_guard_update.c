@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -13,8 +15,8 @@
 #include "structs/level_floors.h"
 #include "pvars/trooper.h"
 
-extern LevelFloors g_level_l12_floors;
-extern s32 g_hero_l12_control_mode __attribute__((sda));
+extern LevelChunks g_level_chunks_l12;
+extern s32 g_current_game_mode_l12 __attribute__((sda));
 extern s32 g_guard_low_timer_threshold __attribute__((sda));
 extern f32 g_guard_near_distance __attribute__((sda));
 extern f32 g_guard_close_distance __attribute__((sda));
@@ -26,11 +28,11 @@ extern s32 g_guard_wait_min __attribute__((sda));
 extern s32 g_guard_wait_max __attribute__((sda));
 extern s32 g_guard_cooldown_min __attribute__((sda));
 extern s32 g_guard_cooldown_max __attribute__((sda));
-extern s32 g_frame_l12_counter MACRO_ADDR;
+extern s32 g_level_frame_count_l12 MACRO_ADDR;
 extern s32 g_guard_color_red MACRO_ADDR;
 extern s32 g_guard_color_green MACRO_ADDR;
 extern s32 g_guard_color_blue MACRO_ADDR;
-extern char *g_path_zone_table[];
+extern char *g_paths_l12[];
 extern char g_str_guard_debug_a[];
 extern char g_str_guard_alarm_debug[];
 extern char g_str_guard_debug_b[];
@@ -61,16 +63,16 @@ void todano_guard_update_pal(Moby *moby)
     s32 helper_count;
     s8 alarm;
 
-    if (g_level_l12_floors.cuts != 0) {
+    if (g_level_chunks_l12.count != 0) {
         f32 z = moby->position[2];
-        if (z < g_level_l12_floors.height && g_level_l12_floors.floor == 1)
+        if (z < g_level_chunks_l12.plane_points[0][2] && g_level_chunks_l12.current == 1)
             return;
-        if (g_level_l12_floors.height < z && g_level_l12_floors.floor == 0)
+        if (g_level_chunks_l12.plane_points[0][2] < z && g_level_chunks_l12.current == 0)
             return;
-        if (g_level_l12_floors.cuts == 2) {
-            if (g_level_l12_floors.second_height < z && g_level_l12_floors.floor == 1)
+        if (g_level_chunks_l12.count == 2) {
+            if (g_level_chunks_l12.plane_points[1][2] < z && g_level_chunks_l12.current == 1)
                 return;
-            if (z < g_level_l12_floors.second_height && g_level_l12_floors.floor == 2)
+            if (z < g_level_chunks_l12.plane_points[1][2] && g_level_chunks_l12.current == 2)
                 return;
         }
     }
@@ -86,7 +88,7 @@ void todano_guard_update_pal(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if (g_hero_l12_control_mode == 2)
+    if (g_current_game_mode_l12 == 2)
         return;
 
     if (vars->update_dist != 0 && moby->update_dist == 0xFF)
@@ -118,7 +120,7 @@ void todano_guard_update_pal(Moby *moby)
         }
         vars->command = TROOPER_SHOW;
         guard_handle_hit_handover(moby);
-        vec_copy(moby->position, g_path_zone_table[vars->woken_path] + 0x10);
+        vec_copy(moby->position, g_paths_l12[vars->woken_path] + 0x10);
         helper_count = 0;
         if (vars->torso != 0) {
             list[0] = vars->torso;
@@ -154,14 +156,14 @@ void todano_guard_update_pal(Moby *moby)
             moby->in_view = 0;
             moby->flags = moby->flags | 1;
             head = vars->torso;
-            if (head != 0 && head->oclass == 0x114B /* moby class 4427 */ && head->state != MOBY_FREE && head->state != MOBY_DELETED) {
+            if (head != 0 && head->oclass == MOBY_CLASS_TROOPER_TORSO && head->state != MOBY_FREE && head->state != MOBY_DELETED) {
                 head->flags = head->flags | 1;
                 vars->torso->in_view = 0;
                 vars->torso->collision = 0;
             }
             for (i = 0; i < 2; i++) {
                 Moby *helper = vars->arms[i];
-                if (helper != 0 && helper->oclass == 0xD66 /* moby class 3430 */ && helper->state != MOBY_FREE && helper->state != MOBY_DELETED) {
+                if (helper != 0 && helper->oclass == MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && helper->state != MOBY_FREE && helper->state != MOBY_DELETED) {
                     helper->flags = helper->flags | 1;
                     vars->arms[i]->in_view = 0;
                 }
@@ -176,20 +178,20 @@ void todano_guard_update_pal(Moby *moby)
             Moby *head;
             int i;
 
-            STUB_printf(g_str_guard_alarm_debug, g_frame_l12_counter, moby->uid, alarm);
+            STUB_printf(g_str_guard_alarm_debug, g_level_frame_count_l12, moby->uid, alarm);
             moby->in_view = 1;
             moby->flags = moby->flags & 0xFFFE;
             moby->collision = ((MobyClass *)moby->pclass)->collision;
             set_moby_color(moby, g_guard_color_red, g_guard_color_green, g_guard_color_blue);
             head = vars->torso;
-            if (head != 0 && head->oclass == 0x114B /* moby class 4427 */ && head->state != MOBY_FREE && head->state != MOBY_DELETED) {
+            if (head != 0 && head->oclass == MOBY_CLASS_TROOPER_TORSO && head->state != MOBY_FREE && head->state != MOBY_DELETED) {
                 head->flags = head->flags & 0xFFFE;
                 vars->torso->in_view = 1;
                 vars->torso->collision = ((MobyClass *)vars->torso->pclass)->collision;
             }
             for (i = 0; i < 2; i++) {
                 Moby *helper = vars->arms[i];
-                if (helper != 0 && helper->oclass == 0xD66 /* moby class 3430 */ && helper->state != MOBY_FREE && helper->state != MOBY_DELETED) {
+                if (helper != 0 && helper->oclass == MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && helper->state != MOBY_FREE && helper->state != MOBY_DELETED) {
                     helper->flags = helper->flags & 0xFFFE;
                     vars->arms[i]->in_view = 1;
                 }
@@ -294,7 +296,7 @@ void todano_guard_update_pal(Moby *moby)
         break;
     case TROOPER_IS_BLIND:
         vars->torso_yaw = FastAddRotations(vars->torso_yaw,
-            (FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l12_counter) * 0.02f)) + 2.0f) * 0.027925273f);
+            (FastSin(math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l12) * 0.02f)) + 2.0f) * 0.027925273f);
         break;
     case TROOPER_IS_HIT: {
         s32 hit;

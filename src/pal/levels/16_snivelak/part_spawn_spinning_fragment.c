@@ -5,10 +5,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-
-extern f32 func_002E73F8(f32);
-extern f32 func_00313F98(f32, f32);
-extern f32 func_00313F38(f32, f32);
 extern void *part_spawn_hero_relative(char *, char *, u32, u32, f32, u32, u32);
 
 /* spawns the level's score pickup effect for this object */

@@ -1,16 +1,14 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "enums/level.h"
 #include "structs/hero.h"
 #include "moby_classes.h"
 #include "globals/wave_channels.h"
 
-typedef struct { u8 prefix[0xaa]; short class_id; } ClassFilterObject;
 
 typedef int BatchA_A07_s32;
 
 extern BatchA_A07_s32 g_current_map_index[] __attribute__((sda));
-
-extern s32 level_run_mode_update_three(void);
 
 extern u8 g_wave_l24_channels[];
 
@@ -43,17 +41,17 @@ extern WaveChannels g_wave_l00_channels[8];
 /* Checks if the tracked object is a certain kind of object, picked by the selection number. */
 s32 level_is_tracked_object_of_selected_class(s32 selection) {
     s32 found = 0;
-    ClassFilterObject *primary = g_hero.ship_moby;
-    ClassFilterObject *fallback = g_hero.ground_moby;
+    Moby *primary = g_hero.ship_moby;
+    Moby *fallback = g_hero.ground_moby;
     if (g_hero.state.current == HERO_STATE_RIDE) {
         if (primary) {
             switch (selection) {
-                case 0: found = primary->class_id == 0xfbf /* moby class 4031 */; break;
-                case 1: found = primary->class_id == MOBY_CLASS_GLIDER; break;
-                case 2: found = primary->class_id == MOBY_CLASS_MINING_VEHICLE; break;
+                case 0: found = primary->oclass == 0xfbf /* moby class 4031 */; break;
+                case 1: found = primary->oclass == MOBY_CLASS_GLIDER; break;
+                case 2: found = primary->oclass == MOBY_CLASS_MINING_VEHICLE; break;
             }
         } else if (fallback && selection == 3) {
-            found = fallback->class_id == MOBY_CLASS_TURRET;
+            found = fallback->oclass == MOBY_CLASS_TURRET;
         }
     }
     return found;

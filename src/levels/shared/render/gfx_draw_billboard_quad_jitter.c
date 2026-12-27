@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -10,7 +11,7 @@
 /* Quad vertices, basis vectors and the renderer packet share 16-byte vector storage. */
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
 extern Vec4 g_jitter_billboard_quad_corners[4];
-extern char g_camera_l04_position[];
+extern CameraSystem g_camera_l04;
 
 /* Draws a camera-facing quad, then redraws it with jittered projected screen UVs. */
 void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, float roll,
@@ -44,15 +45,15 @@ void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, fl
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)frame.row, (char *)g_camera_l04_position, (char *)&frame.position);
-    vec_scale_to_length((char *)frame.row, (char *)frame.row, 1.0f);
-    FastVecCross((char *)&frame.row[1], (char *)frame.row, g_hero.gravity_dir);
+    FastVecSub(frame.row, g_camera_l04.pos, (char *)&frame.position);
+    vec_scale_to_length(frame.row, frame.row, 1.0f);
+    FastVecCross((char *)&frame.row[1], frame.row, g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
-    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)frame.row);
+    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], frame.row);
     if (roll != 0.0f) {
         scratch.angles.q = 0;
         scratch.angles.f[0] = roll;
-        euler_rotation_basis((char *)scratch.u.rotation, (char *)&scratch.angles);
+        euler_rotation_basis(scratch.u.rotation, (char *)&scratch.angles);
         multiply_matrix3x3(frame.row, frame.row, scratch.u.rotation);
     }
     FastVecScale(&scratch.angles, frame.row, offset);
@@ -89,7 +90,7 @@ void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, fl
         }
         FastVecScale(&scratch.u.projection.center, &scratch.u.projection.center, 0.25f);
         for (i = 0; i < 4; ++i) {
-            FastVecSub((char *)&scratch.u.projection.point, (char *)packet.corners[i],
+            FastVecSub((char *)&scratch.u.projection.point, packet.corners[i],
                           (char *)&scratch.u.projection.center);
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,

@@ -5,7 +5,7 @@
 #include "globals/feltzin_challenge_state.h"
 
 
-extern char *moby_get_motion_data(char *object, int flag);
+extern FlightMotion *moby_get_motion_data(char *object, int flag);
 
 
 extern void moby_clear_links(char *object);
@@ -18,7 +18,7 @@ extern void follower_start_random_push(char *object);
 
 extern void moby_reset_action_state(char *object);
 
-extern FeltzinChallengeState g_feltzin_challenge_state;
+extern FeltzinChallengeState g_level_challenge_state_l05;
 
 /* Initialises a spawned sub-object from the owner's fields and increments a shared counter, then runs three follow-up calls and conditionally two more. */
 void moby_init_spawned_sub_object(Moby *object, int flag)
@@ -45,13 +45,13 @@ void moby_init_spawned_sub_object(Moby *object, int flag)
     sub->wall_hits = 0;
     slotPtr = object->pvars;
     *(float *)*slotPtr = (float)*(int *)(&sub->max_health);
-    g_feltzin_challenge_state.objectives = g_feltzin_challenge_state.objectives + 1;
+    g_level_challenge_state_l05.objectives = g_level_challenge_state_l05.objectives + 1;
     moby_clear_links(object);
     follower_set_state(object, 1);
     moby_l05_set_state_value(object, 1);
     if (flag)
         follower_start_random_push(object);
-    if (((int *)&g_feltzin_challenge_state)[13] == 1)
+    if (((int *)&g_level_challenge_state_l05)[13] == 1)
         moby_reset_action_state(object);
 }
 

@@ -14,7 +14,6 @@ int setup_l00_gif_paging_handler_7_pal(void)
   return 0;
 }
 
-
 extern void level_l00_call_module_handler_6_pal(void);
 
 /* Runs GIF paging around module handler 6, then returns zero. */
@@ -26,10 +25,6 @@ int setup_l00_gif_paging_handler_6_pal(void)
   return 0;
 }
 
-
-extern int level_l00_call_module_handler_with_arg_11(int a);
-
-extern int module_l00_call_handler_with_arg_9_pal(int a);
 extern void ref_PAL_L00_00351088_00(int a);
 
 int input_l00_update_return_zero_2_pal(void)
@@ -37,7 +32,6 @@ int input_l00_update_return_zero_2_pal(void)
     ref_PAL_L00_00351088_00(g_pad_state.pressed_unmasked);
     return 0;
 }
-
 
 extern void menu_draw_module_prompts(void);
 

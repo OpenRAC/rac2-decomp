@@ -4,6 +4,7 @@
 #include "game/audio.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "pvars/flying_projectile.h"
@@ -11,7 +12,7 @@ extern void *part_spawn_ground_effect(void *, int, int, float, int, int, int, fl
 extern float g_effect_object_scale __attribute__((sda));
 extern int g_sign_sparkle_color_a __attribute__((sda));
 extern int g_sign_sparkle_color_b __attribute__((sda));
-extern char g_default_l13_effect_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l13 __attribute__((sda));
 
 /* Spawns a sparkle moby (class 0xEA7) at a position, facing along a direction, with random
  * spin and two ground sparkle effects (PAL). */
@@ -20,7 +21,7 @@ char *SpawnEA7Moby_pal(char *owner, char *direction, char *position, int unused,
     float angle, scale;
     FlyingProjectileVars *p = position;
     char *q = owner;
-    Moby *entity = CreateMoby(0xEA7);
+    Moby *entity = CreateMoby(MOBY_CLASS_FLYING_PROJECTILE);
 
     if (entity != 0) {
         entity->update_dist = 0xFF;
@@ -52,9 +53,9 @@ char *SpawnEA7Moby_pal(char *owner, char *direction, char *position, int unused,
         p->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(entity->position, 0xC, g_sign_sparkle_color_a, scale * 0.3f, 0, 0xA,
-                    (int)g_default_l13_effect_vector, scale, 0.0f, 0);
+                    (int)&g_zero_vector_l13, scale, 0.0f, 0);
         part_spawn_ground_effect(entity->position, 0xC, g_sign_sparkle_color_b, scale * 0.04f, 1, -0xA,
-                    (int)g_default_l13_effect_vector, scale * 0.4f, 0.0f, 0);
+                    (int)&g_zero_vector_l13, scale * 0.4f, 0.0f, 0);
         PlayMobySound(0, 0, entity);
     }
     return entity;

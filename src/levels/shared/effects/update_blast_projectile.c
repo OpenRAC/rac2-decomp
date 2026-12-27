@@ -15,7 +15,7 @@ extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void ref_L12_00407DE8_00(void *, void *);
 extern void blast_projectile_draw_glow(void *);
-extern char g_hit_l12_result[];   /* Projectile update (the projectile_l16_update family): expires after 240 frames, moves along its
+extern char g_hit_result_l12[];   /* Projectile update (the projectile_l16_update family): expires after 240 frames, moves along its
  * velocity and, on a hit, unless the object hit is the one its state records at +0x10, sends a
  * blast request (velocity scaled 1.5, or 3 with no object hit) through coll_process_hit. Both blast
  * branches are written out in full; cross-jumping merges their common tails, as in retail. */
@@ -36,8 +36,8 @@ void UpdateBlastProjectile(Moby *obj) {
         make_hit_descriptor(&hit,obj,1,state,state->speed);
         hit.source_class=(u16)obj->oclass;
         if (CollLine(obj->position,next,0,obj,&hit)) {
-            if (*(void **)g_hit_l12_result) {
-                if (*(void **)g_hit_l12_result!=(void *)state->owner) {
+            if (*(void **)g_hit_result_l12) {
+                if (*(void **)g_hit_result_l12!=state->owner) {
                     vec_copy(impact, state->velocity);
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;

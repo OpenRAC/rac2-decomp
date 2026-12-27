@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/ribbon_trail.h"
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
@@ -17,7 +18,7 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
     Moby *obj;
     TimedRecordVars *state;
     gravity_get_up_direction(pos, axis, 1);
-    obj = CreateMoby(0x118E /* moby class 4494 */);
+    obj = CreateMoby(MOBY_CLASS_TIMED_RECORD_2);
     if (obj) {
         state = obj->pvars;
         state->damage = *damage;
@@ -40,7 +41,7 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
 }
 
 
-extern float g_camera_l23_position[];
+extern float g_camera_eye_l23[];
 
 /* builds two vectors from the sources, rotates one by the measured angle and writes the result */
 /* Works out a curve control point by turning a sideways direction by a random angle. */
@@ -60,7 +61,7 @@ void math_compute_curve_control_point(Moby *obj, float *dst, VecQuad *src1, VecQ
     loc[0] = vb;
     vars = obj->pvars;
     FastVecSub((float *)&loc[2], (float *)loc, (float *)&loc[1]);
-    FastVecSub((float *)&loc[3], (float *)loc, g_camera_l23_position);
+    FastVecSub((float *)&loc[3], (float *)loc, g_camera_eye_l23);
     FastVecCross((float *)&loc[4], (float *)&loc[3], (float *)&loc[2]);
     vec_scale_to_length((float *)&loc[4], (float *)&loc[4], 1.0f);
     randRange = vars->life;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/ship_item.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -39,7 +40,7 @@ int status_any_record_nonzero(void)
 void *CreateEnergyStrip(void *position, void *direction, s32 duration, s32 kind,
                        s32 first, s32 second, float jitter, s32 third, s32 texture,
                        float width, float height, float fade) {
-    Moby *object = CreateMoby(0x133E /* moby class 4926 */);
+    Moby *object = CreateMoby(MOBY_CLASS_LIGHTNING_STRIP_REFRESH_CALL_CTOR);
     LightningStripCallCtorVars *state;
     int i;
     if (object) {

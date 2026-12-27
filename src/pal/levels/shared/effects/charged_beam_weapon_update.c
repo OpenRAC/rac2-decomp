@@ -60,7 +60,7 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
             anim_start_blended_pal(moby, 1, 0, 0);
         *(int *)(state + 0xC) = 0;
         *(int *)(state + 0x10) = 0;
-        AttachManipulator((u8 *)moby, 0, (u8 *)state + 0x20);
+        AttachManipulator(moby, 0, (u8 *)state + 0x20);
         handle = AcquireEntitySlot(moby, 0, query);
         *(int *)(state + 4) = handle;
         *(char **)(state + 8) = level_get_slot_body(moby->oclass, handle);
@@ -114,7 +114,7 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
                     int index;
                     g_charged_beam_phase = 1;
                     *(float *)(state + 0xC) = g_charge_minimum;
-                    weapon = (WeaponRow *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
+                    weapon = (WeaponRow *)&g_weapon_table_l00[g_charged_beam_weapon_index[0]].is_weapon;
                     cooldown = 1.0f / weapon->shots_per_second;
                     break;
                 }
@@ -122,7 +122,7 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
                     WeaponRow *weapon;
                     int index;
                     g_charged_beam_phase = 1;
-                    weapon = (WeaponRow *)&g_weapon_l00_table[g_charged_beam_weapon_index[0]].is_weapon;
+                    weapon = (WeaponRow *)&g_weapon_table_l00[g_charged_beam_weapon_index[0]].is_weapon;
                     cooldown = 1.0f / weapon->shots_per_second;
                     break;
                 }
@@ -155,7 +155,7 @@ update_charge:
         *(float *)(state + 0xC) = charge;
         if (charge > limit) {
             float speed;
-            moby_transform_joint_to_world(moby, 0, (char *)origin);
+            moby_transform_joint_to_world(moby, 0, origin);
             speed = 0.40000004f;
             if (g_hero.item_near_wall == 1) {
                 speed = -speed;
@@ -163,8 +163,8 @@ update_charge:
             } else
                 vec_scale_to_length(velocity, g_hero.facing, speed);
             if (g_hero.aim_target)
-                vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, 0.40000004f);
-            g_charged_beam_effect_moby = effect_spawn_moby_pal(moby, (char *)*(int *)(state + 4), (char *)origin, (char *)velocity);
+                vec_compute_object_to_target(g_hero.aim_target, origin, velocity, 0.40000004f);
+            g_charged_beam_effect_moby = effect_spawn_moby_pal(moby, (char *)*(int *)(state + 4), origin, (char *)velocity);
             if (g_charged_beam_effect_moby)
                 *(char **)(g_charged_beam_effect_moby + 0xB8) = moby;
             g_charged_beam_timer = 42;

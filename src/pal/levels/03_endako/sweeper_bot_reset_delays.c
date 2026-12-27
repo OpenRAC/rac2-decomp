@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "moby_classes.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -12,15 +13,13 @@
 extern void endako_boss_blend_parts(u8 *entity);
 /* `lui $v0,%hi ; lw $v0,%lo($v0)` in the retail: one register, no HIGH/LO_SUM
  * split, which is what the sda attribute (SYMBOL_REF_FLAG) gives in -G0. */
-extern u8 *g_moby_record_base __attribute__((sda));
-extern u8 *g_entity_id_lists[];
+extern Moby *g_moby_pool_start_l03 __attribute__((sda));
+extern u8 *g_moby_group_lists_l03[];
 
 /* One word of a stream: bits 0..14 name a record, bit 15 ends the walk. */
 typedef struct {
     u16 raw;
 } StreamEntry;
-
-extern PathEntryEntry *g_path_l03_entry_table[];
 
 /* Two flag bytes of the boot's state block, reached as members of one object: the stores
  * are then `lui $at ; sb` pairs that stay out of the call's delay slot, as in retail (a
@@ -52,11 +51,11 @@ void sweeper_bot_reset_delays_pal(Moby *moby) {
     Moby *record;
 
     if (moby->group == MOBY_NO_GROUP) return;
-    entry = (StreamEntry *)g_entity_id_lists[moby->group];
+    entry = (StreamEntry *)g_moby_group_lists_l03[moby->group];
     if (entry == 0) return;
     cursor = entry;
     do {
-        record = g_moby_record_base + ((cursor->raw & 0x7FFF) << 8);
+        record = &g_moby_pool_start_l03[cursor->raw & 0x7FFF];
         if ((signed char)record->state >= 0) {
             if (record->oclass == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
                 u8 *owner = record->pvars;

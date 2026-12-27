@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,7 +10,7 @@ extern u8 *part_spawn_ground_effect(void *, s32, float, float, s32, s32, s32, vo
 extern float g_blast_projectile_scale __attribute__((sda));
 extern s32 g_blast_ground_effect_type_a __attribute__((sda));
 extern s32 g_blast_ground_effect_type_b __attribute__((sda));
-extern u8 g_zero_l12_vec[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l12 MACRO_ADDR;
 
 /* The snivelak_spawn_spark_projectile spawner for the 0xEA5 object: places it at the position with the
    velocity, hands it to its owner, and starts two particle bursts on it. The burst table is a
@@ -21,7 +22,7 @@ u8 *blast_projectile_spawn(Moby *owner, VecQuad *velocity, VecQuad *position, fl
     BlastProjectileVars *state;
     u8 *pos;
     float scale;
-    obj = CreateMoby(0xEA5 /* moby class 3749 */);
+    obj = CreateMoby(MOBY_CLASS_BLAST_PROJECTILE);
     if (obj) {
         obj->update_dist = 255;
         obj->draw_dist = 255;
@@ -43,8 +44,8 @@ u8 *blast_projectile_spawn(Moby *owner, VecQuad *velocity, VecQuad *position, fl
         obj->flags |= MOBY_OWN_MATRIX;
         state->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(pos, 15, scale * 0.3f, scale, g_blast_ground_effect_type_a, 0, 10, g_zero_l12_vec, 0.0f, 0);
-        part_spawn_ground_effect(pos, 15, scale * 0.04f, scale * 0.4f, g_blast_ground_effect_type_b, 1, -10, g_zero_l12_vec, 0.0f, 0);
+        part_spawn_ground_effect(pos, 15, scale * 0.3f, scale, g_blast_ground_effect_type_a, 0, 10, &g_zero_vector_l12, 0.0f, 0);
+        part_spawn_ground_effect(pos, 15, scale * 0.04f, scale * 0.4f, g_blast_ground_effect_type_b, 1, -10, &g_zero_vector_l12, 0.0f, 0);
     }
     return obj;
 }

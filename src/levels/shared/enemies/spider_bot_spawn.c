@@ -6,7 +6,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 
-extern char *g_spider_bot_moby __attribute__((sda));
+extern char *g_hud_timer_a_state_l00 __attribute__((sda));
 extern int g_spider_bot_effect_slot;
 
 /* Spawns the object of type 0xB58 at position with velocity in its state, quarter size, and registers it as the shared one. */
@@ -29,7 +29,7 @@ char *spider_bot_spawn(VecQuad *position, VecQuad *velocity)
         object->rot[2] = g_hero.motion.rot[2];
         euler_rotation_basis(object->rot_rows, object->rot);
         *(int *)(state + 0x1c) = 0x7f000000;
-        g_spider_bot_moby = object;
+        g_hud_timer_a_state_l00 = object;
         refresh_moby_spatial_bounds(object);
         g_spider_bot_effect_slot = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);
     }

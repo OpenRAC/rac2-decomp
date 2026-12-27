@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "pvars/camera_trigger_area.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,8 +8,8 @@
 #include "vector_math.h"
 
 /* The camera's 128-byte matrices, reloaded through an absolute macro access each time. */
-extern char *g_linked_effect_records[] __attribute__((sda));
-extern char g_camera_pose_buffer[];
+extern Cuboid *g_cuboids_l03[] __attribute__((sda));
+extern CameraSystem g_camera_l03;
 
 
 /* Works out where the moby should aim and which angles it needs to face a target seen through the camera. */
@@ -20,9 +22,9 @@ void cam_compute_aim_and_angles(Moby *self, f32 *aim, f32 *angles)
     f32 near;
     f32 x;
 
-    FastVecSub(rel, g_hero.motion.pos, g_linked_effect_records[0] + state->cuboid * 128 + 0x30);
-    matrix_mul_vec3(rel, rel, g_linked_effect_records[0] + state->cuboid * 128 + 0x40);
-    near = 0.5f - vec_distance_xy(g_hero.motion.pos, g_camera_pose_buffer) * 0.0625f;
+    FastVecSub(rel, g_hero.motion.pos, g_cuboids_l03[0][state->cuboid].position);
+    matrix_mul_vec3(rel, rel, g_cuboids_l03[0][state->cuboid].inverse[0]);
+    near = 0.5f - vec_distance_xy(g_hero.motion.pos, g_camera_l03.pos) * 0.0625f;
     if (near < 0.0f)
         near = 0.0f;
     x = rel[0] - near;
@@ -33,7 +35,7 @@ void cam_compute_aim_and_angles(Moby *self, f32 *aim, f32 *angles)
     *(VecQuad *)tilt = 0;
     tilt[0] = x;
     tilt[3] = 1.0f;
-    transform_vector(aim, tilt, g_linked_effect_records[0] + state->cuboid * 128);
+    transform_vector(aim, tilt, &g_cuboids_l03[0][state->cuboid]);
     vec_clear_128(angles);
     qcopy(rel, g_hero.motion.pos);
     rel[2] = self->position[2];

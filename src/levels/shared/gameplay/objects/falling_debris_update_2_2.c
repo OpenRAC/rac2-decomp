@@ -15,8 +15,8 @@
 /* Advances a falling object through impact, particle emission and fade-out. */
 extern int g_debris_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
-extern ParticleRecord g_debris_particle_records[100];
-extern char g_spark_origin_quad[0x30];
+extern ParticleRecord g_spark_records_l04[100];
+extern char g_coll_hit_position_l04[0x30];
 extern char g_debris_draw_callback_data[];
 /* Updates a falling piece of debris: it falls, bursts into sparks when it hits something, then fades and goes away. */
 void falling_l04_debris_update_2(Moby *self)
@@ -34,7 +34,7 @@ void falling_l04_debris_update_2(Moby *self)
             state->burst_index = 0;
             if (!initialized) {
                 int i;
-                for (i = 99; i >= 0; i--) g_debris_particle_records[i].owner = 0;
+                for (i = 99; i >= 0; i--) g_spark_records_l04[i].owner = 0;
                 g_debris_initialized = 1;
             }
         }
@@ -60,9 +60,9 @@ void falling_l04_debris_update_2(Moby *self)
             vec_clear_128(state);
             hero_check_hit_by_object(self);
             PlayMobySound(0, 0, self);
-            FastVecScale(state->direction, g_spark_origin_quad + 0x20, 0.0009765625f);
+            FastVecScale(state->direction, g_coll_hit_position_l04 + 0x20, 0.0009765625f);
             vec_scale_to_length(state->direction, state->direction, 1.0f);
-            vec_copy(state->origin, g_spark_origin_quad);
+            vec_copy(state->origin, g_coll_hit_position_l04);
             if (!state->has_landed) {
                 float *v = velocity;
                 int i;

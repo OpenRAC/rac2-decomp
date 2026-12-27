@@ -3,17 +3,12 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-
 /* part_update_spark_emitting_pal, the PAL copy of part_update_spark_emitting: the same C, where rename part_spawn_water_drop becomes part_spawn_water_drop_pal; wrap g_spark_pull_base + f0 (({e}) * 1.44f); rename func_00282CC0_17 becomes FastVecAdd. */
 extern void part_kill(void *);
 extern float g_spark_random_range __attribute__((sda));
 extern float g_spark_pull_base __attribute__((sda));
 extern void *part_spawn_ripple(char *, int, int, float, float);
 extern void *part_spawn_water_drop_pal(char *, char *, int, int);
-
-#ifndef RAC2_T_V4_G8
-#define RAC2_T_V4_G8
-#endif
 
 /* Advances one object: the two motion floats grow and are stored back, the
    object's vector is copied out and its fourth word cleared, the colour and

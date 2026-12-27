@@ -2,7 +2,7 @@
 #define GLOBALS_DISC_PLAYER_SEQ_STATE_H
 #include "common.h"
 
-/* The record of g_disc_player_seq_state: SeqState row frame ready. */
+/* The record of g_fading_text_style: SeqState row frame ready. */
 typedef struct DiscPlayerSeqState {
     /* 0x000 */ s32 buffers[7];
     /* 0x01C */ s16 buffer_index;

@@ -12,8 +12,8 @@
 
 extern void hero_apply_mode_transform_reversed(int, int, float);
 
-extern int g_hero_tick_counter;
-extern char *g_target_l00_list[];
+extern int g_level_frame_count_alt;
+extern Moby *g_target_list_l00[];
 extern HeroEase g_hero_joint_eases[];
 
 extern void hero_build_relative_point(void *, int, float, float, float);
@@ -25,14 +25,14 @@ void UpdateHeroAutoAimAngles(void)
     int special = 0;
     int mode;
     TargetInfo *info;
-    char *best;
+    Moby *best;
     Moby *obj;
     int i;
     float distance, angle, score, priority, bestScore, bestPriority;
     float yaw, pitch;
 
     if (g_hero.aim_target)
-        special = (int)g_hero.lock_target == 0;
+        special = g_hero.lock_target == 0;
     mode = g_hero.state.control_mode;
     if (mode != HERO_MODE_RUN && mode != HERO_MODE_JUMP && mode != HERO_MODE_FALL && mode != HERO_MODE_HURT && mode != HERO_MODE_IDLE) {
         g_hero.aim_target = 0;
@@ -42,12 +42,12 @@ void UpdateHeroAutoAimAngles(void)
     if (!special) {
         if ((unsigned char)(((char *)g_hero.moby))[0x43] == 81)
             return;
-        if (g_hero_tick_counter % 7 == 0) {
+        if (g_level_frame_count_alt % 7 == 0) {
             bestScore = 100000000.0f;
             bestPriority = 0.0f;
-            obj = g_target_l00_list[0];
+            obj = g_target_list_l00[0];
             best = 0;
-            for (i = 0; obj != 0; obj = g_target_l00_list[++i]) {
+            for (i = 0; obj != 0; obj = g_target_list_l00[++i]) {
                 info = moby_get_target_info(obj);
                 if (!info)
                     continue;

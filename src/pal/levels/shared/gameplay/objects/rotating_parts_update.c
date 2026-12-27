@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@
    by 6/5), where the entry count goes from 80 to 79 and the freed last slot, entries + 79 * 0x50,
    keeps the object's height, which replaces -1.0f as moby_bob's last argument. */
 
-extern int g_tutorial_points;
+extern LevelChunks g_level_chunks_l00;
 
 extern void BuildObjectAttachmentTransforms(char *, void *, int, int, int, int, int, int);
 
@@ -80,7 +81,7 @@ void rotating_parts_update_pal(Moby *self)
         self->state = 1;
         break;
     case 1:
-        if (g_tutorial_points != vars->level)
+        if (g_level_chunks_l00.current != vars->level)
             break;
         if (vars->firstStep > 0.0f)
             moby_bob(self, &vars->firstAngle, &vars->firstVelocity, vars->firstSpeed,

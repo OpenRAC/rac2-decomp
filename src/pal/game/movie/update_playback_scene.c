@@ -2,7 +2,10 @@
    and the offset thresholds take the 50 Hz scale, step sizes take its inverse, and the callees
    stub_empty_2/F788/F790 become their PAL neighbours stub_empty_3/F790/F798. */
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -46,22 +49,22 @@ typedef struct {
 extern PlaybackState g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state;
 extern ViewParams g_view_params;
-extern CameraSystem g_active_camera;
-extern char g_hero_joint_buffer[];
+extern CameraSystem g_camera;
+extern char g_hero_current_anim_buffer_alt[];
 extern char g_scene_skip_table[], g_hero_class_slot_flags[];
 extern char g_robot_part_ids_c[] __attribute__((sda));
-extern char *g_moby_pool_end[] __attribute__((sda));
-extern char *g_transition_effect_list;
-extern char *g_vec_record_table[] __attribute__((sda));
+extern Moby *g_moby_pool_end[] __attribute__((sda));
+extern Moby *g_transition_effect_list;
+extern Cuboid *g_cuboids[] __attribute__((sda));
 extern Moby *g_equipment_pieces[];
 typedef struct { int count; char pad04[0xC]; Vec4f points[1]; } PlaybackCurve;
 typedef struct { char pad00[0x10]; unsigned char n10; char pad11[2]; unsigned char n13; char pad14[8]; int a1C[1]; } PlaybackBones;
-extern PlaybackCurve *g_path_table[];
-extern float g_screen_fade __attribute__((sda));
-extern float g_screen_flash_alpha __attribute__((sda));
+extern LevelPath *g_paths[];
+extern float g_black_fade __attribute__((sda));
+extern float g_white_fade __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
 extern int g_mode_change_flag __attribute__((sda));
-extern int g_frontend_done_flag __attribute__((sda));
+extern int g_level_is_over __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
 extern unsigned int g_equipment_bits[] __attribute__((sda));
 extern float g_hero_attach_offset[] SDATA(D_001AC1B0);
@@ -113,13 +116,13 @@ int update_playback_scene_pal(void)
                 }
             }
         }
-        g_screen_fade-=0.125f;
-        if (g_screen_fade<0.0f) g_screen_fade=0.0f;
+        g_black_fade-=0.125f;
+        if (g_black_fade<0.0f) g_black_fade=0.0f;
         {
         int limit, skip;
         limit=g_is_pal_video ? 80 : 96;
         skip=(&g_hero_moby_default)->skip;
-        if (((unsigned int)g_pad_state.pressed&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1 | PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE | PAD_SELECT | PAD_START)) && (&g_scene_playback_state)->frame>=11 && g_screen_fade==0.0f && (&g_scene_playback_state)->frame<(&g_scene_playback_state)->end-25) skip=1;
+        if (((unsigned int)g_pad_state.pressed&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1 | PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE | PAD_SELECT | PAD_START)) && (&g_scene_playback_state)->frame>=11 && g_black_fade==0.0f && (&g_scene_playback_state)->frame<(&g_scene_playback_state)->end-25) skip=1;
         if (skip) {
             if ((unsigned short)((unsigned short)g_music_state.secondary.state-6)>=2) g_music_state.secondary.state=STREAM_STOP;
             if ((&g_hero_moby_default)->mode==0) {
@@ -129,7 +132,7 @@ int update_playback_scene_pal(void)
                 (&g_scene_playback_state)->tick=(&g_scene_playback_state)->frame%limit;
                 if ((&g_hero_moby_default)->skip) (&g_hero_moby_default)->skip=0;
                 else FadeToBlack(4);
-                g_screen_fade=1.0f;
+                g_black_fade=1.0f;
             } else {
                 if ((&g_hero_moby_default)->skip) (&g_hero_moby_default)->skip=0;
                 if ((&g_scene_playback_state)->frame<5) (&g_hero_moby_default)->fade_start=-5;
@@ -142,9 +145,9 @@ int update_playback_scene_pal(void)
             j=(&g_hero_moby_default)->fade_start;
             if (j==0) j=(&g_scene_playback_state)->end-6;
             if ((&g_scene_playback_state)->frame>=j) {
-                g_screen_fade=((&g_scene_playback_state)->frame-j)*0.2f;
-                if (g_screen_fade>1.0f) (&g_scene_playback_state)->frame=(&g_scene_playback_state)->end;
-                if (g_screen_fade>1.0f) g_screen_fade=1.0f;
+                g_black_fade=((&g_scene_playback_state)->frame-j)*0.2f;
+                if (g_black_fade>1.0f) (&g_scene_playback_state)->frame=(&g_scene_playback_state)->end;
+                if (g_black_fade>1.0f) g_black_fade=1.0f;
             }
         }
         if ((&g_scene_playback_state)->frame>=(&g_scene_playback_state)->end) {
@@ -201,17 +204,17 @@ int update_playback_scene_pal(void)
             rotation=key+0x10;
             g_view_params.fov=*(float *)((u8 *)rotation + 0xC);
             UpdateViewContext();
-            qcopy(g_active_camera.pos,key);
-            transform_vector(g_active_camera.pos,g_active_camera.pos,matrix);
-            FastVecAdd(g_active_camera.pos,g_active_camera.pos,point);
+            qcopy(g_camera.pos,key);
+            transform_vector(g_camera.pos,g_camera.pos,matrix);
+            FastVecAdd(g_camera.pos,g_camera.pos,point);
             angle=FastAddRotations(*(float *)((u8 *)rotation + 8),(&g_hero_moby_default)->object->rot[2]);
             sceVu0UnitMatrix(temp);
             pad_vib_routine_f(temp,temp,*(float *)((u8 *)key + 0x10));
             pad_vib_routine_g(temp,temp,*(float *)((u8 *)rotation + 4));
             pad_vib_routine_e(temp,temp,angle);
-            g_active_camera.matrix[0][0]=-temp[8]; g_active_camera.matrix[1][0]=-temp[0]; g_active_camera.matrix[2][0]=temp[4];
-            g_active_camera.matrix[0][1]=-temp[9]; g_active_camera.matrix[1][1]=-temp[1]; g_active_camera.matrix[2][1]=temp[5];
-            g_active_camera.matrix[0][2]=-temp[10]; g_active_camera.matrix[1][2]=-temp[2]; g_active_camera.matrix[2][2]=temp[6];
+            g_camera.matrix[0][0]=-temp[8]; g_camera.matrix[1][0]=-temp[0]; g_camera.matrix[2][0]=temp[4];
+            g_camera.matrix[0][1]=-temp[9]; g_camera.matrix[1][1]=-temp[1]; g_camera.matrix[2][1]=temp[5];
+            g_camera.matrix[0][2]=-temp[10]; g_camera.matrix[1][2]=-temp[2]; g_camera.matrix[2][2]=temp[6];
             for (i=0;i<(&g_scene_playback_state)->count;i++) {
                 char *p;
                 Moby *object=(&g_scene_playback_state)->objects[i];
@@ -230,27 +233,27 @@ int update_playback_scene_pal(void)
                 object->rot[2]=(&g_hero_moby_default)->object->rot[2];
                 object->bounds_frame=255;
                 refresh_moby_spatial_bounds(object);
-                if (object->oclass==0) {
+                if (object->oclass==MOBY_CLASS_RATCHET) {
                     object->shadow_range=0;
                     if ((&g_hero_moby_default)->mode==0) {
                         if ((&g_scene_playback_state)->frame<73) object->shadow_range=24;
                     } else {
                         if ((&g_scene_playback_state)->frame>=143) object->shadow_range=24;
                     }
-                } else if (object->oclass==10) {
+                } else if (object->oclass==MOBY_CLASS_CLANK_2) {
                     object->shadow_range=0;
                     if ((&g_hero_moby_default)->mode==0) { if ((&g_scene_playback_state)->frame<279) object->shadow_range=24; }
                     else if ((&g_scene_playback_state)->frame>=174) object->shadow_range=24;
                 }
                 if (object->shadow_range) moby_run_ground_check(object);
-                if (object->oclass==10) stub_empty_17(object);
-                if (object->oclass==0) stub_empty_16(object,0);
+                if (object->oclass==MOBY_CLASS_CLANK_2) stub_empty_17(object);
+                if (object->oclass==MOBY_CLASS_RATCHET) stub_empty_16(object,0);
                 if (object->oclass==0xD54) {
                     Moby *p;
                     int j, cast;
                     object->metal_dist=4;
                     UpdateEquipmentPieces(object);
-                    if (!g_transition_effect_list || *(short *)((u8 *)g_transition_effect_list + 0xAA)==0xD54) gfx_register_overlay_draw_callback(render_environment_mapped_object,object);
+                    if (!g_transition_effect_list || g_transition_effect_list->oclass==0xD54) gfx_register_overlay_draw_callback(render_environment_mapped_object,object);
                     gfx_register_world_draw_callback(gfx_draw_ground_shadow,object);
                     p=0;
                     j=*(short *)((u8 *)g_robot_part_ids_c + (((g_equipment_bits[0]>>3)&2)));
@@ -273,13 +276,13 @@ int update_playback_scene_pal(void)
                                     gfx_register_world_draw_callback(part_draw_glow_quads,object);
                                 }
                                 if((&g_scene_playback_state)->frame>PAL_FRAMES(464-offset)) {
-                                    g_screen_flash_alpha+=0.0324f;
-                                    if(g_screen_flash_alpha>1.0f) g_screen_flash_alpha=1.0f;
+                                    g_white_fade+=0.0324f;
+                                    if(g_white_fade>1.0f) g_white_fade=1.0f;
                                 }
                             } else {
                                 p->glow_color=0xA0A0A0;
-                                g_screen_flash_alpha-=0.0324f;
-                                if(g_screen_flash_alpha<0.0f) g_screen_flash_alpha=0.0f;
+                                g_white_fade-=0.0324f;
+                                if(g_white_fade<0.0f) g_white_fade=0.0f;
                             }
                         } else {
                             if((&g_scene_playback_state)->frame<125) {
@@ -319,14 +322,14 @@ int update_playback_scene_pal(void)
             (&g_hero_moby_default)->object->lod_dist=255;
             (&g_hero_moby_default)->object->collision=0;
             if ((&g_hero_moby_default)->curve_index>=0) {
-                (&g_hero_moby_default)->hero=CreateMoby(0);
+                (&g_hero_moby_default)->hero=CreateMoby(MOBY_CLASS_RATCHET);
                 (&g_hero_moby_default)->hero->draw_dist=0x1FF;
                 (&g_hero_moby_default)->hero->lod_dist=255;
                 (&g_hero_moby_default)->hero->collision=0;
                 (&g_hero_moby_default)->hero->flags|=6;
                 (&g_hero_moby_default)->hero->light=g_hero.moby->light;
-                if (*(unsigned char *)((u8 *)g_hero_class_slot_flags)!=255 && g_hero.pack_disabled==0) {
-                    (&g_hero_moby_default)->companion=CreateMoby(10);
+                if (*(unsigned char *)(g_hero_class_slot_flags)!=255 && g_hero.pack_disabled==0) {
+                    (&g_hero_moby_default)->companion=CreateMoby(MOBY_CLASS_CLANK_2);
                     (&g_hero_moby_default)->companion->draw_dist=0x1FF;
                     (&g_hero_moby_default)->companion->lod_dist=255;
                     (&g_hero_moby_default)->companion->collision=0;
@@ -334,83 +337,83 @@ int update_playback_scene_pal(void)
                     (&g_hero_moby_default)->companion->light=g_hero.moby->light;
                 } else (&g_hero_moby_default)->companion=0;
             }
-            SetCamera5Pose(g_active_camera.pos,g_active_camera.rot,1,0,0);
+            SetCamera5Pose(g_camera.pos,g_camera.rot,1,0,0);
             (&g_hero_moby_default)->camera_blend=0;
             (&g_hero_moby_default)->camera_velocity=0;
             if ((&g_hero_moby_default)->curve_index>=0) {
-                char *curve;
+                LevelPath *curve;
                 float maximum, angle, factor;
-                curve=(char *)g_path_table[(&g_hero_moby_default)->curve_index];
+                curve=(char *)g_paths[(&g_hero_moby_default)->curve_index];
                 maximum=(&g_hero_moby_default)->camera_blend;
                 {
                     int path_index;
-                    for (path_index=1;path_index<*(int *)((u8 *)curve)-1;path_index++) {
-                        char *point=curve+path_index*16;
+                    for (path_index=1;path_index<curve->count-1;path_index++) {
+                        char *point=(char *)((u8 *)curve + (path_index) * 16);
                         {
-                            char *previous=curve+(path_index-1)*16;
+                            char *previous=(char *)((u8 *)curve + ((path_index-1)) * 16);
                             angle=fast_arc_tan(*(float *)((u8 *)point + 0x10)-*(float *)((u8 *)previous + 0x10),*(float *)((u8 *)point + 0x14)-*(float *)((u8 *)previous + 0x14));
                         }
                         {
-                            char *next=curve+(path_index+1)*16;
+                            char *next=(char *)((u8 *)curve + ((path_index+1)) * 16);
                             factor=fast_arc_tan(*(float *)((u8 *)next + 0x10)-*(float *)((u8 *)point + 0x10),*(float *)((u8 *)next + 0x14)-*(float *)((u8 *)point + 0x14));
                         }
                         *(float *)((u8 *)point + 0x1C)=fast_subtract_rotations(angle,factor);
                         if(maximum<math_fabs(*(float *)((u8 *)point + 0x1C))) maximum=math_fabs(*(float *)((u8 *)point + 0x1C));
                     }
                 }
-                *(float *)((u8 *)curve + 0x1C)=*(float *)((u8 *)curve + 0x2C);
+                curve->points[0].w=curve->points[1].w;
                 {
-                    char *last=curve+(*(int *)((u8 *)curve)-1)*16;
-                    char *previous=curve+(*(int *)((u8 *)curve)-2)*16;
+                    char *last=(char *)((u8 *)curve + ((curve->count-1)) * 16);
+                    char *previous=(char *)((u8 *)curve + ((curve->count-2)) * 16);
                     angle=fast_arc_tan(*(float *)((u8 *)last + 0x10)-*(float *)((u8 *)previous + 0x10),*(float *)((u8 *)last + 0x14)-*(float *)((u8 *)previous + 0x14));
                 }
                 {
-                    char *last=curve+(*(int *)((u8 *)curve)-1)*16;
-                    factor=fast_arc_tan(*(float *)((u8 *)curve + 0x10)-*(float *)((u8 *)last + 0x10),*(float *)((u8 *)curve + 0x14)-*(float *)((u8 *)last + 0x14));
+                    char *last=(char *)((u8 *)curve + ((curve->count-1)) * 16);
+                    factor=fast_arc_tan(curve->points[0].x-*(float *)((u8 *)last + 0x10),curve->points[0].y-*(float *)((u8 *)last + 0x14));
                 }
                 angle=fast_subtract_rotations(factor,angle);
                 factor=0.22689283f/maximum;
                 {
-                    char *last=curve+(*(int *)((u8 *)curve)-1)*16;
+                    char *last=(char *)((u8 *)curve + ((curve->count-1)) * 16);
                     *(float *)((u8 *)last + 0x1C)=angle;
                 }
                 {
                     int scale_index;
-                    for(scale_index=0;scale_index<*(int *)((u8 *)curve);scale_index++) *(float *)((u8 *)(curve+scale_index*16) + 0x1C)*=factor;
+                    for(scale_index=0;scale_index<curve->count;scale_index++) curve->points[scale_index].w*=factor;
                 }
                 {
                     int ramp_index;
-                    for(ramp_index=0;ramp_index<20;ramp_index++) *(float *)((u8 *)(curve+ramp_index*16) + 0x1C)=*(float *)((u8 *)(curve+ramp_index*16) + 0x1C)*0.05f*ramp_index;
+                    for(ramp_index=0;ramp_index<20;ramp_index++) curve->points[ramp_index].w=curve->points[ramp_index].w*0.05f*ramp_index;
                 }
-                (&g_hero_moby_default)->length=fast_vec_dist(curve+0x10,curve+0x20);
+                (&g_hero_moby_default)->length=fast_vec_dist(curve->points,&curve->points[1]);
                 (&g_hero_moby_default)->progress=0;
                 (&g_hero_moby_default)->speed=0;
                 /* These copies do not overlap the state pointer/length fields. */
                 qcopy_nc((&g_hero_moby_default)->start_position,(&g_hero_moby_default)->object->position);
-                qcopy_nc((&g_hero_moby_default)->end_position,curve+0x10);
+                qcopy_nc((&g_hero_moby_default)->end_position,curve->points);
                 qcopy_nc((&g_hero_moby_default)->start_rotation,(&g_hero_moby_default)->object->rot);
-                (&g_hero_moby_default)->end_rotation[0]=*(float *)((u8 *)curve + 0x1C);
-                angle=vec_distance_xy(curve+0x20,curve+0x10);
-                (&g_hero_moby_default)->end_rotation[1]=fast_arc_tan(angle,*(float *)((u8 *)curve + 0x18)-*(float *)((u8 *)curve + 0x28));
-                (&g_hero_moby_default)->end_rotation[2]=fast_arc_tan(*(float *)((u8 *)curve + 0x20)-*(float *)((u8 *)curve + 0x10),*(float *)((u8 *)curve + 0x24)-*(float *)((u8 *)curve + 0x14));
+                (&g_hero_moby_default)->end_rotation[0]=curve->points[0].w;
+                angle=vec_distance_xy(&curve->points[1],curve->points);
+                (&g_hero_moby_default)->end_rotation[1]=fast_arc_tan(angle,curve->points[0].z-curve->points[1].z);
+                (&g_hero_moby_default)->end_rotation[2]=fast_arc_tan(curve->points[1].x-curve->points[0].x,curve->points[1].y-curve->points[0].y);
             }
         }
         if ((&g_hero_moby_default)->camera_start>=0 && (&g_hero_moby_default)->camera_end>=0) {
             float angle;
             math_step_value_toward_target(&(&g_hero_moby_default)->camera_blend,&(&g_hero_moby_default)->camera_velocity,1.0f,0.00026640002f,0.00026640002f,0.010000001f);
-            lerp_vector(matrix,g_vec_record_table[0]+(&g_hero_moby_default)->camera_start*128+0x30,g_vec_record_table[0]+(&g_hero_moby_default)->camera_end*128+0x30,(&g_hero_moby_default)->camera_blend);
+            lerp_vector(matrix,g_cuboids[0][(&g_hero_moby_default)->camera_start].position,g_cuboids[0][(&g_hero_moby_default)->camera_end].position,(&g_hero_moby_default)->camera_blend);
             vec_clear_128(matrix+4);
-            angle=fast_subtract_rotations(*(float *)((u8 *)(g_vec_record_table[0]+(&g_hero_moby_default)->camera_end*128) + 0x74),*(float *)((u8 *)(g_vec_record_table[0]+(&g_hero_moby_default)->camera_start*128) + 0x74));
+            angle=fast_subtract_rotations(g_cuboids[0][(&g_hero_moby_default)->camera_end].rotation[1],g_cuboids[0][(&g_hero_moby_default)->camera_start].rotation[1]);
             matrix[5]=angle*(&g_hero_moby_default)->camera_blend;
-            matrix[5]=FastAddRotations(*(float *)((u8 *)(g_vec_record_table[0]+(&g_hero_moby_default)->camera_start*128) + 0x74),matrix[5]);
-            angle=fast_subtract_rotations(*(float *)((u8 *)(g_vec_record_table[0]+(&g_hero_moby_default)->camera_end*128) + 0x78),*(float *)((u8 *)(g_vec_record_table[0]+(&g_hero_moby_default)->camera_start*128) + 0x78));
+            matrix[5]=FastAddRotations(g_cuboids[0][(&g_hero_moby_default)->camera_start].rotation[1],matrix[5]);
+            angle=fast_subtract_rotations(g_cuboids[0][(&g_hero_moby_default)->camera_end].rotation[2],g_cuboids[0][(&g_hero_moby_default)->camera_start].rotation[2]);
             matrix[6]=angle*(&g_hero_moby_default)->camera_blend;
-            matrix[6]=FastAddRotations(*(float *)((u8 *)(g_vec_record_table[0]+(&g_hero_moby_default)->camera_start*128) + 0x78),matrix[6]);
+            matrix[6]=FastAddRotations(g_cuboids[0][(&g_hero_moby_default)->camera_start].rotation[2],matrix[6]);
             object_copy_vector_to_selected(matrix);
             cam_set_state_rotation(matrix+4);
         }
         if ((&g_hero_moby_default)->curve_index>=0) {
-            char *p;
+            MobyClass *p;
             PlaybackBones *bones;
             int *table;
             if ((&g_hero_moby_default)->frame<100) {
@@ -428,29 +431,29 @@ int update_playback_scene_pal(void)
                 euler_to_matrix(matrix,(&g_hero_moby_default)->object->rot);
                 copy_matrix3x4(((float *)&(&g_hero_moby_default)->object->rot_rows[0][0]),matrix);
                 refresh_moby_spatial_bounds_from_basis((&g_hero_moby_default)->object);
-                if(g_screen_fade>0.0f) {
-                    g_screen_fade-=0.125f;
-                    if(g_screen_fade<0.0f) g_screen_fade=0.0f;
+                if(g_black_fade>0.0f) {
+                    g_black_fade-=0.125f;
+                    if(g_black_fade<0.0f) g_black_fade=0.0f;
                 }
                 (&g_hero_moby_default)->object->behavior=(unsigned short)(&g_hero_moby_default)->frame>>2;
                 if(blend<1.0f) part_spawn_object_sparks((&g_hero_moby_default)->object,-0.075f);
             } else {
-                PlaybackCurve *curve;
+                LevelPath *curve;
                 float step;
-                curve=g_path_table[(&g_hero_moby_default)->curve_index];
+                curve=(PlaybackCurve *)g_paths[(&g_hero_moby_default)->curve_index];
                 (&g_hero_moby_default)->speed+=0.8f;
                 if((&g_hero_moby_default)->speed>100.0f) (&g_hero_moby_default)->speed=100.0f;
-                if(((unsigned int)g_pad_state.pressed&(PAD_TRIANGLE | PAD_CROSS)) && g_screen_fade<0.1f) g_screen_fade=0.1f;
+                if(((unsigned int)g_pad_state.pressed&(PAD_TRIANGLE | PAD_CROSS)) && g_black_fade<0.1f) g_black_fade=0.1f;
                 step=(&g_hero_moby_default)->speed*0.020000001f/(&g_hero_moby_default)->length;
-                if((float)curve->count-step*12.0f<(&g_hero_moby_default)->progress && g_screen_fade<0.1f) g_screen_fade=0.1f;
-                if(g_screen_fade>0.0f) {
-                    g_screen_fade+=0.1f;
-                    if(g_screen_fade>1.0f) g_screen_fade=1.0f;
+                if((float)curve->count-step*12.0f<(&g_hero_moby_default)->progress && g_black_fade<0.1f) g_black_fade=0.1f;
+                if(g_black_fade>0.0f) {
+                    g_black_fade+=0.1f;
+                    if(g_black_fade>1.0f) g_black_fade=1.0f;
                 }
                 if((&g_hero_moby_default)->object->behavior<160) (&g_hero_moby_default)->object->behavior+=8;
                 (&g_hero_moby_default)->progress+=step;
                 ship_spawn_exhaust_puffs((&g_hero_moby_default)->object);
-                if((&g_hero_moby_default)->progress>(float)(curve->count-1) || g_screen_fade>=1.0f) g_frontend_done_flag=1;
+                if((&g_hero_moby_default)->progress>(float)(curve->count-1) || g_black_fade>=1.0f) g_level_is_over=1;
                 else {
                     path_sample_position(curve,1,(&g_hero_moby_default)->object->position,(&g_hero_moby_default)->object->rot,0,(&g_hero_moby_default)->progress);
                     (&g_hero_moby_default)->object->rot[0]=(&g_hero_moby_default)->object->rot[3];
@@ -464,11 +467,11 @@ int update_playback_scene_pal(void)
             FastVecAdd((&g_hero_moby_default)->hero->position,(&g_hero_moby_default)->hero->position,(&g_hero_moby_default)->object->position);
             refresh_moby_spatial_bounds((&g_hero_moby_default)->hero);
             p=(&g_hero_moby_default)->hero->pclass;
-            bones=(PlaybackBones *)*(char **)((u8 *)p + 0x48);
+            bones=(PlaybackBones *)(char *)p->seqs[0];
             table=&bones->a1C[bones->n10];
-            evaluate_moby_anim_pose(table+bones->n13,bones->a1C[0],g_hero_joint_buffer,*(unsigned char *)((u8 *)p + 8));
-            (&g_hero_moby_default)->hero->cur_frame_data=g_hero_joint_buffer;
-            (&g_hero_moby_default)->hero->next_frame_data=g_hero_joint_buffer;
+            evaluate_moby_anim_pose(table+bones->n13,bones->a1C[0],g_hero_current_anim_buffer_alt,p->joint_count);
+            (&g_hero_moby_default)->hero->cur_frame_data=g_hero_current_anim_buffer_alt;
+            (&g_hero_moby_default)->hero->next_frame_data=g_hero_current_anim_buffer_alt;
             if((&g_hero_moby_default)->companion) {
                 qcopy_nc((&g_hero_moby_default)->companion->rot,(&g_hero_moby_default)->object->rot);
                 matrix_mul_vec3((&g_hero_moby_default)->companion->position,g_companion_attach_offset,((float *)&(&g_hero_moby_default)->object->rot_rows[0][0]));
@@ -476,8 +479,8 @@ int update_playback_scene_pal(void)
                 refresh_moby_spatial_bounds((&g_hero_moby_default)->companion);
             }
         } else {
-            g_frontend_done_flag=1;
-            g_screen_fade=1.0f;
+            g_level_is_over=1;
+            g_black_fade=1.0f;
         }
         UpdateEquipmentPieces((&g_hero_moby_default)->object);
         gfx_register_overlay_draw_callback(ship_draw_engine_flames,(&g_hero_moby_default)->object);

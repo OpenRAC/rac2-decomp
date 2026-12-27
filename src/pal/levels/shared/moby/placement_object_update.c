@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/hero.h"
@@ -13,9 +14,9 @@
 #include "game/audio.h"
 
 extern int *g_placement_object_current __attribute__((sda));
-extern int g_game_l00_mode;
-extern int g_requested_l00_game_mode;
-extern int g_hero_action_blocked_flag;
+extern int g_current_game_mode_l00;
+extern int g_requested_game_mode_l00;
+extern int g_hollow_world_l00;
 extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, int b, float c, float d, float e, float f);
 extern int coll_trace_projectile_to_impact_pal(void *a, void *b, void *c, void *d, void *e, void *f, void *g, float h);
 extern void start_equipped_item_animation_pal(void);
@@ -37,34 +38,34 @@ void placement_object_update_pal(Moby *obj)
     PlacementObjectVars *ctx = obj->pvars;
 
     {
-        char *player = ((u8 *)&g_hero);
+        Hero *player = ((u8 *)&g_hero);
 
-        if (*(int *)(player + 0x1244) == 3)
+        if (player->items[0].state == 3)
             g_placement_object_current = 0;
         moby_transform_joint_to_world(obj, 0, pos);
         ctx->is_shown = 0;
-        CalculateAimedLaunchVelocity(offset, pos, 0, 0, 1.6f, *(int *)(player + 0x2294) == 29 ? 11.0f : 4.5f,
+        CalculateAimedLaunchVelocity(offset, pos, 0, 0, 1.6f, player->state.current == 29 ? 11.0f : 4.5f,
                       PAL_SPEED(PER_SEC(8)), 0.0044f);
     }
     ctx->has_hit = coll_trace_projectile_to_impact_pal(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0044f);
     blocked = weapon_get_group(surface);
-    if (g_game_l00_mode != GAME_MODE_PLAY || g_requested_l00_game_mode != -2)
+    if (g_current_game_mode_l00 != GAME_MODE_PLAY || g_requested_game_mode_l00 != -2)
         ctx->is_shown = 1;
-    if (g_hero_action_blocked_flag != 0 && ctx->hero_distance < 462.43f)
+    if (g_hollow_world_l00 != 0 && ctx->hero_distance < 462.43f)
         ctx->is_shown = 1;
     if (blocked || ctx->has_hit == 0 || ctx->is_valid == 0) {
         ctx->is_shown = 1;
     } else {
-        char *player = ((u8 *)&g_hero);
-        int state = *(int *)(player + 0x2294);
+        Hero *player = ((u8 *)&g_hero);
+        int state = player->state.current;
         char *attached;
 
         if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6
             || state == 116 || state == 129) {
             ctx->is_shown = 1;
-        } else if (((attached = *(char **)(player + 0x33C)) != 0
+        } else if (((attached = (char *)player->ground_moby) != 0
                     && (*(short *)(attached + 0xAA) == 0x330 || *(short *)(attached + 0xAA) == 0xB21))
-                   || (hit != 0 && (hit->oclass == 0xB21 || hit->oclass == 0xB5B))) {
+                   || (hit != 0 && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == 0xB5B))) {
             ctx->is_shown = 1;
         } else {
             moby_get_facing_direction(ctx, normal);
@@ -73,14 +74,14 @@ void placement_object_update_pal(Moby *obj)
         }
     }
     {
-        char *player = ((u8 *)&g_hero);
+        Hero *player = ((u8 *)&g_hero);
 
         ready = 1;
-        if (*(int *)(player + 0x2294) == 29) {
-            if (!fast_dec_word_timer(player + 0x2534))
+        if (player->state.current == 29) {
+            if (!fast_dec_word_timer(&player->weapon_cooldown))
                 ready = 0;
         } else {
-            *(int *)(player + 0x2534) = 33;
+            player->weapon_cooldown = 33;
         }
     }
     switch (obj->state) {
@@ -90,12 +91,12 @@ void placement_object_update_pal(Moby *obj)
         ctx->is_valid = 1;
         ctx->has_hit = 0;
     case 1: {
-        char *player = ((u8 *)&g_hero);
+        Hero *player = ((u8 *)&g_hero);
 
-        if ((g_pad_state.pressed & *(int *)(player + 0x1230)) && ready && !*(unsigned char *)(player + 0x22BC)
+        if ((g_pad_state.pressed & (int)player->items[0].button_mask) && ready && !player->item_use_locked
             && !ctx->is_shown) {
             if (weapon_spend_ammo(-1, 1)) {
-                *(short *)(player + 0x1E0) = 120;
+                player->move_lock_timer = 120;
                 ForceClaimNotice(6, 0, 1);
                 start_equipped_item_animation_pal();
                 obj->state = 2;
@@ -125,7 +126,6 @@ void placement_object_update_pal(Moby *obj)
     ref_L00_004029E8_00(object_run_effect_if_active_pal, obj);
 }
 
-extern int g_spider_bot_moby __attribute__((sda));
 extern void linked_object_activate_data(void);
 extern int g_level_data_pointer __attribute__((sda));
 
@@ -133,7 +133,7 @@ extern int g_level_data_pointer __attribute__((sda));
  * updater run, then writes the caller's value in the object's slot - 10 when it is -1. */
 void global_object_start_pal(int is_active, int frames)
 {
-    Moby *moby = (char *)g_level_data_pointer;
+    Moby *moby = g_level_data_pointer;
     int duration = frames;
     char *vars;
 

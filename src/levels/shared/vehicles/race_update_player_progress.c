@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "enums/level.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
@@ -112,8 +113,8 @@ extern u8 g_extras_unlocked_flag MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_race_best_times_primary[] __attribute__((sda));
 extern RaceChallengeEntry g_race_challenge_table[];
-extern RoutePathEntry *g_route_path_table[];
-extern RaceObject *g_moby_l04_pool;
+extern LevelPath *g_paths_l04[];
+extern RaceObject *g_moby_pool_start_l04;
 extern void racer_find_zone_slot(void *);
 extern float UpdateNearestRoutePoint(void *,void *,int *,int *,int,int);
 extern void UpdateRacerRanks(void *,int);
@@ -162,7 +163,7 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
             g_race_progress_counter=0;
             state->checkpointArmed=0;
         } else {
-            state->route=g_route_path_table[state->home_route];
+            state->route=(RoutePathEntry *)g_paths_l04[state->home_route];
             length=IntToFloat(FindNearestRoutePointIndex(object,state->route,0))*state->route->length;
             if (g_race_bike_mode) start=length+20.0f;
             else start=length+5.0f;
@@ -243,7 +244,7 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
     slot=state->racer_slots;
     for (i=20;i>=0;i--,slot++) {
         if (*slot==empty) continue;
-        other=g_moby_l04_pool+*slot;
+        other=g_moby_pool_start_l04+*slot;
         if ((unsigned)(other->state-2)>=2) continue;
         loopVars=other->vars;
         otherTime=loopVars->routeDistance;

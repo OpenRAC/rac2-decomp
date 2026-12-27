@@ -1,21 +1,24 @@
 #include "names.h"
+#include "structs/cuboid.h"
 #include "enums/level.h"
 #include "structs/disc_table.h"
-/* load_level_data_us2, the USA v2.00 copy of LoadLevelData: the same C, except that
- * the two id remap tables are no longer the fixed g_level_ushort_table but the last 64 KiB of the
- * second packet buffer (g_scene_block_table[1] + g_shop_scene_param - 0x10000), and the moby one is
- * held in a block-local pointer (retail keeps it in $s2, apart from the tie one in $s1).
- *
- * The level gameplay loader. It relocates the level file's
+/* load_level_data_us2: the level gameplay loader. It relocates the level file's
  * sections (ties, shrubs, mobys, moby groups, paths, occlusion) into the aligned level
  * heap and returns the heap cursor. RAC1 counterpart: load_level_gameplay
  * (rac1-decomp src/overlays/shared/level_gameplay_loading.c), whose source shapes
  * this follows: the function-scope scratch int `tmp`, sequential record reads through
  * char pointers, and header words read as ints (RAC1 reads them as struct members).
- * The section-8 records are copied by an explicit goto loop: a do loop has its four
- * cursor advances turned into address givs by this cc1 (docs/COMPILER-NOTES.md).
+ * The cameras are copied by an explicit goto loop: a do loop has its four
+ * cursor advances turned into address givs by this cc1 (docs/build/compiler-notes.md).
+ *
+ * The v2.00 copy: the two tables by number are not the one of g_scratch_buffer_l00 but the last 64 KB of
+ * the second packet buffer, and the one of the mobys has its own local.
  */
 #include "common.h"
+#include "structs/path.h"
+#include "structs/point_light.h"
+#include "structs/camera.h"
+#include "structs/level_file.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -35,229 +38,212 @@
 #include "globals/tutorial_prompt_state.h"
 #include "globals/shrub_class_entry.h"
 #include "globals/rail_entry.h"
-#include "globals/tutorial_points.h"
+#include "structs/level_chunks.h"
 #include "globals/level_reloc_record.h"
 #include "globals/region_group_entry.h"
-#include "globals/level_load_context.h"
+#include "structs/level_memory.h"
 #include "globals/level_text_entry.h"
 #include "structs/checkpoint.h"
 
-#define ALIGN64_00618(p) ((char *)(((int)(p) + 0x3F) & 0xFFFFFFC0u))
-#define SECTION_00618(off) (hdr + ((int *)hdr)[(off) / 4])
-#define SAVE_CELL_00618(uid) g_moby_nibble_table[((uid) >> 1) + (g_current_map_index << 10)]
+/* Reads the next value of the file at p. */
+#define TAKE(type, into) \
+    (into) = *(type *)p; \
+    p += 4
+#define TAKE_VECTOR(vector_x, vector_y, vector_z) \
+    (vector_x) = ((float *)p)[0];                 \
+    (vector_y) = ((float *)p)[1];                 \
+    (vector_z) = ((float *)p)[2];                 \
+    p += 12
+
+/* An occlusion number that is seen from everywhere. */
+#define OCCLUSION_ALWAYS_VISIBLE 0x7F80
+/* The number of a bit becomes the byte that has it in the high half, and the bit in the low half. */
+#define OCCLUSION_BIT(number) ((((number) >> 3) << 8) | (1 << ((number) & 7)))
+
+/* The next multiple of 64: the DMA sends whole lines of the cache. */
+#define ALIGN64(address) ((char *)(((int)(address) + 0x3F) & 0xFFFFFFC0))
+/* The part of the level file at the offset with this name. */
+#define PART(name) ((char *)file + file->name)
+#define SAVE_CELL(uid) g_moby_nibble_table[((uid) >> 1) + (g_current_map_index << 10)]
 
 typedef struct { void *hero; char pad04[0x3C]; int i40; int i44; int i48; } Sel00618;
-typedef struct { char pad00[8]; int i8; char pad0C[0x84]; } Sound00618;  
+typedef struct { char pad00[8]; int i8; char pad0C[0x84]; } SoundInstance;
 typedef struct {
     Vec4 bounds;              /* 0x00 */
-    unsigned short h10;
-    short h12;
+    unsigned short occlusion;
+    short index;
     unsigned short h14;
     short h16;
     short h18;
     unsigned short h1A;
-    unsigned char b1C;
-    unsigned char b1D;            /* class index */
+    unsigned char draw_distance;
+    unsigned char class_slot;            /* class index */
     unsigned char b1E;
     unsigned char b1F;
-} Tie00618;                       /* 0x20 */
+} TieInstance;                       /* 0x20 */
 
-typedef struct { Vec4 row[4]; } Matrix00618;   /* 0x40 */
+typedef struct { Vec4 row[4]; } InstanceMatrix;   /* 0x40 */
 
 typedef struct {
     char pad00[0x20];
-    Tie00618 *first;              /* 0x20 */
+    TieInstance *first_instance;              /* 0x20 */
     char pad24[0xC];
-    char *table;                  /* 0x30 */
+    char *instance_data;                  /* 0x30 */
     char pad34[4];
     short h38;
     char pad3A[4];
-    unsigned short h3E;
-    float f40;
+    unsigned short instance_count;
+    float scale;
     char pad44[0xC];
     Vec4 sphere;              /* 0x50: centreXYZ and radius */
-} TieClass00618;
+} TieClass;
 
 typedef struct {
     Vec4 bounds;              /* 0x00 */
-    float f10;
+    float draw_distance;
     char pad14[3];
     unsigned char b17;
-    short h18;
-    unsigned char b1A;            /* class index */
+    short index;
+    unsigned char class_slot;            /* class index */
     unsigned char b1B;
     unsigned short h1C;
     unsigned short h1E;
-} Shrub00618;                     
-typedef struct {
-    char pad00[0x10];
-    Vec4 pos;                 /* 0x10 */
-    unsigned char state;          /* 0x20 */
-    unsigned char b21;
-    char pad22[2];
-    char *pClass;                 /* 0x24 */
-    char pad28[4];
-    float f2C;
-    unsigned char b30;
-    char pad31;
-    unsigned short h32;
-    unsigned short h34;
-    unsigned short h36;
-    int i38;
-    char pad3C[0x27];
-    unsigned char b63;
-    int i64;
-    int i68;
-    char pad6C[0x12];
-    unsigned char b7E;
-    char pad7F[0x2B];
-    short oClass;                 /* 0xAA */
-    char padAC[4];
-    unsigned char bB0;
-    unsigned char bB1;
-    short hB2;
-    short hB4;
-    short hB6;
-    char padB8[0x38];
-    float rot[4];                 /* 0xF0 */
-} Moby00618;                      /* 0x100 */
+} ShrubInstance;
 
 typedef struct {
     short h0, h2, h4, h6, h8;
     char pad0A[2];
     int iC, i10, i14, i18, i1C;
     char pad20[0x10];
-} GroupEntry00618;                
-typedef struct { int offset; int size; } Blob00618;
-extern LevelRelocRecord g_level_reloc_record MACRO_ADDR;
-extern int g_region_members_table MACRO_ADDR;
-extern RegionGroupEntry *g_region_group_table MACRO_ADDR;
-extern char *g_collision_pill_table MACRO_ADDR;   /* clip volumes, 0x90 bytes each */
-extern int g_collision_pill_count MACRO_ADDR;
-extern char *g_aranos_launch_poses MACRO_ADDR;   /* cuboids */
-extern int g_collision_sphere_count MACRO_ADDR;
-extern char *g_collision_sphere_table MACRO_ADDR;   /* spheres */
-extern int g_collision_cylinder_count MACRO_ADDR;
-extern char *g_collision_cylinder_table MACRO_ADDR;   /* cylinders */
-extern int g_collision_record_count MACRO_ADDR;
+} AreaEntry;
+extern LevelRelocRecord g_instance_groups MACRO_ADDR;
+extern int g_area_members_l00 MACRO_ADDR;
+extern RegionGroupEntry *g_areas_l00 MACRO_ADDR;
+extern char *g_clip_volumes MACRO_ADDR;   /* clip volumes, 0x90 bytes each */
+extern int g_clip_volume_count MACRO_ADDR;
+extern Cuboid *g_cuboids_l00 MACRO_ADDR;   /* cuboids */
+extern int g_cuboid_count MACRO_ADDR;
+extern Cuboid *g_spheres_l00 MACRO_ADDR;   /* spheres */
+extern int g_sphere_count MACRO_ADDR;
+extern Cuboid *g_cylinders MACRO_ADDR;   /* cylinders */
+extern int g_cylinder_count MACRO_ADDR;
 extern int g_path_count MACRO_ADDR;     /* path count */
 extern char *g_path_data MACRO_ADDR;   /* 0x20 */
-extern RailEntry *g_rail_table MACRO_ADDR;
+extern RailEntry *g_rails_l00 MACRO_ADDR;
 extern int g_rail_count MACRO_ADDR;
-extern char *g_level_data_block_ptr MACRO_ADDR;
-extern int g_level_state_word_first MACRO_ADDR;
-extern int g_level_state_word_second MACRO_ADDR;
-extern int g_level_state_word_third MACRO_ADDR;
+extern char *g_particle_pool_l00 MACRO_ADDR;
+extern int g_particle_pool_word_a_l00 MACRO_ADDR;
+extern int g_particle_pool_word_b_l00 MACRO_ADDR;
+extern int g_particle_pool_word_c_l00 MACRO_ADDR;
 
-extern LevelLoadContext g_level_load_context;
+extern LevelMemory g_level_memory_l00;
 extern DiscTable g_disc_table;
 extern LoaderArchives g_loader_archives MACRO_ADDR;
-extern char g_camera_l00_state[];
-extern char g_level_clear_area_a[];
+extern CameraSystem g_camera_l00;
+extern char g_moby_animation_slots[];
 extern int g_is_pal_video MACRO_ADDR;
 extern float g_frame_rate_scale MACRO_ADDR;
-extern CollisionHit g_collision_result;
+extern CollisionHit g_collision_hit_l00;
 extern char g_collision_result_pointer[];
-extern char g_collision_result_buffer[];
-extern char g_level_clear_area_b[];
-extern char g_level_clear_area_c[];
-extern HudFloatParams g_hud_float_params;
-extern unsigned char g_fog_color_r MACRO_ADDR;
-extern unsigned char g_fog_color_g MACRO_ADDR;
-extern unsigned char g_fog_color_b MACRO_ADDR;
-extern float g_fog_near MACRO_ADDR;
-extern float g_fog_far MACRO_ADDR;
-extern float g_fog_near_intensity MACRO_ADDR;
-extern float g_fog_far_intensity MACRO_ADDR;
-extern int g_hero_locked_flag MACRO_ADDR;
-extern float g_hero_proximity_threshold MACRO_ADDR;
-extern float g_camera_offset_vector MACRO_ADDR;
+extern char g_collision_result_buffer_l00[];
+extern char g_coll_cell_grid[];
+extern char g_coll_cell_slot_bitmap[];
+extern HudFloatParams g_view_params_l00;
+extern unsigned char g_fog_color_red_l00 MACRO_ADDR;
+extern unsigned char g_fog_color_green_l00 MACRO_ADDR;
+extern unsigned char g_fog_color_blue_l00 MACRO_ADDR;
+extern float g_fog_near_l00 MACRO_ADDR;
+extern float g_fog_far_l00 MACRO_ADDR;
+extern float g_fog_near_intensity_l00 MACRO_ADDR;
+extern float g_fog_far_intensity_l00 MACRO_ADDR;
+extern int g_spherical_world_l00 MACRO_ADDR;
+extern float g_death_height MACRO_ADDR;
+extern float g_spherical_world_center_l00 MACRO_ADDR;
 extern float g_level_float_param_first MACRO_ADDR;
 extern float g_level_float_param_second MACRO_ADDR;
 extern float g_level_float_param_third MACRO_ADDR;
 extern Sel00618 g_hero_moby_default;
-extern TutorialPoints g_tutorial_points;
-extern int g_level_reloc_word MACRO_ADDR;
-extern int g_light_distance_param MACRO_ADDR;
-extern float g_light_far_param MACRO_ADDR;
-extern float g_light_falloff_param MACRO_ADDR;
-extern int g_light_scale_first MACRO_ADDR;
-extern int g_light_scale_second MACRO_ADDR;
+extern LevelChunks g_level_chunks_l00;
+extern int g_global_sound_count_l00 MACRO_ADDR;
+extern int g_particle_draw_distance_l00 MACRO_ADDR;
+extern float g_tfrag_draw_distance MACRO_ADDR;
+extern float g_shrub_draw_distance MACRO_ADDR;
+extern int g_moby_draw_distance_l00 MACRO_ADDR;
+extern int g_tie_draw_distance_l00 MACRO_ADDR;
 extern char g_gfx_dma_chain_buffer[];
-extern char g_light_table[];
-extern char g_effect_slot_records[];
-extern char g_level_block_buffer[];
+extern PointLight g_point_lights_l00[];
+extern char g_point_light_states_l00[];
+extern char g_directional_lights_l00[];
 extern char g_str_startup_message[];
-extern int g_level_entry_count MACRO_ADDR;
-extern char g_level_copy_buffer[];
-extern char g_level_entries_buffer[];
+extern int g_environment_zone_count MACRO_ADDR;
+extern char g_environment_zone_spheres[];
+extern char g_environment_zone_lights_l00[];
 extern int g_tfrag_count MACRO_ADDR;
-typedef struct { char pad00[0x36]; unsigned short h36; char pad38[2]; unsigned short h3A; char pad3C; unsigned char b3D; char pad3E[2]; } Tfrag00618;   /* 0x40 */
+typedef struct { char pad00[0x36]; unsigned short h36; char pad38[2]; unsigned short h3A; char pad3C; unsigned char b3D; char pad3E[2]; } TfragInstance;   /* 0x40 */
 extern char *g_tfrag_render_data MACRO_ADDR;
-extern TutorialPromptState g_tutorial_prompt_state;
-extern unsigned char g_option_toggle_b[] MACRO_ADDR; extern LevelTextEntry *g_level_text_table MACRO_ADDR;
+extern TutorialPromptState g_subtitle_state_l00;
+extern unsigned char g_option_toggle_b[] MACRO_ADDR; extern LevelTextEntry *g_subtitle_entries_l00 MACRO_ADDR;
 extern int g_tie_count MACRO_ADDR;
-extern Tie00618 *g_tie_table MACRO_ADDR;
-extern Tie00618 *g_tie_table_end MACRO_ADDR;
-extern Matrix00618 *g_tie_matrix_table MACRO_ADDR;
+extern TieInstance *g_tie_table_l00 MACRO_ADDR;
+extern TieInstance *g_tie_table_end MACRO_ADDR;
+extern InstanceMatrix *g_tie_matrix_table_l00 MACRO_ADDR;
 extern int g_level_value_word MACRO_ADDR;
 extern int g_level_zero_word_first MACRO_ADDR;
 extern int g_level_zero_word_second MACRO_ADDR;
 extern int g_level_zero_word_third MACRO_ADDR;
 extern int g_render_class_slot_count MACRO_ADDR;
-extern TieClass00618 *g_tie_class_table[];
-extern unsigned char g_tie_slot_by_class[];
-extern Shrub00618 *g_shrub_table MACRO_ADDR;
+extern TieClass *g_tie_class_table[];
+extern unsigned char g_tie_slot_by_class_l00[];
+extern ShrubInstance *g_shrub_table MACRO_ADDR;
 extern int g_shrub_count MACRO_ADDR;
-extern Matrix00618 *g_shrub_matrix_table MACRO_ADDR;
+extern InstanceMatrix *g_shrub_matrix_table MACRO_ADDR;
 extern unsigned char *g_shrub_data_table MACRO_ADDR;
-extern Shrub00618 *g_shrub_table_end MACRO_ADDR;
+extern ShrubInstance *g_shrub_table_end MACRO_ADDR;
 extern int g_level_l00_pointer_table[];
 extern ShrubClassEntry *g_shrub_l00_class_table[];
-extern unsigned char g_shrub_slot_by_class[];
-extern CameraDefEntry *g_camera_def_table MACRO_ADDR;
+extern unsigned char g_shrub_slot_by_class_l00[];
+extern CameraDefEntry *g_camera_defs_l00 MACRO_ADDR;
 extern int g_camera_def_count MACRO_ADDR;
 extern int g_collectible_value_table[][3];
 extern int g_collectible_bonus_table[][3];
-extern Moby00618 *g_moby_array_base[] MACRO_ADDR; /* moby array start (array: in-struct for alias analysis) */
-extern Moby00618 *g_moby_list_tail MACRO_ADDR;
-extern Moby00618 *g_moby_array_end_sentinel MACRO_ADDR;
-extern Moby00618 *g_moby_array_last MACRO_ADDR;
-extern char *g_level_heap_block_ptr MACRO_ADDR;
+extern Moby *g_moby_pool_start_l00[] MACRO_ADDR; /* moby array start (array: in-struct for alias analysis) */
+extern Moby *g_moby_spare_start_l00 MACRO_ADDR;
+extern Moby *g_moby_pool_end_l00 MACRO_ADDR;
+extern Moby *g_moby_pool_last_l00 MACRO_ADDR;
+extern char *g_moby_memory_end_l00 MACRO_ADDR;
 extern short g_moby_index_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_group_flags[];
 extern unsigned char g_moby_nibble_table[];
 extern CheckpointState g_level_l00_checkpoint;
-extern unsigned char g_class_l00_flags_table[] MACRO_ADDR;
-extern int g_turn_state_table[];
-extern int g_moby_l00_group_count MACRO_ADDR;
-extern char *g_launch_path_table[];
-extern char *g_collision_grid_data MACRO_ADDR;
-extern char *g_level_table_data MACRO_ADDR;
-extern int g_level_table_count MACRO_ADDR;
-extern char *g_env_preset_table MACRO_ADDR;
-extern int g_env_preset_count MACRO_ADDR;
-extern char g_level_clear_area_d[];
-extern int g_level_header_extra_ptr MACRO_ADDR;
-extern int g_scene_block_table[];
-extern int g_shop_scene_param MACRO_ADDR;
-extern int g_aranos_launch_state MACRO_ADDR;
+extern unsigned char g_mission_flags_l00[] MACRO_ADDR;
+extern int g_moby_group_lists_l00[];
+extern int g_moby_group_count_l00 MACRO_ADDR;
+extern LevelPath *g_paths_l00[];
+extern char *g_camera_collision_grid MACRO_ADDR;
+extern char *g_circle_zones MACRO_ADDR;
+extern int g_circle_zone_count MACRO_ADDR;
+extern char *g_environment_samples MACRO_ADDR;
+extern int g_environment_sample_count MACRO_ADDR;
+extern char g_particle_pool_bitmap_l00[];
+extern int g_occlusion_grid MACRO_ADDR;
+extern int g_packet_buffer_table_l00[];
+extern int g_packet_buffer_size_l00 MACRO_ADDR;
+extern int g_occlusion_mode_l00 MACRO_ADDR;
 extern short g_level_counter_a NOT_SDA;
 extern short g_moby_index_list_head NOT_SDA;
 extern short g_homing_moby_index_list MACRO_ADDR;
-extern short g_decoy_moby_index_list MACRO_ADDR;
-extern short g_dark_sheep_moby_index_list MACRO_ADDR;
-extern int g_launch_moby_list[];
-extern int g_frame_l00_counter MACRO_ADDR;
-extern int g_nanotech_ball_moby MACRO_ADDR;
+extern short g_decoy_moby_index_list_l00 MACRO_ADDR;
+extern short g_dark_sheep_moby_index_list_l00 MACRO_ADDR;
+extern int g_equipment_pieces_l00[];
+extern int g_level_frame_count_l00 MACRO_ADDR;
+extern Moby *g_nanotech_ball_moby MACRO_ADDR;
 extern int g_render_state_word MACRO_ADDR;
 extern char g_level_blob_a[] __attribute__((sda));
-extern char g_level_l00_flag_word[] __attribute__((sda));
+extern char g_underwater_tint_default[] __attribute__((sda));
 extern char *g_setup_heap_pointer MACRO_ADDR;
-extern char *g_level_blob_ptr MACRO_ADDR;
+extern char *g_underwater_tint_l00 MACRO_ADDR;
 
-extern int fast_decompress_us2(void *, void *);
 extern void moby_clear_object_slots(void);
 extern void SetFrameTimingMode(int);
 extern void STUB_printf(const char *, ...);
@@ -265,6 +251,7 @@ extern void LightShrubs(void *);
 extern void resolve_lookup_record(void *);
 extern void level_store_value_in_table_slot(void *, int);
 extern void counter_clear_group(void);
+extern int fast_decompress_us2(void *, void *);
 extern void InitializeHero_us2(void);
 extern void hero_reset_to_idle(void);
 extern void SetupLevelCameras(void);
@@ -278,25 +265,28 @@ extern void gfx_enable_draw_flag(void);
 extern void sheep_clear_active_list(void);
 extern void pickup_update_interactive(unsigned char *);
 
+/* Loads the level gameplay data (ties, shrubs, mobys, paths) into the level heap and returns the next free heap address. */
 char *load_level_data_us2(int reload)
 {
-    char *hdr = g_level_load_context.unk_00C;
-    char *heap = g_level_load_context.heap;
+    LevelFile *file = (LevelFile *)g_level_memory_l00.draw_lists[0];
+    char *heap = (char *)g_level_memory_l00.assets_end;
     float *start_pos;
     short *idx = g_moby_index_table; /* moby index by file order, rebuilt at each use */
-    int tmp; /* scratch int: section 0x44's data base, a group's offset and end flag in the group loop */
+    int tmp; /* scratch int: the data of the groups of shrubs, a group's offset and end flag in the group loop */
     char *p;
 
+    /* `file` is the decompressed level image; it starts with a table of section offsets, which
+       PART reads. */
     if (!reload) {
         load_read_disc_with_pause(heap, g_disc_table.level_gameplay.sector + g_disc_table.level_base, g_disc_table.level_gameplay.size);
         g_loader_archives.archive1 = (int)heap;
     }
     FlushCache(0);
-    fast_decompress_us2((void *)g_loader_archives.archive1, hdr);
+    fast_decompress_us2((void *)g_loader_archives.archive1, file);
     FlushCache(0);
     FastMemSet(&g_hero, 0, 0x2540);
-    FastMemSet(g_camera_l00_state, 0, 0x410);
-    FastMemSet(g_level_clear_area_a, 0, 0x180);
+    FastMemSet(&g_camera_l00, 0, 0x410);
+    FastMemSet(g_moby_animation_slots, 0, 0x180);
     moby_clear_object_slots();
     srand(1234);
     if (g_is_pal_video) {
@@ -306,38 +296,32 @@ char *load_level_data_us2(int reload)
         if (g_frame_rate_scale != 1.0f)
             SetFrameTimingMode(0);
     }
-    g_collision_result.memory = g_collision_result_pointer;
-    g_collision_result.mobys = g_collision_result_buffer;
-    g_collision_result.next_moby = 0;
-    g_collision_result.flags = 0;
-    g_collision_result.next_message = 0;
-    FastMemZero16(g_level_clear_area_b, 0x1C000);
-    FastMemZero16(g_level_clear_area_c, 0xC0);
+    g_collision_hit_l00.memory = g_collision_result_pointer;
+    g_collision_hit_l00.mobys = g_collision_result_buffer_l00;
+    g_collision_hit_l00.next_moby = 0;
+    g_collision_hit_l00.flags = 0;
+    g_collision_hit_l00.next_message = 0;
+    FastMemZero16(g_coll_cell_grid, 0x1C000);
+    FastMemZero16(g_coll_cell_slot_bitmap, 0xC0);
 
-    /* section 0: the level header */
-    p = SECTION_00618(0);
-    g_hud_float_params.background_r = *(int *)p;
-    p += 4;
-    g_hud_float_params.background_g = *(int *)p;
-    p += 4;
-    g_hud_float_params.background_b = *(int *)p;
-    p += 4;
-    g_fog_color_r = *(unsigned char *)p;
-    p += 4;
-    g_fog_color_g = *(unsigned char *)p;
-    p += 4;
-    g_fog_color_b = *(unsigned char *)p;
-    p += 4;
-    g_fog_near = *(float *)p;
-    g_fog_far = *(float *)(p + 4);
-    g_fog_near_intensity = *(float *)(p + 8);
-    g_fog_far_intensity = *(float *)(p + 0xC);
-    g_hero_proximity_threshold = *(float *)(p + 0x10);
-    g_hero_locked_flag = 0;
+    /* The settings of the level. */
+    p = PART(settings);
+    TAKE(int, g_view_params_l00.background_r);
+    TAKE(int, g_view_params_l00.background_g);
+    TAKE(int, g_view_params_l00.background_b);
+    TAKE(unsigned char, g_fog_color_red_l00);
+    TAKE(unsigned char, g_fog_color_green_l00);
+    TAKE(unsigned char, g_fog_color_blue_l00);
+    g_fog_near_l00 = *(float *)p;
+    g_fog_far_l00 = *(float *)(p + 4);
+    g_fog_near_intensity_l00 = *(float *)(p + 8);
+    g_fog_far_intensity_l00 = *(float *)(p + 0xC);
+    g_death_height = *(float *)(p + 0x10);
+    g_spherical_world_l00 = 0;
     p += 0x14;
     if (*(int *)p) {
-        g_hero_locked_flag = 1;
-        g_camera_offset_vector = *(float *)(p + 4);
+        g_spherical_world_l00 = 1;
+        g_spherical_world_center_l00 = *(float *)(p + 4);
         g_level_float_param_first = *(float *)(p + 8);
         g_level_float_param_second = *(float *)(p + 0xC);
         g_level_float_param_third = 1.0f;
@@ -347,89 +331,89 @@ char *load_level_data_us2(int reload)
     g_hero_moby_default.i40 = *(int *)p;
     g_hero_moby_default.i44 = *(int *)(p + 4);
     g_hero_moby_default.i48 = *(int *)(p + 8);
-    g_tutorial_points.count = 0;
+    g_level_chunks_l00.count = 0;
     p += 0x10;
     if (*(int *)(p + 0xC)) {
         int i;
 
-        g_tutorial_points.count = *(int *)(p + 0xC);
-        for (i = 0; i < g_tutorial_points.count; i++) {
-            float *e = (float *)((char *)&g_tutorial_points + (i << 4));
+        g_level_chunks_l00.count = *(int *)(p + 0xC);
+        for (i = 0; i < g_level_chunks_l00.count; i++) {
+            LevelChunks *entry = (LevelChunks *)((char *)&g_level_chunks_l00 + (i << 4));
 
-            e[8] = *(float *)p;
-            e[9] = *(float *)(p + 4);
-            e[10] = *(float *)(p + 8);
-            e[16] = *(float *)(p + 0x10);
-            e[17] = *(float *)(p + 0x14);
-            e[18] = *(float *)(p + 0x18);
+            entry->plane_points[0][0] = *(float *)p;
+            entry->plane_points[0][1] = *(float *)(p + 4);
+            entry->plane_points[0][2] = *(float *)(p + 8);
+            entry->plane_normals[0][0] = *(float *)(p + 0x10);
+            entry->plane_normals[0][1] = *(float *)(p + 0x14);
+            entry->plane_normals[0][2] = *(float *)(p + 0x18);
             p += 0x20;
         }
     } else {
         p += 0x20;
     }
-    g_level_reloc_word = *(int *)p;
+    g_global_sound_count_l00 = *(int *)p;
     UpdateFog();
-    g_light_far_param = 983040.0f;
-    g_light_falloff_param = 500.0f;
-    g_light_scale_second = 0x3C0;
-    g_light_scale_first = 0x3C0;
-    g_light_distance_param = 0x1F4000;
-    SetBackgroundColor(g_hud_float_params.background_r, g_hud_float_params.background_g, g_hud_float_params.background_b);
+    g_tfrag_draw_distance = 983040.0f;
+    g_shrub_draw_distance = 500.0f;
+    g_tie_draw_distance_l00 = 0x3C0;
+    g_moby_draw_distance_l00 = 0x3C0;
+    g_particle_draw_distance_l00 = 0x1F4000;
+    SetBackgroundColor(g_view_params_l00.background_r, g_view_params_l00.background_g, g_view_params_l00.background_b);
     VU0_loadMicroProgram(g_gfx_dma_chain_buffer);
-    FastMemZero16(g_light_table, 0x100);
-    FastMemZero16(g_effect_slot_records, 0x180);
-    FastMemZero16(g_level_block_buffer, 0x400);
+    FastMemZero16(g_point_lights_l00, 0x100);
+    FastMemZero16(g_point_light_states_l00, 0x180);
+    FastMemZero16(g_directional_lights_l00, 0x400);
 
-    /* section 4: up to twelve 64-byte records */
+    /* The directional lights, 12 at most: number 11 is the one for "none". */
     {
-        char *s = SECTION_00618(4);
-        int n = *(int *)s;
+        char *section = PART(directional_lights);
+        int n = *(int *)section;
 
-        s += 0x10;
+        section += PART_HEAD_SIZE;
         if (n >= 12) {
             STUB_printf(g_str_startup_message);
             n = 12;
         }
         if (n)
-            mem_copy_aligned(g_level_block_buffer, s, n << 6);
+            mem_copy_aligned(g_directional_lights_l00, section, n << 6);
     }
 
-    /* section 0x84 */
-    if (((int *)hdr)[0x84 / 4]) {
-        char *s = SECTION_00618(0x84);
-        int n = *(int *)s;
+    /* The environment zones. */
+    if (file->environment_zones) {
+        char *section = PART(environment_zones);
+        int n = *(int *)section;
 
-        s += 0x10;
-        g_level_entry_count = n;
+        section += PART_HEAD_SIZE;
+        g_environment_zone_count = n;
         if (n) {
             char *entries;
 
-            mem_copy_aligned(g_level_copy_buffer, s, n << 4);
-            entries = g_level_entries_buffer;
-            mem_copy_aligned(entries, s + (g_level_entry_count << 4), g_level_entry_count << 7);
-            if (g_level_entry_count > 0) {
-                char *e = entries;
-                int left = g_level_entry_count;
+            mem_copy_aligned(g_environment_zone_spheres, section, n << 4);
+            entries = g_environment_zone_lights_l00;
+            mem_copy_aligned(entries, section + (g_environment_zone_count << 4), g_environment_zone_count << 7);
+            if (g_environment_zone_count > 0) {
+                char *entry = entries;
+                int left = g_environment_zone_count;
 
                 do {
-                    if (*(int *)(e + 0x48) < 0)
-                        *(int *)(e + 0x48) = 11;
-                    if (*(int *)(e + 0x4C) < 0)
-                        *(int *)(e + 0x4C) = 11;
-                    e += 0x80;
+                    if (*(int *)(entry + 0x48) < 0)
+                        *(int *)(entry + 0x48) = 11;
+                    if (*(int *)(entry + 0x4C) < 0)
+                        *(int *)(entry + 0x4C) = 11;
+                    entry += 0x80;
                 } while (--left);
             }
         }
     } else {
-        g_level_entry_count = 0;
+        g_environment_zone_count = 0;
     }
     if (g_tfrag_count > 0) {
-        char *e = g_tfrag_render_data + 0x36;
+        char *entry = g_tfrag_render_data + 0x36;
         int left = g_tfrag_count;
 
         do {
-            *(unsigned short *)e = 0xFFFF;
-            e += 0x40;
+            *(unsigned short *)entry = 0xFFFF;
+            entry += 0x40;
         } while (--left);
     }
     {
@@ -448,208 +432,210 @@ char *load_level_data_us2(int reload)
             LightTfrags((void *)0x70003000);
         }
     }
-    g_level_load_context.mark4_c = heap;
+    g_level_memory_l00.help_texts = (s32)heap;
 
-    /* section 0x10: the help text of the current language (g_option_toggle_b[2]) */
-    if (((int *)hdr)[0x10 / 4]) {
+    /* The help texts of the current language (g_option_toggle_b[2]). */
+    if (file->help_texts[0]) {
         int lang = g_option_toggle_b[2] * 4;
-        char *s = hdr + *(int *)(hdr + lang + 0x10);
+        char *section = (char *)file + *(int *)((char *)file + lang + 16);
         int size;
         int i;
 
-        g_tutorial_prompt_state.count = *(int *)s;
-        s += 4;
-        size = *(int *)s;
-        s += 4;
-        g_level_text_table = (LevelTextEntry *)heap;
+        g_subtitle_state_l00.count = *(int *)section;
+        section += 4;
+        size = *(int *)section;
+        section += 4;
+        g_subtitle_entries_l00 = (LevelTextEntry *)heap;
         size += 3;
         size &= ~3;
         size -= 8;
-        mem_copy_aligned(heap, s, size);
-        for (i = 0; i < g_tutorial_prompt_state.count; i++) {
-            int delta = (int)g_level_text_table - 8;
+        mem_copy_aligned(heap, section, size);
+        for (i = 0; i < g_subtitle_state_l00.count; i++) {
+            int delta = (int)g_subtitle_entries_l00 - 8;
 
-            g_level_text_table[i].offset += delta;
+            g_subtitle_entries_l00[i].offset += delta;
         }
-        heap = ALIGN64_00618(heap + size);
+        heap = ALIGN64(heap + size);
     }
-    g_level_load_context.mark50 = heap;
+    g_level_memory_l00.ties = (s32)heap;
 
-    /* section 0x34: the ties */
+    /* The ties. */
     {
-        char *s = SECTION_00618(0x34);
-        int n = *(int *)s;
-        char *mark;
+        char *section = PART(ties);
+        int n = *(int *)section;
+        char *instance_data;
         int last;
         int i;
 
-        s += 0x10;
+        section += PART_HEAD_SIZE;
         g_tie_count = n;
         if (n >= 0x1000)
             g_tie_count = 0xFFF;
-        g_tie_table = (Tie00618 *)heap;
-        g_level_value_word = g_level_load_context.unk_014;
+        g_tie_table_l00 = (TieInstance *)heap;
+        g_level_value_word = g_level_memory_l00.work;
         heap += g_tie_count << 5;
         g_level_zero_word_first = 0;
         g_level_zero_word_second = 0;
         g_level_zero_word_third = 0;
         if (g_tie_count)
-            FastMemSet(g_tie_table, 0, g_tie_count << 5);
-        heap = ALIGN64_00618(heap);
-        g_tie_matrix_table = (Matrix00618 *)heap;
+            FastMemSet(g_tie_table_l00, 0, g_tie_count << 5);
+        heap = ALIGN64(heap);
+        g_tie_matrix_table_l00 = (InstanceMatrix *)heap;
         heap += g_tie_count << 6;
         if (g_tie_count)
-            FastMemSet(g_tie_matrix_table, 0, g_tie_count << 6);
-        mark = heap;
+            FastMemSet(g_tie_matrix_table_l00, 0, g_tie_count << 6);
+        instance_data = heap;
         last = -1;
-        g_tie_table_end = g_tie_table + g_tie_count;
+        g_tie_table_end = g_tie_table_l00 + g_tie_count;
         for (i = 0; i < g_tie_count; i++) {
-            Tie00618 *tie = g_tie_table + i;
-            Matrix00618 *m = g_tie_matrix_table + i;
-            int draw;
-            int occl;
+            LevelTieRecord *record = (LevelTieRecord *)section;
+            TieInstance *tie = g_tie_table_l00 + i;
+            InstanceMatrix *m = g_tie_matrix_table_l00 + i;
+            int draw_distance;
+            int occlusion_id;
             float scale;
 
-            tie->b1D = g_tie_slot_by_class[*(int *)s];
-            if (tie->b1D != last) {
-                g_tie_class_table[tie->b1D]->first = tie;
-                g_tie_class_table[tie->b1D]->h3E = 0;
-                g_tie_class_table[tie->b1D]->table = mark;
-                last = tie->b1D;
+            tie->class_slot = g_tie_slot_by_class_l00[record->class_id];
+            if (tie->class_slot != last) {
+                g_tie_class_table[tie->class_slot]->first_instance = tie;
+                g_tie_class_table[tie->class_slot]->instance_count = 0;
+                g_tie_class_table[tie->class_slot]->instance_data = instance_data;
+                last = tie->class_slot;
             }
-            g_tie_class_table[tie->b1D]->h3E++;
-            mark += ((g_tie_class_table[tie->b1D]->h38 + 3) >> 1) << 2;
-            draw = *(int *)(s + 4) >> 4;
-            if (draw >= 0x100)
-                draw = 0xFF;
+            g_tie_class_table[tie->class_slot]->instance_count++;
+            instance_data += ((g_tie_class_table[tie->class_slot]->h38 + 3) >> 1) << 2;
+            draw_distance = record->draw_distance >> 4;
+            if (draw_distance >= 0x100)
+                draw_distance = 0xFF;
             tie->h18 = 0;
             tie->h1A = 0xFFFF;
             tie->h16 = 0;
             tie->h14 = 0xFFFF;
-            tie->b1C = draw;
+            tie->draw_distance = draw_distance;
             tie->b1F = 0xFF;
-            occl = *(int *)(s + 0xC);
-            qcopy(m->row, s + 0x10);
-            qcopy(&m->row[1], s + 0x20);
-            qcopy(&m->row[2], s + 0x30);
-            qcopy(&m->row[3], s + 0x40);
-            tie->h10 = occl;
-            s += 0x50;
-            tie->h12 = i;
-            m->row[3].f[3] = g_tie_class_table[tie->b1D]->f40;
-            matrix_mul_vec3(tie, &g_tie_class_table[tie->b1D]->sphere, m);
+            occlusion_id = record->occlusion;
+            qcopy(m->row, record->matrix[0]);
+            qcopy(&m->row[1], record->matrix[1]);
+            qcopy(&m->row[2], record->matrix[2]);
+            qcopy(&m->row[3], record->matrix[3]);
+            tie->occlusion = occlusion_id;
+            section += sizeof(LevelTieRecord);
+            tie->index = i;
+            m->row[3].f[3] = g_tie_class_table[tie->class_slot]->scale;
+            matrix_mul_vec3(tie, &g_tie_class_table[tie->class_slot]->sphere, m);
             scale = FastVecLength(m->row);
             scale = math_max_float(scale, FastVecLength(&m->row[1]));
-            tie->bounds.f[3] = g_tie_class_table[tie->b1D]->sphere.f[3] * math_max_float(scale, FastVecLength(&m->row[2]));
+            tie->bounds.f[3] = g_tie_class_table[tie->class_slot]->sphere.f[3] * math_max_float(scale, FastVecLength(&m->row[2]));
             scale_vector(tie, tie, m->row[3].f[3]);
             FastVecAdd(tie, tie, &m->row[3]);
-            (g_tie_matrix_table + i)->row[0].f[3] = 1.0f / FastVecLength(&(g_tie_matrix_table + i)->row[0]);
-            (g_tie_matrix_table + i)->row[1].f[3] = 1.0f / FastVecLength(&(g_tie_matrix_table + i)->row[1]);
-            (g_tie_matrix_table + i)->row[2].f[3] = 1.0f / FastVecLength(&(g_tie_matrix_table + i)->row[2]);
-            tie->h18 = *(unsigned short *)s;
-            s += 0x10;
+            (g_tie_matrix_table_l00 + i)->row[0].f[3] = 1.0f / FastVecLength(&(g_tie_matrix_table_l00 + i)->row[0]);
+            (g_tie_matrix_table_l00 + i)->row[1].f[3] = 1.0f / FastVecLength(&(g_tie_matrix_table_l00 + i)->row[1]);
+            (g_tie_matrix_table_l00 + i)->row[2].f[3] = 1.0f / FastVecLength(&(g_tie_matrix_table_l00 + i)->row[2]);
+            tie->h18 = *(unsigned short *)section;
+            section += 0x10;
         }
         if (g_render_class_slot_count >= 0x80)
             g_render_class_slot_count = 0x7F;
-        heap = ALIGN64_00618(mark);
+        heap = ALIGN64(instance_data);
     }
 
-    /* section 0x94: tie groups */
-    if (((int *)hdr)[0x94 / 4]) {
-        short *s = (short *)SECTION_00618(0x94);
-        int idx = *s++;
+    /* The colours of the ties, for each a number and its colours. */
+    if (file->tie_colors) {
+        short *section = (short *)PART(tie_colors);
+        int idx = *section++;
 
         while (idx != -1) {
             if (idx < g_tie_count) {
-                Tie00618 *tie = g_tie_table + idx;
-                TieClass00618 *cls = g_tie_class_table[tie->b1D];
+                TieInstance *tie = g_tie_table_l00 + idx;
+                TieClass *cls = g_tie_class_table[tie->class_slot];
 
-                mem_copy_aligned(cls->table + ((((cls->h38 + 3) >> 1) * (tie - cls->first)) << 2), s + 1, *s << 1);
+                mem_copy_aligned(cls->instance_data + ((((cls->h38 + 3) >> 1) * (tie - cls->first_instance)) << 2), section + 1, *section << 1);
             }
-            s += *s + 1;
-            idx = *s++;
+            section += *section + 1;
+            idx = *section++;
         }
     }
 
-    /* section 0x38: a relocated pointer table */
+    /* The groups of ties. */
     {
-        int *s = (int *)SECTION_00618(0x38);
-        int n = *s++;
-        int size = *s++;
-        int *offs;
+        int *section = (int *)PART(tie_groups);
+        int n = *section++;
+        int size = *section++;
+        int *offsets;
         char *base;
 
-        s += 2;
-        offs = s;
-        g_level_reloc_record.unk_000 = (int)heap;
+        section += 2;
+        offsets = section;
+        g_instance_groups.unk_000 = (int)heap;
         heap += n << 2;
-        heap = ALIGN64_00618(heap);
-        s += (n + 3) & ~3;
+        heap = ALIGN64(heap);
+        section += (n + 3) & ~3;
         base = heap;
         heap += size;
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
         if (n) {
             int i;
 
             for (i = 0; i < n; i++) {
-                if (offs[i] != -1) {
-                    g_level_reloc_record.unk_004 = i + 1;
-                    ((int *)g_level_reloc_record.unk_000)[i] = (int)(base + offs[i]);
+                if (offsets[i] != -1) {
+                    g_instance_groups.unk_004 = i + 1;
+                    ((int *)g_instance_groups.unk_000)[i] = (int)(base + offsets[i]);
                 } else {
-                    ((int *)g_level_reloc_record.unk_000)[i] = 0;
+                    ((int *)g_instance_groups.unk_000)[i] = 0;
                 }
             }
         }
         if (size)
-            FastMemCopy(base, (char *)(((int)s + 0xF) & ~0xF), size);
+            FastMemCopy(base, (char *)(((int)section + 0xF) & ~0xF), size);
     }
-    g_level_load_context.mark54 = heap;
+    g_level_memory_l00.shrubs = (s32)heap;
 
-    /* section 0x40: the shrubs */
+    /* The shrubs. */
     {
-        char *s = SECTION_00618(0x40);
-        int n = *(int *)s;
+        char *section = PART(shrubs);
+        int n = *(int *)section;
         int last;
         int i;
 
-        g_shrub_table = (Shrub00618 *)heap;
-        s += 0x10;
+        g_shrub_table = (ShrubInstance *)heap;
+        section += PART_HEAD_SIZE;
         g_shrub_count = n;
         heap += n << 5;
         if (n)
             FastMemSet(g_shrub_table, 0, n << 5);
-        heap = ALIGN64_00618(heap);
-        g_shrub_matrix_table = (Matrix00618 *)heap;
+        heap = ALIGN64(heap);
+        g_shrub_matrix_table = (InstanceMatrix *)heap;
         heap += g_shrub_count << 6;
         if (g_shrub_count)
             FastMemSet(g_shrub_matrix_table, 0, g_shrub_count << 6);
         g_shrub_data_table = (unsigned char *)heap;
         heap += g_shrub_count * 0x60;
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
         if (g_shrub_count)
             FastMemSet(g_shrub_data_table, 0, g_shrub_count * 0x60);
         last = -1;
         g_level_l00_pointer_table[1] = (int)g_shrub_data_table;
         g_shrub_table_end = g_shrub_table + g_shrub_count;
         for (i = 0; i < g_shrub_count; i++) {
-            int cls = g_shrub_slot_by_class[*(int *)s];
-            Shrub00618 *shrub = g_shrub_table + i;
-            Matrix00618 *m = g_shrub_matrix_table + i;
-            float radius, a, b, scale;
-            int w, h, r, g, bl;
+            LevelShrubRecord *record = (LevelShrubRecord *)section;
+            int cls = g_shrub_slot_by_class_l00[record->class_id];
+            ShrubInstance *shrub = g_shrub_table + i;
+            InstanceMatrix *m = g_shrub_matrix_table + i;
+            float raw_distance, a, b, scale;
+            int w, h, r, g, blue;
 
-            shrub->b1A = cls;
+            shrub->class_slot = cls;
             if (cls != last) {
                 last = cls;
                 g_shrub_l00_class_table[cls]->first_instance = shrub;
                 g_shrub_l00_class_table[cls]->instance_count = 0;
             }
             g_shrub_l00_class_table[cls]->instance_count++;
-            shrub->h18 = i;
-            radius = *(float *)(s + 4);
-            shrub->f10 = radius;
-            if (radius < 16.0f)
-                shrub->f10 = 16.0f;
+            shrub->index = i;
+            raw_distance = record->draw_distance;
+            shrub->draw_distance = raw_distance;
+            if (raw_distance < 16.0f)
+                shrub->draw_distance = 16.0f;
             shrub->b1B = 0;
             shrub->h1E = 0xFFFF;
             if (g_shrub_l00_class_table[cls]->mip_packet) {
@@ -657,14 +643,14 @@ char *load_level_data_us2(int reload)
 
                 shrub->b17 = FloatToInt(*g_shrub_l00_class_table[cls]->mip_packet);
                 t = IntToFloat(shrub->b17) + 24.0f;
-                if (shrub->f10 < t)
-                    shrub->f10 = t;
+                if (shrub->draw_distance < t)
+                    shrub->draw_distance = t;
             }
-            qcopy(m->row, s + 0x10);
-            qcopy(&m->row[1], s + 0x20);
-            qcopy(&m->row[2], s + 0x30);
-            qcopy(&m->row[3], s + 0x40);
-            s += 0x50;
+            qcopy(m->row, record->matrix[0]);
+            qcopy(&m->row[1], record->matrix[1]);
+            qcopy(&m->row[2], record->matrix[2]);
+            qcopy(&m->row[3], record->matrix[3]);
+            section += sizeof(LevelShrubRecord);
             m->row[3].f[3] = g_shrub_l00_class_table[cls]->scale_020;
             a = (FastVecLength(m->row) + FastVecLength(&m->row[1])) * 0.5f;
             b = FastVecLength(&m->row[2]);
@@ -675,16 +661,16 @@ char *load_level_data_us2(int reload)
             if (w > 0x10000)
                 w = 0x10000;
             m->row[2].i[3] = w | (h << 16);
-            r = *(int *)s;
-            s += 4;
-            g = *(int *)s;
-            s += 4;
-            bl = *(int *)s;
-            s += 8;
+            r = *(int *)section;
+            section += 4;
+            g = *(int *)section;
+            section += 4;
+            blue = *(int *)section;
+            section += 8;
             g = (g << 8) | 0x80000000;
-            m->row[0].i[3] = (bl << 16) | g | r;
-            shrub->h1C = *(unsigned short *)s;
-            s += 0x10;
+            m->row[0].i[3] = (blue << 16) | g | r;
+            shrub->h1C = *(unsigned short *)section;
+            section += 0x10;
             matrix_mul_vec3(shrub, g_shrub_l00_class_table[cls], m);
             scale = FastVecLength(m->row);
             scale = math_max_float(scale, FastVecLength(&m->row[1]));
@@ -726,180 +712,173 @@ char *load_level_data_us2(int reload)
         }
     }
 
-    /* section 0x44: another relocated pointer table */
+    /* The groups of shrubs. */
     {
-        int *s = (int *)SECTION_00618(0x44);
-        int n = *s++;
-        int size = *s++;
-        int *offs;
+        int *section = (int *)PART(shrub_groups);
+        int n = *section++;
+        int size = *section++;
+        int *offsets;
 
-        s += 2;
-        offs = s;
-        g_level_reloc_record.p1_c = (int)heap;
+        section += 2;
+        offsets = section;
+        g_instance_groups.p1_c = (int)heap;
         heap += n << 2;
-        heap = ALIGN64_00618(heap);
-        s += n;
+        heap = ALIGN64(heap);
+        section += n;
         tmp = (int)heap;
         heap += size;
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
         if (n) {
             int i;
 
             for (i = 0; i < n; i++) {
-                if (offs[i] != -1) {
-                    g_level_reloc_record.unk_00C = i + 1;
-                    ((int *)g_level_reloc_record.p1_c)[i] = tmp + offs[i];
+                if (offsets[i] != -1) {
+                    g_instance_groups.unk_00C = i + 1;
+                    ((int *)g_instance_groups.p1_c)[i] = tmp + offsets[i];
                 } else {
-                    ((int *)g_level_reloc_record.p1_c)[i] = 0;
+                    ((int *)g_instance_groups.p1_c)[i] = 0;
                 }
             }
         }
         if (size)
-            FastMemCopy((char *)tmp, (char *)(((int)s + 0xF) & ~0xF), size);
+            FastMemCopy((char *)tmp, (char *)(((int)section + 0xF) & ~0xF), size);
     }
 
-    /* section 8: 32-byte records */
-    if (((int *)hdr)[8 / 4]) {
-        char *s = SECTION_00618(8);
-        int n = *(int *)s;
+    /* The cameras. */
+    if (file->cameras) {
+        char *section = PART(cameras);
+        int n = *(int *)section;
 
-        g_camera_def_table = (CameraDefEntry *)heap;
-        s += 0x10;
+        g_camera_defs_l00 = (CameraDefEntry *)heap;
+        section += PART_HEAD_SIZE;
         g_camera_def_count = n;
         heap += n << 5;
         if (n)
-            FastMemSet(g_camera_def_table, 0, n << 5);
-        heap = ALIGN64_00618(heap);
+            FastMemSet(g_camera_defs_l00, 0, n << 5);
+        heap = ALIGN64(heap);
         if (g_camera_def_count > 0) {
-            CameraDefEntry *e = g_camera_def_table;
+            CameraDefEntry *entry = g_camera_defs_l00;
             int left = g_camera_def_count;
 
         copy_record:
-            e->i_c = *(int *)s;
-            s += 4;
-            e->unk_000 = ((float *)s)[0];
-            e->unk_004 = ((float *)s)[1];
-            e->unk_008 = ((float *)s)[2];
-            s += 0xC;
-            e->unk_010 = ((float *)s)[0];
-            e->unk_014 = ((float *)s)[1];
-            e->unk_018 = ((float *)s)[2];
-            s += 0xC;
-            e->ent = *(int *)s;
-            s += 4;
-            e++;
+            entry->i_c = *(int *)section;
+            section += 4;
+            entry->unk_000 = ((float *)section)[0];
+            entry->unk_004 = ((float *)section)[1];
+            entry->unk_008 = ((float *)section)[2];
+            section += 0xC;
+            entry->unk_010 = ((float *)section)[0];
+            entry->unk_014 = ((float *)section)[1];
+            entry->unk_018 = ((float *)section)[2];
+            section += 0xC;
+            entry->ent = *(int *)section;
+            section += 4;
+            entry++;
             if (--left)
                 goto copy_record;
         }
     }
 
-    /* section 0xC: 0x90-byte records */
-    if (((int *)hdr)[0xC / 4]) {
-        char *s = SECTION_00618(0xC);
-        int n = *(int *)s;
+    /* The sound boxes. */
+    if (file->sound_boxes) {
+        char *section = PART(sound_boxes);
+        int n = *(int *)section;
 
-        s += 0x10;
+        section += PART_HEAD_SIZE;
         g_sound_state.updater_count = n;
         if (n) {
             int size = n * 0x90;
             int i;
 
-            g_sound_state.updaters = (Sound00618 *)heap;
+            g_sound_state.updaters = (SoundInstance *)heap;
             heap += size;
-            heap = ALIGN64_00618(heap);
-            FastMemSet((Sound00618 *)g_sound_state.updaters, 0, size);
+            heap = ALIGN64(heap);
+            FastMemSet((SoundInstance *)g_sound_state.updaters, 0, size);
             for (i = 0; i < g_sound_state.updater_count; i++) {
-                Sound00618 *e = (Sound00618 *)g_sound_state.updaters + i;
+                SoundInstance *entry = (SoundInstance *)g_sound_state.updaters + i;
 
-                mem_copy_aligned(e, s, 0x90);
-                s += 0x90;
-                resolve_lookup_record(e);
+                mem_copy_aligned(entry, section, 0x90);
+                section += 0x90;
+                resolve_lookup_record(entry);
             }
         } else {
             g_sound_state.updaters = 0;
         }
     }
 
-    /* section 0x4C: the mobys */
-    g_level_load_context.mark58 = heap;
+    /* The mobys. */
+    g_level_memory_l00.mobys = (s32)heap;
     {
-        char *p = SECTION_00618(0x4C);
-        int levels = (int)g_moby_group_flags;
+        char *p = PART(mobys);
+        int group_flags = (int)g_moby_group_flags;
         int n2;
         int count = 0;
         int n;
         char *next;
         int i;
 
-        n = *(int *)p;
-        p += 4;
+        TAKE(int, n);
         n2 = *(int *)p;
         p += 0xC;
-        g_moby_array_base[0] = (Moby00618 *)heap;
+        g_moby_pool_start_l00[0] = (Moby *)heap;
         FastMemSet(heap, 0, (n + n2) << 8);
         FastMemSet(g_collectible_value_table, 0, 0xC0);
         FastMemSet(g_collectible_bonus_table, 0, 0xC0);
         for (i = 0; i < n; i++) {
-            int cls;
-            int w2;
+            int mission;
+            int bolt_source;
             int flags;
             int uid;
             int bolts;
-            int bolts2;
+            int bolts_after;
             int xp;
-            int xp2;
-            int w9;
-            int b1;
-            int x1;
+            int xp_after;
+            int challenge;
+            int bolts_given;
+            int xp_given;
             char skip = 0;
 
             next = p + ((*(int *)p >> 2) << 2);
             p += 4;
-            cls = *(int *)p;
-            p += 4;
-            w2 = *(int *)p;
-            p += 4;
-            flags = *(int *)p;
-            p += 4;
-            uid = *(int *)p;
-            p += 4;
-            bolts = *(int *)p;
-            p += 4;
-            bolts2 = *(int *)p;
-            p += 4;
-            xp = *(int *)p;
-            p += 4;
-            xp2 = *(int *)p;
-            p += 4;
-            w9 = *(int *)p;
-            p += 4;
-            b1 = bolts;
-            x1 = xp;
-            if (cls >= 0 && w9 > 0) {
-                int k = cls + g_current_map_index * 16;
-                int lvl = (*(unsigned char *)(k + levels) >> (w2 * 2)) & 3;
+            TAKE(int, mission);
+            TAKE(int, bolt_source);
+            TAKE(int, flags);
+            TAKE(int, uid);
+            TAKE(int, bolts);
+            TAKE(int, bolts_after);
+            TAKE(int, xp);
+            TAKE(int, xp_after);
+            TAKE(int, challenge);
+            bolts_given = bolts;
+            xp_given = xp;
+            /* `mission` and `bolt_source` select a collectible group and `challenge` is probably the level that
+               the moby belongs to. A moby skipped because the group has not reached it still
+               adds its bolts and XP to the group's totals. */
+            if (mission >= 0 && challenge > 0) {
+                int k = mission + g_current_map_index * 16;
+                int group_level = (*(unsigned char *)(k + group_flags) >> (bolt_source * 2)) & 3;
 
-                if (lvl == 0)
-                    lvl = level_get_difficulty_scaled(cls);
+                if (group_level == 0)
+                    group_level = level_get_difficulty_scaled(mission);
                 if (*(int *)p == 0x1F5 || *(int *)p == 0x200) {
-                    skip = w9 < lvl;
-                } else if (lvl < w9) {
-                    g_collectible_value_table[cls][w2] += x1;
-                    g_collectible_bonus_table[cls][w2] += b1;
+                    skip = challenge < group_level;
+                } else if (group_level < challenge) {
+                    g_collectible_value_table[mission][bolt_source] += xp_given;
+                    g_collectible_bonus_table[mission][bolt_source] += bolts_given;
                     skip = 1;
                 }
             }
             if (!skip && flags) {
                 if (g_level_l00_checkpoint.mobys.gone[uid]) {
                     skip = 1;
-                } else if (flags & 3) {
-                    if (g_class_l00_flags_table[cls] & 0x80) {
-                        if (flags & 2) {
+                } else if (flags & (MOBY_SPAWN_UNTIL_MISSION | MOBY_SPAWN_AFTER_MISSION)) {
+                    if (g_mission_flags_l00[mission] & 0x80) {
+                        if (flags & MOBY_SPAWN_AFTER_MISSION) {
                             int odd = uid & 1;
-                            int c = SAVE_CELL_00618(uid);
+                            int c = SAVE_CELL(uid);
 
                             if (!(odd ? (c >> 4) & 8 : c & 8)) {
-                                unsigned char *cell = &SAVE_CELL_00618(uid);
+                                unsigned char *cell = &SAVE_CELL(uid);
                                 int c2 = *cell;
                                 int v = odd ? c2 | 0x80 : c2 | 8;
                                 int c3;
@@ -910,32 +889,32 @@ char *load_level_data_us2(int reload)
                                 w = odd ? c3 & 0x8F : c3 & 0xF8;
                                 *cell = w;
                             }
-                            b1 = bolts2;
-                            x1 = xp2;
+                            bolts_given = bolts_after;
+                            xp_given = xp_after;
                         } else {
                             skip = 1;
                         }
                     } else {
-                        skip = !(flags & 1);
+                        skip = !(flags & MOBY_SPAWN_UNTIL_MISSION);
                     }
-                } else if (flags & 8) {
+                } else if (flags & MOBY_SPAWN_ONCE_A_VISIT) {
                     if (reload) {
                         int odd = uid & 1;
-                        unsigned char *cell = &SAVE_CELL_00618(uid);
+                        unsigned char *cell = &SAVE_CELL(uid);
                         int c = *cell;
                         int w = odd ? c & 0x8F : c & 0xF8;
 
                         *cell = w;
                     } else {
                         int odd = uid & 1;
-                        int c = SAVE_CELL_00618(uid);
+                        int c = SAVE_CELL(uid);
 
                         if (odd ? (c >> 4) & 7 : c & 7)
                             skip = 1;
                     }
-                } else if ((flags & 0xC) == 4) {
+                } else if ((flags & (MOBY_SPAWN_UNTIL_KILLED | MOBY_SPAWN_ONCE_A_VISIT)) == MOBY_SPAWN_UNTIL_KILLED) {
                     int odd = uid & 1;
-                    int c = SAVE_CELL_00618(uid);
+                    int c = SAVE_CELL(uid);
 
                     if (odd ? (c >> 4) & 7 : c & 7)
                         skip = 1;
@@ -944,78 +923,64 @@ char *load_level_data_us2(int reload)
             if (skip) {
                 idx[i] = -1;
             } else {
-                Moby00618 *m;
-                int snap;
-                float lift;
-                int pv;
+                Moby *m;
+                int snap_to_ground;
+                float ground_offset;
+                int pvar_index;
                 int r;
                 int g;
                 int b;
-                int upd;
+                int light;
 
                 idx[i] = count;
-                m = g_moby_array_base[0] + count;
+                m = g_moby_pool_start_l00[0] + count;
                 moby_init_instance(m, *(int *)p);
                 p += 4;
-                m->hB2 = uid;
-                m->bB0 = cls;
-                m->bB1 = w2 & 0xF;
+                m->uid = uid;
+                m->mission = mission;
+                m->bolt_source = bolt_source & 0xF;
                 if (flags == 0)
-                    m->bB1 |= 0x80;
-                m->hB4 = b1;
-                m->hB6 = x1;
-                if (m->pClass)
-                    m->f2C = ((MobyClass *)m->pClass)->scale * *(float *)p;
+                    m->bolt_source |= 0x80;
+                m->bolts = bolts_given;
+                m->full_bolts = xp_given;
+                if (m->pclass)
+                    m->scale = m->pclass->scale * *(float *)p;
                 p += 4;
-                m->h32 = *(unsigned short *)p;
-                p += 4;
-                m->b30 = *(unsigned char *)p;
+                TAKE(unsigned short, m->draw_dist);
+                m->update_dist = *(unsigned char *)p;
                 p += 0xC;
-                m->pos.f[0] = ((float *)p)[0];
-                m->pos.f[1] = ((float *)p)[1];
-                m->pos.f[2] = ((float *)p)[2];
-                p += 0xC;
-                m->rot[0] = ((float *)p)[0];
-                m->rot[1] = ((float *)p)[1];
-                m->rot[2] = ((float *)p)[2];
-                p += 0xC;
-                m->b21 = *(unsigned char *)p;
-                p += 4;
-                snap = *(int *)p;
-                p += 4;
-                lift = *(float *)p;
-                p += 4;
-                if (snap) {
-                    float h = coll_probe_ground_height_below(&m->pos, 0, 0.5f);
+                TAKE_VECTOR(m->position[0], m->position[1], m->position[2]);
+                TAKE_VECTOR(m->rot[0], m->rot[1], m->rot[2]);
+                TAKE(unsigned char, m->group);
+                TAKE(int, snap_to_ground);
+                TAKE(float, ground_offset);
+                if (snap_to_ground) {
+                    float h = coll_probe_ground_height_below(m->position, 0, 0.5f);
 
                     if (0.0f < h)
-                        m->pos.f[2] = h + lift;
+                        m->position[2] = h + ground_offset;
                 }
                 p += 4;
-                pv = *(int *)p;
-                m->h36 = 0x7F80;
+                pvar_index = *(int *)p;
+                m->occlusion = OCCLUSION_ALWAYS_VISIBLE;
                 p += 4;
-                m->i68 = pv;
+                *(int *)&m->pvars = pvar_index;
                 if (*(int *)p == 0)
-                    m->h36 = 0;
+                    m->occlusion = 0;
                 p += 4;
-                if (m->pClass)
-                    ((MobyClass *)m->pClass)->flags |= *(unsigned short *)p;
-                m->h34 |= *(unsigned short *)p;
+                if (m->pclass)
+                    m->pclass->flags |= *(unsigned short *)p;
+                m->flags |= *(unsigned short *)p;
                 p += 4;
-                if (m->pClass)
+                if (m->pclass)
                     refresh_moby_spatial_bounds(m);
-                r = *(int *)p;
-                p += 4;
-                g = *(int *)p;
-                p += 4;
-                b = *(int *)p;
-                p += 4;
-                upd = *(int *)p;
-                p += 4;
+                TAKE(int, r);
+                TAKE(int, g);
+                TAKE(int, b);
+                TAKE(int, light);
                 gfx_pack_render_command_fields(m, (b << 16) + (g << 8) + r, 0, 0, 0);
-                m->i38 = upd;
-                m->b7E &= 0xFE;
+                *(int *)&m->light = light;
+                m->unk_7E &= 0xFE;
                 if (g_current_map_index >= 0 && *(int *)p != -1)
                     level_store_value_in_table_slot(m, *(int *)p);
                 count++;
@@ -1023,125 +988,125 @@ char *load_level_data_us2(int reload)
             p = next;
         }
         {
-            Moby00618 *tail = g_moby_array_base[0] + count;
+            Moby *tail = g_moby_pool_start_l00[0] + count;
             int total = (count + n2) << 8;
 
-            g_moby_list_tail = tail;
+            g_moby_spare_start_l00 = tail;
             moby_init_instance(tail, 0);
             heap += total;
             tail->state = 0xFD;
-            g_moby_array_end_sentinel = g_moby_list_tail + 1;
-            g_moby_array_end_sentinel->state = 0xFF;
-            g_level_heap_block_ptr = heap;
+            g_moby_pool_end_l00 = g_moby_spare_start_l00 + 1;
+            g_moby_pool_end_l00->state = 0xFF;
+            g_moby_memory_end_l00 = heap;
             heap += n2 << 7;
-            heap = ALIGN64_00618(heap);
-            g_level_load_context.mark5_c = heap;
-            g_moby_array_last = (Moby00618 *)((char *)g_moby_array_base[0] + total - 0x100);
+            heap = ALIGN64(heap);
+            g_level_memory_l00.moby_vars = (s32)heap;
+            g_moby_pool_last_l00 = (Moby *)((char *)g_moby_pool_start_l00[0] + total - 0x100);
         }
     }
 
-    /* sections 0x60 / 0x5C: pointed-to blobs copied into the heap */
-    if (((int *)hdr)[0x60 / 4]) {
-        char *pv = SECTION_00618(0x60);
-        Blob00618 *tbl = (Blob00618 *)SECTION_00618(0x5C);
+    /* The variables of the mobys, cameras and sound boxes. */
+    if (file->var_data) {
+        char *data = PART(var_data);
+        VarPart *table = (VarPart *)PART(var_table);
         int i;
-        Moby00618 *m;
+        Moby *m;
 
         for (i = 0; i < g_camera_def_count; i++) {
-            int k = g_camera_def_table[i].ent;
+            int row = g_camera_defs_l00[i].ent;
 
-            if (k < 0) {
-                g_camera_def_table[i].ent = 0;
+            if (row < 0) {
+                g_camera_defs_l00[i].ent = 0;
             } else {
-                int size = tbl[k].size;
-                char *src = pv + tbl[k].offset;
+                int size = table[row].size;
+                char *src = data + table[row].offset;
 
-                g_camera_def_table[i].ent = (int)heap;
+                g_camera_defs_l00[i].ent = (int)heap;
                 FastMemCopy(heap, src, size);
-                tbl[k].offset = (int)heap;
+                table[row].offset = (int)heap;
                 heap += size;
             }
         }
         for (i = 0; i < g_sound_state.updater_count; i++) {
-            int k = ((Sound00618 *)g_sound_state.updaters)[i].i8;
+            int row = ((SoundInstance *)g_sound_state.updaters)[i].i8;
 
-            if (k < 0) {
-                ((Sound00618 *)g_sound_state.updaters)[i].i8 = 0;
+            if (row < 0) {
+                ((SoundInstance *)g_sound_state.updaters)[i].i8 = 0;
             } else {
-                int size = tbl[k].size;
-                char *src = pv + tbl[k].offset;
+                int size = table[row].size;
+                char *src = data + table[row].offset;
 
-                ((Sound00618 *)g_sound_state.updaters)[i].i8 = (int)heap;
+                ((SoundInstance *)g_sound_state.updaters)[i].i8 = (int)heap;
                 FastMemCopy(heap, src, size);
-                tbl[k].offset = (int)heap;
+                table[row].offset = (int)heap;
                 heap += size;
             }
         }
-        for (m = g_moby_array_base[0]; m != g_moby_array_end_sentinel; m++) {
-            if (m->oClass == 0) {
-                m->i68 = 0;
+        for (m = g_moby_pool_start_l00[0]; m != g_moby_pool_end_l00; m++) {
+            if (m->oclass == 0) {
+                m->pvars = 0;
             } else {
-                int k = m->i68;
+                int row = (int)m->pvars;
 
-                if (k < 0) {
-                    m->i68 = 0;
+                if (row < 0) {
+                    m->pvars = 0;
                 } else {
-                    int size = tbl[k].size;
-                    char *src = pv + tbl[k].offset;
+                    int size = table[row].size;
+                    char *src = data + table[row].offset;
 
-                    m->i68 = (int)heap;
+                    *(int *)&m->pvars = (int)heap;
                     FastMemCopy(heap, src, size);
-                    tbl[k].offset = (int)heap;
+                    table[row].offset = (int)heap;
                     heap += size;
                 }
             }
         }
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
     }
-    g_level_load_context.mark60 = heap;
+    g_level_memory_l00.moby_groups = (s32)heap;
 
-    /* section 0x58: moby references through the blob directory */
-    if (((int *)hdr)[0x58 / 4]) {
-        int *q = (int *)SECTION_00618(0x58);
-        Blob00618 *tbl = (Blob00618 *)SECTION_00618(0x5C);
+    /* Variables that hold the number of a moby get the one it has now. */
+    if (file->moby_links) {
+        VarFixup *fixup = (VarFixup *)PART(moby_links);
+        VarPart *table = (VarPart *)PART(var_table);
 
-        while (q[0] >= 0) {
-            int x = tbl[q[0]].offset;
-            int off = q[1];
+        while (fixup->row >= 0) {
+            int vars = table[fixup->row].offset;
+            int offset = fixup->offset;
 
-            if (x >= g_level_load_context.unk_018) {
-                int *r = (int *)(x + off);
+            if (vars >= g_level_memory_l00.assets) {
+                int *link = (int *)(vars + offset);
 
-                if (*r >= 0)
-                    *r = idx[*r];
+                if (*link >= 0)
+                    *link = idx[*link];
             }
-            q += 2;
+            fixup++;
         }
     }
 
-    /* section 0x64: pointer relocations through the blob directory */
-    if (((int *)hdr)[0x64 / 4]) {
-        int *q = (int *)SECTION_00618(0x64);
-        Blob00618 *tbl = (Blob00618 *)SECTION_00618(0x5C);
+    /* Variables that point to others get their address. */
+    if (file->var_pointers) {
+        VarFixup *fixup = (VarFixup *)PART(var_pointers);
+        VarPart *table = (VarPart *)PART(var_table);
 
-        while (q[0] >= 0) {
-            int x = tbl[q[0]].offset;
-            int off = q[1];
+        while (fixup->row >= 0) {
+            int vars = table[fixup->row].offset;
+            int offset = fixup->offset;
 
-            if (x >= g_level_load_context.unk_018) {
-                int *r = (int *)(x + off);
+            if (vars >= g_level_memory_l00.assets) {
+                int *link = (int *)(vars + offset);
 
-                *r += x;
+                *link += vars;
             }
-            q += 2;
+            fixup++;
         }
     }
 
-    /* section 0x50: moby groups */
-    if (((int *)hdr)[0x50 / 4]) {
-        char *q = SECTION_00618(0x50);
+    /* The groups of mobys. */
+    if (file->moby_groups) {
+        char *q = PART(moby_groups);
         char *base = heap;
-        int *offs;
+        int *offsets;
         int n;
         int size;
         int i;
@@ -1149,24 +1114,24 @@ char *load_level_data_us2(int reload)
         n = *(int *)q;
         q += 4;
         size = *(int *)q;
-        offs = (int *)(q + 0xC);
+        offsets = (int *)(q + 0xC);
         heap += size;
-        q = (char *)offs + (n << 2);
-        heap = ALIGN64_00618(heap);
+        q = (char *)offsets + (n << 2);
+        heap = ALIGN64(heap);
         if (size)
             FastMemCopy(base, q, size);
-        FastMemSet(g_turn_state_table, 0, 0x3C0);
-        for (i = 0; i < n; i++, offs++) {
-            tmp = *offs;
+        FastMemSet(g_moby_group_lists_l00, 0, 0x3C0);
+        for (i = 0; i < n; i++, offsets++) {
+            tmp = *offsets;
             if (tmp >= 0) {
                 int g = (int)(base + tmp);
                 unsigned short *src;
                 short *dst;
 
-                g_turn_state_table[i] = g;
+                g_moby_group_lists_l00[i] = g;
                 src = (unsigned short *)g;
                 dst = (short *)src;
-                g_moby_l00_group_count = i + 1;
+                g_moby_group_count_l00 = i + 1;
                 do {
                     int id = *src;
                     short t;
@@ -1179,10 +1144,10 @@ char *load_level_data_us2(int reload)
                     if (t >= 0)
                         *dst++ = t;
                     if (tmp) {
-                        if (g_turn_state_table[i] < (int)dst)
+                        if (g_moby_group_lists_l00[i] < (int)dst)
                             dst[-1] |= 0x8000;
                         else
-                            g_turn_state_table[i] = 0;
+                            g_moby_group_lists_l00[i] = 0;
                         break;
                     }
                     src++;
@@ -1191,11 +1156,11 @@ char *load_level_data_us2(int reload)
         }
     }
 
-    /* section 0x54: blob pointers into a copied pool */
-    if (((int *)hdr)[0x54 / 4]) {
-        char *q = SECTION_00618(0x54);
+    /* The data that several mobys share. */
+    if (file->shared_vars) {
+        char *q = PART(shared_vars);
         char *base = heap;
-        Blob00618 *tbl;
+        VarPart *table;
         int size;
         int n;
         int i;
@@ -1205,25 +1170,25 @@ char *load_level_data_us2(int reload)
         n = *(int *)q;
         q += 0xC;
         heap += size;
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
         if (size)
             FastMemCopy(base, q, size);
         q += size;
-        tbl = (Blob00618 *)SECTION_00618(0x5C);
+        table = (VarPart *)PART(var_table);
         for (i = 0; i < n; i++) {
             int w = *(int *)q;
             int hi = w >> 16;
-            int x = tbl[w & 0xFFFF].offset;
+            int vars = table[w & 0xFFFF].offset;
 
-            if (x >= g_level_load_context.unk_018)
-                *(int *)(x + hi) = (int)(base + *(int *)(q + 4));
+            if (vars >= g_level_memory_l00.assets)
+                *(int *)(vars + hi) = (int)(base + *(int *)(q + 4));
             q += 8;
         }
     }
 
-    /* section 0x78: paths */
-    if (((int *)hdr)[0x78 / 4]) {
-        char *q = SECTION_00618(0x78);
+    /* The paths. */
+    if (file->paths) {
+        char *q = PART(paths);
         char *src;
         int size;
         int i;
@@ -1233,21 +1198,21 @@ char *load_level_data_us2(int reload)
         size = *(int *)(q + 8);
         g_path_data = heap;
         heap += size;
-        q += 0x10;
-        heap = ALIGN64_00618(heap);
+        q += PART_HEAD_SIZE;
+        heap = ALIGN64(heap);
         if (size)
             FastMemCopy(g_path_data, src, size);
         for (i = 0; i < g_path_count; i++) {
-            g_launch_path_table[i] = g_path_data + *(int *)q;
+            g_paths_l00[i] = g_path_data + *(int *)q;
             q += 4;
         }
     }
 
-    /* section 0x7C: rails */
-    if (((int *)hdr)[0x7C / 4]) {
-        char *q = SECTION_00618(0x7C);
+    /* The rails. */
+    if (file->rails) {
+        char *q = PART(rails);
         char *src;
-        char *copy;
+        char *rail_data;
         int n;
         int size;
         int i;
@@ -1256,169 +1221,169 @@ char *load_level_data_us2(int reload)
         g_rail_count = n;
         src = q + *(int *)(q + 4);
         size = *(int *)(q + 8);
-        g_rail_table = (RailEntry *)heap;
+        g_rails_l00 = (RailEntry *)heap;
         heap += n << 5;
-        q += 0x10;
-        heap = ALIGN64_00618(heap);
+        q += PART_HEAD_SIZE;
+        heap = ALIGN64(heap);
         if (n > 0) {
-            RailEntry *e = g_rail_table;
+            RailEntry *entry = g_rails_l00;
 
             i = n;
             do {
-                qcopy(e, q);
-                q += 0x10;
-                e->mode = *(int *)q;
-                q += 0x10;
-                e++;
+                qcopy(entry, q);
+                q += PART_HEAD_SIZE;
+                entry->mode = *(int *)q;
+                q += PART_HEAD_SIZE;
+                entry++;
             } while (--i != 0);
         }
-        copy = heap;
+        rail_data = heap;
         heap += size;
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
         if (size)
-            FastMemCopy(copy, src, size);
+            FastMemCopy(rail_data, src, size);
         for (i = 0; i < g_rail_count; i++) {
-            g_rail_table[i].path = copy + *(int *)q;
+            g_rails_l00[i].path = rail_data + *(int *)q;
             q += 4;
         }
     }
 
-    /* section 0x74: clip volumes, 0x90-byte records from 0x80-byte sources */
-    if (((int *)hdr)[0x74 / 4]) {
-        char *q = SECTION_00618(0x74);
+    /* The clip volumes, 0x90 bytes each from 0x80 in the file. */
+    if (file->clip_volumes) {
+        char *q = PART(clip_volumes);
         int n = *(int *)q;
         int i;
 
-        g_collision_pill_table = heap;
-        g_collision_pill_count = n;
-        q += 0x10;
+        g_clip_volumes = heap;
+        g_clip_volume_count = n;
+        q += PART_HEAD_SIZE;
         heap += n * 0x90;
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
         if (n)
-            FastMemSet(g_collision_pill_table, 0, n * 0x90);
-        for (i = 0; i < g_collision_pill_count; i++) {
-            mem_copy_aligned(g_collision_pill_table + i * 0x90, q, 0x90);
+            FastMemSet(g_clip_volumes, 0, n * 0x90);
+        for (i = 0; i < g_clip_volume_count; i++) {
+            mem_copy_aligned(g_clip_volumes + i * 0x90, q, 0x90);
             q += 0x80;
         }
     }
 
     /* sections 0x68, 0x6C, 0x70: cuboids, spheres and cylinders */
-    if (((int *)hdr)[0x68 / 4]) {
-        char *q = SECTION_00618(0x68);
+    if (file->cuboids) {
+        char *q = PART(cuboids);
         int n = *(int *)q;
         int i;
 
-        g_aranos_launch_poses = heap;
-        q += 0x10;
-        g_collision_sphere_count = n;
+        g_cuboids_l00 = heap;
+        q += PART_HEAD_SIZE;
+        g_cuboid_count = n;
         heap += n << 7;
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
         if (n)
-            FastMemSet(g_aranos_launch_poses, 0, n << 7);
-        for (i = 0; i < g_collision_sphere_count; i++) {
-            mem_copy_aligned(g_aranos_launch_poses + (i << 7), q, 0x80);
+            FastMemSet(g_cuboids_l00, 0, n << 7);
+        for (i = 0; i < g_cuboid_count; i++) {
+            mem_copy_aligned(&g_cuboids_l00[i], q, 0x80);
             q += 0x80;
         }
     }
-    if (((int *)hdr)[0x6C / 4]) {
-        char *q = SECTION_00618(0x6C);
+    if (file->spheres) {
+        char *q = PART(spheres);
         int n = *(int *)q;
         int i;
 
-        g_collision_sphere_table = heap;
-        q += 0x10;
-        g_collision_cylinder_count = n;
+        g_spheres_l00 = heap;
+        q += PART_HEAD_SIZE;
+        g_sphere_count = n;
         heap += n << 7;
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
         if (n)
-            FastMemSet(g_collision_sphere_table, 0, n << 7);
-        for (i = 0; i < g_collision_cylinder_count; i++) {
-            mem_copy_aligned(g_collision_sphere_table + (i << 7), q, 0x80);
+            FastMemSet(g_spheres_l00, 0, n << 7);
+        for (i = 0; i < g_sphere_count; i++) {
+            mem_copy_aligned(&g_spheres_l00[i], q, 0x80);
             q += 0x80;
         }
     }
-    if (((int *)hdr)[0x70 / 4]) {
-        char *q = SECTION_00618(0x70);
+    if (file->cylinders) {
+        char *q = PART(cylinders);
         int n = *(int *)q;
         int i;
 
-        g_collision_cylinder_table = heap;
-        q += 0x10;
-        g_collision_record_count = n;
+        g_cylinders = heap;
+        q += PART_HEAD_SIZE;
+        g_cylinder_count = n;
         heap += n << 7;
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
         if (n)
-            FastMemSet(g_collision_cylinder_table, 0, n << 7);
-        for (i = 0; i < g_collision_record_count; i++) {
-            mem_copy_aligned(g_collision_cylinder_table + (i << 7), q, 0x80);
+            FastMemSet(g_cylinders, 0, n << 7);
+        for (i = 0; i < g_cylinder_count; i++) {
+            mem_copy_aligned(&g_cylinders[i], q, 0x80);
             q += 0x80;
         }
     }
 
-    /* section 0x88 */
-    if (((int *)hdr)[0x88 / 4]) {
-        char *s = SECTION_00618(0x88);
-        int size = *(int *)s;
+    /* The collision for the camera. */
+    if (file->camera_collision_grid) {
+        char *section = PART(camera_collision_grid);
+        int size = *(int *)section;
 
-        g_collision_grid_data = heap;
-        s += 0x10;
+        g_camera_collision_grid = heap;
+        section += PART_HEAD_SIZE;
         size += 0x4000;
         heap += size;
-        mem_copy_aligned(g_collision_grid_data, s, size);
-        heap = ALIGN64_00618(heap);
+        mem_copy_aligned(g_camera_collision_grid, section, size);
+        heap = ALIGN64(heap);
     }
 
-    /* section 0x80 */
-    if (((int *)hdr)[0x80 / 4]) {
-        char *s = SECTION_00618(0x80);
-        int n = *(int *)s;
+    /* The circle zones. */
+    if (file->circle_zones) {
+        char *section = PART(circle_zones);
+        int n = *(int *)section;
 
-        g_level_table_data = heap;
-        s += 0x10;
-        g_level_table_count = n;
-        heap = (char *)(((int)heap + (n << 4) + 0x83F) & 0xFFFFFFC0u);
+        g_circle_zones = heap;
+        section += PART_HEAD_SIZE;
+        g_circle_zone_count = n;
+        heap = (char *)(((int)heap + (n << 4) + 0x83F) & 0xFFFFFFC0);
         if (n)
-            mem_copy_aligned(g_level_table_data, s, (n << 4) + 0x800);
+            mem_copy_aligned(g_circle_zones, section, (n << 4) + 0x800);
         else
-            mem_copy_aligned(g_level_table_data, s, 0x800);
+            mem_copy_aligned(g_circle_zones, section, 0x800);
     }
 
-    /* section 0x8C */
-    if (((int *)hdr)[0x8C / 4]) {
-        char *s = SECTION_00618(0x8C);
-        int n = *(int *)s;
+    /* The environment samples. */
+    if (file->environment_samples) {
+        char *section = PART(environment_samples);
+        int n = *(int *)section;
 
-        g_env_preset_table = heap;
-        s += 0x10;
-        g_env_preset_count = n;
+        g_environment_samples = heap;
+        section += PART_HEAD_SIZE;
+        g_environment_sample_count = n;
         heap += n << 5;
-        heap = ALIGN64_00618(heap);
+        heap = ALIGN64(heap);
         if (n)
-            mem_copy_aligned(g_env_preset_table, s, n << 5);
+            mem_copy_aligned(g_environment_samples, section, n << 5);
     }
-    g_level_data_block_ptr = heap;
-    g_level_load_context.mark64 = heap;
+    g_particle_pool_l00 = heap;
+    g_level_memory_l00.particles = (s32)heap;
     heap += 0x20000;
-    g_level_state_word_second = -1;
-    g_level_state_word_first = 0;
-    g_level_state_word_third = 0;
-    FastMemZero16(g_level_clear_area_d, 0x200);
+    g_particle_pool_word_b_l00 = -1;
+    g_particle_pool_word_a_l00 = 0;
+    g_particle_pool_word_c_l00 = 0;
+    FastMemZero16(g_particle_pool_bitmap_l00, 0x200);
 
     if (g_current_map_index >= 0) {
         g_hero_moby_default.hero = 0;
         if (0.0f < start_pos[0]) {
-            Moby00618 *m = CreateMoby(0xD54);
+            Moby *m = CreateMoby(0xD54);
 
-            m->pos.f[0] = start_pos[0];
-            m->pos.f[1] = start_pos[1];
-            m->pos.f[2] = start_pos[2];
+            m->position[0] = start_pos[0];
+            m->position[1] = start_pos[1];
+            m->position[2] = start_pos[2];
             m->rot[2] = start_pos[3];
-            m->h32 = 0xFF;
-            m->b30 = 0x10;
-            m->i64 = (int)pickup_update_interactive;
-            m->h34 &= 0xFFFD;
-            if (m->b63)
-                m->b63 = 8;
+            m->draw_dist = 0xFF;
+            m->update_dist = 0x10;
+            m->update = pickup_update_interactive;
+            m->flags &= 0xFFFD;
+            if (m->metal_dist)
+                m->metal_dist = 8;
             refresh_moby_spatial_bounds(m);
             g_hero_moby_default.hero = m;
             level_store_value_in_table_slot(m, 0);
@@ -1426,242 +1391,244 @@ char *load_level_data_us2(int reload)
     }
     heap = (char *)(((int)heap + 0xF) & ~0xF);
 
-    /* section 0x98: the group record and its five tables */
+    /* The areas: a record and its five tables. */
     {
-        char *s;
+        char *section;
         int size;
         int i;
 
-        s = SECTION_00618(0x98);
-        g_region_group_table = (RegionGroupEntry *)heap;
-        size = *(int *)s;
+        section = PART(areas);
+        g_areas_l00 = (RegionGroupEntry *)heap;
+        size = *(int *)section;
         heap += size;
-        mem_copy_aligned(g_region_group_table, s + 4, size);
-        if (g_region_group_table->unk_004)
-            g_region_group_table->unk_004 += (int)g_region_group_table;
+        mem_copy_aligned(g_areas_l00, section + 4, size);
+        if (g_areas_l00->unk_004)
+            g_areas_l00->unk_004 += (int)g_areas_l00;
         else
-            g_region_group_table->unk_004 = 0;
-        if (g_region_group_table->unk_008)
-            g_region_group_table->unk_008 += (int)g_region_group_table;
+            g_areas_l00->unk_004 = 0;
+        if (g_areas_l00->unk_008)
+            g_areas_l00->unk_008 += (int)g_areas_l00;
         else
-            g_region_group_table->unk_008 = 0;
-        if (g_region_group_table->p_c)
-            g_region_group_table->p_c += (int)g_region_group_table;
+            g_areas_l00->unk_008 = 0;
+        if (g_areas_l00->p_c)
+            g_areas_l00->p_c += (int)g_areas_l00;
         else
-            g_region_group_table->p_c = 0;
-        if (g_region_group_table->unk_010)
-            g_region_group_table->unk_010 += (int)g_region_group_table;
+            g_areas_l00->p_c = 0;
+        if (g_areas_l00->unk_010)
+            g_areas_l00->unk_010 += (int)g_areas_l00;
         else
-            g_region_group_table->unk_010 = 0;
-        if (g_region_group_table->unk_014)
-            g_region_group_table->unk_014 += (int)g_region_group_table;
+            g_areas_l00->unk_010 = 0;
+        if (g_areas_l00->unk_014)
+            g_areas_l00->unk_014 += (int)g_areas_l00;
         else
-            g_region_group_table->unk_014 = 0;
-        for (i = 0; i < g_region_group_table->count; i++) {
-            GroupEntry00618 *e;
+            g_areas_l00->unk_014 = 0;
+        for (i = 0; i < g_areas_l00->count; i++) {
+            AreaEntry *entry;
 
-            e = (GroupEntry00618 *)g_region_group_table + i;
-            if (e[1].h0)
-                e[1].iC += (int)g_region_group_table->unk_004;
+            entry = (AreaEntry *)g_areas_l00 + i;
+            if (entry[1].h0)
+                entry[1].iC += (int)g_areas_l00->unk_004;
             else
-                e[1].iC = 0;
-            e = (GroupEntry00618 *)g_region_group_table + i;
-            if (e[1].h2)
-                e[1].i10 += (int)g_region_group_table->unk_008;
+                entry[1].iC = 0;
+            entry = (AreaEntry *)g_areas_l00 + i;
+            if (entry[1].h2)
+                entry[1].i10 += (int)g_areas_l00->unk_008;
             else
-                e[1].i10 = 0;
-            e = (GroupEntry00618 *)g_region_group_table + i;
-            if (e[1].h4)
-                e[1].i14 += (int)g_region_group_table->p_c;
+                entry[1].i10 = 0;
+            entry = (AreaEntry *)g_areas_l00 + i;
+            if (entry[1].h4)
+                entry[1].i14 += (int)g_areas_l00->p_c;
             else
-                e[1].i14 = 0;
-            e = (GroupEntry00618 *)g_region_group_table + i;
-            if (e[1].h6)
-                e[1].i18 += (int)g_region_group_table->unk_010;
+                entry[1].i14 = 0;
+            entry = (AreaEntry *)g_areas_l00 + i;
+            if (entry[1].h6)
+                entry[1].i18 += (int)g_areas_l00->unk_010;
             else
-                e[1].i18 = 0;
-            e = (GroupEntry00618 *)g_region_group_table + i;
-            if (e[1].h8)
-                e[1].i1C += (int)g_region_group_table->unk_014;
+                entry[1].i18 = 0;
+            entry = (AreaEntry *)g_areas_l00 + i;
+            if (entry[1].h8)
+                entry[1].i1C += (int)g_areas_l00->unk_014;
             else
-                e[1].i1C = 0;
+                entry[1].i1C = 0;
         }
         {
             int bytes;
 
-            g_region_members_table = (int)heap;
-            bytes = g_region_group_table->count * 0x1C;
+            g_area_members_l00 = (int)heap;
+            bytes = g_areas_l00->count * 0x1C;
             heap += bytes;
-            FastMemSet((void *)g_region_members_table, 0, bytes);
+            FastMemSet((void *)g_area_members_l00, 0, bytes);
         }
         {
             int j;
 
-            for (j = 0; j < g_region_group_table->count; j++)
-                *(int *)((j << 2) + g_region_members_table) = g_region_members_table + (g_region_group_table->count << 2) + j * 0x18;
+            for (j = 0; j < g_areas_l00->count; j++)
+                *(int *)((j << 2) + g_area_members_l00) = g_area_members_l00 + (g_areas_l00->count << 2) + j * 0x18;
         }
     }
 
-    if (g_level_header_extra_ptr && ((int *)hdr)[0x90 / 4]) {
-        int *q = (int *)SECTION_00618(0x90);
-        int *q0;
+    if (g_occlusion_grid && file->occlusion) {
+        int *q = (int *)PART(occlusion);
+        int *occlusion_data;
         int n1;
         int n2;
         int n3;
-        int bad1 = 1;
-        int bad2;
-        unsigned short *table;
+        int tfrag_mismatch = 1;
+        int tie_mismatch;
+        unsigned short *occlusion_by_id;
 
-        q0 = q;
+        occlusion_data = q;
+        /* The three counts are for the occlusion entries of tfrags, ties and mobys, each entry
+           being a bit index and an id. */
         n1 = q[0];
         n2 = q[1];
         n3 = q[2];
         q += 4;
-        if (g_tutorial_points.count) {
+        if (g_level_chunks_l00.count) {
             q += n1 * 2;
-            if (g_tutorial_points.unk_018 == n1)
-                bad1 = 0;
-            g_tutorial_points.i1_c = bad1 == 0;
+            if (g_level_chunks_l00.occlusion_count == n1)
+                tfrag_mismatch = 0;
+            g_level_chunks_l00.use_occlusion = tfrag_mismatch == 0;
         } else if (g_tfrag_count == n1) {
             int i;
 
-            bad1 = 0;
+            tfrag_mismatch = 0;
             for (i = 0; i < n1; i++) {
-                if (((Tfrag00618 *)g_tfrag_render_data)[i].b3D != q[1])
-                    bad1 = 1;
+                if (((TfragInstance *)g_tfrag_render_data)[i].b3D != q[1])
+                    tfrag_mismatch = 1;
                 q += 2;
             }
         } else {
             q += n1 * 2;
         }
-        bad2 = 1;
-        if (g_tie_table_end - g_tie_table == n2) {
+        tie_mismatch = 1;
+        if (g_tie_table_end - g_tie_table_l00 == n2) {
             int i;
 
-            bad2 = 0;
+            tie_mismatch = 0;
             for (i = 0; i < n2; i++) {
                 int id = (unsigned short)q[1];
 
-                if (g_tie_table[i].h10 != id)
-                    bad2 = 1;
+                if (g_tie_table_l00[i].occlusion != id)
+                    tie_mismatch = 1;
                 q += 2;
             }
         } else {
             q += n2 * 2;
         }
         {
-            Moby00618 *m;
+            Moby *m;
             int i;
-            unsigned short *table;
+            unsigned short *occlusion_by_id;
 
-            table = (unsigned short *)(g_scene_block_table[1] + g_shop_scene_param - 0x10000);
-            FastMemSet(table, -1, 0x10000);
+            occlusion_by_id = (unsigned short *)(g_packet_buffer_table_l00[1] + g_packet_buffer_size_l00 - 0x10000);
+            FastMemSet(occlusion_by_id, -1, 0x10000);
             for (i = 0; i < n3; i++) {
                 if ((unsigned)(q[i * 2 + 1] + 0x4000) < 0x8000)
-                    table[q[i * 2 + 1] + 0x4000] = q[i * 2];
+                    occlusion_by_id[q[i * 2 + 1] + 0x4000] = q[i * 2];
             }
-            for (m = g_moby_array_base[0]; m->state != 0xFF; m++) {
-                if (m->h36 != 0x7F80) {
-                    if ((unsigned)(m->hB2 + 0x4000) < 0x8000) {
-                        short v = table[m->hB2 + 0x4000];
+            for (m = g_moby_pool_start_l00[0]; m->state != 0xFF; m++) {
+                if (m->occlusion != OCCLUSION_ALWAYS_VISIBLE) {
+                    if ((unsigned)(m->uid + 0x4000) < 0x8000) {
+                        short v = occlusion_by_id[m->uid + 0x4000];
 
                         if (v < 0)
-                            m->h36 = 0x7F80;
+                            m->occlusion = OCCLUSION_ALWAYS_VISIBLE;
                         else
-                            m->h36 = ((v >> 3) << 8) | (1 << (v & 7));
+                            m->occlusion = OCCLUSION_BIT(v);
                     } else {
-                        m->h36 = 0x7F80;
+                        m->occlusion = OCCLUSION_ALWAYS_VISIBLE;
                     }
                 }
             }
         }
-        if (bad1) {
+        if (tfrag_mismatch) {
             if (g_tfrag_count > 0) {
-                unsigned short *e = (unsigned short *)(g_tfrag_render_data + 0x3A);
+                unsigned short *entry = (unsigned short *)(g_tfrag_render_data + 0x3A);
                 int left = g_tfrag_count;
 
                 do {
-                    *e = 0x7F80;
-                    e = (unsigned short *)((char *)e + 0x40);
+                    *entry = OCCLUSION_ALWAYS_VISIBLE;
+                    entry = (unsigned short *)((char *)entry + 0x40);
                 } while (--left);
             }
-        } else if (g_tutorial_points.count) {
+        } else if (g_level_chunks_l00.count) {
             int i;
 
-            q = q0 + 4;
+            q = occlusion_data + 4;
             for (i = 0; i < n1; i++) {
                 int w = q[0];
 
-                g_tutorial_points.bits[i] = ((w >> 3) << 8) | (1 << (w & 7));
+                g_level_chunks_l00.occlusion_bits[i] = OCCLUSION_BIT(w);
                 q += 2;
             }
         } else {
             int i;
 
-            q = q0 + 4;
+            q = occlusion_data + 4;
             for (i = 0; i < n1; i++) {
                 int w = q[0];
 
-                ((Tfrag00618 *)g_tfrag_render_data)[i].h3A = ((w >> 3) << 8) | (1 << (w & 7));
+                ((TfragInstance *)g_tfrag_render_data)[i].h3A = OCCLUSION_BIT(w);
                 q += 2;
             }
         }
-        if (bad2) {
-            Tie00618 *t;
+        if (tie_mismatch) {
+            TieInstance *t;
             int i;
 
-            table = (unsigned short *)(g_scene_block_table[1] + g_shop_scene_param - 0x10000);
-            q = &q0[n1 * 2 + 4];
-            FastMemSet(table, 0xFFFEFFFE, 0x8000);
+            occlusion_by_id = (unsigned short *)(g_packet_buffer_table_l00[1] + g_packet_buffer_size_l00 - 0x10000);
+            q = &occlusion_data[n1 * 2 + 4];
+            FastMemSet(occlusion_by_id, 0xFFFEFFFE, 0x8000);
             for (i = 0; i < n2; i++) {
                 if ((unsigned)q[i * 2 + 1] < 0x4000)
-                    table[q[i * 2 + 1]] = q[i * 2];
+                    occlusion_by_id[q[i * 2 + 1]] = q[i * 2];
             }
-            for (t = g_tie_table; t != g_tie_table_end; t++) {
-                int id = t->h10;
+            for (t = g_tie_table_l00; t != g_tie_table_end; t++) {
+                int id = t->occlusion;
 
                 if ((unsigned)id < 0x4000) {
-                    short v = table[id];
+                    short v = occlusion_by_id[id];
 
                     if (v < 0)
-                        t->h10 = 0x7F80;
+                        t->occlusion = OCCLUSION_ALWAYS_VISIBLE;
                     else
-                        t->h10 = ((v >> 3) << 8) | (1 << (v & 7));
+                        t->occlusion = OCCLUSION_BIT(v);
                 } else {
-                    t->h10 = 0x7F80;
+                    t->occlusion = OCCLUSION_ALWAYS_VISIBLE;
                 }
             }
         } else {
             int i;
 
-            q = &q0[n1 * 2 + 4];
+            q = &occlusion_data[n1 * 2 + 4];
             for (i = 0; i < n2; i++) {
                 int w = q[0];
 
-                g_tie_table[i].h10 = ((w >> 3) << 8) | (1 << (w & 7));
+                g_tie_table_l00[i].occlusion = OCCLUSION_BIT(w);
                 q += 2;
             }
         }
-        g_aranos_launch_state = 2;
+        g_occlusion_mode_l00 = 2;
     } else {
-        Moby00618 *moby;
-        Tie00618 *tie;
+        Moby *moby;
+        TieInstance *tie;
 
-        for (moby = g_moby_array_base[0]; moby != g_moby_array_last; moby++)
-            moby->h36 = 0x7F80;
-        for (tie = g_tie_table; tie != g_tie_table_end; tie++)
-            tie->h10 = 0x7F80;
+        for (moby = g_moby_pool_start_l00[0]; moby != g_moby_pool_last_l00; moby++)
+            moby->occlusion = OCCLUSION_ALWAYS_VISIBLE;
+        for (tie = g_tie_table_l00; tie != g_tie_table_end; tie++)
+            tie->occlusion = OCCLUSION_ALWAYS_VISIBLE;
         if (g_tfrag_count > 0) {
-            unsigned short *e = (unsigned short *)(g_tfrag_render_data + 0x3A);
+            unsigned short *entry = (unsigned short *)(g_tfrag_render_data + 0x3A);
             int left = g_tfrag_count;
 
             do {
-                *e = 0x7F80;
-                e = (unsigned short *)((char *)e + 0x40);
+                *entry = OCCLUSION_ALWAYS_VISIBLE;
+                entry = (unsigned short *)((char *)entry + 0x40);
             } while (--left);
         }
-        g_aranos_launch_state = 0;
-        g_tutorial_points.i1_c = 0;
+        g_occlusion_mode_l00 = 0;
+        g_level_chunks_l00.use_occlusion = 0;
     }
     counter_clear_group();
     InitializeHero_us2();
@@ -1679,22 +1646,22 @@ char *load_level_data_us2(int reload)
     g_level_counter_a = 0;
     g_moby_index_list_head = 0;
     g_homing_moby_index_list = 0;
-    g_decoy_moby_index_list = 0;
-    g_dark_sheep_moby_index_list = 0;
+    g_decoy_moby_index_list_l00 = 0;
+    g_dark_sheep_moby_index_list_l00 = 0;
     sheep_clear_active_list();
     {
         int i;
 
         for (i = 0x13; i >= 0; i--)
-            g_launch_moby_list[i] = 0;
+            g_equipment_pieces_l00[i] = 0;
     }
-    g_frame_l00_counter = 0;
+    g_level_frame_count_l00 = 0;
     g_nanotech_ball_moby = 0;
     g_render_state_word = 0xE0;
     if (g_hero_moby_default.hero) {
-        Moby00618 *m = g_hero_moby_default.hero;
+        Moby *m = g_hero_moby_default.hero;
 
-        *(long long *)((char *)m + 0x38) = g_hero.moby->light;
+        m->light = g_hero.moby->light;
     }
     cam_set_transition_frames(8.0f);
     switch (g_current_map_index) {
@@ -1707,9 +1674,9 @@ char *load_level_data_us2(int reload)
         g_setup_heap_pointer = g_level_blob_a;
         break;
     default:
-        g_setup_heap_pointer = g_level_l00_flag_word;
+        g_setup_heap_pointer = g_underwater_tint_default;
         break;
     }
-    g_level_blob_ptr = g_setup_heap_pointer;
+    g_underwater_tint_l00 = g_setup_heap_pointer;
     return heap;
 }

@@ -23,7 +23,7 @@ extern int g_swing_platform_initialized __attribute__((sda));
 extern int g_swing_platform_direction __attribute__((sda));
 extern float g_swing_platform_speed __attribute__((sda));
 extern float g_swing_platform_angle_step __attribute__((sda));
-extern int g_frame_l02_counter;
+extern int g_level_frame_count_l02;
 extern GameFlagTable g_game_flag_table __attribute__((nosda));
 extern void swing_platform_init_group(void *);
 extern void group_set_moby_states_from_mode(void *);
@@ -32,7 +32,6 @@ extern int group_are_mobys_settled(void *);
 extern void group_reset_moby_hit_points(void *);
 extern int group_update_effect_mobys(void *, void *);
 extern void gfx_draw_energy_sheet(char *);
-typedef union { int i[0x20]; float f[0x20]; } PlatState;
 
 /* Updates the platform's activation, swing, travel and scrolling surface. */
 void swing_platform_update(Moby *actor) {
@@ -58,9 +57,9 @@ void swing_platform_update(Moby *actor) {
     group_set_moby_states_from_mode(actor);
     return;
     case 3:
-    if (!(math_fabs((float)g_frame_l02_counter - *((float *)state->unk_28)) > 10.0f)) return;
+    if (!(math_fabs((float)g_level_frame_count_l02 - *((float *)state->unk_28)) > 10.0f)) return;
     if (swing_platform_is_leading(actor)) {
-        *state->unk_28 = (float)g_frame_l02_counter;
+        *state->unk_28 = (float)g_level_frame_count_l02;
         moby_set_state(actor, 4, -1);
         actor->flags = (actor->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
         actor->collision = actor->pclass->collision;

@@ -35,7 +35,7 @@ typedef struct {
 } BoltState;
 
 extern unsigned char g_wave_line_weapon_index[];
-extern char g_default_vector[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern char ref_L00_00413358_00[];
 extern float g_wave_ribbon_noise_min __attribute__((sda));
 extern float g_wave_ribbon_noise_max __attribute__((sda));
@@ -71,7 +71,7 @@ void wave_line_update_effect_pal(Moby *object)
             scratch.packet.flags = 0x810000;
             scratch.packet.has_push = 1;
             scratch.packet.source = object;
-            scratch.packet.damage = (&g_weapon_l00_table[g_wave_line_weapon_index[0]])->damage;
+            scratch.packet.damage = (&g_weapon_table_l00[g_wave_line_weapon_index[0]])->damage;
             FastVecSub(&scratch, &state->pos, object->position);
             vec_scale_to_length(&scratch, &scratch, 1);
             scratch.vector.f[3] = HIT_PUSH_MARK;
@@ -145,6 +145,6 @@ void wave_line_update_effect_pal(Moby *object)
             sign = -sign;
         }
         burst = math_random_float_range(0.15f, 3);
-        part_spawn_ground_effect(&state->pos, 10, state->color | 0x7F000000, 0, burst * 0.1f, burst, sign, g_default_vector, 0, 0);
+        part_spawn_ground_effect(&state->pos, 10, state->color | 0x7F000000, 0, burst * 0.1f, burst, sign, &g_zero_vector_l00, 0, 0);
     }
 }

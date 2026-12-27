@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
@@ -7,7 +8,7 @@ extern float g_flare_source_scale __attribute__((sda)), g_flare_axis_scale __att
 extern int g_flare_color_default __attribute__((sda)), g_flare_color_alt __attribute__((sda)), g_flare_l00_texture_id __attribute__((sda));
 extern float g_flare_source_matrix[4][4] __attribute__((sda));
 extern float g_arc_fade_scale MACRO_ADDR;
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 /* Builds a camera-facing quad around a point on the actor's local axis. */
 void gfx_l00_draw_billboard_flare(char *actor) {
     WorldQuad packet;
@@ -19,8 +20,8 @@ void gfx_l00_draw_billboard_flare(char *actor) {
     FastVecScale(axisOffset, actor + 0xD0, g_flare_axis_scale);
     FastVecAdd(basis[3], axisOffset, actor + 0x10);
     packet.tex0 = GetEffectTextureDescriptor(g_flare_l00_texture_id);
-    packet.alpha = 0x8000000048ULL;
-    packet.tex1 = 0xFF9000000260ULL;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_REPEAT;
     packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
     packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
@@ -29,7 +30,7 @@ void gfx_l00_draw_billboard_flare(char *actor) {
     alpha = IntToFloat(color >> 24);
     color = (color & 0xFFFFFF) | (FloatToInt(alpha * g_arc_fade_scale) << 24);
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
-    FastVecSub(difference, g_camera_l00_position, basis[3]);
+    FastVecSub(difference, g_camera_l00.pos, basis[3]);
     vec_scale_to_length(basis[0], difference, 1.0f);
     FastVecCross(basis[1], basis[0], g_hero.gravity_dir);
     vec_scale_to_length(basis[1], basis[1], -1.0f);

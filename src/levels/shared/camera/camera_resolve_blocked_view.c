@@ -6,12 +6,12 @@
 #include "game/camera.h"
 
 
-/* Camera_ResolveBlockedView needs -G8 (it reads g_hero_input_lock through $gp), so it has this unit of its own.
+/* Camera_ResolveBlockedView needs -G8 (it reads g_spherical_world_l01 through $gp), so it has this unit of its own.
    Its counterpart in RAC1 is Camera_ResolveBlockedView (src/overlays/l02_aridia/hero_movement.c). */
 
 
-extern CollisionHit g_collision_l01_hit;
-extern int g_hero_input_lock MACRO_ADDR;
+extern CollisionHit g_collision_hit_l01;
+extern int g_spherical_world_l01 MACRO_ADDR;
 
 extern int coll_test_point(float, void *, int, int);
 extern int coll_capsule(float, void *, int, int, float);
@@ -45,7 +45,7 @@ int Camera_ResolveBlockedView(int arg)
                 cam_offset_point_in_view_space(offset, offset, 5.0f);
             else if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL || g_hero.ground_tilt_timer)
                 hero_build_relative_point(offset, 0, 0.0f, 0.0f, 0.6f);
-            else if (g_hero_input_lock)
+            else if (g_spherical_world_l01)
                 cam_offset_point_in_view_space(offset, offset, 0.77f);
             else
                 hero_build_relative_point(offset, 0, 0.0f, 0.0f, g_hero.capsule_bottom);
@@ -55,7 +55,7 @@ int Camera_ResolveBlockedView(int arg)
     }
     FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, offset);
     for (i = 0; i < 8; i++) {
-        float *pos;
+        HeroMotion *pos;
 
         if (g_hero.gravity_mode || steep) {
             pos = (&g_hero.motion);
@@ -74,11 +74,11 @@ int Camera_ResolveBlockedView(int arg)
         }
         if (!hit)
             break;
-        qcopy(g_hero.motion.pos, g_collision_l01_hit.pushed.f);
-        qcopy(g_hero.wall_contact_normal, g_collision_l01_hit.normal.f);
-        qcopy(g_hero.wall_contact_point, g_collision_l01_hit.point.f);
+        qcopy(g_hero.motion.pos, g_collision_hit_l01.pushed.f);
+        qcopy(g_hero.wall_contact_normal, g_collision_hit_l01.normal.f);
+        qcopy(g_hero.wall_contact_point, g_collision_hit_l01.point.f);
         g_hero.wall_hit = 1;
-        g_hero.coll_hit_moby = g_collision_l01_hit.moby;
+        g_hero.coll_hit_moby = g_collision_hit_l01.moby;
     }
     FastVecSub(g_hero.motion.pos, g_hero.motion.pos, offset);
     FastVecSub(delta, g_hero.motion.pos, old);

@@ -12,7 +12,7 @@
 #include "game/particles.h"
 #include "globals/scene_playback_state.h"
 #include "globals/view_params.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 
 extern void snd_play_sound_vol_pan_pmpb(int, int, int, int, int, int, int, int);
 extern void scene_start_sequence_for_state_us2(void);
@@ -22,7 +22,7 @@ extern void scene_load_texture_block(void);
 extern int cam_set_from_selected_record(void);
 extern void UpdateEquipmentPieces_us2(int);
 
-extern float g_screen_fade MACRO_ADDR;
+extern float g_black_fade MACRO_ADDR;
 extern ScenePlaybackState g_scene_playback_state;        /* controller state */
 typedef struct {
  char pad[0x2c]; short flag; char pad2e[0x36]; int index, phase;
@@ -39,7 +39,7 @@ extern int D_001A7280_block[] __asm__("D_001A7280") MACRO_ADDR __attribute__((sd
 extern int g_packet_buffer_size;
 typedef struct { int pad, data_offset; char gap[0x48]; int scenes[5]; } TransitionHeader;
 typedef struct { int offset, size; } TransitionChunk;
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 extern int g_transition_sound_table[];
 extern char g_transition_vec_table[];        /* 16-byte entries */
 typedef struct { char pad[0xc0]; Vec4f basis[3]; } MatrixEntity;
@@ -62,12 +62,12 @@ int transition_update_scene_us2(void)
 
     game_reset_frame_counters();
     {
-        float new_fade = g_screen_fade - 0.25f;
+        float new_fade = g_black_fade - 0.25f;
         g_scene_playback_state.tick = g_scene_playback_state.tick + 1;
         g_scene_playback_state.frame = g_scene_playback_state.frame + 1;
-        g_screen_fade = new_fade;
+        g_black_fade = new_fade;
         if (new_fade < 0.0f)
-            g_screen_fade = 0.0f;
+            g_black_fade = 0.0f;
     }
     if (g_scene_playback_state.frame == 1) {
         int sound_index;
@@ -125,9 +125,9 @@ int transition_update_scene_us2(void)
                 TransitionChunk *chunk;
                 int data_base;
                 int k;
-                g_scene_playback_state.start = g_loader_memory.start + workspace_offset;
-                g_scene_playback_state.destination = g_loader_memory.end + workspace_offset;
-                header = g_loader_memory.archive;
+                g_scene_playback_state.start = g_level_memory.draw_lists[0] + workspace_offset;
+                g_scene_playback_state.destination = g_level_memory.draw_lists[1] + workspace_offset;
+                header = g_level_memory.assets;
                 data_base = (int)header + header->data_offset;
                 chunk = (TransitionChunk *)(data_base + header->scenes[g_hero_moby_default.index]);
                 for (k = 0; k < 70 && chunk->size != 0; k++) {
@@ -177,14 +177,14 @@ after:
         fraction = IntToFloat(g_scene_playback_state.tick & 1);
         next_key_index = key_index + 1;
         actor->anim_time = fraction * 0.5f;
-        keys = (char *)actor->pvars;
+        keys = actor->pvars;
         FastVecScale(scratch_a, keys + key_index * 16, 1.0f - actor->anim_time);
         FastVecScale(scratch_b, keys + next_key_index * 16, actor->anim_time);
         FastVecAdd(actor->position, scratch_a, scratch_b);
         {
-            char *definition = (char *)actor->pclass;
-            actor->seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;
-            actor->next_seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;
+            MobyClass *definition = actor->pclass;
+            actor->seq = definition->seq_count - 1;
+            actor->next_seq = definition->seq_count - 1;
             actor->frame = key_index;
             actor->next_frame = next_key_index;
         }
@@ -200,8 +200,8 @@ after:
                     if (D_001B2148_first[0] != 0) {
                         do {
                             int k;
-                            *(unsigned char *)((u8 *)((char *)g_transition_effect_list[list_index]) + 0x63) = 0;
-                            *(short *)((u8 *)((char *)g_transition_effect_list[list_index]) + 0x32) = 0x1FF;
+                            *(unsigned char *)((u8 *)(g_transition_effect_list[list_index]) + 0x63) = 0;
+                            *(short *)((u8 *)(g_transition_effect_list[list_index]) + 0x32) = 0x1FF;
                             qcopy((char *)g_transition_effect_list[list_index] + 0x10, actor->position);
                             for (k = 0; k < 3; k++) {
                                 ((MatrixEntity *)g_transition_effect_list[list_index])->basis[k].x = moby_matrix[k * 4];
@@ -226,9 +226,9 @@ after:
         }
         refresh_moby_spatial_bounds(actor);
         {
-            char *definition = (char *)actor->pclass;
-            actor->seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;
-            actor->next_seq = *(unsigned char *)((u8 *)definition + 0xC) - 1;
+            MobyClass *definition = actor->pclass;
+            actor->seq = definition->seq_count - 1;
+            actor->next_seq = definition->seq_count - 1;
             if (g_hero_moby_default.index == 4) {
                 int duration = g_scene_playback_state.end;
                 int frame = g_scene_playback_state.frame;
@@ -236,7 +236,7 @@ after:
                     float scale_factor = (float)(duration - frame - 4) * PER_SEC_SQ(100);
                     if (scale_factor < 0.0f)
                         scale_factor = 0.0f;
-                    actor->scale = *(float *)((u8 *)definition + 0x24) * scale_factor;
+                    actor->scale = definition->scale * scale_factor;
                     g_transition_scale_factor = scale_factor;
                     if (D_001B2148_first[0] != 0) {
                         Moby *entity = D_001B2148_first[0];

@@ -64,7 +64,7 @@ void gfx_draw_scrolling_ribbon_pal(Moby *moby)
     segment_length = g_ribbon_length / g_ribbon_l01_segment_count;
     scroll_step = (g_ribbon_scroll_rate * (0.020000001f)) / segment_length;
     half_length = -(g_ribbon_length*0.5f);
-    q.tex1 = 0xFF9000000260ULL;
+    q.tex1 = GS_TEX1_SMOOTH;
     blend = (long)g_ribbon_l01_blend_a | ((long)g_ribbon_l01_blend_b << 2);
     blend |= (long)g_ribbon_l01_blend_c << 4;
     blend |= (long)g_ribbon_l01_blend_d << 6;

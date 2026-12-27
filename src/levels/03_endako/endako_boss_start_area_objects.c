@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pvars/endako_path_actor.h"
 #include "pvars/endako_respawning_enemy.h"
@@ -6,6 +7,7 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
+#include "structs/voice.h"
 #include "game/moby.h"
 #include "game/ui.h"
 #include "game/save.h"
@@ -18,7 +20,6 @@
 #include "game/particles.h"
 #include "globals/path_entry_entry.h"
 
-extern u8 g_sound_l03_slot_table[];
 
 /* The entity's per-frame sub-states; several are still INCLUDE_ASM markers
  * further down this file, hence the prototypes that repeat their definition. */
@@ -32,36 +33,23 @@ extern void gfx_draw_beam_quad_packets(u8 *entity);
 
 /* `lui $v0,%hi ; lw $v0,%lo($v0)` in the retail: one register, no HIGH/LO_SUM
  * split, which is what the sda attribute (SYMBOL_REF_FLAG) gives in -G0. */
-extern u8 *g_moby_record_base __attribute__((sda));
-extern u8 *g_entity_id_lists[];
+extern Moby *g_moby_pool_start_l03 __attribute__((sda));
+extern u8 *g_moby_group_lists_l03[];
 
 /* One word of a stream: bits 0..14 name a record, bit 15 ends the walk. */
 typedef struct {
     u16 raw;
 } StreamEntry;
 
-/* Measured partial layouts; the original types and game roles are unknown. */
-typedef struct {
-    u8 pad0[0x340];
-    u32 entries[30];      /* 0x340 */
-    u32 unknown3B8;       /* 0x3B8 */
-    s32 count;            /* 0x3BC */
-} LevelState;
 
-typedef struct {
-    u8 pad0[0x2DC];
-    s32 current;          /* 0x2DC */
-    u8 pad1[0x34];
-    s32 table[1];         /* 0x314 */
-} PickerState;
 
-extern PathEntryEntry *g_path_l03_entry_table[];
+extern LevelPath *g_paths_l03[];
 
 /* Two flag bytes of the boot's state block, reached as members of one object: the stores
  * are then `lui $at ; sb` pairs that stay out of the call's delay slot, as in retail (a
  * separate symbol per byte puts the second store into the slot). */
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
-extern s32 g_object_group_count[] __attribute__((sda));
+extern s32 g_moby_group_count_l03[] __attribute__((sda));
 
 /* Starts the boss area and wakes every object in the boss's group. */
 /* Raises the two flags, sets the entity up from the state's words 0x58 and 0x5C, runs the two
@@ -71,18 +59,18 @@ extern s32 g_object_group_count[] __attribute__((sda));
 void endako_boss_start_area_objects(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
     u16 *p;
-    u8 *e;
+    Moby *e;
 
     part_start_record_effect_by_index(*(s32 *)&state->aim.position[2], *(s32 *)&state->aim.position[3]);
     g_status_flag_b[0x04] = 1;
     g_status_flag_b[0x3C] = 1;
     help_unlock_entry(13);
     moby_handle_request_slot_state(13);
-    for (p = (u16 *)g_entity_id_lists[state->group];
-         (state->group & 0xFF) != 0xFF && state->group <= g_object_group_count[0] &&
-         p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_entity_id_lists[state->group]);
+    for (p = (u16 *)g_moby_group_lists_l03[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] &&
+         p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_moby_group_lists_l03[state->group]);
          p++) {
-        e = g_moby_record_base + ((*p & 0x7FFF) << 8);
+        e = &g_moby_pool_start_l03[*p & 0x7FFF];
         if (e == 0)
             break;
         DeleteMoby(e);
@@ -150,10 +138,10 @@ void endako_boss_process_group(Moby *entity) {
     StreamEntry *entry;
 
     if (index == -1) return;
-    entry = (StreamEntry *)g_entity_id_lists[index];
+    entry = (StreamEntry *)g_moby_group_lists_l03[index];
     if (entry == 0) return;
     do {
-        moby_finish_release_child(g_moby_record_base + ((entry->raw & 0x7FFF) << 8));
+        moby_finish_release_child(&g_moby_pool_start_l03[entry->raw & 0x7FFF]);
         if ((s16)entry->raw < 0) break;
         entry++;
     } while (1);
@@ -213,11 +201,11 @@ void sweeper_bot_reset_delays(Moby *entity) {
     Moby *record;
 
     if (entity->group == 0xFF) return;
-    entry = (StreamEntry *)g_entity_id_lists[entity->group];
+    entry = (StreamEntry *)g_moby_group_lists_l03[entity->group];
     if (entry == 0) return;
     p = entry;
     do {
-        record = g_moby_record_base + ((p->raw & 0x7FFF) << 8);
+        record = &g_moby_pool_start_l03[p->raw & 0x7FFF];
         if ((signed char)record->state >= 0) {
             if (record->oclass == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
                 u8 *owner = record->pvars;
@@ -235,10 +223,10 @@ void sweeper_bot_reset_delays(Moby *entity) {
 u32 path_check_point_reached(Moby *entity) {
     EndakoRespawningEnemyVars *state = entity->pvars;
     u8 *sub = entity->position;
-    PathEntryEntry *entry = g_path_l03_entry_table[state->path];
+    LevelPath *entry = g_paths_l03[state->path];
     u32 local[4];
 
-    if (point_in_path_xy(sub, entry->points, entry->point_count)) {
+    if (point_in_path_xy(sub, entry->points, (u32)entry->count)) {
         if (path_push_point_away(state->path, sub, local,
                         state->move.radius) == 0)
             return 1;
@@ -251,22 +239,22 @@ u32 path_check_point_reached(Moby *entity) {
  * advances the path blend nearby, and maintains its movement sound. */
 void rivet_bot_move_along_path(Moby *entity) {
     EndakoPathActorVars *state = entity->pvars;
-    u8 *entry = (u8 *)g_path_l03_entry_table[state->path];
+    LevelPath *entry = g_paths_l03[state->path];
     float delta[4], along[4], across[4], axis[4], point[4], scaled[4];
     float distance;
     float side;
     set_vector_unit_z(axis);
-    FastVecSub(along, entry + 0x20, entry + 0x10);
+    FastVecSub(along, &entry->points[1], entry->points);
     along[2] = 0;
     FastVecCross(across, along, axis);
     vec_scale_to_length(across, across, 1.0f);
     vec_scale_to_length(along, along, 1.0f);
-    FastVecSub(delta, state->aim.position, entry + 0x10);
+    FastVecSub(delta, state->aim.position, entry->points);
     delta[2] = 0;
     distance = FastVecDot(delta, across);
     if (distance > state->distance) distance = state->distance;
     else if (distance < -state->distance) distance = -state->distance;
-    lerp_vector(point, entry + 0x10, entry + 0x20, state->path_distance);
+    lerp_vector(point, entry->points, &entry->points[1], state->path_distance);
     vec_scale_to_length(scaled, across, distance);
     FastVecAdd(point, point, scaled);
     FastVecSub(delta, state->aim.position, point);
@@ -277,14 +265,12 @@ void rivet_bot_move_along_path(Moby *entity) {
         ApproachValue(&state->path_distance, target, PER_SEC(1));
     }
     if (fast_vec_dist(entity->position, point) >= 0.5f) {
-        u8 *sound = g_sound_l03_slot_table + state->slot * 0x70;
-        if (*(u8 **)(sound + 0x88) != entity || !sound[0x74])
+        if (g_sound_state.voices[state->slot].moby != entity || !g_sound_state.voices[state->slot].state)
             state->slot = PlayMobySound(0, 4, entity);
     } else {
         int slot = state->slot;
         if (slot != -1) {
-            u8 *sound = g_sound_l03_slot_table + slot * 0x70;
-            if (*(u8 **)(sound + 0x88) == entity && sound[0x74]) snd_stop_voice(slot);
+            if (g_sound_state.voices[slot].moby == entity && g_sound_state.voices[slot].state) snd_stop_voice(slot);
         }
         state->slot = -1;
     }

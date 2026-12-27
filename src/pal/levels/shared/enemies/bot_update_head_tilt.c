@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "pvars/bot.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -13,7 +14,6 @@
 extern void ref_L03_003C4BD8_00(unsigned char *, void *);
 
 /* The position the tilt is measured from: a four-float vector in the boot's resident data. */
-extern char g_zero_l00_vector[];
 
 /* Every so often picks a new random head tilt for the bot, or makes it look toward a fixed point. (PAL: timers scaled to 50 Hz) */
 void bot_update_head_tilt_pal(Moby *object) {
@@ -42,7 +42,7 @@ void bot_update_head_tilt_pal(Moby *object) {
     }
 
     if (*(s32 *)&state->unk_384[12] != 0) {
-        ref_L03_003C4BD8_00(object, g_zero_l00_vector);
+        ref_L03_003C4BD8_00(object, (char *)g_hero.motion.body_center);
     } else {
         pitch = *(f32 *)&state->unk_384[8];
         yaw = *(f32 *)&state->unk_384[4];

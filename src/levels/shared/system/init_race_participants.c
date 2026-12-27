@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -7,16 +8,6 @@
 #include "globals/route_path_entry.h"
 #include "globals/is_pal_video.h"
 
-typedef struct {
-    char pad0[0x1a8];
-    int path;
-    char pad1[0x38];
-    int slots[21];
-    char pad2[0x4a8];
-    int links[6];
-    int branches[4];
-    int value;
-} L04RaceState;
 
 typedef struct {
     char pad0[0x54];
@@ -43,8 +34,8 @@ typedef struct {
 
 typedef struct { int delay; char pad[0x3c]; } L04RaceDelay;
 
-extern Moby *g_moby_l04_pool;
-extern RoutePathEntry *g_route_path_table[];
+extern Moby *g_moby_pool_start_l04;
+extern LevelPath *g_paths_l04[];
 extern L04RaceDelay g_race_start_delays[];
 extern int g_current_race_index __attribute__((sda));
 extern float g_race_checkpoint_duration __attribute__((sda));
@@ -61,7 +52,7 @@ void InitRaceParticipants(Moby *controller)
     int first;
     int count;
     int i, j, start_delay;
-    RoutePathEntry *path;
+    LevelPath *path;
     L04RacerState *racer_vars;
 
     count = 0;
@@ -73,7 +64,7 @@ void InitRaceParticipants(Moby *controller)
         used[i] = 0;
     for (i = 0; i < 21; i++) {
         if (race_state->slots_1E4[i] != -1) {
-            racer_vars = g_moby_l04_pool[race_state->slots_1E4[i]].pvars;
+            racer_vars = g_moby_pool_start_l04[race_state->slots_1E4[i]].pvars;
             if (!first) {
                 int *dst = race_state->branches_6F8;
                 int *src = racer_vars->branches;
@@ -104,8 +95,8 @@ void InitRaceParticipants(Moby *controller)
                     start_delay += race_get_course_finish_count(0) * 120;
                 racer_vars->delay = (float)start_delay * 0.005555556f;
             }
-            path = g_route_path_table[race_state->primary];
-            racer_vars->duration = path->length * (float)path->count;
+            path = g_paths_l04[race_state->primary];
+            racer_vars->duration = path->points[0].w * (float)path->count;
             g_race_checkpoint_duration = racer_vars->duration;
             racer_vars->f1d4 = -1.0f;
             racer_vars->f1b8 = 0;
@@ -116,8 +107,8 @@ void InitRaceParticipants(Moby *controller)
             racer_vars->f1e0 = 0;
             racer_vars->f1d8 = 0;
             racer_vars->f1dc = 0;
-            racer_reset_for_race(&g_moby_l04_pool[race_state->slots_1E4[i]]);
-            g_moby_l04_pool[race_state->slots_1E4[i]].state = 1;
+            racer_reset_for_race(&g_moby_pool_start_l04[race_state->slots_1E4[i]]);
+            g_moby_pool_start_l04[race_state->slots_1E4[i]].state = 1;
         }
     }
 }

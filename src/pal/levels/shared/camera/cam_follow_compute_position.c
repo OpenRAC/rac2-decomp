@@ -35,7 +35,7 @@ typedef struct {
 } Ctl;
 extern void hero_copy_vector_to_out(void *, void *);
 extern float cam_compute_signed_angle_to_point(void *, float);
-extern int g_hero_locked_flag MACRO_ADDR;
+extern int g_spherical_world_l00 MACRO_ADDR;
 extern float g_cam_follow_distance_max __attribute__((sda));
 extern float g_cam_follow_distance_min __attribute__((sda));
 extern int g_camera_default_frame_count __attribute__((sda));
@@ -45,19 +45,19 @@ extern u16 g_weapon_anim_return_frames __attribute__((sda));
 extern float g_weapon_aim15_level __attribute__((sda));
 extern int g_weapon_anim_timer2_frames __attribute__((sda));
 extern float g_cam_follow_lerp_factor __attribute__((sda));
-extern char g_camera_move_state[];
+extern CameraSystem g_camera_l00;
 /* Works out where the follow camera wants to be: blends the stored offsets, in a state-dependent way,
    into the hero-relative position (PAL: 50 Hz timings). */
 void cam_follow_compute_position_pal(Camera *moby, void *out)
 {
     float move_vec[4], tmp[4];
     Ctl *ctl = (Ctl *)(moby->state_buf + 0x60);
-    CameraFollow *cam = g_camera_move_state;
+    CameraFollow *cam = g_camera_l00.follow.pos;
     char *axis;
     char *proj;
     int use_stored;
     float dist;
-    if (g_hero.magnet_mode != 0 || g_hero_locked_flag != 0 || (ctl->hEE != 0 && g_hero.air_frames != 0)) {
+    if (g_hero.magnet_mode != 0 || g_spherical_world_l00 != 0 || (ctl->hEE != 0 && g_hero.air_frames != 0)) {
         ctl->hEC = 0xC;
         ctl->fD6 = 1;
         ctl->hEE = 1;
@@ -104,9 +104,9 @@ void cam_follow_compute_position_pal(Camera *moby, void *out)
                 qcopy(moby->type_data, moby);
                 o = moby->state_buf;
                 t = PAL_FRAMES(g_camera_default_frame_count);
-                { char *m = &o->view;
-                *(s16 *)m = t;
-                *(float *)(m + 0x24) = 1.0f / IntToFloat((s16)t); }
+                { FollowCameraView *m = &o->view;
+                m->blend_frames = t;
+                m->blend_rate = 1.0f / IntToFloat((s16)t); }
             }
         }
     } else {

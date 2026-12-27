@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/banner.h"
@@ -10,14 +11,14 @@
 #include "game/render.h"
 
 
-extern s32 g_frame_l18_counter __attribute__((sda));
+extern s32 g_level_frame_count_l18 __attribute__((sda));
 extern s32 g_banner_x __attribute__((sda));
 extern s32 g_banner_y __attribute__((sda));
 extern s32 g_banner_pulse_color_a __attribute__((sda));
 extern s32 g_banner_pulse_color_b __attribute__((sda));
 extern f32 g_banner_angle_offset_base __attribute__((sda));
 extern f32 g_banner_angle_speed_deg __attribute__((sda));
-extern char g_camera_l18_position[];
+extern CameraSystem g_camera_l18;
 
 extern void ribbon_init_emitters(u8 *);
 extern void banner_pick_table_vectors(u8 *);
@@ -48,7 +49,7 @@ void banner_update(Moby *obj) {
     }
     if (obj->in_view != 0) {
         period = 60;
-        phase = IntToFloat(g_frame_l18_counter % period);
+        phase = IntToFloat(g_level_frame_count_l18 % period);
         rise = IntToFloat(60);
         phase = phase * (2 * PI);
         phase = phase / rise;
@@ -59,7 +60,7 @@ void banner_update(Moby *obj) {
         state->progress = rise * 0.5f + 0.5f;
         a = PulseColor(x, y, phase);
         b = PulseColor(g_banner_pulse_color_a, g_banner_pulse_color_b, phase);
-        FastVecSub(buf, g_camera_l18_position, obj->position);
+        FastVecSub(buf, g_camera_l18.pos, obj->position);
         vec_scale_to_length(buf, buf, 1.0f);
         rise = math_fabs(FastVecDot(buf, obj->rot_rows));
         rise = rise * rise;

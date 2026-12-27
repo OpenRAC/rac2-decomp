@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,7 +22,7 @@ typedef struct {
     s32 stuck;
 } Shard;
 
-extern char g_hero_l00_position[];
+extern CollisionHit g_collision_hit_l00;
 
 extern void shot_damage_around(void *, void *, void *);
 
@@ -39,8 +40,8 @@ void shard_projectile_update(Moby *obj)
     FastVecAdd(obj->position, obj->position, st);
     if (CollLine(&from, obj->position, 0, g_hero.moby, 0)
         || coll_test_point(obj->position, 1, g_hero.moby, 0.3f)) {
-        qcopy(&at, g_hero_l00_position);
-        reflect_vector(&dir, st, g_hero_l00_position + 0x20);
+        qcopy(&at, g_collision_hit_l00.point.i);
+        reflect_vector(&dir, st, g_collision_hit_l00.normal.i);
         vec_scale_to_length(&dir, &dir, PER_SEC(2));
         SpawnExplosionEffects(obj, &dir, &at, 0.0f, 0.0f, 0, 0, 4, 0.0f, 0.0f, 9.0f, 0.4f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         shot_damage_around(obj, st, &at);

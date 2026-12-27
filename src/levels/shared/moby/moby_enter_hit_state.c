@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/audio.h"
 
-extern char g_explosion_effect_desc[] __attribute__((sda));
+extern Vec4 g_zero_vector_l18 __attribute__((sda));
 
 /* Enters the hit state once, optionally spawning the impact effect and sound. */
 s32 moby_enter_hit_state(Moby *self, s32 effect) {
@@ -11,9 +12,9 @@ s32 moby_enter_hit_state(Moby *self, s32 effect) {
         moby_set_state(self, 2, -1);
         *(s32 *)(self->pvars + 0x28) = effect;
         if (effect) {
-            SpawnExplosionEffects(self, g_explosion_effect_desc, self->position, 0.0f, 0.0f, 5, 3, 8,
+            SpawnExplosionEffects(self, &g_zero_vector_l18, self->position, 0.0f, 0.0f, 5, 3, 8,
                           5.0f, 4.9f, 32.0f, 2.0f, -1, 0.0f, 1, 1, -1, 0, 0x810001);
-            snd_play_from_class_bank(1, 0, (char *)self, 0x1152);
+            snd_play_from_class_bank(1, 0, self, 0x1152);
         }
         return 0;
     }

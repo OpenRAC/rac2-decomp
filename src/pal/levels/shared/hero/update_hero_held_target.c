@@ -13,7 +13,7 @@
 extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_camera_l00_state[];
+extern CameraSystem g_camera_l00;
 
 extern UsageStat g_progress_statistics[];
 
@@ -25,15 +25,15 @@ void UpdateHeroHeldTarget_pal(void)
 {
     Hero *hero = &g_hero;
     int screen = hero->items[0].item_id;
-    char *object;
+    Moby *object;
 
     if (screen < 0 || !(g_weapon_mods_owned[screen] & 0x20) || hero->state.current == HERO_STATE_RIDE) {
         hero->lock_target = 0;
         return;
     }
-    object = (char *)hero->lock_target;
+    object = hero->lock_target;
     if (object) {
-        if (30.0f < fast_vec_dist(hero->motion.pos, object + 0x10))
+        if (30.0f < fast_vec_dist(hero->motion.pos, object->position))
             hero->lock_target = 0;
         if ((g_pad_state.held & (PAD_L2 | PAD_R2)) != 3)
             hero->lock_target = 0;
@@ -44,14 +44,14 @@ void UpdateHeroHeldTarget_pal(void)
             g_progress_statistics[36].count++;
         if (PAL_FRAMES(g_frame_counter) > g_progress_statistics[36].last_time)
             g_progress_statistics[36].last_time = PAL_FRAMES(g_frame_counter);
-        g_progress_statistics[36].level_mask = (g_progress_statistics[36].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+        g_progress_statistics[36].level_mask = (g_progress_statistics[36].level_mask | (1 << g_current_map_index)) | 0x80000000;
         return;
     }
     {
-        unsigned char *pad = (unsigned char *)&g_pad_state;
-        if ((*(unsigned int *)(pad + 0x1A0) & 3) == 3 && (*(unsigned int *)(pad + 0x1A4) & 3) != 0) {
+        PadState *pad = &g_pad_state;
+        if (((unsigned int)pad->held & 3) == 3 && ((unsigned int)pad->pressed & 3) != 0) {
             float radius = 25.0f;
-            CameraSystem *camera = g_camera_l00_state;
+            CameraSystem *camera = &g_camera_l00;
             float nearAngle = DEG(35);
             float farAngle = DEG(70);
             char *found = SelectBestEligibleTarget(camera->matrix, radius, camera->rot[2], nearAngle, farAngle, 5, 1);

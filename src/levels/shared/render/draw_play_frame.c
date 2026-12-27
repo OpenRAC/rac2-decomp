@@ -1,11 +1,11 @@
 #include "common.h"
 #include "game/render.h"
 
-extern unsigned int g_screen_overlay_color;
+extern unsigned int g_draw_enable_mask_l00;
 
 /* Sets a draw setting to a fixed value and renders the frame. */
 void draw_play_frame(void) {
- g_screen_overlay_color = 0x100FF;
+ g_draw_enable_mask_l00 = 0x100FF;
  RenderFrame();
 }
 
@@ -14,25 +14,25 @@ void draw_play_frame(void) {
 void draw_puzzle_frame(void) {
  clear_large_picture(0);
  gfx_set_clear_color_packet(0, 0, 0, 0x80);
- g_screen_overlay_color = 0xF0;
+ g_draw_enable_mask_l00 = 0xF0;
  RenderFrame();
 }
 
-extern int g_draw_flag_enabled;
+extern int g_screen_flag_enabled_l00;
 
 /* Turns a draw flag on. */
 void gfx_enable_draw_flag(void) {
-    g_draw_flag_enabled = 1;
+    g_screen_flag_enabled_l00 = 1;
 }
 
 /* Turns a draw flag off. */
 void gfx_disable_draw_flag(void) {
-    g_draw_flag_enabled = 0;
+    g_screen_flag_enabled_l00 = 0;
 }
 
 /* ---- 0x002E73E0: a counter bump around three measured callees. ---- */
 
-extern int g_ring_animation_counter;
+extern int g_play_frame_count_l00;
 extern int g_vram_display_address;
 extern int g_screen_height;
 
@@ -46,7 +46,7 @@ extern int sceGsSyncV(int);
 void gfx_draw_item_with_pass(void *item) {
     ref_L00_002E73E0_00(1);
     sceGsSyncV(0);
-    g_ring_animation_counter = g_ring_animation_counter + 1;
+    g_play_frame_count_l00 = g_play_frame_count_l00 + 1;
     ref_L00_002E73E0_01();
     ref_L00_002E73E0_02(item, g_vram_display_address, g_screen_height << 11);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -12,7 +13,7 @@ typedef struct {
 
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void draw_world_quad(void *, void *, int);
-extern Vec4 g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 
 /* Draw two camera-facing ribbon strips over the supplied polyline. */
 void DrawTwoLayerPolylineRibbon(Vec4 *points, int texture0, int texture1, int count, unsigned int color0, unsigned int color1, float unused, float scale, float u)
@@ -32,7 +33,7 @@ void DrawTwoLayerPolylineRibbon(Vec4 *points, int texture0, int texture1, int co
     second.color[0] = second.color[1] = second.color[2] = second.color[3] = color1;
     second.uv[5] = second.uv[1] = zero; second.uv[7] = second.uv[3] = 1;
     second.uv[0] = second.uv[2] = u; second.uv[4] = second.uv[6] = u + 1;
-    FastVecSub(&cameraDelta, points, &g_camera_l00_position);
+    FastVecSub(&cameraDelta, points, g_camera_l00.pos);
     FastVecSub(&segment, points + 1, points);
     FastVecCross(&cross, &segment, &cameraDelta);
     vec_scale_to_length(&offset, &cross, points[0].f[3]);
@@ -42,7 +43,7 @@ void DrawTwoLayerPolylineRibbon(Vec4 *points, int texture0, int texture1, int co
     FastVecAdd(second.point, points, &offset);
     FastVecSub(&second.point[1], points, &offset);
     for (i = 1; i < count; i++) {
-        FastVecSub(&cameraDelta, points + i, &g_camera_l00_position);
+        FastVecSub(&cameraDelta, points + i, g_camera_l00.pos);
         FastVecSub(&segment, points + i, points + i - 1);
         FastVecCross(&cross, &segment, &cameraDelta);
         vec_scale_to_length(&offset, &cross, points[i].f[3]);

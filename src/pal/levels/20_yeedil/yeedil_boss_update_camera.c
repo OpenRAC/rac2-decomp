@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/camera.h"
 #include "vector_math.h"
@@ -6,7 +7,7 @@
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern char g_camera_l20_state[];
+extern CameraSystem g_camera_l20;
 extern float g_yeedil_camera_small_angle __attribute__((sda));
 extern float g_yeedil_camera_angle __attribute__((sda));
 extern float g_yeedil_camera_distance __attribute__((sda));
@@ -18,12 +19,12 @@ extern float math_approach_target_with_direction_mode(void *, float, float, floa
 void yeedil_boss_update_camera_pal(Moby *moby)
 {
     char *work = moby;
-    char *hero_extra = g_camera_l20_state;
+    CameraSystem *hero_extra = &g_camera_l20;
     char *vars;
     float *dir_vec;
     float hero_angle, dir_angle, angle_diff, dir_x;
 
-    if (*(short *)(*(char **)(hero_extra + 0x190) + 0x86) != 0) {
+    if (*(short *)((char *)hero_extra->current + 0x86) != 0) {
         return;
     }
     follow_camera_set_distance(0, g_yeedil_camera_distance, 0.003f);
@@ -35,7 +36,7 @@ void yeedil_boss_update_camera_pal(Moby *moby)
     }
     vars = *(char **)(work + 0x68);
     {
-        char *cam_vars = *(char **)(*(char **)(hero_extra + 0x190) + 0x70);
+        char *cam_vars = *(char **)((char *)hero_extra->current + 0x70);
         work = cam_vars;
         dir_vec = (float *)(cam_vars + 0x160);
     }

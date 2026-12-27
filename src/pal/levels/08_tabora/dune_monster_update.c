@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pal_units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -18,11 +19,10 @@ extern CheckpointState g_level_l08_checkpoint;
  * 120 becomes 100, 115 becomes 96, 90 becomes 75, 38 becomes 32; floats 0.012f, 0.006f, 0.64000005f,
  * 0.020000001f, 0.024434613f. Callees renamed to their PAL rows. */
 #include "pvars/desert_dune_monster.h"
-extern int g_moby_array __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_nibble_table[];
-extern char g_hero_position_vec[];
-extern CameraSystem g_camera_l08_state;
+extern CameraSystem g_camera_l08;
 extern void hover_init_defaults_pal(char *);
 extern void creature_update_hit_reaction_pal(char *);
 extern int SelectNearestListedMoby(char *, char *, float, float, int, int, int, int);
@@ -67,7 +67,7 @@ void dune_monster_update_pal(Moby *moby) {
         }
         hover_init_defaults_pal(moby);
     }
-    if (vec_distance_xy(moby->position, g_hero_position_vec) > (float)moby->update_dist) return;
+    if (vec_distance_xy(moby->position, g_camera_l08.pos) > (float)moby->update_dist) return;
     creature_update_hit_reaction_pal(moby);
     switch (moby->state) {
     case 0: break;
@@ -110,12 +110,12 @@ ready_nonzero:
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
             moby_set_state(moby, 2, -1);
-            g_camera_l08_state.shake[0].amplitude = 0.25f;
-            g_camera_l08_state.shake[0].frames = 32;
-            g_camera_l08_state.shake[0].frames_max = 0;
-            if (((char *)vars->child)) {
+            g_camera_l08.shake[0].amplitude = 0.25f;
+            g_camera_l08.shake[0].frames = 32;
+            g_camera_l08.shake[0].frames_max = 0;
+            if ((vars->child)) {
                 vars->child->command = 1;
-                ((char *)vars->child) = 0;
+                (vars->child) = 0;
             }
         }
         break;
@@ -391,7 +391,7 @@ patrol_heading:
         u16 id;
         u8 *bits;
         slot_release_by_key(moby);
-        child = CreateMoby(0x8C4);
+        child = CreateMoby(MOBY_CLASS_ORB);
         if (!child) break;
         child->alpha = 80;
         child->flags |= 0x800;
@@ -430,7 +430,7 @@ patrol_heading:
     if ((unsigned int)((moby->state) - 2) < 4 && moby->in_view) {
         int index = vars->handle_1E8;
         if (index != -1 && (*(int *)((vars->group_size)))) {
-            Moby *target = (char *)(g_moby_array + (index << 8));
+            Moby *target = &g_moby_pool_start_l08[index];
             if (!target || target->state == MOBY_FREE || target->state == MOBY_DELETED)
                 UpdateNearestTarget(moby, moby->position);
             else UpdateNearestTarget(moby, target->position);

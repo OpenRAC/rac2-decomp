@@ -72,7 +72,7 @@ void moby_update_class_specials(s32 param) {
             case MOBY_CLASS_MEGATURRET: /* Megaturret */
                 ref_L11_00447360_08(moby);
                 break;
-            case 0x326: /* moby class 806 */
+            case MOBY_CLASS_NANOTECH_BALL: /* moby class 806 */
                 ref_L11_00447360_03(moby);
                 break;
             case MOBY_CLASS_SHIELD_CHARGER: /* Shield Charger */

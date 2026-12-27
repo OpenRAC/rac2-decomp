@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -9,8 +10,8 @@
 #include "structs/camera.h"
 #include "globals/cutscene_state.h"
 
-extern CutsceneState g_cutscene_l19_state;
-extern CameraSystem g_camera_l19_state;
+extern ScenePlaybackState g_scene_playback_state_l19;
+extern CameraSystem g_camera_l19;
 /* Separate scalars: only a plain symbol operand is one instruction to cc1, so
  * only these reach the delay slots where retail has their $gp forms. */
 extern int g_current_map_index MACRO_ADDR;
@@ -22,7 +23,7 @@ extern float g_cutscene_accum_rate_b MACRO_ADDR;
 extern float g_cutscene_accum_a MACRO_ADDR;
 extern float g_cutscene_accum_b MACRO_ADDR;
 extern int g_cutscene_frame MACRO_ADDR;
-extern u8 g_particle_effect_template[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l19 MACRO_ADDR;
 extern int FastTweenColor(float, int, int);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void vec_build_spherical_offset(float *, float, float, float);
@@ -44,8 +45,8 @@ void UpdateCutsceneEffects_us2(void)
     Moby *actor;
     int i;
     anim_start_startup_animations();
-    for (i = 0; i < g_cutscene_l19_state.count; i++) {
-        actor = g_cutscene_l19_state.items[i];
+    for (i = 0; i < g_scene_playback_state_l19.count; i++) {
+        actor = g_scene_playback_state_l19.objects[i];
         if (actor && actor->oclass == 0xe29)
             actor->flags |= 0x800;
         /* Retail makes this test without a null check: it also reads an
@@ -62,10 +63,10 @@ void UpdateCutsceneEffects_us2(void)
         }
     }
     if (g_current_map_index == LEVEL_GRELBIN) {
-        if (g_cutscene_l19_state.state == 4) {
-            int frame = g_cutscene_l19_state.frame;
+        if (g_scene_playback_state_l19.selected == 4) {
+            int frame = g_scene_playback_state_l19.frame;
             if (frame == 1) {
-                g_cutscene_actor_ptr = g_cutscene_l19_state.items[3];
+                g_cutscene_actor_ptr = g_scene_playback_state_l19.objects[3];
                 g_cutscene_offset_y = 3.5f;
                 g_cutscene_accum_rate_a = 11.0f;
                 g_cutscene_accum_rate_b = 10.7f;
@@ -75,11 +76,11 @@ void UpdateCutsceneEffects_us2(void)
             }
             g_cutscene_offset_vec.q = *(VecQuad *)(g_cutscene_actor_ptr + 0x10);
             if (frame == 750) {
-                g_camera_l19_state.shake[0].amplitude = 1.0f;
-                g_camera_l19_state.shake[0].frames = 15;
-                g_camera_l19_state.shake[0].frames_max = 0;
+                g_camera_l19.shake[0].amplitude = 1.0f;
+                g_camera_l19.shake[0].frames = 15;
+                g_camera_l19.shake[0].frames_max = 0;
             }
-            if (g_cutscene_l19_state.frame >= 750 && g_cutscene_l19_state.frame <= 770) {
+            if (g_scene_playback_state_l19.frame >= 750 && g_scene_playback_state_l19.frame <= 770) {
                 g_cutscene_accum_b += g_cutscene_accum_rate_b;
                 if (g_cutscene_accum_b >= 1.0f) {
                     do {
@@ -104,18 +105,18 @@ void UpdateCutsceneEffects_us2(void)
                         {
                             int life = math_random_int_range(4, 8);
                             float speed = math_random_float_range(0.6f, 0.8f) * 210000.0f;
-                            part_spawn_fading_drift(&position, g_particle_effect_template, 24, color, life, 128, 32, speed, 21000.0f, 0.0f, 0);
+                            part_spawn_fading_drift(&position, &g_zero_vector_l19, 24, color, life, 128, 32, speed, 21000.0f, 0.0f, 0);
                         }
                         {
                             int life = math_random_int_range(4, 8);
                             float speed = math_random_float_range(0.6f, 0.8f) * 210000.0f;
                             int style = math_random_int_range(1, 7);
-                            part_spawn_fading_drift(&position, g_particle_effect_template, 24, color, life, 128, 32, speed, 21000.0f, 0.0f, style);
+                            part_spawn_fading_drift(&position, &g_zero_vector_l19, 24, color, life, 128, 32, speed, 21000.0f, 0.0f, style);
                         }
                     } while (g_cutscene_accum_b >= 1.0f);
                 }
             }
-            if (g_cutscene_l19_state.frame >= 761 && g_cutscene_l19_state.frame <= 839) {
+            if (g_scene_playback_state_l19.frame >= 761 && g_scene_playback_state_l19.frame <= 839) {
                 g_cutscene_accum_a += g_cutscene_accum_rate_a;
                 if (g_cutscene_accum_a >= 1.0f) {
                     do {
@@ -142,14 +143,14 @@ void UpdateCutsceneEffects_us2(void)
                         style = math_random_int_range(0, 10);
                         speed = math_random_float_range(0.5f, 1.0f) * 21000.0f;
                         other = math_random_float_range(0.7f, 1.0f) * 21000.0f;
-                        part_spawn_size_changing(&position, g_particle_effect_template, life, color, style, 128, 0, speed, other, 0.0033333334f, 3);
+                        part_spawn_size_changing(&position, &g_zero_vector_l19, life, color, style, 128, 0, speed, other, 0.0033333334f, 3);
                         g_cutscene_accum_a -= 1.0f;
                     } while (g_cutscene_accum_a >= 1.0f);
                 }
             }
         }
-        if (g_current_map_index == LEVEL_GRELBIN && g_cutscene_l19_state.state == 5 && g_cutscene_l19_state.frame == 1375) {
-            char *burst_actor = g_cutscene_l19_state.items[4];
+        if (g_current_map_index == LEVEL_GRELBIN && g_scene_playback_state_l19.selected == 5 && g_scene_playback_state_l19.frame == 1375) {
+            char *burst_actor = g_scene_playback_state_l19.objects[4];
             int n;
             for (n = 0; n < 47; n++) {
                 int color, style, life, red, gray, high;

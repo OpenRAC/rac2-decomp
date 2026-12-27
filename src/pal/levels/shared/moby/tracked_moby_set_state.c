@@ -1,14 +1,14 @@
 #include "common.h"
 
 #include "structs/moby.h"
-extern int g_spider_bot_moby __attribute__((sda));
+extern int g_hud_timer_a_state_l00 __attribute__((sda));
 extern void helper_set_active_flag(void);
 
 /* Writes the object's state byte (7 when use_first_state is zero, 5 otherwise), lets the shared
  * updater run, then writes the caller's value (scaled by 5/6 for 50 Hz) in the object's slot - 8 when it is -1. */
 void tracked_moby_set_state_pal(int use_first_state, int slot_value)
 {
-    Moby *tracked = (char *)g_spider_bot_moby;
+    Moby *tracked = (char *)g_hud_timer_a_state_l00;
     int value = slot_value;
     char *vars;
 

@@ -1,8 +1,10 @@
 #include "names.h"
+#include "structs/cuboid.h"
 /* trigger_l22_zone_update_pal, the PAL copy of trigger_l00_zone_update: the same C, where game_set_slowdown_factor
    becomes game_set_slowdown_factor_pal; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; snd_play_indexed
    becomes snd_play_indexed_pal. */
 #include "common.h"
+#include "globals/request_queue.h"
 #include "enums/level.h"
 #include "pvars/item_trigger.h"
 #include "structs/hero.h"
@@ -22,11 +24,11 @@ extern unsigned int g_scene_played_bits[];
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
-extern int g_coin_door_state;
+extern int g_current_game_mode_l06;
 extern char g_str_l06_item_trigger_debug[];
-extern int g_game_l06_frame_counter;
-extern char *g_region_table;
-extern char g_request_l06_queue[];
+extern int g_level_frame_count_l06;
+extern Cuboid *g_cuboids_l06;
+extern RequestQueue g_request_queue_l06;
 extern short **g_item_trigger_entry_lists[];
 extern char g_str_l06_item_trigger_debug_2[];
 
@@ -60,7 +62,7 @@ void trigger_l22_zone_update_pal(Moby *moby)
             break;
         if (g_hero.health.hp <= 0)
             break;
-        if (g_coin_door_state != 0)
+        if (g_current_game_mode_l06 != 0)
             break;
         if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;
@@ -76,7 +78,7 @@ void trigger_l22_zone_update_pal(Moby *moby)
                     if (g_scene_played_bits[(unsigned int)e >> 2] & bit)
                         continue;
                 }
-                if (req_push_queue(g_request_l06_queue, e) == 0 && i == 0) {
+                if (req_push_queue(&g_request_queue_l06, e) == 0 && i == 0) {
                     STUB_printf(g_str_l06_item_trigger_debug_2, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
                     return;
                 }
@@ -97,16 +99,16 @@ void trigger_l22_zone_update_pal(Moby *moby)
             break;
         }
         vars->tail.b.has_request = 1;
-        req_launch_queued(g_request_l06_queue);
-        if (g_game_l06_frame_counter < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
+        req_launch_queued(&g_request_queue_l06);
+        if (g_level_frame_count_l06 < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
             game_set_slowdown_factor_pal();
         moby_set_state(moby, 3, -1);
         break;
     case 3:
         if (game_is_either_mode_two() == 0) {
             if (vars->link != -1) {
-                char *o = g_region_table + (vars->link << 7);
-                hero_reset_position_and_direction_pal(o + 0x30, o + 0x70, 0, 1);
+                Cuboid *o = &g_cuboids_l06[vars->link];
+                hero_reset_position_and_direction_pal(o->position, o->rotation, 0, 1);
             }
             moby_set_state(moby, 4, -1);
         }
@@ -129,10 +131,10 @@ void trigger_l22_zone_update_pal(Moby *moby)
         }
         if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                char *o = g_region_table + (vars->link << 7);
-                level_capture_checkpoint_state(o + 0x30, o + 0x70);
+                Cuboid *o = &g_cuboids_l06[vars->link];
+                level_capture_checkpoint_state(o->position, o->rotation);
             } else
-                level_capture_checkpoint_state(((char *)moby->position), ((char *)moby->rot));
+                level_capture_checkpoint_state((moby->position), (moby->rot));
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);
@@ -153,8 +155,8 @@ void trigger_l22_zone_update_pal(Moby *moby)
         }
         if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                char *o = g_region_table + (vars->link << 7);
-                level_capture_checkpoint_state(o + 0x30, o + 0x70);
+                Cuboid *o = &g_cuboids_l06[vars->link];
+                level_capture_checkpoint_state(o->position, o->rotation);
             } else
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }

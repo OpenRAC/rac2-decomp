@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/path_walker.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -11,13 +12,9 @@
 /* In its own unit: level 00's copy calls heavy_lancer_update where the boot calls
    flyer_alert_group_on_death, so that callee must stay an external here. */
 
-#ifndef RAC2_T_STATE_001B5200
-#define RAC2_T_STATE_001B5200
-#endif
-
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern short *g_moby_group_lists[];
-extern u8 *g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern void flyer_alert_group_on_death(void *);
@@ -78,7 +75,7 @@ int flyer_init_check_death(Moby *self)
         moby_set_state(self, 2, 0);
         if (self->next_seq) anim_start_blended(self, 0, 0, 0);
     }
-    if (self->in_view && fast_vec_dist(self->position, g_active_camera.pos) < 48.0f) {
+    if (self->in_view && fast_vec_dist(self->position, g_camera.pos) < 48.0f) {
         moby_update_ground_check(self); self->shadow_range = 45;
     }
     dead = (unsigned char)data->info.morph == 2;
@@ -89,8 +86,8 @@ int flyer_init_check_death(Moby *self)
             if ((unsigned char)(s8)self->group <= g_moby_group_count && moby_count_group_not_in_state((unsigned char)(s8)self->group, -1) >= 2) {
                 p = g_moby_group_lists[(unsigned char)(s8)self->group];
                 do {
-                    other = g_moby_pool_start + ((*p & 0x7FFF) << 8);
-                    if (other->oclass == 0x99C /* moby class 2460 */) {
+                    other = &g_moby_pool_start[*p & 0x7FFF];
+                    if (other->oclass == MOBY_CLASS_PATH_WALKER) {
                         PathWalkerVars *otherData = other->pvars;
                         if (!otherData->can_attack) {
                             otherData->can_attack = 1;

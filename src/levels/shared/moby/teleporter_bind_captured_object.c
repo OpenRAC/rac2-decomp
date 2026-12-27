@@ -18,7 +18,7 @@ void teleporter_bind_captured_object(Moby *object, Moby *child, float x, float y
         state->x=x;
         state->y=y;
         state->child=child;
-        nanotech_crate_init((char *)child);
+        nanotech_crate_init(child);
         child->occlusion=0x7F80;
         ((Moby *)state->child)->flags&=0xFFFE;
         ((Moby *)state->child)->flags&=0xFF7F;

@@ -8,7 +8,7 @@
 /* hero_adjust_jump_speed_to_target in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -g). */
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern int g_frame_l07_counter __attribute__((sda));
+extern int g_level_frame_count_l07 __attribute__((sda));
 
 /* Tunes the speed of an object's jump so it lands at the right place. Returns 1 once the jump has ended. */
 int hero_adjust_jump_speed_to_target(Moby *object, float lower, float target, float upper)
@@ -18,15 +18,15 @@ int hero_adjust_jump_speed_to_target(Moby *object, float lower, float target, fl
     float current;
     if (!control)
         return 0;
-    control->last_frame = g_frame_l07_counter;
+    control->last_frame = g_level_frame_count_l07;
     if (!(control->flags & 0x10))
         moby_start_effect_from_entry((int)object, fast_arc_tan(control->velocity[0], control->velocity[1]));
     coll_find_ground_below_object(object, control, 64.0f);
-    current = moby_get_anim_value((char *)object);
+    current = moby_get_anim_value(object);
     if (object->seq == object->next_seq && lower <= current && current <= upper) {
         float remaining;
         control->velocity[2] -= control->gravity;
-        hero_set_control_motion_and_step((char *)object, control->velocity);
+        hero_set_control_motion_and_step(object, control->velocity);
         remaining = control->velocity[2];
         if (remaining > 0.0f) {
             float frames = remaining / control->gravity;

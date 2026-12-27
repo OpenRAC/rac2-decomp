@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -8,10 +10,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern u8 *g_moby_l07_array[] __attribute__((sda));
-extern ShooterMountEntry *g_shooter_mount_table[] __attribute__((sda));
-extern Hero g_lift_state;
-extern u8 g_hero_position_block[];
+extern Moby *g_moby_pool_start_l07[] __attribute__((sda));
+extern ShooterMountEntry *g_cuboids_l07[] __attribute__((sda));
+extern CameraSystem g_camera_l07;
 extern f32 g_platform_height_tolerance __attribute__((sda));
 extern f32 g_lift_height_offset __attribute__((sda));
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
@@ -20,11 +21,11 @@ extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
 void lift_keep_height_pal(Moby *moby)
 {
     SimplePlatformVars *vars = moby->pvars;
-    Moby *lift = g_moby_l07_array[0] + (vars->linked_moby << 8);
-    f32 height_diff = moby->position[1] - g_shooter_mount_table[0][vars->cuboid_index].y;
+    Moby *lift = &g_moby_pool_start_l07[0][vars->linked_moby];
+    f32 height_diff = moby->position[1] - g_cuboids_l07[0][vars->cuboid_index].y;
     f32 step, saved_yaw;
     f32 max_step = 0.20000002f;
-    u8 *lift_parent;
+    MobyRide *lift_parent;
     if (lift->position[2] < 218.5f) {
         step = height_diff + 4.0f;
         if (math_fabs(step) < g_platform_height_tolerance) {
@@ -49,14 +50,14 @@ void lift_keep_height_pal(Moby *moby)
             vars->phase += step;
         }
     }
-    if (lift->position[2] > 202.0f && lift->position[2] < 204.0f && g_lift_state.ground_moby == lift) {
+    if (lift->position[2] > 202.0f && lift->position[2] < 204.0f && g_hero.ground_moby == lift) {
         lift_parent = moby_get_ride(lift);
-        if (lift_parent != 0 && *(f32 *)(lift_parent + 0x18) > 0.0f && !IsPointInCuboid(g_hero_position_block, vars->cuboid_index)) {
-            saved_yaw = g_lift_state.motion.rot[2];
-            g_lift_state.motion.rot[2] = fast_arc_tan(g_lift_state.motion.pos[0] - lift->position[0], g_lift_state.motion.pos[1] - lift->position[1]);
-            hero_reset_position_and_direction_pal(g_lift_state.motion.pos, g_lift_state.motion.rot, 0x6F, 1);
-            g_lift_state.motion.rot[2] = saved_yaw;
-            hero_reset_position_and_direction_pal(g_lift_state.motion.pos, g_lift_state.motion.rot, 0, 0);
+        if ((unsigned char *)lift_parent != 0 && lift_parent->step[2] > 0.0f && !IsPointInCuboid((unsigned char *)g_camera_l07.pos, vars->cuboid_index)) {
+            saved_yaw = g_hero.motion.rot[2];
+            g_hero.motion.rot[2] = fast_arc_tan(g_hero.motion.pos[0] - lift->position[0], g_hero.motion.pos[1] - lift->position[1]);
+            hero_reset_position_and_direction_pal(g_hero.motion.pos, g_hero.motion.rot, 0x6F, 1);
+            g_hero.motion.rot[2] = saved_yaw;
+            hero_reset_position_and_direction_pal(g_hero.motion.pos, g_hero.motion.rot, 0, 0);
         }
     }
     if (IsPointInCuboid(moby->position, vars->cuboid_index)) {

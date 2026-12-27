@@ -14,7 +14,7 @@ extern float g_glow_pulse_rate_b __attribute__((sda));
 extern float g_glow_pulse_rate_a __attribute__((sda));
 extern int g_glow_tween_colors[] __attribute__((sda));
 extern int g_glow_pulse_colors[] __attribute__((sda));
-extern int g_arena_state_words[] __attribute__((sda));
+extern int g_current_game_mode_l02[] __attribute__((sda));
 /* Each frame, pulses the object colour and a linked part colour, counts down its timers and starts its shake effects. */
 void moby_update_glow_pulse_timers(Moby *object)
 {
@@ -30,7 +30,7 @@ void moby_update_glow_pulse_timers(Moby *object)
         object->glow_color = FastTweenColor(g_glow_tween_colors[0], g_glow_tween_colors[1], phase);
         if (state->attached_moby) {
             state->phase = FastAddRotations(state->phase, g_glow_pulse_rate_a * DEG_PER_SEC(1));
-            *(int *)(((char *)state->attached_moby) + 0x78) = PulseColor(g_glow_pulse_colors[0], g_glow_pulse_colors[1], state->phase);
+            *(int *)((state->attached_moby) + 0x78) = PulseColor(g_glow_pulse_colors[0], g_glow_pulse_colors[1], state->phase);
         }
     }
     FastDecTimer(&state->timer_386);
@@ -39,7 +39,7 @@ void moby_update_glow_pulse_timers(Moby *object)
     FastDecTimer(&state->timer_378);
     if (object->state_time < 65535)
         ++object->state_time;
-    if (g_arena_state_words[0] != 2 || g_hero.state.current == HERO_STATE_STAND_STILL)
+    if (g_current_game_mode_l02[0] != 2 || g_hero.state.current == HERO_STATE_STAND_STILL)
         state->timer_386 = 0;
     joint_turn_update(object, &state->joint1_turn, 1, 0.03f, 0.3f);
     joint_turn_update(object, &state->joint2_turn, 2, 0.03f, 0.3f);

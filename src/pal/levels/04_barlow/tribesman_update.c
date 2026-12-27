@@ -19,10 +19,10 @@ typedef struct {
     u8 reserved00[0x18]; u8 enabled, count, kind; u8 reserved1B[0x65]; u8 payload[1];
 } DispatchContext;
 extern u8 g_tribesman_flag[];
-extern u8 *g_route_path_table[];
-extern u16 *g_moby_l04_group_lists[];
-extern u8 *g_moby_l04_pool __attribute__((sda));
-extern int g_tribesman_group_limit __attribute__((sda));
+extern u8 *g_paths_l04[];
+extern u16 *g_moby_group_lists_l04[];
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
+extern int g_moby_group_count_l04 __attribute__((sda));
 extern int tribesman_update_common_pal(u8 *);
 extern void anim_start_blended_pal(u8 *, int, int, int);
 extern int moby_step_controller_pal(void *, void *, float);
@@ -119,11 +119,11 @@ void tribesman_l04_update_pal(Moby *object)
             if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
             moby_set_state(object, 22, 2);
             selected = 0; nearest = 100.0f;
-            for (i = 0; i < *(int *)g_route_path_table[state->escape_path]; i++) {
-                float d = vec_distance_xy(object->position, g_route_path_table[state->escape_path] + 0x10 + i * 16);
+            for (i = 0; i < *(int *)g_paths_l04[state->escape_path]; i++) {
+                float d = vec_distance_xy(object->position, g_paths_l04[state->escape_path] + 0x10 + i * 16);
                 if (d < nearest) { nearest = d; selected = i; }
             }
-            path_set_follower_nodes(object, g_route_path_table[state->escape_path], -1, selected);
+            path_set_follower_nodes(object, g_paths_l04[state->escape_path], -1, selected);
         } else if (state->unk_2A4 == 1) {
             if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
             moby_set_state(object, 21, 2);
@@ -340,12 +340,12 @@ void tribesman_l04_update_pal(Moby *object)
             if (object->next_seq != 30) anim_start_blended_pal(object, 30, 0, 25);
             if (state->seat == 1 && object->next_seq != 28) anim_start_blended_pal(object, 28, 0, 25);
             if (state->seat == 3) {
-                ids = g_moby_l04_group_lists[object->group];
+                ids = g_moby_group_lists_l04[object->group];
                 for (;;) {
-                    entity = g_moby_l04_pool + ((*ids & 0x7FFF) << 8);
+                    entity = &g_moby_pool_start_l04[*ids & 0x7FFF];
                     if ((s8)entity->state >= 0 && entity->oclass == MOBY_CLASS_TRIBESMAN &&
-                        *(int *)(*(u8 **)((g_moby_l04_pool + ((*ids & 0x7FFF) << 8)) + 0x68) + 0x564) == 1) {
-                        state->mount = g_moby_l04_pool + ((*ids & 0x7FFF) << 8);
+                        *(int *)(g_moby_pool_start_l04[*ids & 0x7FFF].pvars + 0x564) == 1) {
+                        state->mount = &g_moby_pool_start_l04[*ids & 0x7FFF];
                         break;
                     }
                     if ((s16)*ids++ < 0) break;
@@ -364,7 +364,7 @@ void tribesman_l04_update_pal(Moby *object)
         }
         break;
     case 7:
-        if (path_follow_nodes_pal((char *)object, (char *)g_route_path_table[state->start_path])) {
+        if (path_follow_nodes_pal((char *)object, (char *)g_paths_l04[state->start_path])) {
             moby_set_state(object, 9, -1);
             if (object->next_seq != 24) anim_start_blended_pal(object, 24, 0, 17);
         }
@@ -398,7 +398,7 @@ void tribesman_l04_update_pal(Moby *object)
             if (object->anim_flags & 2) {
                 if (object->next_seq != 22) anim_start_blended_pal(object, 22, 0, 17);
                 moby_set_state(object, 13, -1); state->move.flags |= 0x10;
-                if (state->wander_path != -1) vec_copy(state->wander, g_route_path_table[state->wander_path] + 0x10);
+                if (state->wander_path != -1) vec_copy(state->wander, g_paths_l04[state->wander_path] + 0x10);
             }
         }
         break;
@@ -414,18 +414,18 @@ void tribesman_l04_update_pal(Moby *object)
         break;
     case 15:
         moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(6)), 0.060000002f, PAL_ACCEL(PER_SEC_SQ(DEG(780))), PAL_SPEED(DEG_PER_SEC(1020)));
-        if (path_follow_nodes_pal((char *)object, (char *)g_route_path_table[state->wander_path])) {
+        if (path_follow_nodes_pal((char *)object, (char *)g_paths_l04[state->wander_path])) {
             moby_set_state(object, 16, -1);
             if (object->next_seq != 24) anim_start_blended_pal(object, 24, 0, 17);
         }
         break;
     case 16:
         if (object->anim_flags & 2) {
-            route = g_route_path_table[state->wander_path];
+            route = g_paths_l04[state->wander_path];
             first_distance = vec_distance_xy(object->position, route + 0x10);
             last_distance = vec_distance_xy(object->position, route + *(int *)route * 16);
-            if (last_distance < first_distance) path_set_follower_nodes(object, g_route_path_table[state->wander_path], 0, *(int *)route - 1);
-            else path_set_follower_nodes(object, g_route_path_table[state->wander_path], *(int *)route - 1, 0);
+            if (last_distance < first_distance) path_set_follower_nodes(object, g_paths_l04[state->wander_path], 0, *(int *)route - 1);
+            else path_set_follower_nodes(object, g_paths_l04[state->wander_path], *(int *)route - 1, 0);
             moby_set_state(object, 15, -1);
             if (object->next_seq != 13) anim_start_blended_pal(object, 13, 0, 17);
         }
@@ -454,10 +454,10 @@ void tribesman_l04_update_pal(Moby *object)
         }
         if (state->unk_548 != 0) {
             if (enemy_walk_toward_target_pal(object, state->aim.position, object->rot[2], 7.0f, 0.25f, state->margin) &&
-                object->group <= g_tribesman_group_limit && moby_count_group_not_in_state(object->group, -1) > 1) {
-                u16 *list = g_moby_l04_group_lists[object->group];
+                object->group <= g_moby_group_count_l04 && moby_count_group_not_in_state(object->group, -1) > 1) {
+                u16 *list = g_moby_group_lists_l04[object->group];
                 do {
-                    other = *(u8 **)(g_moby_l04_pool + ((*list & 0x7FFF) << 8) + 0x68);
+                    other = *(u8 **)((u8 *)g_moby_pool_start_l04 + ((*list & 0x7FFF) << 8) + 0x68);
                     if (*(int *)(other + 0x2A4) == 0) {
                         first_distance = vec_distance_xy(object->position, state->aim.moby->position);
                         last_distance = vec_distance_xy(object->position, state->aim.moby->position);
@@ -554,7 +554,7 @@ void tribesman_l04_update_pal(Moby *object)
             moby_set_state(object, 23, -1); state->escape_path = -1; state->move.braking = PAL_ACCEL(PER_SEC_SQ(3));
         } else {
             state->move.braking = 0.006f;
-            if (path_follow_nodes_pal((char *)object, (char *)g_route_path_table[state->escape_path])) {
+            if (path_follow_nodes_pal((char *)object, (char *)g_paths_l04[state->escape_path])) {
                 if (state->unk_2A4 == 1) {
                     if (object->next_seq != 12) anim_start_blended_pal(object, 12, 0, 8);
                     moby_set_state(object, 21, 2);

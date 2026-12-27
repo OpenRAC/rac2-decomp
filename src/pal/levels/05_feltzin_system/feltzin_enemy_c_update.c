@@ -16,7 +16,7 @@ extern void follower_l05_update_pal(char *object);
 extern void follower_start_wander_pal(char *object);
 extern void blast_call_helper_no_args(void);
 extern char g_beam_owned_records[];
-extern char *g_feltzin_target_mobys __attribute__((sda));
+extern Moby *g_moby_pool_start_l05 __attribute__((sda));
 extern void beam_fire_burst_pal(char *object);
 extern void tail_trail_spawn_burst_pal(char *object);
 extern void feltzin_enemy_init_position_fast_pal(char *obj);
@@ -67,7 +67,7 @@ void feltzin_enemy_c_update_pal(Moby *object)
         if (motion->is_active == one) {
             if (state->target != -1) {
                 motion->wants_side_offset = 1;
-                motion->target = g_feltzin_target_mobys + state->target * 256;
+                motion->target = &g_moby_pool_start_l05[state->target];
             }
             if (motion->is_on_screen != 0 && motion->sees_target != 0)
                 beam_fire_burst_pal(object);

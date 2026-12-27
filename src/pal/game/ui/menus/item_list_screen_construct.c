@@ -3,7 +3,6 @@
 #include "game/particles.h"
 #include "game/text.h"
 
-
 extern char *label_construct(u8 *);
 extern char *label_construct(u8 *);
 extern unsigned long item_list_construct(u8 *);
@@ -20,7 +19,6 @@ u8 *item_list_screen_construct_pal(UiItemListScreen *menu) {
     item_list_construct(&menu->list);
     return menu;
 }
-
 
 extern int *ui_use_cell(int, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_hud_label_desc[], g_circle_menu_icon_data[], g_menu_small_icon_desc[];
@@ -82,9 +80,6 @@ void item_list_screen_init_pal(UiItemListScreen *self, UiPool *argument)
     self->extra_value = 0;
     item_list_screen_update_pal(self, 0);
 }
-
-
-extern void item_list_screen_set_title_mode(u8 *, u32);
 
 /* Sets the item menu's title mode when it is below 4 and clears its field at 0x1A0. */
 void item_list_screen_set_title_mode_pal(u8 *menu, u32 mode) {

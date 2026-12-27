@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -24,19 +25,19 @@ extern int *g_shrub_l04_class_table[];
 
 extern T2 g_shrub_patch_table[];
 
-extern int *g_dma_packet_cursor_2 __attribute__((sda));
+extern int *g_dma_packet_cursor_l05 __attribute__((sda));
 
-extern int *g_resident_table_ptr __attribute__((sda));
+extern int *g_sky_data_l05 __attribute__((sda));
 
 extern int g_vram_cursor __attribute__((sda));
 
-extern int g_vram_frame_base __attribute__((sda));
+extern Moby *g_vram_frame_base __attribute__((sda));
 
-extern int g_gfx_resident_count __attribute__((sda));
+extern int g_palette_upload_count_l05 __attribute__((sda));
 
 typedef struct { int *saved; } SavedSlot;
 
-extern SavedSlot g_saved_resident_slot __attribute__((sda));
+extern SavedSlot g_packet_chain_first_tag_l05 __attribute__((sda));
 
 typedef struct {
     char gap0[12];
@@ -143,14 +144,14 @@ void gfx_update_all_view_transforms(void)
 /* Starts a new buffer block and clears every entry of the resident table. */
 void gfx_resident_table_reset(void)
 {
-    ResidentTable *resident = (ResidentTable *)g_resident_table_ptr;
-    int *current = g_dma_packet_cursor_2;
+    ResidentTable *resident = (ResidentTable *)g_sky_data_l05;
+    int *current = g_dma_packet_cursor_l05;
     int index;
 
-    g_saved_resident_slot.saved = current;
-    g_dma_packet_cursor_2 = (int *)((char *)current + 0x10);
+    g_packet_chain_first_tag_l05.saved = current;
+    g_dma_packet_cursor_l05 = (int *)((char *)current + 0x10);
     g_vram_cursor = g_vram_frame_base;
-    g_gfx_resident_count = 0;
+    g_palette_upload_count_l05 = 0;
     for (index = 0; index < resident->count; ++index)
         *(long long *)((char *)resident->table + index * 16) = 0;
 }
@@ -160,7 +161,7 @@ typedef struct {
     int field4;
 } Entry3940;
 
-extern SkyShellDefinition *g_sky_shell_definition __attribute__((sda));
+extern SkyShellDefinition *g_sky_data __attribute__((sda));
 
 extern void gfx_sky_gouraud_pieces_draw(void *);
 
@@ -170,7 +171,7 @@ extern void gfx_sky_textured_pieces_draw(void *);
    set and textured pieces otherwise. */
 void gfx_process_view_entry(int index)
 {
-    SkyShellDefinition *sky = g_sky_shell_definition;
+    SkyShellDefinition *sky = g_sky_data;
 
     if (index < sky->count) {
         Entry3940 *shell = sky->entries[index];
@@ -209,25 +210,25 @@ void snd_probe_listener_occlusion_point(void *object)
 int snd_compute_voice_volume_from_distance(SoundVoice *voice, char *position)
 {
     float distance = F391de845_FUN_00282E48(position, F391de845_D_001B5340);
-    float *range = voice->definition;
+    VoiceDefinition *range = voice->definition;
 
-    return snd_compute_falloff(range, distance, range[0], range[1]);
+    return snd_compute_falloff((float *)range, distance, range->near, range->far);
 }
 
-extern float g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 /* Works out the left-right pan of a sound from its direction, smoothing the angle between frames. */
 int snd_compute_voice_pan(void *voice, void *position)
 {
     struct AngleState { char reserved[0x40]; float angle; };
-    struct AngleState *state = (struct AngleState *)voice;
+    struct AngleState *state = voice;
     float buf[4];
     float angleToSource;
     float angleChange;
 
-    FastVecSub(buf, position, g_camera_l00_position);
+    FastVecSub(buf, position, g_camera_l00.pos);
     angleToSource = -fast_arc_tan(buf[0], buf[1]);
-    angleToSource = FastAddRotations(angleToSource, g_camera_l00_position[6]);
+    angleToSource = FastAddRotations(angleToSource, g_camera_l00.rot[2]);
     if (angleToSource < 0.0f)
         angleToSource += 2 * PI;
     if (vec_length_xy(buf) < 2.0f) {
@@ -344,14 +345,14 @@ int PlayMobySound(int index, int flags, Moby *moby)
     return voiceIndex;
 }
 
-extern unsigned char g_class_slot_indices[];
-extern char *g_sound_bank_table[];
+extern unsigned char g_moby_class_slots_l00[];
+extern char *g_moby_classes_l00[];
 extern int AllocateSoundVoice(char *, int, char *, int, int);
 
 /* Plays a numbered sound from the sound list of an object class and links the voice to the object. */
 int snd_play_from_class_bank(int index, int value, char *object, int kind)
 {
-    char *header = g_sound_bank_table[g_class_slot_indices[kind]];
+    char *header = g_moby_classes_l00[g_moby_class_slots_l00[kind]];
     char *entries;
     int result;
     VoicePoolRow *row;
@@ -371,22 +372,22 @@ int snd_play_from_class_bank(int index, int value, char *object, int kind)
     return result;
 }
 
-extern u8 *g_global_sound_bank_table __attribute__((sda));
+extern u8 *g_level_sounds __attribute__((sda));
 
-extern int g_global_bank_count __attribute__((sda));
+extern int g_global_sound_count __attribute__((sda));
 
 /* Plays a numbered sound from the shared sound list and links the voice to the object. */
 int snd_play_from_global_bank(int index, int value, void *object)
 {
-    u8 *table = g_global_sound_bank_table;
+    u8 *table = g_level_sounds;
     int result;
     VoicePoolRow *row;
 
     if (table == 0)
         return -1;
-    if (index >= g_global_bank_count)
+    if (index >= g_global_sound_count)
         return -1;
-    result = AllocateSoundVoice((char *)table + index * 32, value, (char *)object, 0, 0x400);
+    result = AllocateSoundVoice((char *)table + index * 32, value, object, 0, 0x400);
     if (result >= 0) {
         row = VOICE_ROW(result);
         row->voice.moby = object;
@@ -468,7 +469,7 @@ void voice_update_callback(int handle, long arg) {
     }
 }
 
-extern void *g_equipment_pieces[];
+extern Moby *g_equipment_pieces[];
 
 /* Destroys all the hero equipment pieces and empties the list. */
 void hero_destroy_equipment_pieces(void)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -30,7 +31,7 @@ extern struct {
     char pad2[0x240C];
     char *target;
 } g_hero;
-extern int *g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 
 extern void dobbo_update_large_release_record(char *);
 extern void dobbo_restore_saved_height(char *);
@@ -49,7 +50,7 @@ void dobbo_path_enemy_update_pal(Moby *obj)
 {
     DobboPathEnemyVars *vars = obj->pvars;
     int state, flags, index;
-    int *path;
+    LevelPath *path;
     float length;
     float away[4];
 
@@ -103,8 +104,8 @@ void dobbo_path_enemy_update_pal(Moby *obj)
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 20);
         }
-        path = g_path_l09_table[vars->path];
-        length = IntToFloat(*path);
+        path = g_paths_l09[vars->path];
+        length = IntToFloat(path->count);
         vars->length += length / (vars->travel_time * 60.0f);
         if (length <= vars->length) {
             vars->length = length;

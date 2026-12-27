@@ -23,7 +23,7 @@ void gadget_screen_draw_pal(UiGadgetScreen *menu)
     Fd1c2476b_FUN_003463C8(menu);
     Fd1c2476b_FUN_003464D0(menu);
     Fd1c2476b_FUN_00336320(&menu->cursor);
-    Fd1c2476b_FUN_00336A78(&menu->group_titles[0]);
+    Fd1c2476b_FUN_00336A78(menu->group_titles);
     Fd1c2476b_FUN_00336A78(&menu->hint);
     Fd1c2476b_FUN_00336A78(&menu->group_titles[1]);
     Fd1c2476b_FUN_00336A78(&menu->group_titles[2]);

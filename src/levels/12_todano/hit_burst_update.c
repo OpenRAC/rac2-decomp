@@ -56,9 +56,9 @@ void hit_l12_burst_update(Moby *self)
     }
 }
 
-extern u8 *g_moby_list_start MACRO_ADDR;
-extern s32 g_frame_l12_counter __attribute__((sda));
-extern u8 *g_tracked_object_ptr __attribute__((nosda));
+extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
+extern s32 g_level_frame_count_l12 __attribute__((sda));
+extern u8 *g_hud_timer_a_state_l12 __attribute__((nosda));
 extern u8 *g_second_tracked_object __attribute__((nosda));
 extern int second_tracked_object_is_open(void);
 
@@ -66,7 +66,7 @@ extern int second_tracked_object_is_open(void);
 void zone_color_pulse_update(Moby *self)
 {
     ZoneColorPulseVars *vars = self->pvars;
-    u8 *rec;
+    Moby *rec;
     u8 *obj;
     f32 phase, period;
 
@@ -75,30 +75,30 @@ void zone_color_pulse_update(Moby *self)
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        rec = g_moby_list_start + (vars->linked_moby << 8);
-        if (rec[0x31] != 0) {
-            phase = IntToFloat(g_frame_l12_counter % 60);
+        rec = &g_moby_pool_start_l12[vars->linked_moby];
+        if (rec->in_view != 0) {
+            phase = IntToFloat(g_level_frame_count_l12 % 60);
             period = IntToFloat(60);
             phase *= 2 * PI;
             phase /= period;
-            *(s32 *)(rec + 0x78) = PulseColor(0x802020A0, 0x80202050, phase - 3.1415927f);
+            rec->glow_color = PulseColor(0x802020A0, 0x80202050, phase - 3.1415927f);
         }
         if (vars->cuboid_index == -1)
             break;
-        obj = g_tracked_object_ptr;
+        obj = g_hud_timer_a_state_l12;
         if (obj != 0) {
             if (IsPointInCuboid(obj + 0x10, vars->cuboid_index)) {
-                *(s32 *)(rec + 0x78) = 0x80A02020;
+                rec->glow_color = 0x80A02020;
                 moby_set_state(self, 2, -1);
                 if (vars->linked_moby_2 != -1)
-                    moby_set_flag_bit(g_moby_list_start + (vars->linked_moby_2 << 8), 1);
+                    moby_set_flag_bit(&g_moby_pool_start_l12[vars->linked_moby_2], 1);
             }
         } else if (second_tracked_object_is_open()) {
             if (IsPointInCuboid(g_second_tracked_object + 0x10, vars->cuboid_index)) {
-                *(s32 *)(rec + 0x78) = 0x80A02020;
+                rec->glow_color = 0x80A02020;
                 moby_set_state(self, 2, -1);
                 if (vars->linked_moby_2 != -1)
-                    moby_set_flag_bit(g_moby_list_start + (vars->linked_moby_2 << 8), 1);
+                    moby_set_flag_bit(&g_moby_pool_start_l12[vars->linked_moby_2], 1);
             }
         }
         break;

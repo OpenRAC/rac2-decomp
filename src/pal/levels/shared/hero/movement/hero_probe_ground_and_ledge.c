@@ -5,8 +5,8 @@
 #include "structs/collision.h"
 
 #include "structs/hero.h"
-extern CollisionHit g_collision_result;
-extern int g_frame_l00_counter MACRO_ADDR;
+extern CollisionHit g_collision_hit_l00;
+extern int g_level_frame_count_l00 MACRO_ADDR;
 extern void ref_L00_002C2DE8_00(void);
 extern int hero_test_reach_blend(float *, float, float);
 extern void hero_build_relative_point(float *, float, float, int, float);
@@ -18,19 +18,19 @@ void hero_probe_ground_and_ledge_pal(void)
     float first[4], second[4], probe[4];
     if (g_hero.tilt_disabled != 0) return;
     ref_L00_002C2DE8_00();
-    if (g_frame_l00_counter % 3 == 0) {
+    if (g_level_frame_count_l00 % 3 == 0) {
         g_hero.wall_probe_distance = 4.0f;
         g_hero.wall_is_crate = 0;
         g_hero.wall_is_moby = 0;
         if (hero_test_reach_blend(&g_hero.wall_probe_distance, 0.7f, 4.0f)) {
-            g_hero.wall_normal_pitch = fast_arc_tan(g_collision_result.normal.f[2], vec_length_xy(g_collision_result.normal.f));
-            if (g_collision_result.moby) {
+            g_hero.wall_normal_pitch = fast_arc_tan(g_collision_hit_l00.normal.f[2], vec_length_xy(g_collision_hit_l00.normal.f));
+            if (g_collision_hit_l00.moby) {
                 g_hero.wall_is_moby = 1;
-                if (moby_is_in_special_class_range(g_collision_result.moby)) g_hero.wall_is_crate = 1;
+                if (moby_is_in_special_class_range(g_collision_hit_l00.moby)) g_hero.wall_is_crate = 1;
             }
         }
     }
-    if (g_frame_l00_counter % 5 == 0) {
+    if (g_level_frame_count_l00 % 5 == 0) {
         int hit;
         float distance, offset;
         g_hero.edge_ahead = 0;
@@ -41,7 +41,7 @@ void hero_probe_ground_and_ledge_pal(void)
         if (second[2] < 0.5f) second[2] = 0.5f;
         distance = 20.0f;
         hit = CollLine(first, second, 2, g_hero.moby, 0);
-        if (hit) distance = fast_vec_dist(first, g_collision_result.point.f);
+        if (hit) distance = fast_vec_dist(first, g_collision_hit_l00.point.f);
         if (!hit || 3.0f < distance) {
             offset = -0.4f;
             do {

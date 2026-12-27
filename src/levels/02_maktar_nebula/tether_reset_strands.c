@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/tether.h"
 
 /* tether_reset_strands is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -40,7 +41,7 @@ extern int g_tether_l02_wave_phase_2 __attribute__((sda));
 /* Sets up the tether strand points the first time it runs, laying them out in
    a straight line and clearing their motion. */
 void tether_reset_strands(Moby *actor) {
-    char *state;
+    TetherVars *state;
     float span[4];
     float stepVec[4];
     int i;
@@ -52,9 +53,9 @@ void tether_reset_strands(Moby *actor) {
         g_tether_l02_state_word = g_tether_reset_value;
         g_tether_strands_dirty = 0;
         g_tether_state_flag = 0;
-        FastVecSub(span, state + 0x30, state + 0x20);
+        FastVecSub(span, state->end, state->start);
         vec_scale_to_length(stepVec, span, g_tether_strand_length * 0.05f);
-        vec_copy(g_tether_strand_points[0], state + 0x20);
+        vec_copy(g_tether_strand_points[0], state->start);
         for (i = 1; i < 20; i++) {
             FastVecAdd(g_tether_strand_points[i], g_tether_strand_points[i - 1], stepVec);
             g_tether_strand_prev_heights[i] = 0;

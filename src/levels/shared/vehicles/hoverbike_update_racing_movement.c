@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "enums/level.h"
 #include "enums/cheat.h"
@@ -16,15 +18,15 @@ extern char ref_L04_00400EE0_00[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_race_time_ticks __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
-extern float g_scratch_direction_quad[];
-extern char g_effect_default_params[] __attribute__((sda));
+extern CollisionHit g_collision_hit_l04;
+extern Vec4 g_zero_vector_l04 __attribute__((sda));
 extern void hoverbike_select_route_point(u8 *, u8 *, int);
 extern void part_spawn_impact_smoke_and_sparks(Vec4 *, int, int, float, float);
 extern void mat_aim_with_spring(void *a0, void *a1, void *a2, void *a3, float f1, float f2, float f3);
 extern int ResolveVehicleMovementCollisions(u8 *, u8 *, u8 *, u8 *, Vec4 *, Vec4 *, Vec4 *, u8 *, int, int *,
                              float, float, float, float, float);
 extern int racer_is_in_jump_window(int a0, int a1, float f12);
-extern void *moby_get_hit(void *, int, int);
+extern Impact *moby_get_hit(void *, int, int);
 extern u8 *debris_spawn(u8 *, int, Vec4 *, u8 *, int, int, float, Vec4 *, char *, float, char *);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
@@ -61,7 +63,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
         float cap;
         set_identity_matrix(matrix[0].f);
         matrix_from_basis_rows(matrix, bike->target->rot_rows);
-        FastVecSub(delta.f, object->position, (float *)bike->target->position);
+        FastVecSub(delta.f, object->position, bike->target->position);
         transform_vector(local_delta.f, delta.f, matrix[0].f);
         side = math_fabs(local_delta.f[0]);
         if (bike->boost_mode == 0 && bike->boost >= 1.0f && side < 1.5f && math_fabs(local_delta.f[1]) >= 1.0f) {
@@ -86,10 +88,10 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
             math_step_value_toward_target((float *)&bike->boost, (float *)(&bike->boost_velocity), bike->boost_target, PER_SEC_SQ(1), PER_SEC_SQ(1), PER_SEC(8));
         }
         if (local_delta.f[1] > 0.0f)
-            FastVecScale(delta.f, (float *)bike->target->rot_rows[1], bike->boost);
+            FastVecScale(delta.f, bike->target->rot_rows[1], bike->boost);
         else
-            FastVecScale(delta.f, (float *)bike->target->rot_rows[1], -bike->boost);
-        FastVecAdd(target_pos.f, (float *)bike->target->position, delta.f);
+            FastVecScale(delta.f, bike->target->rot_rows[1], -bike->boost);
+        FastVecAdd(target_pos.f, bike->target->position, delta.f);
         FastVecScale(delta.f, (float *)(rider + 0x290), 5.0f);
         FastVecAdd(target_pos.f, target_pos.f, delta.f);
         set_identity_matrix(matrix[0].f);
@@ -127,7 +129,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
         matrix_mul_vec3(delta.f, local_offset.f, object->rot_rows);
         FastVecScale((float *)bike->velocity, delta.f, bike->speed_138 / FastVecLength(delta.f));
         bike->velocity[2] = bike->gravity[2];
-        math_approach_with_velocity(&object->rot[2], bike->target->rot[2], (float *)&bike->turn_speed, 0.03f, 0.3f, DEG_PER_SEC(250), 0);
+        math_approach_with_velocity(&object->rot[2], bike->target->rot[2], &bike->turn_speed, 0.03f, 0.3f, DEG_PER_SEC(250), 0);
         if (--bike->route_frames <= 0) hoverbike_select_route_point(object, bike, 0);
     } else {
         int idle = 1;
@@ -183,7 +185,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
             }
             damping = factor * damping;
             if (limit < PER_SEC(DEG(0.1f))) limit = PER_SEC(DEG(0.1f));
-            math_approach_with_velocity(&object->rot[2], heading, (float *)&bike->turn_speed, damping, 0.3f, limit, 0);
+            math_approach_with_velocity(&object->rot[2], heading, &bike->turn_speed, damping, 0.3f, limit, 0);
         }
         if (*(u8 **)(rider + 0x730) == object) speed = *(float *)(rider + 0x30C) + *(float *)(rider + 0x27C);
         if (bike->extra_speed > 0.0f) {
@@ -196,12 +198,12 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
         delta.i[2] = 0;
         if (bike->near_hero != 0) {
             if (bike->knock_frames != 0 && bike->can_crash != 0) {
-                FastVecScale(delta.f, (float *)bike->knock_direction, (float)bike->knock_frames * 0.025f);
-                FastVecSub((float *)bike->velocity, (float *)bike->velocity, delta.f);
+                FastVecScale(delta.f, bike->knock_direction, (float)bike->knock_frames * 0.025f);
+                FastVecSub((float *)bike->velocity, bike->velocity, delta.f);
                 bike->can_crash = 0;
             }
             FastVecScale(delta.f, delta.f, 0.025f);
-            FastVecAdd((float *)bike->velocity, (float *)bike->velocity, delta.f);
+            FastVecAdd((float *)bike->velocity, bike->velocity, delta.f);
             vec_clamp_length((float *)bike->velocity, speed);
         } else {
             *(VecQuad *)bike->velocity = (VecQuad)delta.q;
@@ -209,10 +211,10 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
     }
     if (g_cheats[CHEAT_BIG_HEAD_ENEMIES] != 0) bike->child_turn.scale = 2.5f;
     else bike->child_turn.scale = 1.0f;
-    if ((u8 *)bike->child != 0) joint_turn_update((u8 *)bike->child, &bike->child_turn, 0, 0.08f, 0.5f);
+    if ((u8 *)bike->child != 0) joint_turn_update(bike->child, &bike->child_turn, 0, 0.08f, 0.5f);
     if (!fast_dec_word_timer(&bike->knock_frames)) {
-        FastVecScale(delta.f, (float *)bike->knock_direction, (float)bike->knock_frames * 0.025f);
-        FastVecAdd((float *)bike->velocity, (float *)bike->velocity, delta.f);
+        FastVecScale(delta.f, bike->knock_direction, (float)bike->knock_frames * 0.025f);
+        FastVecAdd((float *)bike->velocity, bike->velocity, delta.f);
         bike->can_crash = 1;
     }
     if (bike->land_frames >= 8) {
@@ -252,7 +254,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
                 }
             } else {
                 if (*(s16 *)&bike->air_frames >= 46) {
-                    FastVecScale(hit.f, (float *)bike->gravity, 0.5f);
+                    FastVecScale(hit.f, bike->gravity, 0.5f);
                     add_vectors(matrix[0].f, hit.f, object->position);
                     burst_velocity.q = *(VecQuad *)bike->gravity;
                     hit.f[2] = object->position[2];
@@ -285,7 +287,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
             fast_dec_word_timer(&bike->land_frames);
             if (bike->land_frames == 0) bike->ramp_phase = 0;
         } else if (bike->in_air == 0) {
-            vec_scale_to_length(up_target.f, g_scratch_direction_quad, 1.0f);
+            vec_scale_to_length(up_target.f, g_collision_hit_l04.normal.f, 1.0f);
             mat_aim_with_spring(object->rot_rows, object->rot, &bike->up_velocity, &up_target, 0.03f, 0.3f, 0.0f);
         } else {
             vec_build_spherical_offset(up_target.f, 1.0f, FastAddRotations(object->rot[2], PI), DEG(50));
@@ -304,7 +306,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
     bike->sink = bike->gravity[2];
     crash_result = ResolveVehicleMovementCollisions(object, object->position, bike->velocity, bike->gravity, &hit, &crash_velocity, &up_target, &bike->ground_hit, 0, &flag,
                                speed, limit, bike->cap, bike->height, bike->radius);
-    if (crash_result != 0 && bike->near_hero != 0) FastVecScale((float *)bike->velocity, (float *)bike->velocity, 0.85f);
+    if (crash_result != 0 && bike->near_hero != 0) FastVecScale((float *)bike->velocity, bike->velocity, 0.85f);
     if (flag != 0)
         bike->crash_count = bike->crash_count + 1;
     else
@@ -330,7 +332,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
     switch (crash_result) {
     case 1: {
         float hit_angle = FastAddRotations(fast_arc_tan(hit.f[0] - object->position[0], hit.f[1] - object->position[1]), PI);
-        math_approach_with_velocity(&object->rot[2], hit_angle, (float *)&bike->turn_speed, 0.011f, 0.3f, 6.0f, 0);
+        math_approach_with_velocity(&object->rot[2], hit_angle, &bike->turn_speed, 0.011f, 0.3f, 6.0f, 0);
         if ((u8 *)bike->child != 0) {
             int hit_side;
             hit_angle = fast_subtract_rotations(object->rot[2], fast_arc_tan(hit.f[0] - object->position[0], hit.f[1] - object->position[1]));
@@ -343,7 +345,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
             } else {
                 bike->was_bumped = 30;
                 bike->hit_side = hit_side;
-                anim_start_blended((u8 *)bike->child, hit_side, 3, 3);
+                anim_start_blended(bike->child, hit_side, 3, 3);
             }
         }
         if (hit.f[2] > 0.0f) {
@@ -353,7 +355,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
         break;
     }
     case 2: {
-        FastVecAdd(matrix[0].f, object->position, (float *)bike->velocity);
+        FastVecAdd(matrix[0].f, object->position, bike->velocity);
         object->state_time = 0;
         object->state = 3;
         bike->near_hero = 0;
@@ -363,19 +365,19 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
         FastVecScale(crash_velocity.f, crash_velocity.f, math_random_float_range(0.7f, 1.0f));
         vec_build_spherical_offset(matrix[1].f, PER_SEC(5), math_random_angle(), math_random_float_range(DEG(45), DEG(90)));
         add_vectors(matrix[2].f, matrix[1].f, crash_velocity.f);
-        debris_spawn(object, 0xB3D, matrix, object->rot, 0, 0, 0.0f, &matrix[1], g_effect_default_params, 0.1f, g_effect_default_params);
+        debris_spawn(object, 0xB3D, matrix, object->rot, 0, 0, 0.0f, &matrix[1], &g_zero_vector_l04, 0.1f, &g_zero_vector_l04);
         vec_build_spherical_offset(matrix[1].f, PER_SEC(5), math_random_angle(), math_random_float_range(DEG(45), DEG(90)));
         add_vectors(matrix[2].f, matrix[1].f, crash_velocity.f);
-        debris_spawn(object, 0xB3E, matrix, object->rot, 0, 0, 0.0f, &matrix[1], g_effect_default_params, 0.1f, g_effect_default_params);
+        debris_spawn(object, 0xB3E, matrix, object->rot, 0, 0, 0.0f, &matrix[1], &g_zero_vector_l04, 0.1f, &g_zero_vector_l04);
         vec_build_spherical_offset(matrix[1].f, PER_SEC(5), math_random_angle(), math_random_float_range(DEG(45), DEG(90)));
         add_vectors(matrix[2].f, matrix[1].f, crash_velocity.f);
-        debris_spawn(object, 0xB3F, matrix, object->rot, 0, 0, 0.0f, &matrix[1], g_effect_default_params, 0.0f, g_effect_default_params);
+        debris_spawn(object, 0xB3F, matrix, object->rot, 0, 0, 0.0f, &matrix[1], &g_zero_vector_l04, 0.0f, &g_zero_vector_l04);
         vec_build_spherical_offset(matrix[1].f, PER_SEC(5), math_random_angle(), math_random_float_range(DEG(45), DEG(90)));
         add_vectors(matrix[2].f, matrix[1].f, crash_velocity.f);
-        debris_spawn(object, 0xB40, matrix, object->rot, 0, 0, 0.0f, &matrix[1], g_effect_default_params, 0.1f, g_effect_default_params);
+        debris_spawn(object, 0xB40, matrix, object->rot, 0, 0, 0.0f, &matrix[1], &g_zero_vector_l04, 0.1f, &g_zero_vector_l04);
         vec_build_spherical_offset(matrix[1].f, PER_SEC(5), math_random_angle(), math_random_float_range(DEG(45), DEG(90)));
         add_vectors(matrix[2].f, matrix[1].f, crash_velocity.f);
-        debris_spawn(object, 0xB40, matrix, object->rot, 0, 0, 0.0f, &matrix[1], g_effect_default_params, 0.1f, g_effect_default_params);
+        debris_spawn(object, 0xB40, matrix, object->rot, 0, 0, 0.0f, &matrix[1], &g_zero_vector_l04, 0.1f, &g_zero_vector_l04);
         object->flags = (object->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xFBFF;
         SpawnExplosion(matrix, 0.42f, 0, 4, 4, 4, 8, 4, 0, 1, 0, 0, 0, 20.0f);
         if ((u8 *)bike->child != 0) bike->child->flags |= 0x41;

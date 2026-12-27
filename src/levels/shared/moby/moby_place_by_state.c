@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "enums/level.h"
 #include "structs/pad.h"
 #include "pvars/portal.h"
@@ -25,9 +28,7 @@ extern float g_billboard_quad_size_b __attribute__((sda));
 
 extern char *g_arena_challenge_table_2[1] __attribute__((sda));
 
-
 extern int arena_get_challenge_save_index(int);
-
 
 extern unsigned char g_game_flag_table[0x100];
 
@@ -40,10 +41,6 @@ void moby_place_by_state(Moby *object) {
         gfx_l00_draw_billboard_quad(object->position, g_billboard_quad_texture, g_billboard_quad_size_b, g_billboard_quad_param_c);
 }
 
-#ifndef RAC2_T_TI128_L02
-#define RAC2_T_TI128_L02
-#endif
-
 extern float g_spark_direction_scale __attribute__((sda));
 
 extern float g_spark_facing_threshold __attribute__((sda));
@@ -54,8 +51,7 @@ extern float g_spark_fade_param_a __attribute__((sda));
 
 extern float g_spark_fade_param_b __attribute__((sda));
 
-extern char g_camera_l02_position[];
-
+extern CameraSystem g_camera_l02;
 
 /* The second declaration of the kind's helper in this unit: it takes the packed
    word where the call above takes a pointer. */
@@ -75,7 +71,7 @@ void part_spawn_fading_spark(void *owner)
 
     FastVecScale(&spawn_point, direction, g_spark_direction_scale);
     FastVecAdd(&spawn_point, &spawn_point, object->position);
-    FastVecSub(&to_camera, g_camera_l02_position, object->position);
+    FastVecSub(&to_camera, g_camera_l02.pos, object->position);
     vec_scale_to_length(&to_camera, &to_camera, 1.0f);
     dot = FastVecDot(&to_camera, direction);
     if (g_spark_facing_threshold < dot) {
@@ -138,9 +134,8 @@ int moby_compute_scaled_entry_value_shifted(int entry) {
     return FloatToInt(value) << 5;
 }
 
-
 /* The level's 0x80-byte placement records, whose direction sits at +0x30. */
-extern char *g_matrix_l02_record_table;
+extern Cuboid *g_cuboids_l02;
 
 /* Aligns the actor with the record its state names: the -1 case builds a direction from the
    +0x1F0 axis and the +0x340 vector and picks the 1.5-scaled or negated one by the sign of the
@@ -168,11 +163,11 @@ int moby_compute_aligned_direction(Moby *object, char *output)
         }
     } else {
         FastVecSub((float *)&scratch, pvars->aim.position,
-                      (float *)(g_matrix_l02_record_table + (pvars->home_cuboid << 7) + 0x30));
+                      (float *)g_cuboids_l02[pvars->home_cuboid].position);
         result = 1;
         vec_set_length_xy((char *)&scratch, (char *)&scratch,
-                      FastVecLength(g_matrix_l02_record_table + (pvars->home_cuboid << 7)));
-        FastVecAdd(output, &scratch, g_matrix_l02_record_table + (pvars->home_cuboid << 7) + 0x30);
+                      FastVecLength(&g_cuboids_l02[pvars->home_cuboid]));
+        FastVecAdd(output, &scratch, g_cuboids_l02[pvars->home_cuboid].position);
         FastVecSub((float *)&axis, output, object->position);
         if (!(0.0f <= FastVecDot(&axis, object->rot_rows[1])))
             result = 0;
@@ -182,13 +177,13 @@ int moby_compute_aligned_direction(Moby *object, char *output)
     return result;
 }
 
-extern char *g_moby_l02_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern unsigned char g_game_flag_table[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
-extern unsigned char g_message_queue[];
+extern RequestQueue g_request_queue_l02;
 extern void moby_call_helper_two_one(void);
 extern void game_set_stored_value_pair(void (*)(void), void *);
 
@@ -210,7 +205,7 @@ void portal_update(Moby *obj) {
         level_row = g_current_map_index[0] << 4;
         vars->is_done = g_moby_group_flags[obj->mission + level_row] >> 7;
         if (g_moby_group_flags[obj->mission + level_row] & 0x80) {
-            if (vars->linked_moby) moby_set_flag_bit(g_moby_l02_pool + (vars->linked_moby << 8), 1);
+            if (vars->linked_moby) moby_set_flag_bit(&g_moby_pool_start_l02[vars->linked_moby], 1);
         }
         if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && g_game_flag_table[0x71] == 26) {
             state_set_flag_one();
@@ -247,10 +242,10 @@ void portal_update(Moby *obj) {
         }
         if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && (g_moby_group_flags[0x1a0 + obj->mission] & 0x80)) {
             if (g_map_visited_flags[4]) return;
-            if (req_push_queue(g_message_queue, 0xa7)) {
-                req_push_queue(g_message_queue, 4);
-                req_push_queue(g_message_queue, 0xa8);
-                req_launch_queued(g_message_queue);
+            if (req_push_queue(&g_request_queue_l02, 0xa7)) {
+                req_push_queue(&g_request_queue_l02, 4);
+                req_push_queue(&g_request_queue_l02, 0xa8);
+                req_launch_queued(&g_request_queue_l02);
                 game_set_stored_value_pair(moby_call_helper_two_one, obj);
                 g_hero.vent_updraft = 0;
                 moby_mark_flag_and_append_to_list(4);

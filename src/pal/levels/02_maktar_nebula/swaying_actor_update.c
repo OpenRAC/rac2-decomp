@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -6,12 +8,12 @@
 
 #include "structs/moby.h"
 #include "structs/impact.h"
-extern char g_camera_l02_position;
+extern CameraSystem g_camera_l02;
 extern void enemy_attach_turn_child_parts_pal(float, void *, void *, int, void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void actor_tear_down_pal(char *);
 extern void actor_update_loop_effect(char *);
-extern char g_zero_l02_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
 typedef struct {
     u8 pad0[0x18];
     char *p18;
@@ -55,7 +57,6 @@ typedef struct {
     u8 x4DC[0xE];
     short s4EA;
 } St;
-extern u8 g_actor_match_key;
 
 /* Update with a lazy start: the first call (state byte +0x20 still 0) sets the actor up (a random
    sway angle of 15 to 40 degrees, either sign, two random bytes from 15 and 12, its speed and
@@ -96,13 +97,13 @@ void swaying_actor_update_pal(Moby *moby) {
         actor_tear_down_pal(moby);
     }
     if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, &g_camera_l02_position) < 24.0f) {
+        if (fast_vec_dist(moby->position, g_camera_l02.pos) < 24.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 0x16;
         }
     }
     state->f4BC = FastAddRotations(state->f4BC, state->f4CC * DEG(1));
-    enemy_attach_turn_child_parts_pal(state->f4BC, moby, state->x4C0, 1, g_zero_l02_vector);
+    enemy_attach_turn_child_parts_pal(state->f4BC, moby, state->x4C0, 1, &g_zero_vector_l02);
     group_sync_counter(moby, state->x4DC);
     if (moby->in_view != 0 && moby->state >= 3) {
         Impact *hit_slot = moby_get_hit(moby, 0x10000, 1);

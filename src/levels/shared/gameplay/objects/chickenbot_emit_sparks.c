@@ -4,9 +4,9 @@
 #include "game/render.h"
 #include "structs/moby.h"
 
-extern char *g_moby_l02_pool __attribute__((sda));
-extern char *g_entity_group_lists[];
-extern int g_group_max_index __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
+extern char *g_moby_group_lists_l02[];
+extern int g_moby_group_count_l02 __attribute__((sda));
 
 typedef struct L02PairWordB {
     int a;
@@ -39,7 +39,7 @@ void chickenbot_emit_sparks(Moby *owner)
 
     if (owner->group == 0xFF)
         return;
-    group_list = (unsigned short *)g_entity_group_lists[owner->group];
+    group_list = (unsigned short *)g_moby_group_lists_l02[owner->group];
     if (group_list == 0)
         return;
     *(VecQuad *)&offset = 0;
@@ -47,10 +47,10 @@ void chickenbot_emit_sparks(Moby *owner)
     offset.z = 0.1f;
     offset.w = 1.0f;
     spark_colors = g_chickenbot_spark_params;
-    entry = (unsigned short *)g_entity_group_lists[owner->group];
-    while (owner->group != 0xFF && owner->group <= g_group_max_index && entry != 0 &&
-           ((entry != 0 && (short)entry[-1] >= 0) || entry == (unsigned short *)g_entity_group_lists[owner->group])) {
-        bot = (Moby *)(g_moby_l02_pool + ((*entry & 0x7FFF) << 8));
+    entry = (unsigned short *)g_moby_group_lists_l02[owner->group];
+    while (owner->group != 0xFF && owner->group <= g_moby_group_count_l02 && entry != 0 &&
+           ((entry != 0 && (short)entry[-1] >= 0) || entry == (unsigned short *)g_moby_group_lists_l02[owner->group])) {
+        bot = &g_moby_pool_start_l02[*entry & 0x7FFF];
         if (bot == 0)
             break;
         if (bot->in_view != 0 && bot->oclass == MOBY_CLASS_MEGACORP_CHICKENBOT && bot->state != MOBY_FREE && bot->state != MOBY_DELETED) {

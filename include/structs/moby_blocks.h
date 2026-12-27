@@ -346,7 +346,7 @@ typedef struct MobyBlocks {
     /* 0x08 */ MobyRide *ride;
     /* 0x0C */ AimTarget *aim;
     /* 0x10 */ HitReaction *reaction;
-    /* 0x14 */ void *unk_14;
+    /* 0x14 */ struct FlightMotion *flight;
     /* 0x18 */ MoveController *move;
     /* 0x1C */ BreakableParts *parts;
 } MobyBlocks;

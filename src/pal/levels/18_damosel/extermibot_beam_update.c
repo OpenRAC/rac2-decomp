@@ -10,14 +10,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
 extern void part_spawn_large_spark_smoke_pal(char *,int);
-extern CollisionHit g_hero_ground_hit;
-extern int g_frame_l18_counter __attribute__((sda));
-typedef struct {
- u8 pad[0x7e4]; u8 *attached; u8 gap[0x1c]; s16 timer, mode;
-} DamoselBeamState;
+extern CollisionHit g_collision_hit_l18;
+extern int g_level_frame_count_l18 __attribute__((sda));
 
 /* Runs the Extermibot's electric beam: it charges, shoots out to the target, sticks to what it hits, and then pulls back. It also throws sparks where the beam lands. (PAL: 50 Hz timings) */
 void extermibot_beam_update_pal(Moby *obj) {
@@ -25,7 +21,7 @@ void extermibot_beam_update_pal(Moby *obj) {
  struct { float direction[4] __attribute__((aligned(16))); int owner,mode; u8 type,flags;u16 id; float distance;int enabled; } hit;
  ExtermibotVars *vars=obj->pvars;
  u8 *other;float frac;
- moby_transform_joint_to_world((void *)vars->child_7C8,0,beam_start);moby_transform_joint_to_world((void *)vars->child_7C8,1,beam_end);vars->cable_progress=0;
+ moby_transform_joint_to_world(vars->child_7C8,0,beam_start);moby_transform_joint_to_world(vars->child_7C8,1,beam_end);vars->cable_progress=0;
  switch(vars->cable_phase) {
  case 0:
   qcopy(vars->cable_start,beam_start);qcopy(vars->cable_end,beam_end);qcopy(vars->cable_target,beam_end);qcopy(vars->cable_origin,beam_start);
@@ -49,7 +45,7 @@ void extermibot_beam_update_pal(Moby *obj) {
    }
    vars->cable_frames=0;vars->cable_phase=2;
    if(!snd_is_voice_playing_for_owner(obj,vars->voice_slot))vars->voice_slot=PlayMobySound(1,4,obj);
-   if((void *)vars->target_7BC)qcopy(target,vars->target_7BC->position);else qcopy(target,vars->aim.position);
+   if(vars->target_7BC)qcopy(target,vars->target_7BC->position);else qcopy(target,vars->aim.position);
   } else vars->cable_progress=IntToFloat(vars->cable_frames)/IntToFloat(5);
   break;
  case 2:
@@ -66,10 +62,10 @@ void extermibot_beam_update_pal(Moby *obj) {
    hit.type=5;hit.flags=3;hit.id=(u16)obj->oclass;
    if(CollLine(vars->cable_start,vars->cable_end,0,obj,&hit)) {
     part_spawn_large_spark_smoke_pal(vars->cable_end,15);qcopy(vars->cable_goal,vars->cable_end);vars->cable_frames=0;
-    if(g_hero_ground_hit.moby) {
-     float *point=g_hero_ground_hit.point.f;
+    if(g_collision_hit_l18.moby) {
+     float *point=g_collision_hit_l18.point.f;
      u8 *attached;
-     vars->cable_phase=3;attached=g_hero_ground_hit.moby;vars->attached=attached;
+     vars->cable_phase=3;attached=g_collision_hit_l18.moby;vars->attached=attached;
      qcopy(vars->cable_end,point);qcopy(vars->attached_position,attached+0x10);
     } else vars->cable_phase=4;
    }
@@ -79,11 +75,11 @@ void extermibot_beam_update_pal(Moby *obj) {
   qcopy(vars->cable_start,beam_start);qcopy(vars->cable_target,beam_end);
   if(vars->cable_frames<43 && (other=vars->attached) && other[0x20]!=254 && other[0x20]!=253) {
    FastVecSub(dir,other+0x10,vars->attached_position);FastVecAdd(vars->cable_end,vars->cable_end,dir);
-   qcopy(vars->cable_origin,vars->cable_end);qcopy(vars->attached_position,((u8 *)vars->attached)+0x10);
-   if((g_frame_l18_counter&15)==(((int)obj>>8)&15))part_spawn_large_spark_smoke_pal(vars->cable_end,1);
+   qcopy(vars->cable_origin,vars->cable_end);qcopy(vars->attached_position,(vars->attached)+0x10);
+   if((g_level_frame_count_l18&15)==(((int)obj>>8)&15))part_spawn_large_spark_smoke_pal(vars->cable_end,1);
   } else {
-   DamoselBeamState *state=(DamoselBeamState *)vars;
-   state->attached=0;state->mode=4;state->timer=0;
+   ExtermibotVars *state=vars;
+   state->attached=0;state->cable_phase=4;state->cable_frames=0;
   }
   break;
  case 4:

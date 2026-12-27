@@ -8,13 +8,12 @@ extern void mpeg_wait_ipu_idle(void *);
 
 extern int mpeg_read_bits(void *, int);
 
-extern void mpeg_send_ipu_command(char *, unsigned int);
 
 extern void mpeg_read_quant_matrix_extension(void *);
 
-extern char r1_D_001539E8[];
+extern char chroma_intra_matrix_error_message[];
 
-extern char r1_D_00153A10[];
+extern char str_mpeg_load_chroma_non_intra_qm[];
 
 extern void mpeg_read_picture_display_extension(void *);
 
@@ -23,19 +22,17 @@ extern void mpeg_skip_copyright_extension(void *);
 
 extern int mpeg_decode_picture(void *);
 
-extern char r1_D_00153A40[];
+extern char odd_field_picture_count_error_message[];
 
-extern char r1_D_00153A60[];
+extern char unknown_picture_structure_error_message[];
 
-extern void r1_func_00129E30();
+extern void mpeg_output_picture();
 
-extern void r1_func_00129F40();
+extern void mpeg_output_field_pair();
 
-extern char r1_D_00153A80[];
+extern char str_mpeg_buffer_too_small_fmt[];
 
-extern void r1_func_00116248_4(void *, char *, int, int) __asm__("r1_func_00116248");
 
-extern void r1_func_0012C468_a(void *, void *) __asm__("r1_func_0012C468");
 
 /* rac1-decomp src/core/00125630.c: func_001292E0 */
 /* quantMatrixExtension (libmpeg.a:mpc.o): ISO/IEC 13818-2 6.2.3.2
@@ -45,7 +42,7 @@ extern void r1_func_0012C468_a(void *, void *) __asm__("r1_func_0012C468");
  * (waitIpuIdle, sendIpuCommand(0x50000000 / 0x58000000), waitIpuIdle) when
  * load_intra/non_intra_quantizer_matrix is set, storing the flag at
  * +0x840/+0x844 either way. The chroma variants aren't hardware-supported:
- * setting either just logs a warning through r1_func_0012C468.
+ * setting either just logs a warning through mpeg_report_error.
  */
 /* Reads the quantizer matrix flags of an MPEG video header and tells the video chip to load the matrices. */
 void mpeg_read_quant_matrix_extension(void *decoder) {
@@ -69,18 +66,18 @@ void mpeg_read_quant_matrix_extension(void *decoder) {
     }
 
     if (mpeg_read_bits(dec, 1) != 0) {    /* load_chroma_intra_quantizer_matrix */
-        r1_func_0012C468(dec, r1_D_001539E8);
+        mpeg_report_error(dec, chroma_intra_matrix_error_message);
     }
 
     if (mpeg_read_bits(dec, 1) != 0) {    /* load_chroma_non_intra_quantizer_matrix */
-        r1_func_0012C468(dec, r1_D_00153A10);
+        mpeg_report_error(dec, str_mpeg_load_chroma_non_intra_qm);
     }
 }
 
 /* rac1-decomp src/core/00125630.c: func_001293A8 */
 /* Reads the display offsets of an MPEG picture header into the video decoder. */
 void mpeg_read_picture_display_extension(void *decoder_arg) {
-    MpegDecoder *dec = (MpegDecoder *)decoder_arg;
+    MpegDecoder *dec = decoder_arg;
     int offset_count;
     int i;
 
@@ -132,9 +129,9 @@ void mpeg_skip_copyright_extension(void *decoder) {
 /* rac1-decomp src/core/00125630.c: func_00129530 */
 /*
  * Decoder state step: if the picture state (s+0x174) is 3 and s+0x120 is
- * set, report r1_D_00153A40 through r1_func_0012C468, clear s+0x120 and re-read
+ * set, report odd_field_picture_count_error_message through mpeg_report_error, clear s+0x120 and re-read
  * the state; pick the target pointer by state (3 -> +0x1C0, 1 -> +0x1D0,
- * 2 -> +0x1E0, anything else -> +0x1C0 plus a r1_D_00153A60 report; the
+ * 2 -> +0x1E0, anything else -> +0x1C0 plus a unknown_picture_structure_error_message report; the
  * field is a POINTER, the target of the final +0x28 write); then
  * r = mpeg_decode_picture(s), and if r, target->+0x28 = 1. Exact under both
  * compilers.
@@ -155,7 +152,7 @@ int mpeg_decode_picture_data(void *decoder) {
     int result;
 
     if (state == 3 && dec->second_field != 0) {
-        r1_func_0012C468(dec, r1_D_00153A40);
+        mpeg_report_error(dec, odd_field_picture_count_error_message);
         dec->second_field = 0;
         state = dec->picture_structure;
     }
@@ -171,7 +168,7 @@ int mpeg_decode_picture_data(void *decoder) {
         break;
     default:
         target = dec->ref_images[2];
-        r1_func_0012C468(dec, r1_D_00153A60);
+        mpeg_report_error(dec, unknown_picture_structure_error_message);
         break;
     }
     result = mpeg_decode_picture(dec);
@@ -185,25 +182,26 @@ int mpeg_decode_picture_data(void *decoder) {
 /* Decodes the pending MPEG picture into its frame buffer and advances the decoder state. */
 void mpeg_finish_picture_decode(void *decoder, int slice_count, int do_decode) {
     MpegDecoder *dec = decoder;
-    int buf_a, buf_b;
+    MpegRefImage *buf_a;
+    MpegRefImage *buf_b;
 
     if (do_decode != 0) {
         if (dec->picture_structure == MPEG_FRAME_PICTURE) {
             if (dec->picture_coding_type == MPEG_PICTURE_B) {
-                buf_a = (int)dec->ref_images[3];
+                buf_a = dec->ref_images[3];
             } else {
-                buf_a = (int)dec->ref_images[0];
+                buf_a = dec->ref_images[0];
             }
-            r1_func_00129E30(dec, buf_a, slice_count - 1);
+            mpeg_output_picture(dec, (int)buf_a, slice_count - 1);
         } else {
             if (dec->picture_coding_type == MPEG_PICTURE_B) {
-                buf_a = (int)dec->ref_images[7];
-                buf_b = (int)dec->ref_images[11];
+                buf_a = dec->ref_images[7];
+                buf_b = dec->ref_images[11];
             } else {
-                buf_a = (int)dec->ref_images[4];
-                buf_b = (int)dec->ref_images[8];
+                buf_a = dec->ref_images[4];
+                buf_b = dec->ref_images[8];
             }
-            r1_func_00129F40(dec, buf_a, buf_b, slice_count - 1);
+            mpeg_output_field_pair(dec, (int)buf_a, (int)buf_b, slice_count - 1);
         }
     }
     if (dec->replacement_pts_state == 1) {
@@ -320,11 +318,11 @@ int mpeg_prepare_frame_buffers(MpegDecoder *p, int swap_buffers) {
    request (+0xE0 non-zero) has to fit both the byte budget at +0xDC and
    the entry budget at +0xE0; an unsized one has to fit width * height
    against +0xE4. On a refusal, format the two figures into the message
-   at r1_D_00153A80 and report it. Returns whether it fits. */
+   at str_mpeg_buffer_too_small_fmt and report it. Returns whether it fits. */
 /* Checks that a picture fits in the decoder memory and reports an error if not. */
 int mpeg_check_picture_fits_heap(void *decoder, void *picture) {
     char buf[0x100];
-    MpegDecoder *dec = (char *)decoder;
+    MpegDecoder *dec = decoder;
     MpegRefImage *pic = picture;
     int budget = dec->out_max_height;
     int fits;
@@ -336,9 +334,9 @@ int mpeg_check_picture_fits_heap(void *decoder, void *picture) {
         fits = dec->out_max_size >= pic->mb_width * pic->mb_height;
     }
     if (fits == 0) {
-        r1_func_00116248_4(buf, r1_D_00153A80, pic->width,
+        sprintf(buf, str_mpeg_buffer_too_small_fmt, pic->width,
                         pic->height);
-        r1_func_0012C468_a(decoder, buf);
+        mpeg_report_error(decoder, buf);
     }
     return fits;
 }

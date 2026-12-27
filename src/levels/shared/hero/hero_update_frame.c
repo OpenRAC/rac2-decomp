@@ -12,7 +12,7 @@
 
 /* The float the frame publishes, and its source in the level's literal pool, read through
    $gp. The published one is materialised absolutely in the retail bytes. */
-extern float g_big_head_clank_scale __attribute__((sda));
+extern float g_hero_float_param_l00 __attribute__((sda));
 extern float g_hero_frame_float __attribute__((nosda));
 
 extern void func_2ACA08(void);
@@ -24,7 +24,7 @@ extern void func_2CB3A8(void);
    The closing tail always runs, from the hero position block. */
 void hero_l00_update_frame(void)
 {
-    char *hero;
+    HeroMotion *hero;
 
     AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
@@ -52,7 +52,7 @@ void hero_l00_update_frame(void)
     if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         int record;
 
-        g_hero_frame_float = g_big_head_clank_scale;
+        g_hero_frame_float = g_hero_float_param_l00;
         UpdateHeroGlowAndExtraManipulators();
         UpdateHeroJointEffect();
         hero_update_held_object();
@@ -68,5 +68,5 @@ void hero_l00_update_frame(void)
     hero = &g_hero.motion;
     coll_clear_map_bits_around_pos(hero);
     UpdateHeroMobyProbedHeightBounds();
-    light_moby_from_zones(*(void **)(hero + 0x2210));
+    light_moby_from_zones(*(void **)((u8 *)hero + 0x2210));
 }

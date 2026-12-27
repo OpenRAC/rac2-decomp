@@ -30,10 +30,10 @@ void projectile_update_orientation_pal(Moby *object)
     char *position = object->position;
     char *offset = &vars->unk_10;
 
-    vec_scale_to_length((char *)quat, vars->unk_30, 1.0f);
+    vec_scale_to_length(quat, vars->unk_30, 1.0f);
     math_build_axis_angle_quat(quat, quat, vars->angle);
     FastVecScale(offset, vars, vars->unk_50);
-    vec_rotate_by_quaternion(offset, offset, (char *)quat);
+    vec_rotate_by_quaternion(offset, offset, quat);
     vars->unk_20[0] = -vars->unk_10;
     vars->unk_20[1] = -vars->unk_14;
     vars->unk_20[2] = -vars->unk_18;

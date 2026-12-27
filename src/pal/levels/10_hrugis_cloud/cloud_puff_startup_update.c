@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/point_light.h"
 #include "pal_units.h"
 #include "game/particles.h"
 #include "game/render.h"
@@ -7,8 +9,6 @@
 #include "structs/moby.h"
 extern int g_cloud_puff_index __attribute__((sda));
 extern u8 g_cloud_puff_data[];
-extern u8 *g_spot_record_table;
-extern u8 g_cloud_puff_table[];
 
 /* Two-state start-up for a cloud puff: state 0 lays the record at +0x10 out (position
    reset, colour limits, the builder call, its handle in the $gp variable), and states 0

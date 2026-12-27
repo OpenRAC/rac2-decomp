@@ -55,7 +55,7 @@ void volume_camera_swing_pal(char *volume) {
     FollowCamSnap *snap;
     FollowCamReset *reset;
     FollowCamBlock *follow_copy;
-    char *hero_pos;
+    HeroMotion *hero_pos;
     f32 zero;
     s32 at_end;
     f32 total;
@@ -69,7 +69,7 @@ void volume_camera_swing_pal(char *volume) {
     if (params->type == 6 && FOLLOW_CAM_STATE(((Camera *)g_swing_follow_camera_ptr))->tail.mode != 0) {
         return;
     }
-    if (cam_is_hero_in_volume((void *)cam) == 0) {
+    if (cam_is_hero_in_volume(cam) == 0) {
         goto stop;
     }
     if (cam_claim_request_slot(cam) <= 0) {
@@ -150,7 +150,7 @@ stop:
         }
         follow_camera_no_pull_back();
     } else if (params->type == 1 || params->type == 7 || params->type == 10 || params->type == 9) {
-        PadState *pad = (PadState *)&g_pad_state;
+        PadState *pad = &g_pad_state;
         if (pad->analog[0] != 0.0f || pad->analog[1] != 0.0f) {
             params->timer = 167;
         }

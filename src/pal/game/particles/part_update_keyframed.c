@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/moby.h"
@@ -23,9 +24,7 @@ extern int func_00282978_9(char *p);
 
 extern void func_002B9180_13(char *self);
 
-
 extern int func_00283CF0_6(float f);
-
 
 typedef struct { unsigned int f0, f4, f8, f12, f16, f20; } T;
 
@@ -37,22 +36,6 @@ struct T {
     float e;
 };
 
-#ifndef RAC2_T_S16_F570CFB4B
-#define RAC2_T_S16_F570CFB4B
-#endif
-
-#ifndef RAC2_T_OBJ_F7CACD225
-#define RAC2_T_OBJ_F7CACD225
-#endif
-
-#ifndef RAC2_T_VEC16_F9A4B4D8B
-#define RAC2_T_VEC16_F9A4B4D8B
-#endif
-
-#ifndef RAC2_T_V4_FC3CB9262
-#define RAC2_T_V4_FC3CB9262
-#endif
-
 /* Advances one object: the halfword at offset 10 is capped at 12 and, when the
    sub-object's float at 0x30 is below the object's float at 0x18, the word at
    offset 4 is cleared; the packed byte in that word is then rescaled by the
@@ -61,7 +44,6 @@ struct T {
    motion triple and the last pair of floats is written back from the angle
    kept in the sub-object. */
 extern void *part_spawn_ripple(void *, float, void *, float, int);
-extern float g_camera_eye_state[];
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
 /* Updates one byte-addressed object by packing a converted short-ratio value with three bytes, applying the bound helper sequence to three stored floats, and accumulating one byte and one float. */
@@ -70,15 +52,9 @@ extern unsigned char *g_part_tex_drifting;
 
 void *part_spawn_ripple(void *position, float size, void *owner, float spin, int color);
 
-
 /* Tests the halfword at offset 10 through a helper; on zero it stores a scaled int at offset 4 and a 210000.0f-scaled interpolation of two floats at offset 12, otherwise calls a second helper. */
 /* Move a particle while tweening its size and alpha, then apply gravity. */
 extern int coll_process_hit(float, void *, int, int, int);
-
-
-#ifndef RAC2_T_VEC16_F5621621C
-#define RAC2_T_VEC16_F5621621C
-#endif
 
 /* Updates one object: it copies its vector into a local, adds the two motion
    floats and hands the result with the motion's third float to a helper, then
@@ -161,7 +137,6 @@ void part_update_keyframed_pal(char *self)
    then places the emitter at the moby (or at its joint, pulled 0.4 of the way toward
    the camera). A dead or dying moby (state 0xFE/0xFD) or none lets the emitter finish
    and frees it. */
-extern float g_camera_eye_state[];
 extern int color_decrease_alpha(void *, int);
 
 /* Follows the particle's target (or one of its joints): the alpha fades towards the limit

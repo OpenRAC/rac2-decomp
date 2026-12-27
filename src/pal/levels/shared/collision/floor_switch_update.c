@@ -14,7 +14,7 @@ extern int g_current_map_index __attribute__((sda));
 /* Flag bytes indexed by level * 16 + owner; 3-bit counters indexed by level * 1024, two per byte. */
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
-extern char *g_floor_l09_switch_player;
+extern char *g_hud_timer_a_state_l09;
 extern char *g_floor_l09_switch_player_2;
 
 typedef struct TriggerState { float angle; int enabled; } TriggerState;
@@ -77,7 +77,7 @@ activate:
         }
 proximity:
         if (trigger_state->enabled) {
-            player = g_floor_l09_switch_player;
+            player = g_hud_timer_a_state_l09;
             if (!player) {
                 player = g_floor_l09_switch_player_2;
                 if (!player) return;

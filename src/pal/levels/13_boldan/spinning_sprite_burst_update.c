@@ -8,7 +8,7 @@
 #include "pvars/spinning_sprite_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float g_default_l13_effect_vector;
+extern float g_zero_vector_l13;
 extern void *part_spawn_object_following_effect(void *, char *, s32, s32, float, float, s32, s32, s32, s32);
 extern void part_spawn_scaled_bolts_pal(char *, s32, float);
 extern char *SpawnExplosion_pal(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -45,7 +45,7 @@ void spinning_sprite_burst_update_pal(Moby *obj)
             i--;
             obj->rot[2] = FastAddRotations(obj->rot[2], (PI / 2));
             euler_rotation_basis(pos, rot);
-            part_spawn_masked_debris_pal(obj, 0xF, &g_default_l13_effect_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris_pal(obj, 0xF, &g_zero_vector_l13, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             obj->parts_left = 0;
         } while (i >= 0);
         DeleteMoby(obj);

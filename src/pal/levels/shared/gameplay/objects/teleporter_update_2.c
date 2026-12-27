@@ -33,8 +33,8 @@ extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
 extern void load_scene_chunk_pal(int,int);
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
-extern int g_teleporter_state __attribute__((sda));
-extern u8 *g_moby_l02_pool MACRO_ADDR;
+extern int g_notice_owner_l02 __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 MACRO_ADDR;
 extern float g_teleporter_orbit_speed __attribute__((sda));
 extern float g_teleporter_orbit_accel __attribute__((sda));
 extern float g_teleporter_orbit_rate_limit __attribute__((sda));
@@ -77,8 +77,8 @@ void teleporter_l02_update_pal(Moby *object)
         if(state->primary!=-1 && g_hero.ground_moby==object) {
             if(g_hero.air_frames) break;
             hud_show_message_for_state_pal(object);
-            if((g_pad_state.pressed&PAD_TRIANGLE) && g_teleporter_state==11) {
-                PlayMobySound(0,0,(char *)object);
+            if((g_pad_state.pressed&PAD_TRIANGLE) && g_notice_owner_l02==11) {
+                PlayMobySound(0,0,object);
                 object->state=2;state->rateA=0;state->rateB=0;
                 hero_start_target_state((VecQuad *)object->position,0,object->rot[2]);
                 coll_sweep_from_object(object,1.5f,object->position,0x10000,20.0f,1.0f,0,1,0);
@@ -98,7 +98,7 @@ void teleporter_l02_update_pal(Moby *object)
             math_step_value_toward_target(&state->orbitA,&state->rateA,1.0f,g_teleporter_orbit_speed*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_accel*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_rate_limit*PAL_SPEED(PER_SEC(1)));
         } else if(state->orbitB<1.0f) {
             math_step_value_toward_target(&state->orbitB,&state->rateB,1.0f,g_teleporter_orbit_speed*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_accel*PAL_ACCEL(PER_SEC_SQ(1)),g_teleporter_orbit_rate_limit*PAL_SPEED(PER_SEC(1)));
-        } else if(g_teleporter_state!=11 || !(state->orbitA>0.25f)) {
+        } else if(g_notice_owner_l02!=11 || !(state->orbitA>0.25f)) {
             if(answer==2) {hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL,1);state->timer=1.95f;object->state=3;}
             else if(answer==0) object->state=4;
         }
@@ -122,15 +122,15 @@ void teleporter_l02_update_pal(Moby *object)
             g_hero.hide_hero=1;
             if(state->handle>=0) {moby_set_state(object,5,-1);break;}
             {
-                actor=g_moby_l02_pool+state->primary*0x100;
-                if(state->secondary!=-1 && (g_moby_group_flags[state->secondaryKey+g_current_map_index*16]&0x80)) actor=g_moby_l02_pool+state->secondary*0x100;
+                actor=&g_moby_pool_start_l02[state->primary];
+                if(state->secondary!=-1 && (g_moby_group_flags[state->secondaryKey+g_current_map_index*16]&0x80)) actor=&g_moby_pool_start_l02[state->secondary];
                 data=actor->pvars;
                 qcopy(&position,actor->position);position.f[2]+=0.2f;
                 hero_reset_position_and_direction_pal(&position,actor->rot,0,1);
                 actor->state=4;
                 *(float *)(data+0x34)=0;*(float *)(data+0x28)=0;*(float *)(data+0x2C)=0;
                 *(float *)(data+0x20)=1;*(float *)(data+0x24)=1;
-                PlayMobySound(1,0,(char *)actor);
+                PlayMobySound(1,0,actor);
                 object->state=1;state->orbitA=0;state->orbitB=0;state->rateA=0;state->rateB=0;state->timer=1.95f;
                 teleporter_update_orbiting_children(object);
             }
@@ -165,7 +165,7 @@ void teleporter_l02_update_pal(Moby *object)
         if(state->opacity>=1.2f) {
             hero_start_loader_state(0);object->state=4;
             state->rateA=0;state->rateB=0;state->timer=0;state->orbitA=1;state->orbitB=1;
-            PlayMobySound(1,0,(char *)object);
+            PlayMobySound(1,0,object);
         }
         gfx_add_draw_callback_third((DrawCallback)math_store_clamped_complement,object);
         break;
@@ -174,7 +174,7 @@ void teleporter_l02_update_pal(Moby *object)
         if(flag_set_first_pending(object)) state->opacity=1;
         state->opacity-=0.02f;g_hero.hide_hero=1;
         if(state->opacity<=-0.2f) {
-            actor=g_moby_l02_pool+state->primary*0x100;
+            actor=&g_moby_pool_start_l02[state->primary];
             actor->state=6;object->state=1;state->timer=1.95f;
             state->orbitA=0;state->orbitB=0;state->rateA=0;state->rateB=0;
             if(state->variant>=0) load_scene_chunk_pal(state->handle,state->variant);

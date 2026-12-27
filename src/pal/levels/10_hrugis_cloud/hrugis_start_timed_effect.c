@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/flight_motion.h"
 #include "pvars/mission_target.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -8,30 +9,14 @@
 
 extern void SpawnSpaceProjectile(u8 *arg0, u32 flags, s32 a, s32 b, s32 c, s32 d, s32 e,
                           f32 f0, f32 f1, f32 f2, f32 f3);
-extern f32 func_00335320(void);
-extern u8 *func_0037B670(u8 *arg0);
-extern s32 func_003062A0(u8 *a0);
-extern s32 func_0037D390(u8 *arg0, s32 a1, s32 a2, s32 a3);
-extern s32 func_00335200(s32 a0, s32 a1);
-extern f32 func_00309138(f32 f12);
-extern f32 func_00309120(f32 f12);
-extern void hrugis_start_timed_effect(u8 *arg0);
-extern s32 func_0037D6E0(u8 *a0);
-extern u8 *g_unused_pointer_table[];
-extern u8 *g_moby_pool_base;
-extern u8 g_group_state_buffer[];
-extern u8 g_effect_l10_record_table[];
-extern u8 g_mission_state[];
-extern s32 g_unused_sda_word_a __attribute__((sda));
-extern s32 g_unused_sda_word_b __attribute__((sda));
 
 /* arms one timed effect slot and records it in the state word, skipping out while the
    object is inactive */
 void hrugis_start_timed_effect_pal(Moby *moby) {
     MissionTargetVars *state = moby->pvars;
-    u8 *motion = (u8 *)moby_get_motion_data(moby);
-    if (motion == 0) return;
-    if (*(s32 *)(motion + 0x120) == 0) return;
+    FlightMotion *motion = moby_get_motion_data(moby);
+    if ((unsigned char *)motion == 0) return;
+    if ((s32)motion->target == 0) return;
     if (state->sound != 0) return;
     SpawnSpaceProjectile(moby, 0x60000080, 1, 0, 0, -1, 0, 0.8f, 2.0f, 1.0f, 1.3f);
     if (math_random_int_below(3) != 0) {

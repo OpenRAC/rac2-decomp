@@ -8,8 +8,8 @@
 #include "globals/moby_definition_entry.h"
 #include "globals/camera_presets_a.h"
 
-extern MobyDefinitionEntry *g_moby_definition_table;
-extern char *g_moby_l04_pool;
+extern MobyDefinitionEntry *g_camera_defs_l04;
+extern Moby *g_moby_pool_start_l04;
 extern int g_cam_follow_index __attribute__((sda));
 extern int g_cam_prev_follow_index __attribute__((sda));
 extern float g_cam_fov __attribute__((sda));
@@ -18,7 +18,7 @@ extern int g_cam_transition_flag __attribute__((sda));
 extern int g_current_map_index;
 extern CameraPresetsA g_camera_presets_a[], g_camera_presets_b[];
 extern char ref_L04_0046CFB8_00[];
-extern float g_projection_scale_float[];
+extern float g_fov_tangent_l04[];
 extern void cam_init_follow_offset(void *, int);
 extern void cam_look_at_player(void *);
 extern void UpdatePlayerRelativeCameraPosition(void *);
@@ -28,8 +28,8 @@ extern void UpdatePlayerRelativeCameraPosition(void *);
  * preset or flips the follow side; outside every region the follow camera runs. */
 void UpdateRegionCamera(char *obj)
 {
-    char *definition = g_moby_definition_table[*(short *)(obj + 0x84)].definition;
-    Moby *moby = g_moby_l04_pool + (*(int *)(definition + 0x60) << 8);
+    char *definition = g_camera_defs_l04[*(short *)(obj + 0x84)].definition;
+    Moby *moby = &g_moby_pool_start_l04[*(int *)(definition + 0x60)];
     int follow = 0;
     int i;
     float sine;
@@ -47,7 +47,7 @@ void UpdateRegionCamera(char *obj)
                 else g_cam_side_flip = 1;
                 cam_init_follow_offset(obj, 1);
                 sine = FastSin(0.56217057f);
-                g_projection_scale_float[0] = sine / FastCos(0.56217057f);
+                g_fov_tangent_l04[0] = sine / FastCos(0.56217057f);
                 UpdateViewContext();
                 g_cam_transition_flag = 0;
                 g_cam_prev_follow_index = g_cam_follow_index;
@@ -77,7 +77,7 @@ void UpdateRegionCamera(char *obj)
             if (g_cam_transition_flag) {
                 float half = g_cam_fov * .5f;
                 float sine2 = FastSin(half);
-                g_projection_scale_float[0] = sine2 / FastCos(half);
+                g_fov_tangent_l04[0] = sine2 / FastCos(half);
                 UpdateViewContext();
                 cam_look_at_player(obj);
             } else {

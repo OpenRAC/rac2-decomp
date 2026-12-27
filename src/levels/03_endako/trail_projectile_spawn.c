@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -8,7 +9,7 @@ extern f32 g_trail_projectile_scale __attribute__((sda));
 /* Creates a moby of class 2562 at the given spot, pointing along the given direction, and returns it (or 0 if none was made). */
 char *trail_projectile_spawn(char *parent, char *position, f32 *direction, s32 lifetime)
 {
-    Moby *new_moby = CreateMoby(0xA02 /* moby class 2562 */);
+    Moby *new_moby = CreateMoby(MOBY_CLASS_TRAIL_PROJECTILE);
     char *vars;
 
     if (new_moby != 0) {

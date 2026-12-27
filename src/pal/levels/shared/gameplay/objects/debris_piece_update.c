@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -12,7 +13,7 @@
 extern void part_l00_spawn_explosion_burst_pal(void *, void *, float, float, int);
 extern char *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
 extern int coll_test_point(void *, int, float, void *);
-extern float g_scratch_direction_quad[];
+extern CollisionHit g_collision_hit_l04;
 extern void racer_draw_trail_pal(void *);
 
 /* Updates a debris piece: counts down its life, spins and falls, bounces off surfaces, then explodes or fades out and removes itself (PAL: 50 Hz timings). */
@@ -67,15 +68,15 @@ void debris_l04_piece_update_pal(Moby *moby)
     matrix_mul_vec3(probe, vars->probe_offset, moby->rot_rows);
     FastVecAdd(probe, probe, moby->position);
     if (coll_test_point(probe, 0, radius, moby)) {
-        vec_scale_to_length(g_scratch_direction_quad, g_scratch_direction_quad, 1.0f);
+        vec_scale_to_length(g_collision_hit_l04.normal.f, g_collision_hit_l04.normal.f, 1.0f);
         speed = FastVecLength(vars);
-        dot = FastVecDot(vars, g_scratch_direction_quad);
+        dot = FastVecDot(vars, g_collision_hit_l04.normal.f);
         if (dot < 0.0f) {
-            reflect_vector(vars, vars, g_scratch_direction_quad);
-            vec_scale_to_length(bounce, g_scratch_direction_quad, dot * 0.5f);
+            reflect_vector(vars, vars, g_collision_hit_l04.normal.f);
+            vec_scale_to_length(bounce, g_collision_hit_l04.normal.f, dot * 0.5f);
             FastVecAdd(vars, vars, bounce);
             vec_scale_to_length(vars, vars, speed);
-            FastVecCross(axis, g_scratch_direction_quad, vars);
+            FastVecCross(axis, g_collision_hit_l04.normal.f, vars);
             vec_scale_to_length(axis, axis, 1.0f);
             math_build_axis_angle_quat(axis, axis, FastVecLength(vars->angles));
             quaternion_to_matrix(axis, matrix);

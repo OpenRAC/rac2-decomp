@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/render.h"
 /* The complete 64-byte corner table needs -G64 -Wa,-G64 for GP addressing.
@@ -13,7 +14,7 @@ extern float g_quad_outer_corner_scale __attribute__((sda));
 extern float g_quad_offset_length __attribute__((sda));
 extern int g_quad_l00_color __attribute__((sda));
 extern char g_lightning_beam_points[];
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern unsigned int g_lightning_spark_color __attribute__((sda));
 extern int g_lightning_spark_active[] __attribute__((sda));
 extern float g_lightning_spark_alphas[] __attribute__((sda));
@@ -30,8 +31,8 @@ void DrawBeamOriginCameraFacingQuads(char *object)
     float vertex[4], offset[4];
     int i;
     packet.tex0 = GetEffectTextureDescriptor(11);
-    packet.alpha = 0x8000000048ULL;
-    packet.tex1 = 0xFF9000000260ULL;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_REPEAT;
     packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
     packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
@@ -39,7 +40,7 @@ void DrawBeamOriginCameraFacingQuads(char *object)
         packet.colors[2] = packet.colors[3] = g_quad_l00_color;
     vec_scale_to_length(offset, object + 0xD0, g_quad_offset_length);
     FastVecAdd(basis[3], g_lightning_beam_points, offset);
-    FastVecSub(offset, g_camera_l00_position, basis[3]);
+    FastVecSub(offset, g_camera_l00.pos, basis[3]);
     vec_scale_to_length(basis[0], offset, 1.0f);
     FastVecCross(basis[1], basis[0], g_hero.gravity_dir);
     vec_scale_to_length(basis[1], basis[1], -1.0f);
@@ -71,8 +72,8 @@ void DrawLightningArcSparks2(void)
     int i, j;
 
     packet.tex0 = GetEffectTextureDescriptor(8);
-    packet.alpha = 0x8000000048ULL;
-    packet.tex1 = 0xFF9000000260ULL;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    packet.tex1 = GS_TEX1_SMOOTH;
     color = g_lightning_spark_color & 0xFFFFFF;
     packet.clamp = GS_CLAMP_REPEAT;
     packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;

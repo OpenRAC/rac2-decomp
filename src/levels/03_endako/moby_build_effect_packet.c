@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/gs_packet.h"
 
 /* A pair of floats: the level's tables of them at 0x1B0368 (the first halves,
    in the small data area) and at 0x1B036C (the second halves, absolute). */
@@ -19,7 +21,7 @@ extern L03_Pair g_effect_packet_offset_table[] SDATA(D_L03_001B0368);
 extern L03_Pair g_effect_packet_source_table[] __attribute__((sda));
 extern VecQuad g_effect_packet_quad_table[] SDATA(D_L03_001B0390);
 extern s32 g_effect_packet_index_table[] SDATA(D_L03_001B03D0);
-extern f32 g_camera_l03_state[];
+extern CameraSystem g_camera_l03;
 
 
 /* Builds the actor's effect track: the aim, the four corners of the level's
@@ -39,8 +41,8 @@ void moby_build_effect_packet(Moby *moby)
 
     vars = moby->pvars;
     vec_clear_128((VecQuad *)(packet + 0xD0));
-    *(f32 *)(packet + 0xD8) = fast_arc_tan(g_camera_l03_state[0x140 / 4] - moby->position[0],
-                                          g_camera_l03_state[0x144 / 4] - moby->position[1]);
+    *(f32 *)(packet + 0xD8) = fast_arc_tan(g_camera_l03.pos[0] - moby->position[0],
+                                          g_camera_l03.pos[1] - moby->position[1]);
     euler_to_matrix(packet + 0x90, packet + 0xD0);
     qcopy(packet + 0xC0, moby->position);
     *(f32 *)(packet + 0xCC) = 1.0f;
@@ -62,7 +64,7 @@ void moby_build_effect_packet(Moby *moby)
     mode_bits = ((u64)g_effect_packet_mode_a << 2) | ((u64)g_effect_packet_mode_b << 6)
                | ((u64)0x8000 << 24);
     *(u64 *)(packet + 0x88) = mode_bits;
-    *(u64 *)(packet + 0x80) = 0x0000FF9000000260ULL;
+    *(u64 *)(packet + 0x80) = GS_TEX1_SMOOTH;
     *(u64 *)(packet + 0x70) = 0;
     draw_world_quad(packet, packet + 0x90, 1);
 }

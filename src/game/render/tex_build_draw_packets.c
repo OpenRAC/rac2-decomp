@@ -10,8 +10,8 @@ extern int g_render_group_count MACRO_ADDR;
 extern void *g_render_group_ptr MACRO_ADDR;
 extern u64 g_tex_fill_table[] MACRO_ADDR;
 extern Packet g_tex_draw_packets[];
-extern u64 g_tex_render_group_reloc_state __attribute__((sda));
-extern char *g_class_cache_objects[];
+extern u64 g_gs_register_packet_data __attribute__((sda));
+extern char *g_moby_classes[];
 extern void tex_relocate_render_groups(void *, int, void *);
 
 /* Builds a list of draw packets from the loaded texture words and sends them off to be drawn. */
@@ -24,6 +24,6 @@ void tex_build_draw_packets(void *param)
         g_tex_draw_packets[i].tag1 = 0x0000FFA0000000E0ULL;
         g_tex_draw_packets[i].tag2 = 0x0040000400004000ULL;
     }
-    tex_relocate_render_groups(g_render_group_ptr, 0, &g_tex_render_group_reloc_state);
-    g_class_cache_objects[0][9] = g_class_cache_objects[0][8];
+    tex_relocate_render_groups(g_render_group_ptr, 0, &g_gs_register_packet_data);
+    g_moby_classes[0][9] = g_moby_classes[0][8];
 }

@@ -32,8 +32,8 @@ void chainblade_record_trail_sample_pal(char *self, int joint) {
     int sample;
     if (g_blade_trail_count >= 50)
         return;
-    moby_transform_joint_to_world(self, joint, (char *)origin);
-    moby_transform_joint_point(self, joint, (char *)matrix);
+    moby_transform_joint_to_world(self, joint, origin);
+    moby_transform_joint_point(self, joint, matrix);
     qcopy(direction, matrix);
     error = 100.0f;
     vec_scale_to_length(direction, direction, 5.3f);

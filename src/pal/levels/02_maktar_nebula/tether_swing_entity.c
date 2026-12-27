@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "pvars/tether.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -7,7 +8,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
+extern unsigned char *g_moby_pool_start_l02[3] __attribute__((sda));
 extern float g_tether_swing_tilts[2];
 extern float g_tether_swing_velocity_limit __attribute__((sda));
 
@@ -19,7 +20,7 @@ extern float g_tether_swing_velocity_limit __attribute__((sda));
    product, the point is replaced by the velocity and the result is 1. */
 int tether_swing_entity_pal(Moby *moby) {
     TetherVars *state = moby->pvars;
-    Moby *entity = g_moby_l02_pool[0] + (state->linked_moby << 8);
+    Moby *entity = g_moby_pool_start_l02[0] + (state->linked_moby << 8);
     float tilt;
     float heading;
     float v0[4];
@@ -28,7 +29,7 @@ int tether_swing_entity_pal(Moby *moby) {
     char *point;
     unsigned char *entity_pos;
 
-    if (entity->oclass == 0x9C8)
+    if (entity->oclass == MOBY_CLASS_COUNTDOWN_EXPLOSIVE)
         tilt = g_tether_swing_tilts[1];
     else
         tilt = g_tether_swing_tilts[0];

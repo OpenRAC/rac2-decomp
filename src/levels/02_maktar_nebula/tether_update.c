@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/tether.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -12,7 +13,7 @@
 #include "game/math.h"
 #include "game/render.h"
 
-extern char *g_moby_l02_pool;
+extern Moby *g_moby_pool_start_l02;
 /* Prefix of the resident hero: position, captured actor and capture mode. */
 extern unsigned short g_tether_link_id NOT_SDA;
 extern float g_tether_capture_distance __attribute__((sda));
@@ -34,19 +35,19 @@ extern void DrawMirroredRibbons(char *);
 /* Updates a tether actor's capture, release, turning and attached effect. */
 void tether_update(Moby *actor) {
     TetherVars *state = actor->pvars;
-    Moby *target = g_moby_l02_pool + state->linked_moby * 0x100;
+    Moby *target = &g_moby_pool_start_l02[state->linked_moby];
     float effect_point[4] __attribute__((aligned(16)));
     switch (actor->state) {
     case 0:
         state->yaw_goal = actor->rot[2];
         if (state->linked_moby != -1) {
             moby_set_state(actor, 1, -1);
-            if (*(short *)(g_moby_l02_pool + state->linked_moby * 0x100 + 0xAA) == 0x9BC /* moby class 2492 */) {
-                char *effect = CreateMoby(0xA61 /* moby class 2657 */);
+            if (g_moby_pool_start_l02[state->linked_moby].oclass == 0x9BC /* moby class 2492 */) {
+                Moby *effect = CreateMoby(MOBY_CLASS_PROGRESS_PICKUP);
                 state->effect_moby = effect;
                 if (effect) {
                     moby_init_child_from_parent(effect, actor);
-                    *(unsigned short *)(((char *)state->effect_moby) + 0x34) |= 2;
+                    *(unsigned short *)((state->effect_moby) + 0x34) |= 2;
                 }
             }
         } else {
@@ -105,7 +106,7 @@ void tether_update(Moby *actor) {
         }
         if (tether_swing_entity(actor)) {
             moby_set_flag_bit(target, 0);
-            if (target->oclass == 0x9BC /* moby class 2492 */) {
+            if (target->oclass == MOBY_CLASS_PATH_FOLLOWER_AI) {
                 path_enemy_start_fall(target, state->velocity);
                 g_tether_link_id = 0xFFFF;
             } else {
@@ -132,9 +133,9 @@ void tether_update(Moby *actor) {
     }
     if (state->effect_moby) {
         matrix_mul_vec3(effect_point, effectOffset003E87D8, actor->rot_rows);
-        FastVecAdd(((char *)state->effect_moby) + 0x10, effect_point, actor->position);
-        *(float *)(((char *)state->effect_moby) + 0xF8) = actor->rot[2];
-        *(float *)(((char *)state->effect_moby) + 0x2C) = *(float *)(*(char **)(((char *)state->effect_moby) + 0x24) + 0x24) * g_tether_strand_params[3];
+        FastVecAdd((state->effect_moby) + 0x10, effect_point, actor->position);
+        *(float *)((state->effect_moby) + 0xF8) = actor->rot[2];
+        *(float *)((state->effect_moby) + 0x2C) = *(float *)(*(char **)((state->effect_moby) + 0x24) + 0x24) * g_tether_strand_params[3];
     }
     if (flag_is_third_pending_set(target))
         gfx_add_draw_callback_first(DrawMirroredRibbons, actor);

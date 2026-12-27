@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -22,9 +23,9 @@ extern int g_vaporizer_spark_alpha __attribute__((sda));
 extern float g_vaporizer_spark_blend_scale __attribute__((sda));
 extern int g_vaporizer_spark_color_end __attribute__((sda));
 extern int g_vaporizer_spark_color_start __attribute__((sda));
-extern int g_hero_locked_flag;
-extern Vector g_camera_l00_position;
-extern Vector g_billboard_corner_table[4];
+extern int g_spherical_world_l00;
+extern CameraSystem g_camera_l00;
+extern Vector g_billboard_corners_l00[4];
 
 /* Draws every active spark sprite of the bolt. Each one fades, changes size and colour, and is
    turned to face the camera. */
@@ -78,9 +79,9 @@ void vaporizer_bolt_draw_sparks(Moby *object)
             phaseSin = FastSin((*(float *)((char *)particle + 0x30)));
             pulseY = (*(float *)((char *)particle + 0x3C)) * height * phaseSin;
             matrix[3].q = (*(VecQuad *)((char *)particle + 0x0));
-            FastVecSub(matrix, &g_camera_l00_position, &matrix[3]);
+            FastVecSub(matrix, g_camera_l00.pos, &matrix[3]);
             vec_scale_to_length(matrix, matrix, 1.0f);
-            if (g_hero_locked_flag != 0)
+            if (g_spherical_world_l00 != 0)
                 gravity_get_up_direction((char *)&matrix[3], (char *)&up, 1);
             sizeX = width + pulseX;
             height = height + pulseY;
@@ -94,9 +95,9 @@ void vaporizer_bolt_draw_sparks(Moby *object)
             rotationCos = FastCos(particle->position[2]);
             rotationSin = FastSin(particle->position[2]);
             for (j = 0; j < 4; j++) {
-                point.f.y = g_billboard_corner_table[j].f.y * sizeX;
-                point.f.x = g_billboard_corner_table[j].f.x;
-                point.f.z = g_billboard_corner_table[j].f.z * height;
+                point.f.y = g_billboard_corners_l00[j].f.y * sizeX;
+                point.f.x = g_billboard_corners_l00[j].f.x;
+                point.f.z = g_billboard_corners_l00[j].f.z * height;
                 rotated.f.y = point.f.y * rotationCos - point.f.z * rotationSin;
                 rotated.f.z = point.f.y * rotationSin + point.f.z * rotationCos;
                 rotated.f.x = point.f.x;

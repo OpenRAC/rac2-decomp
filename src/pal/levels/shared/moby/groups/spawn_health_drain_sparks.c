@@ -35,7 +35,7 @@ void SpawnHealthDrainSparks_pal(char *object)
         if (g_health_l00_drain_slots[i].object != 0) {
             HealthDrainSlots *slot = &g_health_l00_drain_slots[i];
 
-            gravity_get_up_direction(slot->object + 0x10, (char *)reference, 1);
+            gravity_get_up_direction(slot->object + 0x10, reference, 1);
             FastVecScale(reference, reference, *(float *)(slot->object + 0xC) * 0.0007812f);
             owner = slot->object;
             reference[0] += *(float *)owner * 0.0009765f;

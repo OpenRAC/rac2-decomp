@@ -5,15 +5,6 @@
 #include "pvars/gold_bolt4688.h"
 #include "game/particles.h"
 
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-    u8 pad1[0x60 - 0x1C];
-    f32 f60;
-    f32 f64;
-    f32 f68;
-} State;
-
 extern float g_bobbing_scale_factor __attribute__((sda));
 extern float g_bobbing_base_offset __attribute__((sda));
 extern float g_bobbing_amplitude __attribute__((sda));

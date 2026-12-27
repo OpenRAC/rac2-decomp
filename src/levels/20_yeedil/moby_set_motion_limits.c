@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/yeedil_boss.h"
 #include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
@@ -79,21 +80,13 @@ void moby_advance_frame_counter(Moby *moby) {
     joint_turn_set_cheat_scale(moby, (char *)state + 0x2B0, 2, 1, g_moby_smooth_value);
 }
 
-extern float g_yeedil_shot_speed __attribute__((sda));
-
-extern int g_yeedil_shot_homing_param __attribute__((sda));
-
-extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
-
-extern char *homing_l20_shot_spawn(char *, char *, char *, char *, int, float, int);
-
 extern float g_shard_speed_min __attribute__((sda));
 
 extern float g_shard_speed_max;
 
 extern int g_shard_puff_color_a __attribute__((sda));
 
-extern int g_shard_puff_color_b __attribute__((nosda));
+extern int g_shard_color_l20 __attribute__((nosda));
 
 extern int g_shard_color __attribute__((nosda));
 
@@ -101,7 +94,7 @@ extern int g_shard_color_a __attribute__((nosda));
 
 extern int g_shard_color_b __attribute__((nosda));
 
-extern char g_effect_color_table[];
+extern Vec4 g_zero_vector_l20;
 
 /* Spawns a small particle at the moby with random speed and lifetime. */
 void part_spawn_shard(char *mobyArg) {
@@ -112,12 +105,12 @@ void part_spawn_shard(char *mobyArg) {
 
     speed = math_random_float_range(g_shard_speed_min, g_shard_speed_max) * 210000.0f;
     lifetime = math_random_int_range(0x14, 0x50);
-    if (moby->oclass == 0xB5A /* moby class 2906 */) {
+    if (moby->oclass == MOBY_CLASS_PROJECTILE_2) {
         colors[0] = g_shard_puff_color_a;
         colors[1] = g_shard_color;
     } else {
         colors[0] = g_shard_color_a;
         colors[1] = g_shard_color_b;
     }
-    part_spawn_growing_puff(moby->position, g_effect_color_table, g_shard_puff_color_a, g_shard_puff_color_b, lifetime, speed);
+    part_spawn_growing_puff(moby->position, &g_zero_vector_l20, g_shard_puff_color_a, g_shard_color_l20, lifetime, speed);
 }

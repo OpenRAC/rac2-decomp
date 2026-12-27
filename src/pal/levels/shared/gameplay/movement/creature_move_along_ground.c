@@ -16,8 +16,8 @@ extern void moby_probe_ground(char *, char *);
 extern void creature_compute_motion_pal(char *, char *, void *, VecQuad *, void *, void *, char *);
 extern void creature_push_from_walls(char *, char *, void *, void *, char *);
 extern void creature_resolve_ground_coll(char *, char *, char *, char *, char *);
-extern int g_game_l13_frame_counter MACRO_ADDR;
-extern CollisionHit g_collision_l13_result;
+extern int g_level_frame_count_l13 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l13;
 
 /* 0x40 inverse basis, 0x30 rotation and complete 16-byte vectors correspond
  * to the extents read/written by the current helper implementations. The two
@@ -35,7 +35,7 @@ int creature_move_along_ground_pal(Moby *object, char *target)
     char *transform;
     MoveController *data = (char *)ref_L13_004095F8_00((unsigned int)object);
     if (!data) return 8;
-    if (g_game_l13_frame_counter == data->last_frame) return data->result;
+    if (g_level_frame_count_l13 == data->last_frame) return data->result;
     FastVecSub(difference, target, object->position);
     transform = (char *)inverse;
     matrix_from_basis_rows(transform, object->rot_rows);
@@ -46,14 +46,14 @@ int creature_move_along_ground_pal(Moby *object, char *target)
     data->result = 0;
     moby_follow_platform(object, data);
     qcopy(previous, object->position);
-    if (g_game_l13_frame_counter - data->last_frame >= 2 || !data->last_frame) {
+    if (g_level_frame_count_l13 - data->last_frame >= 2 || !data->last_frame) {
         moby_probe_ground(object, data);
         *(int *)((char *)data + 0xb4) = 0;
         data->inner_flags |= -3;
         ((unsigned char *)data)[0xea] = 255;
         qzero(data->velocity);
     }
-    data->last_frame = g_game_l13_frame_counter;
+    data->last_frame = g_level_frame_count_l13;
     creature_compute_motion_pal(object, data, target, (VecQuad *)difference, reserved0, reserved1, transform);
     creature_push_from_walls(object, data, previous, reserved1, transform);
     creature_resolve_ground_coll(object, data, target, (char *)previous, transform);
@@ -61,7 +61,7 @@ int creature_move_along_ground_pal(Moby *object, char *target)
     vec_scale_to_length(end, object->rot_rows[2], -3.0f);
     FastVecAdd(start, start, object->position);
     FastVecAdd(end, end, object->position);
-    if (CollLine(start, end, 2, object, 0)) qcopy(object->position, g_collision_l13_result.point.i);
+    if (CollLine(start, end, 2, object, 0)) qcopy(object->position, g_collision_hit_l13.point.i);
     return data->result;
 }
 

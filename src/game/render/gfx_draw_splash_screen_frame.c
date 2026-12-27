@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_memory.h"
 #include "units.h"
 #include "structs/draw.h"
 #include "structs/moby.h"
@@ -32,15 +33,13 @@ typedef struct {
     float interpolation[16];
     float scale[16];
 } MarkerStateView;
-extern MarkerStateView g_marker_state;
-extern Vec4f g_camera_eye_state;
+extern MarkerStateView g_lens_flare_state;
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern void gfx_project_world_point_to_screen(Vec4f *, Vec4f *);
 extern long GetEffectTextureDescriptor(int);
 extern void DrawTexturedQuad(int x, int y, int width, int height,
                         int u, int v, int uw, int vh, long colour, long texture);
 
-extern int Camera_ActivationCheckPriority(char *, char *);
 extern int find_sphere_around_point(void *, float *, int *);
 
 /* Family 34e74db3063e7a24 — 108 bytes, 2 placements (18_damosel, 6_notak).
@@ -48,15 +47,13 @@ extern int find_sphere_around_point(void *, float *, int *);
    0x1B2180, call each entry while the resident count at 0x1B21C0 says there is
    one, then clear the count.  Small-data profile: the count is a 4-byte scalar,
    so cc1 prints the bare-symbol macro and gas expands every site on its own. */
-extern int g_delayed_call_count __attribute__((sda));
+extern int g_camera_def_cursor_l06 __attribute__((sda));
 
 extern void (*g_delayed_call_list[])(void);
 
 extern float fast_subtract_rotations(float, float);
 
-typedef struct {u8 prefix[0x190];u8 *object;} NativeObjectRefView;
-
-extern NativeObjectRefView g_hero_object_ref;
+extern CameraSystem g_camera_l24;
 
 extern void Fdb046c5d_FUN_002742E8(void *);
 
@@ -82,7 +79,7 @@ extern int Fdb046c5d_FUN_002E5F00(int, void *);
 
 extern char Fdb046c5d_D_001BAFC0[];
 
-extern char g_loader_memory[];
+extern LevelMemory g_level_memory;
 extern int g_vram_display_address[] __attribute__((sda));
 extern int fast_decompress(int, void *);
 extern void VU1_initChain(void);
@@ -103,16 +100,16 @@ extern void gfx_remove_dma_handlers(void);
 /* Draws one loading or splash screen frame by decompressing the image and sending it to the screen. */
 void gfx_draw_splash_screen_frame(int arg)
 {
-    char *state = g_loader_memory;
+    LevelMemory *memory = &g_level_memory;
     int *data;
-    fast_decompress(arg, *(void **)(state + 0x14));
+    fast_decompress(arg, memory->work);
     FlushCache(0);
     VU1_initChain();
     gfx_install_dma_handlers();
     SetBackgroundColor(0, 0, 0);
     gfx_append_draw_list_header();
     clear_large_picture(0);
-    data = *(int **)(state + 0x14);
+    data = memory->work;
     tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
     ResetGsRegisters();
     PutDrawBufferSmall();
@@ -456,7 +453,7 @@ void LoadPifAsPSMT8H(char *pifData, unsigned long long *out, int tbp, int cbp)
 }
 
 extern DiscTable g_disc_table;
-extern char g_setup_entry_buffer[];
+extern char g_moby_animation_state_pool[];
 extern int g_pif_vram_address __attribute__((sda));
 extern unsigned long long g_disc_table_pif_word __attribute__((sda));
 extern void LoadPifAsPSMT8H(char *, unsigned long long *, int, int);
@@ -465,7 +462,7 @@ extern void LoadPifAsPSMT8H(char *, unsigned long long *, int, int);
 void tex_load_pif_from_disc_table(void)
 {
     unsigned long long local[4];
-    char *data = g_setup_entry_buffer;
+    char *data = g_moby_animation_state_pool;
     load_read_disc_with_pause(data, g_disc_table.font.sector + g_disc_table.misc_base, g_disc_table.font.size);
     LoadPifAsPSMT8H(data, local, g_pif_vram_address, 0x3FFC00);
     g_disc_table_pif_word = local[0];
@@ -475,22 +472,7 @@ void tex_load_pif_from_disc_table(void)
 void STUB_printf(const char *format,...) {
 }
 
-typedef struct {
-    u8 pad[0x3D0];
-    float f3D0;
-    float f3D4;
-    float f3D8;
-    float f3DC;
-    float f3E0;
-    float f3E4;
-    u8 mode;
-    u8 active;
-    short s3EA;
-    float f3EC;
-    float f3F0;
-} Aim;
-
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern float g_fov_tangent[];
 extern float math_step_spring_damper_stored(char *, float, float, float, float, float);
 extern float math_cosine_blend(float, float, float);
@@ -501,44 +483,43 @@ void cam_update_fov_transition(void) {
     float half_fov;
     float fraction;
 
-    if (g_active_camera.active == 1) {
-        switch (g_active_camera.mode) {
+    if (g_camera.active == 1) {
+        switch (g_camera.mode) {
         case 0:
-            g_active_camera.unk_3D8 = g_active_camera.unk_3D4;
-            g_active_camera.active = 0;
+            g_camera.unk_3D8 = g_camera.unk_3D4;
+            g_camera.active = 0;
             break;
         case 3:
-            g_active_camera.unk_3D8 = math_step_spring_damper_stored((char *)&g_active_camera.unk_3D0, g_active_camera.unk_3D8, g_active_camera.unk_3D4, g_active_camera.unk_3DC, g_active_camera.unk_3E0, *(float *)&g_active_camera.unk_3E4);
-            if (math_fabs(*(float *)&g_active_camera.unk_3D0) < 0.0001f)
-                g_active_camera.active = 0;
+            g_camera.unk_3D8 = math_step_spring_damper_stored((char *)&g_camera.unk_3D0, g_camera.unk_3D8, g_camera.unk_3D4, g_camera.unk_3DC, g_camera.unk_3E0, *(float *)&g_camera.unk_3E4);
+            if (math_fabs(*(float *)&g_camera.unk_3D0) < 0.0001f)
+                g_camera.active = 0;
             break;
         case 1:
-            if (FastDecTimer(&g_active_camera.unk_3EA))
-                g_active_camera.active = 0;
-            fraction = IntToFloat(g_active_camera.unk_3EA) * g_active_camera.unk_3EC;
-            g_active_camera.unk_3D8 = g_active_camera.unk_3D4 + (g_active_camera.unk_3F0 - g_active_camera.unk_3D4) * fraction;
+            if (FastDecTimer(&g_camera.unk_3EA))
+                g_camera.active = 0;
+            fraction = IntToFloat(g_camera.unk_3EA) * g_camera.unk_3EC;
+            g_camera.unk_3D8 = g_camera.unk_3D4 + (g_camera.unk_3F0 - g_camera.unk_3D4) * fraction;
             break;
         case 2:
-            if (FastDecTimer(&g_active_camera.unk_3EA))
-                g_active_camera.active = 0;
-            g_active_camera.unk_3D8 = math_cosine_blend(g_active_camera.unk_3D4, g_active_camera.unk_3F0, IntToFloat(g_active_camera.unk_3EA) * g_active_camera.unk_3EC);
+            if (FastDecTimer(&g_camera.unk_3EA))
+                g_camera.active = 0;
+            g_camera.unk_3D8 = math_cosine_blend(g_camera.unk_3D4, g_camera.unk_3F0, IntToFloat(g_camera.unk_3EA) * g_camera.unk_3EC);
             break;
         }
-        half_fov = g_active_camera.unk_3D8 * 0.5f;
+        half_fov = g_camera.unk_3D8 * 0.5f;
         g_fov_tangent[0] = FastSin(half_fov) / FastCos(half_fov);
         UpdateViewContext();
     }
 }
 
 extern void FastMemCopy(void *, void *, int);
-extern char *g_camera_state_ptr;
 extern char g_camera_working_data[];
 extern char g_camera_work_buffer[];
 
 /* Copies the current camera data into the working copy and links the second block to it. */
 void cam_copy_working_data(void)
 {
-    FastMemCopy(g_camera_working_data, g_camera_state_ptr, 0xA0);
+    FastMemCopy(g_camera_working_data, g_camera.current, 0xA0);
     FastMemCopy(g_camera_work_buffer, g_camera_work_buffer - 0x500, 0x280);
     *(char **)(g_camera_working_data + 0x70) = g_camera_work_buffer;
 }
@@ -549,11 +530,11 @@ void script_run_delayed_call_list(void)
 {
     int i;
 
-    for (i = 0; i < g_delayed_call_count; i++) {
+    for (i = 0; i < g_camera_def_cursor_l06; i++) {
         g_delayed_call_list[i]();
     }
 
-    g_delayed_call_count = 0;
+    g_camera_def_cursor_l06 = 0;
 }
 
 extern char g_camera_records[];
@@ -648,18 +629,17 @@ float math_step_spring_damper_stored(char *velocity, float current, float target
 /* sets the referenced object halfword at 0x7e and clears its byte at 0x7d */
 /* Marks the current object as hidden by setting one flag and clearing another. */
 void moby_clear_visible_flags(void) {
- *(u16 *)(g_hero_object_ref.object+0x7e)=1;
- g_hero_object_ref.object[0x7d]=0;
+ *(u16 *)((u8 *)g_camera_l24.current+0x7e)=1;
+ ((u8 *)g_camera_l24.current)[0x7d]=0;
 }
 
-extern char g_camera_follow_state[];
 extern void *moby_place_fixed_id_object(void *);
 extern void DeleteMoby(void *);
 
 /* Starts or stops an effect on an object depending on whether a value in the object is zero. */
 void moby_toggle_effect(char *p)
 {
-    CameraFollow *base = g_camera_follow_state;
+    CameraFollow *base = (char *)g_camera.follow.pos;
     if (*(short *)(p + 0x86) == 0) {
         if (base->hero_coll_moby == 0)
             base->hero_coll_moby = moby_place_fixed_id_object((char *)base - 0x60);
@@ -746,8 +726,8 @@ void cam_compute_aim_angles(float *angles, float *point, float *center, float *f
     angles[2] = FastVecLength(offset);
 }
 
-extern CameraSystem g_camera_l00_state;
-extern float g_level_black_fade __attribute__((sda));
+extern CameraSystem g_camera_l00;
+extern float g_black_fade_l00 __attribute__((sda));
 extern float ApproachValue(float *, float, float);
 extern int fast_dec_word_timer(void *);
 
@@ -757,36 +737,36 @@ extern int fast_dec_word_timer(void *);
 void cam_update_black_fade(void)
 {
 
-    if (g_camera_l00_state.follow.black_fade_rate != 0.0f) {
-        ApproachValue(&g_level_black_fade,
-                     g_camera_l00_state.follow.black_fade_goal, g_camera_l00_state.follow.black_fade_rate);
-        if (g_level_black_fade == g_camera_l00_state.follow.black_fade_goal) {
-            if (fast_dec_word_timer(&g_camera_l00_state.follow.black_fade_hold) == 1)
-                g_camera_l00_state.follow.black_fade_goal = 0.0f;
+    if (g_camera_l00.follow.black_fade_rate != 0.0f) {
+        ApproachValue(&g_black_fade_l00,
+                     g_camera_l00.follow.black_fade_goal, g_camera_l00.follow.black_fade_rate);
+        if (g_black_fade_l00 == g_camera_l00.follow.black_fade_goal) {
+            if (fast_dec_word_timer(&g_camera_l00.follow.black_fade_hold) == 1)
+                g_camera_l00.follow.black_fade_goal = 0.0f;
         }
-        if (g_camera_l00_state.follow.black_fade_goal <= 0.0f && g_level_black_fade <= 0.0f)
-            g_camera_l00_state.follow.black_fade_rate = 0.0f;
+        if (g_camera_l00.follow.black_fade_goal <= 0.0f && g_black_fade_l00 <= 0.0f)
+            g_camera_l00.follow.black_fade_rate = 0.0f;
     }
 }
 
 /* Advances the second shared scalar towards its stored target and updates its timer. */
-extern float g_level_white_fade __attribute__((sda));
+extern float g_white_fade_l00 __attribute__((sda));
 
 /* Like cam_update_black_fade for the second value, except that it uses a separate step
    size while returning to 0. */
 void cam_update_white_fade(void)
 {
-    if (g_camera_l00_state.follow.white_fade_rate != 0.0f) {
-        if (g_camera_l00_state.follow.white_fade_goal != 0.0f)
-            ApproachValue(&g_level_white_fade, g_camera_l00_state.follow.white_fade_goal, g_camera_l00_state.follow.white_fade_rate);
+    if (g_camera_l00.follow.white_fade_rate != 0.0f) {
+        if (g_camera_l00.follow.white_fade_goal != 0.0f)
+            ApproachValue(&g_white_fade_l00, g_camera_l00.follow.white_fade_goal, g_camera_l00.follow.white_fade_rate);
         else
-            ApproachValue(&g_level_white_fade, g_camera_l00_state.follow.white_fade_goal, g_camera_l00_state.follow.white_fade_back_rate);
-        if (g_level_white_fade == g_camera_l00_state.follow.white_fade_goal) {
-            if (fast_dec_word_timer(&g_camera_l00_state.follow.white_fade_hold) == 1)
-                g_camera_l00_state.follow.white_fade_goal = 0.0f;
+            ApproachValue(&g_white_fade_l00, g_camera_l00.follow.white_fade_goal, g_camera_l00.follow.white_fade_back_rate);
+        if (g_white_fade_l00 == g_camera_l00.follow.white_fade_goal) {
+            if (fast_dec_word_timer(&g_camera_l00.follow.white_fade_hold) == 1)
+                g_camera_l00.follow.white_fade_goal = 0.0f;
         }
-        if (g_camera_l00_state.follow.white_fade_goal <= 0.0f && g_level_white_fade <= 0.0f)
-            g_camera_l00_state.follow.white_fade_rate = 0.0f;
+        if (g_camera_l00.follow.white_fade_goal <= 0.0f && g_white_fade_l00 <= 0.0f)
+            g_camera_l00.follow.white_fade_rate = 0.0f;
     }
 }
 
@@ -823,28 +803,28 @@ void DrawLensFlare(void)
     float distance;
     int i;
 
-    if (g_marker_state.active != 1 || (g_marker_state.target[0x20] & 0x80)) {
-        g_marker_state.active = 0;
+    if (g_lens_flare_state.active != 1 || (g_lens_flare_state.target[0x20] & 0x80)) {
+        g_lens_flare_state.active = 0;
         return;
     }
-    if (g_marker_state.timer <= 0.0f) return;
-    distance = fast_vec_dist(&g_camera_eye_state, (Vec4f *)(g_marker_state.target + 0x10));
+    if (g_lens_flare_state.timer <= 0.0f) return;
+    distance = fast_vec_dist((Vec4f *)g_camera.pos, (Vec4f *)(g_lens_flare_state.target + 0x10));
     centre[0] = IntToFloat(g_reticle_screen_params[0]);
     centre[1] = IntToFloat(g_reticle_screen_params[1]);
-    gfx_project_world_point_to_screen(&projected, (Vec4f *)(g_marker_state.target + 0x10));
+    gfx_project_world_point_to_screen(&projected, (Vec4f *)(g_lens_flare_state.target + 0x10));
     projected.x = (projected.x - IntToFloat(g_reticle_screen_params[2])) * 0.0625f;
     projected.y = (projected.y - IntToFloat(g_reticle_screen_params[3])) * 0.0625f;
     delta[0] = centre[0] - projected.x;
     delta[1] = centre[1] - projected.y;
     for (i = 0; i < 16; ++i) {
-        long texture = GetEffectTextureDescriptor(g_marker_state.texture[i] + 6);
+        long texture = GetEffectTextureDescriptor(g_lens_flare_state.texture[i] + 6);
         int width = i ? 32 : 64;
         int size, x, y;
         float fade = distance - 5.0f;
         float fade_x, fade_y, radius;
         unsigned int colour;
-        scaled[0] = delta[0] * g_marker_state.interpolation[i];
-        scaled[1] = delta[1] * g_marker_state.interpolation[i];
+        scaled[0] = delta[0] * g_lens_flare_state.interpolation[i];
+        scaled[1] = delta[1] * g_lens_flare_state.interpolation[i];
         point[0] = centre[0] + scaled[0];
         point[1] = centre[1] + scaled[1];
         if (fade > 1.0f) fade = 1.0f;
@@ -856,15 +836,15 @@ void DrawLensFlare(void)
         if (fade_y > 1.0f) fade_y = 1.0f;
         else if (fade_y < 0.0f) fade_y = 0.0f;
         fade *= fade_x * fade_y;
-        colour = (FloatToInt(fade * (float)g_marker_state.alpha[i]) << 24) |
-                 (g_marker_state.colour[i] & 0xFFFFFF);
-        size = FloatToInt((float)width * g_marker_state.scale[i]);
+        colour = (FloatToInt(fade * (float)g_lens_flare_state.alpha[i]) << 24) |
+                 (g_lens_flare_state.colour[i] & 0xFFFFFF);
+        size = FloatToInt((float)width * g_lens_flare_state.scale[i]);
         radius = (float)(size >> 1);
         x = FloatToInt(point[0] - radius);
         y = FloatToInt(point[1] - radius);
         DrawTexturedQuad(x, y, size, size, 0, 0, width, width, (int)colour, texture);
     }
-    g_marker_state.timer = 0.0f;
+    g_lens_flare_state.timer = 0.0f;
 }
 
 /* Blends the fog preset between the two colours and depth ranges of the camera environment
@@ -884,15 +864,11 @@ typedef struct {
     float positive_value_end;
     u8 pad7C[4];
 } CameraEnvironmentRegion;
-typedef struct {
-    u8 r, g, b, pad3;
-    float f[4];
-} FogPresetView;
-extern CameraEnvironmentRegion g_camera_env_regions[];
+extern CameraEnvironmentRegion g_environment_zone_lights[];
 #ifndef MACRO_ADDR
 #define MACRO_ADDR __attribute__((section(".sdata")))
 #endif
-extern FogColor g_fog_color MACRO_ADDR;
+extern FogColor g_fog_color_red MACRO_ADDR;
 extern int find_sphere_around_point(void *, float *, int *);
 
 /* Arithmetic follows RAC1's update_camera_environment_from_regions,
@@ -913,7 +889,7 @@ void gfx_blend_fog_from_cam_region(void *position)
 
     if (find_sphere_around_point(position, &blend, &region_index) == 0)
         return;
-    region = &g_camera_env_regions[region_index];
+    region = &g_environment_zone_lights[region_index];
     if (!(region->flags & 2))
         return;
     positive_weight = FloatToInt(blend * 255.0f);
@@ -929,13 +905,13 @@ void gfx_blend_fog_from_cam_region(void *position)
     negative_blue = (negative_color >> 16) & 0xFF;
     red = (int)(positive_red + negative_red) >> 8;
     green = (int)(positive_green + negative_green) >> 8;
-    g_fog_color.b = (int)(positive_blue * positive_weight + negative_blue * negative_weight) >> 8;
-    g_fog_color.r = red;
-    g_fog_color.g = green;
-    g_fog_color.near = (region->positive_depth_start * blend + region->negative_depth_start * inverse_blend) * 1024.0f;
-    g_fog_color.far = (region->positive_depth_end * blend + region->negative_depth_end * inverse_blend) * 1024.0f;
-    g_fog_color.near_value = 255.0f - (region->positive_value_start * blend + region->negative_value_start * inverse_blend) * 255.0f;
-    g_fog_color.far_value = 255.0f - (region->positive_value_end * blend + region->negative_value_end * inverse_blend) * 255.0f;
+    g_fog_color_red.b = (int)(positive_blue * positive_weight + negative_blue * negative_weight) >> 8;
+    g_fog_color_red.r = red;
+    g_fog_color_red.g = green;
+    g_fog_color_red.near = (region->positive_depth_start * blend + region->negative_depth_start * inverse_blend) * 1024.0f;
+    g_fog_color_red.far = (region->positive_depth_end * blend + region->negative_depth_end * inverse_blend) * 1024.0f;
+    g_fog_color_red.near_value = 255.0f - (region->positive_value_start * blend + region->negative_value_start * inverse_blend) * 255.0f;
+    g_fog_color_red.far_value = 255.0f - (region->positive_value_end * blend + region->negative_value_end * inverse_blend) * 255.0f;
 }
 
 /* Updates a moby that moves toward a target and starts a sound or effect when it hits something. */

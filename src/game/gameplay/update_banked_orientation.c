@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@ extern float g_follower_speed_limit __attribute__((sda));
 typedef float Vec000[4] __attribute__((aligned(16)));
 
 extern float g_follower_max_scale __attribute__((sda));
-extern char *g_camera_state_ptr NOT_SDA;
+extern CameraSystem g_camera NOT_SDA;
 
 /* Tilts an object to lean into its turns, based on how it is moving. */
 void UpdateBankedOrientation(Moby *owner)
@@ -47,11 +48,11 @@ void UpdateBankedOrientation(Moby *owner)
             quaternion_to_rotation_basis(obj->smooth_rot, owner->rot_rows);
         }
     } else {
-        char *p = g_camera_state_ptr;
+        Camera *p = g_camera.current;
 
-        vec_scale_to_length(owner->rot_rows, p + 0x10, obj->circle_direction);
+        vec_scale_to_length(owner->rot_rows, p->basis[1], obj->circle_direction);
         vec_scale_to_length(owner->rot_rows[2], p, -1.0f);
-        vec_scale_to_length(owner->rot_rows[1], p + 0x20, -1.0f);
+        vec_scale_to_length(owner->rot_rows[1], p->basis[2], -1.0f);
     }
 }
 

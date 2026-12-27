@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/save.h"
@@ -17,7 +18,7 @@ extern int vaporizer_bolt_test_hit(char *,char *);
 extern unsigned char g_beam_weapon_index[];
 extern unsigned short g_vaporizer_bolt_fade_frames __attribute__((sda));
 extern unsigned int g_vaporizer_bolt_slot_counter __attribute__((sda));
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 /* Only the measured header fields are viewed; this is not a whole-object size. */
 typedef struct { char prefix[0x30]; unsigned char stamp,enabled; short tag; } HeaderView;
 typedef struct {
@@ -56,7 +57,7 @@ char *vaporizer_bolt_spawn(char *position,char *velocity,int id,int mode)
         qcopy(location,position);
         object->state=0;
         vec_add_transformed_or_copy(state,velocity,position);
-        frames=PER_SEC(1) * (&g_weapon_l00_table[g_beam_weapon_index[0]])->shot_speed;
+        frames=PER_SEC(1) * (&g_weapon_table_l00[g_beam_weapon_index[0]])->shot_speed;
         state->frames=FloatToInt(128.0f / frames);
         /* Call and division in one statement: retail has no line label between them,
            so no division padding (docs/build/compiler-notes.md). */
@@ -75,8 +76,8 @@ char *vaporizer_bolt_spawn(char *position,char *velocity,int id,int mode)
         g_vaporizer_bolt_slot_counter=((int)(g_vaporizer_bolt_slot_counter+1))%3;
         vaporizer_bolt_start_trail_sample(object);
         if (mode == 1) {
-            qcopy(&state->origin,g_camera_l00_position);
-            vec_scale_to_length(&state->velocity,g_camera_l00_position + 0x230,FastVecLength(velocity));
+            qcopy(&state->origin,(char *)g_camera_l00.pos);
+            vec_scale_to_length(&state->velocity,(char *)g_camera_l00.matrix[0],FastVecLength(velocity));
         }
         if (mode == 2) {
             qcopy(&previous,position);

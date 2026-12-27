@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "pvars/space_debris.h"
 #include "structs/moby.h"
@@ -57,8 +58,8 @@ void space_debris_update_piece(Moby *obj)
                 else
                     space_drop_random_reward(obj, 0, 5);
             } else {
-                if (obj->oclass == 0x954) snd_play_from_class_bank(0, 0, obj, 0x954);
-                if (obj->oclass == 0x955) snd_play_from_class_bank(0, 0, obj, 0x955);
+                if (obj->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE) snd_play_from_class_bank(0, 0, obj, 0x954);
+                if (obj->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE_2) snd_play_from_class_bank(0, 0, obj, 0x955);
             }
             DeleteMoby(obj);
         }

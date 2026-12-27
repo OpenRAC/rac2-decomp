@@ -1,16 +1,9 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/ui.h"
 #include "globals/ship_trail_state.h"
-
-extern int g_oozla_intro_stage __attribute__((sda));
-
-extern int g_oozla_intro_timer __attribute__((sda));
-
-extern unsigned char g_level_l01_byte_flag;
-
-extern int g_flying_path_mode;
 
 /* Fires the Oozla intro once the level's mode and counter allow it. */
 
@@ -20,7 +13,7 @@ extern char g_ship_trail_mesh[];
 
 extern int g_ship_trail_constants __attribute__((sda));
 
-extern ShipTrailState g_ship_trail_state;
+extern ScenePlaybackState g_scene_playback_state_l01;
 
 /* Builds the ship's four trail slices for the level's current colour. */
 void ship_build_trail_slices(void)
@@ -37,13 +30,13 @@ void ship_build_trail_slices(void)
 
     entry_index = -1;
     moby = tv_screen_find_nearest(0.0f, 0.0f, 0.0f);
-    if (g_ship_trail_state.mode == 3)
+    if (g_scene_playback_state_l01.selected == 3)
         entry_index = 1;
     if (entry_index != -1 && moby != 0) {
-        if (g_ship_trail_state.entries[entry_index] != 0) {
+        if ((s32 *)g_scene_playback_state_l01.objects[entry_index] != 0) {
             char *position = moby->position;
             char *matrix = moby->rot_rows;
-            g_ship_trail_state.mesh = (int)g_ship_trail_mesh;
+            *(s32 *)&g_scene_playback_state_l01.capture = (int)g_ship_trail_mesh;
             point = (char *)g_ship_trail_mesh + 0x20;
             local_point = (char *)&g_ship_trail_constants;
             i = 3;
@@ -55,9 +48,9 @@ void ship_build_trail_slices(void)
                 point += 0x10;
                 local_point += 0x10;
             }
-            *(int *)(g_ship_trail_state.mesh + 0x68) = g_ship_trail_state.entries[entry_index];
+            *(int *)((s32)g_scene_playback_state_l01.capture + 0x68) = (s32 *)g_scene_playback_state_l01.objects[entry_index];
         }
     }
-    if (g_ship_trail_state.frame >= 0x5D7)
-        g_ship_trail_state.mesh = 0;
+    if (g_scene_playback_state_l01.frame >= 0x5D7)
+        *(s32 *)&g_scene_playback_state_l01.capture = 0;
 }

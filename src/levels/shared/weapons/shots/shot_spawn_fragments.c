@@ -10,7 +10,7 @@
 /* Observed eight GPR arguments, two FP arguments and four stack words. */
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern char *tumbling_debris_create(void *, void *, int, int);
-extern void *g_active_tether_object MACRO_ADDR;
+extern void *g_turret_target_moby_l00 MACRO_ADDR;
 extern int g_shot_fragment_count __attribute__((sda));
 
 /* Build a surface-aligned frame, then launch the configured number of fragments. */
@@ -31,7 +31,7 @@ void shot_spawn_fragments(Moby *object) {
 
     PlayMobySound(0, 0, object);
     for (j = 1; j >= 0; j--) {
-        SpawnExplosion(object->position, explosion_size, 1, 14, 10, 15, 10, 20, 1, 0, 1, 0, g_active_tether_object, 20.0f);
+        SpawnExplosion(object->position, explosion_size, 1, 14, 10, 15, 10, 20, 1, 0, 1, 0, g_turret_target_moby_l00, 20.0f);
         explosion_size += 0.3f;
     }
     moby_get_facing_direction(position, basis[2]);

@@ -21,7 +21,6 @@ extern int g_snd_quiet_flag __attribute__((sda));
 /* The RPC reply word: a macro load outside delay slots, $gp inside them. */
 extern unsigned int g_bank_rpc_result MACRO_ADDR;
 /* The same word for the final wait loops, read as a split %hi/%lo pair. */
-extern unsigned int g_bank_rpc_result_abs __asm__("D_001A7180") NOT_SDA;
 extern int g_bank_rpc_arg_bank MACRO_ADDR;
 extern int g_bank_rpc_arg_offset MACRO_ADDR;
 extern int g_bank_rpc_client MACRO_ADDR;
@@ -55,7 +54,7 @@ unsigned int snd_BankLoadByLoc(int sector, int offset) {
     }
     g_bank_rpc_arg_bank = sector;
     g_bank_rpc_arg_offset = offset;
-    g_bank_rpc_result = -1u;
+    g_bank_rpc_result = -1;
     while (sif_rpc_is_handle_valid(&g_bank_rpc_client) != 0) {
         if (g_snd_quiet_flag == 0)
             printf(g_str_snd_busy_message);
@@ -71,12 +70,12 @@ reread:
         reply = g_bank_rpc_result;
         return reply;
     }
-    if (g_bank_rpc_result != -1u)
+    if (g_bank_rpc_result != -1)
         goto reread;
-    busy = -1u;
+    busy = -1;
     for (;;) {
         FlushCache(0);
-        reply = g_bank_rpc_result_abs;
+        reply = g_bank_rpc_result;
         if (reply != busy) {
             return reply;
         }
@@ -96,7 +95,7 @@ unsigned int snd_BankLoadFromIOP(int bank_id) {
         return 0;
     }
     g_bank_rpc_arg_bank = bank_id;
-    g_bank_rpc_result = -1u;
+    g_bank_rpc_result = -1;
     while (sif_rpc_is_handle_valid(&g_bank_rpc_client) != 0) {
         if (g_snd_quiet_flag == 0)
             printf(g_str_snd_busy_message);
@@ -113,12 +112,12 @@ reread:
         reply = g_bank_rpc_result;
         return reply;
     }
-    if (g_bank_rpc_result != -1u)
+    if (g_bank_rpc_result != -1)
         goto reread;
-    busy = -1u;
+    busy = -1;
     for (;;) {
         FlushCache(0);
-        reply = g_bank_rpc_result_abs;
+        reply = g_bank_rpc_result;
         if (reply != busy) {
             return reply;
         }

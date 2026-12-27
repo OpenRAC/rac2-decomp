@@ -3,7 +3,7 @@
 #include "vector_math.h"
 
 extern void gfx_draw_animated_water_background(void), gfx_finish_wave_grid_packet(void);
-extern int g_oozla_intro_stage;
+extern int g_level_frame_count_l01;
 extern float g_water_phase_scale_a __attribute__((sda)), g_water_phase_scale_b __attribute__((sda));
 extern int g_water_phase_period_a __attribute__((sda)), g_water_phase_period_b __attribute__((sda));
 extern float g_water_axis_value __attribute__((sda)), g_water_light_heading __attribute__((sda));
@@ -12,7 +12,7 @@ extern short g_water_height_grid[];
 extern unsigned int g_water_color_grid[];
 extern unsigned char *g_water_bg_palette_ptr __attribute__((sda));
 /* This routine uses absolute accesses to the real packet cursor. */
-extern unsigned char *g_water_packet_headers[] __attribute__((sda));
+extern unsigned char *g_dma_packet_cursor_l01[] __attribute__((sda));
 extern unsigned char *g_water_packet_headers_gp __asm__("D_L01_001B2CC8") MACRO_ADDR;
 /* All are complete 16-byte constants; their observed address forms differ. The MACRO_ADDR ones
    load through an unsplit la: split HIGH/LO_SUM insns would lengthen the packet base's life and
@@ -21,7 +21,7 @@ extern VecQuad g_water_quad_a __attribute__((sda));
 extern VecQuad g_water_quad_b MACRO_ADDR, g_water_quad_c MACRO_ADDR, g_water_quad_d MACRO_ADDR;
 extern VecQuad g_water_quad_e __attribute__((sda)), g_water_quad_f __attribute__((sda));
 extern VecQuad g_water_quad_g __attribute__((sda)), g_water_quad_h __attribute__((sda));
-#define APPEND_QUAD(value) { cursor[offset] = (value); offset += 1; g_water_packet_headers[0] = (unsigned char *)(cursor + offset); }
+#define APPEND_QUAD(value) { cursor[offset] = (value); offset += 1; D_L01_001B2CC8[0] = (unsigned char *)(cursor + offset); }
 /* Builds the animated water wave grid. It works out the height and shading of each grid point, then writes the draw packet. */
 void BuildWaveGridPacket(void)
 {
@@ -29,9 +29,9 @@ void BuildWaveGridPacket(void)
     {
         int i;
         int firstPhase[8], secondPhase[8];
-        float firstAngle = (float)(g_oozla_intro_stage % (g_water_phase_period_a * 2) - g_water_phase_period_a)
+        float firstAngle = (float)(g_level_frame_count_l01 % (g_water_phase_period_a * 2) - g_water_phase_period_a)
             * (3.1415927f / (float)g_water_phase_period_a);
-        float secondAngle = (float)(g_oozla_intro_stage % (g_water_phase_period_b * 2) - g_water_phase_period_b)
+        float secondAngle = (float)(g_level_frame_count_l01 % (g_water_phase_period_b * 2) - g_water_phase_period_b)
             * (3.1415927f / (float)g_water_phase_period_b);
         for (i = 0; i < 8; i++) {
             firstPhase[i] = (int)((FastCos(firstAngle) + 1.0f) * g_water_phase_scale_a);
@@ -85,7 +85,7 @@ void BuildWaveGridPacket(void)
         { int k; for (k = 0; k < 9; k++) g_water_color_grid[k + 72] = g_water_color_grid[k]; }
         { int k; for (k = 0; k < 81; k += 9) { unsigned int *p = g_water_color_grid + k; p[8] = *p; } }
     }
-    { VecQuad *cursor = (VecQuad *)g_water_packet_headers[0]; int offset = 0;
+    { VecQuad *cursor = (VecQuad *)g_dma_packet_cursor_l01[0]; int offset = 0;
     APPEND_QUAD(g_water_quad_e);
     APPEND_QUAD(g_water_quad_a);
     APPEND_QUAD(g_water_quad_f);

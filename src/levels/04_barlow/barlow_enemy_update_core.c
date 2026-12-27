@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/barlow_creature.h"
 #include "structs/moby.h"
@@ -20,14 +23,14 @@ extern void barlow_creature_start_paired_anims(unsigned char *, int, int, int, i
 extern void find_point_across_line(void *, void *);
 extern void barlow_creature_release_target(unsigned char *);
 extern void moby_l04_set_group_alert_flag(void *);
-extern char *g_linked_record_table __attribute__((sda));
-extern char g_camera_l04_position[];
+extern Cuboid *g_cuboids_l04 __attribute__((sda));
+extern CameraSystem g_camera_l04;
 
 /* Updates a walking enemy: sets up its stats on the first frame, then handles damage, hits on the player and switching between its states. */
 int barlow_enemy_update_core(Moby *moby)
 {
     BarlowCreatureVars *vars = moby->pvars;
-    Moby *target;
+    Impact *target;
     int result;
     float scale;
 
@@ -87,7 +90,7 @@ int barlow_enemy_update_core(Moby *moby)
             moby->scale = moby->pclass->scale * 0.4f;
             vars->current = 0;
             *(VecQuad *)vars->aim_direction = *(VecQuad *)moby->position =
-                ((PositionRecord *)g_linked_record_table)[vars->home_slot].position;
+                ((PositionRecord *)g_cuboids_l04)[vars->home_slot].position;
             barlow_creature_start_paired_anims(moby, 1, 1,
                 math_random_int_below(moby->pclass->seqs[1]->nframes), 10);
             vars->timer_300 = math_random_int_range(1200, 3000);
@@ -101,7 +104,7 @@ int barlow_enemy_update_core(Moby *moby)
             moby->anim_speed = math_random_float_range(0.5f, scale);
         }
     }
-    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l04_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l04.pos) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }
@@ -115,7 +118,7 @@ int barlow_enemy_update_core(Moby *moby)
             moby->hit_slot = MOBY_NO_HIT;
         } else if (target) {
             find_point_across_line(moby, vars->aim_direction);
-            target->scale = vars->info.max_health * 0.3f;
+            target->damage = vars->info.max_health * 0.3f;
         }
         if (vars->unk_307) {
             vars->unk_307--;
@@ -141,7 +144,7 @@ int barlow_enemy_update_core(Moby *moby)
             case 4:
             case 5:
                 anim_start_blended(vars->target_moby, 9, 0, 3);
-                *(int *)(*(char **)(((char *)vars->target_moby) + 0x68) + 0x27C) = 0;
+                *(int *)(*(char **)((vars->target_moby) + 0x68) + 0x27C) = 0;
                 break;
             case 1:
             default:

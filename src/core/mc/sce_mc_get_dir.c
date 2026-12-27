@@ -29,7 +29,6 @@
 #endif
 
 extern s32 PollSema(s32 h);
-extern void sif_process_cmd_queue_b(s32 a, s32 b);
 extern s32 sceSifCallRpc(void *a, s32 b, s32 c, void *d, s32 e, void *f, s32 g, s32 h, s32 i);
 
 extern s32 g_mc_sema;

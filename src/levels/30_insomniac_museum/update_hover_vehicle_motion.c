@@ -72,7 +72,7 @@ typedef struct {
     char gap6c[0x30];
     int jumpTimer;
 } Motion;
-extern CollisionHit g_collision_l30_result;
+extern CollisionHit g_collision_hit_l30;
 extern void hover_read_inputs_full(float *,float *,float *,float *,float *,float *);
 extern void part_spawn_museum_dust_burst(void *,void *,int,float,float,float,float,float,float);
 extern int coll_process_hit(void *, float, int, void *, void *);
@@ -152,7 +152,7 @@ void UpdateHoverVehicleMotion(Moby *object,int input)
             }
             {
                 Vec4A *right=frame.matrix, *up, *ahead=&frame.matrix[2];
-                vec_scale_to_length(ahead,(Vec4A *)&g_collision_l30_result.normal,1.0f);
+                vec_scale_to_length(ahead,(Vec4A *)&g_collision_hit_l30.normal,1.0f);
                 up=&frame.matrix[1];
                 FastVecCross(up,(Vec4A *)object->rot_rows[0],ahead);
                 FastVecCross(right,up,ahead);
@@ -185,13 +185,13 @@ void UpdateHoverVehicleMotion(Moby *object,int input)
     FastVecSub(&frame.pos,(Vec4A *)object->position,&frame.matrix[3]);
     if(coll_process_triangles(&frame.matrix[3],g_vehicle_ground_probe_radius) || coll_test_point(&frame.matrix[3],2,object,g_vehicle_ground_probe_radius)) {
         if(GetCollHitMaterial()==1 || GetCollHitMaterial()==11) object->state=5;
-        if((void *)g_collision_l30_result.moby!=g_hero.moby) {
-            g_collision_l30_result.pushed.f[0]-=frame.matrix[3].x; g_collision_l30_result.pushed.f[1]-=frame.matrix[3].y;
-            g_collision_l30_result.pushed.f[0]*=motion->control; g_collision_l30_result.pushed.f[1]*=motion->control;
-            g_collision_l30_result.pushed.f[0]+=frame.matrix[3].x; g_collision_l30_result.pushed.f[1]+=frame.matrix[3].y;
-            FastVecAdd((Vec4A *)object->position,(Vec4A *)&g_collision_l30_result.pushed,&frame.pos);
-            FastVecCross(&frame.scratch.contact.normal,(Vec4A *)&g_collision_l30_result.normal,motion);
-            FastVecCross(&frame.scratch.contact.delta,&frame.scratch.contact.normal,(Vec4A *)&g_collision_l30_result.normal);
+        if((void *)g_collision_hit_l30.moby!=g_hero.moby) {
+            g_collision_hit_l30.pushed.f[0]-=frame.matrix[3].x; g_collision_hit_l30.pushed.f[1]-=frame.matrix[3].y;
+            g_collision_hit_l30.pushed.f[0]*=motion->control; g_collision_hit_l30.pushed.f[1]*=motion->control;
+            g_collision_hit_l30.pushed.f[0]+=frame.matrix[3].x; g_collision_hit_l30.pushed.f[1]+=frame.matrix[3].y;
+            FastVecAdd((Vec4A *)object->position,(Vec4A *)&g_collision_hit_l30.pushed,&frame.pos);
+            FastVecCross(&frame.scratch.contact.normal,(Vec4A *)&g_collision_hit_l30.normal,motion);
+            FastVecCross(&frame.scratch.contact.delta,&frame.scratch.contact.normal,(Vec4A *)&g_collision_hit_l30.normal);
             vec_scale_to_length(&frame.scratch.contact.delta,&frame.scratch.contact.delta,1.0f);
             projection=FastVecDot(motion,&frame.scratch.contact.delta);
             vec_scale_to_length(motion,&frame.scratch.contact.delta,projection*motion->control);
@@ -200,8 +200,8 @@ void UpdateHoverVehicleMotion(Moby *object,int input)
     }
     if(object->state==3) {
         if(motion->control<0.98f && (g_pad_state.held&PAD_L1))
-            part_spawn_museum_dust_burst(object,(Vec4A *)&g_collision_l30_result.point,g_museum_dust_big_param_a,g_museum_dust_big_param_b,g_museum_dust_big_param_c,g_museum_dust_big_param_d,g_museum_dust_big_param_d,g_museum_dust_big_param_e,g_museum_dust_big_param_f);
-        part_spawn_museum_dust_burst(object,(Vec4A *)&g_collision_l30_result.point,g_museum_dust_param_a,g_museum_dust_param_b,g_museum_dust_param_c,g_museum_dust_param_d,g_museum_dust_param_e,g_museum_dust_param_f,1.0f);
+            part_spawn_museum_dust_burst(object,(Vec4A *)&g_collision_hit_l30.point,g_museum_dust_big_param_a,g_museum_dust_big_param_b,g_museum_dust_big_param_c,g_museum_dust_big_param_d,g_museum_dust_big_param_d,g_museum_dust_big_param_e,g_museum_dust_big_param_f);
+        part_spawn_museum_dust_burst(object,(Vec4A *)&g_collision_hit_l30.point,g_museum_dust_param_a,g_museum_dust_param_b,g_museum_dust_param_c,g_museum_dust_param_d,g_museum_dust_param_e,g_museum_dust_param_f,1.0f);
     }
     moby_transform_joint_to_world(object,0,&frame.matrix[3]);
     frame.matrix[3].z+=g_vehicle_l30_ground_offset_2;

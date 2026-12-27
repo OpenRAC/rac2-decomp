@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -18,7 +19,7 @@ extern float g_tether_toward_scale __attribute__((sda));
 extern int g_tether_l02_ground_effect_color __attribute__((sda));
 extern float g_tether_strand_points[2][20][4];
 extern float g_tether_strand_prev_heights[20], g_tether_strand_sideways[20][4], g_tether_strand_heights[20];
-extern char g_zero_l02_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 typedef struct {
     char pad[0x20];
@@ -39,9 +40,9 @@ void tether_animate_strands_pal(Moby *moby) {
     g_tether_lateral_phase = fast_subtract_rotations(g_tether_lateral_phase, g_tether_lateral_phase_speed);
     g_tether_l02_wave_phase_2 = FastAddRotations(g_tether_l02_wave_phase_2, g_tether_l02_wave_phase_speed);
     if (state->target) {
-        char *settings = (char *)moby_get_target_info(state->target);
+        TargetInfo *settings = moby_get_target_info(state->target);
         qcopy(endpoint, state->target + 0x10);
-        endpoint[2] += *(float *)(settings + 0x10);
+        endpoint[2] += settings->aim_height;
         length = fast_vec_dist(state->start, endpoint) * 0.05f;
     }
     state->count = 20;
@@ -124,5 +125,5 @@ void tether_animate_strands_pal(Moby *moby) {
     spin = math_random_int_range(1, 8);
     if (math_random_int_below(2)) spin = -spin;
     radius = math_random_float_range(0.15f, 3.0f);
-    part_spawn_ground_effect(state->end, 10, radius * 0.1f, radius, g_tether_l02_ground_effect_color | 0x7F000000, 0, spin, g_zero_l02_vector, 0, 0.0f);
+    part_spawn_ground_effect(state->end, 10, radius * 0.1f, radius, g_tether_l02_ground_effect_color | 0x7F000000, 0, spin, &g_zero_vector_l02, 0, 0.0f);
 }

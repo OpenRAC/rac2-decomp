@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/projectile3.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -14,7 +15,7 @@
 extern void moby_update_effect_by_class(char *);
 extern void SpawnActorPuff(void *);
 extern void part_spawn_trail_at_owner(void *);
-extern char *g_hit_l02_result;
+extern CollisionHit g_collision_hit_l02;
 
 /* Update for a projectile moby. It flies along its direction, leaves a trail of points, hits things or leaves the map, then removes itself. */
 void projectile_l02_update(Moby *moby)
@@ -75,7 +76,7 @@ void projectile_l02_update(Moby *moby)
             pvars->sound_id = PlayMobySound(0, 4, moby);
         }
         if (CollLine(&old_position, moby->position, 0, (int)moby->parent, 0)) {
-            hit_moby = g_hit_l02_result;
+            hit_moby = (char *)g_collision_hit_l02.moby;
             if (hit_moby) {
                 make_hit_descriptor(hit_packet, moby, 0x10001, pvars, pvars->damage);
                 hit_packet[0x18] = 5;

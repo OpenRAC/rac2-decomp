@@ -90,17 +90,17 @@ void flying_l23_shot_update_pal(Moby *moby) {
             rayProbe.source_class = (u16)moby->oclass;
             if (CollLine(moby->position, target, 0, moby, 0) != 0) {
                 float dist = fast_vec_dist(g_player_target_point, g_last_ray_hit.point.f);
-                u8 *player = g_hero.moby;
-                s32 isPlayer = (u8 *)g_last_ray_hit.moby == player;
+                Moby *player = g_hero.moby;
+                s32 isPlayer = (u8 *)g_last_ray_hit.moby == (unsigned char *)player;
 
                 if (isPlayer || dist < g_flying_shot_hit_distance) {
                     VecQuad posCopy;
                     s32 radius;
 
-                    FastVecScale(vecA, player + 0xE0, 3.5f);
+                    FastVecScale(vecA, player->rot_rows[2], 3.5f);
                     FastVecAdd(vecA, vecA, g_hero.motion.pos);
                     SpawnExplosion(vecA, 1, 5, 5, 5, 0x19, 0x4B, 0, 1.5f, 20.0f, 0, 1, 0, 0);
-                    radius = (s32)vars->spin_speed[1];
+                    radius = vars->spin_speed[1];
                     posCopy = *(VecQuad *)moby->position;
                     vecB[0] = posCopy;
                     cam_play_effect_on_target(moby, 0x10007, radius, vecB, 0, 0);
@@ -156,5 +156,5 @@ void flying_l23_shot_update_pal(Moby *moby) {
     }
     math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_flying_shot_spin_degrees * DEG(1));
     math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_flying_shot_spin_degrees * DEG(1));
-    gfx_add_draw_callback_third((void *)blast_projectile_draw_glow, moby);
+    gfx_add_draw_callback_third(blast_projectile_draw_glow, moby);
 }

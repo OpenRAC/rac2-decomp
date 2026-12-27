@@ -1,7 +1,9 @@
 /* UpdateTodanoPathDriver_pal, the PAL copy of UpdateTodanoPathDriver: the same C, where rename part_spawn_driver_spark_bursts becomes part_spawn_driver_spark_bursts_pal; rename anim_start_blended becomes anim_start_blended_pal; rename space_tourist_launch becomes space_tourist_launch_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename SetDeathBits becomes SetDeathBits_pal. */
 /* Path driver with child coordination, sound phases and pose oscillation. */
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -10,7 +12,6 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
-
 
 typedef struct {
     u8 pad[0x50];
@@ -21,7 +22,6 @@ typedef struct {
     f32 progress, velocity;
     s32 timer, sound, soundTimer;
 } DriverState;
-typedef Moby DriverObject;
 /* Partial sound anchor: indices advance by 0x70, independently of this view. */
 typedef struct {
     u8 pad[0x74];
@@ -32,9 +32,9 @@ typedef struct {
     Moby *owner;
 } DriverSound;
 extern u8 g_sound_state[];
-extern u8 *g_moby_list_start MACRO_ADDR;
-extern u8 *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
-extern u8 *g_path_zone_table[];
+extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
+extern Moby *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
+extern LevelPath *g_paths_l12[];
 extern float g_driver_sight_start_local[2] __attribute__((sda));
 extern float g_driver_sight_end_local[2] __attribute__((sda));
 extern float g_driver_bob_amplitude __attribute__((sda));
@@ -72,22 +72,22 @@ static __inline__ void driver_clear_sound(Moby *self, DriverState *state)
 void UpdateTodanoPathDriver_pal(Moby *self)
 {
     DriverState *state = self->pvars;
-    u8 *path;
+    LevelPath *path;
     float sight_start[4] __attribute__((aligned(16)));
     float sight_end[4] __attribute__((aligned(16)));
     Impact *effect_slot;
     int accepted;
     switch (self->state) {
     case 0: {
-        u8 *initial_path;
+        LevelPath *initial_path;
         state->sound = -1;
         if (state->path0 == -1 && state->path2 == -1 && state->path1 != 0 &&
             state->trigger == -1 && state->child == -1) {
             moby_set_state(self,7,-1);
             break;
         }
-        initial_path = g_path_zone_table[state->path0];
-        state->length = fast_vec_dist(initial_path+0x10,initial_path+0x20);
+        initial_path = g_paths_l12[state->path0];
+        state->length = fast_vec_dist((unsigned char *)initial_path->points,&initial_path->points[1]);
         moby_set_state(self,3,-1);
         self->update_dist = 0xff;
         self->draw_dist = 0xff;
@@ -101,20 +101,20 @@ void UpdateTodanoPathDriver_pal(Moby *self)
     }
     case 1:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
-        if (moby_is_first_state(g_moby_list_start + (state->child << 8)))
+        if (moby_is_first_state(&g_moby_pool_start_l12[state->child]))
             moby_set_state(self,2,-1);
         break;
     case 2:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
-        path = g_path_zone_table[state->path0];
-        math_step_value_toward_target(&state->progress,&state->velocity,(float)(*(int *)path-1),
+        path = g_paths_l12[state->path0];
+        math_step_value_toward_target(&state->progress,&state->velocity,(float)(path->count-1),
                      PAL_ACCEL(PER_SEC_SQ(50)),PAL_ACCEL(PER_SEC_SQ(5)),PAL_SPEED(PER_SEC(20)));
         path_sample_position(path,0,state->position,state->rotation,0,state->progress);
         part_spawn_driver_spark_bursts_pal(self);
         state->rotation[1] *= -0.333f;
         if (!SOUND_LIVE(state->sound))
             state->sound = PlayMobySound(0,4,self);
-        if (state->progress >= (float)(*(int *)path-1)) {
+        if (state->progress >= (float)(path->count-1)) {
             moby_set_state(self,3,-1);
             state->timer = 50;
             if (self->next_seq != 1) anim_start_blended_pal(self,1,0,25);
@@ -132,7 +132,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
             sight_end[2] += 2.0f;
             sight_end[2] = coll_probe_ground_height_below(0.5f,sight_end,0);
             if (!space_tourist_launch_pal(state->trigger,sight_start,sight_end)) {
-                moby_reset_to_saved_position(g_moby_list_start + (state->child << 8));
+                moby_reset_to_saved_position(&g_moby_pool_start_l12[state->child]);
                 moby_set_state(self,4,-1);
                 if (self->next_seq != 0) anim_start_blended_pal(self,0,0,25);
                 CLEAR_SOUND();
@@ -149,8 +149,8 @@ void UpdateTodanoPathDriver_pal(Moby *self)
         break;
     case 4:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
-        path = g_path_zone_table[state->path1];
-        math_step_value_toward_target(&state->progress,&state->velocity,(float)(*(int *)path-1),
+        path = g_paths_l12[state->path1];
+        math_step_value_toward_target(&state->progress,&state->velocity,(float)(path->count-1),
                      PAL_ACCEL(PER_SEC_SQ(5)),PAL_ACCEL(PER_SEC_SQ(5)),PAL_SPEED(PER_SEC(20)));
         path_sample_position(path,0,state->position,state->rotation,0,state->progress);
         part_spawn_driver_spark_bursts_pal(self);
@@ -159,7 +159,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
             if (state->sound == -1 || !SOUND_LIVE(state->sound))
                 state->sound = PlayMobySound(2,0,self);
         }
-        if (state->progress >= (float)(*(int *)path-1)) {
+        if (state->progress >= (float)(path->count-1)) {
             moby_set_state(self,5,-1);
             state->progress = 0;
         }
@@ -167,7 +167,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
     case 5:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         if (self->next_seq == 0 &&
-            path_is_at_last_point(g_moby_list_start_gp + (state->child << 8))) {
+            path_is_at_last_point(&g_moby_list_start_gp[state->child])) {
             if (self->next_seq != 1) anim_start_blended_pal(self,1,0,25);
             state->soundTimer = 12;
             CLEAR_SOUND();
@@ -186,8 +186,8 @@ void UpdateTodanoPathDriver_pal(Moby *self)
         break;
     case 6:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
-        path = g_path_zone_table[state->path2];
-        math_step_value_toward_target(&state->progress,&state->velocity,(float)(*(int *)path-1),
+        path = g_paths_l12[state->path2];
+        math_step_value_toward_target(&state->progress,&state->velocity,(float)(path->count-1),
                      g_driver_turn_speed*PAL_ACCEL(PER_SEC_SQ(1)),
                      g_driver_turn_speed*PAL_ACCEL(PER_SEC_SQ(1)),
                      g_driver_move_speed*PAL_SPEED(PER_SEC(1)));
@@ -195,7 +195,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
         part_spawn_driver_spark_bursts_pal(self);
         state->rotation[1] *= -0.333f;
         if (!SOUND_LIVE(state->sound)) state->sound = PlayMobySound(0,4,self);
-        if (state->progress >= (float)(*(int *)path-1)) {
+        if (state->progress >= (float)(path->count-1)) {
             moby_set_state(self,1,-1);
             state->progress = 0;
         }
@@ -206,7 +206,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
         if (effect_slot) {
             Moby *owner = effect_slot->source;
             accepted = 0;
-            if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xF9E /* moby class 3998 */))
+            if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == MOBY_CLASS_FIREBALL))
                 accepted = 1;
             if (!accepted) {
                 SpawnExplosionEffects_pal(self,self->position,0,0,0,10,3,9,4,2,9,0,-1,15,1,1,-1,0,0x810001);

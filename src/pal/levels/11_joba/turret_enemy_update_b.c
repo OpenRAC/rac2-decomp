@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -9,16 +10,15 @@
    0.16000001f; 0.001163553f becomes 0.0016755164f; 0.10471977f becomes
    0.12566373f; flamethrower_robot_deactivate becomes flamethrower_robot_deactivate_pal; moby_apply_damage_to_object becomes
    moby_apply_damage_to_object_pal; 0.8377582f becomes 1.0053098f. */
+#include "moby_classes.h"
 #include "pvars/joba_turret_enemy.h"
 #include "structs/moby.h"
 #include "structs/impact.h"
 
-typedef Moby JobObject;
-
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, void *);
-extern char g_camera_l11_position[];
-extern s32 g_enemy_ai_frozen;
+extern CameraSystem g_camera_l11;
+extern s32 g_hollow_world_alt;
 
 extern void flamethrower_robot_deactivate_pal(void *);
 extern s32 weapon_select_aim_target(void *, s32, s32, s32, float, float);
@@ -61,9 +61,9 @@ void turret_enemy_update_b_pal(Moby *object)
         state->info.weight = 3;
         flamethrower_robot_deactivate_pal(object);
     }
-    if (state->active == 0 && object->state != 0xC && g_enemy_ai_frozen == 0) {
+    if (state->active == 0 && object->state != 0xC && g_hollow_world_alt == 0) {
         object->flags |= MOBY_HAS_SHADOW;
-        if (object->in_view != 0 && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
+        if (object->in_view != 0 && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 0x16;
         }
@@ -85,7 +85,7 @@ void turret_enemy_update_b_pal(Moby *object)
             source = *(char **)(&hit->source);
             if (source != 0 && object->in_view == 0) {
                 kind = source->oclass;
-                if (kind == 0xA03 || kind == 0xB89)
+                if (kind == MOBY_CLASS_SND_EMITTER || kind == MOBY_CLASS_BEAM_HAZARD)
                     *(s32 *)(&hit->damage) = 0;
             }
         }

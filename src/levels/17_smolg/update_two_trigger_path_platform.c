@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,36 +12,15 @@
 #include "game/collision.h"
 
 
-/* The platform's per-object variables (object + 0x68). */
-typedef struct {
-    char pad0[0x50];
-    Vec4 bounds;   /* 0x50 */
-    char pad60[0x30];
-    int target;   /* 0x90: the byte at trigger + 0x20 that starts a controller */
-    char pad94[8];
-    float timer;  /* 0x9C: travel time in frames */
-    int trigger1; /* 0xA0: 0x100-byte record index, -1 for none */
-    int path1;    /* 0xA4: path index, -1 for none */
-    int padA8;
-    int state1;   /* 0xAC */
-    int trigger2; /* 0xB0 */
-    int path2;    /* 0xB4 */
-    int padB8;
-    int state2;   /* 0xBC */
-    int gate;     /* 0xC0: record that must be in state 3, -1 for none */
-    float speed;  /* 0xC4: fall speed */
-    float wait;   /* 0xC8: hold time in frames */
-    int player;   /* 0xCC */
-} PlatformVars;
 
-extern int g_flash_frame_counter;
-extern char *g_path_l17_table[];
-extern char *g_moby_l17_pool;
+extern int g_level_frame_count_l17;
+extern char *g_paths_l17[];
+extern Moby *g_moby_pool_start_l17;
 extern float g_platform_move_seconds_a __attribute__((sda));
 extern float g_platform_move_seconds_b __attribute__((sda));
 extern float g_platform_wait_seconds __attribute__((sda));
 extern float g_platform_speed_step __attribute__((sda));
-extern float g_platform_height NOT_SDA;
+extern CollisionHit g_collision_hit_l17 NOT_SDA;
 extern void platform_move_along_path_by_timer(void *, void *, void *, float);
 
 /* Pulses the colour, then runs the two controllers: timed travel along each path, and for the
@@ -49,7 +29,7 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
 {
     Vec4 old, delta, lower, upper;
     TwoTriggerPlatformVars *state = object->pvars;
-    float angle = (float)(g_flash_frame_counter % 150) * 0.006666667f * 2.0f * PI;
+    float angle = (float)(g_level_frame_count_l17 % 150) * 0.006666667f * 2.0f * PI;
 
     if (angle > PI)
         angle -= 2 * PI;
@@ -58,13 +38,13 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
     if (object->state == 0) {
         object->state = 1;
         if (state->path1 != -1)
-            vec_copy(object->position, g_path_l17_table[state->path1] + 16);
+            vec_copy(object->position, g_paths_l17[state->path1] + 16);
         else if (state->path2 != -1)
-            vec_copy(object->position, g_path_l17_table[state->path2] + 16);
+            vec_copy(object->position, g_paths_l17[state->path2] + 16);
     }
     if (state->trigger1 != -1 && state->path1 != -1) {
-        Moby *trigger = g_moby_l17_pool + state->trigger1 * 256;
-        char *path = g_path_l17_table[state->path1];
+        Moby *trigger = &g_moby_pool_start_l17[state->trigger1];
+        char *path = g_paths_l17[state->path1];
 
         switch (state->needs_hero) {
         case 0:
@@ -105,8 +85,8 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
         }
     }
     if (state->trigger2 != -1 && state->path2 != -1) {
-        char *path = g_path_l17_table[state->path2];
-        Moby *trigger = g_moby_l17_pool + state->trigger2 * 256;
+        char *path = g_paths_l17[state->path2];
+        Moby *trigger = &g_moby_pool_start_l17[state->trigger2];
         int allow;
         float height;
 
@@ -118,7 +98,7 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
             if (allow) {
                 int index = state->gate;
 
-                if (index != -1 && *(u8 *)((u8 *)(g_moby_l17_pool + index * 256) + 0x20) != 3)
+                if (index != -1 && g_moby_pool_start_l17[index].state != 3)
                     allow = 0;
                 if (allow && (!trigger || trigger->state == 254 || trigger->state == 253 ||
                               trigger->state == state->target)) {
@@ -156,7 +136,7 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
             qcopy(&upper, object->position);
             upper.f[2] += 0.5f;
             if (CollLine(&upper, &lower, 2, object, 0))
-                height = g_platform_height;
+                height = g_collision_hit_l17.point.f[2];
             else
                 height = 0.0f;
             if (height < object->position[2]) {

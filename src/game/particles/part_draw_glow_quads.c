@@ -23,7 +23,7 @@ extern GlowSpot *g_glow_quad_tables[2] __attribute__((sda));
 extern Corner corner_template[4] SDATA(D_001AC050);
 /* KEPT: retail reads the u of this table through $gp and the v by its address, so it has two declarations. */
 extern TexCoord uv_gp[4] SDATA(D_001ABFF0);
-extern TexCoord uv_absolute[] __asm__("D_001ABFF0") MACRO_ADDR;
+extern TexCoord g_effect_uv_table[] MACRO_ADDR;
 
 
 /* Draws a list of flickering glows on a moby. How bright and big they are comes from the moby. */
@@ -45,7 +45,7 @@ void part_draw_glow_quads(Moby *moby)
     quad.clamp = GS_CLAMP_REPEAT;
     {
         /* KEPT: byte pointers, because retail counts u and v up on their own. */
-        const u8 *v_source = (const u8 *)uv_absolute;
+        const u8 *v_source = (const u8 *)g_effect_uv_table;
         u8 *v_out = &quad.uv[0][1]; /* quad.uv[0][1] */
         u8 *u_out = quad.uv; /* quad.uv[0][0] */
         const u8 *u_source = (const u8 *)uv_gp;

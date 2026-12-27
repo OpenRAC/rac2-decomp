@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -18,46 +19,32 @@
 typedef struct { char pad[4]; unsigned char flag; char mid[107]; float f70; char tail[108]; } V1306Material;
 extern LightTemplate g_particle_packet_template;
 extern BigExplosionTableA g_big_explosion_table_a, g_big_explosion_table_b;
-extern char g_camera_l00_position[], g_area_hit_targets[];
-extern CameraSystem g_camera_l00_state;
+extern char g_camera_eye_l00[], g_nearby_mobys_l00[];
+extern CameraSystem g_camera_l00;
 extern int coll_process_hit(char *, int, char *, int, float);
 extern char *part_spawn_spinning_debris_pal(char *, char *, int, int, int);
 extern char *part_spawn_firework_spark(char *, char *, int, int, float, int, int, float, int, int);
 extern char *part_create_explosion(char *, char *, char *, int, int, int, int, int, float);
-static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
+static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 #define V1306_FLAG (V1306Current()->flag != 0)
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
-extern ExtraResetEntry g_extra_reset_records[100];
-
-extern u32 g_state_reset_words_a[139];
-
 /* Measured partial layouts; original type and game roles are unknown. */
 
-extern u32 g_state_reset_words_b[139];
-
 /* Level object-update walk: one pass over the object list the game exposes at
- * g_moby_l00_list_head, with a per-class dispatch. */
+ * g_moby_list_head_l00, with a per-class dispatch. */
 
 /* The empty method this call reaches sits in a different copy in each level
  * (the catalogue splits the identical bodies), so the callee takes a ref_ name:
  * its value is read from the retail bytes at every place. */
-extern u8 *build_resident_visibility_list(void);
-
-extern u8 *g_moby_l00_list_head __attribute__((sda));
-
-extern u32 g_save_menu_flags __attribute__((sda));
 
 /* Measured partial layout; original type and game roles are unknown. */
 /* The level's own data: each place resolves its own value from the retail
  * bytes. The two adjacent flags stay one array so both sites keep the retail's
  * in-place absolute load, which the sda attribute selects. */
-extern u8 g_level_update_enable_flags[] __attribute__((sda));
-
-extern MobyPoolEntries g_moby_pool_entries;
 
 /* Keep the pool entry nearest to the fixed origin: the count is re-read every
  * pass, so the loop bound stays live in memory. */
@@ -75,15 +62,12 @@ extern MobyPoolEntries g_moby_pool_entries;
 /* Shared native body; original game role is unknown. */
 /* Reset two 64-word banks, eight trailing words, and three state words. The original game role is unknown. */
 /* shared native body of family a04928c6 */
-extern void *g_hit_l00_result;
 
 extern void *ref_L00_0038B848_00(void *arg);
 
-extern void *g_hit_l00_result;
-
 extern void *ref_L00_0038B848_00(void *arg);
 
-/* Walk the level's node list from g_moby_l00_list_head: each node's own measure is
+/* Walk the level's node list from g_moby_list_head_l00: each node's own measure is
  * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind
  * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
@@ -105,11 +89,11 @@ void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
     child = object->pvars;
     scale = IntToFloat(V1306_FLAG) + 1.0f;
     FastVecScale(direction, direction, scale);
-    FastVecSub((char *)&delta, g_camera_l00_position, object->position);
+    FastVecSub((char *)&delta, g_camera_l00.pos, object->position);
     length = FastVecLength((char *)&delta);
     i = coll_process_hit(object->position, 16, object, 0, scale * 0.5f);
     vector.q = *(VecQuad *)object->position;
-    moby_queue_knockback_for_nodes(object, (char *)&vector, g_area_hit_targets, i, 0, 0x830000, 2, 1,
+    moby_queue_knockback_for_nodes(object, (char *)&vector, g_nearby_mobys_l00, i, 0, 0x830000, 2, 1,
         V1306Current()->f70, 1.0f, 1.0f);
     object->state = 1;
     for (counter = 0; counter < 10; counter++) {
@@ -193,11 +177,11 @@ void part_spawn_big_explosion_pal(Moby *object, char *direction, char *axis)
     object->command = 0;
     if (V1306_FLAG) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
-    { CameraSystem *camera = &g_camera_l00_state;
+    { CameraSystem *camera = (CameraSystem *)&g_camera_l00;
     if (length < 20.0f) camera->shake[0].amplitude = 0.4f - length * 0.0175f;
     else camera->shake[0].amplitude = 0.050000012f;
     }
-    g_camera_l00_state.shake[0].frames=21;
-    g_camera_l00_state.shake[0].frames_max=0;
+    g_camera_l00.shake[0].frames=21;
+    g_camera_l00.shake[0].frames_max=0;
     moby_spawn_template_effect(&packet,object->position,0,0);
 }

@@ -34,17 +34,8 @@ struct PickupMoby {
     u8 pad6C[0x3E]; u16 classId; u8 flagsAC[4]; u8 uid; u8 padB1; s16 mission;
     u8 padB4[0xC]; float orientation[12];
 };
-typedef struct {
-    float position[4];
-    u8 pad90[0x50]; float boltTarget[4];
-    u8 padF0[0x60]; float velocity[4];
-    u8 pad160[0x170]; float cameraPosition[4];
-    u8 pad2E0[0x1FB0]; PickupMoby *moby;
-    u8 pad2294[0x210]; float pickupRadius, pickupHeight;
-    u8 pad24AC[0x20]; int magnetEnabled;
-} BoltHeroMotion;
 extern CollisionHit g_collision_hit;
-extern char g_render_command_flags[] __attribute__((sda));
+extern char g_mission_flags[] __attribute__((sda));
 extern char g_moby_group_flags[];
 /* Only the prefix is fixed here; collection entries continue after it. */
 
@@ -94,7 +85,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
             vec_clear_128(vars->rotation);
             vars->rotation[2]=fast_arc_tan(hit.normal.f[0],hit.normal.f[1]);
             vars->rotation[1]=fast_arc_tan(hit.normal.f[2],vec_length_xy(hit.normal.f));
-            if((PickupMoby *)hit.moby&&moby_get_ride((PickupMoby *)hit.moby)) {
+            if((PickupMoby *)hit.moby&&moby_get_ride(hit.moby)) {
                 PickupMoby *surface=(PickupMoby *)hit.moby;
                 vars->surface=surface;
                 moby_get_attachment_rotation_angles(moby,surface,vars->position,vars->rotation,vars->position,vars->rotation);
@@ -159,7 +150,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
             else if(fast_arc_tan(scratch.ground.vector[2],vec_length_xy(scratch.ground.vector))<DEG(45)&&fast_arc_tan(hit.normal.f[2],vec_length_xy(hit.normal.f))<DEG(45)) {
                 moby->state=2;
                 vars->hopLength=vars->hopRemaining=FloatToInt(math_random_float_range(30,40));
-                if((PickupMoby *)hit.moby&&moby_get_ride((PickupMoby *)hit.moby)) {
+                if((PickupMoby *)hit.moby&&moby_get_ride(hit.moby)) {
                     PickupMoby *surface=(PickupMoby *)hit.moby;
                     vars->surface=surface;
                     moby_get_attachment_rotation_angles(moby,surface,vars->position,vars->rotation,vars->position,vars->rotation);
@@ -194,11 +185,11 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
     }
     case 3: {
         int v;
-        BoltHeroMotion *motion = (BoltHeroMotion *)&g_hero.motion;
+        HeroMotion *motion = &g_hero.motion;
         float distance, s;
-        distance=vec_distance_xy(moby->position,motion->position);
+        distance=vec_distance_xy(moby->position,((float *)motion));
         if(vars->activated || (distance<g_hero.reach_distance&&math_fabs(moby->position[2]-g_hero.motion.pos[2])<g_hero.reach_height)) {
-            pickup_start_fly_to_target(moby,motion->moby,0,0);
+            pickup_start_fly_to_target(moby,*(PickupMoby **)((u8 *)motion + 0x2210),0,0);
         }
         else if((u32)g_moby_pool_end_gp<(u32)moby&&distance>32.0f&&!moby->visible) {
             switch((s16)(moby->classId-13)) {
@@ -296,7 +287,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
                     int uid = moby->uid;
                     if (uid != 255) {
                         int index = uid & 255;
-                        if (*(u8 *)((u8 *)g_render_command_flags + index) & 128)
+                        if (*(u8 *)((u8 *)g_mission_flags + index) & 128)
                             goto delete_pickup;
                         {
                             int row = 16 * g_current_map_index;

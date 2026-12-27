@@ -34,7 +34,7 @@ typedef struct UpdateShipWeaponsVars {
     /* 0x218 */ s32 timer_218;
 } UpdateShipWeaponsVars;
 
-extern int g_feltzin_mission_index, g_ship_mode_words[];
+extern int g_level_frame_count_l05, g_ship_mode_words[];
 extern ShipItem g_ship_items_l05[];
 extern char g_sound_state[],g_ship_l05_rumble_waves[];
 extern float g_ship_aim_length __attribute__((sda)), g_ship_muzzle_speed __attribute__((sda));
@@ -59,7 +59,7 @@ void UpdateShipWeapons_pal(Moby *moby, char *ship)
     Moby *shot;
     int mode, index;
 
-    if (*(short *)((u8 *)driver_state + 0xd8) && (g_feltzin_mission_index & 1))
+    if (*(short *)((u8 *)driver_state + 0xd8) && (g_level_frame_count_l05 & 1))
         return;
 
     if (FastDecTimer(&vars->timer_08) && (g_pad_state.held & PAD_CROSS)) {
@@ -206,7 +206,7 @@ void UpdateShipWeapons_pal(Moby *moby, char *ship)
         }
         g_ship_shot_voice_id = -1;
         fast_dec_word_timer(&vars->timer_34);
-        if (vars->timer_34 == 0 && g_feltzin_mission_index % 3 == 0 && !(g_pad_state.held & PAD_SQUARE)) {
+        if (vars->timer_34 == 0 && g_level_frame_count_l05 % 3 == 0 && !(g_pad_state.held & PAD_SQUARE)) {
             ++g_ship_items_l05[index].ammo;
             if (g_ship_items_l05[index].ammo > g_ship_items_l05[index].max_ammo)
                 g_ship_items_l05[index].ammo = g_ship_items_l05[index].max_ammo;

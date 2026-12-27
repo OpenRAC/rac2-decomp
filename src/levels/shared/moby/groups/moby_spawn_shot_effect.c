@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,7 +17,7 @@ extern float g_shot_effect_end __attribute__((sda));
 /* Creates a shot-like effect object that starts at a position and flies along a direction. It copies the owner's turn or builds its own, and gets its draw function set up. */
 char *moby_spawn_shot_effect(Moby *owner, void *pos, void *dir, int color1, int color2, int orient, int kind, int value, float scale)
 {
-    Moby *effect = CreateMoby(0xFFA /* moby class 4090 */);
+    Moby *effect = CreateMoby(MOBY_CLASS_FELTZIN_PROJECTILE);
     float up[4];
     FeltzinProjectileVars *vars;
     float speed;

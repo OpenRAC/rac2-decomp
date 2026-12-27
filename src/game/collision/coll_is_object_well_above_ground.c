@@ -4,7 +4,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 
-extern int g_ground_check_inhibit __attribute__((sda));
+extern int g_spherical_world __attribute__((sda));
 
 /* Compares the object's float at 0x18 with the partner's float at 0x90 and, when the
    object is still smaller, with the found object's float at 0x40 less half; the
@@ -13,7 +13,7 @@ extern int g_ground_check_inhibit __attribute__((sda));
 /* Tells whether the object is well above the ground it is standing over. */
 int coll_is_object_well_above_ground(Moby *self, MoveController *ctl)
 {
-    void *ground;
+    HitReaction *ground;
     int result;
     float f;
 
@@ -21,18 +21,18 @@ int coll_is_object_well_above_ground(Moby *self, MoveController *ctl)
         return 0;
     }
     ground = moby_get_hit_reaction(self);
-    if (ground == 0) {
+    if ((void *)ground == 0) {
         return 0;
     }
     result = 0;
-    if (g_ground_check_inhibit != 0) {
+    if (g_spherical_world != 0) {
         f = gravity_get_center_distance(self->position);
-        if (f < *(float *)((char *)ground + 0x40) - 0.5f) {
+        if (f < ground->min_height - 0.5f) {
             result = 1;
         }
     } else {
         f = self->position[2];
-        if (f < *(float *)((char *)ground + 0x40) - 0.5f) {
+        if (f < ground->min_height - 0.5f) {
             result = 1;
         }
     }

@@ -16,7 +16,7 @@
 #include "game/audio.h"
 
 extern u8 g_hoverbomb_weapon_index[];
-extern int g_game_l00_mode;
+extern int g_current_game_mode_l00;
 extern int g_tetrabomb_fire_held;
 extern float g_tetrabomb_gun_origin_offset[4] __attribute__((sda));
 extern int g_tetrabomb_gun_delay_first __attribute__((sda));
@@ -74,7 +74,7 @@ void tetrabomb_l02_gun_update_pal(Moby *object) {
     } else g_hero.weapon_cooldown = 33;
     phase = (u8)object->state;
     if (phase == 1) {
-        if (g_game_l00_mode != GAME_MODE_PLAY || !allowed || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
+        if (g_current_game_mode_l00 != GAME_MODE_PLAY || !allowed || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
             (u8)object->seq > 1 || !(g_pad_state.held & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 19) return;
         if (get_ammo(-1)) {
             weapon_spend_ammo(-1, 1);
@@ -90,7 +90,7 @@ void tetrabomb_l02_gun_update_pal(Moby *object) {
             PlayMobySound(1, 0, object);
             g_tetrabomb_fire_held = 0;
         }
-        entry = (WeaponRow *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
+        entry = (WeaponRow *)&g_weapon_table_l00[g_hoverbomb_weapon_index[0]].is_weapon;
         state->timer = 1.0f / entry->shots_per_second;
     } else if (phase == 2) {
         if (!FastDecTimer(&state->delay)) return;

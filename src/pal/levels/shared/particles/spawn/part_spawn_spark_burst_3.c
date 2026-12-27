@@ -1,14 +1,14 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
-extern unsigned char *g_effect_param_pointer_b;
-extern char g_camera_l00_position[];
+extern unsigned char *g_part_tex_ground_effect_l00;
+extern CameraSystem g_camera_l00;
 extern char D_L00_001A8F20_1[] __attribute__((sda));
 extern char *part_spawn_spinning_spark_pal(float *, float, float, int, float *, float, float, unsigned, int);
 extern char *part_spawn_cloud_pal(float *, float *, int, int, unsigned, int, float, float, float, float, float);
-extern char g_camera_l00_position[];
 #include "structs/hero.h"
 
 /* Emit twenty paired particles around a position, optionally adding two final flashes. */
@@ -18,7 +18,7 @@ void part_l00_spawn_spark_burst_3_pal(float *pos, int unused, int extra)
     float angle, speed, scale, mag, direction;
     int id, i, n;
     char *p, *d;
-    FastVecSub((char *)v, g_camera_l00_position, (char *)pos);
+    FastVecSub(v, g_camera_l00.pos, pos);
     angle = fast_arc_tan(v[0], v[1]);
     for (i = 19; i >= 0; i--) {
         FastVecScale(dir, g_hero.gravity_dir, -(math_random_float_range(0.2f, 3.0f) * PAL_SPEED(PER_SEC(1))));
@@ -53,8 +53,8 @@ void part_l00_spawn_spark_burst_3_pal(float *pos, int unused, int extra)
         speed = 525000.0f;
         n = math_random_int_below(255);
         last = part_spawn_cloud_pal(pos, (float *)D_L00_001A8F20_1, 4, 127, 0x207080, n, speed, 0.0f, 1.0f, 0.0f, 1.0f);
-        if (last) last->texture = *g_effect_param_pointer_b;
+        if (last) last->texture = *g_part_tex_ground_effect_l00;
         last = part_spawn_cloud_pal(pos, (float *)D_L00_001A8F20_1, 4, 127, 0x207080, (n + 128) & 255, speed, 0.0f, 1.0f, 0.0f, 1.0f);
-        if (last) last->texture = *g_effect_param_pointer_b;
+        if (last) last->texture = *g_part_tex_ground_effect_l00;
     }
 }

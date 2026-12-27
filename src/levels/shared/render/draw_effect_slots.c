@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "structs/gs_packet.h"
 
 
 /* A 0x90-byte packet: four corners, then their colours, UVs and the GS header. */
@@ -33,7 +35,7 @@ typedef struct {
 } EffectSlot;
 
 extern char *g_lava_gun_beam_slots __attribute__((sda));
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern void gfx_draw_directional_glow_sprite(void *, VecQuad *, EffectSlot *, int, float);
 
 /* The slot's alpha: 64, or an integer from FloatToInt of 128 times its scale while fading. */
@@ -74,7 +76,7 @@ void DrawEffectSlots(void *unused)
         gfx_draw_directional_glow_sprite(unused, slot->point, slot, (alpha << 24) | 0xFFFFFF, 0.075f);
         for (part = 0; part < 2; part++) {
             slot->packet[part].header[1] = GetEffectTextureDescriptor(23);
-            tag = 0xFF9000000260LL;
+            tag = GS_TEX1_SMOOTH;
             slot->packet[part].header[2] = tag;
             slot->packet[part].header[0] = 0;
             rgb = 0x103080;
@@ -105,7 +107,7 @@ void DrawEffectSlots(void *unused)
                 slot->packet[part].uv[3][1] = 0.0f;
             }
             point = &slot->point[part];
-            FastVecSub(&eye, g_camera_l00_position, point);
+            FastVecSub(&eye, g_camera_l00.pos, point);
             gravity_get_up_direction(point, &normal, 1);
             vec_scale_to_length(matrix, &eye, 1.0f);
             FastVecCross(&matrix[1], matrix, &normal);

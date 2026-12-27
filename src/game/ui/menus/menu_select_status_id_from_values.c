@@ -10,11 +10,6 @@ typedef struct {
     unsigned char value;
 } Flag;
 
-typedef struct {
-    unsigned char pad[0x5C];
-    int value;
-} Word;
-
 extern GameFlagTable g_game_flag_table;
 extern ScenePlayedBits g_scene_played_bits;
 extern unsigned short ref_L00_0030EDB0_00;

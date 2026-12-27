@@ -7,7 +7,7 @@
 
 extern int coll_process_hit(void *, float, int, void *, int);
 extern void *func_001153D4(void *, const void *, unsigned int);
-extern char *g_candidate_list[];
+extern char *g_nearby_mobys_l06[];
 
 /* Hits the nearby objects that touch a flat rectangle around this object. */
 void moby_hit_inside_rectangle(Moby *object, LinkWatcherVars *params) {
@@ -39,7 +39,7 @@ void moby_hit_inside_rectangle(Moby *object, LinkWatcherVars *params) {
     {
         char *candidates[count];
 
-        func_001153D4(candidates, g_candidate_list, count * 4);
+        func_001153D4(candidates, g_nearby_mobys_l06, count * 4);
         for (i = 0; i < count; i++) {
             candidate = candidates[i];
             if (!candidate || (u8)candidate[0x20] == 0xFE || (u8)candidate[0x20] == 0xFD)
@@ -63,7 +63,7 @@ void moby_hit_inside_rectangle(Moby *object, LinkWatcherVars *params) {
             {
                 int j;
                 for (j = 0; j < n; j++) {
-                    if (g_candidate_list[j] == candidate)
+                    if (g_nearby_mobys_l06[j] == candidate)
                         moby_queue_hit_default_push(candidate, object, 0x10001, point, params->damage);
                 }
             }

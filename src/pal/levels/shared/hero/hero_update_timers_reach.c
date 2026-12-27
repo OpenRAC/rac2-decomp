@@ -1,3 +1,4 @@
+#include "names.h"
 /* hero_update_timers_reach_pal, the PAL copy of hero_update_timers_reach: the same C, where hero_ease_lean_to_upright
    becomes hero_ease_lean_to_upright_pal; 0.0016666668f becomes 0.002f; hero_l18_set_move_state becomes
    hero_l18_set_move_state_pal; 120 becomes 100; 0.016666668f becomes 0.020000001f; hero_update_landing_slide
@@ -14,13 +15,13 @@
 #include "game/math.h"
 #include "game/camera.h"
 
-extern int g_frame_l18_counter;
+extern int g_level_frame_count_l18;
 
 
-extern unsigned char *g_active_target_mobys[];
+extern Moby *g_target_list_l18[];
 extern unsigned char g_item_timer_records[];
-extern int g_game_l18_mode_state_abs __asm__("D_L18_001A8F00");
-extern float g_hero_l18_reach_timer_b, g_hero_l18_reach_timer_a;
+extern int g_current_game_mode_l18;
+extern float g_black_fade_l18, g_white_fade_l18;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
 extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
 extern s32 hero_l18_set_move_state_pal(int, int);
@@ -30,7 +31,8 @@ extern s32 hero_l18_set_move_state_pal(int, int);
 /* Counts the player's timers up each frame, keeps the movement history and sets how far the player can reach (PAL: 50 Hz timings). */
 void hero_update_timers_reach_pal(void) {
     Moby *moby;
-    unsigned char *moby_position, *hero_position;
+    unsigned char *moby_position;
+    HeroMotion *hero_position;
     float sum[4], delta[4];
     int i, count, history_index, first_index, second_index;
     if (!g_hero.tilt_disabled) hero_ease_lean_to_upright_pal();
@@ -94,29 +96,29 @@ void hero_update_timers_reach_pal(void) {
     if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.002f && g_hero.motion.platform_speed<0.002f) qcopy(g_hero.motion.pos, g_hero.saved_pos);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
     else g_hero.not_locked_on_frames++;
-    if (g_hero.health.hp && !g_game_l18_mode_state_abs && g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
+    if (g_hero.health.hp && !g_current_game_mode_l18 && g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
         g_hero.move_lock_timer = 0;
         g_hero.health.hp = 0;
         hero_l18_set_move_state_pal(HERO_STATE_RECEIVER_BOT_DYING, 1);
     }
-    if (!g_game_l18_mode_state_abs) {
-        if (g_hero_l18_reach_timer_b>0) g_hero.black_fade_frames++;
+    if (!g_current_game_mode_l18) {
+        if (g_black_fade_l18>0) g_hero.black_fade_frames++;
         else g_hero.black_fade_frames = 0;
         if (g_hero.black_fade_frames>100) {
-            g_hero_l18_reach_timer_b = 0;
+            g_black_fade_l18 = 0;
             g_hero.black_fade_frames = 0;
         }
-        if (g_hero_l18_reach_timer_a>0) g_hero.white_fade_frames++;
+        if (g_white_fade_l18>0) g_hero.white_fade_frames++;
         else g_hero.white_fade_frames = 0;
         if (g_hero.white_fade_frames>100) {
             g_hero.white_fade_frames = 0;
-            g_hero_l18_reach_timer_a = 0;
+            g_white_fade_l18 = 0;
         }
     }
     if (g_hero.charge_hit_timer) {
-        for (i = 0;(moby = g_active_target_mobys[i]) != 0;i++) {
+        for (i = 0;(moby = g_target_list_l18[i]) != 0;i++) {
             if (moby_is_in_special_class_range(moby) || (moby && (unsigned char *)moby->pclass && moby->pclass->type == 22)) {
-                if ((g_frame_l18_counter&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
+                if ((g_level_frame_count_l18&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
                     hero_position = &g_hero.motion;
                     moby_position = ((unsigned char *)moby->position);
                     if (fast_vec_dist(hero_position, moby_position)<15.37f) {
@@ -153,7 +155,7 @@ history_done:
     hero_update_landing_slide_pal();
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 0.4f);
     else hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 0.7f);
-    if (!(g_frame_l18_counter&3)) {
+    if (!(g_level_frame_count_l18&3)) {
         if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
             g_hero.reach_distance = 2.125f;
             g_hero.reach_height = 1.25f;

@@ -10,7 +10,7 @@
    copy on their own side of it. */
 
 
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 
 extern int *g_path_lists[];
 
@@ -21,7 +21,7 @@ extern void mothership_project_point_onto_surface(char *, float);
 
 /* Picks a random path point that is far enough from the hero and stores it as a spawn position. */
 int boss_pick_random_spawn_point(char *outPos, int onlyAllowed, float heightOffset) {
-    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    char *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     char *slots = state + 0x230;
     float best = 45.0f;
     int found;

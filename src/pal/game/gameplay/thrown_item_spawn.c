@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 typedef struct {
     char pad0[0x30];
@@ -21,11 +22,11 @@ typedef struct {
     int x74;
     int x78;
 } Vars;
-extern int g_game_time;
+extern int g_level_frame_count;
 
 /* Creates a thrown item moby at the position, with random spin speeds (PAL build). */
 unsigned char *thrown_item_spawn_pal(int owner, void *pos) {
-    Moby *obj = (unsigned char *)CreateMoby(0x81F);
+    Moby *obj = (unsigned char *)CreateMoby(MOBY_CLASS_HELD_BOT);
     Vars *data;
 
     if (obj) {
@@ -44,7 +45,7 @@ unsigned char *thrown_item_spawn_pal(int owner, void *pos) {
         data->x3C = math_random_float_range(0.020943955f, PAL_SPEED(PER_SEC(DEG(180))));
         data->x6C = data->x70 = data->x60 = data->x64 = 0.0f;
         data->x74 = 0;
-        data->x5C = g_game_time;
+        data->x5C = g_level_frame_count;
         data->x68 = -1;
         obj->collision = 0;
         refresh_moby_spatial_bounds(obj);

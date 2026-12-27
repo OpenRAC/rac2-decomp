@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -14,7 +15,7 @@ typedef struct GfxDraw12Vars {
     /* 0x34 */ f32 unk_34;
 } GfxDraw12Vars;
 
-extern char g_camera_pose_buffer[];
+extern CameraSystem g_camera_l03;
 extern float g_beam_l03_uv_u_table[][2] SDATA(D_L03_001B05B0);
 extern float g_beam_l03_uv_v_table[][2] __attribute__((sda));
 extern int g_glowing_beam_step_count __attribute__((sda));
@@ -51,7 +52,7 @@ void gfx_l03_draw_glowing_beam(Moby *moby)
     qcopy(matrix[3],pos);
     matrix[3][3]=1;
     set_vector_unit_z(matrix[2]);
-    FastVecSub(matrix[1],g_camera_pose_buffer,pos);
+    FastVecSub(matrix[1],(char *)g_camera_l03.pos,pos);
     matrix[1][2]=0;
     vec_scale_to_length(matrix[1],matrix[1],1);
     FastVecCross(matrix[0],matrix[1],matrix[2]);

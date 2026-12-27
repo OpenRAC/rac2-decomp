@@ -10,7 +10,6 @@
 #include "game/gameplay.h"
 
 extern void snivelak_sync_child(u8 *);
-extern u8 g_hero_l16_moby[];
 
 /* Updates the boss turret each frame: animates it and shoots at the hero when he is lined up. */
 void boss_turret_update(Moby *arg)
@@ -34,7 +33,7 @@ void boss_turret_update(Moby *arg)
         pos[2] += 3.5f;
         vec_scale_to_length(delta, arg->rot_rows, -1.3f);
         FastVecAdd(pos, delta, pos);
-        hero = g_hero_l16_moby;
+        hero = (unsigned char *)&g_hero;
         if (math_fabs(hero->motion.pos[2] - pos[2]) < 0.1f &&
             vec_distance_xy(pos, &hero->motion) < 9.1f)
             QueueMobyImpact(((s32)hero->moby), query);

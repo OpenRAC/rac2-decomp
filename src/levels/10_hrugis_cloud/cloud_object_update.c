@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/cloud_object.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -43,7 +44,7 @@ void cloud_object_update(Moby *object)
         vec_spring_to_target(object->position, g_cloud_target_pos, &work->speed, 0.0033333334f, 0.0033333334f,
                       PER_SEC(8));
         if (fast_vec_dist(object->position, g_cloud_target_pos) < 0.5f) {
-            if (object->oclass == 0x1315 /* moby class 4885 */)
+            if (object->oclass == MOBY_CLASS_CLOUD_OBJECT)
                 space_explosion_emit_burst(object->position, 0, 0, 0, 0, 15, 0, 1, 0.7f);
             else
                 part_spawn_shockwave_burst(object->position, 0, 0, 0, 0, 10, 20, 1, 1, 0, 0, 0.7f);
@@ -62,7 +63,7 @@ void cloud_object_update(Moby *object)
         object->position[1] < 2.0f || object->position[1] > 1021.0f ||
         object->position[2] < 2.0f || object->position[2] > 1021.0f) {
         cloud_drop_reward(object, 0);
-        if (object->oclass == 0x1315 /* moby class 4885 */)
+        if (object->oclass == MOBY_CLASS_CLOUD_OBJECT)
             space_explosion_emit_burst(object->position, 0, 0, 0, 0, 30, 0, 1, 0.7f);
         else
             part_spawn_shockwave_burst(object->position, 0, 0, 0, 0, 20, 40, 1, 1, 0, 0, 0.7f);

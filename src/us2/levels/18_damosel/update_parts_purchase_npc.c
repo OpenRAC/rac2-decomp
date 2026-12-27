@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
@@ -19,17 +20,17 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-extern WeaponRow g_weapon_l18_table[];
-extern u8 g_request_l18_queue[];
+extern WeaponRow g_weapon_table_l18[];
+extern RequestQueue g_request_queue_l18;
 extern GameFlagTable g_game_flag_table;
 extern int g_object_state_flags_h NOT_SDA;
 extern int g_player_bolts;
 extern u8 g_mover_trigger_flag;
 extern u8 g_purchase_level_index NOT_SDA;
 extern u8 g_cheats;
-extern int g_game_l18_mode;
-extern int g_door_trigger_flags[] __attribute__((sda));
-extern u8 *g_waypoint_table, *g_moby_l18_table;
+extern int g_current_game_mode_l18;
+extern int g_weapon_wheel_slot_seven_l18[] __attribute__((sda));
+extern u8 *g_cuboids_l18, *g_moby_pool_start_l18;
 extern void value_set_entry_by_index_us2(int, int);
 extern int subtitle_request_voice_line_us2(int, int);
 
@@ -56,30 +57,30 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) && req_push_queue(g_request_l18_queue, 0x90)) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) && req_push_queue(&g_request_queue_l18, 0x90)) {
             level_apply_index_for_key(obj);
-            req_launch_queued(g_request_l18_queue);
+            req_launch_queued(&g_request_queue_l18);
             moby_set_state(obj, 2, -1);
         }
         break;
     case 2:
-        g_door_trigger_flags[1] = 1;
-        if (g_game_l18_mode == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_seven_l18[1] = 1;
+        if (g_current_game_mode_l18 == GAME_MODE_CUTSCENE) {
             (*(&obj->in_view)) = 0;
             obj->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            hero_reset_position_and_direction(g_waypoint_table + state->cuboid_index * 128 + 0x30,
-                              g_waypoint_table + state->cuboid_index * 128 + 0x70, 0, 1);
+            hero_reset_position_and_direction(g_cuboids_l18 + state->cuboid_index * 128 + 0x30,
+                              g_cuboids_l18 + state->cuboid_index * 128 + 0x70, 0, 1);
             (*(&obj->in_view)) = 1;
             obj->flags &= 0xFFFE;
-            g_door_trigger_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l18[1] = 0;
             moby_set_state(obj, 3, -1);
         }
         break;
     case 3:
         if (g_game_flag_table.first_084 && g_game_flag_table.second_086 && g_game_flag_table.third) {
-            if (g_player_bolts >= (&g_weapon_l18_table[g_purchase_level_index])->price)
+            if (g_player_bolts >= (&g_weapon_table_l18[g_purchase_level_index])->price)
                 moby_set_state(obj, 5, -1);
             else
                 moby_set_state(obj, 4, -1);
@@ -96,31 +97,31 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         }
         break;
     case 4:
-        if ((&g_weapon_l18_table[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price < g_player_bolts) {
+        if ((&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price < g_player_bolts) {
             moby_set_state(obj, 5, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x132C, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
+            text_print_localized_formatted(0x132C, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
             level_apply_index_for_key(obj);
         }
         break;
     case 5:
-        if (g_player_bolts < (&g_weapon_l18_table[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price) {
+        if (g_player_bolts < (&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price) {
             module_call_table_handler(180);
             moby_set_state(obj, 4, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x132D, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
+            text_print_localized_formatted(0x132D, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_HYPNOMATIC]])->price, -1);
             level_apply_index_for_key(obj);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l18_queue, 0x91)) {
-                req_launch_queued(g_request_l18_queue);
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l18, 0x91)) {
+                req_launch_queued(&g_request_queue_l18);
                 moby_set_state(obj, 6, -1);
                 moby_mark_table_entry_flagged((*(&obj->mission)));
             }
         }
         break;
     case 6:
-        if (g_game_l18_mode == GAME_MODE_CUTSCENE) {
+        if (g_current_game_mode_l18 == GAME_MODE_CUTSCENE) {
             (*(&obj->in_view)) = 0;
             obj->flags |= 1;
         }
@@ -129,16 +130,16 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
             unsigned int elapsed = timer++;
             obj->state_time = timer;
             if (elapsed >= 20) {
-                g_door_trigger_flags[1] = 1;
+                g_weapon_wheel_slot_seven_l18[1] = 1;
                 if (!game_is_either_mode_two()) {
-                    g_door_trigger_flags[1] = 0;
+                    g_weapon_wheel_slot_seven_l18[1] = 0;
                     (*(&obj->in_view)) = 1;
                     obj->flags &= 0xFFFE;
                     if (!g_mover_trigger_flag) {
-                        g_player_bolts -= (&g_weapon_l18_table[g_purchase_level_index])->price;
+                        g_player_bolts -= (&g_weapon_table_l18[g_purchase_level_index])->price;
                         module_call_table_handler(180);
                         if (state->linked_moby != -1)
-                            (*((u8 *)(g_moby_l18_table + state->linked_moby * 256) + 0xBC)) = 1;
+                            (*((u8 *)(g_moby_pool_start_l18 + state->linked_moby * 256) + 0xBC)) = 1;
                         help_unlock_entry(55);
                         moby_handle_request_slot_state(55);
                     }

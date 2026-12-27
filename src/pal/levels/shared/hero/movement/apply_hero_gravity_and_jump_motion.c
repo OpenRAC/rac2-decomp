@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -13,7 +14,6 @@ extern int hero_slot_item_id(int index);
 /* ApplyHeroGravityAndJumpMotion_pal, the PAL copy of ApplyHeroGravityAndJumpMotion: the same C, where scale p- becomes entries[p->index].duration. */
 #include "structs/pad.h"
 #include "structs/voice.h"
-#include "structs/hero.h"
 #include "enums/item_id.h"
 
 /* The EE passes the three floats independently of the two integer arguments. */
@@ -41,36 +41,36 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
     int near, clear;
 
     {
-        char *g = (char *)&g_hero;
-        int state = *(int *)(g + 0x2294), age;
+        Hero *g = &g_hero;
+        int state = g->state.current, age;
 
-        if (!((state == 27 && *(int *)(g + 0x1B8) < 8) ||
-              (state == 137 && (age = *(int *)(g + 0x1B8)) < 12) ||
-              (state == 72 && *(int *)(g + 0x1B8) < 11))) {
-            if (*(int *)(g + 0x1B8) < *(short *)(g + 0x4AC)) {
-                cam_set_view_space_height(g + 0xF0, g + 0xF0, 0.0f);
-                hero_apply_mode_transform(g + 0xF0, g + 0xF0, 0.0192f);
-            } else if (*(unsigned char *)(g + 0x49C)) {
-                cam_set_view_space_height(g + 0xF0, g + 0xF0, 0.0f);
-                hero_apply_mode_transform(g + 0xF0, g + 0xF0, 0.0216f);
+        if (!((state == 27 && g->state_timer < 8) ||
+              (state == 137 && (age = g->state_timer) < 12) ||
+              (state == 72 && g->state_timer < 11))) {
+            if (g->state_timer < g->takeoff_frame) {
+                cam_set_view_space_height(g->motion.velocity, g->motion.velocity, 0.0f);
+                hero_apply_mode_transform(g->motion.velocity, g->motion.velocity, 0.0192f);
+            } else if (g->frames_since_landing) {
+                cam_set_view_space_height(g->motion.velocity, g->motion.velocity, 0.0f);
+                hero_apply_mode_transform(g->motion.velocity, g->motion.velocity, 0.0216f);
             } else {
                 float z;
 
-                hero_apply_mode_transform(g + 0xF0, g + 0xF0, *(float *)(g + 0x520));
-                z = cam_get_view_space_height(g + 0xF0);
-                if (z < -*(float *)(g + 0x4A0))
-                    z = -*(float *)(g + 0x4A0);
-                cam_set_view_space_height(g + 0xF0, g + 0xF0, z);
+                hero_apply_mode_transform(g->motion.velocity, g->motion.velocity, g->jump_gravity);
+                z = cam_get_view_space_height(g->motion.velocity);
+                if (z < -g->max_fall_speed)
+                    z = -g->max_fall_speed;
+                cam_set_view_space_height(g->motion.velocity, g->motion.velocity, z);
             }
         }
     }
     {
-        char *g = (char *)&g_hero;
+        Hero *g = &g_hero;
 
-        if (*(int *)(g + 0x2294) == 14) {
+        if (g->state.current == 14) {
             speed = PAL_SPEED(PER_SEC(7));
             near = 0;
-            if (g_item_owned_flags[ITEM_HELI_PACK] && *(short *)(g + 0x24FC) == 0)
+            if (g_item_owned_flags[ITEM_HELI_PACK] && g->pack_disabled == 0)
                 near = hero_slot_item_id(3) == ITEM_THRUSTER_PACK;
             {
                 char *position = &g_hero.motion;
@@ -115,62 +115,62 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
                     speed *= 0.7f;
             }
             if (hero_slot_item_id(3) == ITEM_THRUSTER_PACK) {
-                char *g = (char *)&g_hero;
+                Hero *g = &g_hero;
 
-                if (*(short *)(g + 0x24FC) == 0) {
+                if (g->pack_disabled == 0) {
                     if (clear)
                         speed *= 1.25f;
                 }
             }
             {
-                char *g = (char *)&g_hero;
+                Hero *g = &g_hero;
 
-                if (*(int *)(g + 0x1B8) < 7) {
-                    len = cam_get_view_space_height(g + 0xF0);
+                if (g->state_timer < 7) {
+                    len = cam_get_view_space_height(g->motion.velocity);
                     if (len < speed)
                         ApproachValue(&len, speed, PAL_ACCEL(PER_SEC(2.5f)));
-                    cam_set_view_space_height(g + 0xF0, g + 0xF0, len);
+                    cam_set_view_space_height(g->motion.velocity, g->motion.velocity, len);
                 }
             }
         } else {
             int zero = 0;
             Hero *k;
 
-            if (*(float *)(g + 0x4B0) == 0.0f && *(float *)(g + 0x4B4) == 0.0f)
+            if (g->jump_push == 0.0f && g->jump_push_total == 0.0f)
                 zero = 1;
             if ((g_pad_state.held & PAD_CROSS) || zero ||
                 (k = &g_hero, k->state.current == HERO_STATE_WATER_JUMP)) {
-                char *g = (char *)&g_hero;
+                Hero *g = &g_hero;
 
-                if (*(float *)(g + 0x4A8) < *(float *)(g + 0x50C) &&
-                    *(int *)(g + 0x1B8) <= *(short *)(g + 0x518)) {
-                    *(float *)(g + 0x4A8) +=
-                        (*(float *)(g + 0x50C) - *(float *)(g + 0x508)) /
-                        (float)*(short *)(g + 0x518);
-                    if (*(float *)(g + 0x50C) < *(float *)(g + 0x4A8))
-                        *(float *)(g + 0x4A8) = *(float *)(g + 0x50C);
-                    *(float *)(g + 0x4B0) +=
-                        square_root(*(float *)(g + 0x4A8) * 2.0f * *(float *)(g + 0x520)) -
-                        *(float *)(g + 0x4B4) - *(float *)(g + 0x4B0);
+                if (g->jump_height < g->jump_height_max &&
+                    g->state_timer <= g->jump_rise_frames) {
+                    g->jump_height +=
+                        (g->jump_height_max - g->jump_height_start) /
+                        (float)g->jump_rise_frames;
+                    if (g->jump_height_max < g->jump_height)
+                        g->jump_height = g->jump_height_max;
+                    g->jump_push +=
+                        square_root(g->jump_height * 2.0f * g->jump_gravity) -
+                        g->jump_push_total - g->jump_push;
                 }
             }
             {
-                char *g = (char *)&g_hero;
+                Hero *g = &g_hero;
 
-                if (*(int *)(g + 0x1B8) >= *(short *)(g + 0x4AC) &&
-                    *(float *)(g + 0x4B0) > 0.0f) {
-                    cam_offset_point_in_view_space(g + 0xF0, g + 0xF0, *(float *)(g + 0x4B0));
-                    *(float *)(g + 0x4B4) += *(float *)(g + 0x4B0);
-                    *(float *)(g + 0x4B0) = 0.0f;
+                if (g->state_timer >= g->takeoff_frame &&
+                    g->jump_push > 0.0f) {
+                    cam_offset_point_in_view_space(g->motion.velocity, g->motion.velocity, g->jump_push);
+                    g->jump_push_total += g->jump_push;
+                    g->jump_push = 0.0f;
                 }
             }
             {
-                char *g = (char *)&g_hero;
+                Hero *g = &g_hero;
 
-                if (*(unsigned char *)(g + 0x49D) &&
-                    *(int *)(g + 0x1B8) >= *(int *)(g + 0x430) &&
-                    *(int *)(g + 0x1B8) < *(int *)(g + 0x434)) {
-                    HeroMotionSequence *p = (HeroMotionSequence *)(g + 0x430);
+                if (g->velocity_keys_active &&
+                    g->state_timer >= g->velocity_keys_start_frame &&
+                    g->state_timer < g->velocity_keys_end_frame) {
+                    HeroMotionSequence *p = (HeroMotionSequence *)&g->velocity_keys_start_frame;
 
                     p->ticks++;
                     while (p->index == -1 || p->ticks >= PAL_FRAMES(p->entries[p->index].duration)) {

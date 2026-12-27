@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/collision.h"
@@ -34,12 +35,12 @@ extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_thrown_l26_model_id __attribute__((sda));
-extern int g_ripple_l26_x __attribute__((sda)), g_ripple_l26_y __attribute__((sda));
-extern CollisionHit g_projectile_l26_collision;
-extern WeaponRow g_weapon_l26_table[];
+extern int g_ripple_surfaces_l26 __attribute__((sda)), g_ripple_surface_count_l26 __attribute__((sda));
+extern CollisionHit g_collision_hit_l26;
+extern WeaponRow g_weapon_table_l26[];
 extern int CollLine(void *, void *, int, void *, void *);
 
-extern HeroPartState g_hero_part_state;
+extern ScenePlaybackState g_scene_playback_state_l26;
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_part_offset_positions[][4] SDATA(D_L26_001A9450);
 /* Min/max pairs: the first three lower bounds are read through $gp, every other bound absolute.
@@ -63,7 +64,7 @@ void hero_update_part_objects(void) {
     Vec4 position;
     Vec4 velocity;
     Vec4 acceleration;
-    HeroPartState *hero;
+    ScenePlaybackState *hero;
     char **slot;
     char *object;
     Particle *effect;
@@ -75,9 +76,9 @@ void hero_update_part_objects(void) {
     int j;
     int flags = -1;
     anim_start_startup_animations();
-    for (i = 0; i < g_hero_part_state.count; i++) {
-        hero = &g_hero_part_state;
-        slot = &hero->parts[i];
+    for (i = 0; i < g_scene_playback_state_l26.count; i++) {
+        hero = &g_scene_playback_state_l26;
+        slot = (char * *)&hero->objects[i];
         object = *slot;
         if (object && ((Moby *)object)->oclass == 0xE29 /* moby class 3625 */) {
             ((Moby *)object)->flags |= 0x800;
@@ -87,9 +88,9 @@ void hero_update_part_objects(void) {
             math_store_angle_update_result(object, (float *)(((Moby *)object)->pvars + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && g_hero_part_state.mode == 0 && g_hero_part_state.timer < 260) {
-        object = g_hero_part_state.parts[3];
-        moby_transform_joint_point(object, 0, (char *)transform);
+    if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && g_scene_playback_state_l26.selected == 0 && g_scene_playback_state_l26.frame < 260) {
+        object = g_scene_playback_state_l26.objects[3];
+        moby_transform_joint_point(object, 0, transform);
         object += 0x10;
         qcopy((transform + 3), object);
         for (j = 0; j < 8; j++) {
@@ -163,7 +164,7 @@ void projectile_update_thrown(Moby *moby) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_weapon_l26_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_table_l26[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -175,14 +176,14 @@ void projectile_update_thrown(Moby *moby) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_ripple_l26_x, g_ripple_l26_y, 1,
+            RippleDisturb(g_ripple_surfaces_l26, g_ripple_surface_count_l26, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
             vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
-            frame.position.f[2] = g_projectile_l26_collision.point.f[2];
+            frame.position.f[2] = g_collision_hit_l26.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
                 effect[0x23] = 0x70;
@@ -199,36 +200,36 @@ void projectile_update_thrown(Moby *moby) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the &g_projectile_l26_collision record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_hit_l26 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Moby *model;
             Moby *hit;
-            hit = g_projectile_l26_collision.moby;
+            hit = g_collision_hit_l26.moby;
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    model = g_projectile_l26_collision.moby;
+                    model = g_collision_hit_l26.moby;
                     if (((int)model->update) != g_thrown_l26_model_id || model->oclass == 0x336) {
                         moby->command = 1;
-                        qcopy(moby->position, &g_projectile_l26_collision.point);
-                        reflect_vector(&frame.velocity, vars, &g_projectile_l26_collision.normal);
+                        qcopy(moby->position, &g_collision_hit_l26.point);
+                        reflect_vector(&frame.velocity, vars, &g_collision_hit_l26.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                        vec_scale_to_length(&frame.normal, &g_projectile_l26_collision.normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_hit_l26.normal, 1.0f);
                     }
                 }
             } else {
-                if (g_projectile_l26_collision.surface >= 1) {
+                if (g_collision_hit_l26.surface >= 1) {
                     moby->command = 1;
-                    qcopy(moby->position, &g_projectile_l26_collision.point);
-                    reflect_vector(&frame.velocity, vars, &g_projectile_l26_collision.normal);
+                    qcopy(moby->position, &g_collision_hit_l26.point);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l26.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_projectile_l26_collision.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l26.normal, 1.0f);
                 }
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
@@ -261,7 +262,7 @@ void projectile_update_bouncing_aged(Moby *moby) {
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_weapon_l26_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_table_l26[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -271,35 +272,35 @@ void projectile_update_bouncing_aged(Moby *moby) {
     frame.packet.strength = 1;
     vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
-        hit = g_projectile_l26_collision.moby;
+        hit = g_collision_hit_l26.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
-                model = g_projectile_l26_collision.moby;
+                model = g_collision_hit_l26.moby;
                 if (((int)model->update) != g_thrown_l26_model_id || model->oclass == 0x336) {
                     moby->command = 1;
                     {
-                        void *source = &g_projectile_l26_collision.point;
+                        Vec4 *source = &g_collision_hit_l26.point;
                         void *dest = moby->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &g_projectile_l26_collision.normal);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l26.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_projectile_l26_collision.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l26.normal, 1.0f);
                 }
             }
         } else {
-            if (g_projectile_l26_collision.surface > 0) {
+            if (g_collision_hit_l26.surface > 0) {
                 moby->command = 1;
-                qcopy(position, &g_projectile_l26_collision.point);
-                reflect_vector(&frame.velocity, vars, &g_projectile_l26_collision.normal);
+                qcopy(position, &g_collision_hit_l26.point);
+                reflect_vector(&frame.velocity, vars, &g_collision_hit_l26.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_projectile_l26_collision.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_hit_l26.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
@@ -309,8 +310,5 @@ void projectile_update_bouncing_aged(Moby *moby) {
             part_l00_spawn_impact_burst(moby, &frame.velocity, &frame.normal);
     }
 }
-
-extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
-extern char g_str_ground_effect_name[];
 
 /* Implemented in looping_effect_update.c. */

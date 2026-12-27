@@ -10,8 +10,8 @@ int menu_blend_highlight_color_pal(int timer, int from_color, int to_color)
 {
     float fraction;
     if (timer < 0) timer = 0;
-    if (from_color == -1) from_color = (int)0x80FFA888u;
-    if (to_color == -1) to_color = (int)0x8020FFFFu;
+    if (from_color == -1) from_color = (int)0x80FFA888;
+    if (to_color == -1) to_color = (int)0x8020FFFF;
     if (PAL_FRAMES(g_menu_highlight_fade_frames) >= timer)
         fraction = 1.0f - (float)(PAL_FRAMES(g_menu_highlight_fade_frames) - timer) / (float)(PAL_FRAMES(g_menu_highlight_fade_frames));
     else

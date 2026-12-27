@@ -40,8 +40,8 @@ void gfx_draw_overlay_quads(void)
 
     *(unsigned long long *)(buf + 0x20) = 0;
     *(unsigned long long *)(buf + 0x28) = packet;
-    *(unsigned long long *)(buf + 0x30) = 0xFF9000000260ULL;
-    *(unsigned long long *)(buf + 0x38) = 0x8000000044ULL;
+    *(unsigned long long *)(buf + 0x30) = GS_TEX1_SMOOTH;
+    *(unsigned long long *)(buf + 0x38) = GS_BLEND_MIX | GS_BLEND_FIXED(128);
     FastMemCopy(buf, (unsigned char *)&g_overlay_quad_packet_header, 0x20);
 
     mode = g_current_map_index;

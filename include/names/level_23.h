@@ -325,8 +325,8 @@
 #define g_beam_rgba_b_alpha                    D_L23_001B1A64
 #define g_beam_rgba_c_alpha                    D_L23_001B1A68
 #define g_beam_l23_spin_degrees                D_L23_001B1A6C
-#define g_beam_l23_quad_texture_a              D_L23_001B1A70
-#define g_beam_l23_quad_texture_b              D_L23_001B1A74
+#define g_blast_glow_param_a_l23               D_L23_001B1A70
+#define g_blast_glow_param_b_l23               D_L23_001B1A74
 #define g_beam_rgba_d_red                      D_L23_001B1A80
 #define g_beam_rgba_d_green                    D_L23_001B1A84
 #define g_beam_rgba_d_blue                     D_L23_001B1A88
@@ -542,7 +542,7 @@
 #define g_star_quad_scale                      D_L23_001B39D0
 #define g_spinning_quad_scale                  D_L23_001B39D8
 #define g_camera_l23_state                     D_L23_001BA500
-#define g_camera_l23_position                  D_L23_001BA640
+#define g_camera_eye_l23                       D_L23_001BA640
 #define g_boss_part_transform_rows             D_L23_001BA870
 #define g_give_trigger_request_queue           D_L23_001C0840
 #define g_last_ray_hit                         D_L23_001C0A80
@@ -575,7 +575,7 @@
 #define g_effect_link_active_flags             D_L23_0025E8B0
 #define g_effect_link_table                    D_L23_0025E9D0
 #define g_trail_ribbon_endpoints               D_L23_0025EC40
-#define g_hero_l23_motion_params               D_L23_00260310
+#define g_hero_joint_eases_l23                 D_L23_00260310
 #define g_anim_record_table                    D_L23_00261E90
 #define g_speed_blend_table                    D_L23_00262210
 #define g_weapon_l23_table                     D_L23_00266A70

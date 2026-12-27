@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
 #include "pvars/homing_follower.h"
@@ -8,33 +9,16 @@
 #include "game/moby.h"
 #include "game/ui.h"
 
-extern int g_hero_l12_control_mode __attribute__((nosda));
-
-extern int g_level_render_word __attribute__((nosda));
-
-extern char *g_level_pointer_unused __attribute__((sda));
-
 /* Clear the two flag bits on every object of the chain while a mode gate holds.
    Near miss: nonmatching/levels/func_L12_00388038.c */
 
 extern int g_current_map_index;
 
-
 extern char g_trail_slice_mesh[];
 
 extern int g_trail_slice_source __attribute__((sda));
 
-typedef struct {
-    char pad0[0x30];
-    unsigned int mode;
-    int count;
-    char pad1[0x18];
-    int mesh;
-    char pad2[0x138];
-    int *entries[4];
-} State;
-
-extern State g_trail_slice_state;
+extern ScenePlaybackState g_scene_playback_state_l12;
 
 /* Builds the level's four trail slices for the mesh its state points at. */
 void todano_build_trail_slice_meshes(void)
@@ -51,39 +35,39 @@ void todano_build_trail_slice_meshes(void)
 
     obj = 0;
     index = -1;
-    if (g_trail_slice_state.mode < 2) {
+    if ((unsigned int)g_scene_playback_state_l12.selected < 2) {
         obj = tv_screen_find_nearest(0.0f, 0.0f, 0.0f);
         index = 2;
     }
     if (index != -1 && obj != 0) {
-        if (g_trail_slice_state.entries[index] != 0) {
+        if ((int *)g_scene_playback_state_l12.objects[index] != 0) {
             char *objPos = obj->position;
             char *objRot = obj->rot_rows;
-            g_trail_slice_state.mesh = (int)g_trail_slice_mesh;
+            *(int *)&g_scene_playback_state_l12.capture = (int)g_trail_slice_mesh;
             srcRow = (char *)&g_trail_slice_source;
             rowOffset = 0x20;
             i = 3;
             scale = obj->scale / obj->pclass->scale;
             for (; i >= 0; i--) {
-                matrix_mul_vec3((char *)(g_trail_slice_state.mesh + rowOffset), srcRow, objRot);
-                FastVecScale((char *)(g_trail_slice_state.mesh + rowOffset),
-                              (char *)(g_trail_slice_state.mesh + rowOffset), scale);
-                FastVecAdd((char *)(g_trail_slice_state.mesh + rowOffset),
-                              (char *)(g_trail_slice_state.mesh + rowOffset), objPos);
+                matrix_mul_vec3((char *)((int)g_scene_playback_state_l12.capture + rowOffset), srcRow, objRot);
+                FastVecScale((char *)((int)g_scene_playback_state_l12.capture + rowOffset),
+                              (char *)((int)g_scene_playback_state_l12.capture + rowOffset), scale);
+                FastVecAdd((char *)((int)g_scene_playback_state_l12.capture + rowOffset),
+                              (char *)((int)g_scene_playback_state_l12.capture + rowOffset), objPos);
                 rowOffset += 0x10;
                 srcRow += 0x10;
             }
-            *(int *)(g_trail_slice_state.mesh + 0x68) = g_trail_slice_state.entries[index];
+            *(int *)((int)g_scene_playback_state_l12.capture + 0x68) = (int *)g_scene_playback_state_l12.objects[index];
         }
     }
-    if (g_trail_slice_state.mode == 0 && g_trail_slice_state.count >= 0x925)
-        g_trail_slice_state.mesh = 0;
-    if (g_trail_slice_state.mode == 1 && g_trail_slice_state.count < 0x3C)
-        g_trail_slice_state.mesh = 0;
+    if ((unsigned int)g_scene_playback_state_l12.selected == 0 && g_scene_playback_state_l12.frame >= 0x925)
+        *(int *)&g_scene_playback_state_l12.capture = 0;
+    if ((unsigned int)g_scene_playback_state_l12.selected == 1 && g_scene_playback_state_l12.frame < 0x3C)
+        *(int *)&g_scene_playback_state_l12.capture = 0;
 }
 
-extern char *g_homing_follower_check_moby_base __attribute__((sda));
-extern char *g_homing_follower_parent_moby_base;
+extern Moby *g_homing_follower_check_moby_base __attribute__((sda));
+extern Moby *g_homing_follower_parent_moby_base;
 extern float g_homing_follower_free_speed __attribute__((sda));
 extern float g_homing_follower_free_side_speed __attribute__((sda));
 
@@ -105,11 +89,11 @@ void homing_follower_update(Moby *object) {
         break;
     case 1:
         if (state->parent_index == -1 ||
-            moby_is_state_two(g_homing_follower_check_moby_base + (state->parent_index << 8)) == 0) {
+            moby_is_state_two(&g_homing_follower_check_moby_base[state->parent_index]) == 0) {
             vec_scale_to_length(state->ride.step, object->rot_rows[1], -(g_homing_follower_free_speed * PER_SEC(1)));
             object->anim_speed = g_homing_follower_free_side_speed;
         } else {
-            moby_transform_point_and_rotation_by_parent(object, g_homing_follower_parent_moby_base + (state->parent_index << 8), object->position,
+            moby_transform_point_and_rotation_by_parent(object, &g_homing_follower_parent_moby_base[state->parent_index], object->position,
                           object->rot, targetOffset, sideDir);
             targetOffset[2] = 0.0f;
             FastVecSub(push, targetOffset, object->position);

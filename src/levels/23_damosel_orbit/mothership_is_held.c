@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,7 +20,7 @@ extern int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_
     float blue);
 
 /* Level 23 globals the retail code reaches through $gp. */
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 
 extern int g_boss_part_was_active __attribute__((sda));
 
@@ -52,7 +53,7 @@ extern void snd_stop_both_looping(void);
 /* Reports whether a word of the object reached through the pointer global is set. */
 /* Says whether the boss has its "held" flag set. */
 int mothership_is_held(void) {
-    return *(int *)(((Moby *)g_mothership_boss_moby)->pvars + 0x604) != 0;
+    return *(int *)(((Moby *)(u8 *)g_mothership_boss_moby)->pvars + 0x604) != 0;
 }
 
 extern float g_joint_turn_speed_a __attribute__((sda));
@@ -62,7 +63,7 @@ extern float g_joint_turn_speed_b __attribute__((sda));
 /* Relatches the two measured pairs at +0x580 and +0x584 from the two float arguments. */
 /* Turns two boss joints a little each frame, starting their effects first if needed. */
 void mothership_turn_joints(char *moby, float deltaA, float deltaB) {
-    MothershipVars *vars = ((Moby *)g_mothership_boss_moby)->pvars;
+    MothershipVars *vars = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
 
     if (vars->unk_4F1 == 0)
         AttachManipulator(moby, 0x28, (u8 *)vars + 0x4F0);
@@ -95,7 +96,7 @@ void part_l23_spawn_hit_sparks(Moby *hitMoby) {
     } else {
         SpawnExplosion(hitMoby->position, 1.5f, 0, 25, 20, 20, 15, 25, 1, 0, 0, 0, 0, 20.0f);
     }
-    if (hitMoby->oclass != 0x118F /* moby class 4495 */)
+    if (hitMoby->oclass != MOBY_CLASS_HOMING_SHOT_4)
         PlayMobySound(3, 0, g_mothership_boss_moby);
 }
 
@@ -110,7 +111,7 @@ int mothership_is_blast_timer_running(void) {
 /* One for the two measured state bytes, zero otherwise. */
 /* Says whether the boss is in one of its two attack states. */
 int mothership_is_attack_state(void) {
-    unsigned char mobyState = ((Moby *)g_mothership_boss_moby)->state;
+    unsigned char mobyState = ((Moby *)(u8 *)g_mothership_boss_moby)->state;
 
     if (mobyState == 0x10 || mobyState == 0xC)
         return 1;
@@ -130,7 +131,7 @@ void mothership_mark_held(Moby *moby) {
 /* Clears the measured slot of the four state pointers and of the argument state. */
 /* Turns off the extra object flags on all the boss parts so they stop reacting. */
 void mothership_disable_part_flags(Moby *moby) {
-    MothershipVars *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    MothershipVars *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     int *slot;
     int i;
 
@@ -207,7 +208,7 @@ void mothership_set_timer_value(float value) { g_boss_timer_value = value; }
 /* Copies the measured word of every live slot into the object the argument names. */
 /* Gives all the boss parts their normal object flags back. */
 void mothership_restore_part_flags(Moby *moby) {
-    MothershipVars *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    MothershipVars *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     Moby *slot;
     char **p;
     int i;
@@ -233,7 +234,7 @@ void mothership_free_effect_handles(void) {
     MothershipVars *state;
 
     mothership_release_effect_handles(g_mothership_boss_moby);
-    state = ((Moby *)g_mothership_boss_moby)->pvars;
+    state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     if (state->unk_620 != 0) {
         DeleteMoby((int)state->unk_620);
         state->unk_620 = 0;
@@ -280,7 +281,7 @@ extern GameFlagTable g_game_flag_table;
  * saved register (160 bytes). */
 /* Removes the boss parts and boss object, then marks the fight as finished. */
 void mothership_destroy_parts(void) {
-    char **p = (char **)(((Moby *)g_mothership_boss_moby)->pvars + 0x358);
+    char **p = (char **)(((Moby *)(u8 *)g_mothership_boss_moby)->pvars + 0x358);
     unsigned char *flags;
     int i;
 
@@ -426,7 +427,6 @@ void mothership_release_effect_handles(char *boss) {
 }
 
 /* boot data: a pointer whose byte at +0x43 selects the draw range; nosda keeps its lui/lw pair */
-extern unsigned char *g_hero_moby __attribute__((nosda));
 
 extern int g_effect_pools[3][60];
 
@@ -441,7 +441,7 @@ void part_spawn_random_row_effect(void *pos, int extra) {
     int row = 0;
     int i;
 
-    switch (math_random_int_below(g_hero_moby[0x43] == 6 ? 2 : 3)) {
+    switch (math_random_int_below(((unsigned char *)g_hero.moby)[0x43] == 6 ? 2 : 3)) {
     case 0:
         row = 1;
         break;
@@ -498,7 +498,7 @@ extern void *slot_effect_create(void *, void *, int, int, int, int, int, int, fl
 
 /* Runs the boss's charged blast: waits for the hero to charge, fires the blast, and pushes the hero back if close. */
 void mothership_update_charged_blast(Moby *boss) {
-    C0E8State *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    C0E8State *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     float impulse[4] __attribute__((aligned(16)));
     VecQuad spawnPos;
 
@@ -539,21 +539,21 @@ void mothership_update_charged_blast(Moby *boss) {
     if (g_hero.grounded_frames >= 11 && g_charged_blast_fired_flag == 0 && g_charged_l23_blast_timer > 0 && g_charged_l23_blast_timer <= g_charged_blast_timer_max)
         g_charged_l23_blast_timer = g_charged_blast_timer_max + 5;
     if (g_charged_l23_blast_timer == g_charged_blast_timer_max) {
-        PlayMobySound(10, 0, (char *)boss);
-        PlayMobySound(0x11, 0, (char *)boss);
+        PlayMobySound(10, 0, boss);
+        PlayMobySound(0x11, 0, boss);
     }
     if (g_charged_l23_blast_timer < 0) {
         g_charged_l23_blast_timer++;
         if (g_charged_l23_blast_timer_2 == 0) {
 
             if (g_hero.grounded_frames != 0 && state->range < 10.0f && state->level > state->limit) {
-                FastVecSub(impulse, (&g_hero.motion), (float *)boss->position);
+                FastVecSub(impulse, ((HeroMotion *)g_hero.motion.pos), (float *)boss->position);
                 vec_scale_to_length(impulse, impulse, 3.0f);
                 spawnPos = *(VecQuad *)boss->position;
                 impulse[3] = HIT_PUSH_MARK;
-                cam_play_effect_on_target((void *)state->handle, 0x10007, 0x46, &spawnPos, impulse, 0);
+                cam_play_effect_on_target(state->handle, 0x10007, 0x46, &spawnPos, impulse, 0);
                 g_charged_l23_blast_timer_2 = g_charged_blast_saved_value;
-                SpawnExplosion((char *)g_boss_hit_point, 3.0f, 1, 5, 0x46, 3, 15, 20, 1, 0, 1, 0, 0, 20.0f);
+                SpawnExplosion(g_boss_hit_point, 3.0f, 1, 5, 0x46, 3, 15, 20, 1, 0, 1, 0, 0, 20.0f);
             }
         }
     } else if (g_charged_l23_blast_timer > 0) {
@@ -561,17 +561,17 @@ void mothership_update_charged_blast(Moby *boss) {
         if (g_charged_l23_blast_timer == 0) {
             state->handle = slot_effect_create(boss->position, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
             g_charged_l23_blast_timer = -g_charged_blast_cooldown_frames;
-            PlayMobySound(7, 0, (char *)boss);
-            PlayMobySound(12, 0, (char *)boss);
+            PlayMobySound(7, 0, boss);
+            PlayMobySound(12, 0, boss);
             if (state->range < 15.0f && state->level > state->limit) {
 
                 if (g_hero.invulnerable_frames == 0) {
-                    FastVecSub(impulse, (&g_hero.motion), (float *)boss->position);
+                    FastVecSub(impulse, ((HeroMotion *)g_hero.motion.pos), (float *)boss->position);
                     vec_scale_to_length(impulse, impulse, g_blast_impulse_length);
                     spawnPos = *(VecQuad *)boss->position;
                     impulse[3] = HIT_PUSH_MARK;
                     cam_play_effect_on_target(boss, 0x10007, 0x46, &spawnPos, impulse, 0);
-                    SpawnExplosion((char *)g_boss_hit_point, 3.0f, 1, 5, 0x46, 3, 15, 20, 1, 0, 1, 0, 0, 20.0f);
+                    SpawnExplosion(g_boss_hit_point, 3.0f, 1, 5, 0x46, 3, 15, 20, 1, 0, 1, 0, 0, 20.0f);
                 }
             }
         }

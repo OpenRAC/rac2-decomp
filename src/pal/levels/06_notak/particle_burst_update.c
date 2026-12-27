@@ -28,7 +28,7 @@ void particle_burst_update_pal(Moby *object)
         part_spawn_glow_fade_effects_pal(object, object->position, 0x12, 1, &velocity, 0x80404040, 0,
                           1.5f, 3.0f, 0.75f, 1.5f);
         part_spawn_scaled_bolts_pal(object, 1, 0.0f);
-        PlayMobySound(0, 0, (char *)object);
+        PlayMobySound(0, 0, object);
         DeleteMoby(object);
         break;
     }

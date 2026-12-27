@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
 
 extern void ref_0031EC68_00(void *);
-extern Vec4 g_camera_eye_state;
+extern CameraSystem g_camera;
 
 /* A two-strip beam from start to end (the gfx_l00_draw_twin_beam_ribbons_2 layout): textures 0x2F and
    0x30, the alpha in the top byte of both colours, the strip's u running from u0 to u0+1,
@@ -18,15 +19,15 @@ void gfx_draw_two_strip_beam(Vec4 *start, Vec4 *end, int unused2, int alpha, int
 
     first.tex0 = GetEffectTextureDescriptor(0x2F);
     first.alpha = ((unsigned long)mode << 2) | 0x8000000040UL;
-    first.tex1 = 0xFF9000000260UL;
+    first.tex1 = GS_TEX1_SMOOTH;
     first.colors[2] = first.colors[3] = 0x800000;
     first.colors[0] = first.colors[1] = (alpha << 24) + 0x800000;
     first.clamp = GS_CLAMP_REPEAT;
     second.tex0 = GetEffectTextureDescriptor(0x30);
     nearSize.q = 0;
     farSize.q = 0;
-    second.tex1 = 0xFF9000000260UL;
-    second.alpha = 0x8000000048UL;
+    second.tex1 = GS_TEX1_SMOOTH;
+    second.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     second.colors[2] = second.colors[3] = 0x800000;
     second.colors[0] = second.colors[1] = (alpha << 24) + 0xFFFFFF;
     second.clamp = GS_CLAMP_REPEAT;
@@ -41,7 +42,7 @@ void gfx_draw_two_strip_beam(Vec4 *start, Vec4 *end, int unused2, int alpha, int
     second.uv[0][0] = u0; second.uv[0][1] = 0; second.uv[1][0] = u0; second.uv[1][1] = 1;
     second.uv[2][0] = u0 + 1; second.uv[2][1] = 0; second.uv[3][0] = u0 + 1; second.uv[3][1] = 1;
     FastVecSub(basis, end, start); vec_scale_to_length(basis, basis, 1);
-    FastVecSub(&basis[1], &g_camera_eye_state, start); FastVecCross(&basis[2], &basis[1], basis);
+    FastVecSub(&basis[1], g_camera.pos, start); FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);
     basis[3].q = (VecQuad)start->q;
     *(VecQuad *)first.corners[0] = (VecQuad)nearSize.q; *(VecQuad *)second.corners[0] = (VecQuad)farSize.q;

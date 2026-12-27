@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/sliding_platform.h"
 #include "pvars/brawler_legs.h"
@@ -44,9 +46,9 @@ extern void boss_draw_joint_glow(char *, int);
 
 extern void heavy_lancer_update(char *);
 
-extern char g_camera_l02_position;
+extern CameraSystem g_camera_l02;
 
-extern int g_moby_l02_pool __attribute__((sda));
+extern int g_moby_pool_start_l02 __attribute__((sda));
 
 /* Per-frame upkeep for the Chainblade: jet puffs while flying, glow drawing, timers, and a timer reset when it is the target. */
 void chainblade_update_effects_timers(Moby *self) {
@@ -74,7 +76,7 @@ void chainblade_update_effects_timers(Moby *self) {
 void chainblade_reset_to_idle(Moby *self) {
     ChainbladeVars *state = self->pvars;
 
-    if ((int)state->links != 0) {
+    if (state->links != 0) {
         chainblade_free_chain_links(self);
     }
     anim_start_blended(self, 0, 0, 3);
@@ -118,7 +120,7 @@ void chainblade_clear_phase_flag(Moby *self) {
 /* Tells if the helper unit is active and the boss health has dropped below the current phase limit. */
 int chainblade_is_helper_ready(Moby *self) {
     ChainbladeVars *state = self->pvars;
-    Moby *helper = (void *)state->boss;
+    Moby *helper = state->boss;
     unsigned char helperState;
     int hit = 0;
 
@@ -173,7 +175,7 @@ void chainblade_steer_toward(Moby *self, VecQuad *goal, float heading, float til
 
     math_step_value_toward_target(self->position, state->move.velocity, v[0], 0.025f, 0.025f, PER_SEC(90));
     math_step_value_toward_target(&self->position[1], &state->move.velocity[1], v[1], 0.025f, 0.025f, PER_SEC(90));
-    math_step_value_toward_target(&self->position[2], (s32 *)&state->move.velocity[2], v[2], 0.025f, 0.025f, PER_SEC(90));
+    math_step_value_toward_target(&self->position[2], &state->move.velocity[2], v[2], 0.025f, 0.025f, PER_SEC(90));
     math_approach_target_with_direction_mode(&self->rot[2], heading, &state->move.turn_velocity, DEG(0.2f), DEG(0.2f), DEG_PER_SEC(760), 0);
     math_approach_target_with_direction_mode(&self->rot[1], tilt, &state->pitch_velocity, state->move.turn_accel, state->move.turn_braking, state->move.max_turn_speed, 0);
     moby_bob(self, &state->random_angle, &state->orbit_speed, 0.5f, DEG(5), -1.0f);
@@ -190,9 +192,9 @@ void chainblade_spawn_chain_links(Moby *self) {
     FastMemSet(&state->left_block, 0, 0x40);
     AttachManipulator(self, 0, &state->left_block);
     for (i = 0; i < 5; i++) {
-        char *link = CreateMoby(i + 0xA19 /* moby class 2585 + i */);
+        Moby *link = CreateMoby(i + 0xA19 /* moby class 2585 + i */);
 
-        *slots = link;
+        *slots = (char *)link;
         if (link != 0) {
             *(unsigned char *)(*slots + 0x30) = 0;
             *(unsigned short *)(*slots + 0x32) = (u16)self->draw_dist;
@@ -243,7 +245,7 @@ void chainblade_start_chain_throw(Moby *self, int side) {
 /* Ends the chain throw: frees the effect trail, hides the chain links and restores the joint settings. */
 void chainblade_end_chain_throw(Moby *self) {
     ChainbladeVars *state = self->pvars;
-    char *trail = (void *)state->child;
+    Moby *trail = state->child;
     char **slots;
     char *node;
     int i;
@@ -274,9 +276,9 @@ void chainblade_end_chain_throw(Moby *self) {
 /* Frees the chain links and the effect trail and releases the joint blocks they used. */
 void chainblade_free_chain_links(Moby *self) {
     ChainbladeVars *state = self->pvars;
-    char *trail = (void *)state->child;
+    Moby *trail = state->child;
     char **slots;
-    char *leftBlock;
+    Manipulator *leftBlock;
     int i;
 
     if (trail != 0) {
@@ -375,22 +377,22 @@ void chainblade_release_held_actors(Moby *self) {
     matrix_mul_vec3(anchor, anchor, self->rot_rows);
     FastVecAdd(anchor, anchor, self->position);
     if (state->actor_10 != 0) {
-        *(float *)(((char *)state->actor_10) + 0x10) = anchor[0] - 2.0f;
-        *(float *)(((char *)state->actor_10) + 0x14) = anchor[1];
-        *(float *)(((char *)state->actor_10) + 0x18) = anchor[2];
-        *(float *)(((char *)state->actor_10) + 0x1C) = anchor[3];
+        *(float *)((state->actor_10) + 0x10) = anchor[0] - 2.0f;
+        *(float *)((state->actor_10) + 0x14) = anchor[1];
+        *(float *)((state->actor_10) + 0x18) = anchor[2];
+        *(float *)((state->actor_10) + 0x1C) = anchor[3];
     }
     if (state->actor_14 != 0) {
-        *(float *)(((char *)state->actor_14) + 0x10) = anchor[0];
-        *(float *)(((char *)state->actor_14) + 0x14) = anchor[1] + 1.0f;
-        *(float *)(((char *)state->actor_14) + 0x18) = anchor[2];
-        *(float *)(((char *)state->actor_14) + 0x1C) = anchor[3];
+        *(float *)((state->actor_14) + 0x10) = anchor[0];
+        *(float *)((state->actor_14) + 0x14) = anchor[1] + 1.0f;
+        *(float *)((state->actor_14) + 0x18) = anchor[2];
+        *(float *)((state->actor_14) + 0x1C) = anchor[3];
     }
     if (state->actor_18 != 0) {
-        *(float *)(((char *)state->actor_18) + 0x10) = anchor[0];
-        *(float *)(((char *)state->actor_18) + 0x14) = anchor[1] - 1.0f;
-        *(float *)(((char *)state->actor_18) + 0x18) = anchor[2];
-        *(float *)(((char *)state->actor_18) + 0x1C) = anchor[3];
+        *(float *)((state->actor_18) + 0x10) = anchor[0];
+        *(float *)((state->actor_18) + 0x14) = anchor[1] - 1.0f;
+        *(float *)((state->actor_18) + 0x18) = anchor[2];
+        *(float *)((state->actor_18) + 0x1C) = anchor[3];
     }
     actor = state->actor_10;
     for (count = 0, i = 0; i < 3; i++) {
@@ -448,12 +450,12 @@ void turret_update_linked_object(Moby *self) {
     }
     get_moby_color(self, &red, &green, &blue);
     set_moby_color(
-        (char *)(g_moby_l02_pool +
+        (char *)(g_moby_pool_start_l02 +
                  (((BrawlerLegsVars *)self->pvars)->body << 8)),
         red, green, blue);
     gfx_add_draw_callback_third(heavy_lancer_update, self);
     if (self->in_view != 0) {
-        if (fast_vec_dist(self->position, &g_camera_l02_position) < 64.0f) {
+        if (fast_vec_dist(self->position, g_camera_l02.pos) < 64.0f) {
             moby_update_ground_check(self);
             self->shadow_range = 0x3C;
         }
@@ -502,9 +504,9 @@ void turret_spawn_beam_hits(Moby *self) {
     float one;
 
     if (state->body_part != 0) {
-        obj = (char *)((state->body << 8) + g_moby_l02_pool);
+        obj = (char *)((state->body << 8) + g_moby_pool_start_l02);
         one = 1.0f;
-        saved = (int)obj->collision;
+        saved = obj->collision;
         obj->collision = 0;
         offset = diff;
         selfPos = self->position;
@@ -528,29 +530,29 @@ void turret_spawn_beam_hits(Moby *self) {
             coll_process_hit(hit, 0.65f, 0, self, &rec);
             coll_process_hit(jointEnd, 0.95f, 0, self, &rec);
         }
-        *(int *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool + 0x98) = saved;
+        *(int *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_pool_start_l02 + 0x98) = saved;
     }
 }
 
 /* Updates the joints and effects of the linked object one by one. */
 void turret_update_linked_joints(Moby *self) {
     boss_draw_joint_glow_facing_cam(
-        (char *)(g_moby_l02_pool +
+        (char *)(g_moby_pool_start_l02 +
                  (*(int *)(self->pvars + 0x244) << 8)), 0);
     boss_draw_joint_glow_facing_cam(
-        (char *)(g_moby_l02_pool +
+        (char *)(g_moby_pool_start_l02 +
                  (*(int *)(self->pvars + 0x244) << 8)), 1);
     boss_draw_joint_glow(
-        (char *)(g_moby_l02_pool +
+        (char *)(g_moby_pool_start_l02 +
                  (*(int *)(self->pvars + 0x244) << 8)), 5);
     boss_draw_joint_glow(
-        (char *)(g_moby_l02_pool +
+        (char *)(g_moby_pool_start_l02 +
                  (*(int *)(self->pvars + 0x244) << 8)), 6);
     boss_draw_joint_four_glow(
-        (char *)(g_moby_l02_pool +
+        (char *)(g_moby_pool_start_l02 +
                  (*(int *)(self->pvars + 0x244) << 8)));
     boss_draw_joint_four_glow_facing_cam(
-        (char *)(g_moby_l02_pool +
+        (char *)(g_moby_pool_start_l02 +
                  (*(int *)(self->pvars + 0x244) << 8)));
 }
 

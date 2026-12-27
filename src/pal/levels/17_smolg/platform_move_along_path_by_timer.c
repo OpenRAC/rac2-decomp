@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -7,7 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern char *g_linked_moby_base;
+extern Cuboid *g_cuboids_l17;
 extern float g_platform_path_reach_dist __attribute__((sda));
 /* Places a platform along its path from its timer: the timer sets how far along the path it is,
    eased with a cosine, and while the player stands on a linked object it holds the timer back. */
@@ -19,7 +20,7 @@ void platform_move_along_path_by_timer_pal(Moby *self, int *path, float duration
     if (data->cuboid != -1 && data->needs_hero == 1 &&
         IsPointInCuboid(g_hero.motion.pos, data->cuboid) &&
         g_hero.motion.pos[2] <= self->position[2] + 0.05f &&
-        vec_distance_xy(self->position, g_linked_moby_base + data->cuboid * 128 + 0x30) <= g_platform_path_reach_dist) {
+        vec_distance_xy(self->position, g_cuboids_l17[data->cuboid].position) <= g_platform_path_reach_dist) {
         data->phase -= 1.0f;
         return;
     }

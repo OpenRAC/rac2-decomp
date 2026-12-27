@@ -18,7 +18,6 @@ typedef struct {
     float fA0;
     float fA4;
 } JobaRingState;
-extern Moby *g_damage_target_list[];
 extern void joba_ring_effect_draw_sprites(void);
 
 /* Keeps the ring's points inside the configured radial and angular limits. */
@@ -45,7 +44,7 @@ void joba_ring_effect_update_pal(Moby *obj)
     }
 
     if (obj->state == 1) {
-        gfx_add_draw_callback_third(joba_ring_effect_draw_sprites, (char *)obj);
+        gfx_add_draw_callback_third(joba_ring_effect_draw_sprites, obj);
         for (j = 0; j < state->count; j++) {
             point = state->points[j];
             FastVecSub(scratch, obj->position, point);

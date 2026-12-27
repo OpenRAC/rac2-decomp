@@ -6,6 +6,7 @@
 #include "game/particles.h"
 /* Creates the child, copies both full vectors and initializes its motion.
  * Returns the created object or null; the fifth integer slot and float input are preserved. */
+#include "moby_classes.h"
 #include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -23,9 +24,9 @@ char *homing_l20_shot_spawn(char *template, char *position, char *direction, cha
     VecQuad predicted;
     float value;
 
-    shot = CreateMoby(0x12F7 /* moby class 4855 */);
+    shot = CreateMoby(MOBY_CLASS_HOMING_SHOT_5);
     if (shot != 0) {
-        moby_init_child_from_parent((u8 *)shot, (u8 *)template);
+        moby_init_child_from_parent(shot, template);
         pos = shot->position;
         qcopy(pos, position);
         shot->scale =

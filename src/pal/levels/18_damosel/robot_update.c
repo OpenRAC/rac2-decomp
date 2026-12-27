@@ -18,7 +18,6 @@ extern void func_3F7EF8(s32);
 extern void robot_update_behavior_pal(s32);
 extern void enemy_update_movement_pal(s32);
 extern void enemy_update_body_parts_pal(s32);
-extern u8 *g_orbiting_effect_type_table;
 
 /* Per-frame update of a small flying robot enemy: sets it up on the first frame, then runs its movement, attack and hit checks. (PAL version) */
 void robot_l18_update_pal(Moby *moby)
@@ -36,10 +35,6 @@ void robot_l18_update_pal(Moby *moby)
     enemy_update_movement_pal(moby);
     enemy_update_body_parts_pal(moby);
 }
-
-extern u16 g_two_step_trigger_flag;
-extern u8 g_map_overlay_flag[] __attribute__((sda));
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
 
 /* Sets up the robot enemy: its speeds, turning and bounce values, a random spin direction and its starting behaviour. (PAL version) */
 void robot_init_pal(Moby *object) {

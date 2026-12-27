@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_frames.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -12,7 +13,7 @@
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
-extern char *g_path_list[];
+extern LevelPath *g_paths_l06[];
 extern int actor_choose_path_goal(char *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern void trigger_linked_object(char *);
@@ -42,26 +43,26 @@ int follower_init_and_check_hits_pal(Moby *obj)
         state->info.weight = 3;
         state->info.aim_height = 0; state->start_behavior = 0; state->desired = 0;
         qzero(state->movement);
-        qcopy(state->goal, g_path_list[state->current_path] + 0x10);
-        moby_set_state((char *)obj, 1, 0);
-        if (obj->next_seq != 1) anim_start_blended_pal((char *)obj, 1, 0, 0);
+        qcopy(state->goal, (char *)g_paths_l06[state->current_path]->points);
+        moby_set_state(obj, 1, 0);
+        if (obj->next_seq != 1) anim_start_blended_pal(obj, 1, 0, 0);
         obj->update_dist = 0x80; obj->draw_dist = 0x80;
-        path_l01_compute_segment_lengths(g_path_list[state->current_path]);
-        path_l01_compute_segment_lengths(g_path_list[state->path]);
+        path_l01_compute_segment_lengths(g_paths_l06[state->current_path]);
+        path_l01_compute_segment_lengths(g_paths_l06[state->path]);
         FastMemSet(&state->joint1_turn, 0, 0x80);
     }
-    state->start_behavior = actor_choose_path_goal((char *)obj);
+    state->start_behavior = actor_choose_path_goal(obj);
     obj->scale = obj->pclass->scale;
     old_alert_state = obj->behavior;
-    hit = moby_apply_damage_to_object_pal((char *)obj, &state->reaction.fade.timer, 0);
+    hit = moby_apply_damage_to_object_pal(obj, &state->reaction.fade.timer, 0);
     if (hit) {
-        trigger_linked_object((char *)obj);
-        if (hit < 4) PlayMobySound(2, 0, (char *)obj);
+        trigger_linked_object(obj);
+        if (hit < 4) PlayMobySound(2, 0, obj);
         if (old_alert_state == 1) state->attack_delay = PAL_FRAMES(math_random_int_range(300, 360));
-        if ((unsigned int)(hit - 4) < 2) moby_set_state((char *)obj, 8, -1);
+        if ((unsigned int)(hit - 4) < 2) moby_set_state(obj, 8, -1);
     }
     if (state->reaction.flags & 3) obj->collision = 0;
-    moby_bob((char *)obj, (char *)state + 0x280, (char *)state + 0x284, .3f, 0.027925273f, -1);
-    moby_wobble((char *)obj, (char *)state + 0x288, (char *)state + 0x28C, .1047197655f, 0.0062831864f, 0.007330384f);
+    moby_bob(obj, (char *)state + 0x280, (char *)state + 0x284, .3f, 0.027925273f, -1);
+    moby_wobble(obj, (char *)state + 0x288, (char *)state + 0x28C, .1047197655f, 0.0062831864f, 0.007330384f);
     return 0;
 }

@@ -13,9 +13,9 @@ extern void mpeg_skip_to_start_code(void *);
 
 extern int mpeg_read_slice_header_extra(void *);
 
-extern char r1_D_00153900[];
+extern char str_mpeg_slice_start_code_range[];
 
-extern char r1_D_00153928[];
+extern char slice_setup_error_message[];
 
 extern int mpeg_read_slice_header(void *, int, int *, int *, void *);
 
@@ -24,11 +24,11 @@ extern int mpeg_read_mb_address_increment(void *);
 /* rac1-decomp src/core/00125630.c: func_00127960 */
 /* sliceA0 (libmpeg.a:mpc.o): ISO/IEC 13818-2 6.2.4 slice_header(), the
  * hardware-VLC variant. nextStartCode, then peek 32 bits: if it isn't a
- * slice_start_code (0x101..0x1AF), report it (r1_func_0012C430) and return 2.
+ * slice_start_code (0x101..0x1AF), report it (mpeg_format_error) and return 2.
  * Otherwise consume the 32 bits, run sliceB (IPU setup) and
  * mbAddressIncrement, stash the raw increment at *arg3 (in case of a
  * fault), and if the fault flag (+0x11C, cleared at entry) got set, report
- * it (r1_func_0012C468) and return 1. On full success, compute the starting
+ * it (mpeg_report_error) and return 1. On full success, compute the starting
  * macroblock address from the slice's row (low byte of the start code)
  * and the picture's mb width (+0x12C), overwrite *arg3 with 1, latch
  * +0x1B0, and zero eight fields of the *arg4 output struct.
@@ -47,7 +47,7 @@ int mpeg_read_slice_header(void *decoder_ptr, int mb_count, int *start_mb_addr, 
     code = mpeg_peek_bits(dec, 0x20);
 
     if ((unsigned int)(code - 0x101) >= 0xAF) {
-        r1_func_0012C430(dec, r1_D_00153900, code);
+        mpeg_format_error(dec, str_mpeg_slice_start_code_range, code);
         return 2;
     }
 
@@ -57,7 +57,7 @@ int mpeg_read_slice_header(void *decoder_ptr, int mb_count, int *start_mb_addr, 
     *mb_inc_out = mbInc;
 
     if (dec->slice_error != 0) {
-        r1_func_0012C468(dec, r1_D_00153928);
+        mpeg_report_error(dec, slice_setup_error_message);
         return 1;
     }
 

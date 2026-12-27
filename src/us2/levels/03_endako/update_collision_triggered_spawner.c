@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/impact.h"
@@ -12,18 +14,16 @@
 extern CheckpointState g_level_l03_checkpoint;
 
 #include "pvars/collision_triggered_spawner.h"
-#include "structs/moby.h"
 #include "structs/hero.h"
-#include "structs/vector.h"
 
 extern u8 g_moby_nibble_table[];
-extern char g_effect_descriptor_default[] __attribute__((sda));
+extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern float g_target_approach_speed __attribute__((sda));
 extern float g_target_height_speed __attribute__((sda));
 extern float g_target_l03_angle_degrees __attribute__((sda));
 extern char g_vec4_offset_table[] SDATA(D_L03_001B0470);
 extern int g_current_map_index MACRO_ADDR;
-extern int g_frame_l03_counter;
+extern int g_level_frame_count_l03;
 extern void value_set_entry_by_index_us2(int, int);
 extern void cam_moby_init_tracking(char *, int, int, void *, void *, u8, float);
 extern void part_spawn_masked_debris(char *, int, void *, u8, float, float, float, float);
@@ -88,9 +88,9 @@ void UpdateCollisionTriggeredSpawner_us2(Moby *moby)
     case 2:
         set_vector_unit_z(target);
         value = FastVecDot(moby->rot_rows[2], target);
-        if ((g_frame_l03_counter & 3) == (((int)moby >> 8) & 3) && value < 0.9f && value > 0.1f) {
+        if ((g_level_frame_count_l03 & 3) == (((int)moby >> 8) & 3) && value < 0.9f && value > 0.1f) {
             int kind;
-            char *child;
+            Moby *child;
 
             i = math_random_int_below(4);
             matrix_mul_vec3(position, g_vec4_offset_table + (i << 4), moby->rot_rows);
@@ -114,7 +114,7 @@ void UpdateCollisionTriggeredSpawner_us2(Moby *moby)
             child = cam_moby_create(moby, 0, kind, -1, position, temporary, velocity, 255,
                 math_random_signed_float_range(45, 180) * DEG_PER_SEC(1), 20.0f);
             if (child) {
-                *(void (**)(char *))(child + 0x64) = trash_can_debris_update;
+                child->update = trash_can_debris_update;
                 PlayMobySound(1, 0, moby);
             }
         }
@@ -131,14 +131,14 @@ void UpdateCollisionTriggeredSpawner_us2(Moby *moby)
         moby->collision = 0;
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & ~0x1000;
         mat_get_euler_angles(moby->rot_rows, moby->rot);
-        part_spawn_masked_debris(moby, 0x1FF, g_effect_descriptor_default, 255, 3.0f, 5.0f, 5.0f, 10.0f);
+        part_spawn_masked_debris(moby, 0x1FF, &g_zero_vector_l03, 255, 3.0f, 5.0f, 5.0f, 10.0f);
         *(VecQuad *)target = 0;
         target[2] = 0.5f;
         matrix_mul_vec3(target, target, moby->rot_rows);
         FastVecAdd(target, target, moby->position);
         for (i = 0x13; i >= 0; --i) {
             int kind;
-            char *child;
+            Moby *child;
 
             vec_random_direction(position, 0, 0.5f);
             FastVecAdd(position, position, target);
@@ -160,7 +160,7 @@ void UpdateCollisionTriggeredSpawner_us2(Moby *moby)
             child = cam_moby_create(moby, 0, kind, -1, position, temporary, velocity, 255,
                 math_random_signed_float_range(45, 180) * DEG_PER_SEC(1), 20.0f);
             if (child)
-                *(void (**)(char *))(child + 0x64) = trash_can_debris_update;
+                child->update = trash_can_debris_update;
         }
     }
 }

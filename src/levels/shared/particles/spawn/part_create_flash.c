@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/explosion.h"
 #include "structs/camera_view.h"
 #include "structs/moby.h"
@@ -13,7 +14,7 @@
 /* An angle from a sine (assumed). */
 extern void part_l16_spawn_explosion_burst(Moby *moby, void *unused);
 
-extern CameraSystem g_camera_l16_state;
+extern CameraSystem g_camera_l16;
 
 /* Makes a green explosion with the given counts, turned towards the camera, and shakes the camera when it is close.
    Returns its moby, or 0. */
@@ -22,7 +23,7 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
                         int unk_1C)
 {
     VecQuad direction[1], view[1], sphere[1], difference[1];
-    Moby *moby = CreateMoby(3777);
+    Moby *moby = CreateMoby(MOBY_CLASS_TIMED_EFFECT);
     ExplosionVars *vars;
     char *camera;
     float angle;
@@ -34,7 +35,7 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
         moby->state = 0;
         qcopy(moby->position, position);
         moby->position[3] = 1.0f;
-        camera = (char *)g_camera_l16_state.pos;
+        camera = (char *)g_camera_l16.pos;
         FastVecSub(direction, camera, moby->position);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(moby->position, view, 1);
@@ -70,10 +71,10 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
             }
             if (vars->has_flash != 0) {
                 /* Only within 26 degrees of where the camera looks. */
-                FastVecSub(difference, moby->position, g_camera_l16_state.pos);
+                FastVecSub(difference, moby->position, g_camera_l16.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference,
-                                                          g_camera_l16_state.matrix[0]));
+                                                          g_camera_l16.matrix[0]));
                 if ((PI / 2) - angle < DEG(26)) {
                     vars->has_flash = 1;
                 } else {

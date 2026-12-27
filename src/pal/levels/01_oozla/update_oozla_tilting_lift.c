@@ -11,8 +11,6 @@ extern f32 level_get_water_height_pal(void);
 extern f32 g_muckdweller_ease_offset __attribute__((sda));
 extern f32 g_muckdweller_back_speed __attribute__((sda));
 extern f32 g_muckdweller_forward_speed __attribute__((sda));
-extern f32 g_muckdweller_unused_float_a __attribute__((sda));
-extern f32 g_muckdweller_unused_float_b __attribute__((sda));
 extern f32 g_muckdweller_scale_param __attribute__((sda));
 extern f32 g_muckdweller_angle_x_degrees __attribute__((sda));
 extern f32 g_muckdweller_angle_y_degrees __attribute__((sda));

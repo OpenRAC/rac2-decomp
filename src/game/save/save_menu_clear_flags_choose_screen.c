@@ -69,11 +69,10 @@ void save_menu_return_if_not_busy_2(void) {
         g_save_menu_screen[0] = 3;
 }
 
-extern int g_save_card_result[];
 
 /* Save menu screen step: goes to screen 3 when the first memory card reports a result. */
 void save_menu_return_on_card_result(void) {
-    if (g_save_card_result[0] != 0)
+    if (g_memcard_state.card[0].result != 0)
         g_save_menu_screen[0] = 3;
 }
 
@@ -97,7 +96,7 @@ void save_menu_choose_screen_after_check(void)
     if (g_memcard_state_after_check.error != 0 || g_memcard_state_after_check.card[0].outdated_parts != 0) {
         g_memcard_state_after_check.save_requests = 0;
         g_save_menu_screen_after_check = 21;
-        g_save_menu_flags_after_check |= 0x440u;
+        g_save_menu_flags_after_check |= 0x440;
         return;
     }
     g_memcard_state_after_check.save_requests = 1;

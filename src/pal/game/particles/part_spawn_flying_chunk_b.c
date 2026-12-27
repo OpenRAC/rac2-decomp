@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/falling_chunk.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,7 +11,7 @@
    and half size (PAL: same as USA v1.01). */
 char *part_spawn_flying_chunk_b_pal(int id, void *data, void *source)
 {
-    Moby *self = CreateMoby(0xBD8);
+    Moby *self = CreateMoby(MOBY_CLASS_FALLING_CHUNK);
     FallingChunkVars *state;
     int alpha;
 

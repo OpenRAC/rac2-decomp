@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -19,7 +20,7 @@ typedef struct {
 
 extern char g_cloud_start_points[];
 extern Moby *g_cloud_boss_actor __attribute__((sda));
-extern Moby *g_cloud_object_list;
+extern Moby *g_moby_list_head_l10;
 
 /* Spawns one of three cloud classes (0x1315, 0x1328, 0x1327) at a random start point
    from g_cloud_start_points, jittered by +-5 on each axis, with a random orientation and
@@ -32,9 +33,9 @@ Moby *cloud_spawn_object(int arg)
     int index;
     int kind = math_random_int_below(5);
 
-    if (kind == 0) cloud = CreateMoby(0x1315 /* moby class 4885 */);
-    else if (kind == 1) cloud = CreateMoby(0x1328 /* moby class 4904 */);
-    else cloud = CreateMoby(0x1327 /* moby class 4903 */);
+    if (kind == 0) cloud = CreateMoby(MOBY_CLASS_CLOUD_OBJECT);
+    else if (kind == 1) cloud = CreateMoby(MOBY_CLASS_CLOUD_OBJECT_3);
+    else cloud = CreateMoby(MOBY_CLASS_CLOUD_OBJECT_2);
     if (cloud) {
         cloud->state = 0;
         cloud->update_dist = 255;
@@ -54,17 +55,17 @@ Moby *cloud_spawn_object(int arg)
         work->timer = math_random_int_below(3600);
         work->arg = arg;
         if (!g_cloud_boss_actor) {
-            Moby *node = g_cloud_object_list;
+            Moby *node = g_moby_list_head_l10;
             while (node) {
-                if (node->oclass == 0xFBF /* moby class 4031 */) g_cloud_boss_actor = node;
+                if (node->oclass == MOBY_CLASS_EQUIPMENT_HOLDER) g_cloud_boss_actor = node;
                 node = node->next;
             }
         }
-        if (cloud->oclass == 0x1315 /* moby class 4885 */)
+        if (cloud->oclass == MOBY_CLASS_CLOUD_OBJECT)
             cloud->scale = cloud->pclass->scale * 1.5f;
-        else if (cloud->oclass == 0x1328 /* moby class 4904 */)
+        else if (cloud->oclass == MOBY_CLASS_CLOUD_OBJECT_3)
             cloud->scale = cloud->pclass->scale;
-        else if (cloud->oclass == 0x1327 /* moby class 4903 */)
+        else if (cloud->oclass == MOBY_CLASS_CLOUD_OBJECT_2)
             cloud->scale = cloud->pclass->scale * 1.5f;
         return cloud;
     }

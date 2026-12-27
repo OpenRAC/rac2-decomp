@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "globals/request_queue.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "enums/cheat.h"
@@ -20,26 +22,26 @@ typedef struct L19Thing {
     s16 kind;
 } L19Thing;
 
-extern CutsceneState g_cutscene_l19_state;
-extern s32 g_game_l19_mode[] __attribute__((sda));
+extern ScenePlaybackState g_scene_playback_state_l19;
+extern s32 g_current_game_mode_l19[] __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
-extern u8 g_glow_manipulator_data[] __attribute__((sda));
-extern f32 g_glow_scale_vec[] __attribute__((sda));
+extern u8 g_cutscene_scratch_d_l19[] __attribute__((sda));
+extern f32 g_effect_match_values_l19[] __attribute__((sda));
 
 extern int text_sum_subtitle_lengths(void);
 extern void text_print_localized_formatted(int, ...);
 extern int subtitle_request_voice_line(int, int);
 
-extern int g_frame_l19_counter[] __attribute__((sda));
-extern int g_glow_state_flags[] __attribute__((sda));
-extern u8 *g_moby_l19_array __attribute__((sda));
+extern int g_level_frame_count_l19[] __attribute__((sda));
+extern int g_weapon_wheel_slot_seven_l19[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern int g_subtitle_total_length[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_price_flags[] __attribute__((sda));
 extern GameFlagTable g_game_flag_table;
 extern u32 g_glow_class_flags;
-extern int g_item_l19_price_table[];
-extern u8 g_request_l19_queue[];
+extern int g_mystic_prices_l19[];
+extern RequestQueue g_request_queue_l19;
 
 /* While the glow effect is on, finds every Mystic in the level and makes it glow brightly. */
 void mystic_glow_all(void)
@@ -47,20 +49,20 @@ void mystic_glow_all(void)
     L19Thing *mystic;
     s32 i;
 
-    if (g_game_l19_mode[0] != GAME_MODE_CUTSCENE)
+    if (g_current_game_mode_l19[0] != GAME_MODE_CUTSCENE)
         return;
     if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
-    for (i = 0; i < g_cutscene_l19_state.count; i++) {
-        mystic = g_cutscene_l19_state.items[i];
+    for (i = 0; i < g_scene_playback_state_l19.count; i++) {
+        mystic = g_scene_playback_state_l19.objects[i];
         if (mystic->kind != MOBY_CLASS_THE_MYSTIC)
             continue;
-        if (g_glow_manipulator_data[1] != 0)
+        if (g_cutscene_scratch_d_l19[1] != 0)
             continue;
-        AttachManipulator((u8 *)mystic, 0, g_glow_manipulator_data);
-        g_glow_scale_vec[0] = 1.9f;
-        g_glow_scale_vec[1] = 1.9f;
-        g_glow_scale_vec[2] = 1.9f;
+        AttachManipulator(mystic, 0, g_cutscene_scratch_d_l19);
+        g_effect_match_values_l19[0] = 1.9f;
+        g_effect_match_values_l19[1] = 1.9f;
+        g_effect_match_values_l19[2] = 1.9f;
     }
 }
 
@@ -70,27 +72,27 @@ void moby_glow_all_same_class(L19Thing *ref_moby)
     L19Thing *other;
     s32 i;
 
-    if (g_game_l19_mode[0] != GAME_MODE_CUTSCENE)
+    if (g_current_game_mode_l19[0] != GAME_MODE_CUTSCENE)
         return;
     if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
-    for (i = 0; i < g_cutscene_l19_state.count; i++) {
-        other = g_cutscene_l19_state.items[i];
+    for (i = 0; i < g_scene_playback_state_l19.count; i++) {
+        other = g_scene_playback_state_l19.objects[i];
         if (other->kind != ref_moby->kind)
             continue;
-        if (g_glow_manipulator_data[1] != 0)
+        if (g_cutscene_scratch_d_l19[1] != 0)
             continue;
-        AttachManipulator((u8 *)other, 0, g_glow_manipulator_data);
-        g_glow_scale_vec[0] = 1.9f;
-        g_glow_scale_vec[1] = 1.9f;
-        g_glow_scale_vec[2] = 1.9f;
+        AttachManipulator(other, 0, g_cutscene_scratch_d_l19);
+        g_effect_match_values_l19[0] = 1.9f;
+        g_effect_match_values_l19[1] = 1.9f;
+        g_effect_match_values_l19[2] = 1.9f;
     }
 }
 
 #define QUANTITY g_player_bolts[9]
 /* The two prices in the level's table, each with a second value used when the flag is set. */
-#define PRICE_A (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14])
-#define PRICE_B (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16])
+#define PRICE_A (g_price_flags[0xF] ? D_L19_0028E950[15] : D_L19_0028E950[14])
+#define PRICE_B (g_price_flags[0xF] ? D_L19_0028E950[17] : D_L19_0028E950[16])
 
 /* An interaction state machine at byte 0x20, a larger cousin of UpdateItemTraderNpc: offers two
    purchases for the quantity at g_player_bolts[9] (states 1-2 and 4-5, each followed by a movie in
@@ -103,7 +105,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
     int remaining;
 
     moby_glow_all_same_class((L19Thing *)moby);
-    if (g_frame_l19_counter[0] == 5)
+    if (g_level_frame_count_l19[0] == 5)
         text_sum_subtitle_lengths();
     switch (moby->state) {
     case 0:
@@ -151,32 +153,32 @@ void UpdateTwoItemTraderNpc(Moby *moby)
             text_print_localized_formatted(0x27DD, PRICE_A, -1);
             level_apply_index_for_key(moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                req_push_queue(g_request_l19_queue, 0x9A);
+                req_push_queue(&g_request_queue_l19, 0x9A);
                 QUANTITY -= PRICE_A;
-                req_launch_queued(g_request_l19_queue);
+                req_launch_queued(&g_request_queue_l19);
                 moby_set_state(moby, 3, -1);
             }
         }
         break;
     case 3:
-        g_glow_state_flags[1] = 1;
-        if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_seven_l19[1] = 1;
+        if (g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
-        if (vars->linked_moby != -1 && g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
-            companion = g_moby_l19_array;
+        if (vars->linked_moby != -1 && g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
+            companion = g_moby_pool_start_l19;
             *(u16 *)((u8 *)(companion + vars->linked_moby * 0x100) + 0x34) |= 1;
             (companion + vars->linked_moby * 0x100)[0x31] = 0;
         }
         if (!game_is_either_mode_two()) {
-            g_glow_state_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l19[1] = 0;
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
             if (moby->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(moby->group, 1);
             if (vars->linked_moby != -1) {
-                DeleteMoby(g_moby_l19_array + vars->linked_moby * 0x100);
+                DeleteMoby(&g_moby_pool_start_l19[vars->linked_moby]);
                 vars->linked_moby = -1;
             }
             MemcardSave(0, -1);
@@ -201,21 +203,21 @@ void UpdateTwoItemTraderNpc(Moby *moby)
             text_print_localized_formatted(0x27DF, PRICE_B, -1);
             level_apply_index_for_key(moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                req_push_queue(g_request_l19_queue, 0x99);
+                req_push_queue(&g_request_queue_l19, 0x99);
                 QUANTITY -= PRICE_B;
-                req_launch_queued(g_request_l19_queue);
+                req_launch_queued(&g_request_queue_l19);
                 moby_set_state(moby, 6, -1);
             }
         }
         break;
     case 6:
-        g_glow_state_flags[1] = 1;
-        if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_seven_l19[1] = 1;
+        if (g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            g_glow_state_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l19[1] = 0;
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
             if (moby->group != MOBY_NO_GROUP)
@@ -261,7 +263,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
                     g_player_bolts[0] += QUANTITY * 30000;
                     QUANTITY = 0;
                     module_call_table_handler(180);
-                    snd_play_from_class_bank(0, 0, (char *)moby, math_random_int_range(13, 17));
+                    snd_play_from_class_bank(0, 0, moby, math_random_int_range(13, 17));
                     moby_set_state(moby, 9, -1);
                 }
             } else {
@@ -282,7 +284,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
         if (moby->state_time > 0x7FF8)
             moby->state_time = 0x7FF8;
         if (moby->state_time > 40 && moby->state_time < 90 && moby->state_time % 4 == 0)
-            snd_play_from_class_bank(0, 0, (char *)moby, math_random_int_range(13, 17));
+            snd_play_from_class_bank(0, 0, moby, math_random_int_range(13, 17));
         if (hero_is_reachable_for_count(moby, 10, 2.5f))
             text_print_localized_formatted(0x27E2, g_subtitle_total_length[0], -1);
         else

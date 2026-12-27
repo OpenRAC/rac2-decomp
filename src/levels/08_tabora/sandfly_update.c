@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -25,13 +28,13 @@ extern int coll_sweep_from_object(void *, void *, float, int, float, float, int,
 extern void snd_stop_queued(void *);
 extern void part_spawn_ground_sparkles(void *);
 extern void part_l08_spawn_spark_shower(void *, void *);
-extern char *g_hero_moby_target NOT_SDA;
-extern int g_frame_l08_counter MACRO_ADDR;
-extern char g_str_effect_name[] __attribute__((sda));
-extern unsigned char g_moby_state_flags[] __attribute__((sda));
+extern CollisionHit g_collision_hit_l08 NOT_SDA;
+extern int g_level_frame_count_l08 MACRO_ADDR;
+extern Vec4 g_zero_vector_l08 __attribute__((sda));
+extern unsigned char g_mission_flags_l08[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
-extern s32 g_moby_array __attribute__((sda));
-extern LevelFloors g_level_l08_floors;
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
+extern LevelChunks g_level_chunks_l08;
 extern unsigned char g_moby_nibble_table[];
 
 extern int g_current_map_index MACRO_ADDR;
@@ -55,14 +58,14 @@ void sandfly_update(Moby *actor) {
     int condition;
     float local[4];
     float z;
-    int mode = g_level_l08_floors.cuts;
+    int mode = g_level_chunks_l08.count;
     if (mode != 0) {
         float height = actor->position[2];
-        if (height < g_level_l08_floors.height && g_level_l08_floors.floor == 1) return;
-        if (g_level_l08_floors.height < height && g_level_l08_floors.floor == 0) return;
+        if (height < g_level_chunks_l08.plane_points[0][2] && g_level_chunks_l08.current == 1) return;
+        if (g_level_chunks_l08.plane_points[0][2] < height && g_level_chunks_l08.current == 0) return;
         if (mode == 2) {
-            if (g_level_l08_floors.second_height < height && g_level_l08_floors.floor == 1) return;
-            if (height < g_level_l08_floors.second_height && g_level_l08_floors.floor == mode) return;
+            if (g_level_chunks_l08.plane_points[1][2] < height && g_level_chunks_l08.current == 1) return;
+            if (height < g_level_chunks_l08.plane_points[1][2] && g_level_chunks_l08.current == mode) return;
         }
     }
     vars = actor->pvars;
@@ -71,7 +74,7 @@ void sandfly_update(Moby *actor) {
     case 0: {
         int id = vars->moby_index_184;
         if (id != -1) {
-            Moby *other = (char *)g_moby_array + (id << 8);
+            Moby *other = &g_moby_pool_start_l08[id];
             if (other->mission != MISSION_NONE) {
                 unsigned short tag = (u16)other->uid;
                 if (g_level_l08_checkpoint.mobys.gone[(short)tag] ||
@@ -167,7 +170,7 @@ normalize:
         vars->movement[2] -= PER_SEC_SQ(9.8f);
         actor->position[2] += 0.75f;
         if (coll_test_point(actor->position, 0, actor, 0.75f)) {
-            if (g_hero_moby_target == 0 || (((Moby *)g_hero_moby_target)->oclass) != 0x945 /* moby class 2373 */) {
+            if ((char *)g_collision_hit_l08.moby == 0 || (((Moby *)(char *)g_collision_hit_l08.moby)->oclass) != 0x945 /* moby class 2373 */) {
                 if (actor->next_seq != 3) anim_start_blended(actor, 3, 0, 3);
                 vars->timer = math_random_int_range(180, 360);
                 moby_set_state(actor, 5, -1);
@@ -186,7 +189,7 @@ normalize:
     case 5: {
         float angle = vars->angle;
         float phase;
-        if (actor->state_time == 0 || g_frame_l08_counter % 50 == actor->uid % 50) {
+        if (actor->state_time == 0 || g_level_frame_count_l08 % 50 == actor->uid % 50) {
             if (angle > 0.0f) angle = math_random_float_range(0.2f, 0.5f) * -(PI / 2);
             else angle = math_random_float_range(0.2f, 0.5f) * (PI / 2);
         }
@@ -194,7 +197,7 @@ normalize:
         vars->offset_y = FastSin(FastAddRotations(actor->rot[2], angle)) * 2.0f;
         vars->unk_168 = 0;
         FastVecAdd(&vars->offset_x, &vars->offset_x, actor->position);
-        phase = math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.025f);
+        phase = math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * 0.025f);
         sandfly_pick_flight_target(actor);
         if (sandfly_move_toward_target(actor, 360.0f, 180.0f, 560.0f, 20.0f, 0.0f, 16.0f,
                               vars->goal[3] + 1.7f + 1.0f + FastSin(phase), -2.0f))
@@ -372,14 +375,14 @@ normalize:
         u32 bits;
         if (flag_set_first_pending(actor)) PlayMobySound(1, 0, actor);
         part_spawn_ground_sparkles(actor);
-        part_l08_spawn_spark_shower(actor, g_str_effect_name);
+        part_l08_spawn_spark_shower(actor, &g_zero_vector_l08);
         SpawnExplosionEffects(actor, vars->movement, 0, 0.0f, 0.0f, 4, 0, 0,
                       2.0f, 1.0f, 9.0f, 1.0f, -1, 0.0f, 0, 0, -1, 1, 0x810001);
         snd_stop_queued(actor);
         SetDeathBits(actor, 0, 3);
         g_level_l08_state.mobys.gone[actor->uid] = actor->mission + 2;
         kind = actor->mission;
-        if (kind == 255 || (!(g_moby_state_flags[(u8)kind] & 0x80) &&
+        if (kind == 255 || (!(g_mission_flags_l08[(u8)kind] & 0x80) &&
                             (g_moby_group_flags[(u8)kind + (g_current_map_index << 4)] & 0x80))) {
             g_level_l08_checkpoint.mobys.gone[actor->uid] = kind + 2;
         }

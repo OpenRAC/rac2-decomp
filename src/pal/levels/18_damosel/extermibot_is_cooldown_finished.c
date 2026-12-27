@@ -1,17 +1,14 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
 
-extern u8 g_beam_target_vec[];
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern s32 g_max_l18_group_index[] __attribute__((sda));
-extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern s32 g_max_l18_group_index[] __attribute__((sda));
-extern u8 g_data_block_base[];
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
+extern s32 g_moby_group_count_l18[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
+extern s32 g_moby_group_count_l18[] __attribute__((sda));
 
 /* Returns 1 unless the flag is set and its counter is still below 0x7E (PAL: 50 Hz timings). */
 s32 extermibot_is_cooldown_finished_pal(Moby *moby) {

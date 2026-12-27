@@ -4,19 +4,12 @@
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 
-extern CheckpointState g_level_l09_checkpoint;
 /* dobbo_start_fast_move_anim_pal, the PAL copy of dobbo_start_slow_move_anim: the same C, where rename-macro anim_start_blended becomes anim_start_blended_pal; scale blend_time; rename func_L08_00316678 becomes anim_start_blended_pal; rename g_dobbo_slow_move_speed becomes g_level_float_scale_a. */
 #include "pvars/wandering.h"
 
 extern f32 g_level_float_scale_a __attribute__((sda));
 extern void anim_start_blended_pal(char *a, s32 b, s32 c, s32 d);
 
-typedef union {
-    u16 h;
-    s32 w;
-} U16S32;
-
-extern U16S32 g_dobbo_timer_value __attribute__((sda));
 /* Sets the fast move speed and starts the fast walk animation if it is not already playing (PAL: 50 Hz speed). */
 void dobbo_start_fast_move_anim_pal(char *moby, s32 blend_time) {
     Moby *self = moby;
@@ -62,24 +55,20 @@ void dobbo_start_slow_move_anim_pal(char *moby, s32 blend_time) {
    effect is rebuilt from the sub-object's own index and position. */
 /* The walks below read the group table of id lists absolute. The group count and the entity base
    are plain externs here, which come out as bare `lui`/`lw` pairs in ordinary flow and as $gp
-   loads in a branch delay slot; the base takes a second name because g_moby_record_table above is the
+   loads in a branch delay slot; the base takes a second name because g_moby_pool_start_l09 above is the
    $gp form. */
 /* The vector the scaled copy starts from: small data, so its address is a $gp offset. */
 /* The colour pair FastTweenColor blends. */
-typedef struct {
-    s32 a, b;
-} ColorPair;
 
 /* The object's blended colour word: a member store, which the scheduler knows cannot alias the
-   scalar global g_frame_l09_counter (a plain cast store it must keep in front of that load). */
-extern ColorPair g_dobbo_tint_colors[2];
+   scalar global g_level_frame_count_l09 (a plain cast store it must keep in front of that load). */
 
 void dobbo_draw_pulsing_glows(u8 *moby);
 
 /* Steps the object's pulse: the angle at +0x348 advances by 2*pi/30 through the resident angle
    blend, its sine is mapped to 0..1 and kept at +0x34C, and the colour pair g_dobbo_tint_colors is
    blended by it into the object's word at +0x78. When the state's stamp (+0x350) differs from
-   g_frame_l09_counter, every visible class-0xD90 entity of the object's group that is not in state
+   g_level_frame_count_l09, every visible class-0xD90 entity of the object's group that is not in state
    0xFE or 0xFD gets its point refreshed (moby_transform_joint_point, selector 0) into its vector at +0x240
    and the same stamp; then dobbo_draw_pulsing_glows is registered as the object's callback. */
 /* Callback of dobbo_update_pulsing_tint for every class-0xD90 entity of the object's group that is not

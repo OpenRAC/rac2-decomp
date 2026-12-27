@@ -58,7 +58,6 @@ typedef unsigned int USItype __attribute__ ((mode (SI)));
 typedef unsigned int UDItype __attribute__ ((mode (DI)));
 
 typedef UDItype fractype;
-typedef USItype halffractype;
 typedef DFtype FLO_type;
 
 typedef enum

@@ -7,9 +7,9 @@
 /* arena_assign_fighters_to_spawns_pal, the PAL copy of arena_assign_fighters_to_spawns: the same C. */
 
 /* Small-data controls: the four measured globals the level's script hooks share. */
-extern u8 *g_moby_l11_table[3] __attribute__((sda));
+extern u8 *g_moby_pool_start_l11[3] __attribute__((sda));
 
-extern u8 *g_group_id_lists[];
+extern u8 *g_moby_group_lists_l11[];
 
 /* One class record of the measured class table: six halfwords, then the two flag
    bytes at 0x14 and 0x15.  The record is 26 bytes long. */
@@ -27,7 +27,7 @@ typedef struct {
 } JobaClassTableView;
 
 /* The class table itself: an array of pointers to the per-class entries. */
-extern u32 g_arena_challenge_table __attribute__((sda));
+extern u32 g_arena_challenge_table_2_l11 __attribute__((sda));
 
 /* Checks the state's six counters against the class record and reports whether the
    class may still be used. */
@@ -60,11 +60,11 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
 #define FOR_EACH_ID(p, off) \
     if (GROUP(off) == 0xFF) \
         return; \
-    { u16 *q = (u16 *)g_group_id_lists[GROUP(off)]; \
+    { u16 *q = (u16 *)D_L11_001FC420[GROUP(off)]; \
     if (q == 0) \
         return; \
     for (p = q; (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8_1[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_group_id_lists[GROUP(off)]); \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
          p++)
 #define END_IDS }
 /* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the
@@ -80,7 +80,7 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
             for (k = 15; k >= 0; k--) \
                 buf[k] = 0; \
             FOR_EACH_ID(p, off) { \
-                e = g_moby_l11_table[0] + ((*p & 0x7FFF) << 8); \
+                e = D_L11_001B359C[0] + ((*p & 0x7FFF) << 8); \
                 if (e == 0) \
                     break; \
                 if (moby_is_state_six(e) == 0) { \
@@ -93,7 +93,7 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
             if (n != 0) { \
                 for (i = 0; i < 1000 && m < *(s16 *)(rec + (limit)); i++) { \
                     FOR_EACH_ID(p, 0x17C) { \
-                        e = g_moby_l11_table[0] + ((*p & 0x7FFF) << 8); \
+                        e = D_L11_001B359C[0] + ((*p & 0x7FFF) << 8); \
                         if (e == 0) \
                             break; \
                         if (n <= 0) \
@@ -119,7 +119,7 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
 void arena_assign_fighters_to_spawns_pal(Moby *object) {
     JobaArenaVars *state = object->pvars;
     JobaClassTableView *entry =
-        ((JobaClassTableView **)&g_arena_challenge_table)[state->challenge];
+        ((JobaClassTableView **)&g_arena_challenge_table_2_l11)[state->challenge];
     u8 *rec = (u8 *)&entry->records[state->wave];
     u8 *buf[16];
     u16 *p;

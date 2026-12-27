@@ -1,7 +1,7 @@
 #include "common.h"
 #include "pvars/spawner3098.h"
 #include "game/moby.h"
-extern s32 g_moby_array[] MACRO_ADDR;
+extern s32 g_moby_pool_start_l08[] MACRO_ADDR;
 
 /* Counts the entries in two lists, stores the total, and returns which slot the first found entry is in (-1 if none). */
 s32 list_count_entries(s32 unused, Spawner3098Vars *obj)
@@ -14,7 +14,7 @@ s32 list_count_entries(s32 unused, Spawner3098Vars *obj)
     obj->alive_count = total;
     found = 0;
     if (GetFirstMobyInGroup(&found, obj->group_134, 1, 1) == 0 || GetFirstMobyInGroup(&found, obj->group_138, 1, 1) == 0) {
-        slot = (found - g_moby_array[0]) >> 8;
+        slot = (found - g_moby_pool_start_l08[0]) >> 8;
     }
     return slot;
 }

@@ -1,19 +1,14 @@
 #include "common.h"
 #include "structs.h"
 
-extern signed char r1_D_001331D8[];
+extern signed char RomNameStateData[];
 
 extern char *console_get_rom_version(void);
 
-extern void r1_func_00118CF0(void *);
+extern short t10k_time_zone NOT_SDA;
 
-extern short r1_D_001331D0 NOT_SDA;
+extern unsigned char t10k_summer_time_setting[];
 
-extern unsigned char r1_D_001331D6[];
-
-extern void r1_func_00118DC0(void *, int, int);
-
-extern int r1_func_00118DC0_i(void *, int, int) __asm__("r1_func_00118DC0");
 
 extern int clock_decimal_to_bcd_byte(int);
 
@@ -22,10 +17,10 @@ extern int clock_bcd_to_decimal_byte(int);
 /* rac1-decomp src/core/0012CC90.c: func_0012D340 */
 /* Checks whether this console is the kind that reports itself with a T in the ROM version. */
 int console_is_tool(void) {
-    if (r1_D_001331D8[0] == 0) {
+    if (RomNameStateData[0] == 0) {
         console_get_rom_version();
     }
-    return r1_D_001331D8[4] == 0x54;
+    return RomNameStateData[4] == 0x54;
 }
 
 extern unsigned char g_console_region NOT_SDA;
@@ -43,10 +38,9 @@ int console_get_region(void) {
     return (local >> 1) & 3;
 }
 
-
 /* rac1-decomp src/core/0012CC90.c: func_0012D3F0 */
 /* `r` assigned in both arms and returned once: a direct `return
-   r1_D_001331D0;` loads straight into $v0 and moves the address to $v1. */
+   t10k_time_zone;` loads straight into $v0 and moves the address to $v1. */
 /* Gets the console model or version number. */
 int console_get_model_id(void) {
     unsigned int local;
@@ -54,9 +48,9 @@ int console_get_model_id(void) {
     int r;
 
     if (console_is_tool() != 0) {
-        r = r1_D_001331D0;
+        r = t10k_time_zone;
     } else {
-        r1_func_00118CF0(&local);
+        GetOsdConfigParam(&local);
         bits = (local >> 13) & 7;
         if (bits == 0) {
             r = 0x21C;
@@ -67,22 +61,21 @@ int console_get_model_id(void) {
     return r;
 }
 
-
 /* rac1-decomp src/core/0012CC90.c: func_0012D448 */
-/* One return, and r1_func_00118DC0 returns int. */
+/* One return, and GetOsdConfigParam2 returns int. */
 /* Gets a single on/off flag from the console hardware info. */
 int console_get_info_flag(void) {
     unsigned char buf[16];
     int r;
 
     if (console_is_tool() != 0) {
-        r = r1_D_001331D6[0];
+        r = t10k_summer_time_setting[0];
     } else {
-        r1_func_00118CF0(buf);
+        GetOsdConfigParam(buf);
         if (((*(unsigned int *)buf >> 13) & 7) == 0) {
             r = 0;
         } else {
-            r1_func_00118DC0_i(buf + 4, 1, 1);
+            GetOsdConfigParam2(buf + 4, 1, 1);
             r = (buf[4] >> 4) & 1;
         }
     }

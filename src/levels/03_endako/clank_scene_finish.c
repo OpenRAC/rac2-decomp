@@ -9,7 +9,7 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 
-extern u8 *g_moby_record_base[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l03[] __attribute__((sda));
 extern u8   g_clank_scene_done_flag;
 
 
@@ -18,20 +18,20 @@ extern u8   g_clank_scene_done_flag;
 void clank_scene_finish(Moby *moby)
 {
     ClankSceneVars *vars = moby->pvars;
-    Moby *entry = g_moby_record_base[0] + vars->linked_moby * 0x100;
+    Moby *entry = &g_moby_pool_start_l03[0][vars->linked_moby];
     u16 flags = entry->flags;
     char *record_ptr = entry->rot;
-    s32 class_data = (s32)entry->pclass;
+    MobyClass *class_data = entry->pclass;
     VecQuad copy;
     f32 *z_value;
 
     flags = (flags & 0xFFBE) | 0x1000;
     entry->flags = flags;
-    entry->collision = *(s32 *)(class_data + 0x10);
+    entry->collision = class_data->collision;
     qcopy(&copy, record_ptr);
     z_value = (f32 *)((char *)&copy + 8);
     *z_value = FastAddRotations(*z_value, -1.0471977f);
-    hero_reset_position_and_direction(entry->position, (char *)&copy, 0, 1);
+    hero_reset_position_and_direction(entry->position, &copy, 0, 1);
     SetHeroMode(1, 0x3F, entry);
     g_hero.motion.rot[2] = FastAddRotations(g_hero.motion.rot[2], DEG(60));
     cam_reset_entry(vars->camera);

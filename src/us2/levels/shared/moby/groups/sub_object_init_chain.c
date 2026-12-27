@@ -1,9 +1,5 @@
 #include "common.h"
 
-extern void *F449e2f67_FUN_003361A8(char *p);
-extern char *F449e2f67_FUN_00336968(char *p);
-extern void *F449e2f67_FUN_003366D0(char *p);
-
 extern char *cam_init_object_table_a(char *p);
 extern char *cam_init_object_table_d(char *p);
 extern char *cam_init_object_table_c(char *p);
@@ -27,7 +23,6 @@ char *sub_object_init_chain_us2(char *object)
     cam_init_object_table_d(object + 1048);
     return object;
 }
-
 
 /* Same table-chain initializer, a second copy used by another menu. */
 char *sub_object_init_chain_copy_us2(char *object)

@@ -2,7 +2,7 @@
 #define GLOBALS_R1_D00156980_H
 #include "common.h"
 
-/* The record of r1_D_00156980. */
+/* The record of fs_rpc_send_buffer. */
 typedef struct R1D00156980 {
     /* 0x000 */ s32 sema;
     /* 0x004 */ s32 result;

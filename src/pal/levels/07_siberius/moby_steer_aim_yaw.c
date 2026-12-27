@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/camera.h"
@@ -8,30 +9,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern f32 g_unused_float_param __attribute__((sda));
-extern u8 *g_moby_l07_array __attribute__((sda));
-extern f32 g_boss_cam_distance __attribute__((sda));
-extern f32 g_boss_cam_height __attribute__((sda));
-extern u32 g_boss_screen_color __attribute__((sda));
 extern f32 g_bomb_scale __attribute__((sda));
-extern f32 g_beam_fade_in_rate __attribute__((sda));
-extern f32 g_beam_fade_out_rate __attribute__((sda));
-extern f32 g_beam_spin_rate __attribute__((sda));
-extern s32 coll_cast_object_line(void *a, void *b, void *c, s32 d, f32 e, f32 f, s32 g, s32 h, s32 i);
-extern f32 g_hero_reset_offset_z;
-extern u8 g_hero_l07_reset_position __attribute__((sda));
-extern u8 *g_joint_record_table;
-extern u8 *g_matrix_l07_record_table;
-extern s32 g_ship_phase_state;
 extern f32 math_approach_target_with_direction_mode(void *a0, void *a1, f32 a2, f32 a3, f32 a4, f32 a5, s32 a6);
 extern f32 g_aim_yaw_turn_accel __attribute__((sda));
 extern f32 g_aim_yaw_max_turn_speed __attribute__((sda));
-extern u8 *g_world_info __attribute__((nosda));
-extern u8 *g_snowfall_target_moby MACRO_ADDR;
+extern CameraSystem g_camera_l07 __attribute__((nosda));
+extern u8 *g_turret_target_moby_l07 MACRO_ADDR;
 extern u8 g_aim_yaw_init_flag;
-extern u32 g_frame_l07_counter MACRO_ADDR;
 extern f32 g_bomb_scale __attribute__((sda));
-extern u8 *g_hit_object_list[];
 
 /* Steers the object's two angles: the yaw toward the argument, the pitch from the shared
    record, and the two scaled fields of the state record. */
@@ -40,7 +25,7 @@ void moby_steer_aim_yaw_pal(Moby *moby)
     u8 *world_state;
     SiberiusShipVars *vars;
     u8 *cam_state;
-    u8 *world;
+    Camera *world;
     Moby *target_moby;
     f32 *cam_pos;
     f32 yaw_error;
@@ -50,16 +35,16 @@ void moby_steer_aim_yaw_pal(Moby *moby)
     f32 turn_accel;
     f32 pi;
 
-    world = g_world_info;
-    if (*(s16 *)(world + 0x86) != 0) {
+    world = g_camera_l07.current;
+    if (world->id != 0) {
         return;
     }
-    target_moby = g_snowfall_target_moby;
+    target_moby = g_turret_target_moby_l07;
     if (target_moby == 0) {
         return;
     }
     pi = PI;
-    world_state = *(u8 **)(world + 0x70);
+    world_state = world->state_buf;
     vars = moby->pvars;
     cam_pos = (f32 *)(world_state + 0x160);
     target_yaw = FastAddRotations(target_moby->rot[2], pi);

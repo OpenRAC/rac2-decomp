@@ -6,7 +6,7 @@
 
 extern ShipItem g_ship_items_l05[];
 /* Spawn counters: [22..27] per kind, [28] the total. */
-extern int g_feltzin_challenge_state[];
+extern int g_level_challenge_state_l05[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_map_play_counts[];
 /* The spawners return the new object, or 0. */
@@ -33,24 +33,24 @@ void space_drop_random_reward(char *object, int bonus, int unused)
             if (slot < 0 || g_ship_items_l05[slot].ammo == g_ship_items_l05[slot].max_ammo)
                 goto ordinary;
             space_pickup_spawn(object);
-            g_feltzin_challenge_state[24]++;
-            g_feltzin_challenge_state[28]++;
+            g_level_challenge_state_l05[24]++;
+            g_level_challenge_state_l05[28]++;
             break;
         case 5:
             slot = ship_item_get_owned_level(SHIP_ITEM_TORPEDO);
             if (slot < 0 || g_ship_items_l05[slot].ammo == g_ship_items_l05[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_a(object);
-            g_feltzin_challenge_state[26]++;
-            g_feltzin_challenge_state[28]++;
+            g_level_challenge_state_l05[26]++;
+            g_level_challenge_state_l05[28]++;
             break;
         case 6:
             slot = ship_item_get_owned_level(SHIP_ITEM_MINE);
             if (slot < 0 || g_ship_items_l05[slot].ammo == g_ship_items_l05[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_b(object);
-            g_feltzin_challenge_state[22]++;
-            g_feltzin_challenge_state[28]++;
+            g_level_challenge_state_l05[22]++;
+            g_level_challenge_state_l05[28]++;
             break;
         case 7:
             slot = ship_item_get_owned_level(SHIP_ITEM_NUKE);
@@ -61,14 +61,14 @@ void space_drop_random_reward(char *object, int bonus, int unused)
                 break;
             }
             moby_spawn_class_c(object);
-            g_feltzin_challenge_state[27]++;
-            g_feltzin_challenge_state[28]++;
+            g_level_challenge_state_l05[27]++;
+            g_level_challenge_state_l05[28]++;
             break;
         default:
         ordinary:
             pickup_spawn_homing(object);
-            g_feltzin_challenge_state[23]++;
-            g_feltzin_challenge_state[28]++;
+            g_level_challenge_state_l05[23]++;
+            g_level_challenge_state_l05[28]++;
             break;
         }
     }
@@ -78,8 +78,8 @@ void space_drop_random_reward(char *object, int bonus, int unused)
             chance = 11;
         if (chance >= math_random_int_below(100)) {
             space_pickup_spawn(object);
-            g_feltzin_challenge_state[24]++;
-            g_feltzin_challenge_state[28]++;
+            g_level_challenge_state_l05[24]++;
+            g_level_challenge_state_l05[28]++;
         }
     }
 }

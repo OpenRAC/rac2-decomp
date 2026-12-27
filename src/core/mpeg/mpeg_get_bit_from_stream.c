@@ -7,7 +7,7 @@
 /* Get one bit, as mpeg_get_bits_from_stream. */
 int mpeg_get_bit_from_stream(void *stream) {
     int bit;
-    bit = r1_func_0012AAA8(stream, 1);
-    r1_func_0012AAC8(stream, 1);
+    bit = mpeg_peek_top_bits64(stream, 1);
+    sysbit_flush(stream, 1);
     return bit;
 }

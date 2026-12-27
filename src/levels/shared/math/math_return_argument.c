@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/player_stats.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -7,7 +8,7 @@
 /* Select one of three measured pointer slots for the requested kind. */
 
 /* The scaling index is a signed halfword at player-stats offset 0x18. */
-extern s32 g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern PlayerDamageScale g_player_damage_scale;
 
 /* Return the complete supplied unsigned-long 64-bit value unchanged. */
@@ -33,7 +34,7 @@ void AdjustPlayerHealth(int amount)
     damage = amount;
     mode = g_hero.vehicle_mode;
     if (mode == HERO_AS_RATCHET && amount > 0) {
-        level = *(s16 *)((u8 *)g_player_stats + 0x18);
+        level = *(s16 *)((u8 *)&g_player_stats + 0x18);
         level = level < 5 ? level : 4;
         level = level > -1 ? level : 0;
         scale = g_player_damage_scale;

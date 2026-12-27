@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -34,7 +35,7 @@ int shooter_update_ranged_attack(Moby *object)
     ShooterVars *state = object->pvars;
     int changed = 0;
     switch (object->oclass) {
-    case 0xEC0 /* moby class 3776 */:
+    case MOBY_CLASS_RECEIVER_BOT_2:
         if (object->command != 1) {
             if (vec_distance_xy(object->position, state->target) < g_shooter_attack_distance)
                 moby_step_at_own_position(object);

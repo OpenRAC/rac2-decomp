@@ -1,5 +1,6 @@
 /* Update functions of many particle types, and three functions that make particles. */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -76,10 +77,10 @@ extern int F7cacd225_FUN_00283D38(int from, int to, float amount); /* FastTweenC
 extern void vec_transform_or_copy(void *out, void *position); /* vec_transform_or_copy */
 extern void Fccb147a4_FUN_00300190(void *out, void *position); /* vec_transform_or_copy */
 /* part_spawn_fading is built from rac1-decomp's source and keeps the names it gave them. */
-extern Particle *r1_func_00218928(int type); /* part_alloc */
-extern int r1_func_001FA898(float value); /* FloatToInt */
-extern void r1_func_001F9BF0(void *out, void *a, void *b); /* FastVecSub */
-extern u8 *r1_D_L00_001B2400[]; /* the pictures of each particle type */
+extern Particle *part_alloc(int type); /* part_alloc */
+extern int FloatToInt(float value); /* FloatToInt */
+extern void FastVecSub(void *out, void *a, void *b); /* FastVecSub */
+extern u8 *g_particle_texture_table[]; /* the pictures of each particle type */
 
 extern int rand(void); /* rand */
 extern int math_lerp_int_fraction(int from, int to, float amount);
@@ -116,11 +117,10 @@ extern Particle *part_spawn_smoke_alt(void *position, void *velocity, int flags,
 extern void *part_spawn_puff(void *position, int color, float size, float size_step);
 void *part_spawn_ripple(void *position, float size, void *surface_z, float size_step, int color);
 
-extern int g_game_time[] __attribute__((sda));
-extern char *g_particle_pool_base[] __attribute__((sda));
+extern int g_level_frame_count[] __attribute__((sda));
+extern char *g_particle_pool[] __attribute__((sda));
 extern void *g_particle_drift_target MACRO_ADDR;
-extern f32 g_camera_eye_state[];
-extern f32 g_camera_yaw[]; /* the yaw of the camera (assumed). KEPT: an array, for the order of a load. */
+extern CameraSystem g_camera;
 extern f32 g_coll_hit_position[]; /* where CollLine hit */
 extern f32 g_coll_hit_normal[]; /* 8 floats after g_coll_hit_position */
 extern CollisionHit g_collision_hit;
@@ -198,7 +198,7 @@ void part_update_bubble(Particle *particle)
     bubble->velocity[0] = step[0];
     bubble->velocity[2] = step[2];
     bubble->angle = FastAddRotations(bubble->angle, bubble->turn_speed);
-    side = FastAddRotations(g_camera_yaw[0], DEG(90) /* 90 degrees */);
+    side = FastAddRotations(g_camera.rot[2], DEG(90) /* 90 degrees */);
     sway = FastSin(bubble->angle) * bubble->sway;
     step[0] = FastCos(side) * sway;
     step[1] = FastSin(side) * sway;
@@ -278,7 +278,7 @@ void part_update_camera_glow(Particle *particle)
         part_kill(particle);
         return;
     }
-    FastVecSub(to_camera, g_camera_eye_state, glow->place);
+    FastVecSub(to_camera, g_camera.pos, glow->place);
     if (FastVecLength(to_camera) > 5.0f) {
         vec_scale_to_length(to_camera, to_camera, 1.25f);
     } else {
@@ -750,7 +750,7 @@ void part_update_drifting_fade(Particle *particle)
     color = particle->color - 2 * ONE_ALPHA;
     particle->color = color;
     /* No alpha is left, or it went below 0: it never starts with more than 0x5F. */
-    if ((((unsigned)(color & PARTICLE_ALPHA) - 1) > 0x5EFFFFFFu) || Fa2a84657_FUN_00282978(&particle->timer)) {
+    if ((((unsigned)(color & PARTICLE_ALPHA) - 1) > 0x5EFFFFFF) || Fa2a84657_FUN_00282978(&particle->timer)) {
         Fa2a84657_FUN_002B9180(particle);
     } else {
         particle->size += (PARTICLE_SIZE_ONE - particle->size) * 0.07f;
@@ -973,7 +973,7 @@ void part_update_burst_effect(Particle *particle)
         }
         particle->texture = g_part_tex_burst_ember_table[rand() & (FIRE_PICTURES - 1)];
         /* Every second particle of the pool turns the other way. */
-        if ((((char *)particle - g_particle_pool_base[0]) >> 6) & 1) {
+        if ((((char *)particle - g_particle_pool[0]) >> 6) & 1) {
             particle->spin++;
         } else {
             particle->spin--;
@@ -997,18 +997,18 @@ typedef struct {
 Particle *part_spawn_fading(float size, void *position, int color, u8 spin, int texture_type, int blends, int life,
                             int follows_hero)
 {
-    Particle *particle = r1_func_00218928(PARTICLE_VIEW_ANCHORED);
+    Particle *particle = part_alloc(PARTICLE_VIEW_ANCHORED);
 
     if (particle != 0) {
         TimedPicture *picture = (TimedPicture *)particle->data;
 
         picture->follows_hero = follows_hero;
         if (follows_hero == 1) {
-            r1_func_001F9BF0(picture, position, g_hero.motion.pos);
+            FastVecSub(picture, position, g_hero.motion.pos);
         }
         qcopy(particle->position, position);
         particle->color = color;
-        particle->draw_range = r1_func_001FA898(1.0f) + (2 << 4); /* PARTICLE_DRAW_RANGE(0.25f, 2) */
+        particle->draw_range = FloatToInt(1.0f) + (2 << 4); /* PARTICLE_DRAW_RANGE(0.25f, 2) */
         if (blends != 0) {
             particle->blend = PARTICLE_BLENDS;
         } else {
@@ -1017,7 +1017,7 @@ Particle *part_spawn_fading(float size, void *position, int color, u8 spin, int 
         particle->spin = spin;
         particle->shape = 0;
         particle->size = size * PARTICLE_SIZE_ONE;
-        particle->texture = *r1_D_L00_001B2400[texture_type];
+        particle->texture = *g_particle_texture_table[texture_type];
         particle->timer = life;
     }
     return particle;
@@ -1348,7 +1348,7 @@ void part_update_attracted(Particle *particle)
     float velocity[4], start_velocity[4], end_velocity[4];
     float distance;
 
-    if (g_game_time[0] & 1) {
+    if (g_level_frame_count[0] & 1) {
         particle->spin++;
     }
     distance = fast_vec_dist(particle->position, g_hero.motion.body_center);
@@ -1554,7 +1554,7 @@ void part_update_burst_ember(Particle *particle)
         info.strength = 1;
         info.damage = 1.0f;
         info.has_push = 0;
-        if ((g_game_time[0] + ember->hit_frame) % 10 == 0) {
+        if ((g_level_frame_count[0] + ember->hit_frame) % 10 == 0) {
             coll_process_hit(particle->position, 0.2f, 16, info.source, &info);
         }
         break;
@@ -1570,7 +1570,7 @@ void part_update_burst_ember(Particle *particle)
         }
         particle->texture = g_part_tex_burst_ember_table[rand() & (FIRE_PICTURES - 1)];
         /* Every second particle of the pool turns the other way. */
-        if ((((char *)particle - g_particle_pool_base[0]) >> 6) & 1) {
+        if ((((char *)particle - g_particle_pool[0]) >> 6) & 1) {
             particle->spin++;
         } else {
             particle->spin--;
@@ -1890,7 +1890,7 @@ void part_update_moby_following_emitter(Particle *particle)
         return;
     }
     moby_transform_joint_to_world(glow->target, glow->joint, joint);
-    FastVecSub(to_camera, g_camera_eye_state, joint);
+    FastVecSub(to_camera, g_camera.pos, joint);
     vec_scale_to_length(to_camera, to_camera, 0.4f);
     FastVecAdd(particle->position, joint, to_camera);
 }

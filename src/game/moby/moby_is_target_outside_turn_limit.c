@@ -10,7 +10,7 @@ typedef struct {
     u8 *target;
 } Vars;
 
-extern VecQuad g_default_effect_vector MACRO_ADDR;
+extern Vec4 g_zero_vector MACRO_ADDR;
 
 extern void ref_L00_003BFC98_00(void *, void *, int);
 
@@ -26,7 +26,7 @@ int moby_is_target_outside_turn_limit(Moby *self, float limit) {
         return 1;
     }
     ref_L00_003BFC98_00(self, fwd, 1);
-    qcopy(up, &g_default_effect_vector);
+    qcopy(up, &g_zero_vector);
     up[0] = 1.0f;
     matrix_mul_vec3(up, up, (u8 *)self + 0xC0);
     FastVecSub(dir, vars->target + 0x10, (u8 *)self + 0x10);

@@ -1,18 +1,19 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/hero.h"
 #include "game/hero.h"
 #include "game/camera.h"
 
-extern char *g_matrix_l02_record_table __attribute__((section(".sdata")));
+extern Cuboid *g_cuboids_l02 __attribute__((section(".sdata")));
 extern void part_start_record_effect_by_level_kind(char *arg0, char *arg1, int arg2);
 
 /* Index -1 means "no record". */
 void part_start_record_effect_by_index_pal(int index, int param) {
-    char *record;
+    Cuboid *record;
 
     if (index != -1) {
-        record = g_matrix_l02_record_table + (index << 7);
-        part_start_record_effect_by_level_kind(record + 0x30, record + 0x70, param);
+        record = &g_cuboids_l02[index];
+        part_start_record_effect_by_level_kind(record->position, record->rotation, param);
     }
 }
 

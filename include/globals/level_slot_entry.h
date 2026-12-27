@@ -2,7 +2,7 @@
 #define GLOBALS_LEVEL_SLOT_ENTRY_H
 #include "common.h"
 
-/* One entry of g_level_slot_table: id callback slots. */
+/* One entry of g_effect_record_table_2_l00: id callback slots. */
 typedef struct LevelSlotEntry {
     /* 0x000 */ s32 unk_000;
     /* 0x004 */ s32 key;

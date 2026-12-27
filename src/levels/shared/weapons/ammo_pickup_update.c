@@ -22,8 +22,8 @@ typedef struct {
     char pad_90[0x50];
 } PickupResource;
 
-extern int g_hero_locked_flag[] __attribute__((sda));
-extern int g_frame_l00_counter[] __attribute__((sda));
+extern int g_spherical_world_l00[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
 extern int g_sound_last_frame[] MACRO_ADDR;
 
 extern int weapon_add_ammo(int,int);
@@ -49,12 +49,12 @@ void AmmoPickupUpdate(Moby *moby)
     case 0:
         moby->state=1;
         for(j=0;j<56;j++) {
-            resource=(PickupResource *)&g_weapon_l00_table[g_item_slot_to_record[j]].is_weapon;
+            resource=(PickupResource *)&g_weapon_table_l00[g_item_slot_to_record[j]].is_weapon;
             if(resource->moby_class==moby->oclass)vars->item=j;
         }
         break;
     case 1:
-        if(vars->unk_5C==3 && (g_frame_l00_counter[0]&15)==(((int)moby>>8)&15)) {
+        if(vars->unk_5C==3 && (g_level_frame_count_l00[0]&15)==(((int)moby>>8)&15)) {
             qzero(vars);vec_store_helper(vars->rotation);vars->unk_5C=0;
         }
         qcopy(work,vars);
@@ -73,8 +73,8 @@ void AmmoPickupUpdate(Moby *moby)
                vec_distance_xy(moby->position,g_hero.motion.pos)<g_hero.reach_distance)vars->timer=3;
         }
         if(g_item_ammo_counts[vars->item] >=
-           g_weapon_l00_table[g_item_slot_to_record[vars->item]].max_ammo)can_pick_up=0;
-        if(g_hero_locked_flag[0]) {
+           g_weapon_table_l00[g_item_slot_to_record[vars->item]].max_ammo)can_pick_up=0;
+        if(g_spherical_world_l00[0]) {
             if(gravity_get_center_distance(moby->position)<vars->ground_z-2.0f)goto force_pickup;
         } else if(moby->position[2]<vars->ground_z-2.0f)goto force_pickup;
         if(!g_hero.quick_drops)goto check_enabled;
@@ -88,10 +88,10 @@ check_enabled:
             if(old_count<g_item_ammo_counts[i]) {
                 delta=g_item_ammo_counts[i]-old_count;
                 if(delta==1) {
-                    resource=(PickupResource *)&g_weapon_l00_table[g_item_slot_to_record[i]].is_weapon;
+                    resource=(PickupResource *)&g_weapon_table_l00[g_item_slot_to_record[i]].is_weapon;
                     sound=resource->single_sound;
                 } else {
-                    resource=(PickupResource *)&g_weapon_l00_table[g_item_slot_to_record[i]].is_weapon;
+                    resource=(PickupResource *)&g_weapon_table_l00[g_item_slot_to_record[i]].is_weapon;
                     sound=resource->multiple_sound;
                 }
                 part_reset_effects(sound,delta,-1);
@@ -99,8 +99,8 @@ check_enabled:
             moby_set_state(moby,2,-1);
             vars->pull_speed=PER_SEC(8);
             vec_clear_128(vars);
-            if(subtract_integer_with_clamp(g_frame_l00_counter[0]-g_sound_last_frame[0])>10) {
-                PlayMobySound(0,0,moby);g_sound_last_frame[0]=g_frame_l00_counter[0];
+            if(subtract_integer_with_clamp(g_level_frame_count_l00[0]-g_sound_last_frame[0])>10) {
+                PlayMobySound(0,0,moby);g_sound_last_frame[0]=g_level_frame_count_l00[0];
             }
         }
         break;

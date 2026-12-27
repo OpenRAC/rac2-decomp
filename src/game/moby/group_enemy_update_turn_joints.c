@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
@@ -13,7 +14,7 @@
 
 extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 /* The incomplete sda array retains the retail absolute address macro. */
-extern char g_default_effect_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector __attribute__((sda));
 extern void gfx_draw_beam_quad_between_points_2(void);
 
 /* Steer the object toward its turn target and update its joint chains. */
@@ -23,9 +24,9 @@ void group_enemy_update_turn_joints(Moby *object)
 
     if (object->behavior != 0 && object->state != 3 && object->behavior != 5 && data->blades_stop == 0) {
         data->blade_angle = FastAddRotations(data->blade_angle, data->blade_speed * DEG(1));
-        enemy_attach_turn_child_parts(data->blade_angle, object, data->blades, 1, g_default_effect_vector);
+        enemy_attach_turn_child_parts(data->blade_angle, object, data->blades, 1, &g_zero_vector);
     } else {
-        enemy_attach_turn_child_parts(data->blade_angle, object, data->blades, 0, g_default_effect_vector);
+        enemy_attach_turn_child_parts(data->blade_angle, object, data->blades, 0, &g_zero_vector);
     }
     gfx_update_color_fade(object, &data->fade);
     FastDecTimer(&data->alert_timer);

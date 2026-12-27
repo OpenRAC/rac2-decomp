@@ -9,7 +9,7 @@
 
 /* The camera state, from its position on. */
 
-extern CameraSystem g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 /* Keeps a particle at a joint of its moby, beside the moby, or at a place in the level, and draws it a little towards
    the camera. */
@@ -55,8 +55,8 @@ void UpdateOwnerAttachedDriftParticle(Particle *particle)
             FastVecAdd(place, place, work.v[0]);
             position = place;
             if (attached->spins_with_view) {
-                FastVecSub(work.v[1], position, g_camera_l00_position->to_view[0]);
-                particle->spin = FloatToInt(FastVecDot(work.v[1], g_camera_l00_position->follow.hero_delta_up) * 6.0f);
+                FastVecSub(work.v[1], position, ((CameraSystem *)g_camera_l00.pos)->to_view[0]);
+                particle->spin = FloatToInt(FastVecDot(work.v[1], ((CameraSystem *)g_camera_l00.pos)->follow.hero_delta_up) * 6.0f);
             }
             if (attached->fades_by_facing) {
                 /* BUG: work.v[1] is only set when spins_with_view is on too. */
@@ -78,7 +78,7 @@ void UpdateOwnerAttachedDriftParticle(Particle *particle)
         qcopy(place, attached->offset);
         position = place;
     }
-    FastVecSub(work.v[0], g_camera_l00_position->to_view[0], position);
+    FastVecSub(work.v[0], ((CameraSystem *)g_camera_l00.pos)->to_view[0], position);
     vec_scale_to_length(work.v[0], work.v[0], attached->to_camera);
     FastVecAdd(position, position, work.v[0]);
 }

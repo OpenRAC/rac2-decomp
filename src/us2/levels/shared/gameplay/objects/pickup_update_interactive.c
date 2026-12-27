@@ -1,5 +1,7 @@
 /* pickup_update_interactive_us2, the USA v2.00 copy of pickup_update_interactive: the same C, where rename UpdateEquipmentPieces becomes UpdateEquipmentPieces_us2. */
 #include "common.h"
+#include "globals/hero_moby_default.h"
+#include "structs/camera.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -20,17 +22,6 @@ typedef struct PickupUpdateInteractiveVars {
 
 /* Measured purchase-panel layout and pricing records. */
 /* Layouts measured from the selected-item panel. */
-typedef struct { unsigned int word[4]; } PanelColors;
-extern PanelColors g_menu_panel_colors;
-extern VendorState g_level_vendor_state;
-typedef struct {
-    int key;
-    int value;
-} Entry32fd6f60;
-
-extern Entry32fd6f60 g_level_entry_table[];
-
-extern SoundStateParams g_sound_state_params[];
 
 /* Walks up to 25 records of 10 bytes; for each record whose 16-bit key is non-negative and whose table byte is set, resolves an object through a helper and copies/relocates it with the record's 16-bit length, capping the destination table at 25 entries. */
 /* Shared slot table: the first free record of a 112-byte table is filled with the index and the
@@ -40,19 +31,18 @@ extern SoundStateParams g_sound_state_params[];
  * argument; the record's index word is written at 126 and the value word at 140. */
 /* Builds a slot index out of three weight/kind arguments and fills the same 112-byte record as
  * above; the record's value word comes from the fifth argument, the helper's from the sixth. */
-extern Entry32fd6f60 g_sound_lookup_table[];
 
 /* Table search: walks the 8-byte records of g_sound_lookup_table until the key is
  * found or the -1 terminator is met, and stores the record's index and value. */
 typedef void (*DrawCallback)(void *);
-extern int g_game_l00_mode __attribute__((sda));
-extern char *g_launch_moby_list[];
-extern short g_pickup_key_ids[2] MACRO_ADDR;
+extern int g_current_game_mode_l00 __attribute__((sda));
+extern char *g_equipment_pieces_l00[];
+extern short g_robot_part_ids_c_l00[2] MACRO_ADDR;
 extern unsigned int g_equipment_bits __attribute__((sda));
-extern Vec4 g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 extern char g_hero_position[];
 
-extern char g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 extern int g_pickup_request_pending __attribute__((sda));
 extern void UpdateEquipmentPieces_us2(void *);
 /* gfx_add_draw_callback_third in level 0; its address differs in levels 8, 9, 19 and 30. */
@@ -80,13 +70,13 @@ void pickup_update_interactive_us2(Moby *object) {
     char *spawn;
     unsigned int shade;
     int available;
-    if (!g_game_l00_mode) UpdateEquipmentPieces_us2(object);
+    if (!g_current_game_mode_l00) UpdateEquipmentPieces_us2(object);
     if ((unsigned char)object->in_view) {
         ((unsigned char *)private)[0xE] = (unsigned char)((unsigned char *)private)[0xE] + 2;
-        key = g_pickup_key_ids[(g_equipment_bits >> 4) & 1];
-        for (i = 0; g_launch_moby_list[i]; i++) {
-            slot = g_launch_moby_list + i;
-            if (*(short *)(g_launch_moby_list[i] + 0xAA) == key) {
+        key = g_robot_part_ids_c_l00[(g_equipment_bits >> 4) & 1];
+        for (i = 0; g_equipment_pieces_l00[i]; i++) {
+            slot = g_equipment_pieces_l00 + i;
+            if (*(short *)(g_equipment_pieces_l00[i] + 0xAA) == key) {
                 shade = (int)(FastCos(IntToFloat((unsigned char)((unsigned char *)private)[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
                 *(unsigned int *)(*slot + 0x78) = shade | (shade << 8) | (shade << 16);
                 *(unsigned short *)(*slot + 0x34) |= 0x10;
@@ -94,7 +84,7 @@ void pickup_update_interactive_us2(Moby *object) {
             }
         }
         ref_L00_003603C0_00(render_environment_mapped_object, object);
-        if (vec_distance_xy(object->position, &g_camera_l00_position) < 32.0f)
+        if (vec_distance_xy(object->position, g_camera_l00.pos) < 32.0f)
             gfx_add_draw_callback_first(gfx_draw_ground_shadow, object);
     }
     if (private->unk_0C != 0) {
@@ -121,7 +111,7 @@ void pickup_update_interactive_us2(Moby *object) {
             FastVecAdd(&position, &position, object->position);
             position.f[2] = coll_probe_ground_height_below(&position, 0, 0.5f);
             angles.f[2] = FastAddRotations(angles.f[2], object->rot[2]);
-            spawn = g_hero_moby_default + 0x70;
+            spawn = (char *)((u8 *)&g_hero_moby_default + 0x70);
             qcopy(spawn, &position);
             qcopy(spawn + 0x10, &angles);
             level_release_matching_resource(2);
@@ -135,11 +125,7 @@ void pickup_update_interactive_us2(Moby *object) {
  * two helpers when the entry ahead is greater; returns 1. */
 #define NOT_SDA __attribute__((section(".data")))
 
-extern void *r1_D_0012F86C_00367720 NOT_SDA;
-
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
-
-extern LevelUpdateObject *g_level_update_object __attribute__((sda));
 
 /* The tick gate's callee is a neighbouring local function in six of the programs. */
 /* Runs the level's tick chain once: the three-argument engine reset, a gate on the resident

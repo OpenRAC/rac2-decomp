@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -28,9 +29,9 @@ Moby *space_shot_spawn(float *position, float *direction, int a2, Moby *owner, i
     Moby *shot;
 
     if (variant != 0)
-        shot = CreateMoby(0x12D8);
+        shot = CreateMoby(MOBY_CLASS_HOMING_PROJECTILE_4);
     else
-        shot = CreateMoby(0x1173);
+        shot = CreateMoby(MOBY_CLASS_HOMING_PROJECTILE_3);
     if (shot != 0) {
         SpawnState *pvars;
         float speed;

@@ -18,7 +18,7 @@ void snivelak_sync_child(Moby *owner)
         if (created == 0)
             return;
         moby_init_child_from_parent(created, owner);
-        *(u16 *)(((u8 *)state->created) + 0x32) = (u16)owner->draw_dist;
+        *(u16 *)((state->created) + 0x32) = (u16)owner->draw_dist;
         anim_start_blended(state->created, 1, 0, 0);
         return;
     }

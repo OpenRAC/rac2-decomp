@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/view_params.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 
@@ -61,7 +62,7 @@ extern char *g_dma_packet_cursor __attribute__((sda));
 extern char *g_clear_color_packet_cursor;
 extern char g_gfx_clear_color_packet[];
 extern char g_gs_draw_env_regs[];
-extern char g_view_params[];
+extern ViewParams g_view_params;
 
 /* Appends two DMA packets to the draw list, the second being the drawing environment registers,
    then sets the GS fog color from the view parameters. */
@@ -81,10 +82,10 @@ void ResetGsRegisters(void)
     *(int *)(g_clear_color_packet_cursor + 8) = 0;
     *(int *)(g_clear_color_packet_cursor + 0xC) = VIF_DIRECT(11);
     {
-        char *view = g_view_params;
-        int red = *(int *)(view + 0x230);
-        int green = *(int *)(view + 0x234);
-        int blue = *(int *)(view + 0x238);
+        ViewParams *view = &g_view_params;
+        int red = view->fog_r;
+        int green = view->fog_g;
+        int blue = view->fog_b;
         fog_color = (unsigned long)red | ((unsigned long)green << 8) | ((unsigned long)blue << 16);
     }
     g_dma_packet_cursor = g_clear_color_packet_cursor + 16;

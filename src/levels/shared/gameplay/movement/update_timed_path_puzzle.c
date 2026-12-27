@@ -14,12 +14,12 @@
 #include "game/save.h"
 #include "game/render.h"
 
-extern int g_game_l03_mode, g_current_map_index, g_frame_counter;
+extern int g_current_game_mode_l03, g_current_map_index, g_frame_counter;
 extern u8 g_subtitle_history[], g_sound_state[];
 extern u16 g_infiltrator_ball_id[];
-extern u8 *g_scene_switch_moby MACRO_ADDR;
-extern float g_gadget_approach_value;
-extern int g_puzzle_triggered_flag;
+extern u8 *g_scene_switch_moby_l03 MACRO_ADDR;
+extern float g_white_fade_alt;
+extern int g_cinematic_phase_flag_l03;
 extern int g_path_puzzle_step_count __attribute__((sda)), g_path_puzzle_timer_max __attribute__((sda));
 extern u16 g_path_puzzle_duration __attribute__((sda));
 extern u16 g_path_puzzle_limit __attribute__((sda));
@@ -49,13 +49,13 @@ void UpdateTimedPathPuzzle(Moby *moby) {
     float ratio;
     u8 *timeRecord;
 
-    if (g_game_l03_mode != GAME_MODE_PUZZLE) {
+    if (g_current_game_mode_l03 != GAME_MODE_PUZZLE) {
         if (moby->state)
             moby_set_state(moby, 0, -1);
         return;
     }
-    ApproachValue(&g_gadget_approach_value, 0.0f, PER_SEC(10));
-    g_puzzle_triggered_flag = 1;
+    ApproachValue(&g_white_fade_alt, 0.0f, PER_SEC(10));
+    g_cinematic_phase_flag_l03 = 1;
     switch (moby->state) {
     case 0:
         for (i = 0; i < 52; i++)
@@ -145,7 +145,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
             moby->state_time = 120;
         if (!moby->state_time) {
             g_infiltrator_ball_id[0] = 65535;
-            moby_set_flag_on(g_scene_switch_moby);
+            moby_set_flag_on(g_scene_switch_moby_l03);
             goto exit;
         } else {
             --moby->state_time;
@@ -154,7 +154,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
     }
     if (g_pad_state.pressed & PAD_TRIANGLE) {
         if (moby->state == 5)
-            moby_set_flag_on(g_scene_switch_moby);
+            moby_set_flag_on(g_scene_switch_moby_l03);
     exit:
         game_mode_end(0, 0);
         DeleteMoby(moby);

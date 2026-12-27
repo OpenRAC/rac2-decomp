@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -9,8 +10,8 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/ui.h"
-extern u8 *g_hud_l08_text_table MACRO_ADDR, *g_moby_array MACRO_ADDR;
-extern f32 g_hud_l08_scale MACRO_ADDR;
+extern u8 *g_ui_l08 MACRO_ADDR, *g_moby_pool_start_l08 MACRO_ADDR;
+extern f32 g_hud_scale_l08 MACRO_ADDR;
 extern f32 g_radar_origin_x __attribute__((sda)), g_radar_origin_y __attribute__((sda));
 extern f32 g_radar_dot_base_size __attribute__((sda)), g_radar_quad_height __attribute__((sda));
 extern s32 g_radar_quad_u __attribute__((sda)), g_radar_quad_v __attribute__((sda));
@@ -18,15 +19,15 @@ extern f32 g_radar_dot_y_scale __attribute__((sda));
 extern s32 g_radar_dot_texture_id __attribute__((sda));
 extern f32 g_radar_max_range __attribute__((sda));
 extern u32 g_radar_dot_color __attribute__((sda));
-extern u16 *g_moby_l08_group_lists[];
-extern u8 g_hero_l08_matrix[];
+extern u16 *g_moby_group_lists_l08[];
+extern CameraSystem g_camera_l08;
 
-extern int g_hud_l08_layout_mode;
+extern int g_hud_mode_l08;
 /* Scales a vertical HUD coordinate for the display and returns it truncated to an integer. The
    tests on the layout mode and the handle have no effect on the result. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_hud_l08_layout_mode;
+    int mode = g_hud_mode_l08;
     float scaled = value * scale + half;
     int result = (int)scaled;
     void *copy;
@@ -45,7 +46,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
    after the conversion have no effect on the result. */
 static __inline__ int hud_coord(float value, float scale, float half)
 {
-    int mode = g_hud_l08_layout_mode;
+    int mode = g_hud_mode_l08;
     float scaled = value * scale + half;
     int result = (int)scaled;
     int copy;
@@ -77,25 +78,25 @@ void radar_draw(Moby *vehicle)
     hero_begin_saved_float_hold();
     hero_set_saved_float_and_update();
     vars = vehicle->pvars;
-    label1 = image_table_find(g_hud_l08_text_table + 0x8710, 0xBA);
-    label2 = image_table_find(g_hud_l08_text_table + 0x8710, 0xBB);
-    label3 = image_table_find(g_hud_l08_text_table + 0x8710, 0xBC);
-    gfx_draw_scaled_object_two_axes(label1, 0x60442D00, g_radar_origin_x + 4.0f, (f32)label_y(label1, g_radar_origin_y + 4.0f, g_hud_l08_scale, 0.5f, 1), 0.8f, -0.8f, 0.0f);
+    label1 = image_table_find(g_ui_l08 + 0x8710, 0xBA);
+    label2 = image_table_find(g_ui_l08 + 0x8710, 0xBB);
+    label3 = image_table_find(g_ui_l08 + 0x8710, 0xBC);
+    gfx_draw_scaled_object_two_axes(label1, 0x60442D00, g_radar_origin_x + 4.0f, (f32)label_y(label1, g_radar_origin_y + 4.0f, g_hud_scale_l08, 0.5f, 1), 0.8f, -0.8f, 0.0f);
     half = 0.5f;
-    gfx_draw_scaled_object_two_axes(label2, 0x60241700, g_radar_origin_x + 4.0f, (f32)label_y(label1, g_radar_origin_y + 4.0f, g_hud_l08_scale, 0.5f, 1), 0.8f, -0.8f, 0.0f);
-    gfx_draw_scaled_object_two_axes(label3, 0x55F0C070, g_radar_origin_x + 4.0f, (f32)label_y(label3, g_radar_origin_y + 4.0f, g_hud_l08_scale, half, 1), 0.8f, -0.8f, 0.0f);
-    dot_y = (f32)label_y(vehicle, g_radar_origin_y, g_hud_l08_scale, 0.5f, 1);
+    gfx_draw_scaled_object_two_axes(label2, 0x60241700, g_radar_origin_x + 4.0f, (f32)label_y(label1, g_radar_origin_y + 4.0f, g_hud_scale_l08, 0.5f, 1), 0.8f, -0.8f, 0.0f);
+    gfx_draw_scaled_object_two_axes(label3, 0x55F0C070, g_radar_origin_x + 4.0f, (f32)label_y(label3, g_radar_origin_y + 4.0f, g_hud_scale_l08, half, 1), 0.8f, -0.8f, 0.0f);
+    dot_y = (f32)label_y(vehicle, g_radar_origin_y, g_hud_scale_l08, 0.5f, 1);
     texture = GetEffectTextureDescriptor(g_radar_dot_texture_id);
     AppendSubpixelTexturedScreenQuad(g_radar_origin_x, dot_y, g_radar_dot_base_size, g_radar_quad_height,
                      0, 0, g_radar_quad_u, g_radar_quad_v, 0x80808080UL, texture);
     hero_end_saved_float_hold();
     anchor_obj = *(u8 **)(vars + 0x1B0);
     if (!anchor_obj) return;
-    list_start = g_moby_l08_group_lists[anchor_obj[0x21]];
+    list_start = g_moby_group_lists_l08[anchor_obj[0x21]];
     if (!list_start) return;
     id_cursor = list_start;
     do {
-        blip = g_moby_array + ((*id_cursor & 0x7FFF) << 8);
+        blip = g_moby_pool_start_l08 + ((*id_cursor & 0x7FFF) << 8);
         if (!blip || blip[0x20] == 0xFE || blip[0x20] == 0xFD || *(s16 *)(blip + 0xAA) == MOBY_CLASS_DESERT_CRYSTAL_SHELL) continue;
         distance = fast_vec_dist(vehicle->position, blip + 0x10);
         if (distance <= g_radar_max_range) {
@@ -106,7 +107,7 @@ void radar_draw(Moby *vehicle)
             euler_rotation_basis(rotation, &euler);
             FastVecSub(&offset, blip + 0x10, vehicle->position);
             vec_scale_to_length(&offset, &offset, dot_y);
-            invert_rotation_matrix(inverse, g_hero_l08_matrix);
+            invert_rotation_matrix(inverse, g_camera_l08.matrix[0]);
             matrix_mul_vec3(&offset, &offset, inverse);
             matrix_mul_vec3(&offset, &offset, rotation);
             dot_alpha = FloatToInt((1.0f - distance / g_radar_max_range) * 128.0f);
@@ -114,7 +115,7 @@ void radar_draw(Moby *vehicle)
             if (dot_size > g_radar_dot_base_size + g_radar_dot_base_size) dot_size = g_radar_dot_base_size + g_radar_dot_base_size;
             else if (dot_size < 0.0f) dot_size = 0.0f;
             dot_x = offset.f[0] + g_radar_origin_x;
-            dot_y = (f32)hud_coord(g_radar_origin_y - offset.f[1], g_hud_l08_scale, 0.5f);
+            dot_y = (f32)hud_coord(g_radar_origin_y - offset.f[1], g_hud_scale_l08, 0.5f);
             dot_color = (s32)(g_radar_dot_color | ((u32)dot_alpha << 24));
             texture = GetEffectTextureDescriptor(g_radar_dot_texture_id);
             AppendSubpixelTexturedScreenQuad(dot_x, dot_y, dot_size, dot_size, 0, 0, g_radar_quad_u, g_radar_quad_v, dot_color, texture);

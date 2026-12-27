@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -13,7 +14,7 @@ extern int coll_process_hit(void *, int, void *, void *, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void ref_L12_00407DE8_00(void *, void *);
 extern void blast_projectile_draw_glow(void *);
-extern char g_hit_l12_result[];
+extern CollisionHit g_collision_hit_l12;
 
 /* Projectile update (the projectile_l16_update family): expires after 240 frames, moves along its
  * velocity and, on a hit, unless the object hit is the one its state records at +0x10, sends a
@@ -35,8 +36,8 @@ void UpdateBlastProjectile_pal(Moby *obj) {
         make_hit_descriptor(&hit,obj,1,state,state->speed);
         hit.source_class=(u16)obj->oclass;
         if (CollLine(obj->position,next,0,obj,&hit)) {
-            if (*(void **)g_hit_l12_result) {
-                if (*(void **)g_hit_l12_result!=(void *)state->owner) {
+            if ((void *)g_collision_hit_l12.moby) {
+                if ((void *)g_collision_hit_l12.moby!=state->owner) {
                     vec_copy(impact, state->velocity);
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;

@@ -22,6 +22,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 /* Returns 1 when this object is a live enemy of one of the three shooter classes. */
@@ -32,7 +33,7 @@ s32 shooter_is_enemy_alive(Moby *moby) {
         if (state_id != MOBY_FREE) {
             if (state_id != MOBY_DELETED) {
                 s16 class_id = moby->oclass;
-                if (class_id == 0xEC0 /* moby class 3776 */ || class_id == 0xED4 /* moby class 3796 */ || class_id == MOBY_CLASS_RECEIVER_BOT) {
+                if (class_id == MOBY_CLASS_RECEIVER_BOT_2 || class_id == 0xED4 /* moby class 3796 */ || class_id == MOBY_CLASS_RECEIVER_BOT) {
                     result = 1;
                 }
             }

@@ -2,7 +2,7 @@
 #define GLOBALS_FELTZIN_CHALLENGE_STATE_H
 #include "common.h"
 
-/* The record of g_feltzin_challenge_state: used in resets. */
+/* The record of g_level_challenge_state_l05: used in resets. */
 typedef struct FeltzinChallengeState {
     /* 0x000 */ s32 count;
     /* 0x004 */ u8 pad_004[0xC];

@@ -37,7 +37,7 @@ typedef struct {
     union { Query query; struct { Vec4 point, direction; } particle; } work;
 } Frame;
 extern void *part_spawn_cloud_pal(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 g_default_hit_direction[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l07 MACRO_ADDR;
 extern s32 g_ring_particle_density __attribute__((sda));
 extern u32 g_trail_particle_color __attribute__((sda));
 extern s32 g_trail_size_range[] __attribute__((sda));
@@ -68,13 +68,13 @@ void UpdateCollisionRing_pal(Moby *moby)
         frame.points[i].f[1] = FastSin(angle) * vars->unk_24;
         frame.points[i].f[2] = 0.0f;
         if (vars->unk_20 != 0)
-            matrix_mul_vec3(&frame.points[i], &frame.points[i], ((u8 *)vars->unk_20) + 0xC0);
+            matrix_mul_vec3(&frame.points[i], &frame.points[i], (vars->unk_20) + 0xC0);
         FastVecAdd(&frame.points[i], &frame.points[i], moby->position);
         frame.points[i].f[3] = g_ring_edge_param_a;
     }
-    qcopy(&frame.points[32], &frame.points[0]);
+    qcopy(&frame.points[32], frame.points);
     for (j = 0; j < 32; j++) {
-        make_hit_descriptor(&frame.work.query, moby, 1, g_default_hit_direction, vars->unk_34);
+        make_hit_descriptor(&frame.work.query, moby, 1, &g_zero_vector_l07, vars->unk_34);
         frame.work.query.type = 0;
         frame.work.query.count = 1;
         frame.work.query.classId = (u16)moby->oclass;

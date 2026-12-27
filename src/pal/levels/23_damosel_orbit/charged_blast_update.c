@@ -109,7 +109,7 @@ void charged_blast_update_pal(Moby *moby) {
             if(*(short *)((u8 *)vars + 0x40)) { if(g_shot_hero_voice!=-1) {snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=snd_start_in_slot(21,0,0);} }
             else if(g_shot_alt_voice!=-1) {snd_stop_voice(g_shot_alt_voice);g_shot_alt_voice=snd_start_in_slot(21,0,0);}
             if(!g_hero_special_mode) {
-                *(float *)((u8 *)vars)=FastCos(g_hero.motion.rot[2])*0.8000001f;
+                *(float *)(vars)=FastCos(g_hero.motion.rot[2])*0.8000001f;
                 *(float *)((u8 *)vars + 4)=FastSin(g_hero.motion.rot[2])*0.8000001f;*(float *)((u8 *)vars + 8)=0.0f;moby->state=1;
             } else {FastVecScale(vars,moby->rot_rows,2.0f);moby->state=1;}
             *(int *)((u8 *)vars + 0x14)=0;

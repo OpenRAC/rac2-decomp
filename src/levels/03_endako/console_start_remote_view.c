@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/clank_scene.h"
 #include "pvars/ant_ring.h"
 #include "pvars/attached_effect.h"
@@ -7,6 +9,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/voice.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -39,16 +42,7 @@ typedef struct EndakoObjectRestoreVars {
 } EndakoObjectRestoreVars;
 
 extern void part_emit_debris_burst(char *a0);
-extern char g_sound_l03_slot_table[];
-extern u8  *g_moby_record_base;
-extern u8   g_clank_scene_done_flag;
 extern u8   g_remote_view_done_flag;
-extern u8   g_barlow_hint_inside_flag;
-extern u8   g_unused_byte_c;
-extern u8   g_unused_byte_a;
-extern u8   g_unused_byte_d;
-extern u8   g_unused_byte_b;
-extern u8   g_unused_byte_e;
 
 /* Starts the console's remote view: clears its counters and moves it to state 2. */
 void console_start_remote_view(Moby *moby)
@@ -105,9 +99,8 @@ void ant_ring_update(char *moby)
         s32 active = vars->active;
 
         if (active != 0) {
-            char *sound_slot = g_sound_l03_slot_table + vars->sound * 0x70;
 
-            if (*(char **)(sound_slot + 0x88) != self || *(u8 *)(sound_slot + 0x74) == 0)
+            if (g_sound_state.voices[vars->sound].moby != self || g_sound_state.voices[vars->sound].state == 0)
                 vars->sound = PlayMobySound(0, 4, self);
         }
         self->rot[2] = FastAddRotations(self->rot[2],
@@ -151,12 +144,12 @@ void break_on_hit_update(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1: {
-        char *hit = (char *)moby_get_hit(moby, 0x10000, 0);
-        s32 hit_moby;
+        Impact *hit = moby_get_hit(moby, 0x10000, 0);
+        Moby *hit_moby;
 
         if (flag_is_third_pending_set(moby) != 0
-            || (hit != 0 && (hit_moby = *(s32 *)(hit + 0x20)) != 0
-                && ((Moby *)hit_moby)->oclass == 0xB1B /* moby class 2843 */)) {
+            || ((char *)hit != 0 && (hit_moby = (s32)hit->source) != 0
+                && hit_moby->oclass == MOBY_CLASS_PROJECTILE)) {
             part_emit_debris_burst(moby);
             PlayMobySound(0, 0, moby);
             DeleteMoby(moby);
@@ -181,7 +174,7 @@ void object_restore_linked_after_scene(Moby *moby)
     *(u16 *)(vars->unk_2C + 0x96) = 0;
 }
 
-extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
+extern u8 *g_moby_pool_start_l03[] __attribute__((sda));
 
 /* Cleans up when the remote view ends: gives control back to the player and resets the camera. */
 void console_remote_view_cleanup(char *moby)
@@ -207,7 +200,7 @@ void console_remote_view_cleanup(char *moby)
     if (linked != 0) {
         DeleteMoby(linked);
     }
-    DeleteMoby(D_L03_001B2A1C_tbl[0] + (*(s32 *)vars << 8));
+    DeleteMoby(g_moby_pool_start_l03[0] + (*(s32 *)vars << 8));
     self->glow_color = 0x80468CDC;
     script_queue_keyed_request(vars->request_key_24, -1);
     level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
@@ -226,7 +219,7 @@ u8 *object_spawn_and_init(char *owner, void *position, void *velocity, void *sec
     Moby *object;
     Projectile3Vars *pvars;
 
-    object = CreateMoby(0xB1B /* moby class 2843 */);
+    object = CreateMoby(MOBY_CLASS_PROJECTILE);
     if (object != 0) {
         qcopy(object->position, position);
         object->update_dist = object->draw_dist = 0xFF;

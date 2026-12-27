@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -11,71 +12,12 @@
 /* walker_init: the four scaled inputs differ per level (ref_). */
 extern float path_get_entry_length(int);
 extern int path_start_moby_on_entry(char *, int, int);
-extern unsigned int g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 extern float ref_L09_003EA798_00 __attribute__((sda));
 extern float ref_L09_003EA798_01 __attribute__((sda));
 extern float ref_L09_003EA798_02 __attribute__((sda));
 extern float ref_L09_003EA798_03 __attribute__((sda));
 
-typedef struct {
-    char pad0[0x28];
-    unsigned char f28;
-    char pad29[0x6];
-    unsigned char f2F;
-    float f30;
-    char pad34[0x14];
-    unsigned char f48;
-    char pad49[0x1];
-    unsigned char f4A;
-    char pad4B[0x5];
-    float f50;
-    int f54;
-    int f58;
-    int f5C;
-    float f60;
-    char pad64[0x18];
-    int f7C;
-    float f80;
-    char pad84[0x10C];
-    unsigned char f190;
-    unsigned char f191;
-    unsigned char f192;
-    char pad193[0x3];
-    unsigned char f196;
-    unsigned char f197;
-    char pad198[0x4];
-    int f19C;
-    int f1A0;
-    float f1A4;
-    float f1A8;
-    float f1AC;
-    float f1B0;
-    int f1B4;
-    short f1B8;
-    char pad1BA[0x2];
-    float f1BC;
-    char pad1C0[0x8];
-    int f1C8;
-    char pad1CC[0x20];
-    unsigned char f1EC;
-    unsigned char f1ED;
-    unsigned char f1EE;
-    unsigned char f1EF;
-    char pad1F0[0x2];
-    unsigned char f1F2;
-    unsigned char f1F3;
-    char pad1F4[0x2];
-    unsigned char f1F6;
-    char pad1F7[0x159];
-    int f350;
-    int f354;
-    char pad358[0x14];
-    int f36C;
-    char pad370[0x4];
-    int f374;
-    char pad378[0x8];
-    int f380;
-} DobboMoverState;
 
 /* Initialises a new object's state block: copies its position and the vector at 0xF0,
    sets the tuning constants and, when it has a table entry, moves it there.
@@ -131,7 +73,7 @@ void walker_init(Moby *object) {
     path_get_entry_length(state->path_index);
     entry = state->path;
     if (entry != -1) {
-        qcopy(pos, (char *)g_path_l09_table[entry] + 0x10);
+        qcopy(pos, (char *)g_paths_l09[entry]->points);
         path_start_moby_on_entry(object, entry, -1);
         state->is_destroyed = 0;
     } else {

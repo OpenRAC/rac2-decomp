@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/hover_enemy.h"
 #include "pvars/thrown_shot.h"
 #include "structs/moby.h"
@@ -51,7 +52,7 @@ void gfx_draw_trail_ribbon(Moby *object)
 }
 
 extern unsigned short *g_moby_group_lists[];
-extern char *g_moby_pool_start __attribute__((sda));
+extern Moby *g_moby_pool_start __attribute__((sda));
 
 /* Wakes up every live object of the same group that is a type 2460 moby. */
 void flyer_alert_group(Moby *self)
@@ -59,12 +60,12 @@ void flyer_alert_group(Moby *self)
     if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
-            char *base = g_moby_pool_start;
+            Moby *base = g_moby_pool_start;
             unsigned short *entry = list;
             int key;
             do {
-                Moby *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
-                if ((s8)object->state >= 0 && object->oclass == 0x99C /* moby class 2460 */)
+                Moby *object = (char *)&base->bsphere[((*entry & 0x7FFF)) * 64];
+                if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_PATH_WALKER)
                     *(short *)(object->pvars + 0x276) = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
@@ -78,12 +79,12 @@ void hover_enemy_alert_group(Moby *self)
     if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
-            char *base = g_moby_pool_start;
+            Moby *base = g_moby_pool_start;
             unsigned short *entry = list;
             int key;
             do {
-                Moby *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
-                if ((s8)object->state >= 0 && object->oclass == 0x9B4 /* moby class 2484 */)
+                Moby *object = (char *)&base->bsphere[((*entry & 0x7FFF)) * 64];
+                if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_SHOOTING_ENEMY)
                     *(short *)(object->pvars + 0x286) = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
@@ -97,12 +98,12 @@ void three_part_turret_alert_group(Moby *self)
     if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
-            char *base = g_moby_pool_start;
+            Moby *base = g_moby_pool_start;
             unsigned short *entry = list;
             int key;
             do {
-                Moby *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
-                if ((s8)object->state >= 0 && object->oclass == 0x9B5 /* moby class 2485 */)
+                Moby *object = (char *)&base->bsphere[((*entry & 0x7FFF)) * 64];
+                if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_THREE_PART_TURRET)
                     *(short *)(object->pvars + 0x246) = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
@@ -127,8 +128,8 @@ int group_claim_lead_token(Moby *self)
         int busy = 0;
         entry = list;
         do {
-            object = (char *)((unsigned int)g_moby_pool_start + ((*entry & 0x7FFF) << 8));
-            if ((s8)object->state >= 0 && object->oclass == 0x9B4 /* moby class 2484 */
+            object = &g_moby_pool_start[*entry & 0x7FFF];
+            if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_SHOOTING_ENEMY
                 && *(int *)(object->pvars + 0x350) != 0) {
                 busy = 1;
                 break;
@@ -161,9 +162,9 @@ int group_pass_lead_token(Moby *self)
         return 0;
     entry = list;
     do {
-        object = (char *)((unsigned int)g_moby_pool_start + ((*entry & 0x7FFF) << 8));
+        object = &g_moby_pool_start[*entry & 0x7FFF];
         if ((unsigned char)(s8)object->behavior != 4 && (s8)object->state >= 0
-            && object->oclass == 0x9B4 /* moby class 2484 */) {
+            && object->oclass == MOBY_CLASS_SHOOTING_ENEMY) {
             value = object->state_time;
             other = object->pvars;
             if (prev < value) {

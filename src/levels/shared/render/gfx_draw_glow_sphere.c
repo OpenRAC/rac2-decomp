@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,12 +20,12 @@ extern float g_glow_sphere_scale __attribute__((sda));
 extern float g_glow_sphere_inner_scale __attribute__((sda));
 extern float g_glow_sphere_outer_ratio __attribute__((sda));
 extern unsigned int g_glow_sphere_color __attribute__((sda));
-extern char g_camera_l00_position[];
-extern float g_glow_sphere_points[][3];
-extern float g_glow_sphere_unit_points[][4];
-extern float g_glow_sphere_glint_uvs[][2];
-extern float g_glow_sphere_quad_points[][4];
-extern short g_glow_sphere_quad_indices[][4];
+extern CameraSystem g_camera_l00;
+extern float g_nanotech_ball_points_l00[][3];
+extern float g_nanotech_ball_vertices_l00[][4];
+extern float g_nanotech_ball_uvs_l00[][2];
+extern float g_nanotech_ball_scales_l00[][4];
+extern short g_nanotech_ball_indices_l00[][4];
 
 /* The quad draw_world_quad draws: four corners, their colours and texture coordinates, then the
    four GS register values it is drawn with. */
@@ -36,9 +37,9 @@ typedef struct {
     float position[4];
 } Context4B98;
 
-/* Builds a basis that faces the point at g_camera_l00_position from the owner's record, transforms the
-   290 points of g_glow_sphere_unit_points through it and draws them as three strips in the record's
-   colour, then draws 32 quads whose corners are g_glow_sphere_quad_points points picked by g_glow_sphere_quad_indices,
+/* Builds a basis that faces the point at g_camera_eye_l00 from the owner's record, transforms the
+   290 points of g_nanotech_ball_vertices_l00 through it and draws them as three strips in the record's
+   colour, then draws 32 quads whose corners are g_nanotech_ball_scales_l00 points picked by g_nanotech_ball_indices_l00,
    corners 0-1 scaled by g_glow_sphere_inner_scale and corners 2-3 by that times g_glow_sphere_outer_ratio. */
 /* Draws the glowing sphere effect: a ring of lit points facing the camera, then 32 soft quads around it. */
 void gfx_draw_glow_sphere(Moby *owner)
@@ -57,14 +58,14 @@ void gfx_draw_glow_sphere(Moby *owner)
     float scale, scale2;
 
     frame.quad.tex0 = GetEffectTextureDescriptor(g_glow_sphere_texture);
-    frame.quad.tex1 = 0xFF9000000260UL;
-    frame.quad.alpha = 0x8000000044UL;
+    frame.quad.tex1 = GS_TEX1_SMOOTH;
+    frame.quad.alpha = GS_BLEND_MIX | GS_BLEND_FIXED(128);
     frame.quad.clamp = GS_CLAMP_REPEAT;
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     qcopy(frame.position, ctx->position);
     frame.position[3] = 1.0f;
     basis = frame.basis;
-    FastVecSub(frame.delta, g_camera_l00_position, frame.position);
+    FastVecSub(frame.delta, g_camera_l00.pos, frame.position);
     vec_scale_to_length(basis[0], frame.delta, 1.0f);
     FastVecScale(frame.up, g_hero.gravity_dir, -1.0f);
     FastVecCross(basis[1], basis[0], frame.up);
@@ -85,18 +86,18 @@ void gfx_draw_glow_sphere(Moby *owner)
     VU1_addGSregister(GS_REG_FBA, 0);
     font_queue_vu_state();
     for (j = 0; j < 290; j++) {
-        transform_vector(frame.point, g_glow_sphere_unit_points[j], frame.basis);
-        g_glow_sphere_points[j][0] = frame.point[0];
-        g_glow_sphere_points[j][1] = frame.point[1];
-        g_glow_sphere_points[j][2] = frame.point[2];
+        transform_vector(frame.point, g_nanotech_ball_vertices_l00[j], frame.basis);
+        g_nanotech_ball_points_l00[j][0] = frame.point[0];
+        g_nanotech_ball_points_l00[j][1] = frame.point[1];
+        g_nanotech_ball_points_l00[j][2] = frame.point[2];
         frame.colors[j] = frame.quad.colors[0];
     }
-    part_draw_glint_effect(148, g_glow_sphere_points[0], &frame.colors[0], g_glow_sphere_glint_uvs[0], 1);
-    part_draw_glint_effect(109, g_glow_sphere_points[146], &frame.colors[146], g_glow_sphere_glint_uvs[146], 1);
-    part_draw_glint_effect(36, g_glow_sphere_points[254], &frame.colors[254], g_glow_sphere_glint_uvs[254], 1);
+    part_draw_glint_effect(148, g_nanotech_ball_points_l00[0], frame.colors, g_nanotech_ball_uvs_l00[0], 1);
+    part_draw_glint_effect(109, g_nanotech_ball_points_l00[146], &frame.colors[146], g_nanotech_ball_uvs_l00[146], 1);
+    part_draw_glint_effect(36, g_nanotech_ball_points_l00[254], &frame.colors[254], g_nanotech_ball_uvs_l00[254], 1);
 
     frame.quad.tex0 = GetEffectTextureDescriptor(11);
-    frame.quad.alpha = 0x8000000048UL;
+    frame.quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     scale = g_glow_sphere_inner_scale;
     rim = ctx->color | 0x40000000;
     scale2 = scale * g_glow_sphere_outer_ratio;
@@ -105,13 +106,13 @@ void gfx_draw_glow_sphere(Moby *owner)
     frame.quad.colors[0] = rim;
     frame.quad.colors[2] = 0;
     for (i = 0; i < 32; i++) {
-        indices = g_glow_sphere_quad_indices[i];
+        indices = g_nanotech_ball_indices_l00[i];
         for (j = 0; j < 4; j++) {
             k = indices[j];
             if (j >= 2)
-                FastVecScale(frame.quad.corners[j], g_glow_sphere_quad_points[k], scale2);
+                FastVecScale(frame.quad.corners[j], g_nanotech_ball_scales_l00[k], scale2);
             else
-                FastVecScale(frame.quad.corners[j], g_glow_sphere_quad_points[k], scale);
+                FastVecScale(frame.quad.corners[j], g_nanotech_ball_scales_l00[k], scale);
         }
         frame.quad.uv[0][0] = 0.5f;
         frame.quad.uv[0][1] = 0.5f;

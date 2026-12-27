@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -18,7 +19,7 @@ extern void moby_store_ground_height(void *);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
-extern LevelFloors g_level_l08_floors;
+extern LevelChunks g_level_chunks_l08;
 typedef struct {
     u8 pad0[0xB0];
     u8 fB0;
@@ -26,86 +27,9 @@ typedef struct {
     u16 fB2;
     u8 tail[0x4C];
 } InitEntry;
-extern u32 g_moby_array __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern void *g_path_segment_list __attribute__((section(".data")));
 
-typedef struct {
-    u8 pad0[0x10];
-    void *f10;
-    u8 pad14[0x14];
-    u8 f28;
-    u8 f29;
-    u8 pad2a[0x6];
-    float f30;
-    u8 pad34[0x14];
-    u8 f48;
-    u8 pad49[0x1];
-    u8 f4A;
-    u8 pad4b[0x15];
-    u8 f60;
-    u8 f61;
-    u8 f62;
-    u8 pad63[0x3];
-    u8 f66;
-    u8 f67;
-    u8 pad68[0x2];
-    u8 f6A;
-    u8 pad6b[0x1];
-    float f6C;
-    float f70;
-    float f74;
-    float f78;
-    float f7C;
-    float f80;
-    float f84;
-    u16 f88;
-    u8 pad8a[0x2];
-    float f8C;
-    u8 pad90[0x8];
-    int f98;
-    u8 pad9c[0xC];
-    float fA8;
-    float fAC;
-    u8 padb0[0xC];
-    u8 fBC;
-    u8 fBD;
-    u8 fBE;
-    u8 fBF;
-    u8 padc0[0x2];
-    u8 fC2;
-    u8 fC3;
-    u8 fC4;
-    u8 padc5[0x1];
-    u8 fC6;
-    u8 padc7[0x31];
-    float fF8;
-    u8 padfc[0x24];
-    float f120;
-    u8 pad124[0xC];
-    float f130;
-    u8 pad134[0x1C];
-    float f150;
-    u8 pad154[0x8];
-    int f15C;
-    u8 pad160[0x2A4];
-    int f404;
-    u16 f408;
-    u16 f40A;
-    u8 f40C;
-    u8 pad40d[0x3];
-    int f410;
-    int f414;
-    int f418;
-    int f41C;
-    int f420;
-    int f424;
-    int f428;
-    int f42C;
-    int f430;
-    float f434;
-    u8 pad438[0x18];
-    int f450;
-} InitState;
 
 /* Sets up a sheep or herd animal when it loads: picks its starting pose and speeds, and removes it if its save flags say it has already been dealt with. */
 void herd_animal_init(Moby *object)
@@ -118,22 +42,22 @@ void herd_animal_init(Moby *object)
     vars->info.look_range = FloatToInt(15.0f);
     vars->info.look_height = FloatToInt(9.6f);
     vars->info.unk_09 = 1;
-    if (g_level_l08_floors.cuts) {
-        if (object->position[2] < g_level_l08_floors.height && g_level_l08_floors.floor == 1)
+    if (g_level_chunks_l08.count) {
+        if (object->position[2] < g_level_chunks_l08.plane_points[0][2] && g_level_chunks_l08.current == 1)
             return;
-        if (object->position[2] > g_level_l08_floors.height && g_level_l08_floors.floor == 0)
+        if (object->position[2] > g_level_chunks_l08.plane_points[0][2] && g_level_chunks_l08.current == 0)
             return;
-        if (g_level_l08_floors.cuts == 2) {
-            if (object->position[2] > g_level_l08_floors.second_height && g_level_l08_floors.floor == 1)
+        if (g_level_chunks_l08.count == 2) {
+            if (object->position[2] > g_level_chunks_l08.plane_points[1][2] && g_level_chunks_l08.current == 1)
                 return;
-            if (object->position[2] < g_level_l08_floors.second_height && g_level_l08_floors.floor == 2)
+            if (object->position[2] < g_level_chunks_l08.plane_points[1][2] && g_level_chunks_l08.current == 2)
                 return;
         }
     }
     linked_entry = vars->handle;
     if (linked_entry != -1) {
         /* Entries are 0x100 bytes; the global holds their base address. */
-        linked_entry = g_moby_array + (linked_entry << 8);
+        linked_entry = &g_moby_pool_start_l08[linked_entry];
         if (((InitEntry *)linked_entry)->fB0 != 255) {
             linked_flag = ((InitEntry *)linked_entry)->fB2;
             if (g_level_l08_checkpoint.mobys.gone[(short)linked_flag] ||

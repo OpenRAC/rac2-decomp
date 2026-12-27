@@ -33,7 +33,7 @@ int mpeg_has_no_pictures_decoded(Wrapper *mpeg) {
  * (unk000/004/008/0AC, the handler-table slot at +0x80, and +0x118), and
  * the wrapper's own +0x08, then call _clearEach (mpeg_reset_hardware) and hand
  * the object to mpeg_restart_hardware (zero +0x848, kick the IPU chain via
- * r1_func_00127378).
+ * mpeg_set_control_flag).
  */
 /* Resets the video decoder back to its starting state. */
 void sceMpegReset(void *mpeg) {

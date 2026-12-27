@@ -1,13 +1,14 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
 
 /* Finds the class entry the identifier names and hands it to that class's handler. */
-extern u8 *g_group_id_lists[];
+extern u8 *g_moby_group_lists_l11[];
 
-extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
+extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
 
 
 /* The weight word (+0x20) of OTHER's state. */
@@ -18,9 +19,9 @@ extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
    its state's weight set to 1.0. Returns 1 when added, else 0. */
 
 /* hands every entry of the class list to its measured handler */
-extern u8 *g_group_id_lists[];
+extern u8 *g_moby_group_lists_l11[];
 
-extern u8 *g_moby_l11_table;
+extern Moby *g_moby_pool_start_l11;
 
 extern void security_robot_deactivate(u8 *);
 
@@ -55,7 +56,7 @@ void arena_run_member_handlers_pal(Moby *obj)
 
     if (index == 0xFF)
         return;
-    list = g_group_id_lists[index];
+    list = g_moby_group_lists_l11[index];
     if (list == 0)
         return;
     cursor = (u16 *)list;
@@ -68,22 +69,22 @@ void arena_run_member_handlers_pal(Moby *obj)
         case 0xDCF /* Joba smasher robot */:
             smasher_robot_deactivate_pal(entry);
             break;
-        case 0xDF4 /* moby class 3572 */:
+        case MOBY_CLASS_FLAMETHROWER_ROBOT:
             flamethrower_robot_deactivate_pal(entry);
             break;
-        case 0xDF7 /* moby class 3575 */:
+        case MOBY_CLASS_DRONE:
             drone_reset_to_idle_pal(entry);
             break;
         case 0xDF9 /* Joba fighter */:
             fighter_reset_to_idle(entry);
             break;
-        case 0xD37 /* moby class 3383 */:
+        case MOBY_CLASS_FLYING_ENEMY_2:
             enemy_reset_to_idle_pal(entry);
             break;
-        case 0xD4A /* moby class 3402 */:
+        case MOBY_CLASS_ROTOR_GROUP_STATE:
             chain_creature_clear_sound_flags(entry);
             break;
-        case 0xD4B /* moby class 3403 */:
+        case MOBY_CLASS_TUMBLE_AND_FIRE_STATES:
             drone_kill_with_effects_pal(entry);
             break;
         case MOBY_CLASS_ARACHNOID:
@@ -101,16 +102,16 @@ void arena_run_member_handlers_pal(Moby *obj)
 /* consumes one positive signed state counter selected by a measured class identifier and reports success */
 /* increments one signed state counter selected by a measured class identifier */
 /* Increments the state counter selected by the measured class identifier. */
-/* Each group word of the object's state names an id list in g_group_id_lists: halfwords whose low
-   15 bits index the 256-byte records of g_moby_l11_table, the last one with its sign bit set. A
+/* Each group word of the object's state names an id list in g_moby_group_lists_l11: halfwords whose low
+   15 bits index the 256-byte records of g_moby_pool_start_l11, the last one with its sign bit set. A
    walk stops when the group word (re-read after every callback) is 0xFF or above the limit
-   kept at g_tribe_group_limit. */
+   kept at g_moby_group_count_l11. */
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)g_group_id_lists[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_tribe_group_limit[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_group_id_lists[GROUP(off)]); \
+    for (p = (u16 *)D_L11_001FC420[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
          p++)
 
 

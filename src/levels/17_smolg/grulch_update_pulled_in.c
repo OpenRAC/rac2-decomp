@@ -8,7 +8,7 @@
 
 
 extern u8 g_grulch_anim_index;
-extern u8 *g_grulch_target_hero;
+extern u8 *g_active_orb_l17;
 extern f32 g_grulch_pull_speed __attribute__((sda));
 extern f32 g_grulch_pull_drift_speed __attribute__((sda));
 extern f32 g_grulch_pull_min_scale __attribute__((sda));
@@ -25,14 +25,14 @@ int grulch_update_pulled_in(Moby *object) {
     int result;
     if (object->next_seq != g_grulch_anim_index)
         anim_start_blended(object, g_grulch_anim_index, 0, 10);
-    if (g_grulch_target_hero) {
-        heading = fast_arc_tan(object->position[0] - *(float *)(g_grulch_target_hero + 0x10),
-                               object->position[1] - *(float *)(g_grulch_target_hero + 0x14));
+    if (g_active_orb_l17) {
+        heading = fast_arc_tan(object->position[0] - *(float *)(g_active_orb_l17 + 0x10),
+                               object->position[1] - *(float *)(g_active_orb_l17 + 0x14));
         angle = FastAddRotations(object->rot[2],
             fast_subtract_rotations(heading, object->rot[2]) * 0.1f);
-        target = g_grulch_target_hero + 0x10;
+        target = g_active_orb_l17 + 0x10;
         object->rot[2] = angle;
-        FastVecSub((char *)delta, (char *)target, object->position);
+        FastVecSub(delta, target, object->position);
         delta[2] -= data->fall_speed;
         length = FastVecLength(delta);
         if (length != 0.0f) {
@@ -58,7 +58,7 @@ int grulch_update_pulled_in(Moby *object) {
             ratio = 1.0f;
         scale = g_grulch_pull_min_scale + (data->info.aim_height - g_grulch_pull_min_scale) * ratio;
         {
-            u8 *hero = g_grulch_target_hero;
+            u8 *hero = g_active_orb_l17;
             data->fall_speed = scale;
             if (!hero || hero[0x20] == 0x5A || (s8)hero[0x20] < 0)
                 result = 1;

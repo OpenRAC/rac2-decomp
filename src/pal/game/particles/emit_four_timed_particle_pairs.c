@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -23,7 +24,7 @@ typedef struct {
 
 extern unsigned char *part_spawn_fading(float *position, int color, int angle, int, int, int, int,
                                     float size);
-extern float g_camera_eye_state[];                              /* the camera position */
+extern CameraSystem g_camera;
 extern int g_nanotech_duration __attribute__((sda));             /* the pairs' lifetime */
 extern unsigned int g_spark_color_a_from __attribute__((sda));    /* the colour pairs */
 extern unsigned int g_spark_color_a_to __attribute__((sda));
@@ -55,7 +56,6 @@ static __inline__ short *PairTimer(PairVars *vars, int offset)
 
 #define ANGLE(offset)        (*PairAngle(vars, (offset)))
 #define TIMER(offset)        (*PairTimer(vars, (offset)))
-#define ENTRY(table, offset) (*(float *)((offset) + (char *)(table)))
 
 /* Draws the moby's four particle pairs, in a row behind it as seen from the camera, while
  * their timers run: each spins and fades with its timer. Returns 1 while one is above 40. */
@@ -79,7 +79,7 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
     int alpha;
     Particle *particle;
 
-    FastVecSub(position, g_camera_eye_state, self->position);
+    FastVecSub(position, g_camera.pos, self->position);
     vec_scale_to_length(position, position, -0.3f);
     vec_scale_to_length(step, position, 0.1f);
     count = 3;
@@ -89,7 +89,7 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
         if (FastDecTimer(timer) == 0) {
             if (TIMER(timer_offset) >= 41)
                 active = 1;
-            ANGLE(float_offset) += ENTRY(g_spark_spin_table, float_offset);
+            ANGLE(float_offset) += (*(float *)(float_offset + (char *)(g_spark_spin_table)));
             if (ANGLE(float_offset) >= 255.0f)
                 ANGLE(float_offset) -= 255.0f;
             else if (ANGLE(float_offset) <= 0.0f)
@@ -106,16 +106,16 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
             alpha = FloatToInt(IntToFloat(old_alpha) * (1.0f - remaining)) << 24;
             color = alpha | (color & 0xFFFFFF);
 
-            position[2] = base_z + ENTRY(g_spark_height_table, float_offset);
+            position[2] = base_z + (*(float *)(float_offset + (char *)(g_spark_height_table)));
             particle = part_spawn_fading(position, color, FloatToInt(ANGLE(float_offset)) & 255,
                                      g_spark_param_b, 0, 2, 1,
-                                     ENTRY(g_spark_size_table, float_offset) * remaining);
+                                     (*(float *)(float_offset + (char *)(g_spark_size_table))) * remaining);
             if (particle != 0)
                 particle->texture = g_particle_texture_table[62][0];
             particle = part_spawn_fading(position, alpha | 0xFFFFFF,
                                      FloatToInt(ANGLE(float_offset)) & 255, g_spark_param_b,
                                      g_spark_param_a, 2, 1,
-                                     ENTRY(g_spark_size_table, float_offset) * 0.7f * remaining);
+                                     (*(float *)(float_offset + (char *)(g_spark_size_table))) * 0.7f * remaining);
             if (particle != 0)
                 particle->texture = g_particle_texture_table[62][0];
             FastVecAdd(position, position, step);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "vector_math.h"
 #include "game/particles.h"
 /* part_spawn_spinning_spark_pal, the PAL copy of SpawnSpinningSparkParticle: the same C, where 10 becomes 8, 30 becomes 25,
@@ -12,25 +13,25 @@ extern unsigned char *g_part_tex_trail;
 char *part_spawn_spinning_spark_pal(VecQuad *position, int spin, VecQuad *axis, int colour, int count,
                      float jitter, float lo, float hi, float size)
 {
-    char *p = part_alloc(0x17);
+    Particle *p = part_alloc(0x17);
     char *m;
-    if (p != 0) {
-        *(VecQuad *)(p + 0x10) = *position;
-        *(int *)(p + 4) = colour | 0x20000000;
-        m = p + 0x20;
-        p[9] = FloatToInt(4.0f) + 0x70;
-        p[3] = 0x48;
-        *(float *)(p + 0xC) = size;
-        p[1] = 0;
-        p[8] = 0;
-        p[2] = *g_part_tex_trail;
-        *(float *)(p + 0x10) += math_random_signed_float_range(0.0f, jitter);
-        *(float *)(p + 0x14) += math_random_signed_float_range(0.0f, jitter);
-        *(float *)(p + 0x18) += math_random_signed_float_range(0.0f, jitter);
-        *(float *)(p + 0x1C) = IntToFloat(count);
-        *(short *)(p + 0xa) = 8;
+    if ((char *)p != 0) {
+        *(VecQuad *)p->position = *position;
+        p->color = colour | 0x20000000;
+        m = p->data;
+        p->draw_range = FloatToInt(4.0f) + 0x70;
+        p->blend = 0x48;
+        *(float *)((u8 *)p + 0xC) = size;
+        p->shape = 0;
+        p->spin = 0;
+        p->texture = *g_part_tex_trail;
+        p->position[0] += math_random_signed_float_range(0.0f, jitter);
+        p->position[1] += math_random_signed_float_range(0.0f, jitter);
+        p->position[2] += math_random_signed_float_range(0.0f, jitter);
+        p->position[3] = IntToFloat(count);
+        p->timer = 8;
         *(int *)(m + 4) = 0;
-        *(int *)(p + 0x20) = colour;
+        *(int *)p->data = colour;
         if (math_random_int_below(2)) {
             *(short *)(m + 8) = FloatToInt((float)spin * 1.2f);
         } else {
@@ -40,5 +41,5 @@ char *part_spawn_spinning_spark_pal(VecQuad *position, int spin, VecQuad *axis, 
         *(VecQuad *)(m + 0x10) = *axis;
         *(float *)(m + 0x1C) = IntToFloat(0x19);
     }
-    return p;
+    return (char *)p;
 }

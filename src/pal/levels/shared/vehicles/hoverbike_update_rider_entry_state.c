@@ -8,7 +8,7 @@
 extern int ref_L04_00418A58_01;
 extern int ref_L04_00418A58_04[];
 extern int ref_L04_00418A58_00 __attribute__((sda));
-extern u8 *g_hoverbike_linked_moby_pool __attribute__((sda));
+extern Moby *g_hoverbike_linked_moby_pool __attribute__((sda));
 extern int ref_L04_00418A58_02(char *, int);
 extern int ref_L04_00418A58_03(int, int, char *);
 extern void ref_L04_00418A58_05(char *, char *);
@@ -54,8 +54,8 @@ void hoverbike_update_rider_entry_state_pal(Moby *obj, HoverbikeRacerVars *aux) 
         ref_L04_00418A58_10(obj);
         for (slot = (int *)aux->slots_1E4, i = 20; i >= 0; i--) {
             if (*slot != none) {
-                char *entry = (char *)g_hoverbike_linked_moby_pool + (*slot << 8);
-                e = FLD(entry, char *, 0x68);
+                Moby *entry = &g_hoverbike_linked_moby_pool[*slot];
+                e = entry->pvars;
                 FLD(e, float, 0x11C) = ref_L04_00418A58_12(entry, aux, e + 0x120, e + 0x124, FLD(e, int, 0x160), FLD(e, int, 0x244));
             }
             slot++;

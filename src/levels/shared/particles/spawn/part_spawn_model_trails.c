@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -49,16 +50,16 @@ void part_spawn_model_trails(u8 *moby, const TrailColors *colors, float opacity)
 {
     Vec4f points[MAX_POINTS] __attribute__((aligned(16)));
     TrailVector start_velocity, end_velocity; /* w: the size */
-    const ModelInfo *model;
+    const HitReaction *model;
     float angle, speed, size;
     u32 full_color;
     int count, i, start_color, end_color, mid_frames;
 
     model = (const ModelInfo *)moby_get_hit_reaction(moby);
-    if (model == 0) {
+    if ((ModelInfo *)model == 0) {
         return;
     }
-    count = coll_scatter_points_in_shapes((char *)moby, MAX_POINTS, points, model->shape_mask, g_unused_trail_float_gp);
+    count = coll_scatter_points_in_shapes(moby, MAX_POINTS, points, model->burn_particles, g_unused_trail_float_gp);
     for (i = 0; i < count; i++) {
         angle = math_random_angle();
         speed = math_random_float_range(g_trail_l00_speed_min_gp, g_trail_l00_speed_max) * PER_FRAME;

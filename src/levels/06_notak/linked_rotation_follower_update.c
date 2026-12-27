@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pvars/moby4070.h"
 #include "pvars/notak_linked_rotation.h"
@@ -7,17 +8,6 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
-
-extern float g_spark_burst_threshold __attribute__((sda));
-
-extern float g_level_float_param __attribute__((sda));
-
-extern int func_0035CBA0(char *, int, int);
-
-extern void func_L06_0045BE30(char *, int, float, float, float, float);
-
-
-extern void func_00350388(char *);
 
 extern void part_spawn_spinning_effect_record(void *, void *, int, float, float);
 extern float g_facing_speed_a_min __attribute__((sda));
@@ -32,15 +22,15 @@ extern int g_facing_effect_kind_a __attribute__((sda));
 extern int g_facing_effect_kind_b __attribute__((sda));
 extern int g_facing_effect_odds __attribute__((sda));
 
-extern u8 *g_moby_l06_table MACRO_ADDR;
+extern Moby *g_moby_pool_start_l06 MACRO_ADDR;
 extern char *chained_segment_spawn(char *);
 
-extern u8 *g_region_table MACRO_ADDR;
+extern u8 *g_cuboids_l06 MACRO_ADDR;
 extern char g_str_spawn_link_debug_a[];
 extern char g_str_spawn_link_debug_b[];
 extern char g_str_spawn_link_debug_c[];
 extern char g_str_spawn_link_debug_d[];
-extern u8 *g_path_list[];
+extern LevelPath *g_paths_l06[];
 
 extern void STUB_printf(char *, ...);
 extern void path_l06_compute_segment_lengths(char *a0);
@@ -71,17 +61,17 @@ void linked_rotation_follower_update(Moby *moby) {
         break;
     case 1:
         if (vars->linked_moby != -1) {
-            other = g_moby_l06_table + vars->linked_moby * 256;
+            other = &g_moby_pool_start_l06[vars->linked_moby];
             if (other) {
-                char *link_vars = other->pvars;
+                float *link_vars = other->pvars;
                 if (math_fabs(vars->dir_tag) > 0.0f)
-                    vars->turn = *(float *)link_vars * (vars->dir_tag * PI);
+                    vars->turn = *link_vars * (vars->dir_tag * PI);
                 else vars->turn = 0;
                 moby->rot[2] = FastAddRotations(vars->angle, vars->turn);
-                if (*(float *)link_vars > 0.6f)
-                    moby->rot[1] = fast_subtract_rotations(vars->start_pitch, (*(float *)link_vars - 0.6f) * DEG_PER_SEC(450));
+                if (*link_vars > 0.6f)
+                    moby->rot[1] = fast_subtract_rotations(vars->start_pitch, (*link_vars - 0.6f) * DEG_PER_SEC(450));
                 if (vars->sound == 0) {
-                    if (*(float *)link_vars != vars->last_amount && *(float *)link_vars != 1.0f && *(float *)link_vars != 0.0f) {
+                    if (*link_vars != vars->last_amount && *link_vars != 1.0f && *link_vars != 0.0f) {
                         if (!snd_is_voice_playing_for_owner(moby, vars->voice_index))
                             vars->voice_index = PlayMobySound(0, 4, moby);
                     } else if (snd_is_voice_playing_for_owner(moby, vars->voice_index)) {
@@ -92,7 +82,7 @@ void linked_rotation_follower_update(Moby *moby) {
                         vars->voice_index = -1;
                     }
                 }
-                vars->last_amount = *(float *)link_vars;
+                vars->last_amount = *link_vars;
             }
         }
         if (vars->sound) moby_transform_joint_to_world((void *)vars->sound, 0, moby->position);
@@ -104,37 +94,38 @@ void linked_rotation_follower_update(Moby *moby) {
 int spawn_record_resolve_links(Moby *moby, Moby4070Vars *vars)
 {
     s32 path_idx_a, path_idx_b, anchor_idx, home_idx;
-    u8 *path_a, *path_b;
+    LevelPath *path_a;
+    LevelPath *path_b;
 
     path_idx_a = vars->path_idx_a;
     if (path_idx_a == -1) {
-        STUB_printf(g_str_spawn_link_debug_a, ((u8 *)moby - g_moby_l06_table) >> 8);
+        STUB_printf(g_str_spawn_link_debug_a, ((u8 *)moby - (u8 *)g_moby_pool_start_l06) >> 8);
         return 1;
     }
-    path_a = g_path_list[path_idx_a];
+    path_a = g_paths_l06[path_idx_a];
     vars->path = path_a;
-    path_l06_compute_segment_lengths((char *)path_a);
+    path_l06_compute_segment_lengths(path_a);
     path_idx_b = vars->path_idx_b;
     if (path_idx_b == -1) {
-        STUB_printf(g_str_spawn_link_debug_b, ((u8 *)moby - g_moby_l06_table) >> 8);
+        STUB_printf(g_str_spawn_link_debug_b, ((u8 *)moby - (u8 *)g_moby_pool_start_l06) >> 8);
         return 1;
     }
-    path_b = g_path_list[path_idx_b];
+    path_b = g_paths_l06[path_idx_b];
     vars->path_b = path_b;
-    path_l06_compute_segment_lengths((char *)path_b);
+    path_l06_compute_segment_lengths(path_b);
     anchor_idx = vars->anchor_idx;
     if (anchor_idx == -1) {
-        STUB_printf(g_str_spawn_link_debug_c, ((u8 *)moby - g_moby_l06_table) >> 8);
+        STUB_printf(g_str_spawn_link_debug_c, ((u8 *)moby - (u8 *)g_moby_pool_start_l06) >> 8);
         return 1;
     }
-    vars->ceiling = g_moby_l06_table + (anchor_idx << 8) + 0x18;
-    moby->command = actor_classify_headroom((char *)moby, (char *)vars);
+    vars->ceiling = &g_moby_pool_start_l06[anchor_idx].position[2];
+    moby->command = actor_classify_headroom((char *)moby, vars);
     home_idx = vars->cuboid_index;
     if (home_idx == -1) {
-        STUB_printf(g_str_spawn_link_debug_d, ((u8 *)moby - g_moby_l06_table) >> 8);
+        STUB_printf(g_str_spawn_link_debug_d, ((u8 *)moby - (u8 *)g_moby_pool_start_l06) >> 8);
         return 1;
     }
-    qcopy(vars->goal, g_region_table + 0x30 + (home_idx << 7));
+    qcopy(vars->goal, g_cuboids_l06 + 0x30 + (home_idx << 7));
     qcopy(vars->last_position, moby->position);
     actor_start_size_anim(moby, vars);
     vars->timer = rand() % 120;

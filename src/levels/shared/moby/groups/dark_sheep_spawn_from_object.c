@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -29,11 +30,11 @@ typedef struct {
     u8 f17;
 } Link;
 
-extern s32 g_hero_action_blocked_flag[] __attribute__((sda));
-extern s32 g_hero_locked_flag[] __attribute__((sda));
+extern s32 g_hollow_world_l00[] __attribute__((sda));
+extern s32 g_spherical_world_l00[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 
-extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
+extern short g_dark_sheep_moby_index_list_l00[] __attribute__((sda));
 
 /* Spawn class 0xEB0, initialize its timer and weapon-dependent rate,
    transfer the source link state, and add it to the short-index list. */
@@ -42,7 +43,7 @@ Moby *dark_sheep_spawn_from_object(Moby *self) {
     f32 mtx[16] __attribute__((aligned(16)));
     Moby *m;
     Vars *vars;
-    Link *link;
+    TargetInfo *link;
     WeaponRow *w;
     f32 rate;
 
@@ -54,7 +55,7 @@ Moby *dark_sheep_spawn_from_object(Moby *self) {
         vars = m->pvars;
         m->anim_speed = math_random_float_range(0.85f, 1.15f);
         qcopy(m->position, self->position);
-        if (g_hero_action_blocked_flag[0] != 0 || g_hero_locked_flag[0] != 0) {
+        if (g_hollow_world_l00[0] != 0 || g_spherical_world_l00[0] != 0) {
             copy_matrix_rotation(mtx, ((float *)self->rot_rows[0]));
             mat_get_euler_angles(mtx, m->rot);
         } else {
@@ -70,7 +71,7 @@ Moby *dark_sheep_spawn_from_object(Moby *self) {
         vars->f78 = 0;
         m->state = 4;
         m->collision = ((MobyClass *)m->pclass)->collision;
-        w = (WeaponRow *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
+        w = (WeaponRow *)&g_weapon_table_l00[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
         if (w->level != 0) {
             rate = 4.0f;
@@ -81,12 +82,12 @@ Moby *dark_sheep_spawn_from_object(Moby *self) {
             SetDeathBits(self, 0, 3);
         }
         link = moby_get_target_info(self);
-        if (link != 0 && link->mode == 1) {
-            link->mode = 2;
+        if ((Link *)link != 0 && link->morph == 1) {
+            link->morph = 2;
         } else {
             DeleteMoby(self);
         }
-        AddMobyToIndexList(m, g_dark_sheep_moby_index_list, 31);
+        AddMobyToIndexList(m, g_dark_sheep_moby_index_list_l00, 31);
         refresh_moby_spatial_bounds(m);
     }
     return m;

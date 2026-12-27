@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -9,11 +10,11 @@
 #include "game/save.h"
 #define F(p,T,o) (((struct { char pad[o]; T v; } *)(p))->v)
 /* Only the first pointer slot at each absolute symbol is described here. */
-extern char *g_linked_record_table[] __attribute__((sda)) NOT_SDA, *g_racer_moby_list[] __attribute__((sda)) NOT_SDA, *g_moby_l04_pool[] __attribute__((sda)) NOT_SDA;
-extern char g_camera_l04_state[] NOT_SDA;
+extern char *g_cuboids_l04[] __attribute__((sda)) NOT_SDA, *g_moby_list_head_l04[] __attribute__((sda)) NOT_SDA, *g_moby_pool_start_l04[] __attribute__((sda)) NOT_SDA;
+extern CameraSystem g_camera_l04 NOT_SDA;
 extern int g_current_lap, g_race_time_ticks;
 extern int g_race_progress_counter __attribute__((sda));
-extern char *g_race_bike_child_moby __attribute__((sda));
+extern Moby *g_race_bike_child_moby __attribute__((sda));
 extern void hoverbike_init_race_course(char *);
 extern void part_refresh_active_records(char *),racer_activate_linked(char *);
 /* Puts the race back at the start: moves the controller to its start spot, clears the race counters and hides or shows the racers. */
@@ -22,9 +23,9 @@ void race_reset_controller(Moby *controller,int hidden)
     float point[4] __attribute__((aligned(16))), rotation[4] __attribute__((aligned(16)));
     HoverbikeRacerVars *vars=controller->pvars;
     char *obj;
-    *(VecQuad *)point=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_linked_record_table[0],VecQuad,0x30);
-    *(VecQuad *)rotation=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_linked_record_table[0],VecQuad,0x70);
-    F(g_camera_l04_state,int,0x16c)=F(g_camera_l04_state,int,0x188)=F(g_camera_l04_state,int,0x180)=F(g_camera_l04_state,int,0x168)=F(g_camera_l04_state,int,0x160)=0;
+    *(VecQuad *)point=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_cuboids_l04[0],VecQuad,0x30);
+    *(VecQuad *)rotation=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_cuboids_l04[0],VecQuad,0x70);
+    g_camera_l04.shake[0].frames_max=g_camera_l04.shake[2].frames=*(int *)&g_camera_l04.shake[2].amplitude=g_camera_l04.shake[0].frames=*(int *)&g_camera_l04.shake[0].amplitude=0;
     racer_release_sound_handles(controller,vars);
     racer_reset_state(controller,0);
     hoverbike_init_race_course(controller);
@@ -36,32 +37,32 @@ void race_reset_controller(Moby *controller,int hidden)
     controller->update_dist=255;
     F(vars,int,0x270)=0;
     g_current_lap=0;g_race_time_ticks=0;g_race_progress_counter=0;
-    obj=g_racer_moby_list[0];
+    obj=g_moby_list_head_l04[0];
     F(vars,int,0x31c)=0;
     for(;obj;obj=F(obj,char *,0x28)) {
         unsigned short type=F(obj,unsigned short,0xaa);
         if ((unsigned int)(type-0xabd /* moby class 2749 */)<2 || (short)type==0xb3d /* moby class 2877 */ || (short)type==0xb3e /* moby class 2878 */ || (short)type==0xb3f /* moby class 2879 */ || (short)type==0xb40 /* moby class 2880 */ || (short)type==0x27f /* moby class 639 */ || (short)type==0x70 /* moby class 112 */ || (short)type==0x7a /* moby class 122 */) DeleteMoby(obj);
     }
     part_refresh_active_records(controller);racer_activate_linked(controller);
-    F((char *)&g_hero,int,0x24a0)=26;
-    F(g_camera_l04_state,int,0x400)=0;
-    F((char *)&g_hero,unsigned char,0x22b7)=1;
-    F((char *)&g_hero,unsigned char,0x22b5)=1;
-    F(F((char *)&g_hero,char *,0x2290),int,0x98)=0;
-    F((char *)&g_hero,unsigned char,0x22c2)=1;
+    F(&g_hero,int,0x24a0)=26;
+    g_camera_l04.in_water=0;
+    F(&g_hero,unsigned char,0x22b7)=1;
+    F(&g_hero,unsigned char,0x22b5)=1;
+    F(F(&g_hero,char *,0x2290),int,0x98)=0;
+    F(&g_hero,unsigned char,0x22c2)=1;
     if (hidden) {
         char *hiddenObj;
         controller->command=0;
         controller->flags|=0x41;
         level_store_value_pair(0,0);
         if (F(vars,int,0x1dc)!=-1) {
-            char *child;
-            hiddenObj=g_moby_l04_pool[0]+(F(vars,int,0x1dc)<<8);
+            Moby *child;
+            hiddenObj=g_moby_pool_start_l04[0]+(F(vars,int,0x1dc)<<8);
             child=g_race_bike_child_moby;
             F(hiddenObj,unsigned short,0x34)|=0x41;
-            if(child) F(child,unsigned short,0x34)|=0x41;
+            if(child) child->flags|=0x41;
         }
-        { char *base=g_moby_l04_pool[0];
+        { char *base=g_moby_pool_start_l04[0];
         int noChild=-1;
         int i, *slot;
         for(slot=(int *)vars->slots_1E4,i=20;i>=0;i--,slot++) {

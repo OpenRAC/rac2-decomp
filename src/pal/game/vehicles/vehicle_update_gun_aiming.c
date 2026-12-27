@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "pvars/timed_ground_actor.h"
 #include "structs/voice.h"
@@ -22,10 +23,10 @@ extern f32 math_square(float value);
    The effect's 0x3C store is written last so the scheduler emits retail's store order. */
 typedef struct __attribute__((packed, aligned(4))) { u64 glow_left; u32 glow_right; } P598;
 extern P598 g_vehicle_gun_aim_params;
-extern char g_default_effect_vector[] MACRO_ADDR;
+extern Vec4 g_zero_vector MACRO_ADDR;
 extern int g_vehicle_gun_sound_voice __attribute__((sda));
 extern float g_vehicle_gun_aim_phase_a __attribute__((sda)),g_vehicle_gun_aim_phase_b __attribute__((sda));
-extern char *SelectBestTargetInCone(void *,void *,float,float,void *,int,int,int,float,float,float,int,void *);
+extern Moby *SelectBestTargetInCone(void *,void *,float,float,void *,int,int,int,float,float,float,int,void *);
 extern int rand(void),coll_trace_projectile_to_impact_pal(void *,void *,void *,void *,void *,int,int,float);
 extern void SpawnRandomParticlePairs_pal(void *,void *),part_spawn_flash_puffs_pal(void *,void *,float),part_spawn_spark_burst_2_pal(void *,void *);
 extern void *moby_spawn_directed_pal(void *,void *,void *), *projectile_create(void *,void *,void *,void *);
@@ -39,7 +40,8 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
     Vec4 angles, matrix[3], work[8];
     int output;
     TimedGroundActorVars *rec=obj->pvars;
-    char *effect, *other;
+    Manipulator *effect;
+    char *other;
     Moby *target;
     float glow_left,glow_right,old_phase_a,old_phase_b;
     moby_transform_joint_to_world(obj,0,&pts[1]);
@@ -82,21 +84,21 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
     vec_scale_to_length(&matrix[1],&matrix[1],1.0f);
     FastVecCross(&matrix[2],&matrix[1],matrix);
     effect=manipulator_get(rec->first_light);
-    mat_transform_via_copy(effect+0x10,matrix);
-    *(unsigned char *)(effect + 3)=1;
-    *(float *)(effect + 0x30)=-7.83249f;
-    *(float *)(effect + 0x34)=1.90256e-12f;
-    *(float *)(effect + 0x38)=10014.4f;
-    *(float *)(effect + 0xC)=1.0f;
-    *(float *)(effect + 0x20)=1.0f; *(float *)(effect + 0x24)=1.0f; *(float *)(effect + 0x28)=1.0f; *(int *)(effect + 0x2C)=0;
-    *(float *)(effect + 0x3C)=1.0f;
+    mat_transform_via_copy((char *)effect->quat.i,matrix);
+    effect->absolute=1;
+    effect->offset.f[0]=-7.83249f;
+    effect->offset.f[1]=1.90256e-12f;
+    effect->offset.f[2]=10014.4f;
+    effect->blend=1.0f;
+    effect->scale.f[0]=1.0f; effect->scale.f[1]=1.0f; effect->scale.f[2]=1.0f; effect->scale.i[3]=0;
+    effect->offset.f[3]=1.0f;
     if ((unsigned int)g_pad_state.held&PAD_SQUARE) {
         glow_left=1.0f-math_square((FastCos(g_vehicle_gun_aim_phase_a)+1.0f)*0.5f)*0.5f;
         glow_right=1.0f-math_square((FastCos(g_vehicle_gun_aim_phase_b)+1.0f)*0.5f)*0.5f;
         effect=manipulator_get(rec->second_light);
         other=manipulator_get(rec->third_light);
         old_phase_a=g_vehicle_gun_aim_phase_a; old_phase_b=g_vehicle_gun_aim_phase_b;
-        *(float *)(effect + 0x20)=glow_left; *(float *)(other + 0x20)=glow_right;
+        effect->scale.f[0]=glow_left; *(float *)(other + 0x20)=glow_right;
         g_vehicle_gun_aim_phase_a=FastAddRotations(old_phase_a,PAL_SPEED(DEG(21)));
         g_vehicle_gun_aim_phase_b=FastAddRotations(g_vehicle_gun_aim_phase_b,PAL_SPEED(DEG(21)));
         if (old_phase_a<0.0f && g_vehicle_gun_aim_phase_a>=0.0f) {
@@ -132,7 +134,7 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
         charge=rec->charge+0.065f;
         charge = charge < 6.0f ? charge : 6.0f;
         rec->charge=charge;
-        part_spawn_flash_puffs_pal(&work[2],g_default_effect_vector,charge);
+        part_spawn_flash_puffs_pal(&work[2],&g_zero_vector,charge);
         slot=VOICE_ROW(g_vehicle_gun_sound_voice);
         if ((int)slot->voice.moby!=(int)obj || !slot->voice.state) g_vehicle_gun_sound_voice=PlayMobySound(4,4,obj);
         vec_scale_to_length(rec->goal_up,rec,1.0f);

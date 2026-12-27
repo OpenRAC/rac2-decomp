@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/menu.h"
 #include "structs/vector.h"
 #include "game/audio.h"
@@ -9,7 +10,7 @@
    spawn table and the flags the reset touches. */
 
 extern MenuSystem g_menu_system;
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern float g_fov_tangent[];
 
 extern int flag_is_word_set(void);
@@ -19,12 +20,12 @@ void RestoreMenuDisplayState(void)
 {
     MenuSystem *pause_state = &g_menu_system;
     VecQuad *dst;
-    VecQuad *src = (VecQuad *)(&pause_state->saved_camera_pos);
+    Vec4 *src = (&pause_state->saved_camera_pos);
     int mode;
 
     g_menu_system.state = 0;
     gfx_select_packet_buffer_setup();
-    dst = (VecQuad *)g_camera_eye_state;
+    dst = (VecQuad *)g_camera.pos;
     qcopy(dst, src);
     src = (VecQuad *)(&pause_state->saved_camera_rot);
     qcopy(dst + 1, src);

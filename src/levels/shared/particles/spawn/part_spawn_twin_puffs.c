@@ -1,6 +1,8 @@
+#include "names.h"
 /* KEPT: built with -G16 and the qcopy and zero options (config/cflags.txt): retail reaches the two records as small
    data. */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,7 +21,7 @@ extern float g_twin_puff_speed_a_min __attribute__((sda));
 extern float g_twin_puff_speed_a_max __attribute__((sda));
 extern SparkDef g_twin_puff_params_b __attribute__((sda));
 extern SparkDef g_twin_puff_params_a __attribute__((sda));
-extern char g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 
 /* Spawns two small puffs near the moby that drift slowly upwards, the first one a little towards the camera. */
 void part_spawn_twin_puffs(Moby *moby)
@@ -30,7 +32,7 @@ void part_spawn_twin_puffs(Moby *moby)
     velocity.q = 0;
     position.q = *(VecQuad *)moby->position;
     position.f[2] += g_twin_puff_height_offset_b;
-    FastVecSub(&to_camera, g_camera_l02_position, &position);
+    FastVecSub(&to_camera, g_camera_l02.pos, &position);
     to_camera.f[2] = 0.0f;
     vec_scale_to_length(&to_camera, &to_camera, g_twin_puff_direction_length);
     FastVecAdd(&position, &position, &to_camera);

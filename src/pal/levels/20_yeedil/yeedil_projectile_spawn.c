@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "pvars/yeedil_projectile.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
@@ -15,9 +16,9 @@ char *yeedil_projectile_spawn_pal(char *parent, char *position, char *direction,
     Moby *projectile;
     YeedilProjectileVars *state;
 
-    projectile = CreateMoby(0x12EE);
+    projectile = CreateMoby(MOBY_CLASS_YEEDIL_PROJECTILE);
     if (projectile != 0) {
-        moby_init_child_from_parent((u8 *)projectile, (u8 *)parent);
+        moby_init_child_from_parent(projectile, parent);
         qcopy(projectile->position, position);
         projectile->rot[0] = math_random_angle();
         projectile->rot[1] = math_random_angle();

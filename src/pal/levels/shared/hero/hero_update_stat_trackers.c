@@ -14,7 +14,7 @@
 #include "globals/player_bolts.h"
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
-extern int g_collection_progress_flag MACRO_ADDR;
+extern int g_scene_trigger_flag_l00 MACRO_ADDR;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
 extern unsigned int g_equipment_bits MACRO_ADDR;
 extern UsageStat g_subtitle_history[];
@@ -39,7 +39,7 @@ extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 
 extern unsigned int g_frame_counter MACRO_ADDR;
-extern int g_hero_tick_counter MACRO_ADDR;
+extern int g_level_frame_count_alt MACRO_ADDR;
 extern void level_advance_checked_cursor(void);
 /* Tracks hero stats and milestones: gives the collection reward, counts quick left-right stick flicks and long hero moves, and fires voice lines on a timer (PAL). */
 void hero_update_stat_trackers_pal(void)
@@ -51,7 +51,7 @@ void hero_update_stat_trackers_pal(void)
         g_hero_event_flags[0xD]=1;
         (void)snd_play_from_global_bank(1,0,0);
         msg_box_show_short_text_id(0x1233,-1);
-        g_collection_progress_flag=1;
+        g_scene_trigger_flag_l00=1;
     }
     if(!g_subtitle_history[33].count && g_current_map_index<5 && !g_progress_statistics.f1d4 && g_hero.state.current!=HERO_STATE_LOOK && g_hero.state.current!=HERO_STATE_LOOK_WITH_WEAPON) {
         qzero_nc(v);
@@ -92,17 +92,17 @@ void hero_update_stat_trackers_pal(void)
             if(state->stick_sway_frames>33 && state->stick_sway_frames>state->stick_sway_hold_frames+17) {
                 if(g_progress_statistics.f1e0<65535) ++g_progress_statistics.f1e0;
                 if((unsigned int)(PAL_FRAMES(g_frame_counter))>g_progress_statistics.f1e4) g_progress_statistics.f1e4=PAL_FRAMES(g_frame_counter);
-                { unsigned int bit = 1u << g_current_map_index; g_progress_statistics.f1e8=(g_progress_statistics.f1e8|bit)|0x80000000u; }
+                { unsigned int bit = 1 << g_current_map_index; g_progress_statistics.f1e8=(g_progress_statistics.f1e8|bit)|0x80000000; }
                 if(g_progress_statistics.f1e0>=2) subtitle_request_voice_line(0x9ca,0x21);
                 state->stick_sway_step=0;
             } else if(mag<0.2f || sign==g_hero.stick_sway_left) g_hero.stick_sway_step=0;
             break;
         }
     }
-    if(g_hero_tick_counter>0 && (g_hero_tick_counter&127)==0) {
+    if(g_level_frame_count_alt>0 && (g_level_frame_count_alt&127)==0) {
         if(!g_subtitle_history[61].count && !g_tutorial_stat_flag[0]) {
             unsigned char *map=g_item_slot_to_record;
-            WeaponRow *entries=(WeaponRow *)&g_weapon_l00_table[0].is_weapon;
+            WeaponRow *entries=(WeaponRow *)&g_weapon_table_l00[0].is_weapon;
             count=0;
             for(i=0;i<56;i++) {
                 if(!entries[*(unsigned char *)(i+(unsigned int)map)].slot && i!=10 && g_item_owned_flags[i]) count++;
@@ -115,7 +115,7 @@ void hero_update_stat_trackers_pal(void)
                 g_hero_event_flags[7]=1;
                 (void)snd_play_from_global_bank(1,0,0);
                 msg_box_show_short_text_id(0x1233,-1);
-                g_collection_progress_flag=1;
+                g_scene_trigger_flag_l00=1;
             }
             subtitle_request_voice_line(0xa32,0x89);
         }
@@ -130,8 +130,8 @@ void hero_update_stat_trackers_pal(void)
     if(g_hero.locked_on_frames>75) {
         if(g_progress_statistics.f1bc<65535) ++g_progress_statistics.f1bc;
         if((unsigned int)(PAL_FRAMES(g_frame_counter))>g_progress_statistics.f1c0) g_progress_statistics.f1c0=PAL_FRAMES(g_frame_counter);
-        { unsigned int bit = 1u << g_current_map_index; g_progress_statistics.f1c4=(g_progress_statistics.f1c4|bit)|0x80000000u; }
+        { unsigned int bit = 1 << g_current_map_index; g_progress_statistics.f1c4=(g_progress_statistics.f1c4|bit)|0x80000000; }
     }
-    if(g_hero_tick_counter<5 || (g_hero_tick_counter&511)==21) menu_update_entry_states();
+    if(g_level_frame_count_alt<5 || (g_level_frame_count_alt&511)==21) menu_update_entry_states();
     level_advance_checked_cursor();
 }

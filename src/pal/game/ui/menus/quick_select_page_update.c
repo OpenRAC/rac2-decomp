@@ -2,7 +2,6 @@
 #include "structs/pad.h"
 #include "structs/menu.h"
 
-extern MenuSystem g_menu_system;
 extern void weapon_menu_sync_slots(void);
 extern int resident_quick_select_screen_update(int);
 

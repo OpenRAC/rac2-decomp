@@ -2,14 +2,6 @@
 #include "structs/pad.h"
 #include "structs/usage_stat.h"
 
-typedef struct {
-    char pad[0x60];
-    unsigned short count;
-    unsigned short pad62;
-    unsigned int best;
-    unsigned int flags;
-} Counter;
-
 /* The vehicle's input block, at +0x1C0 of its motion record. */
 typedef struct {
     char pad0[0x10];
@@ -54,7 +46,7 @@ void ship_read_steer_and_throttle(char *vehicle, float *steerOut, float *throttl
     } else {
         input->steer_out = ref_L00_00424F98_02;
         run_count = g_progress_statistics[8].count;
-        if ((unsigned short)run_count < 3U) {
+        if ((unsigned short)run_count < 3) {
             g_ship_steer_hold_frames++;
             if (g_ship_steer_hold_counted == 0 && g_ship_steer_hold_frames > 0x3C) {
                 if ((unsigned short)run_count < 0xFFFF)
@@ -62,7 +54,7 @@ void ship_read_steer_and_throttle(char *vehicle, float *steerOut, float *throttl
                 if (g_frame_counter > g_progress_statistics[8].last_time)
                     g_progress_statistics[8].last_time = g_frame_counter;
                 g_ship_steer_hold_counted = 1;
-                g_progress_statistics[8].level_mask = (g_progress_statistics[8].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+                g_progress_statistics[8].level_mask = (g_progress_statistics[8].level_mask | (1 << g_current_map_index)) | 0x80000000;
             }
         }
     }

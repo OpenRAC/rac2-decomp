@@ -15,6 +15,8 @@
  *   sched1's order, which decides local-alloc's FP registers in this long block (calls do not end it).
  */
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/impact.h"
@@ -32,7 +34,7 @@
 extern void DeleteMoby(void *object);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
     int, float, int, int, int, int, int);
-extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern Impact *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
 extern void moby_store_position_in_pvars(struct Moby *moby, void *source);
 extern void moby_update_ground_check(struct Moby *moby);
 extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *turn_phase, float amplitude,
@@ -126,7 +128,7 @@ extern void *part_spawn_attached_effect(void *, void *);
 extern void UpdateAttachedChildObjects(void *);
 
 extern s32 g_current_map_index MACRO_ADDR;
-extern s32 g_cutscene_l08_active_flag __attribute__((sda));
+extern s32 g_current_game_mode_l08 __attribute__((sda));
 extern f32 g_hover_speed_gain __attribute__((sda));
 extern s32 g_hover_timer_limit __attribute__((sda));
 extern s32 g_hover_timer_margin __attribute__((sda));
@@ -202,13 +204,10 @@ extern f32 g_hover_emit_c_color_b __attribute__((sda));
 extern f32 g_hover_emit_c_color_a __attribute__((sda));
 extern u8 g_hover_byte_param __attribute__((sda));
 extern f32 g_hud_l08_bar_threshold MACRO_ADDR;
-extern u8 *g_effect_row_buffer MACRO_ADDR;
-extern u8 g_camera_l08_state[];
-extern u8 g_hero_position_vec[];
+extern u8 *g_effect_texture_data_l08 MACRO_ADDR;
+extern CameraSystem g_camera_l08;
 extern u8 g_row_index_table[];
-extern u8 g_collision_l08_result[];
-extern u8 g_collision_l08_hit_point[];
-extern u8 g_collision_aim_vector[];
+extern CollisionHit g_collision_hit_l08;
 extern Block400 g_hud_gauge_values;
 extern void hud_draw_health_gauge(void);
 
@@ -232,9 +231,9 @@ void RideableMobyUpdate(RideMoby *moby)
     s32 mounting;
     RideVars *vars;
     Impact *hit;
-    u8 *attacker;
+    Moby *attacker;
 
-    vars = (RideVars *)moby->pvars;
+    vars = moby->pvars;
     if (fast_dec_byte_timer(&vars->hit_cooldown) != 0) {
         vars->last_attacker = 0;
     }
@@ -242,9 +241,9 @@ void RideableMobyUpdate(RideMoby *moby)
         moby->pos.f[2] = vars->base_z;
         hit = moby_get_hit(moby, 1, 0);
         if (hit != 0 && (attacker = hit->source) != 0) {
-            s16 kind = *(s16 *)(attacker + 0xAA);
+            s16 kind = attacker->oclass;
             if (kind != 0x85C && kind != 0x942 && kind != 0xFFF) {
-                if (attacker != vars->last_attacker || vars->hit_cooldown == 0) {
+                if ((unsigned char *)attacker != vars->last_attacker || vars->hit_cooldown == 0) {
                     vars->x97 = 0xD2;
                     vars->x98 = 0xD2;
                     vars->x99 = 0xD2;
@@ -265,14 +264,14 @@ void RideableMobyUpdate(RideMoby *moby)
     }
     gfx_update_color_fade(moby, (u8 *)vars + 0x90);
     moby->scale = *(f32 *)(moby->class_data + 0x24) * g_hover_height_scale;
-    if (g_hero.ship_moby == (u8 *)moby) {
+    if (g_hero.ship_moby == moby) {
         g_hero.ship_hp_percent = g_hero.ship_hp / g_hover_max_health * 200.0f;
     }
     mounting = 0;
     switch (moby->state) {
     /* Set up: save the palette and the spawn position and fill the health. */
     case 0: {
-        u8 *src = g_effect_row_buffer + ((Row16 *)g_row_index_table)[vars->texture_variant + g_gauge_tex_base_h].index * 16;
+        u8 *src = g_effect_texture_data_l08 + ((Row16 *)g_row_index_table)[vars->texture_variant + g_gauge_tex_base_h].index * 16;
         s32 done = g_hover_init_done;
         g_color_row_ptr = src;
         vars->palette_level = 0xFF;
@@ -313,7 +312,7 @@ void RideableMobyUpdate(RideMoby *moby)
         if (g_hero.health.hp <= 0) {
             break;
         }
-        if (g_cutscene_l08_active_flag != 0) {
+        if (g_current_game_mode_l08 != 0) {
             break;
         }
         if (g_hero.grounded_frames == 0) {
@@ -339,7 +338,7 @@ void RideableMobyUpdate(RideMoby *moby)
             set_hero_animation(g_hover_anim_next, 0, 15.0f);
             *(VecQuad *)g_hero.motion.rot = moby->rot.q;
             *(VecQuad *)&g_hero.motion = moby->pos.q;
-            g_hero.ship_moby = (u8 *)moby;
+            g_hero.ship_moby = moby;
             moby->state = 3;
             g_hero.moby->ray_collision = -1;
         }
@@ -485,7 +484,7 @@ void RideableMobyUpdate(RideMoby *moby)
                     vars->vel_x *= damp;
                     vars->vel_y *= damp;
                 }
-                vec_scale_to_length(work.basis[2], g_collision_aim_vector, 1.0f);
+                vec_scale_to_length(work.basis[2], g_collision_hit_l08.normal.i, 1.0f);
                 FastVecCross(work.basis[1], (u8 *)moby + 0xC0, work.basis[2]);
                 FastVecCross(work.basis[0], work.basis[1], work.basis[2]);
                 qzero_nc(work.basis[3]);
@@ -530,24 +529,24 @@ void RideableMobyUpdate(RideMoby *moby)
             }
             moby->collision = *(s32 *)(moby->class_data + 0x10);
             if (found != 0) {
-                u8 *contact;
+                CollisionHit *contact;
                 if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 0xB) {
                     moby->state = 5;
                 }
-                contact = g_collision_l08_result;
-                if (*(u8 **)(contact + 0x18) != g_hero.moby) {
+                contact = &g_collision_hit_l08;
+                if ((u8 *)contact->moby != g_hero.moby) {
                     f32 vA0[4] __attribute__((aligned(16)));
                     f32 vB0[4] __attribute__((aligned(16)));
 
-                    *(f32 *)(contact + 0x30) -= work.query.position.f[0];
-                    *(f32 *)(contact + 0x34) -= work.query.position.f[1];
-                    *(f32 *)(contact + 0x30) *= vars->engine_power;
-                    *(f32 *)(contact + 0x34) *= vars->engine_power;
-                    *(f32 *)(contact + 0x30) += work.query.position.f[0];
-                    *(f32 *)(contact + 0x34) += work.query.position.f[1];
-                    FastVecAdd(&moby->pos, contact + 0x30, v90);
-                    FastVecCross(vB0, contact + 0x40, vars);
-                    FastVecCross(vA0, vB0, contact + 0x40);
+                    contact->pushed.f[0] -= work.query.position.f[0];
+                    contact->pushed.f[1] -= work.query.position.f[1];
+                    contact->pushed.f[0] *= vars->engine_power;
+                    contact->pushed.f[1] *= vars->engine_power;
+                    contact->pushed.f[0] += work.query.position.f[0];
+                    contact->pushed.f[1] += work.query.position.f[1];
+                    FastVecAdd(&moby->pos, contact->pushed.i, v90);
+                    FastVecCross(vB0, contact->normal.i, vars);
+                    FastVecCross(vA0, vB0, contact->normal.i);
                     vec_scale_to_length(vA0, vA0, 1.0f);
                     vec_scale_to_length(vars, vA0, FastVecDot(vars, vA0) * vars->engine_power);
                     FastVecScale(vars, vars, g_hover_air_damp);
@@ -557,21 +556,21 @@ void RideableMobyUpdate(RideMoby *moby)
         if (moby->state == 3) {
             if (vars->engine_power < 0.98f && (g_pad_state.held & PAD_L1)) {
                 if (vars->target_distance < g_hud_l08_bar_threshold) {
-                    part_emit_disk_particles(moby, g_collision_l08_hit_point, g_hover_emit_b_count, g_hover_emit_b_param_x, g_hover_emit_b_param_y,
+                    part_emit_disk_particles(moby, g_collision_hit_l08.point.i, g_hover_emit_b_count, g_hover_emit_b_param_x, g_hover_emit_b_param_y,
                         g_hover_emit_b_color_rg, g_hover_emit_b_color_rg, g_hover_emit_b_color_b, g_hover_emit_b_color_a);
                     if (math_random_int_below(9) == 0) {
                         f32 amount = (1.0f - vars->engine_power) * 0.1f;
-                        u8 *shake = g_camera_l08_state;
-                        *(s32 *)(shake + 0x168) = 0x14;
-                        *(s32 *)(shake + 0x16C) = 0;
-                        *(f32 *)(shake + 0x160) = amount;
+                        CameraSystem *shake = &g_camera_l08;
+                        shake->shake[0].frames = 0x14;
+                        shake->shake[0].frames_max = 0;
+                        shake->shake[0].amplitude = amount;
                     }
                 } else {
-                    part_emit_disk_particles(moby, g_collision_l08_hit_point, g_hover_emit_c_count, g_hover_emit_c_param_x, g_hover_emit_c_param_y,
+                    part_emit_disk_particles(moby, g_collision_hit_l08.point.i, g_hover_emit_c_count, g_hover_emit_c_param_x, g_hover_emit_c_param_y,
                         g_hover_emit_c_color_rg, g_hover_emit_c_color_rg, g_hover_emit_c_color_b, g_hover_emit_c_color_a);
                 }
             }
-            part_emit_disk_particles(moby, g_collision_l08_hit_point, g_hover_emit_a_count, g_hover_emit_a_param_x, g_hover_emit_a_param_y,
+            part_emit_disk_particles(moby, g_collision_hit_l08.point.i, g_hover_emit_a_count, g_hover_emit_a_param_x, g_hover_emit_a_param_y,
                 g_hover_emit_a_color_r, g_hover_emit_a_color_g, g_hover_emit_a_color_b, 1.0f);
         }
         moby_transform_joint_to_world(moby, 0, work.query.position.f);
@@ -583,7 +582,7 @@ void RideableMobyUpdate(RideMoby *moby)
             moby_transform_joint_to_world(moby, 3, vA0);
             coll_process_hit(vA0, g_hover_wall_hit_radius, 0, moby, &work.query.request);
         }
-        if (mounting == 0 && g_hero.ship_moby == (u8 *)moby && (g_pad_state.pressed & PAD_TRIANGLE)) {
+        if (mounting == 0 && g_hero.ship_moby == moby && (g_pad_state.pressed & PAD_TRIANGLE)) {
             moby->state = 4;
         }
         break;
@@ -702,7 +701,7 @@ void RideableMobyUpdate(RideMoby *moby)
         gfx_add_draw_callback_third(hud_draw_health_gauge, moby);
     }
     moby->collision = *(s32 *)(moby->class_data + 0x10);
-    if (moby->x31 != 0 && fast_vec_dist(&moby->pos, g_hero_position_vec) < 64.0f) {
+    if (moby->x31 != 0 && fast_vec_dist(&moby->pos, g_camera_l08.pos) < 64.0f) {
         moby_update_ground_check(moby);
         moby->x6F = 0x3C;
     }

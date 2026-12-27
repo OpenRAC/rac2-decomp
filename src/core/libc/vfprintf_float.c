@@ -34,9 +34,6 @@ extern char g_str_printf_hex_upper[];
 extern char g_str_printf_empty[];
 extern int MultibyteToWideCharReentrant(void *, int *, const char *, unsigned int, int *);
 extern int BufferedWrite128(int, const char *, unsigned int, int);
-extern void *memcpy(void *, const void *, unsigned int) __asm__("func_001153D4");
-extern void *memchr(const void *, int, unsigned int) __asm__("func_00115250");
-extern unsigned int strlen(const char *) __asm__("func_001157AC");
 
 #define PRINT(ptr, len) { \
     if (fp->status.fields.flags & 0x200) { \
@@ -236,7 +233,7 @@ int VfprintfFloat(void *data, PrintFile *fp, const char *fmt0, char *ap)
             case 's':
                 if ((cp = GET(char *)) == 0) cp = g_str_printf_null;
                 if (prec >= 0) {
-                    char *p = memchr(cp, 0, prec);
+                    char *p = func_00115250(cp, 0, prec);
                     if (p != 0) {
                         size = p - cp;
                         if (size > prec) size = prec;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_us2.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -22,7 +23,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern HudStateData g_hud_l25_state;
+extern HudStateData g_level_challenge_state_l25;
 extern UsageStat g_subtitle_history[];
 extern char *g_mission_moby __attribute__((sda));
 extern int g_hud_icon_a __attribute__((sda)), g_hud_icon_b __attribute__((sda));
@@ -30,10 +31,10 @@ extern int g_hud_icon_c __attribute__((sda)), g_mission_timer_active __attribute
 extern int g_mission_transition_start __attribute__((sda)), g_mission_transition_end __attribute__((sda));
 extern int g_mission_family_mobys_removed __attribute__((sda));
 
-extern int g_mission_timer_reset_value MACRO_ADDR, g_mission_timer_limit MACRO_ADDR;
-extern int g_mission_entity_base MACRO_ADDR;
-extern char *g_hud_l25_resource_base MACRO_ADDR;
-extern float g_hud_screen_scale MACRO_ADDR;
+extern int g_mission_timer_reset_value MACRO_ADDR, g_level_frame_count_l25 MACRO_ADDR;
+extern int g_moby_pool_start_l25 MACRO_ADDR;
+extern UiState *g_ui_l25 MACRO_ADDR;
+extern float g_hud_scale_l25 MACRO_ADDR;
 extern unsigned char g_mission_active_flag MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern int moby_tick_death_timer(char *,int);
@@ -46,16 +47,16 @@ extern void level_offer_entries_ptr(u8 *);
 extern void level_offer_entries_float(u8 *, f32);
 extern void level_offer_entries_float_alt(u8 *, f32);
 
-extern int g_hud_l25_layout_mode;
+extern int g_hud_mode_l25;
 
 /* label_y, the HUD label idiom (accepted 7 November 2026; one shared definition, `active` the
    literal 1 at every call). Its tests do not change the result: flow deletes their stores and
    jump2 their jumps, but only after allocation and both scheduling passes. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_hud_l25_layout_mode;
+    int mode = g_hud_mode_l25;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     void *copy;
 
     if (mode == active)
@@ -81,40 +82,40 @@ void mission_timer_update_us2(Moby *obj)
     switch (obj->state) {
     case 0:
         
-        g_hud_l25_state.scale=8.0f;
-        g_hud_l25_state.death_callback=moby_tick_death_timer;
+        g_level_challenge_state_l25.scale=8.0f;
+        g_level_challenge_state_l25.death_callback=moby_tick_death_timer;
         g_mission_moby=obj;
         g_hud_icon_a=0; g_hud_icon_b=0;
         g_hud_icon_c=0; g_mission_timer_active=0;
         obj->draw_dist=0x1ff; obj->update_dist=0xff; obj->state=1;
         state->timer_2C=150; state->time_left=300;
         state->warning_time=180; state->timer_34=720; state->is_warning=0;
-        g_hud_l25_state.health=(float *)state->health_source;
-        g_hud_l25_state.enabled=1;
+        g_level_challenge_state_l25.health=(float *)state->health_source;
+        g_level_challenge_state_l25.enabled=1;
         g_mission_timer_reset_value=540;
-        g_hud_l25_state.owner=obj;
+        g_level_challenge_state_l25.owner=obj;
         if (g_hero.moby) g_hero.moby->flags|=0x41;
     case 1:
         
         if (!g_subtitle_history[109].count) subtitle_request_voice_line_us2(0xa16,0x6d);
         
-        if (fast_dec_word_timer(&state->timer_34)) g_hud_l25_state.timer_visible=0;
-        else g_hud_l25_state.timer_visible=1;
+        if (fast_dec_word_timer(&state->timer_34)) g_level_challenge_state_l25.timer_visible=0;
+        else g_level_challenge_state_l25.timer_visible=1;
         active = 1;
         level_select_random_object();
-        level_store_pair_with_increment(label_y(obj, -230.0f, g_hud_screen_scale, 0.5f, 1),2);
-        qcopy(obj->position,(void *)((state->entity_index<<8) + g_mission_entity_base + 0x10));
+        level_store_pair_with_increment(label_y(obj, -230.0f, g_hud_scale_l25, 0.5f, 1),2);
+        qcopy(obj->position,(void *)((state->entity_index<<8) + g_moby_pool_start_l25 + 0x10));
         if (g_pad_state.pressed&PAD_TRIANGLE) snd_play_from_class_bank(0,0,obj,0xeee);
-        if (g_hud_l25_resource_base && !g_mission_timer_active) {
+        if (g_ui_l25 && !g_mission_timer_active) {
             level_store_value_pair_us2(0,DrawWupashCombatHud);
             g_mission_timer_active=active;
         }
         /* Retail executes this counted wait before reading the mission state:
            6, decrement, padded backward bgez, decrement in its delay slot. */
         for (delay=6; delay>=0; delay--) {}
-        if (g_hud_l25_state.paused || g_mission_timer_limit<6) break;
-        if (g_hud_l25_state.completed<=0) {
-            g_hud_l25_state.timer_visible=1;
+        if (g_level_challenge_state_l25.paused || g_level_frame_count_l25<6) break;
+        if (g_level_challenge_state_l25.completed<=0) {
+            g_level_challenge_state_l25.timer_visible=1;
             if (!fast_dec_word_timer(&state->timer_2C)) break;
             state->timer_2C=540;
             ship_start_transition(&g_mission_transition_start,&g_mission_transition_end,240);
@@ -136,7 +137,7 @@ void mission_timer_update_us2(Moby *obj)
                 if (!g_mission_family_mobys_removed) {
                     effect_remove_family_mobys(); g_mission_family_mobys_removed=1;
                 }
-                { u32 seen = g_subtitle_history[141].level_mask & (1u << g_current_map_index);
+                { u32 seen = g_subtitle_history[141].level_mask & (1 << g_current_map_index);
                 if (!seen) subtitle_request_voice_line_us2(0xa36,0x8d); }
             }
         }
@@ -146,8 +147,8 @@ void mission_timer_update_us2(Moby *obj)
     case 3:
         
         if (!cam_is_mode_active()) {
-            g_hud_l25_state.timer_visible=0;
-            g_hud_l25_state.completed++;
+            g_level_challenge_state_l25.timer_visible=0;
+            g_level_challenge_state_l25.completed++;
             obj->state=active;
         }
         break;

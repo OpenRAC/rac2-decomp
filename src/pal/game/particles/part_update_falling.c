@@ -30,9 +30,9 @@ void part_update_falling_pal(Particle *part)
     }
     cell_x = (int)f[8];
     cell_y = (int)f[9];
-    FastVecAdd((char *)step, (char *)vel, (char *)g_particle_ground_vector);
-    FastVecAdd((char *)(f + 8), (char *)(f + 8), (char *)step);
-    FastVecAdd((char *)(f + 4), (char *)(f + 4), (char *)step);
+    FastVecAdd(step, vel, g_particle_ground_vector);
+    FastVecAdd((char *)(f + 8), (char *)(f + 8), step);
+    FastVecAdd((char *)(f + 4), (char *)(f + 4), step);
     if (part->timer != 2 && (cell_x != (int)f[8] || cell_y != (int)f[9])) {
         pos_a = *(VecQuad *)(f + 8);
         height = coll_get_heightmap_height(&pos_a);
@@ -88,7 +88,7 @@ extern unsigned char *g_fading_texture_indices;
 void part_update_fading_texture_pal(char *self)
 {
     int alpha = *(short *)(self + 0xA) * *(int *)(self + 0x20) / 22;
-    *(unsigned int *)(self + 4) = (*(unsigned int *)(self + 4) & 0xFFFFFFu) | (alpha << 24);
+    *(unsigned int *)(self + 4) = (*(unsigned int *)(self + 4) & 0xFFFFFF) | (alpha << 24);
     if (FastDecTimer(self + 0xA)) {
         part_kill(self);
     } else {

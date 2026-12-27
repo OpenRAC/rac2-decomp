@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/water.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,7 +12,7 @@
 #include "game/render.h"
 
 
-extern char *g_moby_array __attribute__((sda));
+extern char *g_moby_pool_start_l08 __attribute__((sda));
 
 /* Tuning words read by SpawnParticlesAndDrawGlowRings. */
 extern float g_seesaw_spark_speed_min __attribute__((sda));
@@ -27,8 +29,8 @@ extern int g_seesaw_ring_color_end __attribute__((sda));
 extern int g_seesaw_ring_fade_param __attribute__((sda));
 extern int g_seesaw_ring_size_param __attribute__((sda));
 /* The frame counter: absolute loads, $gp in a delay slot. */
-extern int g_frame_l08_counter MACRO_ADDR;
-extern char g_hero_position_vec[];
+extern int g_level_frame_count_l08 MACRO_ADDR;
+extern CameraSystem g_camera_l08;
 
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
@@ -36,14 +38,14 @@ extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, in
 /* Returns the height of the object with the given index, or 0 when there is none. */
 float moby_get_height(int moby_index) {
     if (moby_index != -1)
-        return *(float *)(g_moby_array + ((unsigned int)moby_index << 8) + 0x18);
+        return *(float *)(g_moby_pool_start_l08 + ((unsigned int)moby_index << 8) + 0x18);
     return 0.0f;
 }
 
 /* Tells whether the linked object is switched on. */
 int moby_is_linked_switched_on(int moby_index) {
     if (moby_index != -1) {
-        if (*(unsigned char *)(*(unsigned char **)(g_moby_array
+        if (*(unsigned char *)(*(unsigned char **)(g_moby_pool_start_l08
                                                   + ((unsigned int)moby_index << 8) + 0x68)
                               + 0x14) != 0)
             return 1;
@@ -91,7 +93,7 @@ void water_update(Moby *owner)
     WaterVars *vars;
     int spawn_count;
 
-    if (hero != 0 && hero->oclass == 0x45 &&
+    if (hero != 0 && hero->oclass == MOBY_CLASS_FIGHTER_JET &&
         hero->state != MOBY_FREE && hero->state != MOBY_DELETED &&
         g_hero.state.current == HERO_STATE_RIDE)
         return;
@@ -132,7 +134,7 @@ void water_update(Moby *owner)
 /* Tells whether the linked object is switched on. */
 int seesaw_is_linked_switched_on(int moby_index) {
     if (moby_index != -1) {
-        if (*(unsigned char *)(*(unsigned char **)(g_moby_array
+        if (*(unsigned char *)(*(unsigned char **)(g_moby_pool_start_l08
                                                   + ((unsigned int)moby_index << 8) + 0x68)
                               + 0x14) != 0)
             return 1;
@@ -168,7 +170,7 @@ void SpawnParticlesAndDrawGlowRings(Moby *moby)
             part_spawn_hero_relative(&joint_pos, &spark_velocity, g_seesaw_spark_color_b, g_seesaw_spark_size_b, angle_byte, math_random_int_below(255), 0);
         }
     }
-    FastVecSub(&ring_pos, g_hero_position_vec, &joint_pos);
+    FastVecSub(&ring_pos, g_camera_l08.pos, &joint_pos);
     vec_scale_to_length(&ring_pos, &ring_pos, -0.3f);
     vec_scale_to_length(&ring_step, &ring_pos, 0.1f);
     FastVecAdd(&ring_pos, &ring_pos, &joint_pos);
@@ -176,9 +178,9 @@ void SpawnParticlesAndDrawGlowRings(Moby *moby)
     half = 0.5f;
     size = 3.0f;
     for (ring_index = 0; ring_index < 4; ring_index++) {
-        phase = IntToFloat(0xFF - ((g_frame_l08_counter + ring_index * 20) & 0xFF));
+        phase = IntToFloat(0xFF - ((g_level_frame_count_l08 + ring_index * 20) & 0xFF));
         ring_color = FastTweenColor(g_seesaw_ring_color_start, g_seesaw_ring_color_end, math_fabs(half - phase * reciprocal));
-        angle_byte = g_frame_l08_counter & 0xFF;
+        angle_byte = g_level_frame_count_l08 & 0xFF;
         if (ring_index & 2)
             angle_byte = angle_byte * 2;
         if (ring_index & 1)

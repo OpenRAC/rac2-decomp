@@ -7,13 +7,13 @@
 #include "game/collision.h"
 
 extern float g_enemy_path_speed __attribute__((sda));
-extern u8 g_path_zone_table[];
+extern u8 g_paths_l12[];
 
 
 /* Moves the enemy along a path toward the next point and says when it has reached the end. */
 int AdvanceAlongPath(Moby *moby, u8 *route) {
     RobotGuardVars *vars = moby->pvars;
-    u8 *home_path = *(u8 **)(g_path_zone_table + (vars->path << 2));
+    u8 *home_path = *(u8 **)(g_paths_l12 + (vars->path << 2));
     float entry[4];
     float dir[4];
     float rot[4];

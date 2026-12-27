@@ -22,9 +22,9 @@ extern int fast_dec_word_timer(void *);
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, unsigned char);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern CameraSystem g_camera_l06_state;
+extern CameraSystem g_camera_l06;
 
-extern unsigned char *g_particle_l06_byte_ptr;
+extern unsigned char *g_part_tex_trail_l06;
 typedef struct { int timer; float speed, height; int handle; Vec4 velocity; } UpdateState;
 /* Updates an object (moby class 2232) that waits to be hit, then either floats up trailing smoke or bursts with a blast, and goes away. */
 void hit_reaction_burst_update(char *moby) {
@@ -67,14 +67,14 @@ void hit_reaction_burst_update(char *moby) {
             PlayMobySound(0,0,moby);
             frame.random.q=0;
             frame.random.f[2]=PER_SEC(3);
-            FastVecSub(&frame.direction,g_camera_l06_state.pos,&frame.pos);
+            FastVecSub(&frame.direction,g_camera_l06.pos,&frame.pos);
             vec_scale_to_length(&frame.direction,&frame.direction,unit);
             part_spawn_blast_effect_moby(moby,moby+0x10,&frame.direction,5.0f);
-            g_camera_l06_state.shake[2].amplitude=0.1f;
-            g_camera_l06_state.shake[2].frames=90;
-            g_camera_l06_state.shake[0].amplitude=0.2f;
-            g_camera_l06_state.shake[0].frames=60;
-            g_camera_l06_state.shake[0].frames_max=0;
+            g_camera_l06.shake[2].amplitude=0.1f;
+            g_camera_l06.shake[2].frames=90;
+            g_camera_l06.shake[0].amplitude=0.2f;
+            g_camera_l06.shake[0].frames=60;
+            g_camera_l06.shake[0].frames_max=0;
             coll_sweep_from_object(moby, moby+0x10, 3.0f, 0x10000, 3.0f, 1.0f, 0, 1, 0);
             part_spawn_masked_debris(moby, 0xEF, &frame.random, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             DeleteMoby(moby);
@@ -107,7 +107,7 @@ void hit_reaction_burst_update(char *moby) {
     FastVecAdd(&frame.pos,&frame.pos,position);
     particle=part_spawn_cloud(&frame.pos,&frame.direction,20,60,0x606060,3,80000.0f,40000.0f,1.0f,-0.0002f,0.0f);
     if (particle) {
-        particle->texture=*g_particle_l06_byte_ptr;
+        particle->texture=*g_part_tex_trail_l06;
         particle->blend=0x44;
         if (math_random_int_range(0,1)) {
             particle->blend=0x48;

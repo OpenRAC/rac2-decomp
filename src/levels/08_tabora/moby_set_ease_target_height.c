@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
 #include "pvars/crawler.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -7,7 +9,7 @@
 #include "game/particles.h"
 
 
-extern int *g_path_list_table[];
+extern LevelPath *g_paths_l08[];
 
 
 extern float coll_box_max_depth_all(VecQuad *, int, float);
@@ -18,11 +20,11 @@ extern float coll_box_max_depth_edges(VecQuad *, int, float);
 
 extern char g_water_spawn_table_zero[];
 
-extern char *g_collision_box_table __attribute__((sda));
+extern Cuboid *g_cuboids_l08 __attribute__((sda));
 
-extern char *g_collision_face_table __attribute__((sda));
+extern Cuboid *g_spheres_l08 __attribute__((sda));
 
-extern char *g_collision_edge_table __attribute__((sda));
+extern Cuboid *g_cylinders_l08 __attribute__((sda));
 
 
 extern void water_start_ripple_patch(void *, int);
@@ -52,59 +54,59 @@ f32 coll_box_corner_max_dist(char *point, char *basis, char *origin, f32 minimum
 
 /* Checks a point against all 27 corner, edge and face samples of a box and keeps the largest result. */
 float coll_box_max_depth_all(VecQuad *object, int index, float minimum) {
-    char *entry;
+    Cuboid *entry;
     float stepX, stepY, stepZ;
 
     if (index == -1) return minimum;
-    entry = (char *)g_collision_box_table + index * 128;
+    entry = &g_cuboids_l08[index];
     for (stepZ = -1.0f; stepZ <= 1.0f; stepZ += 1.0f)
         for (stepY = -1.0f; stepY <= 1.0f; stepY += 1.0f)
             for (stepX = -1.0f; stepX <= 1.0f; stepX += 1.0f)
-                minimum = coll_box_corner_max_dist((char *)object, entry, entry + 0x30, minimum, stepX, stepY, stepZ);
+                minimum = coll_box_corner_max_dist((char *)object, entry, entry->position, minimum, stepX, stepY, stepZ);
     return minimum;
 }
 
 /* Checks a point against the six face centres of a box and keeps the largest result. */
 float coll_box_max_depth_faces(VecQuad *object, int index, float minimum) {
-    char *entry;
+    Cuboid *entry;
     float sign;
 
     if (index == -1) return minimum;
-    entry = (char *)g_collision_face_table + index * 128;
+    entry = &g_spheres_l08[index];
     for (sign = -1.0f; sign <= 1.0f; sign += 2.0f)
-        minimum = coll_box_corner_max_dist((char *)object, entry, entry + 0x30, minimum, 0.0f, 0.0f, sign);
+        minimum = coll_box_corner_max_dist((char *)object, entry, entry->position, minimum, 0.0f, 0.0f, sign);
     for (sign = -1.0f; sign <= 1.0f; sign += 2.0f)
-        minimum = coll_box_corner_max_dist((char *)object, entry, entry + 0x30, minimum, 0.0f, sign, 0.0f);
+        minimum = coll_box_corner_max_dist((char *)object, entry, entry->position, minimum, 0.0f, sign, 0.0f);
     for (sign = -1.0f; sign <= 1.0f; sign += 2.0f)
-        minimum = coll_box_corner_max_dist((char *)object, entry, entry + 0x30, minimum, sign, 0.0f, 0.0f);
+        minimum = coll_box_corner_max_dist((char *)object, entry, entry->position, minimum, sign, 0.0f, 0.0f);
     return minimum;
 }
 
 /* Checks a point against the edge samples of a box and keeps the largest result. */
 float coll_box_max_depth_edges(VecQuad *object, int index, float minimum) {
-    char *entry;
+    Cuboid *entry;
     float stepX, stepY, stepZ;
 
     if (index == -1) return minimum;
-    entry = (char *)g_collision_edge_table + index * 128;
+    entry = &g_cylinders_l08[index];
     for (stepZ = -1.0f; stepZ <= 1.0f; stepZ += 1.0f) {
         for (stepX = -1.0f; stepX <= 1.0f; stepX += 2.0f)
-            minimum = coll_box_corner_max_dist((char *)object, entry, entry + 0x30, minimum, 0.0f, stepX, stepZ);
+            minimum = coll_box_corner_max_dist((char *)object, entry, entry->position, minimum, 0.0f, stepX, stepZ);
         for (stepY = -1.0f; stepY <= 1.0f; stepY += 2.0f)
-            minimum = coll_box_corner_max_dist((char *)object, entry, entry + 0x30, minimum, stepY, 0.0f, stepZ);
+            minimum = coll_box_corner_max_dist((char *)object, entry, entry->position, minimum, stepY, 0.0f, stepZ);
     }
     return minimum;
 }
 
 /* Checks a point against a list of planes and keeps the largest result. */
 float coll_plane_list_max_depth(VecQuad *object, int index, float minimum) {
-    int *planeList;
+    LevelPath *planeList;
     int i;
     if (index == -1) return minimum;
-    planeList = g_path_list_table[index];
+    planeList = g_paths_l08[index];
 
-    for (i = 0; i < *planeList; i++) {
-        float planeValue = vec_distance_xy((char *)(planeList + 4) + i * 0x10, object);
+    for (i = 0; i < planeList->count; i++) {
+        float planeValue = vec_distance_xy((char *)&planeList->points[i], object);
         if (minimum < planeValue) minimum = planeValue;
     }
     return minimum;

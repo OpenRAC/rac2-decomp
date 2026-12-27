@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pvars/launched_projectile.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -6,8 +7,8 @@
 #include "game/audio.h"
 #include "vector_math.h"
 
-extern u8 *g_moby_l01_table MACRO_ADDR;
-extern u8 *g_path_l01_table[];
+extern Moby *g_moby_pool_start_l01 MACRO_ADDR;
+extern LevelPath *g_paths_l01[];
 extern f32 g_l01_moby_scale_factor __attribute__((sda));
 
 extern s32 AdvancePointAlongPolyline(u8 *object, u8 *entry, void *out, s32 current, s32 direction, f32 step);
@@ -16,14 +17,14 @@ extern s32 AdvancePointAlongPolyline(u8 *object, u8 *entry, void *out, s32 curre
 void launched_projectile_update(Moby *moby)
 {
     LaunchedProjectileVars *vars = moby->pvars;
-    u8 *launcher_vars = *(u8 **)(((u8 *)vars->launcher) + 0x68);
-    u8 *path_table;
+    u8 *launcher_vars = *(u8 **)((vars->launcher) + 0x68);
+    LevelPath *path_table;
     VoicePoolRow *sound_handle;
     f32 move_delta[4];
 
     moby->scale = moby->pclass->scale * g_l01_moby_scale_factor;
     qcopy(vars->last_position, moby->position);
-    path_table = g_path_l01_table[vars->path];
+    path_table = g_paths_l01[vars->path];
     vars->segment =
         AdvancePointAlongPolyline(moby, path_table, moby->position, vars->segment, 1,
                           *(f32 *)(launcher_vars + 0x20) * 0.016666668f);
@@ -32,13 +33,13 @@ void launched_projectile_update(Moby *moby)
             PlayMobySound(1, 0, moby);
             vars->flags = vars->flags | 0x80;
         }
-        g_moby_l01_table[(*(s32 *)(*(u8 **)(((u8 *)vars->launcher) + 0x68) + 0xC) << 8) + 0xBC] = 1;
+        g_moby_pool_start_l01[*(s32 *)(*(u8 **)((vars->launcher) + 0x68) + 0xC)].command = 1;
     }
     sound_handle = VOICE_ROW(vars->sound);
     if ((u8 *)sound_handle->voice.moby != moby || sound_handle->voice.state == VOICE_FREE)
         vars->sound = PlayMobySound(0, 4, moby);
-    if (vars->segment == *(s32 *)path_table - 1) {
-        g_moby_l01_table[(*(s32 *)(*(u8 **)(((u8 *)vars->launcher) + 0x68) + 0xC) << 8) + 0xBC] = 0;
+    if (vars->segment == path_table->count - 1) {
+        g_moby_pool_start_l01[*(s32 *)(*(u8 **)((vars->launcher) + 0x68) + 0xC)].command = 0;
         DeleteMoby(moby);
     } else {
         FastVecSub(move_delta, moby->position, vars->last_position);

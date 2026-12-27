@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -34,18 +35,18 @@ void part_emit_spark_burst_pal(char *self)
     }
 }
 
-extern unsigned char *g_hit_result[];
+extern CollisionHit g_collision_hit;
 extern void STUB_printf(const char *, ...);
 extern char g_str_hero_under_falling_debug[];
-extern int g_surface_height_tiles[] __attribute__((sda));
-extern int g_surface_box_count[] __attribute__((sda));
+extern int g_ripple_surfaces[] __attribute__((sda));
+extern int g_ripple_surface_count[] __attribute__((sda));
 extern int stub_empty_30(void);
 
 /* Checks whether a falling chunk is over the hero: the chunk lands on the hero, ripples the
    water, counts the hit and may resume the music (PAL: same as USA v1.01). */
 void hero_check_under_falling_object_pal(Moby *self)
 {
-    unsigned char *target = g_hit_result[0];
+    unsigned char *target = (unsigned char *)g_collision_hit.moby;
     FallingChunkVars *state = self->pvars;
     Moby *object;
     unsigned char *obj_state;
@@ -78,7 +79,7 @@ void hero_check_under_falling_object_pal(Moby *self)
                     return;
                 }
                 if (obj_state[0x14] == 0) {
-                    RippleDisturb(g_surface_height_tiles[0], g_surface_box_count[0], 1, self->position[0], self->position[1], 0.5f, -0.03f);
+                    RippleDisturb(g_ripple_surfaces[0], g_ripple_surface_count[0], 1, self->position[0], self->position[1], 0.5f, -0.03f);
                     if (stub_empty_30() == 0) {
                         object->command += 1;
                         if (object->command >= 25) {

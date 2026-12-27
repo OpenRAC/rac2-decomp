@@ -11,12 +11,6 @@ typedef struct {
     short id;
 } CameraInitPrefix;
 
-
-#ifndef RAC2_T_V4_F0FBA48D3
-#define RAC2_T_V4_F0FBA48D3
-#endif
-
-
 /* Sets up the follow camera from the hero's position and facing. It starts the camera just behind the hero. */
 void cam_follow_init_from_hero(CameraInitPrefix *camera)
 {

@@ -2,7 +2,7 @@
 #define GLOBALS_CUTSCENE_STATE_DATA_H
 #include "common.h"
 
-/* The record of g_cutscene_l17_state: phase frame actor. */
+/* The record of g_scene_playback_state_l17: phase frame actor. */
 typedef struct CutsceneStateData {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 phase;

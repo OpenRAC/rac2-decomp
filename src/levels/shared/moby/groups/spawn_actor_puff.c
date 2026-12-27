@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "moby_classes.h"
 #include "pvars/projectile3.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -16,7 +18,7 @@ extern int g_puff_local_word0 __attribute__((nosda));
 
 extern int g_puff_local_word1 __attribute__((nosda));
 
-extern char g_zero_l02_vector[];
+extern Vec4 g_zero_vector_l02;
 
 
 /* The EE ABI preserves the integer and FP argument banks independently. */
@@ -36,12 +38,12 @@ void SpawnActorPuff(void *moby_arg)
     random_value = math_random_float_range(g_puff_random_min, g_puff_random_max);
     speed = random_value * 210000.0f;
     count = math_random_int_range(vars->count_min, vars->count_max);
-    if (moby->oclass == 0xB5A /* moby class 2906 */) {
+    if (moby->oclass == MOBY_CLASS_PROJECTILE_2) {
         local[0] = g_growing_puff_param_a;
         local[1] = g_growing_puff_param_b;
     } else {
         local[0] = g_puff_local_word0;
         local[1] = g_puff_local_word1;
     }
-    part_spawn_growing_puff(moby->position, g_zero_l02_vector, g_growing_puff_param_a, g_growing_puff_param_b, count, speed);
+    part_spawn_growing_puff(moby->position, &g_zero_vector_l02, g_growing_puff_param_a, g_growing_puff_param_b, count, speed);
 }

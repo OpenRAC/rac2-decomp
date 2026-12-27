@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@ extern int g_puff_skip_chance __attribute__((sda));
 extern float g_puff_height_offset __attribute__((sda)),g_puff_direction_length __attribute__((sda));
 extern float g_puff_origin_jitter __attribute__((sda)),g_puff_speed_min __attribute__((sda)),g_puff_speed_max __attribute__((sda));
 extern ParticleKeyframes g_puff_spawn_record __attribute__((sda));
-extern char g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 
 /* Sometimes spawns a smoke puff in front of the object, towards the camera (PAL: 50 Hz speed). */
 void part_spawn_puff_at_moby_pal(char *object) {
@@ -22,7 +23,7 @@ void part_spawn_puff_at_moby_pal(char *object) {
     FastVecAdd(&origin,&origin,object+0x10);
     origin.f[3]=0.0f;
     origin.f[2]+=g_puff_height_offset;
-    FastVecSub(&direction,g_camera_l02_position,&origin);
+    FastVecSub(&direction,(char *)g_camera_l02.pos,&origin);
     direction.f[2]=0.0f;
     vec_scale_to_length(&direction,&direction,g_puff_direction_length);
     FastVecAdd(&origin,&origin,&direction);

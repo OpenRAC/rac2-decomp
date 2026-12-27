@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/request_queue.h"
+#include "structs/hero.h"
 #include "structs/draw.h"
 #include "enums/game_mode.h"
 #include "structs/voice.h"
@@ -25,40 +27,34 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 
-extern int g_frame_counter_a;
+extern int g_world_draw_callback_count_l05;
 
-extern int g_frame_counter_c;
+extern int g_early_draw_callback_count_l05;
 
-extern int g_frame_counter_d;
+extern int g_late_draw_callback_count_l05;
 
-extern int g_frame_counter_b;
+extern int g_overlay_draw_callback_count_l05;
 
-extern int g_frame_counter_e;
+extern int g_final_draw_callback_count_l05;
 
-extern int g_frame_counter_f;
+extern int g_ground_shadow_count_l05;
 
-extern int g_game_l05_mode;
+extern int g_current_game_mode_l05;
 
-extern int g_requested_l05_game_mode;
+extern int g_requested_game_mode_l05;
 
-extern unsigned char g_screen_mode_flag[];
-
-
-extern short g_frame_counter_short_a;
+extern short g_weapon_wheel_slot_state_l05;
 
 extern short g_frame_counter_short_b;
 
-extern short g_frame_counter_short_c;
+extern short g_weapon_wheel_slot_six_l05;
 
-extern short g_frame_counter_short_d;
+extern short g_weapon_wheel_slot_five_l05;
 
-extern short g_collectible_flags;
+extern short g_weapon_wheel_slot_seven_l05;
 
 /* Resident record reached through a fixed core symbol: the retail body keeps
    the base in a register and addresses every field by displacement. */
-#ifndef RAC2_T_RESIDENT138180_F2144BF3D
-#define RAC2_T_RESIDENT138180_F2144BF3D
-#endif
 
 extern s32 g_level_idle_frame_counts[];
 
@@ -68,13 +64,13 @@ extern s32 g_frame_counter;
 
 extern s32 g_current_map_index;
 
-extern s32 g_game_l06_frame_counter;
+extern s32 g_level_frame_count_l06;
 
 extern s32 g_idle_counter_check;
 
-extern s32 g_idle_frame_marker;
+extern s32 g_arena_result_frame_l06;
 
-extern s32 g_idle_counter_reset;
+extern s32 g_arena_challenge_index_l06;
 
 /* Clears a group of counters and, in one game mode while nothing else is going on, also clears
    five saved values. */
@@ -82,25 +78,25 @@ void game_reset_frame_counters(void)
 {
     unsigned char mode;
 
-    g_frame_counter_a = 0;
-    mode = g_screen_mode_flag[0];
-    g_frame_counter_c = 0;
-    g_frame_counter_d = 0;
-    g_frame_counter_b = 0;
-    g_frame_counter_e = 0;
-    g_frame_counter_f = 0;
+    g_world_draw_callback_count_l05 = 0;
+    mode = g_hero.vehicle_mode;
+    g_early_draw_callback_count_l05 = 0;
+    g_late_draw_callback_count_l05 = 0;
+    g_overlay_draw_callback_count_l05 = 0;
+    g_final_draw_callback_count_l05 = 0;
+    g_ground_shadow_count_l05 = 0;
 
     if (mode == 1)
     {
         if ((g_pad_state.held & PAD_TRIANGLE) == 0)
         {
-            if (g_game_l05_mode != GAME_MODE_MESSAGE && g_requested_l05_game_mode != GAME_MODE_MESSAGE)
+            if (g_current_game_mode_l05 != GAME_MODE_MESSAGE && g_requested_game_mode_l05 != GAME_MODE_MESSAGE)
             {
-                g_frame_counter_short_a = 0;
+                g_weapon_wheel_slot_state_l05 = 0;
                 g_frame_counter_short_b = 0;
-                g_frame_counter_short_c = 0;
-                g_frame_counter_short_d = 0;
-                g_collectible_flags = 0;
+                g_weapon_wheel_slot_six_l05 = 0;
+                g_weapon_wheel_slot_five_l05 = 0;
+                g_weapon_wheel_slot_seven_l05 = 0;
             }
         }
     }
@@ -110,7 +106,7 @@ void game_reset_frame_counters(void)
    While the pause is shorter than 900 frames it also adds the frame to the current slot's total. */
 void game_update_idle_frame_counters(void)
 {
-    PadState *pad = (PadState *)&g_pad_state;
+    PadState *pad = &g_pad_state;
 
     if (pad->held == 0 && pad->analog[2] == 0.0f) {
         if (pad->analog[3] == 0.0f && pad->analog[0] == 0.0f) {
@@ -122,7 +118,7 @@ void game_update_idle_frame_counters(void)
 match:
     g_idle_frame_counter = g_idle_frame_counter + 1;
 gated:
-    g_game_l06_frame_counter = g_game_l06_frame_counter + 1;
+    g_level_frame_count_l06 = g_level_frame_count_l06 + 1;
     g_frame_counter = g_frame_counter + 1;
 
     if (g_idle_counter_check != 0) {
@@ -131,8 +127,8 @@ gated:
         }
     }
 
-    if (g_idle_frame_marker != g_frame_counter - 1) {
-        g_idle_counter_reset = -1;
+    if (g_arena_result_frame_l06 != g_frame_counter - 1) {
+        g_arena_challenge_index_l06 = -1;
     }
 }
 
@@ -145,11 +141,10 @@ typedef struct { u8 pad00[0x38]; s32 index; u8 pad3C[0x68 - 0x3C]; CamRec *recs;
 
 extern ScenePlaybackState g_scene_playback_state;
 extern ViewParams g_view_params;
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern u8 g_cheats;
 extern f32 g_cutscene_camera_scale;
 extern f32 g_cutscene_camera_blend;
-extern f32 g_camera_shake_states[12];
 extern void cam_update_shake(f32 *, int);
 
 /* Sets the camera to the current cutscene camera key: position, turn and zoom. */
@@ -171,28 +166,28 @@ u8 cutscene_apply_camera_key(void)
     if (g_cheats != 0)
         g_view_params.fov = scale * g_cutscene_camera_scale;
     UpdateViewContext();
-    qcopy(g_active_camera.pos, key);
+    qcopy(g_camera.pos, key);
     sceVu0UnitMatrix(basis);
     pad_vib_routine_f(basis, basis, key_values[0]);
     pad_vib_routine_g(basis, basis, key_values[1]);
     pad_vib_routine_e(basis, basis, key_values[2]);
-    g_active_camera.matrix[0][0] = -basis[8];
-    g_active_camera.matrix[1][0] = -basis[0];
-    g_active_camera.matrix[2][0] = basis[4];
-    g_active_camera.matrix[0][1] = -basis[9];
-    g_active_camera.matrix[1][1] = -basis[1];
-    g_active_camera.matrix[2][1] = basis[5];
-    g_active_camera.matrix[0][2] = -basis[10];
-    g_active_camera.matrix[1][2] = -basis[2];
-    g_active_camera.matrix[2][2] = basis[6];
+    g_camera.matrix[0][0] = -basis[8];
+    g_camera.matrix[1][0] = -basis[0];
+    g_camera.matrix[2][0] = basis[4];
+    g_camera.matrix[0][1] = -basis[9];
+    g_camera.matrix[1][1] = -basis[1];
+    g_camera.matrix[2][1] = basis[5];
+    g_camera.matrix[0][2] = -basis[10];
+    g_camera.matrix[1][2] = -basis[2];
+    g_camera.matrix[2][2] = basis[6];
     if (g_cheats != 0 && (blend = g_cutscene_camera_blend) != 0.0f) {
-        qcopy(offset, ((float *)g_active_camera.matrix[0]));
+        qcopy(offset, (g_camera.matrix[0]));
         vec_scale_to_length(offset, offset, blend);
-        FastVecSub(g_active_camera.pos, g_active_camera.pos, offset);
+        FastVecSub(g_camera.pos, g_camera.pos, offset);
     }
-    cam_update_shake(g_camera_shake_states, 0);
-    cam_update_shake(&g_camera_shake_states[4], 1);
-    cam_update_shake(&g_camera_shake_states[8], 2);
+    cam_update_shake(&g_camera.shake[0].amplitude, 0);
+    cam_update_shake(&g_camera.shake[1].amplitude, 1);
+    cam_update_shake(&g_camera.shake[2].amplitude, 2);
     return kind;
 }
 
@@ -206,33 +201,33 @@ void game_set_stored_value_pair(int first, int second) {
 }
 
 extern float g_mode_fade_scale __attribute__((sda));
-extern float g_screen_fade;
+extern float g_black_fade;
 
 /* Publishes the slow-down factor and, while the frame rate is below one, asks
    for the six-frame path. */
 void game_set_slowdown_factor(void)
 {
     g_mode_fade_scale = 1.2f;
-    if (g_screen_fade < 1.0f)
+    if (g_black_fade < 1.0f)
         FadeToBlack(6);
 }
 
 /* Returns true when either of the two mode variables is 2. */
 int game_is_either_mode_two(void)
 {
-    return g_requested_l05_game_mode == GAME_MODE_CUTSCENE || g_game_l05_mode == GAME_MODE_CUTSCENE;
+    return g_requested_game_mode_l05 == GAME_MODE_CUTSCENE || g_current_game_mode_l05 == GAME_MODE_CUTSCENE;
 }
 
 extern void mpeg_begin_movie_playback(int sector, int size, int file, int mode, int flag);
 extern int g_movie_size;
-extern int g_loader_movie[];
+extern RequestQueue g_request_queue;
 extern unsigned char g_language[] __attribute__((sda));
 extern DiscTable g_disc_table;
 
 /* Hands entry n of the table of contents to mpeg_begin_movie_playback; n < 0 only clears g_movie_size.
    Marks n in the shared flag table (bit n & 0x1F of the word at n >> 2, below 0xB1) and
    passes the entry's second file (sector relative to the base, size), the entry itself,
-   g_language or 0 when g_loader_movie[0] is set, and whether n is 0xBF. */
+   g_language or 0 when g_request_queue[0] is set, and whether n is 0xBF. */
 extern int g_scene_played_bits[];
 extern void req_mark_queued_in_flag_table(void *);
 
@@ -255,11 +250,11 @@ void mpeg_start_movie_from_toc(int movie_id)
         int mask = 1 << (movie_id & 31);
         g_scene_played_bits[(unsigned)movie_id >> 2] |= mask;
     }
-    req_mark_queued_in_flag_table(g_loader_movie);
+    req_mark_queued_in_flag_table((int *)&g_request_queue);
     mpeg_begin_movie_playback(g_disc_table.movies[index * 2 + 1].sector + g_disc_table.movies_base,
                   g_disc_table.movies[index * 2 + 1].size,
                   (int)&g_disc_table.movies[index * 2],
-                  g_loader_movie[0] ? 0 : g_language[0], flag);
+                  *(int *)((u8 *)&g_request_queue) ? 0 : g_language[0], flag);
 }
 #undef TOC_002F5D40
 
@@ -429,18 +424,18 @@ typedef union {
     VecQuad raw[14];
     struct { char prefix[0x80]; int value; char tail[0x5C]; } fields;
 } F6510Record;
-extern VendorState g_level_vendor_state;
+extern VendorState g_vendor_menu_state_l00;
 
 /* Returns the price of the selected shop entry: a weapon upgrade's cost, or a table price. */
 int GetSelectedShopItemPrice(void)
 {
     F6510Record local;
-    int offset = g_level_vendor_state.selected * 24;
+    int offset = g_vendor_menu_state_l00.selected * 24;
     int result = 0;
 
-    if (*(int *)((char *)&g_level_vendor_state + offset + 0x154) != 0) {
+    if (*(int *)((char *)&g_vendor_menu_state_l00 + offset + 0x154) != 0) {
         int is_special = 0;
-        switch (*(int *)((char *)&g_level_vendor_state + offset + 0x140)) {
+        switch (*(int *)((char *)&g_vendor_menu_state_l00 + offset + 0x140)) {
         case 12:
         case 14:
         case 17:
@@ -452,14 +447,14 @@ int GetSelectedShopItemPrice(void)
             break;
         }
         if (is_special) {
-            if (help_copy_record_at_depth(&local, g_level_vendor_state.rows.items[g_level_vendor_state.selected].item, 1))
+            if (help_copy_record_at_depth(&local, g_vendor_menu_state_l00.rows.items[g_vendor_menu_state_l00.selected].item, 1))
                 result = local.fields.value;
         } else {
-            if (help_copy_record_at_depth(&local, g_level_vendor_state.rows.items[g_level_vendor_state.selected].item, 2))
+            if (help_copy_record_at_depth(&local, g_vendor_menu_state_l00.rows.items[g_vendor_menu_state_l00.selected].item, 2))
                 result = local.fields.value;
         }
-    } else if (*(int *)((char *)&g_level_vendor_state + offset + 0x150) == 0) {
-        result = (&g_weapon_l00_table[g_item_slot_to_record[*(int *)((char *)&g_level_vendor_state + offset + 0x140)]])->price;
+    } else if (*(int *)((char *)&g_vendor_menu_state_l00 + offset + 0x150) == 0) {
+        result = (&g_weapon_table_l00[g_item_slot_to_record[*(int *)((char *)&g_vendor_menu_state_l00 + offset + 0x140)]])->price;
     }
     return result;
 }
@@ -498,14 +493,14 @@ void BuildShopChannelList(void)
     }
     {
         int key, channel, available;
-        char *entry;
+        WeaponRow *entry;
         for (key = 0; key < 56; key++) {
             if (key == 0) continue;
             if ((&g_weapon_table[g_item_slot_to_record[key]])->is_weapon == 0) continue;
             if (g_item_owned_flags[key] == 0) continue;
             for (channel = 0; channel < 3; channel++) {
                 {
-                    unsigned int mask = 1U << channel;
+                    unsigned int mask = 1 << channel;
                     if (!(g_weapon_mods_for_sale[key] & mask)) continue;
                 }
                 switch (channel) {
@@ -530,9 +525,9 @@ void BuildShopChannelList(void)
                     }
                     g_vendor_menu_state.rows.mods[g_vendor_menu_state.row_count].price = stored_value;
                 }
-                entry = (char *)&g_weapon_table[g_item_slot_to_record[key]];
+                entry = &g_weapon_table[g_item_slot_to_record[key]];
                 g_vendor_menu_state.rows.mods[g_vendor_menu_state.row_count].item = key;
-                g_vendor_menu_state.rows.mods[g_vendor_menu_state.row_count].oclass = *(int *)(entry + 0x14);
+                g_vendor_menu_state.rows.mods[g_vendor_menu_state.row_count].oclass = entry->moby_class[0];
                 ++g_vendor_menu_state.row_count;
             }
         }
@@ -547,7 +542,6 @@ extern const char g_str_shop_message_format[];
 void shop_set_message_text(void *text) { sprintf(g_shop_message_box.destination, g_str_shop_message_format, text); g_shop_message_box.clear = 0; }
 
 extern VendorState g_vendor_menu_state;
-extern char g_shop_saved_state[];
 /* Its address is one `la` (assembler lui/addiu pair), not a split %hi/%lo: retail
    schedules the pair as one insn ahead of dst + 0x220. */
 extern ShopPreviewData g_shop_preview_data MACRO_ADDR;
@@ -571,8 +565,8 @@ void shop_close_sub_menu(void)
     gfx_select_packet_buffer_setup();
     PlayMobySound(5, 17, g_vendor_menu_state.moby);
     if (g_vendor_menu_state.is_portable) {
-        qcopy(g_shop_saved_state, &g_vendor_menu_state.camera_rot.q);
-        { VecQuad *dst = (VecQuad *)(g_shop_saved_state + 0x220);
+        qcopy((char *)g_camera.rot, &g_vendor_menu_state.camera_rot.q);
+        { VecQuad *dst = g_camera.matrix[0];
           ShopPreviewData *src = &g_shop_preview_data;
           dst[0] = src->unk_000; dst[1] = src->unk_010; dst[2] = src->unk_020; }
     }
@@ -616,7 +610,7 @@ void UpdateShopMenuInput(void)
     WeaponRow *record;
     if (state->buy_step) return;
     {
-        PadState *input = (PadState *)&g_pad_state;
+        PadState *input = &g_pad_state;
         if ((input->pressed_unmasked & PAD_RIGHT) ||
                 (g_shop_right_hold_timer >= 16 && g_shop_right_hold_timer % 10 == 1)) {
             if (state->row_scroll < 57) {
@@ -643,7 +637,7 @@ void UpdateShopMenuInput(void)
         }
     }
     {
-        PadState *input = (PadState *)&g_pad_state;
+        PadState *input = &g_pad_state;
         VendorState *state;
         if ((input->pressed_unmasked & PAD_LEFT) ||
                 (g_shop_left_hold_timer >= 16 && g_shop_left_hold_timer % 10 == 1)) {
@@ -672,7 +666,7 @@ void UpdateShopMenuInput(void)
         }
     }
     {
-        PadState *input = (PadState *)&g_pad_state;
+        PadState *input = &g_pad_state;
         VendorState *state;
         if (((input->pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode != 3) ||
             ((input->pressed_unmasked & PAD_CROSS) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode == 3 &&
@@ -689,7 +683,7 @@ void UpdateShopMenuInput(void)
                     {
                         int id = state->rows.items[state->selected].item;
                         int owned = g_item_ammo_counts[id];
-                        record = (char *)&g_weapon_table[g_item_slot_to_record[id]];
+                        record = &g_weapon_table[g_item_slot_to_record[id]];
                         if (owned >= record->max_ammo) goto rejected;
                     }
                     if ((*(int *)&g_player_bolts) < record->round_price) goto rejected;

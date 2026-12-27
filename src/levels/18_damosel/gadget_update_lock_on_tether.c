@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/lock_on_tether.h"
 #include "structs/collision.h"
@@ -17,48 +19,47 @@
 /* The lock-on tether: a chain of twenty points that hangs from the player's hand to up to two
    locked targets, its glow spots and sparks. Only the fields this function touches are named. */
 
-extern WeaponRow g_weapon_l18_table[];
-extern int g_hero_l18_busy_flag;
-extern float g_explosion_effect_desc[] MACRO_ADDR;
-extern int g_tether_l18_spark_timer;
-extern short g_tether_l18_segment_timers[] MACRO_ADDR;
+extern WeaponRow g_weapon_table_l18[];
+extern int g_spherical_world_l18;
+extern Vec4 g_zero_vector_l18 MACRO_ADDR;
+extern int g_tether_beam_cooldown_l18;
+extern short g_tether_slot_timers_l18[] MACRO_ADDR;
 extern short g_tether_l18_segment_fades[] MACRO_ADDR;
-extern short g_tether_l18_segment_timer_resets[] MACRO_ADDR;
-extern short g_tether_l18_segment_x_offsets[] MACRO_ADDR;
-extern float g_camera_l18_state[];
-extern char g_camera_l18_position[];
-extern CollisionHitPart g_tether_l18_hit_result;
-extern Moby *g_active_target_mobys[];
-extern float g_tether_l18_ray_starts[][4], g_tether_l18_ray_deltas[][4];
-extern Vec4 g_tether_l18_points[2][20];
+extern short g_tether_reset_times_l18[] MACRO_ADDR;
+extern short g_tether_x_offsets_l18[] MACRO_ADDR;
+extern CameraSystem g_camera_l18;
+extern CollisionHit g_collision_hit_l18;
+extern Moby *g_target_list_l18[];
+extern float g_tether_l18_ray_starts[][4], g_tether_chain_steps_l18[][4];
+extern Vec4 g_tether_chain_positions_l18[2][20];
 extern VecQuad g_tether_l18_anchor_vec;
-extern float g_tether_l18_old_heights[];
-extern Vec4 g_tether_l18_spark_offsets[];
-extern float g_tether_l18_heights[];
+extern float g_tether_chain_heights_l18[];
+extern Vec4 g_tether_chain_offsets_l18[];
+extern float g_tether_chain_mirror_heights_l18[];
 extern TetherBoltBefore g_tether_lightning_points[];
 extern TetherBolt g_tether_lightning_nodes[];
 
-extern float g_tether_l18_reach_dist __attribute__((sda));
+extern float g_tether_reach_l18 __attribute__((sda));
 extern float g_tether_l18_side_angle_limit __attribute__((sda));
 extern float g_tether_l18_angle_limit __attribute__((sda));
 extern float g_tether_l18_wave_spacing_a __attribute__((sda));
 extern float g_tether_l18_amp_start __attribute__((sda));
 extern float g_tether_l18_amp_end __attribute__((sda));
-extern float g_tether_l18_wave_phase_a __attribute__((sda));
+extern float g_tether_height_phase_l18 __attribute__((sda));
 extern float g_tether_l18_wave_speed_a __attribute__((sda));
-extern float g_tether_l18_wave_phase_b __attribute__((sda));
+extern float g_tether_angle_phase_l18 __attribute__((sda));
 extern float g_tether_l18_wave_speed_b __attribute__((sda));
 extern float g_tether_l18_wave_spacing_b __attribute__((sda));
 extern float g_tether_l18_amp_scale __attribute__((sda));
 extern float g_tether_l18_radial_scale __attribute__((sda));
-extern float g_tether_l18_wave_phase_c __attribute__((sda));
+extern float g_tether_wave_phase_l18 __attribute__((sda));
 extern float g_tether_l18_wave_speed_c __attribute__((sda));
 extern float g_tether_l18_wave_spacing_c __attribute__((sda));
 extern float g_tether_l18_jitter_min __attribute__((sda));
 extern float g_tether_l18_jitter_max __attribute__((sda));
 extern float g_tether_l18_dir_scale __attribute__((sda));
 extern float g_tether_l18_angle_score_weight __attribute__((sda));
-extern int g_tether_l18_color __attribute__((sda));
+extern int g_beam_halo_color_l18 __attribute__((sda));
 
 extern int coll_process_hit(void *, float, int, char *, void *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
@@ -66,8 +67,8 @@ extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
 /* Updates the lock-on tether each frame: picks up to two targets in front of the player, swings a chain of points between the player and them, and spawns the glow and spark effects. */
 void gadget_l18_update_lock_on_tether(Moby *self)
 {
-    int dual_lock = (&g_weapon_l18_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->level != 0;
-    float segment_length = g_tether_l18_reach_dist * 0.05f;
+    int dual_lock = (&g_weapon_table_l18[g_item_slot_to_record[ITEM_TESLA_CLAW]])->level != 0;
+    float segment_length = g_tether_reach_l18 * 0.05f;
     LockOnTetherVars *tether = self->pvars;
     float aim_point_a[4] __attribute__((aligned(16)));
     float temp_vec_a[4] __attribute__((aligned(16)));
@@ -96,16 +97,19 @@ void gadget_l18_update_lock_on_tether(Moby *self)
     int candidate_index;
     float distance, heading_diff, side_angle, side_dot, planar_length, score, axis_projection, angle_score, distance_score;
     float dist_to_lock_a;
-    float *target_a_data, *target_b_data;
+    TargetInfo *target_a_data;
+    TargetInfo *target_b_data;
     Moby *target_a, *target_b;
     float distance_to_aim, blend;
     float amplitude, height, wave_angle, previous_height, points_left;
     int mirror_index;
     Moby *hit_moby;
-    float *hit_data;
-    float *projected, first_projection, *first_data;
+    TargetInfo *hit_data;
+    float *projected, first_projection;
+    TargetInfo *first_data;
     int first_timer_value;
-    float second_projection, *second_data;
+    float second_projection;
+    TargetInfo *second_data;
     int second_timer_value;
     float bolt_step_length, bolt_factor, bend_sign;
     int j1, j2;
@@ -119,9 +123,9 @@ void gadget_l18_update_lock_on_tether(Moby *self)
     short fade;
     int k;
 
-    g_tether_l18_wave_phase_a = FastAddRotations(g_tether_l18_wave_phase_a, g_tether_l18_wave_speed_a);
-    g_tether_l18_wave_phase_b = fast_subtract_rotations(g_tether_l18_wave_phase_b, g_tether_l18_wave_speed_b);
-    g_tether_l18_wave_phase_c = FastAddRotations(g_tether_l18_wave_phase_c, g_tether_l18_wave_speed_c);
+    g_tether_height_phase_l18 = FastAddRotations(g_tether_height_phase_l18, g_tether_l18_wave_speed_a);
+    g_tether_angle_phase_l18 = fast_subtract_rotations(g_tether_angle_phase_l18, g_tether_l18_wave_speed_b);
+    g_tether_wave_phase_l18 = FastAddRotations(g_tether_wave_phase_l18, g_tether_l18_wave_speed_c);
 
     if (tether->first_target == 0 || (dual_lock && tether->second_target == 0)) {
         if (tether->second_target != 0) {
@@ -131,14 +135,14 @@ void gadget_l18_update_lock_on_tether(Moby *self)
             tether->u.s.second_frames = 0;
         } else {
             candidate_index = 0;
-            for (candidate = g_active_target_mobys[0]; candidate != 0; candidate = g_active_target_mobys[++candidate_index]) {
+            for (candidate = g_target_list_l18[0]; candidate != 0; candidate = g_target_list_l18[++candidate_index]) {
                 if (candidate != tether->first_target && candidate != tether->second_target) {
                     if (candidate != 0 && candidate->pclass != 0 && candidate->pclass->type == 5) {
                         if (candidate->state != MOBY_FREE) {
                         if (candidate->state != MOBY_DELETED) {
                             if (moby_get_target_info(candidate) != 0) {
                                 FastVecSub(aim_point_a, candidate->position, tether);
-                                if (g_hero_l18_busy_flag != 0) {
+                                if (g_spherical_world_l18 != 0) {
                                     axis_projection = FastVecDot(aim_point_a, g_hero.moby->rot_rows[2]);
                                     FastVecScale(temp_vec_a, g_hero.moby->rot_rows[2], axis_projection);
                                     FastVecSub(temp_vec_b, aim_point_a, temp_vec_a);
@@ -146,13 +150,13 @@ void gadget_l18_update_lock_on_tether(Moby *self)
                                 } else {
                                     distance = vec_length_xy(aim_point_a);
                                 }
-                                if (!(g_tether_l18_reach_dist < distance)) {
-                                    heading_diff = FastDiffRots(g_camera_l18_state[0x158 / 4], fast_arc_tan(candidate->position[0] - g_camera_l18_state[0x140 / 4], candidate->position[1] - g_camera_l18_state[0x144 / 4]));
+                                if (!(g_tether_reach_l18 < distance)) {
+                                    heading_diff = FastDiffRots(g_camera_l18.rot[2], fast_arc_tan(candidate->position[0] - g_camera_l18.pos[0], candidate->position[1] - g_camera_l18.pos[1]));
                                     if (!(g_tether_l18_angle_limit < heading_diff)) {
                                         /* Dead on every path, but retail keeps it: the zero is reused by the
                                            `planar_length` test below ($f21, c.eq.s). */
                                         side_angle = 0.0f;
-                                        if (g_hero_l18_busy_flag != 0) {
+                                        if (g_spherical_world_l18 != 0) {
                                             FastVecSub(temp_vec_a, candidate->position, g_hero.motion.pos);
                                             hero_axis_projection = FastVecDot(temp_vec_a, g_hero.moby->rot_rows[2]);
                                             FastVecScale(temp_vec_b, g_hero.moby->rot_rows[2], hero_axis_projection);
@@ -167,7 +171,7 @@ void gadget_l18_update_lock_on_tether(Moby *self)
                                         }
                                             if (!(g_tether_l18_side_angle_limit < side_angle)) {
                                                 angle_score = (g_tether_l18_angle_limit - heading_diff) / g_tether_l18_angle_limit;
-                                                distance_score = (g_tether_l18_reach_dist - distance) / g_tether_l18_reach_dist;
+                                                distance_score = (g_tether_reach_l18 - distance) / g_tether_reach_l18;
                                                 score = angle_score * g_tether_l18_angle_score_weight + distance_score;
                                                 if (best_score < score) {
                                                     second_score = best_score;
@@ -196,13 +200,13 @@ void gadget_l18_update_lock_on_tether(Moby *self)
         } else {
             tether->first_target = best_target;
             tether->u.s.first_frames = 0;
-            if (fast_dec_word_timer(&g_tether_l18_spark_timer) != 0)
-                g_tether_l18_spark_timer = 0xA;
+            if (fast_dec_word_timer(&g_tether_beam_cooldown_l18) != 0)
+                g_tether_beam_cooldown_l18 = 0xA;
         }
     }
     if (second_target != 0 && dual_lock) {
         dist_to_lock_a = fast_vec_dist(tether, best_target->position);
-        if (dist_to_lock_a < g_tether_l18_reach_dist && dist_to_lock_a + fast_vec_dist(best_target->position, second_target->position) < g_tether_l18_reach_dist) {
+        if (dist_to_lock_a < g_tether_reach_l18 && dist_to_lock_a + fast_vec_dist(best_target->position, second_target->position) < g_tether_reach_l18) {
             tether->u.s.second_frames = 0;
             tether->second_target = second_target;
         }
@@ -212,7 +216,7 @@ void gadget_l18_update_lock_on_tether(Moby *self)
         target_a_data = moby_get_target_info(tether->first_target);
         target_a = tether->first_target;
         qcopy(aim_point_a, target_a->position);
-        FastVecScale(temp_vec_a, target_a->rot_rows[2], target_a_data[4]);
+        FastVecScale(temp_vec_a, target_a->rot_rows[2], target_a_data->aim_height);
         FastVecAdd(aim_point_a, aim_point_a, temp_vec_a);
         first_length = fast_vec_dist(tether, aim_point_a);
         segment_length = first_length * 0.05f;
@@ -221,16 +225,16 @@ void gadget_l18_update_lock_on_tether(Moby *self)
         target_b_data = moby_get_target_info(tether->second_target);
         target_b = tether->second_target;
         qcopy(temp_vec_a, target_b->position);
-        FastVecScale(temp_vec_b, target_b->rot_rows[2], target_b_data[4]);
+        FastVecScale(temp_vec_b, target_b->rot_rows[2], target_b_data->aim_height);
         FastVecAdd(temp_vec_a, temp_vec_a, temp_vec_b);
         segment_length = (fast_vec_dist(aim_point_a, temp_vec_a) + first_length) * 0.05f;
     }
     if (dual_lock)
-        g_tether_l18_color = 0x207F20;
+        g_beam_halo_color_l18 = 0x207F20;
     else
-        g_tether_l18_color = 0x7F2020;
+        g_beam_halo_color_l18 = 0x7F2020;
     vec_clear_128(temp_vec_b);
-    make_hit_descriptor(&hit1, self, 0x210000, temp_vec_b, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
+    make_hit_descriptor(&hit1, self, 0x210000, temp_vec_b, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
     hit1.kind = 5;
     hit1.strength = 1;
     hit1.source_class = (unsigned short)self->oclass;
@@ -251,11 +255,11 @@ void gadget_l18_update_lock_on_tether(Moby *self)
        slots. See F4 in docs/contributing/matching-blockers.md. */
     {
         float *anchor = tether->start;
-        qcopy(g_tether_l18_points[0], anchor);
+        qcopy(g_tether_chain_positions_l18[0], anchor);
     }
     {
         float *anchor = tether->start;
-        qcopy(g_tether_l18_points[1], anchor);
+        qcopy(g_tether_chain_positions_l18[1], anchor);
     }
     {
     int i;
@@ -263,30 +267,30 @@ void gadget_l18_update_lock_on_tether(Moby *self)
        targets and stops at the first solid ray hit. */
     for (i = 1; i < 20; i++) {
         amplitude = g_tether_l18_amp_start + (g_tether_l18_amp_end - g_tether_l18_amp_start) * (IntToFloat(i) * 0.05f);
-        height = amplitude * FastSin(math_wrap_angle_to_pi(g_tether_l18_wave_phase_a + (float)i * g_tether_l18_wave_spacing_a));
+        height = amplitude * FastSin(math_wrap_angle_to_pi(g_tether_height_phase_l18 + (float)i * g_tether_l18_wave_spacing_a));
         height += math_random_signed_float_range(g_tether_l18_jitter_min, g_tether_l18_jitter_max);
-        previous_height = g_tether_l18_old_heights[i];
-        g_tether_l18_old_heights[i] = height;
-        g_tether_l18_points[0][i].f[2] = g_tether_l18_points[0][i].f[2] - previous_height;
-        vec_transform_or_copy(&g_tether_l18_points[0][i], &g_tether_l18_points[0][i]);
-        FastVecSub(seg_delta, &g_tether_l18_points[0][i], g_tether_l18_ray_deltas[i]);
+        previous_height = g_tether_chain_heights_l18[i];
+        g_tether_chain_heights_l18[i] = height;
+        g_tether_chain_positions_l18[0][i].f[2] = g_tether_chain_positions_l18[0][i].f[2] - previous_height;
+        vec_transform_or_copy(&g_tether_chain_positions_l18[0][i], &g_tether_chain_positions_l18[0][i]);
+        FastVecSub(seg_delta, &g_tether_chain_positions_l18[0][i], g_tether_chain_steps_l18[i]);
         lerp_vector(seg_step, seg_delta, seg_carry, 0.85f);
         {
             float step_length = FastVecLength(seg_step);
             if (step_length == 0.0f) {
-                previous_point = &g_tether_l18_points[0][i - 1];
-                qcopy(&g_tether_l18_points[0][i], previous_point);
+                previous_point = &g_tether_chain_positions_l18[0][i - 1];
+                qcopy(&g_tether_chain_positions_l18[0][i], previous_point);
             } else {
                 FastVecScale(seg_step, seg_step, segment_length / step_length);
-                FastVecAdd(&g_tether_l18_points[0][i], g_tether_l18_ray_deltas[i], seg_step);
+                FastVecAdd(&g_tether_chain_positions_l18[0][i], g_tether_chain_steps_l18[i], seg_step);
                 qcopy(seg_carry, seg_step);
             }
         }
-        g_tether_l18_points[0][i].f[2] = g_tether_l18_points[0][i].f[2] + height;
-        FastVecSub(seg_delta, &g_tether_l18_points[0][i], g_tether_l18_ray_deltas[i]);
+        g_tether_chain_positions_l18[0][i].f[2] = g_tether_chain_positions_l18[0][i].f[2] + height;
+        FastVecSub(seg_delta, &g_tether_chain_positions_l18[0][i], g_tether_chain_steps_l18[i]);
         if (tether->first_target != 0) {
             if (!dual_lock || tether->second_target == 0) {
-                FastVecSub(scratch_vec, aim_point_a, &g_tether_l18_points[0][i]);
+                FastVecSub(scratch_vec, aim_point_a, &g_tether_chain_positions_l18[0][i]);
                 distance_to_aim = FastVecLength(scratch_vec);
                 if (distance_to_aim != 0.0f) {
                     if (i == 0x13) {
@@ -304,9 +308,9 @@ void gadget_l18_update_lock_on_tether(Moby *self)
                 }
             } else {
                 if (i >= 10)
-                    FastVecSub(scratch_vec, temp_vec_a, &g_tether_l18_points[0][i]);
+                    FastVecSub(scratch_vec, temp_vec_a, &g_tether_chain_positions_l18[0][i]);
                 else
-                    FastVecSub(scratch_vec, aim_point_a, &g_tether_l18_points[0][i]);
+                    FastVecSub(scratch_vec, aim_point_a, &g_tether_chain_positions_l18[0][i]);
                 distance_to_aim = FastVecLength(scratch_vec);
                 if (distance_to_aim != 0.0f) {
                     if (i == 9 || i == 0x13) {
@@ -329,12 +333,12 @@ void gadget_l18_update_lock_on_tether(Moby *self)
             }
         }
         if (i < 10) {
-            wave_angle = math_wrap_angle_to_pi(g_tether_l18_wave_phase_b + (float)i * g_tether_l18_wave_spacing_b);
-            amplitude = g_tether_l18_amp_scale * FastSin(math_wrap_angle_to_pi(g_tether_l18_wave_phase_c + (float)i * g_tether_l18_wave_spacing_c));
-            qcopy(&g_tether_l18_points[1][i], &g_tether_l18_points[0][i]);
+            wave_angle = math_wrap_angle_to_pi(g_tether_angle_phase_l18 + (float)i * g_tether_l18_wave_spacing_b);
+            amplitude = g_tether_l18_amp_scale * FastSin(math_wrap_angle_to_pi(g_tether_wave_phase_l18 + (float)i * g_tether_l18_wave_spacing_c));
+            qcopy(&g_tether_chain_positions_l18[1][i], &g_tether_chain_positions_l18[0][i]);
             height = amplitude * FastSin(wave_angle) + math_random_signed_float_range(0.0f, 0.1f);
-            g_tether_l18_heights[i] = height;
-            g_tether_l18_points[1][i].f[2] = g_tether_l18_points[1][i].f[2] + height;
+            g_tether_chain_mirror_heights_l18[i] = height;
+            g_tether_chain_positions_l18[1][i].f[2] = g_tether_chain_positions_l18[1][i].f[2] + height;
             {
                 float bearing = FastAddRotations(fast_arc_tan(seg_delta[0], seg_delta[1]), DEG(90));
                 {
@@ -342,20 +346,20 @@ void gadget_l18_update_lock_on_tether(Moby *self)
                     spark_offset[0] = FastCos(bearing) * radial;
                     spark_offset[1] = FastSin(bearing) * radial;
                     spark_offset[2] = 0.0f;
-                    qcopy_nc(&g_tether_l18_spark_offsets[i], spark_offset);
+                    qcopy_nc(&g_tether_chain_offsets_l18[i], spark_offset);
                 }
             }
-            FastVecAdd(&g_tether_l18_points[1][i], &g_tether_l18_points[1][i], spark_offset);
+            FastVecAdd(&g_tether_chain_positions_l18[1][i], &g_tether_chain_positions_l18[1][i], spark_offset);
         } else {
             mirror_index = 0x15 - i;
-            qcopy(&g_tether_l18_points[1][i], &g_tether_l18_points[0][i]);
-            g_tether_l18_points[1][i].f[2] = g_tether_l18_points[1][i].f[2] + g_tether_l18_heights[mirror_index];
-            FastVecAdd(&g_tether_l18_points[1][i], &g_tether_l18_points[1][i], &g_tether_l18_spark_offsets[mirror_index]);
-            qcopy(spark_offset, &g_tether_l18_spark_offsets[i]);
+            qcopy(&g_tether_chain_positions_l18[1][i], &g_tether_chain_positions_l18[0][i]);
+            g_tether_chain_positions_l18[1][i].f[2] = g_tether_chain_positions_l18[1][i].f[2] + g_tether_chain_mirror_heights_l18[mirror_index];
+            FastVecAdd(&g_tether_chain_positions_l18[1][i], &g_tether_chain_positions_l18[1][i], &g_tether_chain_offsets_l18[mirror_index]);
+            qcopy(spark_offset, &g_tether_chain_offsets_l18[i]);
         }
         if (i >= 2 && (i == 0x13 || !(i & 1))) {
-            FastVecSub(temp_vec_b, &g_tether_l18_points[0][i], g_camera_l18_position);
-            if (g_hero_l18_busy_flag != 0) {
+            FastVecSub(temp_vec_b, &g_tether_chain_positions_l18[0][i], g_camera_l18.pos);
+            if (g_spherical_world_l18 != 0) {
                 float camera_axis_projection = FastVecDot(temp_vec_b, g_hero.moby->rot_rows[2]);
                 {
                     char *up_axis = g_hero.moby->rot_rows[2];
@@ -372,12 +376,12 @@ void gadget_l18_update_lock_on_tether(Moby *self)
                 FastVecScale(temp_vec_b, temp_vec_b, 1.0f / camera_planar_length);
             temp_vec_b[3] = HIT_PUSH_MARK;
             qcopy(&hit1, temp_vec_b);
-            ray_hit = CollLine(g_tether_l18_ray_starts[i], &g_tether_l18_points[0][i], 0x10, self, 0);
+            ray_hit = CollLine(g_tether_l18_ray_starts[i], &g_tether_chain_positions_l18[0][i], 0x10, self, 0);
             if (ray_hit != 0) {
-                hit_moby = g_tether_l18_hit_result.moby;
+                hit_moby = (Moby *)g_collision_hit_l18.moby;
                 if (hit_moby != 0) {
                     hit_data = moby_get_target_info(hit_moby);
-                    if (hit_data == 0) {
+                    if ((float *)hit_data == 0) {
                         QueueMobyImpact(hit_moby, &hit1);
                     } else if (hit_moby->pclass == 0 || hit_moby->pclass->type != 5) {
                         QueueMobyImpact(hit_moby, &hit1);
@@ -388,13 +392,13 @@ void gadget_l18_update_lock_on_tether(Moby *self)
                     }
                 }
                 if (ray_hit != 0) {
-                    qcopy(&g_tether_l18_points[0][i], g_tether_l18_hit_result.point);
+                    qcopy(&g_tether_chain_positions_l18[0][i], g_collision_hit_l18.point.f);
                     {
                         short last = i;
                         tether->point_count = last;
                     }
-                    qcopy(tether->end, g_tether_l18_hit_result.point);
-                    if (g_tether_l18_hit_result.moby == 0) {
+                    qcopy(tether->end, g_collision_hit_l18.point.f);
+                    if ((Moby *)g_collision_hit_l18.moby == 0) {
                         tether->first_target = 0;
                         tether->u.s.first_frames = 0;
                     }
@@ -405,13 +409,13 @@ void gadget_l18_update_lock_on_tether(Moby *self)
     }
     }
     for (held_index = 0; held_index < held_count; held_index++)
-        held_targets[held_index]->collision = (int)held_targets[held_index]->pclass->collision;
+        held_targets[held_index]->collision = held_targets[held_index]->pclass->collision;
     if (ray_hit == 0)
         qcopy(tether->end, &g_tether_l18_anchor_vec);
     if (tether->first_target != 0 && (tether->u.q & 0x0000FFFF0000FFFFUL) == 0) {
         projected = hit_buf.q;
-        FastVecSub(scratch_vec, tether->first_target->position, g_camera_l18_position);
-        if (g_hero_l18_busy_flag != 0) {
+        FastVecSub(scratch_vec, tether->first_target->position, g_camera_l18.pos);
+        if (g_spherical_world_l18 != 0) {
             first_projection = FastVecDot(scratch_vec, g_hero.moby->rot_rows[2]);
             FastVecScale(projected, g_hero.moby->rot_rows[2], first_projection);
             FastVecSub(scratch_vec, scratch_vec, projected);
@@ -420,15 +424,15 @@ void gadget_l18_update_lock_on_tether(Moby *self)
         }
         vec_scale_to_length(scratch_vec, scratch_vec, 1.0f);
         scratch_vec[3] = HIT_PUSH_MARK;
-        make_hit_descriptor(&hit_buf.a.r, self, 0x210000, scratch_vec, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
+        make_hit_descriptor(&hit_buf.a.r, self, 0x210000, scratch_vec, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
         hit_buf.a.r.kind = 5;
         hit_buf.a.r.strength = 3;
         hit_buf.a.r.source_class = (unsigned short)self->oclass;
         first_timer_value = 5;
         QueueMobyImpact(tether->first_target, &hit_buf.a.r);
         first_data = moby_get_target_info(tether->first_target);
-        if (first_data != 0) {
-            if (((short *)first_data)[2] == 1)
+        if ((float *)first_data != 0) {
+            if (first_data->max_health == 1)
                 first_timer_value = 1;
         }
         {
@@ -437,8 +441,8 @@ void gadget_l18_update_lock_on_tether(Moby *self)
         }
     }
     if (tether->second_target != 0 && (tether->u.q & 0xFFFF0000FFFF0000UL) == 0) {
-        FastVecSub(scratch_vec, tether->second_target->position, g_camera_l18_position);
-        if (g_hero_l18_busy_flag != 0) {
+        FastVecSub(scratch_vec, tether->second_target->position, g_camera_l18.pos);
+        if (g_spherical_world_l18 != 0) {
             second_projection = FastVecDot(scratch_vec, g_hero.moby->rot_rows[2]);
             FastVecScale(hit_buf.q, g_hero.moby->rot_rows[2], second_projection);
             FastVecSub(scratch_vec, scratch_vec, hit_buf.q);
@@ -447,15 +451,15 @@ void gadget_l18_update_lock_on_tether(Moby *self)
         }
         vec_scale_to_length(scratch_vec, scratch_vec, 1.0f);
         scratch_vec[3] = HIT_PUSH_MARK;
-        make_hit_descriptor(&hit_buf.b.r, self, 0x210000, scratch_vec, (&g_weapon_l18_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
+        make_hit_descriptor(&hit_buf.b.r, self, 0x210000, scratch_vec, (&g_weapon_table_l18[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
         hit_buf.b.r.kind = 5;
         hit_buf.b.r.strength = 3;
         hit_buf.b.r.source_class = (unsigned short)self->oclass;
         second_timer_value = 5;
         QueueMobyImpact(tether->second_target, &hit_buf.b.r);
         second_data = moby_get_target_info(tether->second_target);
-        if (second_data != 0) {
-            if (((short *)second_data)[2] == 1)
+        if ((float *)second_data != 0) {
+            if (second_data->max_health == 1)
                 second_timer_value = 1;
         }
         {
@@ -476,8 +480,8 @@ void gadget_l18_update_lock_on_tether(Moby *self)
             qcopy(hit_buf.q, tether->end);
             bolt_step_length = 0.5f;
         }
-        if (FastDecTimer(&g_tether_l18_segment_timers[k]) != 0) {
-            g_tether_l18_segment_timers[k] = g_tether_l18_segment_timer_resets[k];
+        if (FastDecTimer(&g_tether_slot_timers_l18[k]) != 0) {
+            g_tether_slot_timers_l18[k] = g_tether_reset_times_l18[k];
             g_tether_l18_segment_fades[k] = 0;
             second_axis_angle = math_random_signed_float_range(DEG(30), DEG(60));
             first_axis_angle = math_random_float_range(-DEG(60), DEG(10));
@@ -488,7 +492,7 @@ void gadget_l18_update_lock_on_tether(Moby *self)
             bend_sign = 1.0f;
             FastVecAdd(&g_tether_lightning_nodes[k].points[1], hit_buf.q, scratch_vec);
             for (j1 = 2; j1 < 5; j1++) {
-                FastVecSub(hit_buf.q + 4, &g_tether_lightning_points[k].points[j1 - 1], g_camera_l18_position);
+                FastVecSub(hit_buf.q + 4, &g_tether_lightning_points[k].points[j1 - 1], g_camera_l18.pos);
                 bolt_factor = math_random_float_range(DEG(10), DEG(55)) * bend_sign;
                 bend_sign = -bend_sign;
                 math_apply_axis_rotation_to_quat(scratch_vec, scratch_vec, hit_buf.q + 4, bolt_factor);
@@ -506,8 +510,8 @@ void gadget_l18_update_lock_on_tether(Moby *self)
             for (j2 = 1; j2 < 5; j2++)
                 FastVecAdd(g_tether_lightning_nodes[k].points + j2, &g_tether_lightning_points[k].points[j2 - 1], jitter[j2]);
             {
-                int frames_from_peak = g_tether_l18_segment_x_offsets[k];
-                int frames_left = g_tether_l18_segment_timers[k];
+                int frames_from_peak = g_tether_x_offsets_l18[k];
+                int frames_left = g_tether_slot_timers_l18[k];
                 if (frames_from_peak < frames_left)
                     frames_from_peak = frames_left - frames_from_peak;
                 else
@@ -531,13 +535,13 @@ void gadget_l18_update_lock_on_tether(Moby *self)
         if (math_random_int_below(2) != 0)
             spin = -spin;
         glow_size = math_random_float_range(0.2f, 0.6f);
-        part_spawn_ground_effect(tether, 0xF, glow_size * 0.3f, glow_size, g_tether_l18_color | 0x7F000000, 0, spin, scratch_vec, 0.0f, 1);
+        part_spawn_ground_effect(tether, 0xF, glow_size * 0.3f, glow_size, g_beam_halo_color_l18 | 0x7F000000, 0, spin, scratch_vec, 0.0f, 1);
         spin = -spin;
         part_spawn_ground_effect(tether, 0xF, glow_size * 0.15f, glow_size * 0.5f, 0x307F7F7F, 0, spin, scratch_vec, 0.0f, 1);
         spin = math_random_int_range(1, 8);
         if (math_random_int_below(2) != 0)
             spin = -spin;
         glow_size = math_random_float_range(0.15f, 3.0f);
-        part_spawn_ground_effect(tether->end, 0xC, glow_size * 0.1f, glow_size, g_tether_l18_color | 0x7F000000, 0, spin, g_explosion_effect_desc, 0.0f, 1);
+        part_spawn_ground_effect(tether->end, 0xC, glow_size * 0.1f, glow_size, g_beam_halo_color_l18 | 0x7F000000, 0, spin, &g_zero_vector_l18, 0.0f, 1);
     }
 }

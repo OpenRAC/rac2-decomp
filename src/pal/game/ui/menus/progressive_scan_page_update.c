@@ -3,7 +3,6 @@
 #include "structs/menu.h"
 #include "game/gameplay.h"
 
-extern MenuSystem g_menu_system;
 extern int menu_update_progressive_scan_screen_pal(int);
 
 /* Handles input for a menu page: confirms the selection, closes on a button press, otherwise passes the buttons on (PAL). */
@@ -19,7 +18,6 @@ int progressive_scan_page_update_pal(void) {
         menu_update_progressive_scan_screen_pal(flags);
     return result;
 }
-
 
 extern void SetupGifPaging(long);
 extern void menu_draw_progressive_scan_screen_pal(void);

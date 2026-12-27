@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "pvars/spinning_trigger.h"
 #include "structs/moby.h"
@@ -29,7 +30,7 @@ void spinning_trigger_burst_update_pal(Moby *moby)
         effect_slot = moby_get_hit(moby, 0x4010000, 0);
         if (effect_slot != 0) {
             hit_moby = effect_slot->source;
-            if (hit_moby != 0 && hit_moby->oclass == 0x12C4) {
+            if (hit_moby != 0 && hit_moby->oclass == MOBY_CLASS_BREAKABLE_MACHINE) {
                 vars->state_id = state;
             }
             moby_set_state(moby, 2, -1);

@@ -2,7 +2,7 @@
 #define GLOBALS_HUD_STATE_DATA_H
 #include "common.h"
 
-/* The record of g_hud_l25_state: HudState cast and mission ctx. */
+/* The record of g_level_challenge_state_l25: HudState cast and mission ctx. */
 typedef struct HudStateData {
     /* 0x000 */ f32 *health;
     /* 0x004 */ u8 pad_004[0xC];

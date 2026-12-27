@@ -326,7 +326,7 @@
 #define g_ring_vertices                              D_L22_00255920
 #define g_hero_action_records                        D_L22_0025DC80
 #define g_hero_l22_timer_records                     D_L22_0025DCE0
-#define g_hero_tuning_block                          D_L22_0025DE90
+#define g_hero_joint_eases_l22                       D_L22_0025DE90
 #define g_hero_anim_records                          D_L22_0025FA10
 #define g_hero_l22_action_float_table                D_L22_0025FBA0
 #define g_hero_l22_action_data                       D_L22_0025FD30

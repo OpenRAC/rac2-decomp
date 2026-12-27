@@ -44,7 +44,7 @@ extern float g_gauge_angle_offset_scale __attribute__((sda));
 extern float g_gauge_l30_screen_x __attribute__((sda));
 extern float g_vehicle_turn_speed __attribute__((sda));
 extern unsigned char g_gauge_palette_ptr[4] __attribute__((sda));
-extern int g_low_health_blink_timer __attribute__((sda));
+extern int g_level_frame_count_l30 __attribute__((sda));
 extern int g_screen_height;
 extern unsigned g_palette_copy[];
 extern unsigned long tex_get_effect_descriptor_us2(int);
@@ -120,7 +120,7 @@ void DrawMuseumStatusGauge_us2(Moby *obj) {
     tex = tex_get_effect_descriptor_us2(s->unk_64 + g_effect_texture_offset_alt);
     DrawTexturedQuad(368, g_screen_height - 144, 128, 128, 0, 0, 128, 128, 0x70808080, tex);
     s->unk_98 = n;
-    if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f && ((g_low_health_blink_timer / 90) & 1)) {
+    if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f && ((g_level_frame_count_l30 / 90) & 1)) {
         text_draw_centered_medium(256, 370, 0x80000080, GetLocalizedString(0x31D5), 100);
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340B, 0x42, 0x8000000044UL);

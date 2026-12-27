@@ -5,6 +5,7 @@
 #include "game/audio.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/breakable_object4050.h"
 #include "pvars/breakable_object_alt.h"
 #include "pvars/wake_actors.h"
@@ -20,7 +21,6 @@ typedef struct NotakObjectStartVars {
 extern int g_machine_hit_counter __attribute__((sda));
 extern int g_machine_hit_flag __attribute__((sda));
 extern void moby_fade_out_update_pal();
-extern void object_start_tumble(char *);
 
 /* Pushes the moby away and starts its tumbling fall with a burst of effects. */
 void object_start_tumble_pal(Moby *moby)
@@ -51,12 +51,12 @@ void breakable_l06_object_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->flags |= 0x800;
-        moby_set_state((char *)moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0) {
             if (vars->unk_00 == 0) {
-                moby_set_state((char *)moby, 2, -1);
+                moby_set_state(moby, 2, -1);
             }
         }
         moby->hit_slot = MOBY_NO_HIT;
@@ -64,11 +64,11 @@ void breakable_l06_object_update_pal(Moby *moby)
     case 2: {
         char impulse[16];
 
-        FastVecScale(impulse, (char *)moby->rot_rows[1], -PAL_SPEED(PER_SEC(2)));
-        part_spawn_debris_mask_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-        PlayMobySound(0, 0, (char *)moby);
-        part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);
-        DeleteMoby((char *)moby);
+        FastVecScale(impulse, moby->rot_rows[1], -PAL_SPEED(PER_SEC(2)));
+        part_spawn_debris_mask_pal(moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+        PlayMobySound(0, 0, moby);
+        part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
+        DeleteMoby(moby);
         break;
     }
     }
@@ -82,12 +82,12 @@ void breakable_object_alt_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->flags |= 0x800;
-        moby_set_state((char *)moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0) {
             if (vars->unk_00 == 0) {
-                moby_set_state((char *)moby, 2, -1);
+                moby_set_state(moby, 2, -1);
             }
         }
         moby->hit_slot = MOBY_NO_HIT;
@@ -95,18 +95,18 @@ void breakable_object_alt_update_pal(Moby *moby)
     case 2: {
         char impulse[16];
 
-        FastVecScale(impulse, (char *)moby->rot_rows[1], -PAL_SPEED(PER_SEC(2)));
-        part_spawn_debris_mask_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-        PlayMobySound(0, 0, (char *)moby);
-        part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);
-        DeleteMoby((char *)moby);
+        FastVecScale(impulse, moby->rot_rows[1], -PAL_SPEED(PER_SEC(2)));
+        part_spawn_debris_mask_pal(moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+        PlayMobySound(0, 0, moby);
+        part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
+        DeleteMoby(moby);
         break;
     }
     }
 }
 
-extern short *g_group_l06_id_lists[];
-extern char *g_moby_l06_table[] __attribute__((sda));
+extern short *g_moby_group_lists_l06[];
+extern Moby *g_moby_pool_start_l06[] __attribute__((sda));
 extern void part_emit_spark_burst_remove_pal(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 
@@ -123,17 +123,17 @@ void wake_actors_trigger_update_pal(Moby *obj)
         obj->state = 1;
     }
     data = obj->pvars;
-    hit = moby_get_hit((char *)obj, 0x10000, 0);
+    hit = moby_get_hit(obj, 0x10000, 0);
     if (hit && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
-        if (data->first_group == 255) { part_emit_spark_burst_remove_pal((char *)obj); return; }
+        if (data->first_group == 255) { part_emit_spark_burst_remove_pal(obj); return; }
         {
-            list = g_group_l06_id_lists[data->first_group];
-            if (list == 0) { part_emit_spark_burst_remove_pal((char *)obj); return; }
+            list = g_moby_group_lists_l06[data->first_group];
+            if (list == 0) { part_emit_spark_burst_remove_pal(obj); return; }
             {
                 cursor = list;
                 do {
-                    target = g_moby_l06_table[0] + ((*cursor & 0x7FFF) << 8);
-                    if ((signed char)target->state >= 0 && target->oclass == 0xBBA) {
+                    target = &g_moby_pool_start_l06[0][*cursor & 0x7FFF];
+                    if ((signed char)target->state >= 0 && target->oclass == MOBY_CLASS_PATROL_SHOOTER) {
                         state = target->pvars;
                         if (*(float *)(state + 0x20) > 0.0f) {
                             *(float *)(state + 0x5A4) = math_random_angle();
@@ -151,16 +151,16 @@ void wake_actors_trigger_update_pal(Moby *obj)
             }
         }
         if (data->second_group == 255) goto destroy;
-        list = g_group_l06_id_lists[data->second_group];
+        list = g_moby_group_lists_l06[data->second_group];
         if (list == 0) {
  destroy:
-            part_emit_spark_burst_remove_pal((char *)obj); return;
+            part_emit_spark_burst_remove_pal(obj); return;
         }
         {
             cursor = list;
             do {
-                target = g_moby_l06_table[0] + ((*cursor & 0x7FFF) << 8);
-                if ((signed char)target->state >= 0 && target->oclass == 0xBBA) {
+                target = &g_moby_pool_start_l06[0][*cursor & 0x7FFF];
+                if ((signed char)target->state >= 0 && target->oclass == MOBY_CLASS_PATROL_SHOOTER) {
                     state = target->pvars;
                     *(float *)(state + 0x5A4) = math_random_angle();
                     qcopy(state + 0x5B0, state + 0x460);
@@ -172,7 +172,7 @@ void wake_actors_trigger_update_pal(Moby *obj)
                 }
             } while (*cursor++ >= 0);
         }
-        part_emit_spark_burst_remove_pal((char *)obj);
+        part_emit_spark_burst_remove_pal(obj);
     }
     obj->hit_slot = MOBY_NO_HIT;
 }

@@ -3,7 +3,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-#include "pvars/space_ship.h"
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -13,17 +12,6 @@
 extern void arena_push_point_out(void *point, float extra);
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct WalkPathPickNextVars {
-    /* 0x00 */ u8 pad_00[0x352];
-    /* 0x352 */ s16 unk_352;
-    /* 0x354 */ u16 previous_lane;
-    /* 0x356 */ s16 entry_end;
-    /* 0x358 */ u8 pad_358[0x6];
-    /* 0x35E */ s16 unk_35E;
-    /* 0x360 */ u8 pad_360[0x4C];
-    /* 0x3AC */ void *unk_3AC;
-} WalkPathPickNextVars;
-
 
 typedef union F32Bits {
     float f;

@@ -8,10 +8,10 @@
 #include "game/render.h"
 #include "game/particles.h"
 
-extern u8 *g_moby_record_base __attribute__((sda));
-extern u8 *g_entity_id_lists[];
+extern Moby *g_moby_pool_start_l03 __attribute__((sda));
+extern u8 *g_moby_group_lists_l03[];
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
-extern s32 g_object_group_count[] __attribute__((sda));
+extern s32 g_moby_group_count_l03[] __attribute__((sda));
 
 /* Raises the two flags, sets the entity up from the state's words 0x58 and 0x5C, runs the two
  * boot steps with 13 (moby_handle_request_slot_state returns a value that the caller drops; declaring it that way
@@ -20,18 +20,18 @@ extern s32 g_object_group_count[] __attribute__((sda));
 void endako_boss_start_area_objects_pal(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
     u16 *id_ptr;
-    u8 *record;
+    Moby *record;
 
     part_start_record_effect_by_index(*(s32 *)&state->aim.position[2], *(s32 *)&state->aim.position[3]);
     g_status_flag_b[0x04] = 1;
     g_status_flag_b[0x3C] = 1;
     help_unlock_entry(13);
     moby_handle_request_slot_state(13);
-    for (id_ptr = (u16 *)g_entity_id_lists[state->group];
-         (state->group & 0xFF) != 0xFF && state->group <= g_object_group_count[0] &&
-         id_ptr != 0 && ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == (u16 *)g_entity_id_lists[state->group]);
+    for (id_ptr = (u16 *)g_moby_group_lists_l03[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] &&
+         id_ptr != 0 && ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == (u16 *)g_moby_group_lists_l03[state->group]);
          id_ptr++) {
-        record = g_moby_record_base + ((*id_ptr & 0x7FFF) << 8);
+        record = &g_moby_pool_start_l03[*id_ptr & 0x7FFF];
         if (record == 0)
             break;
         DeleteMoby(record);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -14,8 +16,8 @@
 #include "pvars/enemy_hoverbike.h"
 #include "structs/vector.h"
 
-extern char g_camera_l04_position[];
-extern VecQuad g_collision_quad;
+extern CameraSystem g_camera_l04;
+extern CollisionHit g_collision_hit_l04;
 extern const HoverbikeAxes g_hoverbike_axes;
 
 extern void racer_compute_route_lengths(u8 *);
@@ -54,7 +56,7 @@ void enemy_hoverbike_update_pal(Moby *moby)
     moby->scale = moby->pclass->scale * 0.25f;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x7F;
-    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_camera_l04_position) < 9.0f) {
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_camera_l04.pos) < 9.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 8;
     }
@@ -67,7 +69,7 @@ void enemy_hoverbike_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         if (coll_test_point(moby->position, 4, moby, vars->radius))
-            *(VecQuad *)moby->position = g_collision_quad;
+            vec_copy(moby->position, ((u8 *)&g_collision_hit_l04 + 0x30));
         vec_copy(vars->saved_position, moby->position);
         vec_copy(vars->saved_rotation, moby->rot);
         dst = ((u8 *)vars->left_trail);
@@ -115,8 +117,8 @@ void enemy_hoverbike_update_pal(Moby *moby)
             anim_sample_key_track(f, *(f32 *)(vars->route + 0x1C), vars->route,
                           &vars->old_index, &vars->route_node, vars->route_target);
         }
-        if (moby->state_time >= 250 && (e = (u8 *)vars->target) != 0) {
-            pos = ((u8 *)moby->position);
+        if (moby->state_time >= 250 && (e = vars->target) != 0) {
+            pos = (moby->position);
             es = e->pvars;
             FastVecSub(u.d, pos, e->position);
             if (fast_bsphere_check(pos, 60.0f) == -1 && FastVecDot(u.d, u.d) > 25.0f) {

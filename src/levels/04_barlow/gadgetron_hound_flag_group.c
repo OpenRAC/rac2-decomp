@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/barlow_tribesman.h"
 #include "enums/game_mode.h"
@@ -12,13 +14,8 @@
 #include "game/render.h"
 #include "globals/conversation_entry_list.h"
 
-extern u8 *g_moby_l04_group_lists[];
-extern u8 *g_moby_l04_pool __attribute__((sda));
-
-extern s32 g_screen_width __attribute__((sda));
-extern s32 g_screen_height;
-extern f32 g_race_float_extra __attribute__((sda));
-extern char g_camera_l04_position[];
+extern u8 *g_moby_group_lists_l04[];
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 
 /* Projects the object into the screen, and while its position is inside the
    view asks the level's cursor helper to follow it. */
@@ -26,20 +23,20 @@ extern char g_camera_l04_position[];
 /* walks the entry's two-byte id list and flags each live object of one class */
 /* Goes through the objects in this object's group and flags every Gadgetron Hound in it so it reacts. */
 void gadgetron_hound_flag_group(Moby *object) {
-    u8 *mobyPool;
+    Moby *mobyPool;
     u8 *idList;
     u16 *idPtr;
     Moby *other;
 
     if (object->group == 0xFF)
         return;
-    idList = g_moby_l04_group_lists[object->group];
+    idList = g_moby_group_lists_l04[object->group];
     if (idList == 0)
         return;
     idPtr = (u16 *)idList;
-    mobyPool = g_moby_l04_pool;
+    mobyPool = g_moby_pool_start_l04;
     for (;;) {
-        other = (char *)(mobyPool + (*idPtr & 0x7FFF) * 256);
+        other = (char *)&mobyPool->bsphere[((*idPtr & 0x7FFF)) * 64];
         if ((s8)(s8)other->state >= 0) {
             if (other->oclass == MOBY_CLASS_GADGETRON_HOUND_OF_CUDDLY_DEATH) {
                 *(u16 *)((u32)other->pvars + 0x306) = 1;
@@ -54,20 +51,20 @@ void gadgetron_hound_flag_group(Moby *object) {
 /* same walk, one class flag and a visit counter instead */
 /* Goes through the objects in this object's group and flags every Tribesman in it and counts how many times this was done. */
 void tribesman_flag_group(Moby *object) {
-    u8 *mobyPool;
+    Moby *mobyPool;
     u8 *idList;
     u16 *idPtr;
     Moby *other;
 
     if (object->group == 0xFF)
         return;
-    idList = g_moby_l04_group_lists[object->group];
+    idList = g_moby_group_lists_l04[object->group];
     if (idList == 0)
         return;
     idPtr = (u16 *)idList;
-    mobyPool = g_moby_l04_pool;
+    mobyPool = g_moby_pool_start_l04;
     for (;;) {
-        other = (char *)(mobyPool + (*idPtr & 0x7FFF) * 256);
+        other = (char *)&mobyPool->bsphere[((*idPtr & 0x7FFF)) * 64];
         if ((s8)(s8)other->state >= 0) {
             if (other->oclass == MOBY_CLASS_TRIBESMAN) {
                 BarlowTribesmanVars *vars = other->pvars;
@@ -81,8 +78,8 @@ void tribesman_flag_group(Moby *object) {
     }
 }
 
-extern u16 **g_light_id_lists;
-extern u8 *g_light_record_table;
+extern u16 **g_instance_groups_l04;
+extern u8 *g_tie_table_l04;
 extern u8 g_barlow_burst_scatter_a[8] __attribute__((sda));
 extern u8 g_barlow_burst_scatter_b[8] __attribute__((sda));
 extern u8 g_barlow_burst_scatter_c[8] __attribute__((sda));
@@ -91,18 +88,18 @@ extern s32 g_barlow_burst_scatter_param __attribute__((sda));
 /* Integer and float arguments take separate registers, so the interleaving below changes no
    register, only the order the caller loads them in; this is the measured order. */
 
-extern s32 g_game_l04_mode;
+extern s32 g_current_game_mode_l04;
 extern u8 g_cheats;
-extern u8 g_effect_reset_byte_a;
+extern u8 g_cutscene_scratch_d_l04;
 extern u8 g_effect_reset_byte_b;
-extern f32 g_effect_scale_x;
+extern f32 g_effect_match_values_l04;
 extern f32 g_effect_scale_y;
 extern f32 g_effect_scale_z;
 
 /* barlow_linked_fade_out_update reads g_current_map_index through $gp; it is in
    src/levels/04_barlow/barlow_linked_fade_out_update.c. */
 
-extern ConversationEntryList g_conversation_entry_list;
+extern ScenePlaybackState g_scene_playback_state_l04;
 
 /* Walks the level's list of objects and, for the one with the object's own id, asks the
    level's helper to clear it and sets the level's three timers. */
@@ -110,14 +107,14 @@ void conversation_clear_target_on_talk(Moby *object) {
     u32 *entry;
     s32 i;
 
-    if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
+    if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
         if (g_cheats != 0) {
-            for (i = 0; i < g_conversation_entry_list.count; i++) {
-                entry = g_conversation_entry_list.entries[i];
+            for (i = 0; i < g_scene_playback_state_l04.count; i++) {
+                entry = (u32 *)g_scene_playback_state_l04.objects[i];
                 if (*(s16 *)((u8 *)entry + 0xAA) == object->oclass) {
                     if (g_effect_reset_byte_b == 0) {
-                        AttachManipulator(entry, 0, &g_effect_reset_byte_a);
-                        g_effect_scale_x = 2.75f;
+                        AttachManipulator(entry, 0, &g_cutscene_scratch_d_l04);
+                        g_effect_match_values_l04 = 2.75f;
                         g_effect_scale_y = 2.75f;
                         g_effect_scale_z = 2.75f;
                     }
@@ -165,11 +162,11 @@ void barlow_effect_burst_update(Moby *object)
         SpawnExplosionEffects(object, A, B, 0.0f, 0.0f, 5, 1, 1, 0.0f, 0.0f, 9.0f, 2.25f, -1, 0.0f, 0, 0, -1,
                       2, 0x810001);
         if (state->light_list != 0) {
-            for (idPtr = g_light_id_lists[state->light_list];
+            for (idPtr = g_instance_groups_l04[state->light_list];
                  idPtr != 0 &&
-                 ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_light_id_lists[state->light_list]);
+                 ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_instance_groups_l04[state->light_list]);
                  idPtr++) {
-                entity = g_light_record_table + ((*idPtr & 0x7FFF) << 5);
+                entity = g_tie_table_l04 + ((*idPtr & 0x7FFF) << 5);
                 if (entity == 0)
                     break;
                 entity[0x1E] |= 4;

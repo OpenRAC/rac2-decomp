@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "pvars/breakable_object4327.h"
 #include "structs/moby.h"
@@ -10,7 +11,7 @@
 extern u8 *moby_create_configured(void *, void *, int, void *, int, int);
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
 extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
+extern Impact *moby_get_hit(void *, int, int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, int, float, int);

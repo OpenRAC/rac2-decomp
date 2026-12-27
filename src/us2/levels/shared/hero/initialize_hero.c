@@ -1,5 +1,8 @@
 /* InitializeHero_us2, the USA v2.00 copy of InitializeHero: the same C, where rename hero_update_collection_progress becomes hero_update_collection_progress_us2. */
 #include "common.h"
+#include "globals/player_stats.h"
+#include "structs/collision.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,13 +24,13 @@ typedef struct { Vec4 pos, rot; } Placement;
 
 extern int g_current_map_index_word[] __attribute__((sda));
 extern int g_menu_choice_table[] __attribute__((sda));
-extern int g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern unsigned char g_barlow_hint_inside_flag[] __attribute__((sda));
-extern Moby *g_moby_array_base[] __attribute__((sda));
-extern Moby *g_moby_array_end_sentinel[] __attribute__((sda));
-extern int g_hero_locked_flag[] __attribute__((sda));
-extern VecQuad g_hero_l00_position;
-extern VecQuad g_camera_offset_vector[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l00[] __attribute__((sda));
+extern Moby *g_moby_pool_end_l00[] __attribute__((sda));
+extern int g_spherical_world_l00[] __attribute__((sda));
+extern CollisionHit g_collision_hit_l00;
+extern VecQuad g_spherical_world_center_l00[] __attribute__((sda));
 extern char g_hero_placement[];
 extern HeroEase g_hero_joint_eases[];
 
@@ -48,9 +51,9 @@ void InitializeHero_us2(void)
     for (i = 0; i < 7; i++)
         saved[i] = ((HeroStateView *)&g_hero)->i[0x1248 / 4 + i * 0x14];
 
-    for (i = 0; &g_moby_array_base[0][i] < g_moby_array_end_sentinel[0]; i++) {
-        actor = &g_moby_array_base[0][i];
-        if (actor->oclass == 0) {
+    for (i = 0; &g_moby_pool_start_l00[0][i] < g_moby_pool_end_l00[0]; i++) {
+        actor = &g_moby_pool_start_l00[0][i];
+        if (actor->oclass == MOBY_CLASS_RATCHET) {
             ((Moby *)g_hero.moby) = actor;
             euler_rotation_basis(actor->rot_rows, actor->rot);
             vec_scale_to_length(&far, &((Moby *)g_hero.moby)->rot_rows[2], -3.0f);
@@ -58,7 +61,7 @@ void InitializeHero_us2(void)
             FastVecAdd(&near, &near, g_hero.motion.pos);
             FastVecAdd(&far, &far, g_hero.motion.pos);
             if (CollLine(&near, &far, 2, ((Moby *)g_hero.moby), 0) != 0)
-                qcopy(g_hero.motion.pos, &g_hero_l00_position);
+                qcopy(g_hero.motion.pos, &g_collision_hit_l00.point.q);
             ((Moby *)g_hero.moby)->flags |= 2;
             g_hero.own_moby = ((Moby *)g_hero.moby);
             g_hero.motion.rot[2] = ((Moby *)g_hero.moby)->rot[2];
@@ -90,17 +93,17 @@ void InitializeHero_us2(void)
         g_hero.sound_slots[i] = -1;
     g_hero.reach_distance = 2.125f;
     g_hero.reach_height = 1.25f;
-    if (g_player_stats[0] == 0)
+    if (*(int *)g_player_stats.unk_000 == 0)
         hero_update_collection_progress_us2();
     g_hero.health.vehicle_mode_hp = 4;
-    g_hero.health.hp = g_player_stats[0];
+    g_hero.health.hp = *(int *)g_player_stats.unk_000;
     g_hero.health.saved_hp = g_hero.health.hp;
     g_hero.idle_look_timer = math_random_int_range(180, 300);
     g_hero.idle_look_ease_rate = 0.007f;
     g_hero.idle_look_damping = 0.3f;
     g_hero.height_probe_pitch = 0.97f;
-    if (g_hero_locked_flag[0] != 0)
-        qcopy(g_hero.motion.gravity_point, g_camera_offset_vector);
+    if (g_spherical_world_l00[0] != 0)
+        qcopy(g_hero.motion.gravity_point, g_spherical_world_center_l00);
     g_hero.beam_hit = 0;
     if (g_barlow_hint_inside_flag[0] == 0)
         g_hero.pack_disabled = 1;

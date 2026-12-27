@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,7 +12,7 @@ extern int g_ribbon_l14_halo_texture __attribute__((sda));
 extern int g_ribbon_l14_core_color __attribute__((sda));
 extern int g_ribbon_l14_halo_color __attribute__((sda));
 extern float g_ribbon_l14_uv_scroll __attribute__((sda));
-extern char g_tether_l14_origin_vec[];
+extern CameraSystem g_camera_l14;
 typedef float RibbonVector[4] __attribute__((aligned(16)));
 typedef struct { float v[4]; } RibbonPoint;
 typedef struct {
@@ -40,12 +42,12 @@ extern void part_rebuild_lightning_bolt(void *self);
 extern void gfx_draw_ribbon_pair(char *object);
 extern int gfx_add_point_light(float *position, float range, float radius, int color);
 
-extern int g_ribbon_l14_segment_count __attribute__((sda));
+extern int g_lightning_point_count_l14 __attribute__((sda));
 extern float g_ribbon_l14_core_width __attribute__((sda));
 extern float g_ribbon_l14_halo_width __attribute__((sda));
 
-extern char *g_effect_path_table[];
-extern char g_ribbon_buffers[][0x280];
+extern LevelPath *g_paths_l14[];
+extern char g_ribbon_row_table_l14[][0x280];
 
 /* Moves the ribbon's head to the object's position, eases its height and adds it to the
    head; when the state is dirty, refreshes the newest four points of the ribbon's row from
@@ -54,7 +56,7 @@ void ribbon_update(Moby *self)
 {
     RibbonOwnerState *st = self->pvars;
     float v[4] __attribute__((aligned(16)));
-    char *src;
+    LevelPath *src;
     int count;
     int i;
 
@@ -67,15 +69,15 @@ void ribbon_update(Moby *self)
     FastVecAdd(&st->next, &st->pos, v);
     /* The new head is copied back into v as well; v is not used again. */
     qcopy(v, &st->next);
-    g_ribbon_l14_segment_count = 20;
+    g_lightning_point_count_l14 = 20;
     ResetBoltPointsToLine(self);
 
     if (st->dirty != 0) {
         part_rebuild_lightning_bolt(self);
-        count = g_ribbon_l14_segment_count;
-        src = g_effect_path_table[st->shape];
+        count = g_lightning_point_count_l14;
+        src = g_paths_l14[st->shape];
         for (i = count - 4; i < count; i++) {
-            qcopy_nc(&g_ribbon_buffers[st->row][i * 16], src + i * 16 + 0x10);
+            qcopy_nc(&g_ribbon_row_table_l14[st->row][i * 16], &src->points[i]);
         }
         gfx_add_draw_callback_third(gfx_draw_ribbon_pair, self);
     }
@@ -84,7 +86,7 @@ void ribbon_update(Moby *self)
         st->dirty = 0;
         st->handle = gfx_add_point_light((float *)&st->pos, 0.0f, 0.0f, 0);
         self->state = 1;
-        st->count = g_ribbon_l14_segment_count;
+        st->count = g_lightning_point_count_l14;
         st->coreColor = g_ribbon_l14_core_color;
         st->haloColor = g_ribbon_l14_halo_color;
         st->f40 = g_ribbon_l14_core_width;
@@ -107,8 +109,8 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
     RibbonOwnerState *state = object->pvars;
     long texture = GetEffectTextureDescriptor(g_ribbon_l14_core_texture);
 
-    core.flags = 0x8000000048L;
-    core.mode = 0xFF9000000260L;
+    core.flags = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    core.mode = GS_TEX1_SMOOTH;
     core.texture = texture;
     core.primitive = 0;
     coreColor = state->coreColor | (alpha << 24);
@@ -144,7 +146,7 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
     core.uv[7] = 1.0f;
 
     /* First core segment. */
-    FastVecSub(eye, points, g_tether_l14_origin_vec);
+    FastVecSub(eye, points, g_camera_l14.pos);
     FastVecSub(tangent, &points[1], points);
     FastVecCross(normal, tangent, eye);
     initialLength = FastVecLength(normal);
@@ -156,7 +158,7 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
 
     for (i = 1; i < count - 1; i++) {
         float coreZero = 0.0f;
-        FastVecSub(eye, &points[i], g_tether_l14_origin_vec);
+        FastVecSub(eye, &points[i], g_camera_l14.pos);
         FastVecSub(tangent, &points[i + 1], &points[i]);
         FastVecCross(normal, tangent, eye);
         length = FastVecLength(normal);
@@ -183,8 +185,8 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
     /* The halo omits the final core segment. */
     for (i = 0; i < count - 2; i++) {
         float haloZero = 0.0f;
-        FastVecSub(firstRay, &points[i], g_tether_l14_origin_vec);
-        FastVecSub(lastRay, &points[i + 1], g_tether_l14_origin_vec);
+        FastVecSub(firstRay, &points[i], g_camera_l14.pos);
+        FastVecSub(lastRay, &points[i + 1], g_camera_l14.pos);
         firstLength = FastVecLength(firstRay);
         lastLength = FastVecLength(lastRay);
         if (lastLength < firstLength) {
@@ -198,13 +200,13 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
             else
                 FastVecScale(firstRay, firstRay, lastLength / firstLength);
         }
-        FastVecAdd(first, g_tether_l14_origin_vec, firstRay);
-        FastVecAdd(last, g_tether_l14_origin_vec, lastRay);
+        FastVecAdd(first, g_camera_l14.pos, firstRay);
+        FastVecAdd(last, g_camera_l14.pos, lastRay);
         FastVecSub(tangent, last, first);
         FastVecScale(extension, tangent, extend);
         FastVecSub(first, first, extension);
         FastVecAdd(last, last, extension);
-        FastVecSub(toEye, g_tether_l14_origin_vec, first);
+        FastVecSub(toEye, g_camera_l14.pos, first);
         FastVecCross(normal, toEye, tangent);
         haloLength = FastVecLength(normal);
         if (haloLength != haloZero)

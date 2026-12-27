@@ -26,12 +26,12 @@ void homing_pickup_slot2_update_pal(Moby *object)
             vec_spring_to_target(object->position, (void *)(g_glow_ring_follow_moby + 0x10), state + 0x40,
                          0.012800001f, 0.0048f, 1.2800001f);
         } else if (distance < 60.0f) {
-            float *class_data = object->pclass;
-            float new_scale = class_data[9] * 0.022222223f * distance;
+            MobyClass *class_data = object->pclass;
+            float new_scale = class_data->scale * 0.022222223f * distance;
 
             object->scale = new_scale;
             {
-                float cap = class_data[9] * 0.3f;
+                float cap = class_data->scale * 0.3f;
 
                 if (new_scale < cap)
                     object->scale = cap;

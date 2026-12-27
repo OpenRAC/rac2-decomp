@@ -13,7 +13,7 @@ int mpeg_return_one(void) {
     return 1;
 }
 
-extern int r1_func_0012BDD0(void *);
+extern int mpeg_decode_pictures(void *);
 
 
 /* Gives the movie decoder the address and size of its output buffer. */
@@ -26,7 +26,7 @@ int mpeg_set_output_buffer(struct sceMpeg *mpeg, unsigned int addr, int max_bloc
     decoder->out_max_size = max_blocks;
     decoder->out_max_height = 0;
     decoder->out_max_width = 0;
-    return r1_func_0012BDD0(mpeg);
+    return mpeg_decode_pictures(mpeg);
 }
 
 /* Reads the value that a resource points to. */

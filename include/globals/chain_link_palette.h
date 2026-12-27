@@ -2,7 +2,7 @@
 #define GLOBALS_CHAIN_LINK_PALETTE_H
 #include "common.h"
 
-/* The record of g_chain_link_palette: ids table. */
+/* The record of g_particle_texture_table_l02: ids table. */
 typedef struct ChainLinkPalette {
     /* 0x000 */ u8 pad_000[0x5C];
     /* 0x05C */ u8 *ids;

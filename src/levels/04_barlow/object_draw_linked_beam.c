@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pvars/barlow_creature.h"
 #include "pvars/proximity_loop.h"
 #include "structs/voice.h"
@@ -36,7 +37,7 @@ typedef struct {
     VecQuad position;
     char pad40[0x40];
 } Record2338;
-extern char *g_linked_record_table __attribute__((sda));
+extern Cuboid *g_cuboids_l04 __attribute__((sda));
 
 /* Draws the beam effect from the linked object's attachment point. */
 void object_draw_linked_beam(char *mobyArg)
@@ -82,7 +83,7 @@ void barlow_creature_release_target(Moby *moby)
 
     if (vars->target_moby != 0) {
         anim_start_blended(vars->target_moby, 9, 0, 3);
-        *(int *)(*(char **)(((char *)vars->target_moby) + 0x68) + 0x27C) = 0;
+        *(int *)(*(char **)((vars->target_moby) + 0x68) + 0x27C) = 0;
         vars->target_moby = 0;
     }
 }
@@ -172,6 +173,6 @@ void SelectRandomOtherLiveSlot(Moby *moby)
     if (count != 0) {
         int pick = math_random_int_range(0, count - 1);
         vars->current = (unsigned char)values[pick];
-        vars->position = ((Record2338 *)g_linked_record_table)[vars->slots[vars->current]].position;
+        vars->position = ((Record2338 *)g_cuboids_l04)[vars->slots[vars->current]].position;
     }
 }

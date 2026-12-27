@@ -1,4 +1,8 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/vector.h"
+#include "globals/request_queue.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "enums/game_mode.h"
@@ -36,7 +40,7 @@ extern void moby_chase_target_update_pal(char *arg0, char *arg1, float f);
 extern void enemy_choose_next_state_pal(char *arg0);
 extern void moby_run_type_update(char *arg0);
 extern int enemy_is_valid_target(char *arg0, char *arg1);
-extern char * yeedil_boss_spawn_lobbed_object_pal(char *arg0, int arg1, char *arg2);
+extern Moby *yeedil_boss_spawn_lobbed_object_pal(char *arg0, int arg1, char *arg2);
 extern void yeedil_boss_compute_shot_launch_pal(char *, char *, char *, float *);
 extern char *yeedil_boss_launch_damage_shot_pal(char *arg0);
 extern void enemy_compute_aim_turn_angle(char *arg0, float *arg1);
@@ -57,10 +61,10 @@ extern int group_count_active_members(int);
 extern char *electric_orb_spawn_pal(char *, char *);
 extern char *yeedil_enemy_spawn_shot(char *, char *, int, float, int, int);
 extern void gfx_start_screen_effect(void);
-extern s32 g_hero_vehicle_mode[] __attribute__((sda));
+extern s32 g_current_game_mode_l20[] __attribute__((sda));
 /* The same word, read through $gp in some places and absolutely in others. */
 extern s32 g_hero_vehicle_mode_gp SDATA(D_L20_001A8F00);
-extern s32 g_boss_timer __attribute__((sda));
+extern s32 g_requested_game_mode_l20 __attribute__((sda));
 extern f32 g_yeedil_boss_scale __attribute__((sda));
 extern f32 g_yeedil_boss_motion_range __attribute__((sda));
 extern f32 g_yeedil_boss_vec[] SDATA(D_L20_001B2040);
@@ -74,19 +78,19 @@ extern f32 g_local_to_world_vec[] SDATA(D_L20_001B20B0);
 extern s32 g_yeedil_boss_flag __attribute__((sda));
 extern s32 g_yeedil_boss_debug_flag __attribute__((sda));
 extern f32 g_yeedil_boss_vectors[] SDATA(D_L20_001B2100);
-extern s32 g_yeedil_boss_state_words[] MACRO_ADDR;
-extern s32 g_hero_timer_trigger_a[] MACRO_ADDR;
-extern s32 g_frame_l20_counter[] __attribute__((sda));
-extern s32 g_yeedil_boss_flags[] MACRO_ADDR;
-extern f32 g_level_shared_float[] MACRO_ADDR;
-extern char * g_yeedil_moby_list_heads[] __attribute__((sda));
-extern char * g_linked_moby_table[] __attribute__((sda));
-extern CameraSystem g_camera_l20_state;
-extern s16 g_yeedil_boss_flag_shorts[];
-extern u8 g_request_l20_queue[];
-extern s32 g_level_mode[];
+extern s32 g_extras_menu_page_l20[] MACRO_ADDR;
+extern s32 g_black_fade_l20[] MACRO_ADDR;
+extern s32 g_level_frame_count_l20[] __attribute__((sda));
+extern s32 g_mode_change_flag_l20[] MACRO_ADDR;
+extern f32 g_death_height_l20[] MACRO_ADDR;
+extern char * g_moby_list_head_l20[] __attribute__((sda));
+extern Cuboid *g_cuboids_l20[] __attribute__((sda));
+extern CameraSystem g_camera_l20;
+extern s16 g_menu_counter_l20[];
+extern RequestQueue g_request_queue_l20;
+extern LevelChunks g_level_chunks_l20;
 extern s32 g_yeedil_boss_words[];
-extern s8 g_effect_color_table[] __attribute__((sda));
+extern Vec4 g_zero_vector_l20 __attribute__((sda));
 /* Lane 3 of the g_yeedil_boss_vectors vector, read absolutely. */
 extern f32 g_yeedil_boss_vector_tail[] MACRO_ADDR;
 
@@ -94,7 +98,7 @@ extern f32 g_yeedil_boss_vector_tail[] MACRO_ADDR;
 void yeedil_boss_update_pal(Moby *self) {
     float scratch[16] __attribute__((aligned(16)));
     YeedilBossVars *vars;
-    int level_mode = g_level_mode[0];
+    int level_mode = g_level_chunks_l20.current;
     int sound_id, state_entered_a, hero_mode, state_entered_b, sound_id_b;
     int saved_mode;
     Moby *hero_moby;
@@ -114,7 +118,7 @@ void yeedil_boss_update_pal(Moby *self) {
                     level_capture_checkpoint_state(scratch, &scratch[4]);
                     g_level_interp_counter = g_level_interp_counter + 1.0f;
                     moby_set_state(self, 1, 0);
-                    saved_mode = g_hero_vehicle_mode[0];
+                    saved_mode = g_current_game_mode_l20[0];
                 } else {
                     saved_mode = g_hero_vehicle_mode_gp;
                 }
@@ -127,8 +131,8 @@ void yeedil_boss_update_pal(Moby *self) {
                     ((s32)self->collision) = self->pclass->collision;
                 }
             }
-            if (g_level_mode[0] == 2) {
-                g_level_shared_float[0] = self->position[2] - 2.0f;
+            if (g_level_chunks_l20.current == 2) {
+                g_death_height_l20[0] = self->position[2] - 2.0f;
             }
         }
         switch (self->state) {
@@ -154,7 +158,7 @@ void yeedil_boss_update_pal(Moby *self) {
             if ((*(s32 *)((char *)sound_slot + 0x88)) != (s32)self || (*(u8 *)((char *)sound_slot + 0x74)) == 0) {
                 vars->sound = PlayMobySound(1, 4, self);
             }
-            if (((char *)vars->linked_moby) != 0) {
+            if ((vars->linked_moby) != 0) {
                 matrix_mul_vec3(scratch, g_local_to_world_vec, self->rot_rows);
                 FastVecAdd(scratch, scratch, self->position);
                 electric_orb_set_position_mode_pal(((char *)vars->linked_moby), (char *)scratch, 1);
@@ -177,13 +181,13 @@ void yeedil_boss_update_pal(Moby *self) {
                     anim_start_blended_pal(self, 6, 0, 0x11);
                 }
                 self->ray_collision = 1;
-                if (((char *)vars->linked_moby) == 0) {
+                if ((vars->linked_moby) == 0) {
                     if (vars->choice != 0) {
                         ((char *)vars->linked_moby) = electric_orb_spawn_pal(self, self->position);
                     }
                 }
             }
-            if (((char *)vars->linked_moby) != 0) {
+            if ((vars->linked_moby) != 0) {
                 matrix_mul_vec3(scratch, g_local_to_world_vec, self->rot_rows);
                 FastVecAdd(scratch, scratch, self->position);
                 electric_orb_set_position_mode_pal(((char *)vars->linked_moby), (char *)scratch, 0);
@@ -214,7 +218,7 @@ void yeedil_boss_update_pal(Moby *self) {
             if (enemy_is_valid_target(self, vars->prey) == 0) {
                 moby_set_state(self, 1, -1);
             } else {
-                if (vars->move.target_distance <= g_yeedil_boss_motion_range || self->state_time >= 0xFBU) {
+                if (vars->move.target_distance <= g_yeedil_boss_motion_range || self->state_time >= 0xFB) {
                     moby_set_state(self, 5, -1);
                 }
             }
@@ -268,14 +272,14 @@ void yeedil_boss_update_pal(Moby *self) {
                 vars->state_delay = 0;
             }
             moby_start_effect_from_entry(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
-            vars->last_frame = g_frame_l20_counter[0];
+            vars->last_frame = g_level_frame_count_l20[0];
             matrix_mul_vec3(scratch, g_yeedil_boss_local_vec, self->rot_rows);
             FastVecAdd(scratch, scratch, self->position);
             for (n = 1; n >= 0; n -= 1) {
                 qcopy(&scratch[4], scratch);
                 vec_add_random_offset(&scratch[4], 1.5f);
                 scratch[2] -= 0.5f;
-                part_spawn_growing_puff_pal((char *)&scratch[4], g_effect_color_table, 0x60309030, 0x107090, 0x25, math_random_float_range(2.0f, 3.0f) * 210000.0f);
+                part_spawn_growing_puff_pal((char *)&scratch[4], (signed char *)&g_zero_vector_l20, 0x60309030, 0x107090, 0x25, math_random_float_range(2.0f, 3.0f) * 210000.0f);
             }
             if (self->seq == self->next_seq && fast_dec_word_timer(&vars->state_delay) != 0) {
                 vars->state_delay = PAL_FRAMES(g_yeedil_boss_state_value);
@@ -296,7 +300,7 @@ void yeedil_boss_update_pal(Moby *self) {
                 vars->blink_delay = math_random_int_range(0xA, 0xF);
             }
             enemy_compute_aim_turn_angle(self, g_hero.motion.pos);
-            if (self->seq == self->next_seq && (self->state_time % 50U) == 0x19) {
+            if (self->seq == self->next_seq && (self->state_time % 50) == 0x19) {
                 yeedil_boss_launch_damage_shot_pal(self);
                 fast_dec_word_timer(&vars->blink_delay);
             }
@@ -311,7 +315,7 @@ void yeedil_boss_update_pal(Moby *self) {
                 }
                 vars->blink_delay = math_random_int_range(0x1E, 0x32);
             }
-            if (self->seq == self->next_seq && (g_frame_l20_counter[0] & 7) == (((s32)self >> 8) & 7)) {
+            if (self->seq == self->next_seq && (g_level_frame_count_l20[0] & 7) == (((s32)self >> 8) & 7)) {
                 enemy_fire_projectile_along_aim_pal(self);
                 fast_dec_word_timer(&vars->blink_delay);
             }
@@ -326,7 +330,7 @@ void yeedil_boss_update_pal(Moby *self) {
                 }
                 vars->blink_delay = math_random_int_range(0xA, 0x14);
             }
-            if (self->seq == self->next_seq && (g_frame_l20_counter[0] & 0x1F) == (((s32)self >> 8) & 0x1F)) {
+            if (self->seq == self->next_seq && (g_level_frame_count_l20[0] & 0x1F) == (((s32)self >> 8) & 0x1F)) {
                 yeedil_boss_fire_lobbed_projectile_pal(self);
                 fast_dec_word_timer(&vars->blink_delay);
             }
@@ -341,7 +345,7 @@ void yeedil_boss_update_pal(Moby *self) {
                 }
                 vars->blink_delay = math_random_int_range(4, 5);
             }
-            if (self->seq == self->next_seq && (g_frame_l20_counter[0] & 0x1F) == (((s32)self >> 8) & 0x1F)) {
+            if (self->seq == self->next_seq && (g_level_frame_count_l20[0] & 0x1F) == (((s32)self >> 8) & 0x1F)) {
                 if (yeedil_boss_launch_group_shot_pal(self) != 0) {
                     fast_dec_word_timer(&vars->blink_delay);
                 } else {
@@ -356,7 +360,7 @@ void yeedil_boss_update_pal(Moby *self) {
             if (flag_set_first_pending(self) != 0 && self->next_seq != 0x11) {
                 anim_start_blended_pal(self, 0x11, 0, 0x11);
             }
-            if ((g_frame_l20_counter[0] & 7) == (((s32)self >> 8) & 7)) {
+            if ((g_level_frame_count_l20[0] & 7) == (((s32)self >> 8) & 7)) {
                 if (g_yeedil_boss_flag != 0) {
                     moby_set_state(self, 0xD, -1);
                 } else if (group_activate_member_along_aim_pal(self) == 0 || group_count_active_members(vars->group_21C) >= 0x15) {
@@ -451,18 +455,18 @@ void yeedil_boss_update_pal(Moby *self) {
                 }
             }
             if (self->seq == 8 && math_is_value_within_step_pal((u8 *)self, 6.0f) != 0) {
-                g_camera_l20_state.shake[0].frames_max = 0;
-                g_camera_l20_state.shake[2].frames = 0x25;
-                g_camera_l20_state.shake[2].amplitude = 0.05f;
+                g_camera_l20.shake[0].frames_max = 0;
+                g_camera_l20.shake[2].frames = 0x25;
+                g_camera_l20.shake[2].amplitude = 0.05f;
             }
             if (self->seq == 9 && math_is_value_within_step_pal((u8 *)self, 30.0f) != 0) {
                 if (vars->hit_count >= 2 || g_hero.state.current == HERO_STATE_SURFACE_HURT) {
                     yeedil_boss_explode_death_pal(self);
                     moby_set_state(self, 3, -1);
                 }
-                g_camera_l20_state.shake[2].amplitude = (f32)((vars->hit_count) + 1) * 0.05f;
-                g_camera_l20_state.shake[0].frames_max = 0;
-                g_camera_l20_state.shake[2].frames = 0x25;
+                g_camera_l20.shake[2].amplitude = (f32)((vars->hit_count) + 1) * 0.05f;
+                g_camera_l20.shake[0].frames_max = 0;
+                g_camera_l20.shake[2].frames = 0x25;
             }
             break;
         }
@@ -471,7 +475,7 @@ void yeedil_boss_update_pal(Moby *self) {
                 if (self->next_seq != 0x15) {
                     anim_start_blended_pal(self, 0x15, 0, 0x8);
                 }
-                list_moby = g_yeedil_moby_list_heads[0];
+                list_moby = g_moby_list_head_l20[0];
                 hero_mode = g_hero_vehicle_mode_gp;
                 if (list_moby != 0) {
                     /* Retail keeps these four in saved registers; with literals cc1 folds the two state
@@ -497,10 +501,10 @@ void yeedil_boss_update_pal(Moby *self) {
                         }
                         list_moby = list_moby->next;
                     } while (list_moby != 0);
-                    hero_mode = g_hero_vehicle_mode[0];
+                    hero_mode = g_current_game_mode_l20[0];
                 }
             } else {
-                hero_mode = g_hero_vehicle_mode[0];
+                hero_mode = g_current_game_mode_l20[0];
             }
             if (hero_mode == 2) {
                 ((s32)self->collision) = 0;
@@ -512,34 +516,34 @@ void yeedil_boss_update_pal(Moby *self) {
             break;
         case 18:
             if (flag_set_first_pending(self) != 0) {
-                g_yeedil_boss_state_words[0] = 0;
+                g_extras_menu_page_l20[0] = 0;
                 game_mode_begin(GAME_MODE_CREDITS, GAME_MODE_COMES_BACK, 0, 0, 0);
             }
-            if (g_hero_vehicle_mode[0] == 0 && g_boss_timer <= 0 && req_push_queue(g_request_l20_queue, 0x1E) != 0) {
-                req_launch_queued(g_request_l20_queue);
+            if (g_current_game_mode_l20[0] == 0 && g_requested_game_mode_l20 <= 0 && req_push_queue(&g_request_queue_l20, 0x1E) != 0) {
+                req_launch_queued(&g_request_queue_l20);
                 moby_set_state(self, 0x13, -1);
             }
             break;
         case 19:
-            if (g_hero_vehicle_mode[0] == 0) {
-                if (g_boss_timer <= 0) {
-                    g_yeedil_boss_flags[0] = 1;
+            if (g_current_game_mode_l20[0] == 0) {
+                if (g_requested_game_mode_l20 <= 0) {
+                    g_mode_change_flag_l20[0] = 1;
                     game_mode_begin(GAME_MODE_CREDITS, GAME_MODE_COMES_BACK, 0, 0, 0);
                     moby_set_state(self, 0x14, -1);
                 }
-                if (g_hero_vehicle_mode[0] == 0) {
+                if (g_current_game_mode_l20[0] == 0) {
                     gfx_add_draw_callback_third(gfx_start_screen_effect, self);
                 }
             }
             break;
         case 20:
-            if (g_hero_vehicle_mode[0] == 0 && g_boss_timer <= 0 && req_push_queue(g_request_l20_queue, 0x1F) != 0) {
-                req_launch_queued(g_request_l20_queue);
+            if (g_current_game_mode_l20[0] == 0 && g_requested_game_mode_l20 <= 0 && req_push_queue(&g_request_queue_l20, 0x1F) != 0) {
+                req_launch_queued(&g_request_queue_l20);
                 moby_set_state(self, 0x15, -1);
             }
             break;
         case 21:
-            if (g_hero_vehicle_mode[0] == 0 && g_boss_timer <= 0) {
+            if (g_current_game_mode_l20[0] == 0 && g_requested_game_mode_l20 <= 0) {
                 int a, b;
                 moby_set_state(self, 0x16, -1);
                 a = GetLocalizedString(0x1B2C);
@@ -550,15 +554,15 @@ void yeedil_boss_update_pal(Moby *self) {
             }
             break;
         case 22:
-            g_hero_timer_trigger_a[0] = 0;
-            if (g_yeedil_boss_flag_shorts[0] == 1) {
+            g_black_fade_l20[0] = 0;
+            if (g_menu_counter_l20[0] == 1) {
                 cutscene_start_scene();
                 moby_set_state(self, 0x17, -1);
             } else {
-                char *t;
+                Cuboid *t;
                 level_clear_first_table_entry();
-                t = g_linked_moby_table[0] + (vars->cuboid << 7);
-                level_capture_checkpoint_state(t + 0x30, t + 0x70);
+                t = &g_cuboids_l20[0][vars->cuboid];
+                level_capture_checkpoint_state(t->position, t->rotation);
                 g_yeedil_boss_words[0] = 0;
                 hero_record_play_counters_pal();
             }
@@ -569,14 +573,14 @@ void yeedil_boss_update_pal(Moby *self) {
             if (state_entered_b != 0) {
                 f32 mag = math_random_float_range(5.0f, 15.0f);
                 f32 ang = math_random_angle();
-                char *target;
+                Cuboid *target;
                 f32 y;
                 vars->aim_offset_x = FastCos(ang) * mag;
                 y = FastSin(ang) * mag;
-                target = g_linked_moby_table[0] + (vars->path_index << 7);
+                target = &g_cuboids_l20[0][vars->path_index];
                 vars->unk_17D8 = 0;
                 vars->offset_y = y;
-                FastVecAdd(move_target, move_target, target + 0x30);
+                FastVecAdd(move_target, move_target, target->position);
                 if (self->next_seq != 2) {
                     anim_start_blended_pal(self, 2, 0, 0x11);
                 }

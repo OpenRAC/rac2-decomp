@@ -2,18 +2,17 @@
 #include "pal_units.h"
 #include "pvars/notak_path_gunner.h"
 #include "structs/moby.h"
+#include "structs/voice.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
 
 extern float MobySpringTurn(void *, float, float, float, float, void *);
-extern char g_effect_target_records[];
 
 /* Steps the follower's weight toward its goal and blends the state vectors; returns 1 on arrival. */
 int actor_move_toward_goal_pal(Moby *object, float accel, float max_speed, float turn_yaw, float damping)
 {
-    char *record;
     float distance;
     float speed_now;
     NotakPathGunnerVars *state = object->pvars;
@@ -27,9 +26,8 @@ int actor_move_toward_goal_pal(Moby *object, float accel, float max_speed, float
     FastVecSub(to_goal, state->goal, object->position);
     distance = FastVecLength(to_goal);
     speed_now = FastVecLength(state->movement);
-    record = g_effect_target_records + state->sound * 0x70;
     stop_ratio = speed_now / accel_step;
-    if (*(char **)(record + 0x88) != object || *(unsigned char *)(record + 0x74) == 0)
+    if (g_sound_state.voices[state->sound].moby != object || g_sound_state.voices[state->sound].state == 0)
         state->sound = PlayMobySound(0, 4, object);
     if (distance < speed_now * stop_ratio) {
         speed_now -= accel_step;

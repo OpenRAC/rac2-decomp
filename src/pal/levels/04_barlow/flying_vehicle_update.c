@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -11,8 +12,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern Moby *g_moby_l04_pool MACRO_ADDR;
-extern char *g_route_path_table[];
+extern Moby *g_moby_pool_start_l04 MACRO_ADDR;
+extern LevelPath *g_paths_l04[];
 extern int moby_step_controller_pal(void *, void *, float);
 extern float MobySpringTurn(void *, float, float, float, float, void *);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
@@ -31,7 +32,7 @@ void flying_vehicle_update_pal(Moby *moby)
  int angle;
  qcopy(oldpos, moby->position);
  qcopy(oldrot, moby->rot);
- entry = (char *)&g_moby_l04_pool[state->pilot];
+ entry = (char *)&g_moby_pool_start_l04[state->pilot];
  switch (moby->state) {
  case 0: {
   state->blocks.move = ((char *)&state->move.radius);
@@ -49,7 +50,7 @@ void flying_vehicle_update_pal(Moby *moby)
   state->move.gravity = 0;
   state->move.turn_accel = 0;
   state->move.max_turn_speed = 0;
-  moby->rot[2] = fast_arc_tan(*(float *)(g_route_path_table[state->path] + 0x20) - moby->position[0], *(float *)(g_route_path_table[state->path] + 0x24) - moby->position[1]);
+  moby->rot[2] = fast_arc_tan(g_paths_l04[state->path]->points[1].x - moby->position[0], g_paths_l04[state->path]->points[1].y - moby->position[1]);
   state->angle_1A8 = math_random_angle();
   state->angle_1AC = math_random_angle();
   state->angle_1C0 = math_random_angle();
@@ -60,40 +61,40 @@ void flying_vehicle_update_pal(Moby *moby)
  }
  case 2:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
-  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[state->path] + 0x20) - moby->position[0], *(float *)(g_route_path_table[state->path] + 0x24) - moby->position[1]); moby_step_controller_pal(moby, moby->position, heading);}
+  else {float heading = fast_arc_tan(g_paths_l04[state->path]->points[1].x - moby->position[0], g_paths_l04[state->path]->points[1].y - moby->position[1]); moby_step_controller_pal(moby, moby->position, heading);}
   break;
  case 4:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 5, -1);}
   else if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_194)) moby_set_state(moby, 5, -1);
-  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[state->path] + 0x10) - moby->position[0], *(float *)(g_route_path_table[state->path] + 0x14) - moby->position[1]); MobySpringTurn(moby, heading, PAL_ACCEL(DEG_PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))), &state->turn_velocity);}
+  else {float heading = fast_arc_tan(g_paths_l04[state->path]->points[0].x - moby->position[0], g_paths_l04[state->path]->points[0].y - moby->position[1]); MobySpringTurn(moby, heading, PAL_ACCEL(DEG_PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))), &state->turn_velocity);}
   break;
  case 3:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
   else if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_190)) moby_set_state(moby, 6, -1);
-  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[state->path] + 0x20) - moby->position[0], *(float *)(g_route_path_table[state->path] + 0x24) - moby->position[1]); MobySpringTurn(moby, heading, PAL_ACCEL(DEG_PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))), &state->turn_velocity);}
+  else {float heading = fast_arc_tan(g_paths_l04[state->path]->points[1].x - moby->position[0], g_paths_l04[state->path]->points[1].y - moby->position[1]); MobySpringTurn(moby, heading, PAL_ACCEL(DEG_PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))), &state->turn_velocity);}
   break;
  case 6:
   qcopy(temp, entry->position);
   if (vec_distance_xy(entry->position, g_hero.motion.pos) < 2.0f && g_hero.ground_moby != moby) break;
   qcopy(moby->position, state->start_position);
-  moby_l01_turn_toward_target_pal(moby, g_route_path_table[state->path] + 0x20);
+  moby_l01_turn_toward_target_pal(moby, (char *)&g_paths_l04[state->path]->points[1].x);
   qcopy(state->start_position, moby->position);
-  if (vec_distance_xy(moby->position, g_route_path_table[state->path] + 0x20) <= 0.5f) {
+  if (vec_distance_xy(moby->position, (char *)&g_paths_l04[state->path]->points[1].x) <= 0.5f) {
    moby_set_state(moby, 4, -1);
-   path_set_follower_nodes(moby, g_route_path_table[state->path], 0, 1);
+   path_set_follower_nodes(moby, g_paths_l04[state->path], 0, 1);
   }
   break;
  case 5:
   qcopy(temp, entry->position);
   if (vec_distance_xy(entry->position, g_hero.motion.pos) < 2.0f && g_hero.ground_moby != moby) break;
   qcopy(moby->position, state->start_position);
-  moby_l01_turn_toward_target_pal(moby, g_route_path_table[state->path] + 0x10);
+  moby_l01_turn_toward_target_pal(moby, (char *)g_paths_l04[state->path]->points);
   qcopy(state->start_position, moby->position);
-  if (vec_distance_xy(moby->position, g_route_path_table[state->path] + 0x10) <= 0.5f) {
+  if (vec_distance_xy(moby->position, (char *)g_paths_l04[state->path]->points) <= 0.5f) {
    moby_set_state(moby, 3, -1);
    PlayMobySound(1, 0, moby);
    moby_set_flag_bit(entry, 0);
-   path_set_follower_nodes(moby, g_route_path_table[state->path], 1, 0);
+   path_set_follower_nodes(moby, g_paths_l04[state->path], 1, 0);
   }
   break;
  }

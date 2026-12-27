@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "globals/effect_params_entry.h"
@@ -54,7 +55,7 @@ int StartAttachedEffect_pal(Moby *self, int index, int arg)
     int result = 1, alternate;
     int i, r, g, b;
     char *p;
-    float *health;
+    TargetInfo *health;
     if (!kind) kind = index;
     if (!(g_weapon_mods_owned[kind] & 8)) return result;
     alternate = 0;
@@ -64,7 +65,7 @@ int StartAttachedEffect_pal(Moby *self, int index, int arg)
     if ((signed char)self->state < 0) return 1;
     if (!self->collision) return 1;
     health = moby_get_target_info(self);
-    if (!health || *health <= 0.0f) return 1;
+    if (!health || health->health <= 0.0f) return 1;
     if (part_find_effect_slot_by_object(self) != -1) return 1;
     for (i = 0; i < 30; i++) {
         EffectSlot *slot;

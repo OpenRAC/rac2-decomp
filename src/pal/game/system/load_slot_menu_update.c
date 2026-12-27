@@ -78,9 +78,9 @@ int load_slot_menu_update_pal(SaveMenu *menu)
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0);
         else {
-            int value = g_menu_system.current->back;
+            MenuPage *value = g_menu_system.current->back;
             int status;
-            if (value != 0)
+            if ((int)value != 0)
                 g_menu_system.next = value;
             else if (g_menu_system.close_locked == 0) {
                 status = -1;

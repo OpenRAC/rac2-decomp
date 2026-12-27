@@ -6,9 +6,9 @@
 
 #include "pvars/armed_enemy.h"
 #include "structs/moby.h"
-extern u16 *g_entity_group_lists[];
+extern u16 *g_moby_group_lists_l02[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
-extern int g_group_max_index __attribute__((sda));
+extern int g_moby_group_count_l02 __attribute__((sda));
 extern float g_enemy_aim_range __attribute__((sda));
 extern float g_enemy_l02_aim_cone_degrees __attribute__((sda));
 extern float g_enemy_turn_angle_degrees __attribute__((sda));
@@ -26,9 +26,9 @@ int AimAtGroupEntityInConeL02_pal(Moby *self) {
 
     if (state->group == -1)
         return 0;
-    for (entry = g_entity_group_lists[state->group];
-         (state->group & 0xFF) != 0xFF && state->group <= g_group_max_index && entry != 0 &&
-         ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_entity_group_lists[state->group]);
+    for (entry = g_moby_group_lists_l02[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l02 && entry != 0 &&
+         ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l02[state->group]);
          entry++) {
         e = (char *)D_L02_001B359C_1[0] + ((*entry & 0x7FFF) << 8);
         if (e == 0)

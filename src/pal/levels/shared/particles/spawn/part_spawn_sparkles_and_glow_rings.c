@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -6,8 +7,8 @@
 #include "game/particles.h"
 
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
-extern Vec4 g_camera_l01_position;
-extern int g_oozla_intro_stage;
+extern CameraSystem g_camera_l01;
+extern int g_level_frame_count_l01;
 extern int ref_L01_003CEB00_0;
 extern float g_sparkle_l01_speed_min __attribute__((sda));
 extern float g_sparkle_l01_speed_max __attribute__((sda));
@@ -48,7 +49,7 @@ void part_spawn_sparkles_and_glow_rings_pal(Moby *moby)
             part_spawn_hero_relative(pos, velocity, g_sparkle_trail_particle_sprite, trail_alpha, random_value & 255, 0, g_sparkle_trail_particle_size);
         }
     }
-    FastVecSub(dir, &g_camera_l01_position, pos);
+    FastVecSub(dir, g_camera_l01.pos, pos);
     vec_scale_to_length(dir, dir, -0.3f);
     vec_scale_to_length(step, dir, 0.1f);
     FastVecAdd(dir, dir, pos);
@@ -57,7 +58,7 @@ void part_spawn_sparkles_and_glow_rings_pal(Moby *moby)
         unsigned char final_alpha;
         float t = IntToFloat(212 - PAL_FRAMES((ref_L01_003CEB00_0 + i * 20) & 255));
         color = FastTweenColor(g_sparkle_ring_color_start, g_sparkle_ring_color_end, math_fabs(0.5f - t * (1.0f / 212.0f)));
-        ring_alpha = *(unsigned char *)&g_oozla_intro_stage;
+        ring_alpha = *(unsigned char *)&g_level_frame_count_l01;
         if (i & 2)
             ring_alpha = ring_alpha * 2;
         if (i & 1)

@@ -3,13 +3,13 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "moby_classes.h"
 #include "globals/projectile_hit_info.h"
 
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern u8 g_unused_level_byte __attribute__((sda));
 typedef struct {
     float vel[4];
     int life;
@@ -17,8 +17,6 @@ typedef struct {
     int f18;
     float scale;
 } TrailVars;
-extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
-extern f32 g_space_ship_param_y __attribute__((sda));
 
 /* Spawns a short-lived trail particle at a position, moving along a velocity and facing the camera. (PAL) */
 Moby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
@@ -29,7 +27,7 @@ Moby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
     TrailVars *vars;
 
     gravity_get_up_direction(pos, ref, 1);
-    moby = CreateMoby(0xF5D);
+    moby = CreateMoby(MOBY_CLASS_TIMED_RECORD);
     if (moby != 0) {
         vars = moby->pvars;
         vars->scale = *scale;
@@ -51,9 +49,6 @@ Moby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
     return moby;
 }
 
-extern s32 g_trigger_event_list_head __attribute__((sda));
-extern s32 g_trigger_event_flag __attribute__((sda));
-extern s32 g_unused_l22_level_word __attribute__((sda));
 extern ProjectileHitInfo g_projectile_hit_info;
 extern void part_start_random_scale_effect_pal(void *, s32, s32);
 
@@ -72,7 +67,7 @@ void projectile_check_hit_explode_pal(Moby *moby, u8 *prev_pos) {
     if (target == 0) {
         return;
     }
-    if (target->oclass == 0xEDD || target->oclass == 0xE0B) {
+    if (target->oclass == MOBY_CLASS_FLYING_ENEMY_3 || target->oclass == MOBY_CLASS_SPACE_SHIP) {
         return;
     }
     if (target == g_hero.moby && !(vars->damage < 50.0f)) {

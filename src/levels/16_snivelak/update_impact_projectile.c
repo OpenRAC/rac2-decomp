@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "pvars/impact_projectile.h"
 #include "structs/moby.h"
@@ -11,8 +12,8 @@
 extern float g_rotation_step_degrees __attribute__((sda));
 extern int g_ground_effect_texture_a __attribute__((sda));
 extern int g_ground_effect_texture_b __attribute__((sda));
-extern char *g_aim_target_moby[];
-extern char g_particle_template[] __attribute__((sda));
+extern CollisionHit g_collision_hit_l16;
+extern Vec4 g_zero_vector_l16 __attribute__((sda));
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern void gfx_draw_two_layered_sprites(void *);
@@ -38,7 +39,7 @@ void UpdateImpactProjectile(Moby *object)
         *(unsigned short *)(collision + 0x1A) = (u16)object->oclass;
         if ((CollLine(object->position, position, 0, object, collision) ||
              coll_test_point(object->position, 0, object, 0.3f)) &&
-             (g_aim_target_moby[0] == 0 || g_aim_target_moby[0] != state->owner)) {
+             ((char *)g_collision_hit_l16.moby == 0 || (char *)g_collision_hit_l16.moby != state->owner)) {
             coll_sweep_from_object(object, object->position, 0.6f, 0x10001, state->damage, 0.0f, 0, 1, 0);
             moby_set_state(object, 1, -1);
             return;
@@ -49,8 +50,8 @@ void UpdateImpactProjectile(Moby *object)
         break;
     case 1:
         size = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(object->position, 15, size * 0.3f, size, g_ground_effect_texture_a, 0, 10, g_particle_template, 0.0f, 0);
-        part_spawn_ground_effect(object->position, 15, size * 0.04f, size * 0.4f, g_ground_effect_texture_b, 1, -10, g_particle_template, 0.0f, 0);
+        part_spawn_ground_effect(object->position, 15, size * 0.3f, size, g_ground_effect_texture_a, 0, 10, &g_zero_vector_l16, 0.0f, 0);
+        part_spawn_ground_effect(object->position, 15, size * 0.04f, size * 0.4f, g_ground_effect_texture_b, 1, -10, &g_zero_vector_l16, 0.0f, 0);
         DeleteMoby(object);
         return;
     }

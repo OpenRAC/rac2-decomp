@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -10,9 +11,6 @@
 
 /* EE argument banks preserve position/count/velocity/color/flags and four floats. */
 
-extern GateArmFlags g_gate_arm_flags;
-
-extern void part_spawn_debris_mask(char *, int, void *, int, float, float, float, float);
 extern int func_32E728(float);
 extern int func_35A620(int);
 extern void object_start_tumble(char *);
@@ -20,7 +18,7 @@ extern void object_start_tumble(char *);
 void object_start_tumble(char *a0);
 
 extern char g_str_actor_hit_debug[];
-extern char g_hero_l06_position[];
+extern CameraSystem g_camera_l06;
 extern void STUB_printf(const char *, ...);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
@@ -93,7 +91,7 @@ void actor_init_and_check_hits_pal(Moby *moby)
             B(0x4A) = FloatToInt(24.0f);
         }
     }
-    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_hero_l06_position) < 24.0f) {
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_camera_l06.pos) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 0x16;
     }
@@ -124,7 +122,6 @@ void actor_init_and_check_hits_pal(Moby *moby)
 
 /* Turns the actor toward its target and keeps the two angles it stores at +0x470 and
    +0x474 of its state; returns 1 when the actor's state changed. */
-extern char g_hero_l06_position[];
 extern int func_35A620(int);
 extern int func_32E728(float);
 /* The object runs through five states. The dispatch reads the level's own jump table (five

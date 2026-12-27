@@ -12,7 +12,7 @@
 #include "game/collision.h"
 #include "game/hero.h"
 #include "game/render.h"
-extern int g_enemy_ai_frozen;
+extern int g_hollow_world_alt;
 extern void smasher_robot_update_aim_and_init(char *);
 extern char *arena_get_center_point(int);
 extern int arena_is_point_in_polygon(int, void *);
@@ -36,11 +36,11 @@ void smasher_robot_update(Moby *object)
     int result, i;
     float *rotation;
     if (object->state == 1) return;
-    if (state->can_turn && !g_enemy_ai_frozen &&
+    if (state->can_turn && !g_hollow_world_alt &&
         object->state != 11 && object->state != 10) return;
     smasher_robot_update_aim_and_init(object);
     if (object->state == 1) return;
-    if (state->can_turn && !g_enemy_ai_frozen) return;
+    if (state->can_turn && !g_hollow_world_alt) return;
     if (state->alert_kind == 0) {
         state->target_moby = 0;
         if (object->behavior == 4) {
@@ -50,7 +50,7 @@ void smasher_robot_update(Moby *object)
             } else if (object->next_seq != 3) anim_start_blended(object, 3, 0, 10);
         }
     }
-    if ((char *)state->target_moby) vec_copy(target, (char *)state->target_moby + 0x10);
+    if (state->target_moby) vec_copy(target, (char *)state->target_moby + 0x10);
     else vec_copy(target, &g_hero.motion);
     if (state->can_turn) {
         FastVecSub(direction, target, object->position);

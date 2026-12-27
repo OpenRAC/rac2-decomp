@@ -16,7 +16,7 @@ extern void path_init_bounds(char *);
 extern int path_is_hero_near_point(char *);
 extern float path_update_progress(char *);
 extern void path_update_hero_heading(char *);
-extern int g_frame_l02_counter __attribute__((sda));
+extern int g_level_frame_count_l02 __attribute__((sda));
 
 /* The actor's state machine (byte at +0x20): 0 prepares it, 1 waits for the target to come within
    range on its own frame of eight, 2 follows the pad until the state asks to restart. */
@@ -39,7 +39,7 @@ void path_l02_follower_update(Moby *actor) {
         moby_set_state(actor, 1, -1);
         return;
     case 1:
-        if ((g_frame_l02_counter & 7) == (((int)actor >> 8) & 7)) {
+        if ((g_level_frame_count_l02 & 7) == (((int)actor >> 8) & 7)) {
             if (path_is_hero_near_point(actor)) {
                 moby_set_state(actor, 2, -1);
                 state->unk_034 = 0;

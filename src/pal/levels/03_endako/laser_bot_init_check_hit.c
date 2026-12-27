@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
@@ -19,16 +21,16 @@ extern void *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,i
 extern void part_spawn_masked_debris_pal(void *,int,void *,float,float,float,float,u8);
 extern void value_set_entry_by_index_pal(int,int);
 extern void SetDeathBits_pal(void *,int,int);
-extern u8 *g_path_l03_entry_table[] NOT_SDA;
+extern LevelPath *g_paths_l03[] NOT_SDA;
 extern float g_robot_speed_scale __attribute__((sda));
 extern float g_robot_turn_scale __attribute__((sda));
 extern float g_laser_bot_damage_scale __attribute__((sda));
 extern float g_laser_bot_beam_point[4] SDATA(D_L03_001B1C30) __attribute__((sda));
 extern int g_bot_hit_count[] NOT_SDA __attribute__((sda));
 extern int g_bot_hit_count_gp SDATA(D_L03_001A9044) __attribute__((sda));
-extern int g_bot_hit_flag[] __attribute__((sda));
+extern int g_scene_trigger_flag_l03[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern float g_camera_pose_buffer[] NOT_SDA;
+extern CameraSystem g_camera_l03 NOT_SDA;
 typedef struct {
     u8 pad0[0x20];
     float f20;
@@ -109,7 +111,7 @@ void laser_bot_init_check_hit_pal(Moby *moby) {
                 DeleteMoby(moby);
                 return;
             }
-            qcopy(moby->position,g_path_l03_entry_table[path_index]+16);
+            qcopy(moby->position,(unsigned char *)g_paths_l03[path_index]->points);
             state->f148|=0x210;
             state->f32C=1;
             if(state->f28C) {
@@ -166,7 +168,7 @@ void laser_bot_init_check_hit_pal(Moby *moby) {
                 g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index_pal(0x1233,-1);
-                g_bot_hit_flag[0]=1;
+                g_scene_trigger_flag_l03[0]=1;
             }
         }
         PlayMobySound(3,0,moby);
@@ -178,7 +180,7 @@ void laser_bot_init_check_hit_pal(Moby *moby) {
         DeleteMoby(moby);
         return;
     }
-    if(moby->in_view && fast_vec_dist(moby->position,g_camera_pose_buffer)<24) {
+    if(moby->in_view && fast_vec_dist(moby->position,g_camera_l03.pos)<24) {
         moby_update_ground_check(moby);
         moby->shadow_range=22;
     }

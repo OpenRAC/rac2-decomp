@@ -12,7 +12,7 @@
  * reload the cursor, and the packet stores stay ordered ahead of its final read. */
 extern int g_loaded_vu1_program;
 extern unsigned short g_font_vu_state_size __attribute__((section(".data")));
-extern char g_font_vu_program[], g_camera_eye_state[], g_view_params[];
+extern char g_font_vu_program[], g_camera_eye[], g_view_params[];
 extern int *g_dma_packet_cursor;
 extern float g_font_vu_offset __attribute__((sda));
 extern void gfx_append_fixed_dma_block_tags(void);
@@ -26,14 +26,14 @@ void font_queue_vu_state(void) {
     int *write_ptr;
 
     set_scale_matrix(matrix, 1024.0f);
-    camera_eye = g_camera_eye_state;
+    camera_eye = g_camera_eye;
     FastVecScale(&matrix[12], camera_eye, -1024.0f);
     matrix[15] = 1.0f;
     if (g_loaded_vu1_program != VU_PROGRAM_TEXT) {
         VU1_addDataRef(g_font_vu_program, g_font_vu_state_size);
         g_loaded_vu1_program = VU_PROGRAM_TEXT;
     }
-    *(int *)((char *)g_dma_packet_cursor) = DMA_CNT(0);
+    *(int *)(g_dma_packet_cursor) = DMA_CNT(0);
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0x11000000;
     *(int *)((char *)g_dma_packet_cursor + 0xC) = 0x01000404;

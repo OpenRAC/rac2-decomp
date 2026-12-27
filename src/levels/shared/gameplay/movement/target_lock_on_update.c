@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -19,8 +20,8 @@
 
 extern TargetLockAimAngles g_target_lock_aim_angles;
 extern HeroEase g_hero_joint_eases[];
-extern Vec4 g_camera_l00_position, g_cam_follow_matrix;
-extern CollisionHit g_collision_result;
+extern CameraSystem g_camera_l00;
+extern CollisionHit g_collision_hit_l00;
 typedef struct {
     unsigned char *target;
     short targetId, delay;
@@ -68,7 +69,7 @@ void target_lock_on_update(Moby *object,AimState *state)
     range=g_target_lock_range; cone=g_target_lock_cone;
     g_target_lock_range=35.0f;
     if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
-        qcopy(&state->origin,&g_camera_l00_position); qcopy(&origin,&g_camera_l00_position);
+        qcopy(&state->origin,(Vec4 *)g_camera_l00.pos); qcopy(&origin,(Vec4 *)g_camera_l00.pos);
         g_target_lock_cone=DEG(6); angle=DEG(5);
         if (!state->special) state->target=0;
         state->special=1;
@@ -94,7 +95,7 @@ void target_lock_on_update(Moby *object,AimState *state)
         } else g_hero.aim_target=old;
     }
     if (state->mode==1 && !g_hero.item_near_wall && !state->delay && !g_target_lock_disabled && !g_hero.move_lock_timer) {
-        qcopy(&direction,&g_cam_follow_matrix);
+        qcopy(&direction,(Vec4 *)g_camera_l00.matrix[0]);
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) direction.f[2]=0;
         FastVecScale(&state->direction,&direction,1.0f);
         candidate=SelectCurrentOrPreferredTarget(&origin,&direction,angle,cone,range,DEG(45),DEG(35),state->target);
@@ -102,11 +103,11 @@ void target_lock_on_update(Moby *object,AimState *state)
             vec_scale_to_length(&temp,&direction,g_target_lock_range);
             FastVecAdd(&temp,&temp,&origin);
             if (CollLine(&origin,&temp,0,g_hero.moby,0)) {
-                Moby *hit=g_collision_result.moby;
+                Moby *hit=g_collision_hit_l00.moby;
                 if (hit && hit->state!=MOBY_FREE && hit->state!=MOBY_DELETED && hit->oclass==MOBY_CLASS_RECEIVER_BOT) {
                     entry=hit->pvars;
                     if ((*(unsigned char *)((u8 *)entry + 0x3b1)&0x80) && (*(float *)((u8 *)entry + 0x3e4)==0.0f || vec_distance_xy(&origin,object->position)<*(float *)((u8 *)entry + 0x3e4)))
-                        candidate=g_collision_result.moby;
+                        candidate=g_collision_hit_l00.moby;
                 }
             }
         }
@@ -136,7 +137,7 @@ void target_lock_on_update(Moby *object,AimState *state)
     }
     if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) hud_add_moby_marker(object,1.0f,0x600fff0f,0,38,0.0f,-1,90.0f,4);
     if (state->target) {
-        float opacity=math_fabs(0.9f-fast_vec_dist(&g_camera_l00_position,&target)*0.006666667f*0.65f);
+        float opacity=math_fabs(0.9f-fast_vec_dist((Vec4 *)g_camera_l00.pos,&target)*0.006666667f*0.65f);
         hud_add_moby_marker(object,opacity,0xff0fff0f,&target,38,0.0f,-1,90.0f,4);
         FastVecSub(&state->direction,&target,&state->origin);
         vec_scale_to_length(&state->direction,&state->direction,1.0f);

@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -18,116 +21,32 @@ extern void math_store_angle_update_result(struct Moby *object, void *angle, int
 extern void matrix_from_basis_rows(void *, void *);
 extern void vec_set_length_xy(void *, void *, float);
 
-typedef struct {
-    unsigned char pad0[128];
-    Vec4 pos;
-    Vec4 rot;
-    unsigned char pada0[96];
-    Vec4 f100;
-    unsigned char pad110[64];
-    Vec4 f150;
-    Vec4 f160;
-    unsigned char pad170[52];
-    float f1a4;
-    unsigned char pad1a8[110];
-    short f216;
-    unsigned char pad218[14];
-    short f226;
-    unsigned char pad228[276];
-    int ground_platform;
-    unsigned char pad340[14];
-    short platform_timer;
-    Vec4 f350;
-    Vec4 f360;
-    Vec4 f370;
-    unsigned char pad380[16];
-    Vec4 platform_delta;
-    int platform;
-    int platform_flags;
-    unsigned char pad3a8[424];
-    Vec4 ledge_offset;
-    unsigned char pad560[20];
-    float ledge_angle;
-    unsigned char pad578[16];
-    int ledge_platform;
-    unsigned char pad58c[7428];
-    int f2290;
-    int state;
-    unsigned char pad2298[4];
-    int state2;
-    unsigned char pad22a0[21];
-    unsigned char f22b5;
-} Hero4140;
-extern Hero4140 g_hero_state_platform_view;
-typedef struct {
-    unsigned char pad0[60];
-    int flags;
-} PlatformObject;
-
-#ifndef RAC2_T_V4_F6A70B950
-#define RAC2_T_V4_F6A70B950
-#endif
+extern Hero g_hero_state_platform_view;
 
 extern char g_hero_state_object_view[];
 
-
-#ifndef RAC2_T_V4_FE23FE324
-#define RAC2_T_V4_FE23FE324
-#endif
-
 extern char g_hero_state_height_offset_view[];
-
 
 extern char g_hero_state_vector_view[];
 
             /* 0x00189E20 */
 
-#ifndef RAC2_T_V4_FC186F630
-#define RAC2_T_V4_FC186F630
-#endif
-
 extern unsigned char g_hero_state_transition_view[];
-
 
 extern unsigned char g_hero_state_basis_view[];
 
-
 extern char g_hero_state_height_scale_view[];
-
-
-#ifndef RAC2_T_V4_FD337D953
-#define RAC2_T_V4_FD337D953
-#endif
 
 extern char g_hero_state_sideways_scale_view[];
 
-
-#ifndef RAC2_T_PERSISTENT_F882F1178
-#define RAC2_T_PERSISTENT_F882F1178
-typedef struct {
-    unsigned char pad0[4960];
-    void *p1360;
-    void *p1364;
-    void *p1368;
-    unsigned char pad1[4512];
-    float f250C;
-    float f2510;
-    float f2514;
-} Persistent;
-#endif
-
-#ifndef RAC2_T_NODE_F882F1178
-#define RAC2_T_NODE_F882F1178
 typedef struct {
     unsigned char pad[120];
     int field120;
 } Node;
-#endif
 
-extern Persistent g_hero_state_record;
+extern Hero g_hero_state_record;
 
-extern int g_game_l00_mode __attribute__((sda));
-
+extern int g_current_game_mode_l00 __attribute__((sda));
 
 /* Dispatches on one byte of a fixed global table: when it is zero it copies a 16-byte block from the second argument to the first and then accumulates two table-derived floats, each scaled by the third argument, into the first two words of that block; when it is 1 or 2 it builds a 16-byte vector from two table-derived values and a zero, fills two 64-byte matrices through helper routines, composes them into a vector and passes that vector with the two pointers to a closing routine. */
 /* Moves a point sideways, by the distance given, relative to the current camera or view mode. */
@@ -236,12 +155,11 @@ float cam_get_view_space_vector_length(char *vec)
     return vec_length_xy(result);
 }
 
-
 /* Returns the height part of a vector after turning it into the current view mode space. */
 float cam_get_view_space_height(char *in)
 {
-    char *hero_base = (char *)&g_hero_state_record;
-    int view_mode = *(unsigned char *)(hero_base + 0x22C3);
+    Hero *hero_base = &g_hero_state_record;
+    int view_mode = hero_base->gravity_mode;
     float rotated[4];
 
     if (view_mode == 0)
@@ -250,16 +168,15 @@ float cam_get_view_space_height(char *in)
         return 0.0f;
     if (view_mode >= 3)
         return 0.0f;
-    matrix_mul_vec3(rotated, in, hero_base + 64);
+    matrix_mul_vec3(rotated, in, hero_base->inv_rot_matrix);
     return rotated[2];
 }
-
 
 /* Copies a vector into view space, sets its height to the given value, and turns it back. */
 void cam_set_view_space_height(VecQuad *dst, VecQuad *src, float k)
 {
-    char *hero_base = (char *)&g_hero_state_record;
-    int view_mode = *(unsigned char *)(hero_base + 0x22C3);
+    Hero *hero_base = &g_hero_state_record;
+    int view_mode = hero_base->gravity_mode;
 
     if (view_mode == 0) {
         *dst = *src;
@@ -270,7 +187,7 @@ void cam_set_view_space_height(VecQuad *dst, VecQuad *src, float k)
         return;
     if (view_mode >= 3)
         return;
-    transform_vector(dst, src, hero_base + 64);
+    transform_vector(dst, src, hero_base->inv_rot_matrix);
     ((float *)dst)[2] = k;
     transform_vector(dst, dst, hero_base);
 }
@@ -295,19 +212,19 @@ void cam_set_view_space_vector_length(char *vec, int source, float length)
         return;
     transform_vector(vec, source, (char *)hero_base + 0x40);
     vec_set_length_xy(vec, vec, saved_length);
-    transform_vector(vec, vec, (char *)hero_base);
+    transform_vector(vec, vec, hero_base);
 }
 
 /* Flag-gated record update: copies 16 bytes src->dst and scales dst+8 by k when a byte flag is zero, otherwise runs two helper calls with DATA0+64 and DATA0 offsets and scales the same field between them. */
 /* Scales the height part of a vector in view space, then turns it back to world space. */
-void cam_scale_view_space_height(char *dst, char *src, float k)
+void cam_scale_view_space_height(float *dst, char *src, float k)
 {
     char *hero_base = g_hero_state_height_scale_view;
     int view_mode = *(unsigned char *)(hero_base + 0x22C3);
 
     if (view_mode == 0) {
         vec_copy(dst, src);
-        *(float *)(dst + 8) = *(float *)(dst + 8) * k;
+        dst[2] = dst[2] * k;
         return;
     }
     if (view_mode < 0)
@@ -315,7 +232,7 @@ void cam_scale_view_space_height(char *dst, char *src, float k)
     if (view_mode >= 3)
         return;
     transform_vector(dst, src, hero_base + 64);
-    *(float *)(dst + 8) = *(float *)(dst + 8) * k;
+    dst[2] = dst[2] * k;
     transform_vector(dst, dst, hero_base);
 }
 
@@ -342,17 +259,13 @@ void cam_scale_view_space_sideways(float *dst, void *src, float scale)
 
 }
 
-
 #ifndef RAC2_T_ENTRY_262570
 #define RAC2_T_ENTRY_262570
 #endif
 
 extern unsigned char g_weapon_ammo_type_table[];
 
-
 extern int g_weapon_ammo_counts[];
-
-extern int g_weapon_slot;
 
 /* Spends the given amount of ammo for a weapon slot if there is enough. Returns 1 on success and 0 if there is not enough. */
 int weapon_spend_ammo(int slot_index, int cost)
@@ -363,10 +276,10 @@ int weapon_spend_ammo(int slot_index, int cost)
     int current;
 
     if (slot == -1)
-        slot = g_weapon_slot;
+        slot = g_hero.items[0].item_id;
     type_index = g_weapon_ammo_type_table[slot];
 
-    entry = (WeaponRow *)&g_weapon_l00_table[type_index].is_weapon;
+    entry = (WeaponRow *)&g_weapon_table_l00[type_index].is_weapon;
     if (entry->max_ammo == 0)
         return 1;
     current = g_weapon_ammo_counts[slot];
@@ -387,7 +300,6 @@ unsigned long math_l00_return_argument_2(unsigned long param_1)
   return param_1;
 }
 
-
 extern unsigned char g_weapon_ammo_type_table[];
 
 #ifndef RAC2_T_ENTRY_262570
@@ -399,10 +311,7 @@ typedef struct {
 } WeaponRow;
 #endif
 
-
 extern int g_weapon_ammo_counts[];
-
-extern int g_weapon_slot;
 
 /* Returns how much ammo a weapon slot has, or 1 if that weapon has no ammo limit. */
 int get_ammo(int slot_index)
@@ -412,10 +321,10 @@ int get_ammo(int slot_index)
     WeaponRow *entry;
 
     if (slot == -1)
-        slot = g_weapon_slot;
+        slot = g_hero.items[0].item_id;
     type_index = g_weapon_ammo_type_table[slot];
 
-    entry = (WeaponRow *)&g_weapon_l00_table[type_index].is_weapon;
+    entry = (WeaponRow *)&g_weapon_table_l00[type_index].is_weapon;
     if (entry->max_ammo == 0)
         return 1;
     return g_weapon_ammo_counts[slot];
@@ -439,12 +348,10 @@ void hero_start_target_state(VecQuad *vec, int mode, float time)
         hero_l00_set_move_state(HERO_STATE_APPROACH_TARGET_POSE, 2);
 }
 
-extern int g_hero_current_state;
-
 /* Returns 1 or 2 depending on which of hero states 98 to 100 is running, otherwise 0. */
 int hero_get_target_state_kind(void)
 {
-    switch (g_hero_current_state) {
+    switch (g_hero.state.current) {
     case 98:
     case 99:
         return 1;
@@ -453,7 +360,6 @@ int hero_get_target_state_kind(void)
     }
     return 0;
 }
-
 
 /* Carry the hero with the supporting platform, including ledge anchors,
  * rotation and the displacement retained while the hero leaves the platform.
@@ -467,98 +373,98 @@ void UpdateHeroAttachment(void)
     float height, length;
     int mode = 0;
     float blend = 0.0f;
-    float old_yaw = g_hero_state_platform_view.rot.f[2];
-    PlatformObject *object;
+    float old_yaw = g_hero_state_platform_view.motion.rot[2];
+    MobyRide *object;
 
-    if (g_hero_state_platform_view.platform_timer == 0) {
-        if (g_hero_state_platform_view.ground_platform) {
+    if (g_hero_state_platform_view.air_frames == 0) {
+        if ((int)g_hero_state_platform_view.ground_moby) {
             mode = 1;
-            if (g_hero_state_platform_view.platform != g_hero_state_platform_view.ground_platform)
-                g_hero_state_platform_view.platform_flags &= ~1;
-            g_hero_state_platform_view.platform = g_hero_state_platform_view.ground_platform;
+            if ((int)g_hero_state_platform_view.platform_moby != (int)g_hero_state_platform_view.ground_moby)
+                g_hero_state_platform_view.attach_flags &= ~1;
+            *(int *)&g_hero_state_platform_view.platform_moby = (int)g_hero_state_platform_view.ground_moby;
         } else {
-            g_hero_state_platform_view.platform = 0;
-            g_hero_state_platform_view.platform_flags &= ~1;
-            g_hero_state_platform_view.platform_flags &= ~2;
+            g_hero_state_platform_view.platform_moby = 0;
+            g_hero_state_platform_view.attach_flags &= ~1;
+            g_hero_state_platform_view.attach_flags &= ~2;
         }
-    } else if (g_hero_state_platform_view.state == 27 && g_hero_state_platform_view.ledge_platform) {
-        g_hero_state_platform_view.platform = g_hero_state_platform_view.ledge_platform;
+    } else if (g_hero_state_platform_view.state.current == 27 && (int)g_hero_state_platform_view.ledge_moby) {
+        *(int *)&g_hero_state_platform_view.platform_moby = (int)g_hero_state_platform_view.ledge_moby;
         mode = 1;
-    } else if (g_hero_state_platform_view.state2 == 3 && g_hero_state_platform_view.ledge_platform) {
-        g_hero_state_platform_view.platform = g_hero_state_platform_view.ledge_platform;
+    } else if (g_hero_state_platform_view.state.control_mode == 3 && (int)g_hero_state_platform_view.ledge_moby) {
+        *(int *)&g_hero_state_platform_view.platform_moby = (int)g_hero_state_platform_view.ledge_moby;
         mode = 1;
-    } else if (g_hero_state_platform_view.platform) {
+    } else if ((int)g_hero_state_platform_view.platform_moby) {
         mode = 1;
-        IntToFloat(120 - g_hero_state_platform_view.platform_timer);
-        blend = g_hero_state_platform_view.platform_timer;
+        IntToFloat(120 - g_hero_state_platform_view.air_frames);
+        blend = g_hero_state_platform_view.air_frames;
     } else {
-        g_hero_state_platform_view.platform = 0;
-        g_hero_state_platform_view.platform_flags &= ~1;
-        g_hero_state_platform_view.platform_flags &= ~2;
+        g_hero_state_platform_view.platform_moby = 0;
+        g_hero_state_platform_view.attach_flags &= ~1;
+        g_hero_state_platform_view.attach_flags &= ~2;
     }
 
     if (!mode)
         return;
-    object = moby_get_ride(g_hero_state_platform_view.platform);
+    object = moby_get_ride((int)g_hero_state_platform_view.platform_moby);
     if (!object)
         return;
 
-    if (((g_hero_state_platform_view.state2 == 0 || g_hero_state_platform_view.state2 == 12) &&
-         FastVecLength(&g_hero_state_platform_view.f160) == 0.0f &&
-         g_hero_state_platform_view.platform_timer == 0 && g_hero_state_platform_view.f216 == 0) ||
-        (unsigned)(g_hero_state_platform_view.state - 23) < 2) {
-        if (((g_hero_state_platform_view.platform_flags ^ 1) & 1)) {
-            if ((unsigned)(g_hero_state_platform_view.state - 23) < 2) {
-                qcopy(delta, &g_hero_state_platform_view.ledge_offset);
-                delta[0] += FastCos(FastAddRotations(g_hero_state_platform_view.ledge_angle,
+    if (((g_hero_state_platform_view.state.control_mode == 0 || g_hero_state_platform_view.state.control_mode == 12) &&
+         FastVecLength(g_hero_state_platform_view.motion.momentum) == 0.0f &&
+         g_hero_state_platform_view.air_frames == 0 && g_hero_state_platform_view.path_push_timer == 0) ||
+        (unsigned)(g_hero_state_platform_view.state.current - 23) < 2) {
+        if (((g_hero_state_platform_view.attach_flags ^ 1) & 1)) {
+            if ((unsigned)(g_hero_state_platform_view.state.current - 23) < 2) {
+                qcopy(delta, g_hero_state_platform_view.ledge_pull_pos);
+                delta[0] += FastCos(FastAddRotations(g_hero_state_platform_view.ledge_normal_yaw,
                         3.1415925f)) * 0.45f;
-                delta[1] += FastSin(FastAddRotations(g_hero_state_platform_view.ledge_angle,
+                delta[1] += FastSin(FastAddRotations(g_hero_state_platform_view.ledge_normal_yaw,
                         3.1415925f)) * 0.45f;
                 delta[2] -= -1.43f;
-                moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform,
-                        &g_hero_state_platform_view.ledge_offset, &g_hero_state_platform_view.rot, next, hero_pos);
-                moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, delta,
-                        &g_hero_state_platform_view.rot, delta, hero_pos);
-                moby_get_attachment_rotation_angles(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform,
-                        &g_hero_state_platform_view.ledge_offset, &g_hero_state_platform_view.rot, &g_hero_state_platform_view.f350,
+                moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby,
+                        g_hero_state_platform_view.ledge_pull_pos, g_hero_state_platform_view.motion.rot, next, hero_pos);
+                moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, delta,
+                        g_hero_state_platform_view.motion.rot, delta, hero_pos);
+                moby_get_attachment_rotation_angles((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby,
+                        g_hero_state_platform_view.ledge_pull_pos, g_hero_state_platform_view.motion.rot, g_hero_state_platform_view.attach_anchor_pos,
                         hero_pos);
-                moby_get_attachment_rotation_angles(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, delta,
-                        &g_hero_state_platform_view.rot, &g_hero_state_platform_view.f370, hero_pos);
+                moby_get_attachment_rotation_angles((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, delta,
+                        g_hero_state_platform_view.motion.rot, g_hero_state_platform_view.attach_anchor_alt_pos, hero_pos);
             } else if (object->flags & 4) {
-                moby_get_attachment_rotation_angles(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform,
-                        &g_hero_state_platform_view.pos, &g_hero_state_platform_view.rot, &g_hero_state_platform_view.f350, delta);
+                moby_get_attachment_rotation_angles((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby,
+                        g_hero_state_platform_view.motion.pos, g_hero_state_platform_view.motion.rot, g_hero_state_platform_view.attach_anchor_pos, delta);
             } else {
-                moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform,
-                        &g_hero_state_platform_view.pos, &g_hero_state_platform_view.rot, next, hero_pos);
-                moby_get_attachment_rotation_angles(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, next, hero_pos,
-                        &g_hero_state_platform_view.f350, delta);
+                moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby,
+                        g_hero_state_platform_view.motion.pos, g_hero_state_platform_view.motion.rot, next, hero_pos);
+                moby_get_attachment_rotation_angles((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, next, hero_pos,
+                        g_hero_state_platform_view.attach_anchor_pos, delta);
             }
-            g_hero_state_platform_view.platform_flags |= 1;
+            g_hero_state_platform_view.attach_flags |= 1;
         }
     } else
-        g_hero_state_platform_view.platform_flags &= ~1;
+        g_hero_state_platform_view.attach_flags &= ~1;
 
-    if ((g_hero_state_platform_view.state2 == 0 || g_hero_state_platform_view.state2 == 12) && g_hero_state_platform_view.f1a4 == 0.0f &&
-        g_hero_state_platform_view.platform_timer == 0) {
-        if (!(g_hero_state_platform_view.platform_flags & 2)) {
-            moby_get_attachment_rotation_angles(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, &g_hero_state_platform_view.pos,
-                    &g_hero_state_platform_view.rot, delta, &g_hero_state_platform_view.f360);
-            g_hero_state_platform_view.platform_flags |= 2;
+    if ((g_hero_state_platform_view.state.control_mode == 0 || g_hero_state_platform_view.state.control_mode == 12) && g_hero_state_platform_view.motion.yaw_rate == 0.0f &&
+        g_hero_state_platform_view.air_frames == 0) {
+        if (!(g_hero_state_platform_view.attach_flags & 2)) {
+            moby_get_attachment_rotation_angles((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
+                    g_hero_state_platform_view.motion.rot, delta, g_hero_state_platform_view.attach_anchor_rot);
+            g_hero_state_platform_view.attach_flags |= 2;
         }
     } else
-        g_hero_state_platform_view.platform_flags &= ~2;
+        g_hero_state_platform_view.attach_flags &= ~2;
 
-    if (g_hero_state_platform_view.platform_flags & 3)
+    if (g_hero_state_platform_view.attach_flags & 3)
         mode = 2;
     vec_clear_128(delta);
     vec_clear_128(next);
 
     if (blend != 0.0f) {
         int flags;
-        float planar = vec_length_xy(&g_hero_state_platform_view.platform_delta);
+        float planar = vec_length_xy(g_hero_state_platform_view.attached_moby_move);
 
         flags = object->flags;
-        height = g_hero_state_platform_view.platform_delta.f[2];
+        height = g_hero_state_platform_view.attached_moby_move[2];
         length = planar;
         if (!(flags & 2)) {
             float rate = 2.0f;
@@ -568,90 +474,89 @@ void UpdateHeroAttachment(void)
             rate *= PER_SEC_SQ(1);
             ApproachValue(&height, 0.0f, blend * PER_SEC_SQ(25));
             ApproachValue(&length, 0.0f, rate * blend);
-            vec_set_length_xy((char *)delta, (int)&g_hero_state_platform_view.platform_delta, length);
+            vec_set_length_xy(delta, (int)g_hero_state_platform_view.attached_moby_move, length);
             delta[2] = height;
-        } else if (g_hero_state_platform_view.platform) {
-            moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, &g_hero_state_platform_view.pos,
-                    &g_hero_state_platform_view.rot, local_pos, local_rot);
-            if (g_hero_state_platform_view.f226 == 0)
-                g_hero_state_platform_view.rot.q = *(VecQuad *)local_rot;
-            FastVecSub(delta, local_pos, &g_hero_state_platform_view.pos);
-            qcopy(&g_hero_state_platform_view.platform_delta, delta);
+        } else if ((int)g_hero_state_platform_view.platform_moby) {
+            moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
+                    g_hero_state_platform_view.motion.rot, local_pos, local_rot);
+            if (g_hero_state_platform_view.grapple_pull_timer == 0)
+                vec_copy(g_hero_state_platform_view.motion.rot, local_rot);
+            FastVecSub(delta, local_pos, g_hero_state_platform_view.motion.pos);
+            qcopy(g_hero_state_platform_view.attached_moby_move, delta);
         } else
-            qcopy(delta, &g_hero_state_platform_view.platform_delta);
+            qcopy(delta, g_hero_state_platform_view.attached_moby_move);
         qcopy(next, delta);
     } else if (mode == 1) {
-        moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, &g_hero_state_platform_view.pos,
-                &g_hero_state_platform_view.rot, local_pos, local_rot);
-        if (g_hero_state_platform_view.f226 == 0)
-            g_hero_state_platform_view.rot.q = *(VecQuad *)local_rot;
-        FastVecSub(delta, local_pos, &g_hero_state_platform_view.pos);
-        qcopy(&g_hero_state_platform_view.platform_delta, delta);
+        moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
+                g_hero_state_platform_view.motion.rot, local_pos, local_rot);
+        if (g_hero_state_platform_view.grapple_pull_timer == 0)
+            vec_copy(g_hero_state_platform_view.motion.rot, local_rot);
+        FastVecSub(delta, local_pos, g_hero_state_platform_view.motion.pos);
+        qcopy(g_hero_state_platform_view.attached_moby_move, delta);
     } else if (mode == 2) {
-        moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, &g_hero_state_platform_view.pos,
-                &g_hero_state_platform_view.rot, hero_pos, hero_rot);
-        coll_apply_push_to_object(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, &g_hero_state_platform_view.f350,
-                &g_hero_state_platform_view.f360, anchor_pos, anchor_rot);
-        coll_apply_push_to_object(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, &g_hero_state_platform_view.f370,
-                &g_hero_state_platform_view.f360, anchor2_pos, anchor2_rot);
-        if (g_hero_state_platform_view.f226 == 0) {
-            if ((g_hero_state_platform_view.state == 1 || g_hero_state_platform_view.state == 29) &&
-                g_hero_state_platform_view.f22b5)
-                g_hero_state_platform_view.rot.f[2] = hero_rot[2];
+        moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
+                g_hero_state_platform_view.motion.rot, hero_pos, hero_rot);
+        coll_apply_push_to_object((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.attach_anchor_pos,
+                g_hero_state_platform_view.attach_anchor_rot, anchor_pos, anchor_rot);
+        coll_apply_push_to_object((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.attach_anchor_alt_pos,
+                g_hero_state_platform_view.attach_anchor_rot, anchor2_pos, anchor2_rot);
+        if (g_hero_state_platform_view.grapple_pull_timer == 0) {
+            if ((g_hero_state_platform_view.state.current == 1 || g_hero_state_platform_view.state.current == 29) &&
+                g_hero_state_platform_view.hide_hero)
+                g_hero_state_platform_view.motion.rot[2] = hero_rot[2];
             else
-                g_hero_state_platform_view.rot.f[2] =
-                    (g_hero_state_platform_view.platform_flags & 2) ? anchor_rot[2] : hero_rot[2];
+                g_hero_state_platform_view.motion.rot[2] =
+                    (g_hero_state_platform_view.attach_flags & 2) ? anchor_rot[2] : hero_rot[2];
         }
-        if (g_hero_state_platform_view.platform_flags & 1) {
-            if ((unsigned)(g_hero_state_platform_view.state - 23) < 2) {
-                offset[0] = FastCos(g_hero_state_platform_view.ledge_angle) * 0.45f;
-                offset[1] = FastSin(g_hero_state_platform_view.ledge_angle) * 0.45f;
+        if (g_hero_state_platform_view.attach_flags & 1) {
+            if ((unsigned)(g_hero_state_platform_view.state.current - 23) < 2) {
+                offset[0] = FastCos(g_hero_state_platform_view.ledge_normal_yaw) * 0.45f;
+                offset[1] = FastSin(g_hero_state_platform_view.ledge_normal_yaw) * 0.45f;
                 offset[2] = 0;
                 FastVecAdd(offset, offset, anchor2_pos);
                 offset[2] += -1.43f;
-                FastVecSub(delta, hero_pos, &g_hero_state_platform_view.pos);
-                qcopy(&g_hero_state_platform_view.ledge_offset, offset);
-                g_hero_state_platform_view.ledge_angle = fast_arc_tan(anchor_pos[0] - anchor2_pos[0],
+                FastVecSub(delta, hero_pos, g_hero_state_platform_view.motion.pos);
+                qcopy(g_hero_state_platform_view.ledge_pull_pos, offset);
+                g_hero_state_platform_view.ledge_normal_yaw = fast_arc_tan(anchor_pos[0] - anchor2_pos[0],
                         anchor_pos[1] - anchor2_pos[1]);
             } else {
                 float distance;
 
-                FastVecSub(delta, anchor_pos, &g_hero_state_platform_view.pos);
+                FastVecSub(delta, anchor_pos, g_hero_state_platform_view.motion.pos);
                 distance = FastVecLength(delta);
                 if (distance < 0.0001f) {
                     vec_clear_128(delta);
-                    qcopy(&g_hero_state_platform_view.pos, anchor_pos);
+                    qcopy(g_hero_state_platform_view.motion.pos, anchor_pos);
                 } else if (distance > 2.0f) {
                     vec_clear_128(delta);
-                    g_hero_state_platform_view.platform_flags &= ~2;
-                    g_hero_state_platform_view.platform_flags &= ~1;
+                    g_hero_state_platform_view.attach_flags &= ~2;
+                    g_hero_state_platform_view.attach_flags &= ~1;
                 }
-                FastVecAdd(&g_hero_state_platform_view.ledge_offset, &g_hero_state_platform_view.ledge_offset, delta);
-                FastVecSub(offset, delta, &g_hero_state_platform_view.f150);
+                FastVecAdd(g_hero_state_platform_view.ledge_pull_pos, g_hero_state_platform_view.ledge_pull_pos, delta);
+                FastVecSub(offset, delta, g_hero_state_platform_view.motion.platform_carry);
                 if (FastVecLength(offset) > 0.1f)
-                    g_hero_state_platform_view.platform_flags &= ~1;
+                    g_hero_state_platform_view.attach_flags &= ~1;
             }
         } else {
-            FastVecSub(delta, hero_pos, &g_hero_state_platform_view.pos);
+            FastVecSub(delta, hero_pos, g_hero_state_platform_view.motion.pos);
             qcopy(next, delta);
         }
-        qcopy(&g_hero_state_platform_view.platform_delta, delta);
+        qcopy(g_hero_state_platform_view.attached_moby_move, delta);
     }
 
-    FastVecAdd(&g_hero_state_platform_view.f100, &g_hero_state_platform_view.f100, delta);
-    g_hero_state_platform_view.f100.f[3] = fast_subtract_rotations(g_hero_state_platform_view.rot.f[2], old_yaw);
+    FastVecAdd(g_hero_state_platform_view.motion.platform_delta, g_hero_state_platform_view.motion.platform_delta, delta);
+    g_hero_state_platform_view.motion.platform_delta[3] = fast_subtract_rotations(g_hero_state_platform_view.motion.rot[2], old_yaw);
 }
-
 
 extern int path_push_point_out_of_edges(int, float, char *, char *);
 
 /* Runs a check on the hero and, if it succeeds, sets a hero field to 4. */
 void hero_check_timed_condition(void)
 {
-    char *hero_base = (char *)&g_hero_state_record;
+    Hero *hero_base = &g_hero_state_record;
 
-    if (path_push_point_out_of_edges(*(short *)(hero_base + 0x24FE), *(float *)(hero_base + 0x264), hero_base + 0x80, hero_base + 0x80)) {
-        *(short *)(hero_base + 0x216) = 4;
+    if (path_push_point_out_of_edges(hero_base->path_constrain_pending, hero_base->capsule_radius, (char *)hero_base->motion.pos, (char *)hero_base->motion.pos)) {
+        hero_base->path_push_timer = 4;
     }
 }
 
@@ -660,46 +565,45 @@ extern int g_glow_fade_mode __attribute__((sda));
 /* Fades the colors of the level glow objects back and forth over time. */
 void level_fade_glow_colors(void)
 {
-    Node *node;
+    Moby *node;
 
-    node = (Node *)g_hero_state_record.p1360;
+    node = g_hero_state_record.items[4].moby;
     if (node != 0) {
         if (g_glow_fade_mode == 2)
-            g_hero_state_record.f250C = FastAddRotations(g_hero_state_record.f250C, DEG_PER_SEC(70));
+            g_hero_state_record.item_glow_angles[0] = FastAddRotations(g_hero_state_record.item_glow_angles[0], DEG_PER_SEC(70));
         else
-            g_hero_state_record.f250C = FastAddRotations(g_hero_state_record.f250C, PER_SEC(DEG(120)));
-        node->field120 = FastTweenColor(0xd2d2d2, 0x285050,
-                                 FastSin(g_hero_state_record.f250C) * 0.5f + 0.5f);
+            g_hero_state_record.item_glow_angles[0] = FastAddRotations(g_hero_state_record.item_glow_angles[0], PER_SEC(DEG(120)));
+        node->glow_color = FastTweenColor(0xd2d2d2, 0x285050,
+                                 FastSin(g_hero_state_record.item_glow_angles[0]) * 0.5f + 0.5f);
     }
-    node = (Node *)g_hero_state_record.p1364;
+    node = g_hero_state_record.items[4].moby2;
     if (node != 0) {
-        if (g_game_l00_mode != GAME_MODE_CUTSCENE) {
+        if (g_current_game_mode_l00 != GAME_MODE_CUTSCENE) {
             float angle;
             int target_color;
 
-            angle = FastAddRotations(g_hero_state_record.f2510, PER_SEC(DEG(170)));
-            g_hero_state_record.f2510 = angle;
+            angle = FastAddRotations(g_hero_state_record.item_glow_angles[1], PER_SEC(DEG(170)));
+            g_hero_state_record.item_glow_angles[1] = angle;
             target_color = 0x1ee628;
             if (angle > 0.0f && angle < DEG(110)) {
                 target_color = 0x1e1ed2;
             }
-            node->field120 = FastTweenColor(node->field120, target_color, 0.07f);
+            node->glow_color = FastTweenColor(node->glow_color, target_color, 0.07f);
         } else {
-            g_hero_state_record.f2510 = FastAddRotations(g_hero_state_record.f2510, PER_SEC(DEG(90)));
-            node->field120 = FastTweenColor(0x1e1ed2, 0x1e1e50,
-                                     FastSin(g_hero_state_record.f2510) * 0.5f + 0.5f);
+            g_hero_state_record.item_glow_angles[1] = FastAddRotations(g_hero_state_record.item_glow_angles[1], PER_SEC(DEG(90)));
+            node->glow_color = FastTweenColor(0x1e1ed2, 0x1e1e50,
+                                     FastSin(g_hero_state_record.item_glow_angles[1]) * 0.5f + 0.5f);
         }
     }
-    if (g_hero_state_record.p1368 != 0) {
-        if (g_game_l00_mode == GAME_MODE_CUTSCENE)
-            math_store_angle_update_result((int)g_hero_state_record.p1368, &g_hero_state_record.f2514, 0xdcdcdc, 0x323232,
+    if (g_hero_state_record.items[4].moby3 != 0) {
+        if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE)
+            math_store_angle_update_result((int)g_hero_state_record.items[4].moby3, &g_hero_state_record.item_glow_angles[2], 0xdcdcdc, 0x323232,
                     PER_SEC(DEG(90)));
         else
-            math_store_angle_update_result((int)g_hero_state_record.p1368, &g_hero_state_record.f2514, 0xdcdcdc, 0x323232,
+            math_store_angle_update_result((int)g_hero_state_record.items[4].moby3, &g_hero_state_record.item_glow_angles[2], 0xdcdcdc, 0x323232,
                     DEG_PER_SEC(140));
     }
 }
-
 
 extern char D_00189E20_4D98[];
 extern void update_hero_item_mobys(char *);
@@ -714,7 +618,7 @@ void level_spawn_glow_object(char *object) {
 
     *(int *)(hero_base + 0x12E8) = 0x2F;
     if (*(int *)(hero_base + 0x12C0) == 0) {
-        glow_object = CreateMoby(0x50A);
+        glow_object = CreateMoby(MOBY_CLASS_PILOTS_HELMET);
         if (glow_object != 0) {
             glow_object->draw_dist = 0x20;
             glow_object->flags =
@@ -726,14 +630,13 @@ void level_spawn_glow_object(char *object) {
                 glow_object->metal_dist = 0x10;
             glow_object->flags =
                 glow_object->flags | 0x800;
-            *(int *)(hero_base + 0x12C0) = (int)glow_object;
+            *(int *)(hero_base + 0x12C0) = glow_object;
             *(int *)(hero_base + 0x12E4) = 2;
         }
     }
     part_spawn_effect_from_record(object);
     update_hero_item_mobys(object);
 }
-
 
 extern short g_glow_object_limit_pairs[];
 
@@ -761,7 +664,7 @@ int math_sum_table_entries_under_limit(int *last_sum_out, int *total_out, int *b
 }
 
 extern int g_menu_toggle_option __attribute__((sda));
-extern char *g_follow_camera_object;
+extern CameraSystem g_camera_l00;
 
 /* Returns 1 when a hero action is allowed right now. Returns 0 in several special modes and hero states. */
 int hero_is_action_allowed(void)
@@ -770,10 +673,10 @@ int hero_is_action_allowed(void)
 
     if (g_menu_toggle_option == 0)
         return 0;
-    value = g_game_l00_mode;
+    value = g_current_game_mode_l00;
     if (value == 2 || value == 6)
         return 0;
-    if (g_follow_camera_object != 0 && *(short *)(g_follow_camera_object + 0x86) == 5)
+    if ((char *)g_camera_l00.current != 0 && *(short *)((char *)g_camera_l00.current + 0x86) == 5)
         return 0;
     if (g_hero.vehicle_mode != HERO_AS_RATCHET || g_hero.state.control_mode == HERO_MODE_DYING ||
         g_hero.health.hp == 0)

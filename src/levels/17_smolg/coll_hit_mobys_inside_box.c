@@ -8,7 +8,7 @@
 
 extern int coll_process_hit(void *, float, int, void *, int);
 extern void *func_001153D4(void *, const void *, unsigned int);
-extern char *g_moby_candidate_list[];
+extern char *g_nearby_mobys_l17[];
 
 /* Finds objects touching its box and hits each one (collision test for the box). */
 void coll_hit_mobys_inside_box(Moby *object, LinkedVars *params) {
@@ -40,7 +40,7 @@ void coll_hit_mobys_inside_box(Moby *object, LinkedVars *params) {
     {
         char *candidates[count];
 
-        func_001153D4(candidates, g_moby_candidate_list, count * 4);
+        func_001153D4(candidates, g_nearby_mobys_l17, count * 4);
         for (i = 0; i < count; i++) {
             candidate = candidates[i];
             if (!candidate || (u8)candidate[0x20] == 0xFE || (u8)candidate[0x20] == 0xFD)
@@ -64,7 +64,7 @@ void coll_hit_mobys_inside_box(Moby *object, LinkedVars *params) {
             {
                 int j;
                 for (j = 0; j < n; j++) {
-                    if (g_moby_candidate_list[j] == candidate)
+                    if (g_nearby_mobys_l17[j] == candidate)
                         moby_queue_hit_default_push(candidate, object, 0x10001, point, params->damage);
                 }
             }
@@ -102,7 +102,7 @@ void coll_hit_mobys_inside_box_copy(Moby *object, SmolgLinkedMobyVars *params) {
     {
         char *candidates[count];
 
-        func_001153D4(candidates, g_moby_candidate_list, count * 4);
+        func_001153D4(candidates, g_nearby_mobys_l17, count * 4);
         for (i = 0; i < count; i++) {
             candidate = candidates[i];
             if (!candidate || (u8)candidate[0x20] == 0xFE || (u8)candidate[0x20] == 0xFD)
@@ -126,7 +126,7 @@ void coll_hit_mobys_inside_box_copy(Moby *object, SmolgLinkedMobyVars *params) {
             {
                 int j;
                 for (j = 0; j < n; j++) {
-                    if (g_moby_candidate_list[j] == candidate)
+                    if (g_nearby_mobys_l17[j] == candidate)
                         moby_queue_hit_default_push(candidate, object, 0x10001, point, params->damage);
                 }
             }

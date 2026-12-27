@@ -4,13 +4,13 @@
 #include "game/render.h"
 
 
+#include "moby_classes.h"
 #include "pvars/challenge_controller.h"
 #include "structs/moby.h"
 
-extern char *g_moby_l02_pool __attribute__((sda));
-extern char *g_entity_group_lists[];
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
+extern char *g_moby_group_lists_l02[];
 extern u32 PulseColor(float, u32, u32);
-extern u8 *D_L02_001B359C_tbl[] __asm__("D_L02_001B359C") __attribute__((sda));
 
 /* Advances the group's pulse phase by pi/30, tints every moby of the object's group
    (and the child of each 0x873 moby) blue in state 7 or dim otherwise, then sets the
@@ -24,31 +24,31 @@ void pulse_group_moby_colors_pal(Moby *obj, u32 color1, u32 color2) {
 
     if (moby_count_group_not_in_state(obj->group, -1) < 2)
         return;
-    list = (u16 *)g_entity_group_lists[obj->group];
+    list = (u16 *)g_moby_group_lists_l02[obj->group];
     vars->color_a = FastAddRotations(vars->color_a, 0.12566373f);
     do {
-        moby = g_moby_l02_pool + ((*list & 0x7FFF) << 8);
+        moby = &g_moby_pool_start_l02[*list & 0x7FFF];
         if (obj->state == 7) {
-            if (moby->oclass != 0x896) {
+            if (moby->oclass != MOBY_CLASS_CHALLENGE_CONTROLLER) {
                 gfx_pack_render_command_fields(moby, PulseColor(vars->color_a, 0x5050DD, 0x505050),
                               14, 14, 14);
-                if (moby->oclass == 0x873) {
+                if (moby->oclass == MOBY_CLASS_ROTATING_PIECE) {
                     child = moby->pvars;
                     gfx_pack_render_command_fields(*(void **)(child + 0x1C),
                                   PulseColor(vars->color_a, 0x5050DD, 0x505050),
                                   14, 14, 14);
                 }
             }
-        } else if (moby->oclass != 0x896) {
+        } else if (moby->oclass != MOBY_CLASS_CHALLENGE_CONTROLLER) {
             gfx_pack_render_command_fields(moby, 0x505010, 14, 14, 14);
-            if (moby->oclass == 0x873)
+            if (moby->oclass == MOBY_CLASS_ROTATING_PIECE)
                 gfx_pack_render_command_fields(*(void **)(moby->pvars + 0x1C), 0x505010, 14, 14, 14);
         }
         if (moby->oclass == 0xAF9 || moby->oclass == 0xAFA ||
             moby->oclass == 0xAFB || moby->oclass == 0xAFD ||
             moby->oclass == 0xAFC || moby->oclass == 0xB03 ||
-            moby->oclass == 0x873) {
-            if (moby->oclass == 0x873) {
+            moby->oclass == MOBY_CLASS_ROTATING_PIECE) {
+            if (moby->oclass == MOBY_CLASS_ROTATING_PIECE) {
                 child = moby->pvars;
                 *(u32 *)(*(char **)(child + 0x1C) + 0x78) =
                     PulseColor(vars->color_a, color1, color2);

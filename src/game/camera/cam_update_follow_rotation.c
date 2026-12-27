@@ -1,28 +1,20 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
 
 /* Family 8c659bbcffcd2ad3 -- 324 bytes, 27 level placements. */
 
-#ifndef RAC2_T_BLOCK48_F8C659BBC
-#define RAC2_T_BLOCK48_F8C659BBC
 typedef struct { char pad[48]; } Block48;
-#endif
 
-#ifndef RAC2_T_BLOCK16_F8C659BBC
-#define RAC2_T_BLOCK16_F8C659BBC
 typedef struct { char pad[16]; } Block16;
-#endif
 
-extern char g_camera_offset_vector[] __attribute__((sda));
+extern char g_spherical_world_center_l00[] __attribute__((sda));
 
-extern char g_camera_l00_position[];
-
-extern char g_cam_follow_matrix[];
+extern CameraSystem g_camera_l00;
 
 extern char g_camera_euler_angles __attribute__((sda));
-
 
 /* Turns the camera to follow the player: builds a rotation from the current view and eases it, then folds it into the camera matrix. */
 void cam_update_follow_rotation(char *easeState, int useFixedAngle)
@@ -34,10 +26,10 @@ void cam_update_follow_rotation(char *easeState, int useFixedAngle)
     Block16 direction;
     float halfAngle;
 
-    FastVecSub((char *)&direction, g_camera_l00_position, g_camera_offset_vector);
+    FastVecSub((char *)&direction, g_camera_l00.pos, g_spherical_world_center_l00);
     vec_scale_to_length((char *)&direction, (char *)&direction, 1.0f);
-    euler_rotation_basis((char *)&lookMatrix, (char *)&g_camera_euler_angles);
-    multiply_matrix3x3((char *)&combined, g_camera_l00_position + 560, (char *)&lookMatrix);
+    euler_rotation_basis((char *)&lookMatrix, &g_camera_euler_angles);
+    multiply_matrix3x3((char *)&combined, g_camera_l00.matrix[0], (char *)&lookMatrix);
     FastVecCross((char *)&axis, (char *)&combined, (char *)&direction);
     halfAngle = FastVecLength((char *)&axis) * 0.5f;
     if (useFixedAngle != 0) {
@@ -49,21 +41,20 @@ void cam_update_follow_rotation(char *easeState, int useFixedAngle)
         vec_set_direction_with_complement((char *)&axis, (char *)&axis, -*(float *)easeState);
     }
     quaternion_to_rotation_basis((char *)&axis, (char *)&finalRotation);
-    multiply_matrix3x3(g_cam_follow_matrix, (char *)&finalRotation, g_cam_follow_matrix);
+    multiply_matrix3x3((char *)g_camera_l00.matrix[0], (char *)&finalRotation, g_camera_l00.matrix[0]);
 }
 
 extern float g_camera_roll_scale __attribute__((sda));
 /* Rolls the camera by an amount taken from the stick roll value. */
-void cam_apply_roll(float *roll) { char rotation[0x40]; float angle = *roll * DEG_PER_SEC(1) * g_camera_roll_scale; vec_set_direction_with_complement(rotation, g_cam_follow_matrix, angle); quaternion_to_rotation_basis(rotation, rotation + 0x10); multiply_matrix3x3(g_cam_follow_matrix, rotation + 0x10, g_cam_follow_matrix); }
+void cam_apply_roll(float *roll) { char rotation[0x40]; float angle = *roll * DEG_PER_SEC(1) * g_camera_roll_scale; vec_set_direction_with_complement(rotation, g_camera_l00.matrix[0], angle); quaternion_to_rotation_basis(rotation, rotation + 0x10); multiply_matrix3x3((char *)g_camera_l00.matrix[0], rotation + 0x10, g_camera_l00.matrix[0]); }
 
-
-extern int g_camera_offset_length __attribute__((sda));
+extern int g_modal_distance_l00 __attribute__((sda));
 
 /* Moves the camera direction by the given offset and re-normalizes it. */
 void cam_offset_direction(char *offset)
 {
-    FastVecSub(g_camera_l00_position, g_camera_l00_position, g_camera_offset_vector);
-    FastVecAdd(g_camera_l00_position, g_camera_l00_position, offset);
-    vec_scale_to_length(g_camera_l00_position, g_camera_l00_position, (float)g_camera_offset_length);
-    FastVecAdd(g_camera_l00_position, g_camera_l00_position, g_camera_offset_vector);
+    FastVecSub((char *)g_camera_l00.pos, g_camera_l00.pos, g_spherical_world_center_l00);
+    FastVecAdd((char *)g_camera_l00.pos, g_camera_l00.pos, offset);
+    vec_scale_to_length((char *)g_camera_l00.pos, g_camera_l00.pos, (float)g_modal_distance_l00);
+    FastVecAdd((char *)g_camera_l00.pos, g_camera_l00.pos, g_spherical_world_center_l00);
 }

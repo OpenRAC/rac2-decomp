@@ -37,7 +37,7 @@ void part_update_drift_pal(struct DriftParticle *particle)
     end_speed = IntToFloat(parameters->speed_end) * 0.0078125f;
     distance_limit = IntToFloat(parameters->distance_limit) * 0.0078125f;
     distance = IntToFloat(parameters->distance) * 0.0078125f;
-    vec_transform_or_copy((char *)particle->position, (char *)particle->position);
+    vec_transform_or_copy(particle->position, particle->position);
     life = IntToFloat(particle->remaining);
     life /= IntToFloat(parameters->lifetime);
     progress = 1.0f - life;
@@ -72,6 +72,6 @@ void part_update_drift_pal(struct DriftParticle *particle)
             parameters->flags |= 1;
             parameters->lifetime = 17;
             particle->remaining = 17;
-        } else part_kill((char *)particle);
+        } else part_kill(particle);
     }
 }

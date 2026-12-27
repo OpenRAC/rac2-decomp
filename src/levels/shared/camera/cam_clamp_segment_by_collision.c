@@ -1,22 +1,23 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
 
-extern char *g_camera_def_table;
+extern char *g_camera_defs_l00;
 extern float g_cam_clamp_segment_low __attribute__((sda));
 extern float g_cam_clamp_segment_high __attribute__((sda));
 extern int g_cam_clamp_segment_steps __attribute__((sda));
-extern char g_hero_l00_position[];
+extern CollisionHit g_collision_hit_l00;
 
 /* Samples expanding collision spheres along a camera segment. A collision
    projects the contact onto that segment and shortens the requested endpoint. */
 void cam_clamp_segment_by_collision(Camera *camera, char *out, char *start, char *end)
 {
     float offset[4], sample[4], to_pushed[4], new_offset[4], closest[4], from_hero[4];
-    PathCameraInfo *settings = *(char **)(g_camera_def_table + camera->def_index * 32 + 0x1c);
+    PathCameraInfo *settings = *(char **)(g_camera_defs_l00 + camera->def_index * 32 + 0x1c);
     float min_radius = g_cam_clamp_segment_low, max_radius = g_cam_clamp_segment_high;
     int sample_count = g_cam_clamp_segment_steps;
     float length;
@@ -38,12 +39,12 @@ void cam_clamp_segment_by_collision(Camera *camera, char *out, char *start, char
         }
         if (hit) {
             float t, radius;
-            t = coll_project_point_on_segment(closest, start, end, g_hero_l00_position);
-            FastVecSub(from_hero, closest, g_hero_l00_position);
+            t = coll_project_point_on_segment(closest, start, end, g_collision_hit_l00.point.i);
+            FastVecSub(from_hero, closest, g_collision_hit_l00.point.i);
             radius = min_radius + (max_radius - min_radius) * t;
             if (FastVecLength(from_hero) <= radius) {
                 vec_scale_to_length(from_hero, from_hero, radius);
-                FastVecAdd(from_hero, g_hero_l00_position, from_hero);
+                FastVecAdd(from_hero, g_collision_hit_l00.point.i, from_hero);
                 FastVecSub(to_pushed, from_hero, start);
                 vec_scale_to_length(new_offset, to_pushed, length);
                 FastVecAdd(end, start, new_offset);

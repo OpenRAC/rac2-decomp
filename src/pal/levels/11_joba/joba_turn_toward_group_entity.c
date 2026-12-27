@@ -12,9 +12,9 @@ typedef struct {
     u8 pad138[0x244 - 0x138];
     s32 group;
 } AimState;
-extern u16 *g_group_id_lists[];
-extern Moby *g_moby_l11_table[] __attribute__((sda));
-extern s32 g_tribe_group_limit __attribute__((sda));
+extern u16 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
+extern s32 g_moby_group_count_l11 __attribute__((sda));
 extern float g_joba_aim_range __attribute__((sda));
 extern float g_joba_aim_cone_deg __attribute__((sda));
 extern float g_joba_aim_turn_deg __attribute__((sda));
@@ -44,11 +44,11 @@ s32 joba_turn_toward_group_entity_pal(Moby *obj)
     if (state->group == -1)
         return 0;
 
-    for (ids = g_group_id_lists[state->group];
-         (state->group & 0xFF) != 0xFF && state->group <= g_tribe_group_limit && ids != 0 &&
-         ((ids != 0 && (s16)ids[-1] >= 0) || ids == g_group_id_lists[state->group]);
+    for (ids = g_moby_group_lists_l11[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l11 && ids != 0 &&
+         ((ids != 0 && (s16)ids[-1] >= 0) || ids == g_moby_group_lists_l11[state->group]);
          ids++) {
-        entity = g_moby_l11_table[0] + (*ids & 0x7FFF);
+        entity = g_moby_pool_start_l11[0] + (*ids & 0x7FFF);
         if (entity == 0)
             return 0;
         if (!moby_get_busy_flag(entity))

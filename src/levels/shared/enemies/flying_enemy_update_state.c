@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -18,11 +20,11 @@
 extern int path_advance_waypoint_index(u8 *, u8 *, int, float, s16 *, int);
 extern int protopet_try_use_counter(int);
 extern void protopet_increment_counter(int);
-extern u8 g_particle_effect_template[] __attribute__((sda));
-extern u16 *g_group_ptr_table[];
-extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern int g_max_l19_group_index __attribute__((sda));
-extern u8 *g_linked_object_table[] __attribute__((sda));
+extern Vec4 g_zero_vector_l19 __attribute__((sda));
+extern u16 *g_moby_group_lists_l19[];
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
+extern int g_moby_group_count_l19 __attribute__((sda));
+extern Cuboid *g_cuboids_l19[] __attribute__((sda));
 
 typedef struct { u8 pad[0x30]; u8 pos[0x10]; u8 rest[0x40]; } TargetRecord;
 
@@ -33,7 +35,7 @@ void flying_enemy_update_state(Moby *object)
     u8 temp[16] __attribute__((aligned(16)));
     u8 position[16] __attribute__((aligned(16)));
     DamoselRobotVars *state = object->pvars;
-    u8 *entity;
+    Moby *entity;
     u16 *list_entry;
     float best, distance;
     int hit;
@@ -141,12 +143,12 @@ enter_pause:
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended(object, math_random_int_below(2)+6, 0, 10);
             best = 1000.0f;
-            for (list_entry=g_group_ptr_table[state->prey_group];
-                 (state->prey_group&255)!=255 && state->prey_group<=g_max_l19_group_index && list_entry &&
-                 ((list_entry != 0 && (s16)list_entry[-1]>=0) || list_entry==g_group_ptr_table[state->prey_group]); list_entry++) {
-                entity=g_moby_l19_array[0]+((*list_entry&0x7FFF)<<8);
+            for (list_entry=g_moby_group_lists_l19[state->prey_group];
+                 (state->prey_group&255)!=255 && state->prey_group<=g_moby_group_count_l19 && list_entry &&
+                 ((list_entry != 0 && (s16)list_entry[-1]>=0) || list_entry==g_moby_group_lists_l19[state->prey_group]); list_entry++) {
+                entity=&g_moby_pool_start_l19[0][*list_entry&0x7FFF];
                 if (!entity) break;
-                distance=vec_distance_squared_xy(object->position, entity+0x10);
+                distance=vec_distance_squared_xy(object->position, entity->position);
                 if (distance<best) { state->prey=entity; best=distance; }
             }
             moby_copy_saved_point_below(state->prey, position);
@@ -167,7 +169,7 @@ enter_pause:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended(object, math_random_int_below(2)+6, 0, 10);
-            qcopy(state->goal, ((TargetRecord *)g_linked_object_table[0])[state->home_point].pos);
+            qcopy(state->goal, ((TargetRecord *)g_cuboids_l19[0])[state->home_point].pos);
         }
         state->has_goal=1;
         if (vec_distance_squared_xy(object->position, state->goal)<0.25f)
@@ -178,7 +180,7 @@ enter_pause:
         if ((object->seq==9 && math_random_int_below(30)==0) || (hit&1)) {
                 if (object->prev_state==6) protopet_increment_counter((int)object->parent);
                 SetDeathBits(object, 0, 3);
-                SpawnExplosionEffects(object, g_particle_effect_template, object->position, 0.0f, 0.0f, 20, 0, 10,
+                SpawnExplosionEffects(object, &g_zero_vector_l19, object->position, 0.0f, 0.0f, 20, 0, 10,
                              0.0f, 0.0f, 9.0f, 1.0f, -1, 3.0f, 1, 5, -1, 0, 0x810001);
                 if (state->respawns>=4) DeleteMoby(object);
                 else { state->respawns++; protopet_reset_to_start_anim(object); }

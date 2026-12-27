@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
@@ -7,7 +8,7 @@
 
 
 extern u8 g_hoverbomb_weapon_index[];
-extern u8 g_scratch_vec_secondary[];
+extern CameraSystem g_camera_l00;
 extern int g_spread_shot_count __attribute__((sda));
 extern float g_spread_shot_angle __attribute__((sda));
 
@@ -27,7 +28,7 @@ void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
 
     {
         int index = g_hoverbomb_weapon_index[0];
-        WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[index].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[index].is_weapon;
 
         factor = entry->shot_speed * PER_SEC(1);
     }
@@ -40,7 +41,7 @@ void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
         qcopy(axis, g_hero.basis[2]);
         if (g_hero.item_mode != 0) {
             math_compute_aim_direction(out, flag, factor, 32.0f, DEG(40));
-            qcopy(axis, g_scratch_vec_secondary);
+            qcopy(axis, g_camera_l00.matrix[2]);
         }
     }
 

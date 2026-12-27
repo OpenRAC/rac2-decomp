@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -23,7 +24,7 @@ typedef union {
 #define VERTEX(p, i) (&(p).fields.vertex[i])
 #define COLORS(p) ((p).fields.color)
 #define UV(p) ((p).fields.uv)
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 typedef struct {
     int timer;
@@ -53,7 +54,7 @@ void spark_trail_draw_ribbon_wide(Moby *object) {
     Vec4 midpoint;
     Vec4 normal;
     RibbonState *state = object->pvars;
-    char *position;
+    Vec4 *position;
     float life;
     float alpha;
     int i;
@@ -84,8 +85,8 @@ void spark_trail_draw_ribbon_wide(Moby *object) {
     }
     state->scroll -= 0.1f;
     if (state->scroll <= 4.0f) state->scroll += 4.0f;
-    position = (char *)&origin;
-    FastVecSub(&camera_delta, position, g_camera_l00_position);
+    position = &origin;
+    FastVecSub(&camera_delta, position, g_camera_l00.pos);
     FastVecSub(&segment, &endpoint, position);
     FastVecScale(&segment, &segment, 0.5f);
     FastVecAdd(&midpoint, position, &segment);

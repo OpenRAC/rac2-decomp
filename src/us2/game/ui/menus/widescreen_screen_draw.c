@@ -5,8 +5,8 @@
 #include "globals/map_spot_entry.h"
 
 typedef struct { int ids[2]; } SolTextPair;
-extern SolTextPair g_toggle_menu_text_pair;
-extern char g_str_toggle_menu_format[];
+extern SolTextPair g_on_off_text_ids_l00;
+extern char g_str_menu_option_format_l00[];
 extern void prompt_bar_draw_us2(void *);
 extern int sprintf(char *, const char *, ...);
 
@@ -19,8 +19,8 @@ void widescreen_screen_draw_us2(UiToggleScreen *object)
     char *second;
     char *format;
     prompt_bar_draw_us2(&object->prompts);
-    pair = g_toggle_menu_text_pair;
-    format = g_str_toggle_menu_format;
+    pair = g_on_off_text_ids_l00;
+    format = g_str_menu_option_format_l00;
     first = GetLocalizedString(0x307A);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x1A7BB9 != 0]);
     sprintf(buffer, format, first, second);
@@ -36,8 +36,8 @@ void vibration_screen_draw_us2(UiToggleScreen *object)
     char *second;
     char *format;
     prompt_bar_draw_us2(&object->prompts);
-    pair = g_toggle_menu_text_pair;
-    format = g_str_toggle_menu_format;
+    pair = g_on_off_text_ids_l00;
+    format = g_str_menu_option_format_l00;
     first = GetLocalizedString(0x2C30);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x1A7BBA != 0]);
     sprintf(buffer, format, first, second);

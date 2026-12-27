@@ -13,7 +13,7 @@
 #include "structs/collision.h"
 
 typedef struct { Vec4 previous,normal,start; HitInfo impact; } BeamQuery;
-extern CollisionHit g_collision_l11_result __attribute__((nosda));
+extern CollisionHit g_collision_hit_l11 __attribute__((nosda));
 extern float g_effect_size_min __attribute__((sda)),g_effect_size_max __attribute__((sda));
 extern float g_ground_effect_param __attribute__((sda));
 extern u32 g_ground_effect_kind_a __attribute__((sda)),g_ground_effect_kind_b __attribute__((sda));
@@ -47,15 +47,15 @@ void beam_shot_update_pal(Moby *moby)
         query.impact.source_class=(u16)moby->oclass;
         if(CollLine(&query.start,moby->position,0,moby,0)) {
             int same=0;
-            if(g_collision_l11_result.moby && (void *)vars->owner)
-                if(*(s16 *)(g_collision_l11_result.moby+0xAA)==vars->owner->oclass) same=1;
+            if(g_collision_hit_l11.moby && vars->owner)
+                if(*(s16 *)(g_collision_hit_l11.moby+0xAA)==vars->owner->oclass) same=1;
             if(!same) {
-            if(!g_collision_l11_result.moby) part_spray_smoke_and_sparks_pal(&g_collision_l11_result.point,1,0);
-            else if(*(int *)(g_collision_l11_result.moby+0x98)) part_spray_smoke_and_sparks_pal(&g_collision_l11_result.point,1,1);
+            if(!g_collision_hit_l11.moby) part_spray_smoke_and_sparks_pal(&g_collision_hit_l11.point,1,0);
+            else if(*(int *)(g_collision_hit_l11.moby+0x98)) part_spray_smoke_and_sparks_pal(&g_collision_hit_l11.point,1,1);
             part_init_effect_record((char *)&impact,(int)moby,0x810001,vars->speed);
             impact.kind=2;impact.strength=1;
             impact.source_class=vars->owner->oclass;
-            coll_process_hit(&g_collision_l11_result.point,16,moby,&impact,0.2f);
+            coll_process_hit(&g_collision_hit_l11.point,16,moby,&impact,0.2f);
             DeleteMoby(moby);
             return;
             }

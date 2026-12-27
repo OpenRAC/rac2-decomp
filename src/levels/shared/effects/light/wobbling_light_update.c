@@ -11,7 +11,7 @@
 typedef struct { float x, y, z; int flags; } Rotation;
 typedef struct { Vec4f rows[3]; } Matrix;
 extern int g_wobbling_light_slot __attribute__((sda));
-extern char g_wobbling_light_table[];
+extern PointLight g_point_lights_l05[];
 extern Rotation g_wobbling_light_rotation;
 extern Rotation g_wobbling_light_rotation_gp SDATA(D_L05_001B34E0);
 extern Vec4f g_light_spot_sum;
@@ -22,7 +22,7 @@ void wobbling_light_update(Moby *object)
 {
     Vec4f value;
     Matrix rotation;
-    PointLight *entry = g_wobbling_light_table + g_wobbling_light_slot * 32;
+    PointLight *entry = (char *)&g_point_lights_l05[g_wobbling_light_slot];
     char *position = object->position;
     char *output = entry->position;
     g_wobbling_light_rotation.flags = 0;

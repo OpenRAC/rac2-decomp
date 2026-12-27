@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "pvars/thrown_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,7 +20,7 @@ s32 moby_spawn_spinning_object_pal(void *owner, void *start_pos, void *start_vel
     f32 angle;
     s32 handle;
 
-    moby = (u8 *)CreateMoby(0xE78);
+    moby = (u8 *)CreateMoby(MOBY_CLASS_THROWN_OBJECT);
     if (moby != 0) {
         state = moby->pvars;
         position = moby->position;

@@ -14,7 +14,6 @@
 
 typedef struct { unsigned char f0; unsigned char f1; unsigned char item; unsigned char cost; } ShopEntry;
 
-extern MenuSystem g_menu_system;
 extern int g_unlockable_options_cursor __attribute__((sda));
 extern ShopEntry g_unlockable_shop_table[] MACRO_ADDR;
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;

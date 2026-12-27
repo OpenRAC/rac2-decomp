@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
@@ -10,7 +11,7 @@
 /* An eight-state object update (Dobbo). A -G8 unit of its own: it reads $gp data and has a jump table.
  *
  * What the bytes show about the source:
- * - g_dobbo_setting_flags[2] is an element of a small-data array, not a scalar: (mem (const (plus sym 8)))
+ * - g_weapon_wheel_slot_six_l09[2] is an element of a small-data array, not a scalar: (mem (const (plus sym 8)))
  *   is not a simple memory operand, so its stores are two-word macros that never enter a delay slot.
  *   Retail fixes only the element's address, 0x1B25A8; the array's base is a choice, not a measurement.
  * - updateJoint() takes the 0.3f as a parameter: inlined, the constant goes straight into $f13 at each
@@ -41,9 +42,9 @@ extern u8 g_npc_talk_flag MACRO_ADDR, g_cheats MACRO_ADDR;
 extern ScenePlayedBits g_scene_played_bits NOT_SDA;
 extern DobboProgress g_game_flag_table NOT_SDA;
 extern char g_moby_group_flags[] NOT_SDA;
-extern char g_request_l09_queue[] NOT_SDA;
-extern int g_game_l09_mode MACRO_ADDR, g_frame_l09_counter MACRO_ADDR;
-extern int g_dobbo_setting_flags[] MACRO_ADDR;
+extern RequestQueue g_request_queue_l09 NOT_SDA;
+extern int g_current_game_mode_l09 MACRO_ADDR, g_level_frame_count_l09 MACRO_ADDR;
+extern int g_weapon_wheel_slot_six_l09[] MACRO_ADDR;
 extern int g_talking_npc_greeted __attribute__((sda)), g_current_map_index __attribute__((sda));
 
 extern void snd_play_indexed_us2(int);
@@ -62,7 +63,7 @@ static inline void updateJoint(char *moby, TalkingNpcVars *joint, int index, flo
 void talking_npc_update_us2(Moby *obj) {
     float target[4], pos[4], delta[4];
     TalkingNpcVars *data = obj->pvars;
-    char *player;
+    HeroMotion *player;
     float speed, yaw, pitch, randomYaw;
     int active;
     u64 status;
@@ -91,21 +92,21 @@ void talking_npc_update_us2(Moby *obj) {
         break;
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
-            if (req_push_queue(g_request_l09_queue, 99)) {
+            if (req_push_queue(&g_request_queue_l09, 99)) {
                 level_apply_index_for_key(obj);
-                req_launch_queued(g_request_l09_queue);
+                req_launch_queued(&g_request_queue_l09);
                 moby_set_state(obj, 2, -1);
             }
         }
         break;
     case 2:
-        g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_six_l09[2] = 1;
+        if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
-            g_dobbo_setting_flags[2] = 0;
+            g_weapon_wheel_slot_six_l09[2] = 0;
             obj->in_view = 1;
             obj->flags &= ~MOBY_HIDDEN;
             moby_set_state(obj, 3, -1);
@@ -117,17 +118,17 @@ void talking_npc_update_us2(Moby *obj) {
     case 3:
         if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
             if (g_game_flag_table.completed) {
-                if (req_push_queue(g_request_l09_queue, 103)) {
-                    req_push_queue(g_request_l09_queue, 11);
+                if (req_push_queue(&g_request_queue_l09, 103)) {
+                    req_push_queue(&g_request_queue_l09, 11);
                     level_apply_index_for_key(obj);
-                    req_launch_queued(g_request_l09_queue);
+                    req_launch_queued(&g_request_queue_l09);
                     game_set_slowdown_factor();
                     g_talking_npc_greeted = 1;
                     moby_set_state(obj, 5, -1);
                 }
-            } else if (g_frame_l09_counter < 10 && g_game_flag_table.unlocked && !g_talking_npc_greeted) {
-                if (req_push_queue(g_request_l09_queue, 102)) {
-                    req_launch_queued(g_request_l09_queue);
+            } else if (g_level_frame_count_l09 < 10 && g_game_flag_table.unlocked && !g_talking_npc_greeted) {
+                if (req_push_queue(&g_request_queue_l09, 102)) {
+                    req_launch_queued(&g_request_queue_l09);
                     game_set_slowdown_factor();
                     g_talking_npc_greeted = 1;
                     moby_set_state(obj, 4, -1);
@@ -136,14 +137,14 @@ void talking_npc_update_us2(Moby *obj) {
         }
         break;
     case 4:
-        g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_six_l09[2] = 1;
+        if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
-            g_dobbo_setting_flags[2] = 0;
+            g_weapon_wheel_slot_six_l09[2] = 0;
             obj->in_view = 1;
             obj->flags &= ~MOBY_HIDDEN;
             MemcardSave(0, -1);
@@ -151,13 +152,13 @@ void talking_npc_update_us2(Moby *obj) {
         }
         break;
     case 5:
-        g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_six_l09[2] = 1;
+        if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
-            g_dobbo_setting_flags[2] = 0;
+            g_weapon_wheel_slot_six_l09[2] = 0;
             moby_mark_flag_and_append_to_list(11);
             snd_play_indexed_us2(11);
             if (obj->mission != MISSION_NONE && !(*(u8 *)(g_moby_group_flags + (obj->mission + (g_current_map_index << 4))) & 0x80)) {
@@ -172,10 +173,10 @@ void talking_npc_update_us2(Moby *obj) {
         }
         break;
     case 6:
-        if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index) && g_frame_l09_counter < 10 && g_game_flag_table.unlocked
+        if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index) && g_level_frame_count_l09 < 10 && g_game_flag_table.unlocked
             && !g_talking_npc_greeted) {
-            if (req_push_queue(g_request_l09_queue, 102)) {
-                req_launch_queued(g_request_l09_queue);
+            if (req_push_queue(&g_request_queue_l09, 102)) {
+                req_launch_queued(&g_request_queue_l09);
                 game_set_slowdown_factor();
                 g_talking_npc_greeted = 1;
                 moby_set_state(obj, 7, -1);
@@ -183,15 +184,15 @@ void talking_npc_update_us2(Moby *obj) {
         }
         break;
     case 7:
-        g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_six_l09[2] = 1;
+        if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             obj->in_view = 1;
             obj->flags &= ~MOBY_HIDDEN;
-            g_dobbo_setting_flags[2] = 0;
+            g_weapon_wheel_slot_six_l09[2] = 0;
             moby_set_state(obj, 8, -1);
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             MemcardSave(0, -1);
@@ -219,7 +220,7 @@ void talking_npc_update_us2(Moby *obj) {
         active = 1;
         if (vec_distance_xy(obj->position, player) < 8.0f
             && FastDiffRots(obj->rot[2], yawToHero(obj)) < DEG(90)) {
-            if (FastVecLength(player + 0x90) > 0.01f) {
+            if (FastVecLength((char *)player->displacement) > 0.01f) {
                 data->timer_110 = 120;
             } else {
                 FastDecTimer(&data->timer_110);

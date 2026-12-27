@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -7,8 +8,8 @@
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
-extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int v, char *local, float fd, unsigned int color, int flag);
-extern char g_camera_l20_position[];
+extern Particle *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int v, char *local, float fd, unsigned int color, int flag);
+extern CameraSystem g_camera_l20;
 
 /* Throws 20 bursts of sparks and smoke out from a point. */
 void part_l20_spawn_spark_burst(float *origin)
@@ -26,12 +27,12 @@ void part_l20_spawn_spark_burst(float *origin)
     Particle *smoke;
     char *smoke_ext;
 
-    FastVecSub((char *)to_camera, g_camera_l20_position, (char *)origin);
+    FastVecSub(to_camera, g_camera_l20.pos, origin);
     ang = fast_arc_tan(to_camera[0], to_camera[1]);
 
     for (i = 19; i >= 0; i--) {
         rnd = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)dir, g_hero.gravity_dir, -(rnd * PER_SEC(1)));
+        FastVecScale(dir, g_hero.gravity_dir, -(rnd * PER_SEC(1)));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         rnd = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);

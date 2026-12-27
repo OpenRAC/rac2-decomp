@@ -11,5 +11,5 @@ void moby_reset_and_run_dispatch_pal(char *moby) {
 
     if (*(BatchA_A17_s32 *)(*(BatchA_A17_s32 *)(moby_ref + 0x68) + 0x3C) == 0)
         UpdateRotatingBouncingEffect();
-    gfx_add_draw_callback_third((void *)part_spawn_fading_spark, moby_ref);
+    gfx_add_draw_callback_third(part_spawn_fading_spark, moby_ref);
 }

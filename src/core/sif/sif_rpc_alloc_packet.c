@@ -54,7 +54,7 @@ typedef struct {
     int service_id;
 } BindPacket;
 
-extern char r1_D_00156900[];
+extern char sif_rpc_data[];
 
 
    /* CreateSema */
@@ -71,7 +71,7 @@ extern int sceSifBindRpc(void *, int, int);
 
 extern void sif_rpc_handle_call(void *, void *);
 
-extern void r1_func_00119678(int thread_id);
+extern void deci2_process_request(int thread_id);
 
 /* rac1-decomp src/core/00119D88.c: func_0011AFE8 */
 /* Claim the first free 0x40-byte slot in the table {next_id, base,
@@ -81,7 +81,7 @@ extern void r1_func_00119678(int thread_id);
    counter jumps straight to 2. Returns the slot, or 0 if the table is
    full.
 
-   Two shapes mattered. `i` must be assigned AFTER the r1_func_0011D960
+   Two shapes mattered. `i` must be assigned AFTER the DIntr
    call: initialised in its declaration it is live across the call, so
    it lands in a third callee-saved register and drags in a save/restore
    pair, where retail keeps it in $v1.
@@ -102,7 +102,7 @@ void *sif_rpc_alloc_packet(void *table_ptr) {
     int slot_id;
     int next_count;
 
-    r1_func_0011D960();
+    DIntr();
     slot_count = *(int *)(table + 0x8);
     i = 0;
     slot = *(char **)(table + 0x4);
@@ -119,13 +119,13 @@ void *sif_rpc_alloc_packet(void *table_ptr) {
             }
             *(char **)(slot + 0x14) = slot;
             *(int *)(slot + 0x18) = slot_id;
-            r1_func_0011D9A8();
+            EIntr();
             return slot;
         }
         i++;
         slot += 0x40;
     }
-    r1_func_0011D9A8();
+    EIntr();
     return 0;
 }
 
@@ -136,7 +136,7 @@ void sif_rpc_free_packet(void *packet) {
     struct SifRpcPacket *self = packet;
     unsigned int flags = self->flags;
     self->request_id = 0;
-    self->flags = flags & ~1u;
+    self->flags = flags & ~1;
 }
 
 /* The state of the RPC layer (sif_rpc_data). */
@@ -169,7 +169,7 @@ typedef struct {
  * which then reorders the tail so the store lands in the jr delay slot
  * where retail puts the addu. Tried: hoisting the base load into a
  * local, and naming rem+1 as a separate local -- neither changed the
- * allocation. Same open scratch-register question as r1_func_001160D8.
+ * allocation. Same open scratch-register question as rand.
  */
 /* Hand out the next 0x40-byte slot of the ring {.., +0x14 base, +0x18
    count, .., +0x24 next}: take next modulo count, advance next past it,
@@ -216,7 +216,7 @@ void sif_rpc_finish_request(char *request) {
     }
     sema_id = *(int *)(client + 0x8);
     if (sema_id >= 0) {
-        r1_func_00118CA0(sema_id);
+        iSignalSema(sema_id);
     }
     sif_rpc_free_packet(*(void **)client);
     *(int *)client = 0;
@@ -319,7 +319,7 @@ int sceSifBindRpc(void *client_arg, int service_id, int mode) {
 
     client->unk10 = 0;
     client->server = 0;
-    packet = (BindPacket *)sif_rpc_alloc_packet(r1_D_00156900);
+    packet = (BindPacket *)sif_rpc_alloc_packet(sif_rpc_data);
     if (packet == 0) {
         return -1;
     }
@@ -331,7 +331,7 @@ int sceSifBindRpc(void *client_arg, int service_id, int mode) {
     if (!(mode & 1)) {
         sema_param[1] = 1;
         sema_param[2] = 0;
-        sema_id = r1_func_00118C70(sema_param);
+        sema_id = CreateSema(sema_param);
         client->semaphoreId = sema_id;
         if (sema_id < 0) {
             sif_rpc_free_packet(packet);
@@ -339,11 +339,11 @@ int sceSifBindRpc(void *client_arg, int service_id, int mode) {
         }
         if (sceSifSendCmd(0x80000009, (int)packet, 0x40, 0, 0, 0) == 0) {
             sif_rpc_free_packet(packet);
-            r1_func_00118C80(client->semaphoreId);
+            DeleteSema(client->semaphoreId);
             return -2;
         }
-        r1_func_00118CB0(client->semaphoreId);
-        r1_func_00118C80(client->semaphoreId);
+        WaitSema(client->semaphoreId);
+        DeleteSema(client->semaphoreId);
         return 0;
     }
     client->semaphoreId = -1;
@@ -363,7 +363,7 @@ int sceSifBindRpc(void *client_arg, int service_id, int mode) {
    then copies the request's fields into the server object (pkt_addr,
    client/cd, rpc_number, size/send_size, recvbuf, rsize/recv_size,
    rmode, rid/rec_id), and finally wakes the queue's worker thread
-   (iWakeupThread, r1_func_00119678) unless it is already running or has
+   (iWakeupThread, deci2_process_request) unless it is already running or has
    none. Matches ps2sdk's _request_call field-for-field sifrpc.c.
 
    Three shapes mattered: the empty-queue arm has to come first (retail
@@ -400,10 +400,10 @@ void sif_rpc_handle_call(void *request, void *data) {
     sd[13] = req[4];
 
     if (base[0] < 0 || base[1] != 0) return;
-    r1_func_00119678(base[0]);
+    deci2_process_request(base[0]);
 }
 
-extern char r1_D_00156900[];
+extern char sif_rpc_data[];
 typedef unsigned char u8_1B4C8;
 struct SifRpcClient_1B4C8
 {
@@ -429,12 +429,7 @@ struct SifRpcPacket_1B4C8 {
     s32_1B4C8 completion_mode;
     s32_1B4C8 server;
 };
-extern u8_1B4C8 r1_D_00156900_1B4C8[] __asm__("r1_D_00156900");
-extern s32_1B4C8 r1_func_00118C80_1B4C8() __asm__("r1_func_00118C80");
-extern s32_1B4C8 r1_func_0011AFE8_1B4C8() __asm__("r1_func_0011AFE8");
-extern s32_1B4C8 r1_func_0011B090_1B4C8() __asm__("r1_func_0011B090");
-extern s32_1B4C8 r1_func_0011ABC8();
-extern s32_1B4C8 r1_func_0011AD70_1B4C8() __asm__("r1_func_0011AD70");
+extern s32_1B4C8 sceSifSendCmd();
 
 
 /* rac1-decomp src/core/00119D88.c: func_0011D620 */
@@ -447,7 +442,7 @@ s32_1B4C8 sceSifCallRpc(struct SifRpcClient_1B4C8 *client, s32_1B4C8 rpc_number,
     s32_1B4C8 skip_cache_writeback;
     s32_1B4C8 request_id;
     s32_1B4C8 allocation_failure_result;
-    packet = (struct SifRpcPacket_1B4C8 *)r1_func_0011AFE8_1B4C8(r1_D_00156900_1B4C8);
+    packet = (struct SifRpcPacket_1B4C8 *)sif_rpc_alloc_packet(sif_rpc_data);
     allocation_failure_result = -1;
     if (packet == 0) {
         return allocation_failure_result;
@@ -467,13 +462,13 @@ s32_1B4C8 sceSifCallRpc(struct SifRpcClient_1B4C8 *client, s32_1B4C8 rpc_number,
     packet->client = (s32_1B4C8)client;
     if (!skip_cache_writeback) {
         if (send_buf == recv_buf) {
-            r1_func_0011AD70_1B4C8(send_buf, (send_size >= recv_size) ? send_size : recv_size);
+            sif_process_cmd_queue_b(send_buf, (send_size >= recv_size) ? send_size : recv_size);
         } else {
             if (send_size > 0) {
-                r1_func_0011AD70_1B4C8(send_buf, send_size);
+                sif_process_cmd_queue_b(send_buf, send_size);
             }
             if (recv_size > 0) {
-                r1_func_0011AD70_1B4C8(recv_buf, recv_size);
+                sif_process_cmd_queue_b(recv_buf, recv_size);
             }
         }
     }
@@ -484,29 +479,29 @@ s32_1B4C8 sceSifCallRpc(struct SifRpcClient_1B4C8 *client, s32_1B4C8 rpc_number,
             packet->completion_mode = 1;
         }
         client->semaphore_id = -1;
-        if (r1_func_0011ABC8(0x8000000A, packet, 0x40, send_buf, client->server_buffer, send_size) != 0) {
+        if (sceSifSendCmd(0x8000000A, packet, 0x40, send_buf, client->server_buffer, send_size) != 0) {
             return 0;
         } else {
-            r1_func_0011B090_1B4C8(packet);
+            sif_rpc_free_packet(packet);
             return -2;
         }
     } else {
         semaphore_parameters[1] = 1;
         semaphore_parameters[2] = 0;
-        semaphore_id = r1_func_00118C70(semaphore_parameters);
+        semaphore_id = CreateSema(semaphore_parameters);
         client->semaphore_id = semaphore_id;
         if (semaphore_id < 0) {
-            r1_func_0011B090_1B4C8(packet);
+            sif_rpc_free_packet(packet);
             return -3;
         }
         packet->completion_mode = 1;
-        if (r1_func_0011ABC8(0x8000000A, packet, 0x40, send_buf, client->server_buffer, send_size) == 0) {
-            r1_func_00118C80_1B4C8(client->semaphore_id);
-            r1_func_0011B090_1B4C8(packet);
+        if (sceSifSendCmd(0x8000000A, packet, 0x40, send_buf, client->server_buffer, send_size) == 0) {
+            DeleteSema(client->semaphore_id);
+            sif_rpc_free_packet(packet);
             return -2;
         }
-        r1_func_00118CB0(client->semaphore_id);
-        r1_func_00118C80_1B4C8(client->semaphore_id);
+        WaitSema(client->semaphore_id);
+        DeleteSema(client->semaphore_id);
         return 0;
     }
 }

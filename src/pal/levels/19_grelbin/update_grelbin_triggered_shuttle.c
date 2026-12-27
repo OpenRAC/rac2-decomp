@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -15,13 +16,11 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern float g_particle_effect_template[] MACRO_ADDR;
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
+extern Vec4 g_zero_vector_l19 MACRO_ADDR;
 extern void gfx_draw_beam_along_heading(void *);
 extern void make_hit_descriptor(float, void *, void *, int, void *);
-extern u16 *g_group_ptr_table[];
-extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern s32 g_max_l19_group_index[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern float g_group_release_speed_min_a[] SDATA(g_group_release_speed_min_a);
@@ -59,7 +58,7 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
     case 1:
         if ((moby->mission != MISSION_NONE && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) ||
             (vars->unk_1C != -1 &&
-             *(u8 *)((char *)((vars->unk_1C << 8) + (int)g_moby_l19_array[0]) + 0x20) != 0))
+             g_moby_pool_start_l19[0][vars->unk_1C].state != 0))
             moby_set_state(moby, 2, -1);
         break;
     case 2:
@@ -83,7 +82,7 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
     }
     if (moby->state >= 2) {
         gfx_add_draw_callback_first(gfx_draw_beam_along_heading, moby);
-        make_hit_descriptor(4.0f, query, moby, 1, g_particle_effect_template);
+        make_hit_descriptor(4.0f, query, moby, 1, &g_zero_vector_l19);
         *(u16 *)(query + 0x1A) = (u16)moby->oclass;
         vec_scale_to_length(offset, moby->rot_rows[2], vars->unk_0C);
         FastVecAdd(offset, moby->position, offset);

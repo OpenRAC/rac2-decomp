@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -19,27 +20,27 @@ typedef struct { char pad[64]; } Matrix64;
 int moby_transform_point_and_rotation_by_parent(void *unused, Moby *object, void *position, void *rotation, void *outPosition, void *outRotation)
 {
     Matrix64 targetMatrix, tempMatrix, sourceMatrix;
-    char *target = (char *)moby_get_ride((unsigned char *)object);
+    MobyRide *target = moby_get_ride((unsigned char *)object);
 
-    if (target == 0) {
+    if ((char *)target == 0) {
         vec_copy(outPosition, position);
         vec_copy(outRotation, rotation);
         return 0;
     }
     euler_to_matrix((char *)&targetMatrix, target);
-    FastVecAdd((char *)outPosition, (char *)position, target + 0x10);
-    FastVecSub((char *)outPosition, (char *)outPosition, object->position);
-    if (*(int *)(target + 0x3C) & 2) {
-        euler_to_matrix((char *)&sourceMatrix, target + 0x20);
-        matrix_from_basis_rows((char *)&tempMatrix, (char *)&sourceMatrix);
-        matrix_mul_vec3((char *)outPosition, (char *)outPosition, (char *)&tempMatrix);
-        matrix_mul_vec3((char *)outPosition, (char *)outPosition, object->rot_rows);
+    FastVecAdd(outPosition, position, target->step);
+    FastVecSub(outPosition, outPosition, object->position);
+    if (target->flags & 2) {
+        euler_to_matrix((char *)&sourceMatrix, target->last_rot);
+        matrix_from_basis_rows((char *)&tempMatrix, &sourceMatrix);
+        matrix_mul_vec3(outPosition, outPosition, &tempMatrix);
+        matrix_mul_vec3(outPosition, outPosition, object->rot_rows);
     } else {
-        matrix_mul_vec3((char *)outPosition, (char *)outPosition, (char *)&targetMatrix);
+        matrix_mul_vec3(outPosition, outPosition, &targetMatrix);
     }
-    FastVecAdd((char *)outPosition, (char *)outPosition, object->position);
-    euler_to_matrix((char *)&tempMatrix, (char *)rotation);
-    multiply_matrix((char *)&tempMatrix, (char *)&targetMatrix, (char *)&tempMatrix);
-    mat_get_euler_angles((char *)&tempMatrix, (char *)outRotation);
+    FastVecAdd(outPosition, outPosition, object->position);
+    euler_to_matrix((char *)&tempMatrix, rotation);
+    multiply_matrix((char *)&tempMatrix, &targetMatrix, &tempMatrix);
+    mat_get_euler_angles((char *)&tempMatrix, outRotation);
     return 1;
 }

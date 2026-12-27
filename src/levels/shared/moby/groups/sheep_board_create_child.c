@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/goal_controller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,7 +17,7 @@
    blocks, then hands it to the shared setup. */
 void *sheep_board_create_child(void *owner, void *position, void *velocity, unsigned int index)
 {
-    Moby *object = (char *)CreateMoby(0x1335 /* moby class 4917 */);
+    Moby *object = (char *)CreateMoby(MOBY_CLASS_GOAL_CONTROLLER);
     GoalControllerVars *child;
 
     if (object != 0) {

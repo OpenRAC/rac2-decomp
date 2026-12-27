@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -8,12 +9,13 @@
 #include "game/hero.h"
 /* extermibot_update_states: own unit for -frac2-keep-block-order (the class-switch default stays last)
  * and -frac2-hazard-labels (case 9 branches to the hazard nop of a shared c.lt.s).
- * g_waypoint_table is a MACRO_ADDR scalar (tied lui/lw); arms that end in a call repeat the
+ * g_cuboids_l18 is a MACRO_ADDR scalar (tied lui/lw); arms that end in a call repeat the
  * following store so the tails cross-jump as in retail. */
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
 
-extern u8 *g_waypoint_table MACRO_ADDR;
+extern Cuboid *g_cuboids_l18 MACRO_ADDR;
 
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
@@ -66,23 +68,23 @@ void extermibot_update_states(Moby *self)
                 ApproachValue(&self->rot[1], 0.0f, PER_SEC(DEG(180)));
                 vars->move.flags |= 2;
                 if (vars->body != 0)
-                    *(int *)(((u8 *)vars->body) + 0x98) = 0;
+                    *(int *)((vars->body) + 0x98) = 0;
                 if (hero_adjust_jump_speed_to_target(self, 11.0f, 18.0f, 27.0f) != 0) {
                     extermibot_set_fast_limits(self);
                     extermibot_set_anim_on_parts(self, 9, 0, 0xA);
                     vars->move.arrive_distance = 0.2f;
                     if (vars->cuboid != -1) {
                         self->command = 2;
-                        qcopy(vars->target_750, (u8 *)((vars->cuboid << 7) + (s32)g_waypoint_table) + 0x30);
+                        qcopy(vars->target_750, g_cuboids_l18[vars->cuboid].position);
                     } else {
                         moby_set_state(self, 4, 1);
                     }
                 }
                 vars->move.flags &= ~2;
                 if (vars->body != 0)
-                    *(int *)(((u8 *)vars->body) + 0x98) = *(int *)(*(u8 **)(((u8 *)vars->body) + 0x24) + 0x10);
+                    *(int *)((vars->body) + 0x98) = *(int *)(*(u8 **)((vars->body) + 0x24) + 0x10);
             } else if (self->command == 2) {
-                if (vec_distance_xy(self->position, g_waypoint_table + (vars->cuboid << 7) + 0x30) < 0.5f)
+                if (vec_distance_xy(self->position, g_cuboids_l18[vars->cuboid].position) < 0.5f)
                     moby_set_state(self, 4, 1);
             }
         }
@@ -141,7 +143,7 @@ void extermibot_update_states(Moby *self)
         }
         if ((void *)vars->target_7BC != 0) {
             Moby *target = (void *)vars->target_7BC;
-            if (target->state != MOBY_FREE && (((u8 *)(void *)vars->target_7BC))[0x20] != 0xFD && ((target->flags ^ 1) & 1))
+            if (target->state != MOBY_FREE && (((u8 *)vars->target_7BC))[0x20] != 0xFD && ((target->flags ^ 1) & 1))
                 qcopy(vars->target_750, target->position);
             else
                 moby_set_state(self, self->prev_state, -1);
@@ -196,16 +198,16 @@ void extermibot_update_states(Moby *self)
     case 7:
         if (flag_set_first_pending(self) != 0 && extermibot_find_nearest_protopet(self) == 0) {
             moby_set_state(self, 6, -1);
-        } else if (extermibot_get_position_length_offset(self, ((u8 *)vars->nearest) + 0x10) >= 0.0f
-                   || extermibot_get_turn_angle_to_point(self, ((u8 *)vars->nearest) + 0x10) >= 0.0f
-                   || extermibot_is_path_to_point_clear(self, ((u8 *)vars->nearest) + 0x10) == 0) {
+        } else if (extermibot_get_position_length_offset(self, (vars->nearest) + 0x10) >= 0.0f
+                   || extermibot_get_turn_angle_to_point(self, (vars->nearest) + 0x10) >= 0.0f
+                   || extermibot_is_path_to_point_clear(self, (vars->nearest) + 0x10) == 0) {
             vars->target_7BC = vars->nearest;
             moby_set_state(self, 9, -1);
         } else if (vars->patrol_kind == 1
                    && (vars->burst_limit == -1 || (s16)vars->burst_count < vars->burst_limit)) {
             vars->target_7BC = 0;
             moby_set_state(self, 6, -1);
-        } else if (extermibot_is_position_short(self, ((u8 *)vars->nearest) + 0x10) != 0) {
+        } else if (extermibot_is_position_short(self, (vars->nearest) + 0x10) != 0) {
             vars->target_7BC = vars->nearest;
             moby_set_state(self, 0xB, -1);
         } else if (extermibot_is_cooldown_finished(self) != 0) {
@@ -394,7 +396,7 @@ void extermibot_update_states(Moby *self)
             moby_set_state(self, 0xE, 1);
         }
         if (vars->was_attacked != 0 && (void *)vars->info.attacker != 0
-            && vars->info.attacker->oclass == 0x47 /* moby class 71 */ && (void *)vars->target_7C0 != 0
+            && vars->info.attacker->oclass == MOBY_CLASS_WRENCH && (void *)vars->target_7C0 != 0
             && self->seq == 0x10 && frame > 13.0f) {
             self->anim_speed = 0.0f;
             vars->target_7BC = 0;
@@ -410,15 +412,15 @@ void extermibot_update_states(Moby *self)
             if ((void *)vars->target_7C0 != 0) {
                 moby_transform_joint_to_world(self, 0, vec);
                 SpawnExplosion(vec, 0.5f, 1, 10, 30, 0, 10, 45, 1, 0, 0, 0, 0, 20.0f);
-                DeleteMoby((void *)vars->target_7C0);
+                DeleteMoby(vars->target_7C0);
                 vars->target_7C0 = 0;
             }
             if ((void *)vars->child_7C4 != 0) {
-                DeleteMoby((void *)vars->child_7C4);
+                DeleteMoby(vars->child_7C4);
                 vars->child_7C4 = 0;
             }
             if ((void *)vars->child_7C8 != 0) {
-                DeleteMoby((void *)vars->child_7C8);
+                DeleteMoby(vars->child_7C8);
                 vars->child_7C8 = 0;
             }
             if (self->next_seq != 8)

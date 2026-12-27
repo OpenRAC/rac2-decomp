@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-extern int g_game_l00_mode;
+extern int g_current_game_mode_l00;
 extern s32 g_trail_particle_params_a __attribute__((sda));
 extern s32 g_trail_particle_params_b __attribute__((sda));
 extern s32 g_trail_particle_params_c __attribute__((sda));
@@ -19,7 +19,7 @@ void space_draw_tail_trails(Moby *obj)
     Vec4 dir, drift, tail, mark1, mark2, mark3;
     float k;
 
-    if (g_game_l00_mode == GAME_MODE_CUTSCENE) return;
+    if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE) return;
     dir.q = 0;
     dir.f[0] = -0.3f;
     dir.f[3] = 1.0f;

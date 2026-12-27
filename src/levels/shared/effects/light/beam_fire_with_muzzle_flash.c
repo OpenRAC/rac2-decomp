@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "pvars/pulse_rifle.h"
 #include "structs/weapon_row.h"
@@ -13,9 +14,9 @@
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern int g_active_tether_object;
+extern int g_turret_target_moby_l00;
 
-extern char *g_collision_result[];
+extern CollisionHit g_collision_hit_l00;
 extern int gfx_add_point_light(void *, float, float, unsigned int);
 extern char *beam_spawn_moving(void *, void *, int, int);
 extern int coll_process_hit(void *, float, int, void *, void *);
@@ -27,13 +28,13 @@ void beam_fire_with_muzzle_flash(Moby *moby)
     Vector origin, velocity, targetPosition, delta, unit;
     PulseRifleVars *state = moby->pvars;
     Moby *beam;
-    float speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * PER_SEC(1);
+    float speed = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * PER_SEC(1);
     int mode;
     if (g_hero.item_near_wall == 1) {
-        moby_transform_joint_to_world(moby, 0, (char *)origin);
+        moby_transform_joint_to_world(moby, 0, origin);
         vec_scale_to_length(velocity, moby->rot_rows[1], -speed);
     } else {
-        moby_transform_joint_to_world(moby, 0, (char *)origin);
+        moby_transform_joint_to_world(moby, 0, origin);
         vec_scale_to_length(velocity, g_hero.facing, speed);
     }
     state->muzzle_light = gfx_add_point_light(origin, 15.0f, 0.0f, 0x7F608060);
@@ -41,11 +42,11 @@ void beam_fire_with_muzzle_flash(Moby *moby)
     mode = 0;
     if (g_hero.item_mode) {
         mode = 1;
-        math_compute_aim_direction((char *)velocity, (char *)origin, speed, 128.0f, DEG(20));
+        math_compute_aim_direction(velocity, origin, speed, 128.0f, DEG(20));
     } else if (g_hero.aim_target) {
-        vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, speed);
+        vec_compute_object_to_target(g_hero.aim_target, origin, velocity, speed);
     }
-    if (g_active_tether_object) {
+    if (g_turret_target_moby_l00) {
         Moby *target = (void *)state->target;
         if ((target && g_hero.item_mode) || (g_hero.aim_target && !g_hero.item_mode)) {
             if (target)
@@ -62,10 +63,10 @@ void beam_fire_with_muzzle_flash(Moby *moby)
     beam = beam_spawn_moving(origin, velocity, state->handle, mode);
     if (beam)
         beam->parent = moby;
-    if (coll_process_hit(origin, 1.0f, 1, g_hero.moby, 0) && g_collision_result[6]) {
-        char *model = *(char **)(g_collision_result[6] + 0x24);
-        if ((model && *(short *)(model + 0x46) == 5) || moby_is_in_special_class_range(g_collision_result[6]))
-            beam_test_segment_hit(beam, g_collision_result[6] + 0x10);
+    if (coll_process_hit(origin, 1.0f, 1, g_hero.moby, 0) && (char *)g_collision_hit_l00.moby) {
+        char *model = *(char **)((char *)g_collision_hit_l00.moby + 0x24);
+        if ((model && *(short *)(model + 0x46) == 5) || moby_is_in_special_class_range((char *)g_collision_hit_l00.moby))
+            beam_test_segment_hit(beam, (char *)g_collision_hit_l00.moby + 0x10);
     }
     *(VecQuad *)targetPosition = 0;
     part_spawn_ground_effect(origin, 8, 7.0f, 0.1f, 0x4010FF10, 2, 1, targetPosition, 0.0f, 1);

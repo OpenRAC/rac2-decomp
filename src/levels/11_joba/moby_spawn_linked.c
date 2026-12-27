@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -11,7 +12,7 @@ int moby_spawn_linked(char *parent_arg, char *target_arg, float value_a, float v
 {
     Moby *parent = parent_arg;
     char *target = target_arg;
-    Moby *child = CreateMoby(0x12B2);
+    Moby *child = CreateMoby(MOBY_CLASS_PART_GROW_FADE_GLOW);
     char *child_vars;
 
     if (child != 0) {

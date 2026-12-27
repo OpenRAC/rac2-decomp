@@ -10,9 +10,10 @@ extern CheckpointState g_level_l19_checkpoint;
 
 #include "pvars/yeti_group_spawner.h"
 #include "structs/moby.h"
-extern u16 *g_group_ptr_table[];
-extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern s32 g_max_l19_group_index[] __attribute__((sda));
+#include "pvars/yeti.h"
+extern u16 *g_moby_group_lists_l19[];
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
+extern s32 g_moby_group_count_l19[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 extern s32 g_active_yeti_count __attribute__((sda));
@@ -21,9 +22,9 @@ extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);
 extern void part_spawn_masked_debris_pal(u8 *, s32, void *, s32, f32, f32, f32, f32);
 #define GROUP(off) (*(s32 *)(state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = g_group_ptr_table[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_max_l19_group_index[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == g_group_ptr_table[GROUP(off)]); \
+    for (p = D_L19_001FB5A0[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L19_001B2A38[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == D_L19_001FB5A0[GROUP(off)]); \
          p++)
 
 /* Controls a group of Y.E.T.I.s kept at this spot. It lets them out one at a time while fewer than the allowed number are active. (PAL version) */
@@ -56,7 +57,7 @@ void yeti_group_spawner_update_pal(Moby *moby)
         moby->anim_speed = 0;
         moby->position[2] = ground_height;
         FOR_EACH_ID(id_ptr, 0x120) {
-            member = g_moby_l19_array[0] + ((*id_ptr & 0x7FFF) << 8);
+            member = &g_moby_pool_start_l19[0][*id_ptr & 0x7FFF];
             if (member == 0)
                 break;
             if (member->oclass == MOBY_CLASS_YETI) {
@@ -79,7 +80,7 @@ void yeti_group_spawner_update_pal(Moby *moby)
         if (GROUP(0x138) == -1) {
             gone = 1;
         } else {
-            member = g_moby_l19_array[0] + (GROUP(0x138) << 8);
+            member = &g_moby_pool_start_l19[0][GROUP(0x138)];
             if (member == 0 || member->state == MOBY_FREE || member->state == MOBY_DELETED)
                 gone = 1;
         }
@@ -100,7 +101,7 @@ void yeti_group_spawner_update_pal(Moby *moby)
         s32 found = 0;
 
         FOR_EACH_ID(id_ptr, 0x120) {
-            member = g_moby_l19_array[0] + ((*id_ptr & 0x7FFF) << 8);
+            member = &g_moby_pool_start_l19[0][*id_ptr & 0x7FFF];
             if (member == 0)
                 break;
             if (member->oclass == MOBY_CLASS_YETI) {
@@ -134,7 +135,7 @@ void yeti_group_spawner_update_pal(Moby *moby)
         if (GROUP(0x64) == 1) {
             count = 0;
             FOR_EACH_ID(id_ptr, 0x120) {
-                member = g_moby_l19_array[0] + ((*id_ptr & 0x7FFF) << 8);
+                member = &g_moby_pool_start_l19[0][*id_ptr & 0x7FFF];
                 if (member == 0)
                     break;
                 if (member->oclass == MOBY_CLASS_YETI) {

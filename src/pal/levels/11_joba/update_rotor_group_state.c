@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -9,8 +10,8 @@
 #include "pvars/chain_creature.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
-extern int g_moby_l11_table __attribute__((sda));
-extern char g_camera_l11_position[];
+extern Moby *g_moby_pool_start_l11 __attribute__((sda));
+extern CameraSystem g_camera_l11;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void part_spawn_blast_burst_pal(char *, char *);
 extern void rotor_aim_at_entry_pal(char *, int, int);
@@ -38,7 +39,7 @@ void UpdateRotorGroupState_pal(Moby *obj)
     char *path;
     chain_creature_update_damage_pal(obj);
     qcopy(target,state->aim.position);
-    vec_distance_xy(((Moby *)obj)->position,(char *)target);
+    vec_distance_xy(((Moby *)obj)->position,target);
     { float x=target[0], y=target[1];
       float ox=obj->position[0], oy=obj->position[1];
       x-=ox;
@@ -103,12 +104,12 @@ void UpdateRotorGroupState_pal(Moby *obj)
             if (obj->next_seq!=4) anim_start_blended_pal(obj,4,0,8);
         }
         if (obj->state_time>8) {
-            FastVecSub(direction,(float *)g_camera_l11_position,(float *)obj->position);
-            vec_scale_to_length((char *)direction,(char *)direction,PAL_SPEED(0.5f));
+            FastVecSub(direction,g_camera_l11.pos,(float *)obj->position);
+            vec_scale_to_length(direction,direction,PAL_SPEED(0.5f));
             qcopy(pos,state->points);
             part_spawn_blast_burst_pal(obj,(char *)pos);
             vec_random_direction(random,PAL_SPEED(PER_SEC(2)),PAL_SPEED(PER_SEC(4)));
-            FastVecAdd((char *)velocity,(char *)direction,(char *)random);
+            FastVecAdd(velocity,direction,random);
                 count=0;
             part_spawn_masked_debris_pal(obj,1,velocity,3,6,3,6,255);
             for (i=0;i<10;i++) {
@@ -116,12 +117,12 @@ void UpdateRotorGroupState_pal(Moby *obj)
                     if (count>=4) {
                         qcopy(pos,((char *)state->points)+i*16);
                         vec_random_direction(random,PAL_SPEED(PER_SEC(10)),PAL_SPEED(PER_SEC(20)));
-                        FastVecAdd((char *)velocity,(char *)direction,(char *)random);
-                        part_spawn_masked_debris_pal(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[i] << 8))),3,velocity,3,6,3,6,255);
+                        FastVecAdd(velocity,direction,random);
+                        part_spawn_masked_debris_pal(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[i]],3,velocity,3,6,3,6,255);
                         part_spawn_blast_burst_pal(obj,(char *)pos);
-                        drone_kill_with_effects_pal(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[i] << 8))));
+                        drone_kill_with_effects_pal(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[i]]);
                     } else {
-                        char *records=(char *)g_moby_l11_table;
+                        char *records=(char *)g_moby_pool_start_l11;
                         state->links_hit--;
                         count++;
                         part_spawn_blast_burst_pal(obj,records+(((ChildSlots *)obj->pvars)->children[i]<<8)+0x10);
@@ -131,8 +132,8 @@ void UpdateRotorGroupState_pal(Moby *obj)
             }
             qcopy(pos,state->unk_1B0);
             vec_random_direction(random,PAL_SPEED(PER_SEC(20)),PAL_SPEED(0.5f));
-            FastVecAdd((char *)velocity,(char *)direction,(char *)random);
-            part_spawn_masked_debris_pal((char *)(g_moby_l11_table+(*(int *)(obj->pvars+0x358)<<8)),7,velocity,3,6,3,6,255);
+            FastVecAdd(velocity,direction,random);
+            part_spawn_masked_debris_pal(&g_moby_pool_start_l11[*(int *)(obj->pvars+0x358)],7,velocity,3,6,3,6,255);
             part_spawn_blast_burst_pal(obj,(char *)pos);
             moby_set_anim_type_three_pal(obj,0,-1);
             chain_creature_clear_sound_flags(obj);

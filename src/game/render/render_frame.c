@@ -15,8 +15,8 @@
 extern int g_draw_enable_mask[] MACRO_ADDR;
 extern int g_loaded_vu1_program[] MACRO_ADDR;
 extern int g_current_game_mode[] MACRO_ADDR;
-extern float g_screen_fade[] MACRO_ADDR;
-extern float g_screen_flash_alpha[] MACRO_ADDR;
+extern float g_black_fade[] MACRO_ADDR;
+extern float g_white_fade[] MACRO_ADDR;
 
 extern char *g_sky_shell_pointer[] MACRO_ADDR;
 extern int g_world_draw_callback_count[] MACRO_ADDR, g_overlay_draw_callback_count[] MACRO_ADDR, g_early_draw_callback_count[] MACRO_ADDR;
@@ -32,7 +32,7 @@ extern int g_screen_height[] MACRO_ADDR;
 extern int g_underwater_tint_enabled NOT_SDA;
 extern unsigned char g_clear_color_r[] MACRO_ADDR, g_clear_color_g[] MACRO_ADDR;
 extern unsigned char g_clear_color_b[] MACRO_ADDR, g_clear_color_a[] MACRO_ADDR;
-extern int g_screen_tint_flag_a __attribute__((sda)), g_screen_tint_flag_b __attribute__((sda));
+extern int g_underwater __attribute__((sda)), g_underwater_tint __attribute__((sda));
 extern char g_gfx_dma_chain_buffer[];
 extern int g_is_pal_video[] MACRO_ADDR;
 extern float g_draw_frame_time_ratio[] MACRO_ADDR;
@@ -180,17 +180,17 @@ void RenderFrame(void)
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
         if (g_underwater_tint_enabled)
             gfx_set_clear_color_packet(g_clear_color_r[0], g_clear_color_g[0], g_clear_color_b[0], g_clear_color_a[0]);
-        if (g_screen_fade[0] > 0.0f) {
-            if (g_screen_fade[0] > 1.0f)
-                g_screen_fade[0] = 1.0f;
-            gfx_set_clear_color_packet(0, 0, 0, FloatToInt(g_screen_fade[0] * 128.0f));
+        if (g_black_fade[0] > 0.0f) {
+            if (g_black_fade[0] > 1.0f)
+                g_black_fade[0] = 1.0f;
+            gfx_set_clear_color_packet(0, 0, 0, FloatToInt(g_black_fade[0] * 128.0f));
         }
-        if (g_screen_flash_alpha[0] > 0.0f) {
-            if (g_screen_flash_alpha[0] > 1.0f)
-                g_screen_flash_alpha[0] = 1.0f;
-            gfx_set_clear_color_packet(255, 255, 255, FloatToInt(g_screen_flash_alpha[0] * 128.0f));
+        if (g_white_fade[0] > 0.0f) {
+            if (g_white_fade[0] > 1.0f)
+                g_white_fade[0] = 1.0f;
+            gfx_set_clear_color_packet(255, 255, 255, FloatToInt(g_white_fade[0] * 128.0f));
         }
-        if (g_screen_tint_flag_a && g_screen_tint_flag_b)
+        if (g_underwater && g_underwater_tint)
             gfx_draw_screen_stripe_effect();
     }
     VU0_loadMicroProgram(g_gfx_dma_chain_buffer);

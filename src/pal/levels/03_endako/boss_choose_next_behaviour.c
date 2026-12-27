@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
@@ -9,7 +10,7 @@
 
 /* boss_choose_next_behaviour_pal, the PAL copy of boss_choose_next_behaviour: the same C, where scale g_endako_boss_initial_timer. */
 
-/* These bodies reach g_moby_record_base with `lw $a2,0x3A2C($gp)`, which only a
+/* These bodies reach g_moby_pool_start_l03 with `lw $a2,0x3A2C($gp)`, which only a
  * -G8 unit emits; the same symbol is reached with an absolute `lui`/`lw` pair
  * inside endako_boss_process_group and sweeper_bot_reset_delays, so those stay in the -G0 file. */
 /* The two words the entity's state is chosen by, both reached through $gp. */
@@ -79,7 +80,5 @@ void boss_choose_next_behaviour_pal(Moby *entity) {
  * wording, and the compiler's schedule depends on it. */
 /* Sets the entity up for a shot: the state's own counter, its two blend rates and the
  * frame the shot was prepared on. */
-
-extern EndakoState g_endako_state;
 
 /* The level's mode word, reached through $gp. */

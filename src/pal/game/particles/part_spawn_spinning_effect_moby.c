@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 typedef struct {
     f32 rot[4];
@@ -17,7 +18,7 @@ typedef struct {
 /* Spawn class 0xB7F at a position, owned by a parent, with a random spin. */
 Moby *part_spawn_spinning_effect_moby_pal(Moby *parent, f32 *rot, f32 *pos, s32 unused, s32 arg, f32 scale)
 {
-    Moby *m = CreateMoby(0xB7F);
+    Moby *m = CreateMoby(MOBY_CLASS_SMALL_PROJECTILE);
     if (m != 0) {
         Pvar *pv;
         m->update_dist = 0xFF;

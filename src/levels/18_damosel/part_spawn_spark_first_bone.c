@@ -55,7 +55,7 @@ extern float g_beam_l18_width_end __attribute__((sda));
 extern float g_beam_l18_width_start __attribute__((sda));
 extern u8 g_beam_local_offset[1] __attribute__((sda));
 extern float g_beam_l18_max_distance_2 __attribute__((sda));
-extern u8 g_beam_target_vec[];
+extern Vec4 g_camera_eye_alt4;
 extern float g_beam_width_param __attribute__((sda));
 extern float g_beam_length_param __attribute__((sda));
 extern int g_beam_l18_color __attribute__((sda));
@@ -83,7 +83,7 @@ void gfx_draw_beam_from_bone_point(Moby *moby, s32 bone_index) {
     moby_transform_joint_point(*(s32 *)(moby->pvars + 0x7C4), bone_index, bone_pos);
     transform_vector(buf, g_beam_local_offset, bone_pos);
     FastVecAdd(buf, buf, buf + 0x40);
-    FastVecSub(buf + 0x50, g_beam_target_vec, buf);
+    FastVecSub(buf + 0x50, &g_camera_eye_alt4, buf);
     vec_scale_to_length(buf + 0x50, buf + 0x50, 1.0f);
     qcopy(buf + 0x60, bone_pos);
     distance = FastVecDot(buf + 0x50, buf + 0x60);
@@ -104,7 +104,7 @@ void gfx_draw_beam_from_offset(Moby *moby, void *local_offset) {
     matrix_mul_vec3(buf, local_offset, base_pos);
     FastVecAdd(buf, moby->position, buf);
     dir = buf + 0x10;
-    FastVecSub(dir, g_beam_target_vec, buf);
+    FastVecSub(dir, &g_camera_eye_alt4, buf);
     vec_scale_to_length(dir, dir, 1.0f);
     vec_scale_to_length(buf + 0x20, base_pos, -1.0f);
     distance = FastVecDot(dir, buf + 0x20);

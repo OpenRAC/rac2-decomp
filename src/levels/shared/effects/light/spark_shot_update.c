@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 #include "pvars/spark_shot.h"
 #include "structs/moby.h"
 #include "game/collision.h"
@@ -10,8 +12,8 @@
 extern void FastVecAdd(void *,void *,void *),FastVecScale(void *,void *,float),vec_random_direction(float *,float,float);
 extern intFastDecTimer(void *),math_random_int_below(int);
 extern float math_random_float_range(float,float);
-extern u8 g_effect_descriptor_default[] __attribute__((sda));
-extern u8 g_collision_start_point[];
+extern Vec4 g_zero_vector_l03 __attribute__((sda));
+extern CollisionHit g_collision_hit_l03;
 /* Moves a fired shot, leaves sparkles behind it, and removes it when it hits something or runs out of time. */
 void spark_l03_shot_update(Moby *moby) {
  float next[4],matrix[12],pos[4],step[4],particle[4];
@@ -20,10 +22,10 @@ void spark_l03_shot_update(Moby *moby) {
  case 0:
  FastVecAdd(next,moby->position,vars);
  if(vars->life<12)vars->life++;
- make_hit_descriptor(matrix,moby,0x10001,g_effect_descriptor_default,(float)vars->damage);
+ make_hit_descriptor(matrix,moby,0x10001,&g_zero_vector_l03,(float)vars->damage);
  if(CollLine(moby->position,next,0,vars->owner,matrix)){
  moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
- part_l00_spawn_spark_burst_3(g_collision_start_point,10,1);
+ part_l00_spawn_spark_burst_3((unsigned char *)g_collision_hit_l03.point.i,10,1);
  } else if(FastDecTimer(&vars->timer)){
  moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
  } else {
@@ -31,7 +33,7 @@ void spark_l03_shot_update(Moby *moby) {
      for(i=4;i>=0;i--){
      size=math_random_float_range(0.1f,0.3f);color=math_random_int_below(255);
      vec_random_direction(particle,0.0f,0.1f);FastVecAdd(particle,particle,pos);
-     part_spawn_gravity_fade(particle,g_effect_descriptor_default,15,0x808080,color,32,0,size*210000.0f,size*42000.0f,0.0f,0);
+     part_spawn_gravity_fade(particle,&g_zero_vector_l03,15,0x808080,color,32,0,size*210000.0f,size*42000.0f,0.0f,0);
      FastVecAdd(pos,pos,step);
      }
  }

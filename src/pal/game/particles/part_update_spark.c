@@ -7,9 +7,9 @@
 #include "game/particles.h"
 
 #include "structs/vector.h"
-extern int g_game_time SDATA(D_001B1688);
+extern int g_level_frame_count SDATA(D_001B1688);
 extern void *part_spawn_spark_pal(void *,void *,int,int,float,int,int,int,int,int);
-extern int g_ground_check_inhibit;
+extern int g_spherical_world;
 
 /* Updates a spark particle: it falls, fades, and now and then spawns a smaller trailing spark (PAL: 50 Hz timings). */
 void part_update_spark_pal(char *p) {
@@ -28,7 +28,7 @@ void part_update_spark_pal(char *p) {
  *(int *)(p+4)=color_tween(*(int *)(q+0x14),*(int *)(q+0x10),IntToFloat(*(short *)(p+0xA))/IntToFloat(*(short *)(q+0x18)));
  FastVecAdd(p+16,p+16,q);
  pos=p+16;
- if (g_ground_check_inhibit) {
+ if (g_spherical_world) {
   gravity_get_up_direction(pos,accel,0);
   FastVecScale(accel,accel,*(float *)(q+0xC));
   FastVecAdd(q,q,accel);
@@ -38,7 +38,7 @@ void part_update_spark_pal(char *p) {
   if (*(float *)(p+0x1C)==2.0f) vec_transform_or_copy(pos,pos);
   *(float *)(p+0x1C)=2.0f;
  }
- if (*(short *)(q+0x1A) && (g_game_time&1)) {
+ if (*(short *)(q+0x1A) && (g_level_frame_count&1)) {
   *(VecQuad *)random=0;
   random[0]=math_random_float_range(-1.0f,1.0f);
   random[1]=math_random_float_range(-1.0f,1.0f);

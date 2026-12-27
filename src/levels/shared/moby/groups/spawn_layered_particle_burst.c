@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -7,14 +8,7 @@
 #include "game/math.h"
 #include "game/render.h"
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct {
-    unsigned char pad0[3];
-    unsigned char flags;
-    unsigned char pad4[5];
-    unsigned char tile;
-    union { short frames; unsigned char bytes[2]; } life;
-} ContactParticle;
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
 extern char *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 
 /* Spawn layered particles and two falling streaks at the supplied position. */
@@ -38,7 +32,7 @@ void SpawnLayeredParticleBurst(void *owner, void *position)
     FastVecScale(offset, *(Vector *)g_hero.basis, 0.4f);
     FastVecAdd(origin, origin, offset);
     for (count = 19; count >= 0; count--) {
-        ContactParticle *particle;
+        Particle *particle;
         float size;
         int spin;
         angle = FastAddRotations(angle, math_random_float_range(0.0f, DEG(36)));
@@ -52,14 +46,14 @@ void SpawnLayeredParticleBurst(void *owner, void *position)
         particle = SpawnSpinningSparkParticle(jitter, 0.0f, 1.0f, 1.01f, spin,
                                  *(Vector *)g_hero.motion.displacement, size, 0x7F202020, 0);
         if (particle) {
-            char *tail = (u8 *)particle + 0x20;
-            particle->flags = 0x44;
-            particle->life.frames = 60;
-            particle->tile = FloatToInt(4.0f) + 0x40;
+            char *tail = particle->data;
+            particle->blend = 0x44;
+            particle->timer = 60;
+            particle->draw_range = FloatToInt(4.0f) + 0x40;
             *(float *)(tail + 0x1C) = IntToFloat(5);
             *(int *)(tail + 4) = 3;
             *(unsigned char *)(tail + 0xA) = 0x30;
-            *(unsigned char *)(tail + 0xB) = particle->life.bytes[0];
+            *(unsigned char *)(tail + 0xB) = *(unsigned char *)&particle->timer;
         }
         jitter[0] = origin[0] + math_random_signed_float_range(0.0f, 0.6f);
         jitter[1] = origin[1] + math_random_signed_float_range(0.0f, 0.6f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/homing_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,7 +10,7 @@ extern u8 *part_spawn_ground_effect(void *, s32, float, float, s32, s32, s32, vo
 extern float g_snivelak_spark_value __attribute__((sda));
 extern s32 g_snivelak_spark_part_id_a __attribute__((sda));
 extern s32 g_snivelak_spark_part_id_b __attribute__((sda));
-extern u8 g_particle_template[] __attribute__((sda));
+extern Vec4 g_zero_vector_l16 __attribute__((sda));
 
 /* Spawns the 0xF7A object at the position with the velocity, hands it to its owner, and
    starts two particle bursts on it. */
@@ -19,7 +20,7 @@ u8 *snivelak_spawn_spark_projectile(Moby *owner, VecQuad *velocity, VecQuad *pos
     HomingProjectileVars *state;
     u8 *pos;
     float scale;
-    obj = CreateMoby(0xF7A);
+    obj = CreateMoby(MOBY_CLASS_HOMING_PROJECTILE_2);
     if (obj) {
         obj->update_dist = 255;
         obj->draw_dist = 255;
@@ -42,8 +43,8 @@ u8 *snivelak_spawn_spark_projectile(Moby *owner, VecQuad *velocity, VecQuad *pos
         obj->flags |= MOBY_OWN_MATRIX;
         state->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(pos, 15, scale * 0.3f, scale, g_snivelak_spark_part_id_a, 0, 10, g_particle_template, 0.0f, 0);
-        part_spawn_ground_effect(pos, 15, scale * 0.04f, scale * 0.4f, g_snivelak_spark_part_id_b, 1, -10, g_particle_template, 0.0f, 0);
+        part_spawn_ground_effect(pos, 15, scale * 0.3f, scale, g_snivelak_spark_part_id_a, 0, 10, &g_zero_vector_l16, 0.0f, 0);
+        part_spawn_ground_effect(pos, 15, scale * 0.04f, scale * 0.4f, g_snivelak_spark_part_id_b, 1, -10, &g_zero_vector_l16, 0.0f, 0);
     }
     return obj;
 }

@@ -50,9 +50,9 @@ extern int g_sheepinator_beam_angles[2];
 extern int D_L00_001AFFB0_sda __attribute__((sda));
 extern int g_sheepinator_shot_counter[] __attribute__((sda));
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
-extern int g_collection_progress_flag[] MACRO_ADDR;
-extern PointLight g_light_table[];
-extern CameraSystem g_camera_l00_state;
+extern int g_scene_trigger_flag_l00[] MACRO_ADDR;
+extern PointLight g_point_lights_l00[];
+extern CameraSystem g_camera_l00;
 extern char *ref_L00_003C6298_00(void *, void *, void *, void *);
 extern void *sheep_spawn_from_object(void *);
 extern void lightning_l00_beam_update(void *);
@@ -98,7 +98,7 @@ void sheepinator_update(Moby *owner)
             context->active = 1;
             if (g_statistics_table[16].count < 65535) g_statistics_table[16].count++;
             if (g_frame_counter > g_statistics_table[16].last_time) g_statistics_table[16].last_time = g_frame_counter;
-            g_statistics_table[16].level_mask = (g_statistics_table[16].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+            g_statistics_table[16].level_mask = (g_statistics_table[16].level_mask | (1 << g_current_map_index)) | 0x80000000;
         }
         if (!context->timer) context->timer = 15;
         moby_transform_joint_to_world(owner, 0, context);
@@ -106,7 +106,7 @@ void sheepinator_update(Moby *owner)
         direction.q = 0;
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON &&
             (g_hero.moby->flags & 1)) {
-            copy_matrix3x4(work.aim.matrix, ((Vec4 *)&g_camera_l00_state));
+            copy_matrix3x4(work.aim.matrix, ((Vec4 *)&g_camera_l00));
             matrix_from_basis_rows(work.aim.inverse, work.aim.matrix);
             direction.f[2] = 1.0f;
             transform_vector(&direction, &direction, work.aim.inverse);
@@ -144,9 +144,9 @@ clear_target:
         }
         {
             float ticks = 1.0f;
-            weapon = (char *)&g_weapon_l00_table[g_sheepinator_weapon_index].is_weapon;
+            weapon = (char *)&g_weapon_table_l00[g_sheepinator_weapon_index].is_weapon;
             upgraded = 0;
-            if ((*(int *)((char *)weapon))) upgraded = (*(unsigned char *)((char *)weapon + 4)) == 2;
+            if ((*(int *)(weapon))) upgraded = (*(unsigned char *)((char *)weapon + 4)) == 2;
             if (upgraded) g_sheepinator_l00_drain_rate = 35.0f;
             else g_sheepinator_l00_drain_rate = 10.0f;
             scale = ticks * PER_SEC(1);
@@ -168,7 +168,7 @@ have_target:
                     g_item_enabled_flags[ITEM_CHOPPER] = 1;
                     snd_play_from_global_bank(1, 0, 0);
                     msg_box_show_short_text_id(0x1233, -1);
-                    g_collection_progress_flag[0] = 1;
+                    g_scene_trigger_flag_l00[0] = 1;
                 }
             }
             PlayMobySound(3, 0, owner);
@@ -188,7 +188,7 @@ have_target:
             light_x = work.light.point.f[0];
             light_y = work.light.point.f[1];
             light_z = work.light.point.f[2];
-            light = &g_light_table[g_sheepinator_l00_light];
+            light = &g_point_lights_l00[g_sheepinator_l00_light];
             light->radius = 7.5f;
             light->position[1] = light_y;
             light->position[2] = light_z;
@@ -209,15 +209,15 @@ have_target:
             light_x2 = work.light.offset.f[0];
             light_y2 = work.light.offset.f[1];
             light_z2 = work.light.offset.f[2];
-            light = &g_light_table[g_sheepinator_l00_light];
+            light = &g_point_lights_l00[g_sheepinator_l00_light];
             light->position[2] = light_z2;
             light->radius = 7.5f;
             light->position[0] = light_x2;
             light->position[1] = light_y2;
             rate = IntToFloat(g_sheepinator_l00_light_timer) * 0.05f;
             {
-                PointLight *color = &g_light_table[g_sheepinator_l00_light];
-                (*(float *)((char *)color)) = rate;
+                PointLight *color = &g_point_lights_l00[g_sheepinator_l00_light];
+                (*(float *)(color)) = rate;
                 (*(float *)((char *)color + 4)) = rate;
                 (*(float *)((char *)color + 8)) = rate * 0.25f;
             }

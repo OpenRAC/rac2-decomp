@@ -4,15 +4,6 @@
 #include "pvars/rise_fall_moby.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SurfaceGrid2Vars {
-    /* 0x00 */ u8 pad_00[0x28];
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x10];
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ u8 pad_44[0x8];
-    /* 0x4C */ u32 unk_4C;
-} SurfaceGrid2Vars;
 
 typedef struct { float position, height, reserved08[2], noise, reserved14[3]; } SurfaceSample;
 typedef struct { Vec4f position[4]; u32 color[4]; float uv[4][2]; } SurfacePacketView;
@@ -36,7 +27,7 @@ void surface_grid_fill_vertex(Moby *object, SurfacePacketView *packet, int colum
     destination->w = 1.0f;
     if (~state->surface_flags & 0x40) {
         shade = (int)(g_surface_grid_samples[cell].height * 48.0f + 80.0f);
-        colour = (shade << 8) | 0x80000000U;
+        colour = (shade << 8) | 0x80000000;
         packet->color[vertex] = ((shade << 16) | colour) | 0x80;
     }
     if (~state->surface_flags & 0x20) {

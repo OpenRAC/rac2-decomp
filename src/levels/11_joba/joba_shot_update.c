@@ -30,14 +30,14 @@ extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, vo
 extern char *arena_get_center_point(void *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void joba_shot_spawn_smoke(void *);
-extern CollisionHit g_collision_l11_result;
+extern CollisionHit g_collision_hit_l11;
 /* Whether the moby hit belongs to the same class as this one's owner. */
 static inline int func_IsOwnerClass(Moby *hit,JobaShot2Vars *vars) {
  int same=0;
- if(hit && vars->unbreakable)same=hit->oclass==*(s16 *)(((char *)vars->unbreakable)+0xAA);
+ if(hit && vars->unbreakable)same=hit->oclass==*(s16 *)((vars->unbreakable)+0xAA);
  return same;
 }
-extern VecQuad g_identity_l11_matrix;
+extern Vec4 g_zero_vector_l11;
 extern float g_joba_shot_probe_distance SDATA(D_L11_001B1F80);
 extern float g_joba_shot_speed_scale SDATA(D_L11_001B1F88);
 extern float g_joba_shot_bounce_scale SDATA(D_L11_001B1F8C);
@@ -80,7 +80,7 @@ void joba_shot_update(Moby *moby) {
   if(moby->state==3 && pvars->move.velocity[2]<0) moby->state=2;
   FastDecTimer(&pvars->lifetime);
   if(pvars->lifetime) {
-   VecQuad *axis=&g_identity_l11_matrix;
+   Vec4 *axis=&g_zero_vector_l11;
    for(i=0;i<3;i++) {
     vec_copy(scratch.v.c, moby->position);LerpVector4(scratch.v.b,scratch.v.c,scratch.v.a,(float)i*0.3333f);
     n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
@@ -94,15 +94,15 @@ void joba_shot_update(Moby *moby) {
     }
    }
   }
-  if(CollLine(moby->position,scratch.v.a,0,moby,0) && !func_IsOwnerClass((char *)g_collision_l11_result.moby,pvars)) qcopy(moby->position,g_collision_l11_result.point.f);
+  if(CollLine(moby->position,scratch.v.a,0,moby,0) && !func_IsOwnerClass(g_collision_hit_l11.moby,pvars)) qcopy(moby->position,g_collision_hit_l11.point.f);
   else qcopy(moby->position,scratch.v.a);
   if(!coll_test_point(moby->position,0,moby,g_joba_shot_probe_distance))break;
-  if(moby->state!=2) {if(!(moby->position[2]-g_collision_l11_result.point.f[2]<0))break;}
+  if(moby->state!=2) {if(!(moby->position[2]-g_collision_hit_l11.point.f[2]<0))break;}
   {
-  if(func_IsOwnerClass((char *)g_collision_l11_result.moby,pvars))break;}
-  vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal.f,g_joba_shot_probe_distance);
-  FastVecAdd(moby->position,g_collision_l11_result.point.f,scratch.v.b);
-  reflect_vector(pvars->move.velocity,pvars->move.velocity,g_collision_l11_result.normal.f);
+  if(func_IsOwnerClass(g_collision_hit_l11.moby,pvars))break;}
+  vec_scale_to_length(scratch.v.b,g_collision_hit_l11.normal.f,g_joba_shot_probe_distance);
+  FastVecAdd(moby->position,g_collision_hit_l11.point.f,scratch.v.b);
+  reflect_vector(pvars->move.velocity,pvars->move.velocity,g_collision_hit_l11.normal.f);
   PlayMobySound(1,0,moby);
   if(moby->state==2) {float bounce;moby->state=3;bounce=g_joba_shot_bounce_scale;pvars->bounces++;FastVecScale(pvars->move.velocity,pvars->move.velocity,bounce);}
   if((s16)pvars->bounces>=g_joba_shot_max_bounces) moby->state=5;
@@ -135,9 +135,9 @@ void joba_shot_update(Moby *moby) {
     math_step_value_toward_target(height,&pvars->move.velocity[2],*(float *)(center+8)+g_joba_shot_height_offset,pvars->move.accel,pvars->move.accel,pvars->move.max_speed);
    }else moby->command=1;
   }else if(moby->command==1) {
-   if(moby->in_view)moby_turn_toward_target_and_step(moby,((char *)pvars->target)+16,pvars->swerve);
+   if(moby->in_view)moby_turn_toward_target_and_step(moby,(pvars->target)+16,pvars->swerve);
    center=arena_get_center_point(moby->parent);moby->position[2]=*(float *)(center+8)+g_joba_shot_height_offset;
-   if(moby->in_view) {f=vec_distance_squared_xy(moby->position,((char *)pvars->target)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(moby,4,-1);}
+   if(moby->in_view) {f=vec_distance_squared_xy(moby->position,(pvars->target)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(moby,4,-1);}
   }
   if(!snd_is_voice_playing_for_owner(moby,pvars->sound)) pvars->sound=PlayMobySound(2,4,moby);
   break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -6,8 +7,8 @@
 
 typedef union { Vec4 v; VecQuad word; } BillboardBatchUp;
 
-extern Vec4 g_billboard_corner_table[4] __attribute__((sda));
-extern Vec4 g_camera_l00_position NOT_SDA;
+extern Vec4 g_billboard_corners_l00[4] __attribute__((sda));
+extern CameraSystem g_camera_l00 NOT_SDA;
 
 /* Draws offset camera-facing quads, reusing the packet while its color is unchanged. */
 void DrawOffsetBillboardBatch(int count, Vec4 *positions, int *colors,
@@ -25,8 +26,8 @@ void DrawOffsetBillboardBatch(int count, Vec4 *positions, int *colors,
     up.v.f[3] = 1.0f;
     packet.tex0 = GetEffectTextureDescriptor(11);
     color = colors[0];
-    packet.alpha = 0x8000000048ULL;
-    packet.tex1 = 0xff9000000260ULL;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_EDGE;
     packet.uv[0][0] = 0; packet.uv[0][1] = 0;
     packet.uv[1][0] = 0; packet.uv[1][1] = 1;
@@ -38,7 +39,7 @@ void DrawOffsetBillboardBatch(int count, Vec4 *positions, int *colors,
     packet.colors[0] = color;
     for (i = 0; i < count; ++i) {
         qcopy(&matrix[3], &positions[i]);
-        FastVecSub(matrix, &g_camera_l00_position, &matrix[3]);
+        FastVecSub(matrix, g_camera_l00.pos, &matrix[3]);
         vec_scale_to_length(matrix, matrix, 1.0f);
         FastVecCross(&matrix[1], matrix, &up);
         vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
@@ -50,7 +51,7 @@ void DrawOffsetBillboardBatch(int count, Vec4 *positions, int *colors,
             color = colors[i];
         }
         dst = ((Vec4 *)packet.corners[0]);
-        src = g_billboard_corner_table;
+        src = g_billboard_corners_l00;
         for (j = 3; j >= 0; --j) {
             FastVecScale(dst, src, size);
             ++src;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -14,7 +15,7 @@ extern float g_vehicle_steer_damping;
 extern float g_vehicle_steer_damping_sda __attribute__((sda));
 extern s32 g_vehicle_steer_active_flag;
 extern s32 g_vehicle_steer_active_flag_sda __attribute__((sda));
-extern char g_camera_basis_vectors[];
+extern CameraSystem g_camera;
 
 
 /* Steers the object's heading toward the vector stored in its record: builds the aim vector, measures the angle to the current heading and turns the heading by a tenth of the remainder. */
@@ -40,7 +41,7 @@ void moby_steer_heading_to_aim(Moby *obj)
         heading = obj->rot_rows[2];
         facing = obj->rot_rows;
         vec_scale_to_length(aim, aim, 1.0f);
-        matrix_mul_vec3(aim, aim, g_camera_basis_vectors);
+        matrix_mul_vec3(aim, aim, g_camera.matrix[0]);
         angle_cos = FastVecDot(aim, heading);
         FastVecScale(projection, heading, angle_cos);
         FastVecSub(aim, aim, projection);

@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/point_light.h"
 #include "pvars/vaporizer_bolt.h"
 #include "structs/moby.h"
@@ -33,7 +36,7 @@ extern unsigned char *g_health_drain_moby __attribute__((sda));
 /* Creates the health drain slots object and remembers it in a level global. */
 unsigned char *health_drain_slots_create(int unused)
 {
-    Moby *moby = CreateMoby(0xD04 /* moby class 3332 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_HEALTH_DRAIN_SLOTS);
 
     if (moby != 0) {
         unsigned int init_value = 0xFF;
@@ -131,7 +134,7 @@ void gfx_draw_quad_sphere_large(Moby *object)
     flags |= (long)g_sphere_quad_flag_field_b << 4;
     flags |= (long)g_sphere_quad_flag_field_c << 6;
     flags |= (long)g_sphere_quad_flag_field_high << 32;
-    packet.tex1 = 0xFF9000000260L;
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.alpha = flags;
     packet.clamp = GS_CLAMP_REPEAT;
     vec_clear_128(matrix);
@@ -186,7 +189,7 @@ void gfx_draw_quad_sphere_small(Moby *object)
     flags |= (long)g_sphere_quad_flag_field_b << 4;
     flags |= (long)g_sphere_quad_flag_field_c << 6;
     flags |= (long)g_sphere_quad_flag_field_high << 32;
-    packet.tex1 = 0xFF9000000260L;
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.alpha = flags;
     packet.clamp = GS_CLAMP_REPEAT;
     vec_clear_128(matrix);
@@ -271,10 +274,11 @@ typedef struct {
     int light;
     float radius;
 } EffectState;
-extern Vec4 g_camera_l00_position, g_hero_l00_position;
-extern float g_lightning_burst_angles[137][2];
-extern char *g_area_hit_targets[];
-extern PointLight g_light_table[];
+extern CameraSystem g_camera_l00;
+extern CollisionHit g_collision_hit_l00;
+extern float g_blast_uv_angles_l00[137][2];
+extern Moby *g_nearby_mobys_l00[];
+extern PointLight g_point_lights_l00[];
 extern int g_lightning_burst_object __attribute__((sda));
 extern void part_claim_lightning_bolt(char *, Vec4 *, int);
 extern void part_claim_debris_piece(char *);
@@ -311,8 +315,8 @@ void hero_lightning_burst_update(Moby *object)
         state->timer = 60;
         state->radius = 0.0f;
         for (i = 0; i < 137; i++) {
-            g_lightning_burst_angles[i][0] = math_random_angle();
-            g_lightning_burst_angles[i][1] = math_random_angle();
+            g_blast_uv_angles_l00[i][0] = math_random_angle();
+            g_blast_uv_angles_l00[i][1] = math_random_angle();
         }
     case 1:
         object->state = 2;
@@ -326,7 +330,7 @@ void hero_lightning_burst_update(Moby *object)
             vec_build_spherical_offset(point.f, state->radius, first_angle, second_angle);
             FastVecAdd(&point, &point, g_hero.motion.body_center);
             if (CollLine(g_hero.motion.body_center, &point, 0, g_hero.moby, 0) != 0)
-                qcopy(&point, &g_hero_l00_position);
+                qcopy(&point, g_collision_hit_l00.point.i);
             part_claim_lightning_bolt(object, &point, 10);
         }
         if (state->timer < 10 && (state->timer & 7) == 0)
@@ -336,7 +340,7 @@ void hero_lightning_burst_update(Moby *object)
             object->state = 3;
             count = coll_process_hit(g_hero.motion.body_center, 15.0f, 0, object, 0);
             if (count > 0) {
-                hit = g_area_hit_targets;
+                hit = g_nearby_mobys_l00;
                 remaining = count;
                 do {
                     req = &request;
@@ -404,10 +408,10 @@ void hero_lightning_burst_update(Moby *object)
         qcopy(state->second + 0x10, g_hero.moby->position);
     }
     if (state->light != -1) {
-        light = &g_light_table[state->light];
+        light = &g_point_lights_l00[state->light];
         vec_scale_to_length(&point, g_hero.ground_normal, 0.5f);
         FastVecAdd(&light->position, (Vec4 *)g_hero.moby->position, &point);
-        FastVecSub(&point, &g_camera_l00_position, &light->position);
+        FastVecSub(&point, g_camera_l00.pos, &light->position);
         vec_scale_to_length(&point, &point, 0.15f);
         FastVecAdd(&light->position, &light->position, &point);
         light->blue = progress;

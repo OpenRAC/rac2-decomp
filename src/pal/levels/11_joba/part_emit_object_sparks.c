@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -49,15 +51,6 @@ void part_emit_object_sparks_pal(char *obj, s32 count)
     }
 }
 
-extern u16 g_timed_effect_duration __attribute__((sda));
-extern s32 g_timed_effect_chance __attribute__((sda));
-extern s32 g_level_global_word __attribute__((sda));
-extern u8 *g_group_id_lists[];
-extern u8 *g_moby_l11_table __attribute__((sda));
-extern s32 g_scene_effect_param_a __attribute__((sda));
-extern u8 g_scene_effect_param_bytes __attribute__((sda));
-extern s32 g_scene_effect_param_b;
-typedef Moby JobObject;
 typedef struct {
     u8 pad00[0x18];
     float *params;           
@@ -116,8 +109,8 @@ typedef struct {
 } JobState;
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, void *);
-extern char g_camera_l11_position[];
-extern s32 g_enemy_ai_frozen;
+extern CameraSystem g_camera_l11;
+extern s32 g_hollow_world_alt;
 extern void security_robot_deactivate(void *);
 extern void security_robot_update_pairing(void *);
 extern s32 security_robot_is_holding_item_attacking(void *, void *);
@@ -131,7 +124,7 @@ extern void security_robot_kill_pal(void *, s32, s32);
 void turret_enemy_update_pal(Moby *object)
 {
     JobState *state = object->pvars;
-    void *hit;
+    Impact *hit;
     float speed;
 
     if (object->state == 0) {
@@ -167,9 +160,9 @@ void turret_enemy_update_pal(Moby *object)
         state->turret = 0;
         security_robot_deactivate(object);
     }
-    if (state->f36E == 0 && object->state != 18 && !g_enemy_ai_frozen) {
+    if (state->f36E == 0 && object->state != 18 && !g_hollow_world_alt) {
         object->flags |= 0x400;
-        if (object->in_view && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
+        if (object->in_view && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 22;
         }

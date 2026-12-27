@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -20,7 +21,7 @@ void megaturret_fire_shot(Moby *moby)
 {
     TurretVec4 up_dir, target_pos, shot_velocity, muzzle_pos, target_motion;
     MegaturretVars *vars = moby->pvars;
-    char *target_info;
+    TargetInfo *target_info;
     Moby *target;
     float speed;
     WeaponRow *weapon_def;
@@ -31,11 +32,11 @@ void megaturret_fire_shot(Moby *moby)
     if (vars->recoil == 0.0f) {
         if (vars->recoil_frames != 0) {
             if ((void *)vars->target != 0) {
-                target_info = moby_get_target_info((void *)vars->target);
-                target = (void *)vars->target;
+                target_info = moby_get_target_info(vars->target);
+                target = vars->target;
                 qcopy(target_pos, target->position);
-                if (target_info != 0) {
-                    FastVecScale(target_motion, target->rot_rows[2], *(float *)(target_info + 0x10));
+                if ((char *)target_info != 0) {
+                    FastVecScale(target_motion, target->rot_rows[2], target_info->aim_height);
                     FastVecAdd(target_pos, target_pos, target_motion);
                 }
                 weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
@@ -43,7 +44,7 @@ void megaturret_fire_shot(Moby *moby)
                 FastVecSub(shot_velocity, target_pos, muzzle_pos);
                 vec_scale_to_length(shot_velocity, shot_velocity, speed);
                 snd_play_from_class_bank(0, 0, moby, MOBY_CLASS_MEGATURRET);
-                effect = shot_moby_create(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, (void *)vars->target);
+                effect = shot_moby_create(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, vars->target);
                 if (effect != 0)
                     *(s32 *)(effect + 0xB8) = vars->damage;
                 vars->d_001aec68 = g_megaturret_shot_param;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/hero.h"
@@ -8,7 +9,7 @@
  * holds -2; -1 otherwise. It clears *flag first when flag is not null. Only a result of 0 goes
  * on: it records a2, a3, flag and index in g_requested_mode_arg_a, g_requested_mode_arg_b, g_requested_mode_done_flag and g_requested_game_mode,
  * sets g_occl_fallback_mode to 2 or 3 (and calls menu_set_setting with the same value when index is 4) for
- * index 3 or 4 under the g_current_map_index / g_map_mode conditions below, and, when mode is 1, pushes
+ * index 3 or 4 under the g_current_map_index / g_level_chunks conditions below, and, when mode is 1, pushes
  * g_current_game_mode on the stack.
  *
  * Built with -G8 (the file name says so); see game_mode_end (game_mode_end.c) for the three kinds
@@ -29,7 +30,7 @@ extern int g_occl_fallback_mode;
 extern int g_requested_game_mode;
 extern int g_current_map_index;
 extern int g_current_game_mode;
-extern int g_map_mode __attribute__((nosda));
+extern LevelChunks g_level_chunks __attribute__((nosda));
 extern int g_game_mode_blocked[2];
 extern int g_game_mode_stack[2];
 extern void menu_set_setting(int);
@@ -58,7 +59,7 @@ int game_mode_begin(int index, int mode, int argA, int argB, unsigned char *flag
     g_requested_mode_arg_b = argB;
     g_requested_mode_done_flag = (int)flag;
     g_requested_game_mode = index;
-    if ((g_current_map_index == LEVEL_TABORA && g_map_mode == 1) || (g_current_map_index == LEVEL_GRELBIN && g_map_mode == 0)) {
+    if ((g_current_map_index == LEVEL_TABORA && g_level_chunks.current == 1) || (g_current_map_index == LEVEL_GRELBIN && g_level_chunks.current == 0)) {
         if ((unsigned)(index - 3) < 2) {
             g_occl_fallback_mode = 2;
             if (index == 4)

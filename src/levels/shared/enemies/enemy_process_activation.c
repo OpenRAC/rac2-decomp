@@ -3,13 +3,14 @@
 #include "game/moby.h"
 #include "game/math.h"
 /* Applies trigger and timer commands to the object, its parent and its two linked parts. */
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "structs/hero.h"
 extern int trooper_legs_count_with_value(void *, int);
 extern void STUB_printf(const char *, ...);
 extern char g_str_enemy_activation_debug[];
-extern int g_frame_l09_counter[] __attribute__((sda));
+extern int g_level_frame_count_l09[] __attribute__((sda));
 /* Turns the enemy and its linked parts on or off when a trigger or timer says so. */
 int enemy_process_activation(Moby *obj)
 {
@@ -41,7 +42,7 @@ int enemy_process_activation(Moby *obj)
             }
             for (i = 0; i < 2; ++i) {
                 Moby *part = s->arms[i];
-                if (part && part->oclass == 0xD66 /* moby class 3430 */ && part->state != MOBY_FREE && part->state != MOBY_DELETED) {
+                if (part && part->oclass == MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && part->state != MOBY_FREE && part->state != MOBY_DELETED) {
                     part->flags |= MOBY_HIDDEN;
                     s->arms[i]->in_view = 0;
                 }
@@ -56,7 +57,7 @@ int enemy_process_activation(Moby *obj)
             int i;
             s->hidden = 0;
             s->command = 0;
-            STUB_printf(g_str_enemy_activation_debug, g_frame_l09_counter[0], obj->uid, 0);
+            STUB_printf(g_str_enemy_activation_debug, g_level_frame_count_l09[0], obj->uid, 0);
             obj->flags &= ~MOBY_HIDDEN;
             obj->in_view = 1;
             obj->collision = obj->pclass->collision;
@@ -70,7 +71,7 @@ int enemy_process_activation(Moby *obj)
             }
             for (i = 0; i < 2; ++i) {
                 Moby *part = s->arms[i];
-                if (part && part->oclass == 0xD66 /* moby class 3430 */ && part->state != MOBY_FREE && part->state != MOBY_DELETED) {
+                if (part && part->oclass == MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && part->state != MOBY_FREE && part->state != MOBY_DELETED) {
                     part->flags &= ~MOBY_HIDDEN;
                     s->arms[i]->in_view = 1;
                 }

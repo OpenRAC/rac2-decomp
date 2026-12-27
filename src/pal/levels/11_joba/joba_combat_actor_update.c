@@ -6,10 +6,10 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
-typedef Moby ActorObject;
 typedef struct {
     char pad00[0x34];
     u8 melee_damage;
@@ -29,10 +29,10 @@ typedef struct {
     s16 attached;
     s16 idle_delay;
 } ActorState;
-extern s32 g_arena_progress_level[] __attribute__((sda));
-extern Moby *g_moby_l11_table[] __attribute__((sda));
-extern s32 g_tribe_group_limit[] __attribute__((sda));
-extern u16 *g_group_id_lists[];
+extern s32 g_level_frame_count_l11[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
+extern s32 g_moby_group_count_l11[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l11[];
 extern float g_fighter_action_distance SDATA(D_L11_001B1D60);
 extern s32 g_fighter_state_timeout SDATA(D_L11_001B1D64);
 extern float g_fighter_damage_radius SDATA(D_L11_001B1D6C);
@@ -166,14 +166,14 @@ void joba_combat_actor_update_pal(Moby *fighter)
             if (fighter->next_seq != 3) anim_start_blended_pal(fighter, 3, 0, 8);
             fighter->state_time = 0;
         }
-        if (vars->aim_target == 0 && (g_arena_progress_level[0] & 0x3F) == (((s32)fighter >> 8) & 0x3F)) {
-            for (ids = g_group_id_lists[arena_get_group_index(fighter->parent)];
+        if (vars->aim_target == 0 && (g_level_frame_count_l11[0] & 0x3F) == (((s32)fighter >> 8) & 0x3F)) {
+            for (ids = g_moby_group_lists_l11[arena_get_group_index(fighter->parent)];
                  (arena_get_group_index(fighter->parent) & 0xFF) != 0xFF &&
-                 arena_get_group_index(fighter->parent) <= g_tribe_group_limit[0] && ids != 0 &&
-                 ((s16)ids[-1] >= 0 || ids == g_group_id_lists[arena_get_group_index(fighter->parent)]); ids++) {
-                entity = g_moby_l11_table[0] + (*ids & 0x7FFF);
+                 arena_get_group_index(fighter->parent) <= g_moby_group_count_l11[0] && ids != 0 &&
+                 ((s16)ids[-1] >= 0 || ids == g_moby_group_lists_l11[arena_get_group_index(fighter->parent)]); ids++) {
+                entity = g_moby_pool_start_l11[0] + (*ids & 0x7FFF);
                 if (entity == 0) break;
-                if (entity->oclass == 0xDF9) continue;
+                if (entity->oclass == MOBY_CLASS_JOBA_COMBAT_ACTOR) continue;
                 if (FastDiffRots(fighter->rot[2], fast_arc_tan(entity->position[0] - fighter->position[0],
                                                         entity->position[1] - fighter->position[1])) < 0.52359885f &&
                     vec_distance_squared_xy(fighter->position, entity->position) < 20.0f) {
@@ -200,14 +200,14 @@ void joba_combat_actor_update_pal(Moby *fighter)
             vars->step = 0.010000001f;
             moby_set_controller_speed_limits(fighter, 0.0096f, 0.24000001f, 0.00031415932f, 0.00767945f);
         }
-        if (vars->aim_target == 0 && (g_arena_progress_level[0] & 0x3F) == (((s32)fighter >> 8) & 0x3F)) {
-            for (ids = g_group_id_lists[arena_get_group_index(fighter->parent)];
+        if (vars->aim_target == 0 && (g_level_frame_count_l11[0] & 0x3F) == (((s32)fighter >> 8) & 0x3F)) {
+            for (ids = g_moby_group_lists_l11[arena_get_group_index(fighter->parent)];
                  (arena_get_group_index(fighter->parent) & 0xFF) != 0xFF &&
-                 arena_get_group_index(fighter->parent) <= g_tribe_group_limit[0] && ids != 0 &&
-                 ((s16)ids[-1] >= 0 || ids == g_group_id_lists[arena_get_group_index(fighter->parent)]); ids++) {
-                entity = g_moby_l11_table[0] + (*ids & 0x7FFF);
+                 arena_get_group_index(fighter->parent) <= g_moby_group_count_l11[0] && ids != 0 &&
+                 ((s16)ids[-1] >= 0 || ids == g_moby_group_lists_l11[arena_get_group_index(fighter->parent)]); ids++) {
+                entity = g_moby_pool_start_l11[0] + (*ids & 0x7FFF);
                 if (entity == 0) break;
-                if (entity->oclass == 0xDF9) continue;
+                if (entity->oclass == MOBY_CLASS_JOBA_COMBAT_ACTOR) continue;
                 if (FastDiffRots(fighter->rot[2], fast_arc_tan(entity->position[0] - fighter->position[0],
                                                         entity->position[1] - fighter->position[1])) < 0.52359885f &&
                     vec_distance_squared_xy(fighter->position, entity->position) < 20.0f) {

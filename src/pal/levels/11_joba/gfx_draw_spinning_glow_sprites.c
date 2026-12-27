@@ -8,7 +8,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/world_quad.h"
-extern int g_arena_progress_level[] __attribute__((sda));
+extern int g_level_frame_count_l11[] __attribute__((sda));
 extern int g_glow_quad_param_a __attribute__((sda));
 extern int g_glow_quad_param_c __attribute__((sda));
 extern int g_glow_quad_params_b[] __attribute__((sda));
@@ -31,7 +31,7 @@ void gfx_draw_spinning_glow_sprites_pal(Moby *moby)
     vector[0] = 30.0f;
     vector[3] = 1.0f;
     *(VecQuad *)temp = 0;
-    temp[0] = IntToFloat(g_arena_progress_level[0] % 500) *
+    temp[0] = IntToFloat(g_level_frame_count_l11[0] % 500) *
         (1.0f / 600.0f) * 2.0f * PI - PI;
     vec_copy(angles, temp);
     euler_to_matrix(rotation, angles);

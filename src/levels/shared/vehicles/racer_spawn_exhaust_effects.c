@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/hoverbike_racer.h"
 #include "game/particles.h"
 #include "game/audio.h"
 
@@ -22,7 +23,7 @@ void racer_spawn_exhaust_effects(unsigned char *self)
     VecQuad offsets[3];
     float velocity[4];
     float point[4], first[4], second[4], third[4];
-    unsigned char *vars;
+    HoverbikeRacerVars *vars;
     unsigned char *effect_params;
     float strength, scale, fade, spread;
     int i, handle;
@@ -36,10 +37,10 @@ void racer_spawn_exhaust_effects(unsigned char *self)
 
         vars = object->pvars;
         if (object->command == 3 || object->command == 4) g_exhaust_fade_timer = 0;
-        strength = *(float *)(vars + 0x27c) * 9.999999f;
+        strength = vars->boost_speed * 9.999999f;
         if (strength > 1.0f) strength = 1.0f;
         else if (strength < 0.0f) strength = 0.0f;
-        scale = *(float *)(vars + 0x30c) * 3.0f;
+        scale = vars->speed * 3.0f;
         if (scale > 1.0f) scale = 1.0f;
         else if (scale < 0.5f) scale = 0.5f;
         {
@@ -59,8 +60,8 @@ void racer_spawn_exhaust_effects(unsigned char *self)
                 vec_add_random_offset(first, spread);
                 vec_add_random_offset(second, spread);
                 vec_add_random_offset(third, strength * 0.009f + 0.005f);
-                if (strength > 0.0f || g_exhaust_fade_timer > 0 || *(int *)(vars + 0x278) > 0) {
-                    if (strength == 0.0f && *(int *)(vars + 0x278) == 0) {
+                if (strength > 0.0f || g_exhaust_fade_timer > 0 || vars->start_delay > 0) {
+                    if (strength == 0.0f && vars->start_delay == 0) {
                         fade = (float)g_exhaust_fade_timer * PER_SEC(2);
                         g_exhaust_fade_timer--;
                     } else {
@@ -83,12 +84,12 @@ void racer_spawn_exhaust_effects(unsigned char *self)
                     part_spawn_object_relative_particle(m, second, velocity, effect_params + 0x40, 1);
                     part_spawn_object_relative_particle(m, point, velocity, effect_params + 0x50, 1);
                 } else {
-                    handle = *(int *)(vars + 0x714);
+                    handle = vars->crash_effect;
                     if (handle != -1) {
                         VoicePoolRow *record = VOICE_ROW(handle);
                         if ((unsigned char *)record->voice.moby == m && record->voice.state) snd_stop_voice(handle);
                     }
-                    *(int *)(vars + 0x714) = -1;
+                    vars->crash_effect = -1;
                     velocity[0] = (math_random_float_range(1.5f, 2.5f) + strength * 1.5f) * PER_SEC(1);
                     velocity[0] = -velocity[0];
                     velocity[0] *= scale;

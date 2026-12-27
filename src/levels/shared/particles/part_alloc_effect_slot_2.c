@@ -19,9 +19,9 @@ typedef struct {
 
 #define LIGHT_COUNT 8
 
-extern LightSlot g_effect_slot_records[];
-extern PointLight g_light_table[];
-extern u8 g_effect_slot_buffers[][0x400];
+extern LightSlot g_point_light_states_l00[];
+extern PointLight g_point_lights_l00[];
+extern u8 g_light_buffers_l00[][0x400];
 
 /* Takes one of eight point lights (assumed) and sets it up. Returns its index, or -1 when all are in use. */
 int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0C, float red, float green, float blue)
@@ -31,15 +31,15 @@ int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0C, flo
     LightSlot *slot;
 
     for (i = 0; i < LIGHT_COUNT; i++) {
-        if (g_effect_slot_records[i].used == 0) {
+        if (g_point_light_states_l00[i].used == 0) {
             break;
         }
     }
     if (i == LIGHT_COUNT) {
         return -1;
     }
-    slot = &g_effect_slot_records[i];
-    light = &g_light_table[i];
+    slot = &g_point_light_states_l00[i];
+    light = &g_point_lights_l00[i];
     vec_copy(light->position, position);
     light->position[3] = radius;
     light->color[0] = red;
@@ -48,6 +48,6 @@ int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0C, flo
     light->unk_0C = unk_0C;
     FastMemZero16(slot, sizeof(LightSlot));
     slot->used = 1;
-    slot->buffer = g_effect_slot_buffers[i];
+    slot->buffer = g_light_buffers_l00[i];
     return i;
 }

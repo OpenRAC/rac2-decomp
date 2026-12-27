@@ -3,18 +3,18 @@
 #include "game/gameplay.h"
 #include "structs/dma_regs.h"
 
-extern int r1_D_00132EA8;
+extern int g_mc_result_code;
 
 extern int sceMcOpen(int, int, int, int);
 
 
-extern int r1_D_00132EAC;
+extern int g_mc_sema;
 
-extern char r1_D_00159B00[];
+extern char g_mc_rpc_client[];
 
-extern int r1_D_00159B80;
+extern int g_mc_format_request;
 
-extern char r1_D_0015B0C0[];
+extern char g_mc_rpc_result[];
 
 
 extern void mc_copy_read_edge_bytes(void *);
@@ -24,31 +24,31 @@ extern void mc_copy_read_edge_bytes(void *);
 int sceMcMkdir(int port, int slot, int dir_name) {
     int result = sceMcOpen(port, slot, dir_name, 0x40);
     if (result == 0) {
-        r1_D_00132EA8 = 0xB;
+        g_mc_result_code = 0xB;
     }
     return result;
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00123A10 */
-/* RPC 3 on the client r1_D_00159B00, in sceMcMkdir's shape: -100 with
+/* RPC 3 on the client g_mc_rpc_client, in sceMcMkdir's shape: -100 with
    no server bound, -200 when the semaphore wait fails. */
 /* Closes an open memory card file. */
 int sceMcClose(int fd) {
-    char *client = r1_D_00159B00;
+    char *client = g_mc_rpc_client;
     int result;
 
     if (*(int *)(client + 0x24) == 0) {
         return -100;
     }
-    if (r1_func_00118CC0(r1_D_00132EAC) < 0) {
+    if (PollSema(g_mc_sema) < 0) {
         return -200;
     }
-    r1_D_00159B80 = fd;
-    result = r1_func_0011B4C8(client, 3, 1, &r1_D_00159B80, 0x30, r1_D_0015B0C0, 4, 0, 0);
+    g_mc_format_request = fd;
+    result = sceSifCallRpc(client, 3, 1, &g_mc_format_request, 0x30, g_mc_rpc_result, 4, 0, 0);
     if (result == 0) {
-        r1_D_00132EA8 = 3;
+        g_mc_result_code = 3;
     } else {
-        r1_func_00118C90(r1_D_00132EAC);
+        SignalSema(g_mc_sema);
     }
     return result;
 }
@@ -58,25 +58,25 @@ int sceMcClose(int fd) {
    after the semaphore call, so retail builds its address in a temp. */
 /* Moves the read/write position inside an open memory card file. */
 int sceMcSeek(int fd, int offset, int origin) {
-    char *client = r1_D_00159B00;
+    char *client = g_mc_rpc_client;
     int *request;
     int result;
 
     if (*(int *)(client + 0x24) == 0) {
         return -100;
     }
-    if (r1_func_00118CC0(r1_D_00132EAC) < 0) {
+    if (PollSema(g_mc_sema) < 0) {
         return -200;
     }
-    request = &r1_D_00159B80;
+    request = &g_mc_format_request;
     request[0] = fd;
     request[4] = offset;
     request[5] = origin;
-    result = r1_func_0011B4C8(client, 4, 1, request, 0x30, r1_D_0015B0C0, 4, 0, 0);
+    result = sceSifCallRpc(client, 4, 1, request, 0x30, g_mc_rpc_result, 4, 0, 0);
     if (result == 0) {
-        r1_D_00132EA8 = 4;
+        g_mc_result_code = 4;
     } else {
-        r1_func_00118C90(r1_D_00132EAC);
+        SignalSema(g_mc_sema);
     }
     return result;
 }

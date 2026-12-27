@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
@@ -6,8 +7,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern int g_game_time __attribute__((sda));
-extern char g_active_camera[];
+extern int g_level_frame_count __attribute__((sda));
+extern CameraSystem g_camera;
 
 /* Updates a floating speck of dust: it slows down, sinks and sways, a hero who moves close by pushes it away, and it
    fades out at the end of its life. */
@@ -41,10 +42,10 @@ void part_update_floating_dust(Particle *particle)
         }
     }
 
-    if (g_game_time % 10 == 0) {
+    if (g_level_frame_count % 10 == 0) {
         dust->sway_angle = FastAddRotations(dust->sway_angle, 1.0f);
         amount = FastSin(dust->sway_angle);
-        vec_scale_to_length(push, g_active_camera, amount * 0.0075f);
+        vec_scale_to_length(push, &g_camera, amount * 0.0075f);
         FastVecAdd(dust->velocity, dust->velocity, push);
     }
 

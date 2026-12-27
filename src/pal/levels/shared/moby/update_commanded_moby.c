@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -53,17 +55,17 @@ typedef struct {
 
 extern u32 g_frame_counter;
 extern int g_current_map_index;
-extern TargetCounters g_target_counters __attribute__((sda));
+extern TargetCounters g_hud_texture_pair_table_l03 __attribute__((sda));
 extern float g_bot_move_speed __attribute__((sda));
 extern float g_bot_chase_distance __attribute__((sda));
 extern int g_bot_last_frame __attribute__((sda));
 extern int g_bot_frame_threshold __attribute__((sda));
 extern u16 g_bot_child_value __attribute__((sda));
-extern float g_camera_pose_buffer[];
-extern int g_object_group_count[] __attribute__((sda));
-extern u8 *g_moby_record_base[] __attribute__((sda));
-extern u16 *g_entity_id_lists[];
-extern int g_frame_l03_counter;
+extern CameraSystem g_camera_l03;
+extern int g_moby_group_count_l03[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l03[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l03[];
+extern int g_level_frame_count_l03;
 extern void moby_compute_point_ahead(void *, void *);
 extern void moby_add_id_to_frame_list(int);
 extern u8 *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
@@ -95,22 +97,22 @@ void update_commanded_moby_pal(Moby *object)
         if (math_random_int_below(2)) mob->flags |= 0x8000;
         else mob->flags &= 0x7FFF;
         mob->unk_7E |= 1;
-        mob->position[2] = coll_probe_ground_height_below((u8 *)mob->position, 0, 0.5f);
+        mob->position[2] = coll_probe_ground_height_below(mob->position, 0, 0.5f);
         vars->initial_height = mob->position[2];
         type = mob->oclass;
         if (type == MOBY_CLASS_GADGEBOT) {
-            vars->child = CreateMoby(0x972 /* moby class 2418 */);
+            vars->child = CreateMoby(MOBY_CLASS_BREAKABLE);
             if (vars->child) {
                 moby_init_child_from_parent(vars->child, object);
                 *(u16 *)(vars->child + 0x32) = 0x30;
             }
         } else {
-            vars->child = CreateMoby(0xD75 /* moby class 3445 */);
+            vars->child = CreateMoby(MOBY_CLASS_TRIGGER_EFFECT);
             if (vars->child) {
                 moby_init_child_from_parent(vars->child, object);
                 *(u16 *)(vars->child + 0x7C) = g_bot_child_value;
                 *(u16 *)(vars->child + 0x32) = 0x30;
-                if (mob->oclass == 0x93C /* moby class 2364 */) {
+                if (mob->oclass == MOBY_CLASS_BOT) {
                     *(float *)(vars->child + 0x2C) = *(float *)(*(u8 **)(vars->child + 0x24) + 0x24) * 1.2f;
                 }
             }
@@ -121,7 +123,7 @@ void update_commanded_moby_pal(Moby *object)
         vars->movement_speed = g_bot_move_speed;
         vars->collision_height = 0.3f;
         switch (mob->oclass) {
-        case 0x93C /* moby class 2364 */:
+        case MOBY_CLASS_BOT:
             vars->collision_radius = 0.42f;
             mob->position[2] += 0.089f;
             break;
@@ -131,7 +133,7 @@ void update_commanded_moby_pal(Moby *object)
             vec_scale_to_length(&point, mob->rot_rows[0], -0.2f);
             FastVecAdd(mob->position, &point, mob->position);
             break;
-        case 0xA59 /* moby class 2649 */:
+        case MOBY_CLASS_BOT_2:
             vars->collision_radius = 0.42f;
             mob->position[2] += 0.089f;
             break;
@@ -154,21 +156,21 @@ void update_commanded_moby_pal(Moby *object)
             for (i = 0; i < 8; i++) {
                 u16 *ids;
                 if (vars->groups[i] == -1) continue;
-                for (ids = g_entity_id_lists[vars->groups[i]];
-                     (vars->groups[i] & 255) != 255 && vars->groups[i] <= g_object_group_count[0] && ids != 0 &&
-                     ((s16)ids[-1] >= 0 || ids == g_entity_id_lists[vars->groups[i]]);
+                for (ids = g_moby_group_lists_l03[vars->groups[i]];
+                     (vars->groups[i] & 255) != 255 && vars->groups[i] <= g_moby_group_count_l03[0] && ids != 0 &&
+                     ((s16)ids[-1] >= 0 || ids == g_moby_group_lists_l03[vars->groups[i]]);
                      ids++) {
-                    Moby *member = g_moby_record_base[0] + ((*ids & 0x7FFF) << 8);
+                    Moby *member = &g_moby_pool_start_l03[0][*ids & 0x7FFF];
                     if (member == 0) break;
-                    if (member->oclass == 0x97A /* moby class 2426 */)
+                    if (member->oclass == MOBY_CLASS_TOGGLING)
                         route_set_node_enabled_flag(vars->area_id, member->position, 0);
                 }
             }
-        } else if (mob->oclass == 0xA59 /* moby class 2649 */ && mob->next_seq != 6) {
+        } else if (mob->oclass == MOBY_CLASS_BOT_2 && mob->next_seq != 6) {
             anim_start_blended(object, 6, 0, 0);
         }
     }
-    if (mob->in_view && fast_vec_dist(mob->position, g_camera_pose_buffer) < 24.0f) {
+    if (mob->in_view && fast_vec_dist(mob->position, g_camera_l03.pos) < 24.0f) {
         moby_update_ground_check(object);
         mob->shadow_range = 0x16;
     }
@@ -176,10 +178,10 @@ void update_commanded_moby_pal(Moby *object)
     if (moby_get_hit(object, 1, 0) ||
         (mob->position[2] < vars->initial_height - 10.0f &&
          mob->position[2] - 10.0f < vars->floor_height)) {
-        if (subtract_integer_with_clamp(g_bot_last_frame - g_frame_l03_counter) > PAL_FRAMES(g_bot_frame_threshold)) {
+        if (subtract_integer_with_clamp(g_bot_last_frame - g_level_frame_count_l03) > PAL_FRAMES(g_bot_frame_threshold)) {
             point.q = 0;
             point.f[2] = 0.5f;
-            g_bot_last_frame = g_frame_l03_counter;
+            g_bot_last_frame = g_level_frame_count_l03;
             FastVecAdd(&point, &point, mob->position);
             SpawnExplosion(mob->position,0,5,5,5,10,20,0,0.25f,20.0f,1,0,0,0);
             if (mob->oclass == MOBY_CLASS_GADGEBOT)
@@ -192,7 +194,7 @@ void update_commanded_moby_pal(Moby *object)
         }
         mob->hit_slot = 255;
     }
-    if (mob->behavior == 4) g_target_counters.active++;
+    if (mob->behavior == 4) g_hud_texture_pair_table_l03.active++;
     if (g_subtitle_history[39].count < 65535 && mob->oclass == MOBY_CLASS_BRIDGEBOT && mob->state != 1 && moby_find_entity_nearby(object)) {
         if (g_subtitle_history[39].count != 0) {
             if (PAL_FRAMES(g_frame_counter) - g_subtitle_history[39].last_time > 900 || g_subtitle_history[39].last_time == 0)
@@ -201,10 +203,10 @@ void update_commanded_moby_pal(Moby *object)
         } else {
             g_subtitle_history[39].count++;
             if (g_subtitle_history[39].last_time < PAL_FRAMES(g_frame_counter)) g_subtitle_history[39].last_time = PAL_FRAMES(g_frame_counter);
-            g_subtitle_history[39].level_mask = (g_subtitle_history[39].level_mask | (1U << g_current_map_index)) | 0x80000000U;
+            g_subtitle_history[39].level_mask = (g_subtitle_history[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
         }
     }
-    if (g_subtitle_history[128].count < 65535 && mob->oclass == 0x93C /* moby class 2364 */ && mob->state != 1 && moby_find_nearest_entity_b(object)) {
+    if (g_subtitle_history[128].count < 65535 && mob->oclass == MOBY_CLASS_BOT && mob->state != 1 && moby_find_nearest_entity_b(object)) {
         if (g_subtitle_history[128].count != 0) {
             if (PAL_FRAMES(g_frame_counter) - g_subtitle_history[128].last_time > 900 || g_subtitle_history[128].last_time == 0)
                 subtitle_request_voice_line(0xA29, 0x80);
@@ -212,10 +214,10 @@ void update_commanded_moby_pal(Moby *object)
         } else {
             g_subtitle_history[128].count++;
             if (g_subtitle_history[128].last_time < PAL_FRAMES(g_frame_counter)) g_subtitle_history[128].last_time = PAL_FRAMES(g_frame_counter);
-            g_subtitle_history[128].level_mask = (g_subtitle_history[128].level_mask | (1U << g_current_map_index)) | 0x80000000U;
+            g_subtitle_history[128].level_mask = (g_subtitle_history[128].level_mask | (1 << g_current_map_index)) | 0x80000000;
         }
     }
-    if (g_subtitle_history[97].count < 65535 && mob->oclass == 0xA59 /* moby class 2649 */ && mob->state != 1 && moby_find_nearest_pickup_target(object)) {
+    if (g_subtitle_history[97].count < 65535 && mob->oclass == MOBY_CLASS_BOT_2 && mob->state != 1 && moby_find_nearest_pickup_target(object)) {
         if (g_subtitle_history[97].count != 0) {
             if (PAL_FRAMES(g_frame_counter) - g_subtitle_history[97].last_time > 900 || g_subtitle_history[97].last_time == 0)
                 subtitle_request_voice_line(0xA0A, 0x61);
@@ -223,15 +225,15 @@ void update_commanded_moby_pal(Moby *object)
         } else {
             g_subtitle_history[97].count++;
             if (g_subtitle_history[97].last_time < PAL_FRAMES(g_frame_counter)) g_subtitle_history[97].last_time = PAL_FRAMES(g_frame_counter);
-            g_subtitle_history[97].level_mask = (g_subtitle_history[97].level_mask | (1U << g_current_map_index)) | 0x80000000U;
+            g_subtitle_history[97].level_mask = (g_subtitle_history[97].level_mask | (1 << g_current_map_index)) | 0x80000000;
         }
     }
     if (mob->state != 1 && vec_distance_xy(mob->position, g_hero.motion.pos) < 16.0f) {
-        g_target_counters.near_player++;
+        g_hud_texture_pair_table_l03.near_player++;
         switch (mob->oclass) {
-        case MOBY_CLASS_BRIDGEBOT: g_target_counters.near_940++; break;
-        case 0x93C /* moby class 2364 */: g_target_counters.near_93_c++; break;
-        case 0xA59 /* moby class 2649 */: g_target_counters.near_a59++; break;
+        case MOBY_CLASS_BRIDGEBOT: g_hud_texture_pair_table_l03.near_940++; break;
+        case MOBY_CLASS_BOT: g_hud_texture_pair_table_l03.near_93_c++; break;
+        case MOBY_CLASS_BOT_2: g_hud_texture_pair_table_l03.near_a59++; break;
         }
     }
     permitted = 1;
@@ -312,7 +314,7 @@ void update_commanded_moby_pal(Moby *object)
         } else if (mob->state == 16 && !group_is_state_word_matching(object)) moby_place_held_object(object);
         break;
     case 5:
-        if (mob->oclass != 0x93C /* moby class 2364 */) return;
+        if (mob->oclass != MOBY_CLASS_BOT) return;
         if (mob->behavior != 5) {
             vars->target = moby_find_nearest_entity_b(object);
             if (!vars->target) return;
@@ -330,7 +332,7 @@ void update_commanded_moby_pal(Moby *object)
         }
         break;
     case 7:
-        if (mob->oclass != 0xA59 /* moby class 2649 */) return;
+        if (mob->oclass != MOBY_CLASS_BOT_2) return;
         if (mob->behavior != 6) {
             vars->target = moby_find_nearest_pickup_target(object);
             if (!vars->target) return;
@@ -338,8 +340,8 @@ void update_commanded_moby_pal(Moby *object)
             if (mob->next_seq != 2) anim_start_blended(object, 2, 0, 8);
             target = vars->target; vars->command_cooldown = 25;
             switch (target->oclass) {
-            case 0xB10 /* moby class 2832 */: moby_compute_point_ahead(target, state + 0x340); break;
-            case 0xF4D /* moby class 3917 */: moby_compute_point_ahead_scaled(target, state + 0x340); break;
+            case MOBY_CLASS_TIMED_STATE_EFFECT: moby_compute_point_ahead(target, state + 0x340); break;
+            case MOBY_CLASS_SWING: moby_compute_point_ahead_scaled(target, state + 0x340); break;
             }
         } else if (mob->state != 21) {
             moby_set_flag_bit(vars->target, 0);

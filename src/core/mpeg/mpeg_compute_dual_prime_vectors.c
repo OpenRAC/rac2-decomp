@@ -38,7 +38,7 @@ SOFTWARE.
 /* Works out the two extra dual-prime motion vectors from the main vector and the small offset read from the stream. */
 /* rac1-decomp src/core/mpeg/motion_comp.c: dualPrimeVector() */
 void mpeg_compute_dual_prime_vectors(void *decoder_arg, int DMV[][2], int *dmvector, int mvx, int mvy) {
-    struct MpegDecoder *decoder = (struct MpegDecoder *)((char *)decoder_arg);
+    struct MpegDecoder *decoder = (struct MpegDecoder *)(decoder_arg);
 
     if (decoder->picture_structure == MPEG_FRAME_PICTURE) {
         int top_field_first = decoder->top_field_first;

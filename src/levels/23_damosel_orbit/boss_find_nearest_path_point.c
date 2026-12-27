@@ -7,7 +7,7 @@
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. It reads $gp data, hence -G8. */
 
 
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 
 
 extern int *g_path_lists[];
@@ -16,7 +16,7 @@ extern int mothership_is_value_not_in_slots(int);
 
 /* copies the entry nearest to arg1 among the objects the measured slots name into arg0 */
 void boss_find_nearest_path_point(char *outPoint, char *nearPos, int onlyAllowed) {
-    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    char *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     char *slots = state + 0x230;
     float best = 30000.0f;
     int i;

@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
 
+#include "moby_classes.h"
 #include "structs/vector.h"
 typedef struct {
     VecQuad velocity;
@@ -39,26 +41,26 @@ extern float g_bouncer_l00_debris_scale __attribute__((sda));
    scale that depends on the flag. */
 DebrisObject *bouncer_spawn_debris_object_pal(VecQuad *position, VecQuad *velocity, int flag)
 {
-    DebrisObject *object = CreateMoby(0xE64);
+    Moby *object = CreateMoby(MOBY_CLASS_BOUNCING_SHOT);
     if (object != 0) {
         DebrisState *state;
         float spin;
         object->flags |= 0x100;
-        object->mode = 0;
-        state = object->state;
-        object->colour = 255;
-        object->intensity = 255;
-        qcopy(&object->position, position);
+        object->state = 0;
+        state = object->pvars;
+        object->draw_dist = 255;
+        object->update_dist = 255;
+        qcopy(object->position, position);
         qcopy(&state->velocity, velocity);
         state->bounced = flag;
         state->age = 0;
         state->life = 12;
-        object->angle[0] = math_random_angle();
-        object->angle[1] = math_random_angle();
-        object->angle[2] = math_random_angle();
-        euler_rotation_basis(object->rotation, object->angle);
+        object->rot[0] = math_random_angle();
+        object->rot[1] = math_random_angle();
+        object->rot[2] = math_random_angle();
+        euler_rotation_basis(object->rot_rows[0], object->rot);
         spin = math_random_float_range(PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(360))));
-        math_build_axis_angle_quat(&state->spin, object->matrix, spin);
+        math_build_axis_angle_quat(&state->spin, object->rot_rows[1], spin);
         if (flag) object->scale *= g_bouncer_l00_debris_scale_2;
         else object->scale *= g_bouncer_l00_debris_scale;
         state->shadow = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);

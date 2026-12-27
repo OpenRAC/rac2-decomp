@@ -18,10 +18,8 @@ void menu_start_action_pal(int request)
   return;
 }
 
-typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
 extern MapOverlayState g_map_overlay_state;
 extern MenuSystem g_menu_system;
-extern unsigned char g_map_selection_flag;
 
 /* Cancels the pending map selection: toggles its flag, or stops the disc read when a level load was started (PAL). */
 int map_page_leave_pal(void)
@@ -29,7 +27,7 @@ int map_page_leave_pal(void)
     if (g_music_state.read_state == CD_READ_IDLE) {
         int index = g_map_overlay_state.selected;
         if (index != -1) {
-            g_map_selection_flag = 0;
+            g_menu_system.map_is_read = 0;
             g_map_overlay_state.flags[index] ^= 0x1000;
             g_map_overlay_state.selected = -1;
         }

@@ -13,7 +13,7 @@
 
 extern char *g_trail_owner __attribute__((sda));
 extern unsigned char g_voice_bank_index[];
-extern char *g_sound_bank_table[];
+extern char *g_moby_classes_l00[];
 extern int g_trail_point_counts[] MACRO_ADDR;
 extern int g_tesla_barrier_effects[] MACRO_ADDR;
 extern short g_tesla_ribbon_ids[] MACRO_ADDR;
@@ -50,12 +50,12 @@ unsigned char *CreateTrailOwnerMoby(int mode)
     int *words;
 
     if (g_trail_owner != 0) {
-        AllocateSoundVoice(*(char **)(g_sound_bank_table[g_voice_bank_index[0]] + 0x28) + 0x80,
+        AllocateSoundVoice(*(char **)(g_moby_classes_l00[g_voice_bank_index[0]] + 0x28) + 0x80,
                       0, 0, ((VecQuad *)g_hero.motion.pos), 0x400);
         return 0;
     }
     if (weapon_spend_ammo(45, 1) == 0) {
-        AllocateSoundVoice(*(char **)(g_sound_bank_table[g_voice_bank_index[0]] + 0x28),
+        AllocateSoundVoice(*(char **)(g_moby_classes_l00[g_voice_bank_index[0]] + 0x28),
                       0, 0, ((VecQuad *)g_hero.motion.pos), 0x400);
         return 0;
     }

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/group_switch.h"
 #include "pvars/parent_linked_sound.h"
 #include "pvars/spark_burst_on.h"
@@ -26,7 +28,7 @@ extern float g_spark_explode_param_b __attribute__((sda));
 extern float g_spark_explode_param_a __attribute__((sda));
 extern int g_spark_explode_color __attribute__((sda));
 extern float g_oscillation_speed __attribute__((sda));
-extern char *g_moby_l06_table[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l06[] __attribute__((sda));
 
 /* a moby's three states: idle, hit, and gone */
 /* Updates a one-shot effect object (moby class 2322): it waits, then bursts into sparks and rings when hit, and goes away. */
@@ -73,7 +75,7 @@ void parent_linked_sound_update(char *moby_in)
 {
     Moby *moby = moby_in;
     ParentLinkedSoundVars *vars;
-    char *parent_vars;
+    float *parent_vars;
     Moby *parent_moby;
     VoicePoolRow *sound_slot;
     int parent_index;
@@ -96,14 +98,14 @@ void parent_linked_sound_update(char *moby_in)
         parent_index = vars->parent_index;
         if (parent_index == -1)
             break;
-        parent_moby = g_moby_l06_table[0] + (parent_index << 8);
+        parent_moby = &g_moby_pool_start_l06[0][parent_index];
         if (parent_moby == 0)
             break;
         parent_vars = parent_moby->pvars;
-        moby->position[2] = *(float *)parent_vars * vars->height_scale
+        moby->position[2] = *parent_vars * vars->height_scale
                                + vars->base_z;
-        if (*(float *)parent_vars != vars->last_amount) {
-            if (*(float *)parent_vars == 1.0f || *(float *)parent_vars == 0.0f) {
+        if (*parent_vars != vars->last_amount) {
+            if (*parent_vars == 1.0f || *parent_vars == 0.0f) {
                 if (snd_is_voice_playing_for_owner(moby, vars->sound_handle) != 0) {
                     sound_handle = vars->sound_handle;
                     if (sound_handle != -1) {
@@ -133,7 +135,7 @@ void parent_linked_sound_update(char *moby_in)
                 vars->sound_handle = -1;
             }
         }
-        vars->last_amount = *(float *)parent_vars;
+        vars->last_amount = *parent_vars;
         break;
     }
 }
@@ -144,10 +146,10 @@ extern void InitializePathMobyGroup(int);
 extern void UpdatePathMobySpacing(char *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
-extern int g_moby_l06_group_count __attribute__((sda));
+extern int g_moby_group_count_l06 __attribute__((sda));
 extern char *D_L06_001B281C_abs[3] __attribute__((sda));
-extern unsigned short *g_group_l06_id_lists[];
-extern char g_hero_l06_position[];
+extern unsigned short *g_moby_group_lists_l06[];
+extern CameraSystem g_camera_l06;
 extern int g_switch_explode_param_a __attribute__((sda));
 extern int g_switch_explode_param_b __attribute__((sda));
 extern int g_switch_explode_param_c __attribute__((sda));
@@ -155,9 +157,9 @@ extern int g_switch_explode_param_c __attribute__((sda));
 
 #define GROUP (*(unsigned char *)((u8 *)s1 + 0x21))
 #define FOR_EACH_ID(p) \
-    for (p = g_group_l06_id_lists[GROUP]; \
-         GROUP != 0xFF && GROUP <= g_moby_l06_group_count && p != 0 && \
-         ((p != 0 && (short)p[-1] >= 0) || p == g_group_l06_id_lists[GROUP]); \
+    for (p = D_L06_001FB3A0[GROUP]; \
+         GROUP != 0xFF && GROUP <= D_L06_001B2838 && p != 0 && \
+         ((p != 0 && (short)p[-1] >= 0) || p == D_L06_001FB3A0[GROUP]); \
          p++)
 
 /* Updates a switch-like object (moby classes 2155 and 2157) that controls a group of other mobys, turning them on and off. */
@@ -183,7 +185,7 @@ void group_switch_update(char *moby_in)
         InitializePathMobyGroup(s1->group);
         break;
     case 1:
-        if (vars->stop_region != -1 && coll_point_inside_region(g_hero_l06_position, vars->stop_region) != 0) {
+        if (vars->stop_region != -1 && coll_point_inside_region((char *)g_camera_l06.pos, vars->stop_region) != 0) {
             FOR_EACH_ID(member_id) {
                 member = D_L06_001B281C_abs[0] + ((*member_id & 0x7FFF) << 8);
                 if (member == 0)
@@ -209,7 +211,7 @@ void group_switch_update(char *moby_in)
             }
         }
         if (moby_get_hit(s1, 0x4010000, 0)) {
-            variant = s1->oclass == 0x86B /* moby class 2155 */ ? 2 : 3;
+            variant = s1->oclass == MOBY_CLASS_GROUP_SWITCH ? 2 : 3;
             part_explode_object_into_pieces(s1, &g_switch_explode_param_a, &g_switch_explode_param_b, &g_switch_explode_param_c, 0xFFFF, 1, variant, 0, 0xFFFF,
                               0xFF, 0);
             s1->parts_left = (1 << variant) - 0x8000;
@@ -225,7 +227,7 @@ void group_switch_update(char *moby_in)
         euler_rotation_basis(s1->rot_rows, s1->rot);
         break;
     case 4:
-        if (coll_point_inside_region(g_hero_l06_position, vars->stop_region) == 0) {
+        if (coll_point_inside_region((char *)g_camera_l06.pos, vars->stop_region) == 0) {
             FOR_EACH_ID(member_id2) {
                 member2 = D_L06_001B281C_abs[0] + ((*member_id2 & 0x7FFF) << 8);
                 if (member2 == 0)
@@ -240,7 +242,7 @@ void group_switch_update(char *moby_in)
         s1->rot[1] = (s1->rot[1] - (PI / 4)) * 0.95f + (PI / 4);
         euler_rotation_basis(s1->rot_rows, s1->rot);
         s1->position[2] = s1->position[2] - PER_SEC(1.2f);
-        if (math_random_int_below(4) == 0 && s1->oclass == 0x86B /* moby class 2155 */) {
+        if (math_random_int_below(4) == 0 && s1->oclass == MOBY_CLASS_GROUP_SWITCH) {
             *(VecQuad *)spray_velocity = 0;
             spray_velocity[2] = PER_SEC(5);
             moby_compute_local_point(s1, spray_position, -1.5f, 0.0f, 1.0f);

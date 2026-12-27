@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -19,19 +20,11 @@ extern void DrawHeroGlowQuads();
 
 extern int math_is_below_plane_within_depth(float value);
 
-#ifndef RAC2_T_RESIDENTSTATE_FD160FB9C
-#define RAC2_T_RESIDENTSTATE_FD160FB9C
-#endif
-
 extern HeroStateFields g_hero_state_fields;
 
 extern int g_current_map_index_small __attribute__((sda));
 
 extern float ApproachValue(float *p, float a, float b);
-
-#ifndef RAC2_T_V4_FBFDC087A
-#define RAC2_T_V4_FBFDC087A
-#endif
 
 extern void euler_to_matrix(float *m, char *p);
 
@@ -41,10 +34,7 @@ extern void mat_get_euler_angles(float *m, char *p);
 
 extern void func_L00_002A9FE8_1(void *, float, float, float);
 
-#ifndef RAC2_T_S36_F39E097FB
-#define RAC2_T_S36_F39E097FB
 typedef struct { int w[9]; } S36;
-#endif
 
 extern S36 g_effect_l00_record_buffer;
 
@@ -56,11 +46,7 @@ extern void hero_build_relative_offset(char *target, float value, float zero, fl
 
 extern int hero_slot_item_id(int index);
 
-extern void *g_hit_l00_result;
-
-#ifndef RAC2_T_HEROBLOCK_2AB1D8
-#define RAC2_T_HEROBLOCK_2AB1D8
-#endif
+extern CollisionHit g_collision_hit_l00;
 
 extern short D_L00_001BF220_2[];
 
@@ -293,10 +279,6 @@ void part_spawn_jittered_after_delay(char *owner, int threshold)
 
 extern HeroEase g_hero_joint_eases[HERO_JOINT_FOOT_1];
 
-#ifndef RAC2_T_FLOATBLOCK_2AB1D8
-#define RAC2_T_FLOATBLOCK_2AB1D8
-#endif
-
 extern DL000025be101 D_L00_0025BE10_1;
 
 /* Stores two values in the first entry of a small table. */
@@ -363,8 +345,8 @@ void cam_update_blend_angles(void)
     if (hero_test_reach_blend(0, g_hero_state_fields.b22_b8 != 0 ? 0.7f : 0.57f, 1.3f) == 0)
         return;
 
-    if (g_hero_state_fields.b22_b8 != 0 && g_hit_l00_result != 0) {
-        if (moby_is_in_special_class_range(g_hit_l00_result) != 0)
+    if (g_hero_state_fields.b22_b8 != 0 && (void *)g_collision_hit_l00.moby != 0) {
+        if (moby_is_in_special_class_range((void *)g_collision_hit_l00.moby) != 0)
             return;
     }
 

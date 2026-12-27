@@ -13,10 +13,6 @@
 #include "game/particles.h"
 #include "globals/effect_path_node_entry.h"
 
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
-
 /* The 16-byte value of SpawnProjectile_pal's vectors, the projectile's own variables and the game's
  * collision result. */
 typedef float ProjectilePoint[4] __attribute__((aligned(16)));
@@ -112,7 +108,7 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = ref_L00_003A98E8_0.moby;
             if (hit == 0
-                || (hit->oclass != 0xC87 && hit->oclass != 0xECC)) {
+                || (hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != 0xECC)) {
                 qcopy(moby->position, &ref_L00_003A98E8_0.point);
                 reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
                 vec_scale_to_length(step, step, PAL_SPEED(PER_SEC(2)));
@@ -143,13 +139,10 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
    streams keep separate bases (the assembler still expands each to lui/addiu at -G0). */
 /* Draws an effect quad (texture 14) from this moby to every active moby of its class linked in its row. */
 typedef float ArcVector[4] __attribute__((aligned(16)));
-extern int g_game_l00_mode MACRO_ADDR;
-extern CollisionHit g_collision_result;
 
 /* Steps a thrown object's arc until it lands and records the impact point;
    RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.c) is the same routine. */
 
-extern EffectPathNodeEntry g_effect_path_node_table[];
 /* A variadic forwarder whose whole retail body is the register save area the EE compiler
    emits for a variadic function: four named integer arguments consume $a0-$a3, so the
    variadic ones are saved out of $t0-$t3 and $f12/$f18. Nothing else is left of it. */

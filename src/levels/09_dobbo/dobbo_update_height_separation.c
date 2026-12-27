@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -7,9 +8,9 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-extern s32 g_max_l09_group_id __attribute__((sda));
-extern u8 *g_moby_record_table MACRO_ADDR;
-extern u16 *g_track_entry_table[];
+extern s32 g_moby_group_count_l09 __attribute__((sda));
+extern Moby *g_moby_pool_start_l09 MACRO_ADDR;
+extern u16 *g_moby_group_lists_l09[];
 
 extern f32 g_dobbo_height_limit_offset __attribute__((sda));
 extern f32 g_dobbo_height_base_offset __attribute__((sda));
@@ -28,7 +29,7 @@ void dobbo_update_height_separation(Moby *obj)
     f32 offset[4] __attribute__((aligned(16)));
     Moby *ground;
     u16 *group_list;
-    u8 *neighbor;
+    Moby *neighbor;
     f32 limit, current, len, weight;
     f32 height;
 
@@ -39,7 +40,7 @@ void dobbo_update_height_separation(Moby *obj)
         qcopy(origin, obj->position);
         origin[2] = height + (g_dobbo_height_top_offset - g_dobbo_height_base_offset);
         ground = (void *)state->move.ground_moby;
-        if (ground == 0 || (ground != g_hero.moby && ground->oclass != 0xD57 /* moby class 3415 */ &&
+        if (ground == 0 || (ground != g_hero.moby && ground->oclass != MOBY_CLASS_DOBBO_PATH_ENEMY &&
                        ground->pclass->type >= 11)) {
             limit = state->start_z + g_dobbo_height_base_offset;
             current = state->height;
@@ -58,15 +59,15 @@ void dobbo_update_height_separation(Moby *obj)
         }
         obj->position[2] = state->height;
         qzero_nc(push_sum);
-        group_list = g_track_entry_table[obj->group];
+        group_list = g_moby_group_lists_l09[obj->group];
         for (;
-             obj->group != MOBY_NO_GROUP && obj->group <= g_max_l09_group_id && group_list != 0 &&
-             ((group_list != 0 && (s16)group_list[-1] >= 0) || group_list == g_track_entry_table[obj->group]);
+             obj->group != MOBY_NO_GROUP && obj->group <= g_moby_group_count_l09 && group_list != 0 &&
+             ((group_list != 0 && (s16)group_list[-1] >= 0) || group_list == g_moby_group_lists_l09[obj->group]);
              group_list++) {
-            neighbor = g_moby_record_table + ((*group_list & 0x7FFF) << 8);
+            neighbor = &g_moby_pool_start_l09[*group_list & 0x7FFF];
             if (neighbor == 0)
                 break;
-            FastVecSub(offset, obj->position, neighbor + 0x10);
+            FastVecSub(offset, obj->position, neighbor->position);
             len = FastVecLength(offset);
             if (len > g_dobbo_separation_range)
                 len = g_dobbo_separation_range;

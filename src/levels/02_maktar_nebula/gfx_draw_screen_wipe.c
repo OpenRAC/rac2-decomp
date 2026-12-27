@@ -40,7 +40,7 @@ void gfx_draw_screen_wipe(Moby *actor) {
     s32 wipeHeight;
     s32 bandHeight;
     s32 margin;
-    short *screen;
+    ScreenAdjustOffsets *screen;
 
     color = g_screen_wipe_band_color_start;
     state->unk_124 -= g_screen_wipe_height_step;
@@ -58,8 +58,8 @@ void gfx_draw_screen_wipe(Moby *actor) {
     for (i = 0; i < g_screen_wipe_band_count; i++)
         AppendScreenRectPacket(0, 0, g_screen_adjust_offsets.width, g_screen_adjust_offsets.height, color, 0);
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
-    screen = (short *)&g_screen_adjust_offsets;
-    AppendScreenRectPacket(0, 0, screen[0xA8], (s16)state->unk_124, g_screen_wipe_fill_color, 0);
+    screen = &g_screen_adjust_offsets;
+    AppendScreenRectPacket(0, 0, screen->width, (s16)state->unk_124, g_screen_wipe_fill_color, 0);
     spriteId = GetEffectTextureDescriptor(0x10);
     color = g_screen_wipe_band_color_end;
     {
@@ -70,9 +70,9 @@ void gfx_draw_screen_wipe(Moby *actor) {
     }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
     wipeHeight = (s16)state->unk_124;
-    bandHeight = screen[0xA9] - wipeHeight;
+    bandHeight = screen->height - wipeHeight;
     if (g_screen_wipe_max_band_height < bandHeight)
         bandHeight = g_screen_wipe_max_band_height;
     margin = g_screen_wipe_margin;
-    DrawTexturedQuad(-margin, wipeHeight - (bandHeight >> 1), screen[0xA8] + margin * 2, bandHeight, 0, 0, 0x20, 0x20, color, spriteId);
+    DrawTexturedQuad(-margin, wipeHeight - (bandHeight >> 1), screen->width + margin * 2, bandHeight, 0, 0, 0x20, 0x20, color, spriteId);
 }

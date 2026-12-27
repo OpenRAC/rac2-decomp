@@ -10,13 +10,9 @@
 #include "game/particles.h"
 #include "vector_math.h"
 
-#include "pvars/homing_bomb.h"
-#include "pvars/siberius_beam.h"
-#include "pvars/siberius_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 
 extern f32 g_boss_cam_distance __attribute__((sda));
 
@@ -24,13 +20,9 @@ extern f32 g_boss_cam_height __attribute__((sda));
 
 extern u32 g_boss_screen_color __attribute__((sda));
 
-extern f32 g_bomb_scale __attribute__((sda));
-
-
 /* Advances the object's own state: three step kinds by the 0x20 flag, then the shared
    spin and the two sampled vectors. */
 /* The object up to its flag word, its state pointer and its counter. */
-
 
 /* Seeds the two shared field defaults, then fills the 0x450 record once. */
 

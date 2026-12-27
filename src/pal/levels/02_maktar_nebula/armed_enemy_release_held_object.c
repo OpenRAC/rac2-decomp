@@ -7,12 +7,11 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void armed_enemy_release_held_object(char *, VecQuad *);
 extern char *part_spawn_flying_fragment_pal(char *, int, char *, char *, int, int, float *, void *, void *, float);
-extern char g_zero_l02_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
 
 /* When the actor is drawn and still holds its sub-object, builds a vector from 0.1 and 1/6,
-   offsets it by the vector at g_zero_l02_vector and passes both to part_spawn_flying_fragment_pal with the
+   offsets it by the vector at g_zero_vector_l02 and passes both to part_spawn_flying_fragment_pal with the
    sub-object's +0x10 and +0xF0 records; then releases the sub-object in every case. The
    caller's quadword is copied to the stack (as retail does) and not read again. */
 void armed_enemy_release_held_object_pal(Moby *self, VecQuad *pos) {
@@ -22,11 +21,11 @@ void armed_enemy_release_held_object_pal(Moby *self, VecQuad *pos) {
 
     *(VecQuad *)copy = *pos;
     if (self->in_view != 0 && (void *)state->child != 0) {
-        vec_random_direction((char *)vec, 0.120000005f, PAL_SPEED(PER_SEC(10)));
-        FastVecAdd(vec, vec, g_zero_l02_vector);
+        vec_random_direction(vec, 0.120000005f, PAL_SPEED(PER_SEC(10)));
+        FastVecAdd(vec, vec, &g_zero_vector_l02);
         part_spawn_flying_fragment_pal(self, 0x9D8, state->child->position, state->child->rot,
-                    0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, PAL_ACCEL(PER_SEC_SQ(10)));
+                    0, 0, vec, &g_zero_vector_l02, &g_zero_vector_l02, PAL_ACCEL(PER_SEC_SQ(10)));
     }
-    DeleteMoby((void *)state->child);
+    DeleteMoby(state->child);
     state->child = 0;
 }

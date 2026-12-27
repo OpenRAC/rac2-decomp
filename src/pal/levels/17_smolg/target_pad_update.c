@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -18,36 +20,12 @@ extern CheckpointState g_level_l17_checkpoint;
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
-extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
-
-extern f32 g_effect_spawner_seconds __attribute__((sda));
-
-extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-
-extern s32 g_hit_burst_piece_param __attribute__((sda));
-
-extern s32 g_hit_burst_piece_table_c __attribute__((sda));
-
-extern s32 g_hit_burst_piece_table_b __attribute__((sda));
-
-extern s32 g_hit_burst_piece_table_a __attribute__((sda));
-
-extern char *g_moby_l17_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l17 __attribute__((sda));
 
 /* The 0x30-byte record MoveCtl_Init fills with its defaults. */
 
 /* The object's state record, as far as grulch_init_state_check_hits uses it. Its stores are struct
    members, so the sda float g_grulch_frame_scalar (a fixed scalar) is read ahead of them. */
-
-extern float g_grulch_frame_scalar __attribute__((sda));
-extern u8 g_grulch_init_bytes[4] __attribute__((sda));
-extern u8 g_tether_origin_pos[];
-extern char g_str_returned_null[]; /* "returned null\n" */
-extern void MoveCtl_Init(void *);
-extern void moby_l17_set_group_alert_flag(void *);
-extern int weapon_select_aim_target(void *, int, int, int, float, float);
-extern void STUB_printf(void *, ...);
-
 
 /* The current level, read with the lw macro: absolute in ordinary flow, $gp in a
    delay slot. */
@@ -55,10 +33,8 @@ extern s32 g_current_map_index MACRO_ADDR;
 /* Per-level save nibbles, 0x400 bytes a level, two object ids a byte. */
 extern u8 g_moby_nibble_table[];
 /* Per-level object flags, 16 bytes a level. */
-extern u8 g_moby_group_flags[];
 
 /* Paths: a count, then 16-byte points from 0x10. */
-extern u8 *g_path_l17_table[];
 
 extern s32 hero_l13_set_move_state_pal(s32, s32);
 
@@ -67,7 +43,7 @@ typedef struct {
     s32 group;                  /* 0x0: handed to cam_lock_entry once, then -1 */
     f32 phase;                  /* 0x4: colour pulse angle */
     s32 cuboid;                 /* 0x8: IsPointInCuboid index, negative for none */
-    s32 linked;                 /* 0xC: 0x100-byte record at g_moby_l17_pool, -1 for none */
+    s32 linked;                 /* 0xC: 0x100-byte record at g_moby_pool_start_l17, -1 for none */
     f32 speed;                  /* 0x10: given to the player block when nonzero */
 } L17PadVars;
 
@@ -118,7 +94,7 @@ void target_pad_update_pal(Moby *obj)
                                 *counter += 1;
                         }
                         if (vars->linked != -1)
-                            moby_set_flag_bit(g_moby_l17_pool + (vars->linked << 8), 1);
+                            moby_set_flag_bit(&g_moby_pool_start_l17[vars->linked], 1);
                         vars->group = -1;
                     }
                 }

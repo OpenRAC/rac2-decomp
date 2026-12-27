@@ -74,7 +74,7 @@ int snd_Pump(void)
     }
     if (g_snd_cd_read_active != 0) {
         FlushCache(0);
-        if (g_bank_rpc_result != -1u) {
+        if (g_bank_rpc_result != -1) {
             if (g_snd_cd_read_callback != 0) {
                 arg = g_snd_cd_read_callback_arg;
                 fn = g_snd_cd_read_callback;

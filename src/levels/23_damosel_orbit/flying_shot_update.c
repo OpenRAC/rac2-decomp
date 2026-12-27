@@ -156,5 +156,5 @@ void flying_l23_shot_update(Moby *moby) {
     }
     math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_flying_shot_spin_degrees * DEG(1));
     math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_flying_shot_spin_degrees * DEG(1));
-    gfx_add_draw_callback_third((void *)blast_projectile_draw_glow, moby);
+    gfx_add_draw_callback_third(blast_projectile_draw_glow, moby);
 }

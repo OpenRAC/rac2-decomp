@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/rotating_object.h"
 #include "structs/voice.h"
@@ -13,9 +14,8 @@
 #include "game/math.h"
 #include "game/hero.h"
 
-typedef struct PoolRecord64 PoolRecord64;
 extern void object_fill_settings_block(char *);
-extern Vec4 g_camera_l20_position;
+extern CameraSystem g_camera_l20;
 
 /* Updates moby class 4464: a rotating object that turns for a set time, plays a sound while turning, and keeps a copy of itself and any riders moving with it. */
 void rotating_object_update(Moby *moby) {
@@ -47,15 +47,15 @@ void rotating_object_update(Moby *moby) {
     }
     case 1:
         if ((unsigned)moby->command != state->original) {
-            if (!(void *)state->child) {
+            if (!state->child) {
                 if (!(state->child = CreateMoby(moby->oclass)))
                     goto clone_failed;
             }
             {
-                moby_init_child_from_parent((void *)state->child, 0);
+                moby_init_child_from_parent(state->child, 0);
                 state->child->flags |= 2;
                 state->child->collision = 0;
-                (((unsigned char *)(void *)state->child))[0x23] = 0;
+                (((unsigned char *)state->child))[0x23] = 0;
             }
 clone_failed:
             {
@@ -72,7 +72,7 @@ clone_failed:
             moby->rot[2] = FastAddRotations(moby->rot[2], state->speed);
             slot = VOICE_ROW(state->slot);
             if ((unsigned char *)slot->voice.moby != moby || !slot->voice.state)
-                state->slot = PlayMobySound(1, 4, (char *)moby);
+                state->slot = PlayMobySound(1, 4, moby);
         } else {
             moby->command = state->original;
             moby_set_state(moby, 1, -1);
@@ -89,7 +89,7 @@ clone_failed:
     if (hero_is_current_selected_id((int)moby) && !state->has_camera) {
         state->camera = cam_alloc_override_slot(5);
         state->has_camera = 1;
-        object_fill_settings_block((char *)moby);
+        object_fill_settings_block(moby);
     } else if (!hero_is_current_selected_id((int)moby) && state->has_camera) {
         cam_end_override(state->camera);
         state->has_camera = 0;
@@ -105,10 +105,10 @@ clone_failed:
             state->child = 0;
         } else {
             vec_copy(child->rot, moby->rot);
-            FastVecSub(&offset, &g_camera_l20_position, moby->position);
+            FastVecSub(&offset, g_camera_l20.pos, moby->position);
             FastVecScale(&offset, &offset, 0.01f);
             FastVecAdd(state->child->position, &offset, moby->position);
-            refresh_moby_spatial_bounds((void *)state->child);
+            refresh_moby_spatial_bounds(state->child);
         }
     }
 }

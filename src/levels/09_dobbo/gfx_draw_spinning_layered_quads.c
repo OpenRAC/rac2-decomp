@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
@@ -19,7 +20,7 @@ typedef struct DobboGfxDrawVars {
 
 
 extern float g_quad_l09_corner_table[4][4] __attribute__((sda)); /* quad corners */
-extern char g_camera_l09_position[]; /* camera position */
+extern CameraSystem g_camera_l09;
 
 
 /* Draws sixteen pairs of camera-facing quads offset along the object's spin direction, each pair
@@ -48,13 +49,13 @@ void gfx_draw_spinning_layered_quads(Moby *moby) {
     joint_frame[0][1] = FastSin(angle);
     joint_frame[0][2] = 0.0f;
     quad.tex0 = GetEffectTex(0xB);
-    quad.tex1 = 0x0000FF9000000260ULL;
-    quad.alpha = 0x8000000048ULL;
+    quad.tex1 = GS_TEX1_SMOOTH;
+    quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     quad.clamp = GS_CLAMP_REPEAT;
     qcopy(spin_dir, joint_frame[0]);
     qcopy(camera_mat[3], joint_frame[3]);
     camera_mat[3][3] = 1.0f;
-    FastVecSub(to_camera, g_camera_l09_position, camera_mat[3]);
+    FastVecSub(to_camera, g_camera_l09.pos, camera_mat[3]);
     rot[2] = fast_arc_tan(to_camera[0], to_camera[1]);
     rot[1] = -fast_arc_tan(vec_length_xy(to_camera), to_camera[2]);
     rot[0] = 0.0f;
@@ -142,11 +143,11 @@ void beam_draw_tip_glow(Moby *moby)
     FastVecScale(offset, state->glow_dir, 0.5f);
     FastVecAdd(pos, pos, offset);
     quad.tex0 = GetEffectTextureDescriptor(11);
-    quad.tex1 = 0x0000FF9000000260ULL;
-    quad.alpha = 0x8000000048ULL;
+    quad.tex1 = GS_TEX1_SMOOTH;
+    quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     quad.clamp = GS_CLAMP_REPEAT;
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
-    FastVecSub(to_camera, g_camera_l09_position, pos);
+    FastVecSub(to_camera, g_camera_l09.pos, pos);
     rot[2] = fast_arc_tan(to_camera[0], to_camera[1]);
     rot[1] = -fast_arc_tan(vec_length_xy(to_camera), to_camera[2]);
     rot[0] = 0.0f;

@@ -7,7 +7,6 @@
 #include "game/audio.h"
 #include "structs/pad.h"
 
-typedef struct { char p00[0x14]; char *owner; int value; char p1c[0x24]; int slots[4]; char p50[0xE4]; int fallback; char p138[0xC]; int wrap; int edge; char p14c[0xC]; int busy; } MenuRoot;
 typedef struct { char p00[6]; short item; char p08[2]; } GridEntry;
 
 extern MenuSystem g_menu_system;

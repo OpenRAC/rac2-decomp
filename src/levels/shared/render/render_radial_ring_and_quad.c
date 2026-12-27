@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
@@ -8,6 +9,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "globals/screen_adjust_offsets.h"
+#include "structs/world_quad.h"
 
 
 /* The private data of the object, as far as this file uses it. */
@@ -25,7 +27,7 @@ typedef struct RenderRadialRingAndQuadVars {
 extern short g_lightning_arc_alphas[] MACRO_ADDR;
 extern char g_lightning_arc_points[], g_scrolling_ribbon_points[];
 extern short g_ribbon_l00_param_a, g_ribbon_l00_param_b;
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern float g_scrolling_ribbon_param_a __attribute__((sda)), g_scrolling_ribbon_param_b __attribute__((sda)), g_scrolling_ribbon_param_c __attribute__((sda)), g_scrolling_ribbon_param_d __attribute__((sda));
 extern int g_effect_timer_limit_b __attribute__((sda)), g_effect_timer_limit_a __attribute__((sda));
@@ -38,7 +40,7 @@ extern void gfx_draw_colored_rectangle(int, int,int, int, unsigned int);
 /* Update four effect strips, then draw the active radial ring and fading quad. */
 void RenderRadialRingAndQuad(Moby *object)
 {
-    char render[0x90];
+    WorldQuad render;
     Vec4f position, axis, direction;
     struct { Vec4f points[20], offset, center, radial, rotated; int color; } effect;
     int color;
@@ -54,7 +56,7 @@ void RenderRadialRingAndQuad(Moby *object)
     DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points + 0x50, g_ribbon_l00_param_b, g_ribbon_l00_param_b, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
     qcopy(&position, context->unk_10);
     gravity_get_up_direction(&position, &axis, 1);
-    FastVecSub(&direction, g_camera_l00_position, &position);
+    FastVecSub(&direction, g_camera_l00.pos, &position);
     fade = 1.0f;
     vec_scale_to_length(&direction, &direction, fade);
     if (context->unk_44) {
@@ -78,39 +80,39 @@ void RenderRadialRingAndQuad(Moby *object)
         if (context->unk_28 < g_effect_timer_limit_a)
             fade = IntToFloat(context->unk_28) * context->unk_2C;
         else fade = 1.0f;
-        gfx_init_quad_packet_state(render, 11, 1, 128);
+        gfx_init_quad_packet_state(&render, 11, 1, 128);
         color = (FloatToInt(fade * 255.0f) << 24) | 0x808080;
-        *(int *)(render+0x4C)=color;
-        *(int *)(render+0x48)=color;
-        *(int *)(render+0x44)=color;
-        *(int *)(render+0x40)=color;
-        *(int *)(render+0x50)=0;
-        *(int *)(render+0x54)=0;
-        *(int *)(render+0x58)=0;
-        *(float *)(render+0x5C)=1.0f;
-        *(float *)(render+0x60)=1.0f;
-        *(int *)(render+0x64)=0;
-        *(float *)(render+0x68)=1.0f;
-        *(float *)(render+0x6C)=1.0f;
+        *(int *)(&render.colors[3])=color;
+        *(int *)(&render.colors[2])=color;
+        *(int *)(&render.colors[1])=color;
+        *(int *)(render.colors)=color;
+        *(int *)(render.uv)=0;
+        *(int *)(&render.uv[0][1])=0;
+        *(int *)(render.uv[1])=0;
+        *(float *)(&render.uv[1][1])=1.0f;
+        *(float *)(render.uv[2])=1.0f;
+        *(int *)(&render.uv[2][1])=0;
+        *(float *)(render.uv[3])=1.0f;
+        *(float *)(&render.uv[3][1])=1.0f;
         FastVecScale(effect.points, &direction, -0.1f);
-        FastVecAdd(&effect.points[1], g_camera_l00_position, effect.points);
+        FastVecAdd(&effect.points[1], g_camera_l00.pos, effect.points);
         FastVecCross(&effect.points[2], &direction, &axis);
         vec_scale_to_length(&effect.points[2], &effect.points[2], g_effect_point_length);
         FastVecCross(&effect.points[3], &effect.points[2], &direction);
         vec_scale_to_length(&effect.points[3], &effect.points[3], g_effect_point_length);
         FastVecAdd(&effect.points[4], &effect.points[1], &effect.points[3]);
-        FastVecAdd(render, &effect.points[4], &effect.points[2]);
-        FastVecSub(render+0x10, &effect.points[4], &effect.points[2]);
+        FastVecAdd(&render, &effect.points[4], &effect.points[2]);
+        FastVecSub(render.corners[1], &effect.points[4], &effect.points[2]);
         FastVecSub(&effect.points[4], &effect.points[1], &effect.points[3]);
-        FastVecAdd(render+0x20, &effect.points[4], &effect.points[2]);
-        FastVecSub(render+0x30, &effect.points[4], &effect.points[2]);
-        draw_world_quad(render, 0, 0);
+        FastVecAdd(render.corners[2], &effect.points[4], &effect.points[2]);
+        FastVecSub(render.corners[3], &effect.points[4], &effect.points[2]);
+        draw_world_quad(&render, 0, 0);
         color = (FloatToInt(g_effect_fade_alpha_scale * fade) << 24) | 0x808080;
-        *(int *)(render+0x4C)=color;
-        *(int *)(render+0x48)=color;
-        *(int *)(render+0x44)=color;
-        *(int *)(render+0x40)=color;
+        *(int *)(&render.colors[3])=color;
+        *(int *)(&render.colors[2])=color;
+        *(int *)(&render.colors[1])=color;
+        *(int *)(render.colors)=color;
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
-        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height,0,g_screen_adjust_offsets.width,*(unsigned int *)(render+0x40));
+        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height,0,g_screen_adjust_offsets.width,*(unsigned int *)(render.colors));
     }
 }

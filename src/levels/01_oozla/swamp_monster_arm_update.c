@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -11,7 +14,7 @@
 #include "structs/camera.h"
 /* swamp_monster_arm_update (4,624 bytes, 1 place). -O2 -G16 -Wa,-G16 -ffunction-sections
  * -frac2-hazard-labels.
- * - Plain (not sda) scalars for g_moby_l01_table / 001B2088 / 001A8F40 / 001B264C /
+ * - Plain (not sda) scalars for g_moby_pool_start_l01 / 001B2088 / 001A8F40 / 001B264C /
  *   001A79F0 (lui/lw in flow, $gp in delay slots); sda scalars for the 0x13A0..0x13DC
  *   $gp block; g_swamp_arm_frame_limit_table is a 16-byte sda table (g_str_swamp_splash follows it), which
  *   needs -G16.
@@ -29,10 +32,10 @@
 #include "structs/hero.h"
 #include "pvars/swamp_monster_arm.h"
 
-extern s32 g_oozla_intro_stage;
-extern u8 *g_moby_l01_table;
-extern u8 *g_swamp_patrol_positions;
-extern s32 g_hero_l01_control_mode;
+extern s32 g_level_frame_count_l01;
+extern Moby *g_moby_pool_start_l01;
+extern Cuboid *g_cuboids_l01;
+extern s32 g_current_game_mode_l01;
 extern s32 g_current_map_index;
 extern f32 g_swamp_arm_hero_offset_scale __attribute__((sda));
 extern s32 g_swamp_arm_particle_type_a __attribute__((sda));
@@ -51,8 +54,8 @@ extern f32 g_swamp_arm_spin_y_speed __attribute__((sda));
 extern s32 g_swamp_arm_particle_count __attribute__((sda));
 extern s32 g_swamp_arm_anim_frame_limit __attribute__((sda));
 extern s32 g_swamp_arm_frame_limit_table[4] __attribute__((sda));
-extern u8 *g_path_l01_table[];
-extern CameraSystem g_camera_l01_state;
+extern LevelPath *g_paths_l01[];
+extern CameraSystem g_camera_l01;
 extern u8 g_moby_group_flags[];
 
 extern void MobySpringTurn(u8 *, f32, void *, f32, f32, f32);
@@ -76,16 +79,16 @@ void swamp_monster_arm_update(Moby *moby)
     f32 particle_acceleration[4];
     SwampMonsterArmVars *pvars = 0;
     Moby *partner = 0;
-    u8 *partner_to_swing = 0;
-    u8 *patrol_record = 0;
+    Moby *partner_to_swing = 0;
+    Cuboid *patrol_record = 0;
     u8 *goal_point = 0;
     u8 *tgt7 = 0;
-    u8 *path = 0;
-    u8 *fallback_path = 0;
+    LevelPath *path = 0;
+    LevelPath *fallback_path = 0;
     u8 *track_position = 0;
     u8 *swing_position = 0;
     u8 *knockback_position = 0;
-    u8 *particle = 0;
+    Particle *particle = 0;
     s32 should_wake = 0;
     s32 segment = 0;
     s32 ground_joint = 0;
@@ -102,10 +105,10 @@ void swamp_monster_arm_update(Moby *moby)
     f32 turn_unbias = 0.0f;
     f32 swing_bias = 0.0f;
     f32 swing_unbias = 0.0f;
-    u8 *partner_to_check = 0;
+    Moby *partner_to_check = 0;
     Moby *partner_to_release = 0;
-    u8 *hero_moby = 0;
-    u8 *swing_hero_moby = 0;
+    Moby *hero_moby = 0;
+    Moby *swing_hero_moby = 0;
     s32 difficulty = 0;
     f32 along_arm = 0.0f;
     f32 color_a_value = 0.0f;
@@ -132,12 +135,12 @@ void swamp_monster_arm_update(Moby *moby)
     UpdateOozlaLinkedGroupDamage(moby);
     switch (moby->behavior) {
     case 0:
-        if (g_oozla_intro_stage < 2)
+        if (g_level_frame_count_l01 < 2)
             return;
         swamp_monster_arm_init(moby);
         break;
     case 1:
-        partner = g_moby_l01_table + (pvars->splash_index << 8);
+        partner = &g_moby_pool_start_l01[pvars->splash_index];
         if (pvars->is_second_kind != 0)
             moby_transform_joint_to_world(moby, 7, partner->position);
         else
@@ -153,7 +156,7 @@ void swamp_monster_arm_update(Moby *moby)
             }
             if (pvars->rest_delay > 0)
                 should_wake = 1;
-            partner_to_check = g_moby_l01_table + (pvars->splash_index << 8);
+            partner_to_check = &g_moby_pool_start_l01[pvars->splash_index];
             if (moby_get_hit(partner_to_check, 0x10001, 0) != 0)
                 should_wake = 1;
             if (should_wake) {
@@ -165,7 +168,7 @@ void swamp_monster_arm_update(Moby *moby)
         case 1:
             if (pvars->attack_delay != 0)
                 break;
-            partner_to_swing = g_moby_l01_table + (pvars->splash_index << 8);
+            partner_to_swing = &g_moby_pool_start_l01[pvars->splash_index];
             if (pvars->is_second_kind != 0) {
                 if (moby->next_seq != 10)
                     anim_start_blended(moby, 10, 0, 7);
@@ -184,7 +187,7 @@ void swamp_monster_arm_update(Moby *moby)
                 swamp_monster_spawn_splash(moby, 3, 10, 1);
             if (!(moby->anim_flags & MOBY_ANIM_ENDED))
                 break;
-            partner_to_release = g_moby_l01_table + (pvars->splash_index << 8);
+            partner_to_release = &g_moby_pool_start_l01[pvars->splash_index];
             partner_to_release->behavior = 1;
             if (pvars->awake_target == -1)
                 goto done;
@@ -246,7 +249,7 @@ void swamp_monster_arm_update(Moby *moby)
         break;
     case 5:
         if (pvars->aim.found == 1) {
-            math_closest_point_on_polygon_edge(pvars->goal, pvars->aim.position, g_path_l01_table[pvars->path_index] + 0x10, *(s32 *)g_path_l01_table[pvars->path_index]);
+            math_closest_point_on_polygon_edge(pvars->goal, pvars->aim.position, g_paths_l01[pvars->path_index]->points, g_paths_l01[pvars->path_index]->count);
             pvars->rest_delay = 0xF0;
             goal_point = pvars->goal;
         } else {
@@ -275,7 +278,7 @@ void swamp_monster_arm_update(Moby *moby)
         MobySpringTurn(moby, target_heading, pvars->turn, DEG_PER_SEC(8), 0.1f, PER_SEC(DEG(480)));
         if (moby->anim_flags & MOBY_ANIM_ENDED)
             moby->anim_speed = math_random_float_range(0.8f, 1.2f);
-        if (g_hero_l01_control_mode != 2 && g_hero.state.current != HERO_STATE_STAND_STILL && pvars->timer_C4 == 0 &&
+        if (g_current_game_mode_l01 != 2 && g_hero.state.current != HERO_STATE_STAND_STILL && pvars->timer_C4 == 0 &&
             (moby->group == MOBY_NO_GROUP || **(s32 **)(&pvars->shared_delay) <= 0) && vec_distance_xy(track_position, pvars->aim.position) < 35.0f &&
             (target_heading = fast_arc_tan(vec_a[0] - moby->position[0], vec_a[1] - moby->position[1]),
              FastDiffRots(moby->rot[2], target_heading) < DEG(2))) {
@@ -359,9 +362,9 @@ void swamp_monster_arm_update(Moby *moby)
         }
         if (anim_frame > 55.0f && anim_frame < 58.0f) {
             if (anim_frame <= 56.0f) {
-                g_camera_l01_state.shake[0].amplitude = 0.2f;
-                g_camera_l01_state.shake[0].frames = 0x14;
-                g_camera_l01_state.shake[0].frames_max = 0;
+                g_camera_l01.shake[0].amplitude = 0.2f;
+                g_camera_l01.shake[0].frames = 0x14;
+                g_camera_l01.shake[0].frames_max = 0;
             }
             ground_height = moby->position[2];
             for (ground_joint = 1; ground_joint < 8; ground_joint++) {
@@ -397,8 +400,8 @@ void swamp_monster_arm_update(Moby *moby)
                 color_c_value = math_random_float_range(g_swamp_arm_random_min_c, g_swamp_arm_random_max_c);
                 color_c = FloatToInt(color_c_value);
                 particle = part_spawn_trail(vec_d, vec_e, particle_acceleration, g_swamp_arm_particle_type_a, g_swamp_arm_particle_type_b, color_a, color_b, color_c, -1);
-                if (particle != 0 && (rand() & 1))
-                    particle[3] = 0x48;
+                if ((unsigned char *)particle != 0 && (rand() & 1))
+                    particle->blend = 0x48;
             }
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
@@ -415,13 +418,13 @@ void swamp_monster_arm_update(Moby *moby)
         moby->hit_slot = MOBY_NO_HIT;
         knockback_position = moby->position;
         FastVecAdd(vec_a, knockback_position, pvars->push);
-        path = g_path_l01_table[pvars->path_index];
-        inside_path = point_in_path_xy(vec_a, path + 0x10, *(s32 *)path);
+        path = g_paths_l01[pvars->path_index];
+        inside_path = point_in_path_xy(vec_a, path->points, path->count);
         if (inside_path != 0) {
             qcopy(knockback_position, vec_a);
         } else {
-            fallback_path = g_path_l01_table[pvars->path_index];
-            math_closest_point_on_polygon_edge(knockback_position, vec_a, fallback_path + 0x10, *(s32 *)fallback_path);
+            fallback_path = g_paths_l01[pvars->path_index];
+            math_closest_point_on_polygon_edge(knockback_position, vec_a, fallback_path->points, fallback_path->count);
             FastVecSub(vec_b, pvars->home, knockback_position);
             vec_scale_to_length(vec_b, vec_b, PER_SEC(2));
             FastVecAdd(knockback_position, knockback_position, vec_b);
@@ -462,8 +465,8 @@ void swamp_monster_arm_update(Moby *moby)
         SetDeathBits(moby, 0x200, 3);
         if (pvars->drop_index != -1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
             moby_mark_table_entry_flagged(moby->mission);
-            patrol_record = g_swamp_patrol_positions + (pvars->drop_index << 7);
-            level_capture_checkpoint_state(patrol_record + 0x30, patrol_record + 0x70);
+            patrol_record = &g_cuboids_l01[pvars->drop_index];
+            level_capture_checkpoint_state(patrol_record->position, patrol_record->rotation);
         }
     done:
         DeleteMoby(moby);

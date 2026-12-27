@@ -1,7 +1,9 @@
+#include "names.h"
 /* pickup_spawn_if_not_taken_pal, the PAL copy of pickup_spawn_if_not_taken: the same C, where 0.00029088825f
    becomes 0.0003490659f; moby_init_randomized_vars becomes moby_init_randomized_vars_pal. */
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +16,7 @@ extern float g_collectible_spin_x __attribute__((sda));
 extern float g_collectible_spin_y __attribute__((sda));
 extern float g_collectible_spin_z __attribute__((sda));
 extern Moby *g_pickup_first_moby __attribute__((sda));
-extern Moby *g_moby_l05_list_head;
+extern Moby *g_moby_list_head_l05;
 extern void moby_init_randomized_vars_pal(char *a0);
 
 /* Creates a collectible of class 0x126C at a position, unless that one has already been collected (PAL). */
@@ -27,7 +29,7 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
 
     if (kind >= 4 || collected[kind + (g_current_map_index_word << 2)] != 0)
         return 0;
-    moby = CreateMoby(0x126C);
+    moby = CreateMoby(MOBY_CLASS_SPINNING_COLLECTIBLE);
     if (moby != 0) {
         float x, y, z, r;
 
@@ -60,8 +62,8 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
         moby_init_randomized_vars_pal(moby);
         set_moby_color(moby, 0x82, 0x82, 0x82);
         if (g_pickup_first_moby == 0) {
-            for (p = g_moby_l05_list_head; p != 0; p = p->next) {
-                if (p->oclass == 0xFBF)
+            for (p = g_moby_list_head_l05; p != 0; p = p->next) {
+                if (p->oclass == MOBY_CLASS_EQUIPMENT_HOLDER)
                     g_pickup_first_moby = p;
             }
         }

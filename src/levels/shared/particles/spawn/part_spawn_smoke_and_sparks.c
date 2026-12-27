@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
@@ -16,8 +17,8 @@ extern Moby *flare_spawn(float size, float *position, int shake_camera, int puff
 extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, float size_factor_max, int spin_speed, void *velocity, float size, unsigned int color, int carry);
 /* The angle of a direction. */
 
-extern char g_camera_l00_position[];
-extern u8 *g_part_tex_by_type[]; /* the pictures of each PARTICLE_* type */
+extern CameraSystem g_camera_l00;
+extern u8 *g_particle_texture_table_alt[]; /* the pictures of each PARTICLE_* type */
 
 /* Makes a cloud of 20 grey puffs and 20 bright glows that fly to the side where the camera is. The glows are red, with
    a small explosion, when is_red is set, and green otherwise. */
@@ -43,7 +44,7 @@ void part_spawn_smoke_and_sparks(float *position, int unused, int is_red)
     } else {
         color = 0x7F20FF20;
     }
-    FastVecSub(to_camera, g_camera_l00_position, position);
+    FastVecSub(to_camera, g_camera_l00.pos, position);
     camera_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
 
     for (i = PUFF_COUNT - 1; i >= 0; i--) {
@@ -76,7 +77,7 @@ void part_spawn_smoke_and_sparks(float *position, int unused, int is_red)
                                     math_random_float_range(0.25f, 0.7f) * PARTICLE_SIZE_ONE, 500.0f, 1.0f, 0.0f,
                                     0.0f);
         if (particle != 0) {
-            particle->texture = g_part_tex_by_type[PARTICLE_FADING_DRIFT_ALT][6];
+            particle->texture = g_particle_texture_table_alt[PARTICLE_FADING_DRIFT_ALT][6];
         }
     }
 }

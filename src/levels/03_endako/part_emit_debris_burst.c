@@ -20,7 +20,7 @@ extern float g_debris_burst_rise_speed __attribute__((sda));
  * The scalar lower bounds use GP loads; these views keep the upper loads absolute. */
 extern float D_L03_001B05F0_1[] MACRO_ADDR, D_L03_001B0600_1[] MACRO_ADDR, D_L03_001B0608_1[] MACRO_ADDR, D_L03_001B0628_1[] MACRO_ADDR, D_L03_001B0620_1[] MACRO_ADDR;
 extern int D_L03_001B0630_1[] MACRO_ADDR, D_L03_001B0638_1[] MACRO_ADDR;
-extern char g_debris_burst_context[];
+extern char g_particle_texture_table_l03[];
 
 /* Emits twelve objects followed by the configured randomized particle burst. */
 void part_emit_debris_burst(Moby *obj)
@@ -28,7 +28,7 @@ void part_emit_debris_burst(Moby *obj)
     float velocityOffset[4], vector[4], particleVector[4], verticalVelocity[4];
     float angle, radius, param_a, param_b;
     int color, alpha, count;
-    char *spawn;
+    Moby *spawn;
     Particle *particle;
 
     vec_scale_to_length(velocityOffset, obj->rot_rows, -(g_debris_burst_back_speed*(1.0f/60.0f)));
@@ -44,7 +44,7 @@ void part_emit_debris_burst(Moby *obj)
         param_a = math_random_float_range(g_debris_burst_param_a_range, D_L03_001B0600_1[1]);
         param_b = math_random_float_range(g_debris_burst_param_b_range, D_L03_001B0608_1[1]);
         spawn = cam_moby_create(obj, 2, obj->oclass, i, obj->position, obj->rot, vector, 255, param_a, param_b);
-        { char *state = *(char **)(spawn + 0x68);
+        { char *state = spawn->pvars;
         float life = g_debris_burst_life*(1.0f/60.0f);
         *(float *)(state + 0x38) = g_debris_burst_state_value;
         *(float *)(state + 0x3c) = life; }
@@ -53,7 +53,7 @@ void part_emit_debris_burst(Moby *obj)
     }
     { int i;
     for (i = 0;i<g_debris_burst_particle_count;i++) {
-        char *context = g_debris_burst_context;
+        char *context = g_particle_texture_table_l03;
         *(VecQuad *)particleVector = 0;
         particleVector[0] = math_random_signed_float_range(0.0f, 0.5f);
         particleVector[1] = math_random_signed_float_range(0.0f, 1.4f);

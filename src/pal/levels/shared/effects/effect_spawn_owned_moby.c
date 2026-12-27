@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 
 
+#include "moby_classes.h"
 #include "pvars/homing_projectile1497.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -13,22 +14,22 @@ extern unsigned char g_seeker_weapon_index;
 extern int part_alloc_effect_slot(void *,float,float,float,int);
 
 /* Spawns a seeker effect moby that flies along the given direction, with a lifetime from the weapon speed and a light slot. */
-char *effect_spawn_owned_moby_pal(void *position,void *velocity,void *unused,void *owner)
+Moby *effect_spawn_owned_moby_pal(void *position,void *velocity,void *unused,void *owner)
 {
  float axis[4];
  int red,green,blue;
- Moby *moby=CreateMoby(0xD01);
+ Moby *moby=CreateMoby(MOBY_CLASS_HOMING_PROJECTILE);
  HomingProjectile1497Vars *vars;
  float duration, inverse, denominator;
  int ticks;
  if(moby) {
  moby->update_dist=255; moby->draw_dist=255; moby->in_view=1; moby->state=0;
  vars=moby->pvars;
- denominator=(&g_weapon_l00_table[g_seeker_weapon_index])->shot_speed*(0.020000001f);
+ denominator=(&g_weapon_table_l00[g_seeker_weapon_index])->shot_speed*(0.020000001f);
  duration=40.0f/denominator;
  ticks=FloatToInt(duration);
  inverse=1.0f/duration;
- *(int *)&vars->preset_target=(int)owner; *(int *)&vars->target=0;vars->turn_speed=0; *(int *)&vars->swirl_x=0;vars->swirl_y=0;vars->swirl_z=0;
+ *(int *)&vars->preset_target=(int)owner; vars->target=0;vars->turn_speed=0; vars->swirl_x=0;vars->swirl_y=0;vars->swirl_z=0;
  vars->mode=4; vars->swirl_phase=PI;vars->lifetime_ticks=ticks;vars->life_step=inverse;
  vars->random_seed=math_random_int_below(255);
  vars->trail_frames=0;vars->is_dying=0;vars->side_offset=0;vars->side_speed=0;vars->glow=0.5f;vars->sound=-1;

@@ -28,8 +28,8 @@ extern void part_init_update_table(void), level_grant_starting_items(void);
 extern int g_vram_texture_base;
 extern int g_vram_cursor[] __attribute__((sda));
 extern int g_vram_frame_base, g_current_map_index, g_ship_weapon_menu_depth;
-extern char g_guard_word_block[], g_class_slot_lookup[], g_class_cache_flags[], g_class_cache_sizes[];
-extern char g_level_init_buffer_d[], g_level_init_buffer_f[], g_level_init_buffer_e[], g_level_init_buffer_a[], g_level_init_buffer_c[], g_level_init_buffer_b[];
+extern char g_collision_result_buffer[], g_moby_class_slots[], g_class_cache_flags[], g_class_cache_sizes[];
+extern char g_tie_slot_by_class[], g_tie_material_maps[], g_tie_fixed_thresholds[], g_shrub_slot_by_class[], g_shrub_material_maps[], g_shrub_fixed_thresholds[];
 
 /* Gets the game systems ready at the start of a level: memory, tables, graphics and the starting items. */
 void level_init_systems(void)
@@ -41,16 +41,16 @@ void level_init_systems(void)
     base = g_vram_texture_base;
     g_vram_cursor[0] = base;
     g_vram_frame_base = base;
-    FastMemSet(g_guard_word_block, 0x87654321u, 16);
-    FastMemSet(g_class_slot_lookup, -1, 0x2000);
+    FastMemSet(g_collision_result_buffer, 0x87654321, 16);
+    FastMemSet(g_moby_class_slots, -1, 0x2000);
     FastMemSet(g_class_cache_flags, -1, 0xF00);
     FastMemSet(g_class_cache_sizes, 0, 0xF0);
-    FastMemSet(g_level_init_buffer_d, -1, 0x2000);
-    FastMemSet(g_level_init_buffer_f, -1, 0x800);
-    FastMemSet(g_level_init_buffer_e, 0, 0x80);
-    FastMemSet(g_level_init_buffer_a, -1, 0x1000);
-    FastMemSet(g_level_init_buffer_c, -1, 0x400);
-    FastMemSet(g_level_init_buffer_b, 0, 0x40);
+    FastMemSet(g_tie_slot_by_class, -1, 0x2000);
+    FastMemSet(g_tie_material_maps, -1, 0x800);
+    FastMemSet(g_tie_fixed_thresholds, 0, 0x80);
+    FastMemSet(g_shrub_slot_by_class, -1, 0x1000);
+    FastMemSet(g_shrub_material_maps, -1, 0x400);
+    FastMemSet(g_shrub_fixed_thresholds, 0, 0x40);
     gfx_init_view_context();
     UpdateViewContext();
     text_clear_font_queue_buffer();

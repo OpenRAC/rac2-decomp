@@ -4,8 +4,8 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/moby.h"
-extern u16 *g_moby_l12_group_lists[];
-extern u8 *g_moby_list_start MACRO_ADDR;
+extern u16 *g_moby_group_lists_l12[];
+extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
 /* Finds a waiting Space Tourist in the list, moves it to the given spot and sends it off toward
    the target. Returns 1 if one was launched. */
 s32 space_tourist_launch(s32 id, void *pos, void *target)
@@ -14,13 +14,13 @@ s32 space_tourist_launch(s32 id, void *pos, void *target)
     f32 *pp = p, *tp = t;
     u16 *list;
     s32 result = 0;
-    list = g_moby_l12_group_lists[id];
+    list = g_moby_group_lists_l12[id];
     vec_copy(p, pos);
     vec_copy(t, target);
     if (!list) return 0;
     do {
         u16 packed = *list;
-        Moby *object = g_moby_list_start + ((packed & 0x7FFF) << 8);
+        Moby *object = &g_moby_pool_start_l12[packed & 0x7FFF];
         if (object->oclass == MOBY_CLASS_SPACE_TOURIST && object->state == 1) {
             u8 *state = object->pvars;
             result = 1;

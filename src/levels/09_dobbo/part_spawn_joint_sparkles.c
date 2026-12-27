@@ -1,5 +1,10 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/checkpoint.h"
@@ -28,7 +33,7 @@ extern MobyStates g_level_l09_state_mobys;
 
 extern void moby_set_group_flags();
 
-extern char *g_moby_record_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l09 __attribute__((sda));
 
 extern char *D_L09_001FFFB560[];
 
@@ -36,11 +41,10 @@ extern void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 
 extern void dobbo_apply_setting_linked(char *a0, Moby *a1, s32 a2, s32 a3, s32 a4);
 
-extern char g_dobbo_target_point[];
 
 extern void dobbo_set_linked_state(s32 a0, u8 a1);
 
-extern char g_camera_matrix[];
+extern CameraSystem g_camera_l09;
 
 extern void dobbo_set_mode_flags(char *a0, s32 a1, s32 a2, s32 a3);
 
@@ -54,7 +58,7 @@ void part_spawn_joint_sparkles(Moby *obj) {
     Vec4 drift;
     int i;
     int j;
-    char *particle;
+    Particle *particle;
 
     qcopy(origin.f, obj->position);
     origin.f[3] = 6.0f;
@@ -72,10 +76,10 @@ void part_spawn_joint_sparkles(Moby *obj) {
             else
                 particle = part_spawn_scaling(joint_pos.f, velocity.f, 0x77FF0060, 0x00FF0000, 0x15, 300, -100, 1);
             if (particle)
-                particle[9] = ((obj->draw_dist >> 5) << 4) + FloatToInt(0.0f);
+                particle->draw_range = ((obj->draw_dist >> 5) << 4) + FloatToInt(0.0f);
             particle = part_spawn_scaling(joint_pos.f, velocity.f, 0x77FFFFFF, 0x00FF0000, 0xC, 100, -100, 1);
             if (particle)
-                particle[9] = ((obj->draw_dist >> 5) << 4) + FloatToInt(0.0f);
+                particle->draw_range = ((obj->draw_dist >> 5) << 4) + FloatToInt(0.0f);
         }
     }
 }
@@ -86,7 +90,7 @@ void dobbo_alert_path_enemies(Moby *obj) {
     s16 *list;
     s32 list_ptr;
     Moby *member;
-    char *moby_table;
+    Moby *moby_table;
     if (obj->group == 0xFF) {
         return;
     }
@@ -95,11 +99,11 @@ void dobbo_alert_path_enemies(Moby *obj) {
         return;
     }
     list = (s16 *)list_ptr;
-    moby_table = g_moby_record_table;
+    moby_table = g_moby_pool_start_l09;
     do {
-        member = moby_table + ((*(u16 *)list & 0x7FFF) << 8);
+        member = (char *)&moby_table->bsphere[((*(u16 *)list & 0x7FFF)) * 64];
         if ((s8)member->state >= 0) {
-            if (member->oclass == 0xD57 /* moby class 3415 */) {
+            if (member->oclass == MOBY_CLASS_DOBBO_PATH_ENEMY) {
                 *(u16 *)(member->pvars + 0x270) = 1;
             }
         }
@@ -109,7 +113,7 @@ void dobbo_alert_path_enemies(Moby *obj) {
 /* Alerts the group, and for modes 4 and 5 also makes the first idle group member start its next action. */
 void dobbo_alert_group_wake_first(char *obj, s32 mode) {
     Moby *self = obj;
-    char *moby_table;
+    Moby *moby_table;
     u16 *list;
     Moby *member;
     DobboPathEnemyVars *member_vars;
@@ -127,11 +131,11 @@ void dobbo_alert_group_wake_first(char *obj, s32 mode) {
     if (moby_count_group_not_in_state(self->group, -1) < 2) {
         return;
     }
-    moby_table = g_moby_record_table;
+    moby_table = g_moby_pool_start_l09;
     list = (u16 *)D_L09_001FFFB560[self->group];
     do {
-        member = moby_table + ((*list & 0x7FFF) << 8);
-        if (member->oclass == 0xD57 /* moby class 3415 */) {
+        member = (char *)&moby_table->bsphere[((*list & 0x7FFF)) * 64];
+        if (member->oclass == MOBY_CLASS_DOBBO_PATH_ENEMY) {
             member_vars = member->pvars;
             if (member_vars->is_flying == 0) {
                 member_vars->is_flying = 1;
@@ -164,7 +168,7 @@ int dobbo_move_toward_point(Moby *obj, char *dest, s32 mode) {
     if (mode == 0) {
         result = moby_l01_turn_toward_target(obj, dest);
     } else {
-        result = moby_turn_toward_target_and_step(obj, (float *)dest, vars->turn_speed);
+        result = moby_turn_toward_target_and_step(obj, dest, vars->turn_speed);
     }
     return result;
 }
@@ -188,7 +192,7 @@ void dobbo_alert_wandering_group(Moby *obj) {
     s16 *list;
     s32 list_ptr;
     Moby *member;
-    char *moby_table;
+    Moby *moby_table;
     if (obj->group == 0xFF) {
         return;
     }
@@ -197,11 +201,11 @@ void dobbo_alert_wandering_group(Moby *obj) {
         return;
     }
     list = (s16 *)list_ptr;
-    moby_table = g_moby_record_table;
+    moby_table = g_moby_pool_start_l09;
     do {
-        member = moby_table + ((*(u16 *)list & 0x7FFF) << 8);
+        member = (char *)&moby_table->bsphere[((*(u16 *)list & 0x7FFF)) * 64];
         if ((s8)member->state >= 0) {
-            if (member->oclass == 0xD90 /* moby class 3472 */) {
+            if (member->oclass == MOBY_CLASS_DOBBO_WANDERING) {
                 *(u16 *)(member->pvars + 0x336) = 1;
             }
         }
@@ -214,7 +218,7 @@ void dobbo_set_linked_state(s32 moby_index, u8 new_state) {
     if (moby_index == -1) {
         return;
     }
-    moby = g_moby_record_table;
+    moby = g_moby_pool_start_l09;
     moby += moby_index << 8;
     if (moby == 0) {
         return;
@@ -225,7 +229,7 @@ void dobbo_set_linked_state(s32 moby_index, u8 new_state) {
     if (((Moby *)moby)->state == MOBY_DELETED) {
         return;
     }
-    if (((Moby *)moby)->oclass == 0x102 /* moby class 258 */ || ((Moby *)moby)->oclass == 0xDE0 /* moby class 3552 */) {
+    if (((Moby *)moby)->oclass == MOBY_CLASS_SPATIAL_TRIGGER || ((Moby *)moby)->oclass == MOBY_CLASS_TRIGGER_SWITCH) {
         ((Moby *)moby)->behavior = new_state;
     }
 }
@@ -248,7 +252,7 @@ void dobbo_release_linked(Moby *obj) {
     if (link_index == -1) {
         return;
     }
-    *(u8 *)((char *)((link_index << 8) + (s32)g_moby_record_table) + 0xBC) = 1;
+    g_moby_pool_start_l09[link_index].command = 1;
     vars->link_index = -1;
 }
 
@@ -282,11 +286,11 @@ void dobbo_apply_setting_linked(char *controller, Moby *target, s32 enable, s32 
         }
         return;
     }
-    if (cls == 0xD09 /* moby class 3337 */ || cls == 0xCEA /* moby class 3306 */) {
+    if (cls == MOBY_CLASS_BEAM_LINK || cls == MOBY_CLASS_BEAM_LINK_EMITTER) {
         dobbo_set_mode_flags(target, 0, active_mode, model_mode);
         return;
     }
-    if (cls == 0xDE0 /* moby class 3552 */) {
+    if (cls == MOBY_CLASS_TRIGGER_SWITCH) {
         target->behavior = ((Moby *)controller)->behavior;
         return;
     }
@@ -297,7 +301,7 @@ void dobbo_apply_setting_linked(char *controller, Moby *target, s32 enable, s32 
    three offsets when the caller asks for it. */
 void dobbo_apply_setting_by_index(char *controller, s32 index, char *settings, s32 enable) {
     DobboPathEnemyVars *vars = settings;
-    char *target = g_moby_record_table + (index << 8);
+    Moby *target = &g_moby_pool_start_l09[index];
 
     if (target == 0) {
         return;
@@ -323,7 +327,7 @@ void dobbo_apply_setting_group(char *controller, char *settings, s32 group, s32 
     } while (*(s16 *)list++ >= 0);
 }
 
-/* UpdateDobboPaidOfferNpc reads g_item_owned_flags[k] and stores g_dobbo_setting_flags[2] as elements of sda arrays:
+/* UpdateDobboPaidOfferNpc reads g_item_owned_flags[k] and stores g_weapon_wheel_slot_six_l09[2] as elements of sda arrays:
  * (mem (const (plus sym k))) is a two-word move, so these stay out of delay slots. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_dobbo_setting_flag_a[];
@@ -331,12 +335,12 @@ extern u8 g_dobbo_setting_flag_b[];
 extern ScenePlayedBits g_scene_played_bits;
 extern u8 g_moby_group_flags[];
 extern char g_str_dobbo_setting_a[], g_str_dobbo_setting_b[], g_str_dobbo_setting_c[], g_str_dobbo_setting_d[], g_str_dobbo_setting_e[], g_str_dobbo_setting_f[], g_str_dobbo_setting_g[], g_str_dobbo_setting_h[];
-extern char g_request_l09_queue[];
+extern RequestQueue g_request_queue_l09;
 extern int g_player_bolts SDATA(D_001A79F8);
 extern int g_current_map_index SDATA(D_001A79F0);
-extern char *g_dobbo_point_table SDATA(D_L09_001B294C);
-extern int g_game_l09_mode[] __attribute__((sda));
-extern int g_dobbo_setting_flags[] __attribute__((sda));
+extern Cuboid *g_cuboids_l09 SDATA(D_L09_001B294C);
+extern int g_current_game_mode_l09[] __attribute__((sda));
+extern int g_weapon_wheel_slot_six_l09[] __attribute__((sda));
 extern int g_dobbo_prices[];
 extern int g_dobbo_currency_limit_low, g_dobbo_currency_limit_high;
 extern void STUB_printf(char *, ...);
@@ -393,24 +397,24 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             STUB_printf(g_str_dobbo_setting_f);
-            if (req_push_queue(g_request_l09_queue, 0x5f)) {
+            if (req_push_queue(&g_request_queue_l09, 0x5f)) {
                 level_apply_index_for_key(obj);
-                req_launch_queued(g_request_l09_queue);
+                req_launch_queued(&g_request_queue_l09);
                 moby_set_state(obj, 2, -1);
             }
         }
         break;
     case 2:
-        g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_six_l09[2] = 1;
+        if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
         if (game_is_either_mode_two())
             break;
-        g_dobbo_setting_flags[2] = 0;
+        g_weapon_wheel_slot_six_l09[2] = 0;
         if (vars->cuboid != -1) {
-            entry = g_dobbo_point_table;
+            entry = g_cuboids_l09;
             entry += vars->cuboid << 7;
             hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
         }
@@ -429,8 +433,8 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         obj->update_dist = 0xff;
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             STUB_printf(g_str_dobbo_setting_g);
-            if (req_push_queue(g_request_l09_queue, 0x60)) {
-                req_launch_queued(g_request_l09_queue);
+            if (req_push_queue(&g_request_queue_l09, 0x60)) {
+                req_launch_queued(&g_request_queue_l09);
                 game_set_slowdown_factor();
                 moby_set_state(obj, 5, -1);
             }
@@ -438,16 +442,16 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         break;
     case 5:
         obj->update_dist = 0x40;
-        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
+        if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
-        g_dobbo_setting_flags[2] = 1;
+        g_weapon_wheel_slot_six_l09[2] = 1;
         if (game_is_either_mode_two())
             break;
-        g_dobbo_setting_flags[2] = 0;
+        g_weapon_wheel_slot_six_l09[2] = 0;
         if (vars->cuboid != -1) {
-            entry = g_dobbo_point_table;
+            entry = g_cuboids_l09;
             entry += vars->cuboid << 7;
             hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
         }
@@ -500,7 +504,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             text_print_localized_formatted(0x27d2, g_item_owned_flags[0x197] ? g_dobbo_prices[5] : g_dobbo_prices[4], -1);
             level_apply_index_for_key(obj);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l09_queue, 10)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l09, 10)) {
                 STUB_printf(g_str_dobbo_setting_h);
                 balance = g_player_bolts;
                 if (g_item_owned_flags[0x197])
@@ -508,22 +512,22 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
                 else
                     remaining = balance - g_dobbo_prices[4];
                 g_player_bolts = remaining;
-                req_push_queue(g_request_l09_queue, 0x61);
-                req_push_queue(g_request_l09_queue, 0x62);
-                req_launch_queued(g_request_l09_queue);
+                req_push_queue(&g_request_queue_l09, 0x61);
+                req_push_queue(&g_request_queue_l09, 0x62);
+                req_launch_queued(&g_request_queue_l09);
                 moby_set_state(obj, 8, -1);
             }
         }
         break;
     case 8:
-        g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_six_l09[2] = 1;
+        if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
         if (game_is_either_mode_two())
             break;
-        g_dobbo_setting_flags[2] = 0;
+        g_weapon_wheel_slot_six_l09[2] = 0;
         obj->in_view = 1;
         obj->flags &= 0xfffe;
         moby_mark_flag_and_append_to_list(10);
@@ -572,8 +576,8 @@ void door_init_slide_motion(char *obj) {
     vars->unk_00 = 0.2f;
     vars->unk_04 = 0.2f;
     euler_rotation_basis(rotation, self->rot);
-    angle_a = math_fabs(FastVecDot(rotation, g_camera_matrix));
-    angle_b = math_fabs(FastVecDot(self->rot_rows[1], g_camera_matrix));
+    angle_a = math_fabs(FastVecDot(rotation, g_camera_l09.matrix[0]));
+    angle_b = math_fabs(FastVecDot(self->rot_rows[1], g_camera_l09.matrix[0]));
     if (angle_b < angle_a) {
         vars->unk_14 = 1;
     } else {

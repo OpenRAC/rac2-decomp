@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/collision.h"
@@ -9,9 +11,8 @@ typedef struct TriggerSwitchVars {
     /* 0xBE */ s8 unk_BE;
 } TriggerSwitchVars;
 
-extern s32 g_frame_l09_counter MACRO_ADDR;
-extern char g_dobbo_target_point[];
-extern char g_camera_l09_position[];
+extern s32 g_level_frame_count_l09 MACRO_ADDR;
+extern CameraSystem g_camera_l09;
 extern void dobbo_apply_setting_group(char *a0, char *a1, s32 a2, s32 a3);
 extern void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 
@@ -27,14 +28,14 @@ void trigger_switch_update(Moby *obj) {
     s32 v;
     VecQuad buf;
 
-    if (g_frame_l09_counter >= 5) {
+    if (g_level_frame_count_l09 >= 5) {
         vars = obj->pvars;
         obj->update_dist = 0xFF;
         flag = 0;
         if (vars->unk_BE != 0) {
-            qcopy(&buf, g_camera_l09_position);
+            qcopy(&buf, g_camera_l09.pos);
         } else {
-            qcopy(&buf, g_dobbo_target_point);
+            qcopy(&buf, g_hero.motion.pos);
         }
         state = obj->behavior;
         if (state == 0) {

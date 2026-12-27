@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -11,7 +12,7 @@
 /* walker_init_pal: the four scaled inputs differ per level (ref_). */
 extern float path_get_entry_length(int);
 extern int path_start_moby_on_entry(char *, int, int);
-extern unsigned int g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 extern float ref_L09_003EA798_00 __attribute__((sda));
 extern float ref_L09_003EA798_01 __attribute__((sda));
 extern float ref_L09_003EA798_02 __attribute__((sda));
@@ -130,7 +131,7 @@ void walker_init_pal(Moby *object) {
     path_get_entry_length(state->f350);
     entry = state->f36C;
     if (entry != -1) {
-        qcopy(pos, (char *)g_path_l09_table[entry] + 0x10);
+        qcopy(pos, (char *)g_paths_l09[entry]->points);
         path_start_moby_on_entry(object, entry, -1);
         state->f380 = 0;
     } else {

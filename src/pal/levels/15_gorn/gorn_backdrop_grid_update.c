@@ -13,7 +13,7 @@ typedef struct GornBackdropGridUpdateVars {
 } GornBackdropGridUpdateVars;
 
 extern int g_backdrop_grid_enabled __attribute__((sda));
-extern char *g_moby_base __attribute__((sda));
+extern Moby *g_moby_pool_start_l15 __attribute__((sda));
 extern void DrawScrollingGridLayers(void *,int);
 extern char *part_spawn_timed_effect_between_points_pal(void *,void *);
 extern void gorn_part_spawn_spark_burst_pal(void *,int,int);
@@ -29,7 +29,7 @@ void gorn_backdrop_grid_update_pal(Moby *self) {
  if(!g_backdrop_grid_enabled) return;
  DrawScrollingGridLayers(self,0);
  if(!fast_dec_word_timer(&state->timer)) return;
- target_moby=g_moby_base+(*(int *)state<<8);
+ target_moby=&g_moby_pool_start_l15[*(int *)state];
  basis=target_moby->rot_rows;
  qcopy(start_pos,basis);
  axis=target_moby->rot_rows[2];

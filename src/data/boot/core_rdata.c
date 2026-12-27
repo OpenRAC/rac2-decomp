@@ -85,10 +85,114 @@ char g_str_snprintf_empty[40] DATA_SECTION(D_0013A788) = {
 #include "data_inc/D_0013A788.inc"
 };
 
+char thread_command_error_message[40] DATA_SECTION(D_0013A920) = {
+#include "data_inc/D_0013A920.inc"
+};
+
+char tty_packet_size_error_message[40] DATA_SECTION(D_0013A948) = {
+#include "data_inc/D_0013A948.inc"
+};
+
+char tty_receive_error_message[24] DATA_SECTION(D_0013A970) = {
+#include "data_inc/D_0013A970.inc"
+};
+
+char tty_send_error_format[24] DATA_SECTION(D_0013A988) = {
+#include "data_inc/D_0013A988.inc"
+};
+
+char tty_pending_send_bytes_error_format[32] DATA_SECTION(D_0013A9A0) = {
+#include "data_inc/D_0013A9A0.inc"
+};
+
+char iop_reboot_udnl_prefix[16] DATA_SECTION(D_0013ABA0) = {
+#include "data_inc/D_0013ABA0.inc"
+};
+
+char iop_reboot_parameter_too_long_format[168] DATA_SECTION(D_0013ABB0) = {
+#include "data_inc/D_0013ABB0.inc"
+};
+
 s8 g_str_eh_cie_augmentation_a[8] DATA_SECTION(D_0013B060) = {0};
 
 s8 g_str_eh_cie_augmentation_b[8] DATA_SECTION(D_0013B068) = {
 #include "data_inc/D_0013B068.inc"
+};
+
+char cd_ncmd_sema_fail_msg[40] DATA_SECTION(D_0013B1C8) = {
+#include "data_inc/D_0013B1C8.inc"
+};
+
+char cd_ncmd_bind_error_message[24] DATA_SECTION(D_0013B1F0) = {
+#include "data_inc/D_0013B1F0.inc"
+};
+
+char cd_sync_wait_debug_message[16] DATA_SECTION(D_0013B208) = {
+#include "data_inc/D_0013B208.inc"
+};
+
+char cd_s_command_wait_message[16] DATA_SECTION(D_0013B218) = {
+#include "data_inc/D_0013B218.inc"
+};
+
+char D_0013B228[40] DATA_SECTION(D_0013B228) = {
+#include "data_inc/D_0013B228.inc"
+};
+
+char D_0013B250[24] DATA_SECTION(D_0013B250) = {
+#include "data_inc/D_0013B250.inc"
+};
+
+char D_0013B268[32] DATA_SECTION(D_0013B268) = {
+#include "data_inc/D_0013B268.inc"
+};
+
+char D_0013B288[16] DATA_SECTION(D_0013B288) = {
+#include "data_inc/D_0013B288.inc"
+};
+
+u8 cd_disk_ready_entry_message[16] DATA_SECTION(D_0013B298) = {
+#include "data_inc/D_0013B298.inc"
+};
+
+u8 cd_disk_ready_bind_error_message[32] DATA_SECTION(D_0013B2A8) = {
+#include "data_inc/D_0013B2A8.inc"
+};
+
+u8 cd_disk_ready_completion_message[24] DATA_SECTION(D_0013B2C8) = {
+#include "data_inc/D_0013B2C8.inc"
+};
+
+char native_cd_read_submit_debug_message[24] DATA_SECTION(D_0013B2E0) = {
+#include "data_inc/D_0013B2E0.inc"
+};
+
+char native_cd_read_queued_debug_message[16] DATA_SECTION(D_0013B2F8) = {
+#include "data_inc/D_0013B2F8.inc"
+};
+
+char cd_read_clock_before_rpc_debug_message[32] DATA_SECTION(D_0013B308) = {
+#include "data_inc/D_0013B308.inc"
+};
+
+char cd_read_clock_after_copy_debug_message[32] DATA_SECTION(D_0013B328) = {
+#include "data_inc/D_0013B328.inc"
+};
+
+char romver_path[16] DATA_SECTION(D_0013B348) = {
+#include "data_inc/D_0013B348.inc"
+};
+
+char gs_def_disp_env_mode_error_msg[56] DATA_SECTION(D_0013B358) = {
+#include "data_inc/D_0013B358.inc"
+};
+
+char gs_draw_env_dma_timeout_message[336] DATA_SECTION(D_0013B390) = {
+#include "data_inc/D_0013B390.inc"
+};
+
+char gs_load_image_dma_timeout_message[64] DATA_SECTION(D_0013B4E0) = {
+#include "data_inc/D_0013B4E0.inc"
 };
 
 char g_str_gs_store_image_msg_a[56] DATA_SECTION(D_0013B520) = {
@@ -107,8 +211,76 @@ char g_str_gs_store_image_msg_d[56] DATA_SECTION(D_0013B5C8) = {
 #include "data_inc/D_0013B5C8.inc"
 };
 
+char dma_sync_timeout_msg[24] DATA_SECTION(D_0013B6F0) = {
+#include "data_inc/D_0013B6F0.inc"
+};
+
+s32 DmaChannelsUsed[10] DATA_SECTION(D_0013B708) = {
+#include "data_inc/D_0013B708.inc"
+};
+
+u8 dma_sts_channel_codes[16] DATA_SECTION(D_0013B730) = {
+#include "data_inc/D_0013B730.inc"
+};
+
+u8 dma_std_control_encodings[16] DATA_SECTION(D_0013B740) = {
+#include "data_inc/D_0013B740.inc"
+};
+
+u8 dma_mfd_control_encodings[16] DATA_SECTION(D_0013B750) = {
+#include "data_inc/D_0013B750.inc"
+};
+
+char mc_rpc_bind_error_message[24] DATA_SECTION(D_0013B760) = {
+#include "data_inc/D_0013B760.inc"
+};
+
+char mcserv_old_release_message[40] DATA_SECTION(D_0013B778) = {
+#include "data_inc/D_0013B778.inc"
+};
+
+char mcman_old_release_message[72] DATA_SECTION(D_0013B7A0) = {
+#include "data_inc/D_0013B7A0.inc"
+};
+
+char dbc_rpc_bind_failure_message[24] DATA_SECTION(D_0013B7E8) = {
+#include "data_inc/D_0013B7E8.inc"
+};
+
+char dbc_module_version_mismatch_message[40] DATA_SECTION(D_0013B800) = {
+#include "data_inc/D_0013B800.inc"
+};
+
+char str_dbc_version_pair_fmt[40] DATA_SECTION(D_0013B828) = {
+#include "data_inc/D_0013B828.inc"
+};
+
+char str_dbc_sif_dma_addr_fmt[24] DATA_SECTION(D_0013B850) = {
+#include "data_inc/D_0013B850.inc"
+};
+
+char dbc_set_work_address_rpc_error_message[32] DATA_SECTION(D_0013B868) = {
+#include "data_inc/D_0013B868.inc"
+};
+
+char socket_create_rpc_error_message[64] DATA_SECTION(D_0013B888) = {
+#include "data_inc/D_0013B888.inc"
+};
+
+char dbc_get_dep_number_rpc_error_message[200] DATA_SECTION(D_0013B8C8) = {
+#include "data_inc/D_0013B8C8.inc"
+};
+
 s8 g_str_vibration_debug[32] DATA_SECTION(D_0013B990) = {
 #include "data_inc/D_0013B990.inc"
+};
+
+char dbc_receive_rpc_error_message[72] DATA_SECTION(D_0013B9B0) = {
+#include "data_inc/D_0013B9B0.inc"
+};
+
+char str_mpeg_invalid_motion_type[40] DATA_SECTION(D_0013B9F8) = {
+#include "data_inc/D_0013B9F8.inc"
 };
 
 char g_str_mpeg_ref_fetch_a[32] DATA_SECTION(D_0013BA20) = {
@@ -123,12 +295,108 @@ char g_str_mpeg_ref_fetch_c[32] DATA_SECTION(D_0013BA60) = {
 #include "data_inc/D_0013BA60.inc"
 };
 
+char intra_skip_mb_error_message[24] DATA_SECTION(D_0013BA80) = {
+#include "data_inc/D_0013BA80.inc"
+};
+
+char bdec_error_message[32] DATA_SECTION(D_0013BA98) = {
+#include "data_inc/D_0013BA98.inc"
+};
+
+char str_mpeg_invalid_mb_addr_inc[56] DATA_SECTION(D_0013BAB8) = {
+#include "data_inc/D_0013BAB8.inc"
+};
+
+char skip_to_next_picture_error_message[32] DATA_SECTION(D_0013BAF0) = {
+#include "data_inc/D_0013BAF0.inc"
+};
+
+char str_mpeg_slice_start_code_range[40] DATA_SECTION(D_0013BB10) = {
+#include "data_inc/D_0013BB10.inc"
+};
+
+char slice_setup_error_message[32] DATA_SECTION(D_0013BB38) = {
+#include "data_inc/D_0013BB38.inc"
+};
+
+char too_many_macroblocks_error_message[32] DATA_SECTION(D_0013BB58) = {
+#include "data_inc/D_0013BB58.inc"
+};
+
+char skipped_macroblock_in_i_picture_error_message[48] DATA_SECTION(D_0013BB78) = {
+#include "data_inc/D_0013BB78.inc"
+};
+
+char invalid_macroblock_type_error_message[32] DATA_SECTION(D_0013BBA8) = {
+#include "data_inc/D_0013BBA8.inc"
+};
+
 s8 g_mpeg_extension_table[48] DATA_SECTION(D_0013BBC8) = {
 #include "data_inc/D_0013BBC8.inc"
 };
 
+char chroma_intra_matrix_error_message[40] DATA_SECTION(D_0013BBF8) = {
+#include "data_inc/D_0013BBF8.inc"
+};
+
+char str_mpeg_load_chroma_non_intra_qm[48] DATA_SECTION(D_0013BC20) = {
+#include "data_inc/D_0013BC20.inc"
+};
+
+char odd_field_picture_count_error_message[32] DATA_SECTION(D_0013BC50) = {
+#include "data_inc/D_0013BC50.inc"
+};
+
+char unknown_picture_structure_error_message[32] DATA_SECTION(D_0013BC70) = {
+#include "data_inc/D_0013BC70.inc"
+};
+
+char str_mpeg_buffer_too_small_fmt[48] DATA_SECTION(D_0013BC90) = {
+#include "data_inc/D_0013BC90.inc"
+};
+
+char csc_handler_error_msg[24] DATA_SECTION(D_0013BCC0) = {
+#include "data_inc/D_0013BCC0.inc"
+};
+
+char pes_header_skip_bit_counts[16] DATA_SECTION(D_0013BCD8) = {
+#include "data_inc/D_0013BCD8.inc"
+};
+
+char invalid_pack_header_field_message[56] DATA_SECTION(D_0013BCE8) = {
+#include "data_inc/D_0013BCE8.inc"
+};
+
+char mpeg_work_area_too_small_message[40] DATA_SECTION(D_0013BD20) = {
+#include "data_inc/D_0013BD20.inc"
+};
+
+char work_area_too_small_message[32] DATA_SECTION(D_0013BD48) = {
+#include "data_inc/D_0013BD48.inc"
+};
+
+char image_buffer_alignment_error_format[72] DATA_SECTION(D_0013BD68) = {
+#include "data_inc/D_0013BD68.inc"
+};
+
 char g_str_mpeg_finish_picture_error[32] DATA_SECTION(D_0013BDC8) = {
 #include "data_inc/D_0013BDC8.inc"
+};
+
+char mpeg_error_format[16] DATA_SECTION(D_0013BDE8) = {
+#include "data_inc/D_0013BDE8.inc"
+};
+
+char vertical_size_limit_error_message[24] DATA_SECTION(D_0013BDF8) = {
+#include "data_inc/D_0013BDF8.inc"
+};
+
+char unsupported_chroma_format_message[40] DATA_SECTION(D_0013BE10) = {
+#include "data_inc/D_0013BE10.inc"
+};
+
+char unsupported_profile_level_message[32] DATA_SECTION(D_0013BE38) = {
+#include "data_inc/D_0013BE38.inc"
 };
 
 char g_str_mpeg_error_a[24] DATA_SECTION(D_0013BE88) = {
@@ -151,294 +419,26 @@ char g_str_sqrt_name[8] DATA_SECTION(D_0013BF28) = {
 #include "data_inc/D_0013BF28.inc"
 };
 
+char scf_romver_path[16] DATA_SECTION(D_0013BF50) = {
+#include "data_inc/D_0013BF50.inc"
+};
+
+char rom_version_open_error_message[24] DATA_SECTION(D_0013BF60) = {
+#include "data_inc/D_0013BF60.inc"
+};
+
+char rom_version_read_error_message[24] DATA_SECTION(D_0013BF78) = {
+#include "data_inc/D_0013BF78.inc"
+};
+
+Cfg12 MonthLengths DATA_SECTION(D_0013BF90) = {
+#include "data_inc/D_0013BF90.inc"
+};
+
 char g_str_snd_rpc_poll[88] DATA_SECTION(D_0013BFA0) = {
 #include "data_inc/D_0013BFA0.inc"
 };
 
 char g_str_snd_queue_overflow[96] DATA_SECTION(D_0013BFF8) = {
 #include "data_inc/D_0013BFF8.inc"
-};
-
-char r1_D_0013B228[40] DATA_SECTION(r1_D_0013B228) = {
-#include "data_inc/r1_D_0013B228.inc"
-};
-
-char r1_D_0013B250[24] DATA_SECTION(r1_D_0013B250) = {
-#include "data_inc/r1_D_0013B250.inc"
-};
-
-char r1_D_0013B268[32] DATA_SECTION(r1_D_0013B268) = {
-#include "data_inc/r1_D_0013B268.inc"
-};
-
-char r1_D_0013B288[16] DATA_SECTION(r1_D_0013B288) = {
-#include "data_inc/r1_D_0013B288.inc"
-};
-
-char r1_D_001527E8[40] DATA_SECTION(r1_D_001527E8) = {
-#include "data_inc/r1_D_001527E8.inc"
-};
-
-char r1_D_00152810[40] DATA_SECTION(r1_D_00152810) = {
-#include "data_inc/r1_D_00152810.inc"
-};
-
-char r1_D_00152838[24] DATA_SECTION(r1_D_00152838) = {
-#include "data_inc/r1_D_00152838.inc"
-};
-
-char r1_D_00152850[24] DATA_SECTION(r1_D_00152850) = {
-#include "data_inc/r1_D_00152850.inc"
-};
-
-char r1_D_00152868[32] DATA_SECTION(r1_D_00152868) = {
-#include "data_inc/r1_D_00152868.inc"
-};
-
-char r1_D_00152A60[16] DATA_SECTION(r1_D_00152A60) = {
-#include "data_inc/r1_D_00152A60.inc"
-};
-
-char r1_D_00152A70[168] DATA_SECTION(r1_D_00152A70) = {
-#include "data_inc/r1_D_00152A70.inc"
-};
-
-char r1_D_00152FB0[40] DATA_SECTION(r1_D_00152FB0) = {
-#include "data_inc/r1_D_00152FB0.inc"
-};
-
-char r1_D_00152FD8[24] DATA_SECTION(r1_D_00152FD8) = {
-#include "data_inc/r1_D_00152FD8.inc"
-};
-
-char r1_D_00152FF0[16] DATA_SECTION(r1_D_00152FF0) = {
-#include "data_inc/r1_D_00152FF0.inc"
-};
-
-char r1_D_00153000[16] DATA_SECTION(r1_D_00153000) = {
-#include "data_inc/r1_D_00153000.inc"
-};
-
-u8 r1_D_00153080[16] DATA_SECTION(r1_D_00153080) = {
-#include "data_inc/r1_D_00153080.inc"
-};
-
-u8 r1_D_00153090[32] DATA_SECTION(r1_D_00153090) = {
-#include "data_inc/r1_D_00153090.inc"
-};
-
-u8 r1_D_001530B0[24] DATA_SECTION(r1_D_001530B0) = {
-#include "data_inc/r1_D_001530B0.inc"
-};
-
-char r1_D_001530C8[24] DATA_SECTION(r1_D_001530C8) = {
-#include "data_inc/r1_D_001530C8.inc"
-};
-
-char r1_D_001530E0[16] DATA_SECTION(r1_D_001530E0) = {
-#include "data_inc/r1_D_001530E0.inc"
-};
-
-char r1_D_001530F0[32] DATA_SECTION(r1_D_001530F0) = {
-#include "data_inc/r1_D_001530F0.inc"
-};
-
-char r1_D_00153110[32] DATA_SECTION(r1_D_00153110) = {
-#include "data_inc/r1_D_00153110.inc"
-};
-
-char r1_D_00153130[16] DATA_SECTION(r1_D_00153130) = {
-#include "data_inc/r1_D_00153130.inc"
-};
-
-char r1_D_00153140[56] DATA_SECTION(r1_D_00153140) = {
-#include "data_inc/r1_D_00153140.inc"
-};
-
-char r1_D_00153178[336] DATA_SECTION(r1_D_00153178) = {
-#include "data_inc/r1_D_00153178.inc"
-};
-
-char r1_D_001532D0[64] DATA_SECTION(r1_D_001532D0) = {
-#include "data_inc/r1_D_001532D0.inc"
-};
-
-char r1_D_001534E0[24] DATA_SECTION(r1_D_001534E0) = {
-#include "data_inc/r1_D_001534E0.inc"
-};
-
-s32 r1_D_001534F8[10] DATA_SECTION(r1_D_001534F8) = {
-#include "data_inc/r1_D_001534F8.inc"
-};
-
-u8 r1_D_00153520[16] DATA_SECTION(r1_D_00153520) = {
-#include "data_inc/r1_D_00153520.inc"
-};
-
-u8 r1_D_00153530[16] DATA_SECTION(r1_D_00153530) = {
-#include "data_inc/r1_D_00153530.inc"
-};
-
-u8 r1_D_00153540[16] DATA_SECTION(r1_D_00153540) = {
-#include "data_inc/r1_D_00153540.inc"
-};
-
-char r1_D_00153550[24] DATA_SECTION(r1_D_00153550) = {
-#include "data_inc/r1_D_00153550.inc"
-};
-
-char r1_D_00153568[40] DATA_SECTION(r1_D_00153568) = {
-#include "data_inc/r1_D_00153568.inc"
-};
-
-char r1_D_00153590[72] DATA_SECTION(r1_D_00153590) = {
-#include "data_inc/r1_D_00153590.inc"
-};
-
-char r1_D_001535D8[24] DATA_SECTION(r1_D_001535D8) = {
-#include "data_inc/r1_D_001535D8.inc"
-};
-
-char r1_D_001535F0[40] DATA_SECTION(r1_D_001535F0) = {
-#include "data_inc/r1_D_001535F0.inc"
-};
-
-char r1_D_00153618[40] DATA_SECTION(r1_D_00153618) = {
-#include "data_inc/r1_D_00153618.inc"
-};
-
-char r1_D_00153640[24] DATA_SECTION(r1_D_00153640) = {
-#include "data_inc/r1_D_00153640.inc"
-};
-
-char r1_D_00153658[32] DATA_SECTION(r1_D_00153658) = {
-#include "data_inc/r1_D_00153658.inc"
-};
-
-char r1_D_00153678[64] DATA_SECTION(r1_D_00153678) = {
-#include "data_inc/r1_D_00153678.inc"
-};
-
-char r1_D_001536B8[200] DATA_SECTION(r1_D_001536B8) = {
-#include "data_inc/r1_D_001536B8.inc"
-};
-
-char r1_D_001537A0[72] DATA_SECTION(r1_D_001537A0) = {
-#include "data_inc/r1_D_001537A0.inc"
-};
-
-char r1_D_001537E8[40] DATA_SECTION(r1_D_001537E8) = {
-#include "data_inc/r1_D_001537E8.inc"
-};
-
-char r1_D_00153870[24] DATA_SECTION(r1_D_00153870) = {
-#include "data_inc/r1_D_00153870.inc"
-};
-
-char r1_D_00153888[32] DATA_SECTION(r1_D_00153888) = {
-#include "data_inc/r1_D_00153888.inc"
-};
-
-char r1_D_001538A8[56] DATA_SECTION(r1_D_001538A8) = {
-#include "data_inc/r1_D_001538A8.inc"
-};
-
-char r1_D_001538E0[32] DATA_SECTION(r1_D_001538E0) = {
-#include "data_inc/r1_D_001538E0.inc"
-};
-
-char r1_D_00153900[40] DATA_SECTION(r1_D_00153900) = {
-#include "data_inc/r1_D_00153900.inc"
-};
-
-char r1_D_00153928[32] DATA_SECTION(r1_D_00153928) = {
-#include "data_inc/r1_D_00153928.inc"
-};
-
-char r1_D_00153948[32] DATA_SECTION(r1_D_00153948) = {
-#include "data_inc/r1_D_00153948.inc"
-};
-
-char r1_D_00153968[48] DATA_SECTION(r1_D_00153968) = {
-#include "data_inc/r1_D_00153968.inc"
-};
-
-char r1_D_00153998[32] DATA_SECTION(r1_D_00153998) = {
-#include "data_inc/r1_D_00153998.inc"
-};
-
-char r1_D_001539E8[40] DATA_SECTION(r1_D_001539E8) = {
-#include "data_inc/r1_D_001539E8.inc"
-};
-
-char r1_D_00153A10[48] DATA_SECTION(r1_D_00153A10) = {
-#include "data_inc/r1_D_00153A10.inc"
-};
-
-char r1_D_00153A40[32] DATA_SECTION(r1_D_00153A40) = {
-#include "data_inc/r1_D_00153A40.inc"
-};
-
-char r1_D_00153A60[32] DATA_SECTION(r1_D_00153A60) = {
-#include "data_inc/r1_D_00153A60.inc"
-};
-
-char r1_D_00153A80[48] DATA_SECTION(r1_D_00153A80) = {
-#include "data_inc/r1_D_00153A80.inc"
-};
-
-char r1_D_00153AB0[24] DATA_SECTION(r1_D_00153AB0) = {
-#include "data_inc/r1_D_00153AB0.inc"
-};
-
-char r1_D_00153AC8[16] DATA_SECTION(r1_D_00153AC8) = {
-#include "data_inc/r1_D_00153AC8.inc"
-};
-
-char r1_D_00153AD8[56] DATA_SECTION(r1_D_00153AD8) = {
-#include "data_inc/r1_D_00153AD8.inc"
-};
-
-char r1_D_00153B10[40] DATA_SECTION(r1_D_00153B10) = {
-#include "data_inc/r1_D_00153B10.inc"
-};
-
-char r1_D_00153B38[32] DATA_SECTION(r1_D_00153B38) = {
-#include "data_inc/r1_D_00153B38.inc"
-};
-
-char r1_D_00153B58[72] DATA_SECTION(r1_D_00153B58) = {
-#include "data_inc/r1_D_00153B58.inc"
-};
-
-char r1_D_00153BD8[16] DATA_SECTION(r1_D_00153BD8) = {
-#include "data_inc/r1_D_00153BD8.inc"
-};
-
-char r1_D_00153BE8[24] DATA_SECTION(r1_D_00153BE8) = {
-#include "data_inc/r1_D_00153BE8.inc"
-};
-
-char r1_D_00153C00[40] DATA_SECTION(r1_D_00153C00) = {
-#include "data_inc/r1_D_00153C00.inc"
-};
-
-char r1_D_00153C28[32] DATA_SECTION(r1_D_00153C28) = {
-#include "data_inc/r1_D_00153C28.inc"
-};
-
-char r1_D_00153D00[16] DATA_SECTION(r1_D_00153D00) = {
-#include "data_inc/r1_D_00153D00.inc"
-};
-
-char r1_D_00153D10[24] DATA_SECTION(r1_D_00153D10) = {
-#include "data_inc/r1_D_00153D10.inc"
-};
-
-char r1_D_00153D28[24] DATA_SECTION(r1_D_00153D28) = {
-#include "data_inc/r1_D_00153D28.inc"
-};
-
-Cfg12 r1_D_00153D40 DATA_SECTION(r1_D_00153D40) = {
-#include "data_inc/r1_D_00153D40.inc"
 };

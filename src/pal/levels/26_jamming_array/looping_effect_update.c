@@ -17,13 +17,13 @@ extern void moby_init_controller_params_pal(char *, char *, char *, char *, char
                           char *, char *, char *);
 extern void moby_update_sway_pal(char *, char *, int);
 extern int subtitle_request_voice_line_pal(int, int);
-extern int g_hero_tether_enabled[] __attribute__((sda));
+extern int g_spherical_world_l26[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda)) NOT_SDA;
 extern UsageStat g_subtitle_history[];
-extern int g_frame_l26_counter[] __attribute__((sda));
+extern int g_level_frame_count_l26[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 
-extern LevelStateBlock g_level_state_block;
+extern LevelStateBlock g_subtitle_state_l26;
 extern UsageStat g_progress_statistics[];
 
 /* Sets up a looping effect and keeps it swaying (PAL). */
@@ -67,8 +67,8 @@ void jamming_array_update_subtitle_triggers_pal(char *moby_arg) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (g_hero_tether_enabled[0] != 0) {
-            if (g_level_state_block.unk_000 == 0 && g_level_state_block.unk_024 == -1) {
+        if (g_spherical_world_l26[0] != 0) {
+            if (g_subtitle_state_l26.unk_000 == 0 && g_subtitle_state_l26.unk_024 == -1) {
                 unsigned int flags = g_subtitle_history[28].level_mask;
                 flags &= (unsigned int)kind << g_current_map_index[0];
                 if (flags == 0) {
@@ -77,11 +77,11 @@ void jamming_array_update_subtitle_triggers_pal(char *moby_arg) {
             }
         }
         if (g_progress_statistics[35].count == 0 ||
-            0x15F90u <
+            0x15F90 <
                 (unsigned int)(PAL_FRAMES(g_frame_counter[0]) - g_progress_statistics[35].last_time)) {
-            if (g_hero.state.current == HERO_STATE_IDLE && g_frame_l26_counter[0] >= 0x3E9) {
+            if (g_hero.state.current == HERO_STATE_IDLE && g_level_frame_count_l26[0] >= 0x3E9) {
                 unsigned int flags = g_subtitle_history[12].level_mask;
-                mask = 1u << g_current_map_index[0];
+                mask = 1 << g_current_map_index[0];
                 if ((flags & mask) == 0) {
                     subtitle_request_voice_line_pal(0x9B5, 0xC);
                 }

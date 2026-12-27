@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/camera.h"
+#include "structs/hero.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -20,12 +24,11 @@ extern void entity_launch_member_a(char *, void *, void *, char *, int);
 extern void entity_launch_member_b(char *, void *, void *, char *, int);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
 
-extern char g_hero_position[];
-extern char g_hero_position_block[];
+extern CameraSystem g_camera_l07;
 extern int g_launcher_launch_offset __attribute__((sda));
-extern unsigned short *g_moby_l07_group_lists[];
-extern char *g_moby_l07_array[] __attribute__((sda));
-extern int g_entity_group_count[] __attribute__((sda));
+extern unsigned short *g_moby_group_lists_l07[];
+extern Moby *g_moby_pool_start_l07[] __attribute__((sda));
+extern int g_moby_group_count_l07[] __attribute__((sda));
 
 typedef struct {
     char pad00[0x20];
@@ -76,7 +79,7 @@ void launcher_sequence_update(char *moby_arg)
             break;
     case 1:
             if (pvars->trigger_cuboid != -1) {
-                if (IsPointInCuboid(g_hero_position, pvars->trigger_cuboid))
+                if (IsPointInCuboid((char *)g_hero.motion.pos, pvars->trigger_cuboid))
                     path_reset_follower_to_point(moby);
             }
             break;
@@ -115,22 +118,22 @@ void launcher_sequence_update(char *moby_arg)
                 if (pvars->group_ids[pvars->group_index] != -1) {
                     matrix_mul_vec3(launch_pos, &g_launcher_launch_offset, moby->rot_rows);
                     FastVecAdd(launch_pos, launch_pos, moby->position);
-                    for (id_ptr = g_moby_l07_group_lists[pvars->group_ids[pvars->group_index]];
+                    for (id_ptr = g_moby_group_lists_l07[pvars->group_ids[pvars->group_index]];
                          (pvars->group_ids[pvars->group_index] & 0xFF) != 0xFF &&
-                         pvars->group_ids[pvars->group_index] <= g_entity_group_count[0] && id_ptr != 0 &&
-                         ((short)id_ptr[-1] >= 0 || id_ptr == g_moby_l07_group_lists[pvars->group_ids[pvars->group_index]]);
+                         pvars->group_ids[pvars->group_index] <= g_moby_group_count_l07[0] && id_ptr != 0 &&
+                         ((short)id_ptr[-1] >= 0 || id_ptr == g_moby_group_lists_l07[pvars->group_ids[pvars->group_index]]);
                          id_ptr++) {
-                        member = g_moby_l07_array[0] + ((*id_ptr & 0x7FFF) << 8);
+                        member = &g_moby_pool_start_l07[0][*id_ptr & 0x7FFF];
                         if (member == 0)
                             break;
                         if (member->state != MOBY_FREE) {
                             if (member->state != MOBY_DELETED) {
                                 switch (member->oclass) {
-                                case 0xD29 /* moby class 3369 */:
+                                case MOBY_CLASS_SIBERIUS_ENTITY_ACTIONS:
                                     PlayMobySound(0, 0, moby);
                                     entity_launch_member_a(member, launch_pos, member->position, moby, pvars->f110);
                                     break;
-                                case 0xD2A /* moby class 3370 */:
+                                case MOBY_CLASS_SHOOTER_ENTITY:
                                     PlayMobySound(0, 0, moby);
                                     entity_launch_member_b(member, launch_pos, member->position, moby, pvars->f110);
                                     break;
@@ -161,16 +164,16 @@ void launcher_sequence_update(char *moby_arg)
         return;
     {
         char blast_dir[16];
-        int hit_slot;
+        Impact *hit_slot;
         float damage;
 
         hit_slot = moby_get_hit(moby, 0x10000, 0);
-        damage = moby_update_aim_target_strength(moby, hit_slot);
+        damage = moby_update_aim_target_strength(moby, (int)hit_slot);
         ApproachValue(&pvars->health, 0.0f, damage);
         moby->hit_slot = 0xFF;
         if (pvars->health == 0.0f) {
             part_spawn_masked_debris(moby, 0x7F7, pvars->b60, 5.0f, 10.0f, 5.0f, 10.0f, 0xFF);
-            FastVecSub(blast_dir, g_hero_position_block, moby->position);
+            FastVecSub(blast_dir, g_camera_l07.pos, moby->position);
             vec_scale_to_length(blast_dir, blast_dir, 1.0f);
             part_spawn_blast_effect_moby(moby, moby->position, blast_dir, 0.0f);
             PlayMobySound(2, 0, moby);

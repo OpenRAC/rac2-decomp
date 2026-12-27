@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pvars/point_route.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -15,10 +16,9 @@ extern void moby_reset_counters_and_flag(void *);
 extern void part_l05_spawn_tail_trail_marks(void *);
 extern int g_route_l05_flag __attribute__((sda));
 extern int g_gate_l05_path_index NOT_SDA;
-extern char *g_gate_l05_path_table[];
-extern char *g_feltzin_target_mobys MACRO_ADDR;
+extern LevelPath *g_paths_l05[];
+extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 
-typedef struct { u8 pad[0x11C]; int mode; } Movement;
 /* Moves the object along a route of points each frame and restarts it from the route start
    when it is new. */
 void moby_follow_point_route(Moby *actor)
@@ -26,7 +26,7 @@ void moby_follow_point_route(Moby *actor)
     Vec4 direction, facing;
     PointRouteVars *state = actor->pvars;
     FlightMotion *movement;
-    char *path;
+    LevelPath *path;
     int one, mode;
     if (actor->state == 0) {
         actor->update_dist = 0xFF;
@@ -41,25 +41,25 @@ void moby_follow_point_route(Moby *actor)
     movement = moby_get_motion_data(actor);
     if (movement->is_active == 0)
         return;
-    path = g_gate_l05_path_table[g_gate_l05_path_index];
+    path = g_paths_l05[g_gate_l05_path_index];
     one = 1;
     follower_set_state(actor, 11);
     if (state->has_arrived == 0) {
         state->has_arrived = one;
         state->route_point = one;
-        qcopy(actor->position, path + 0x10);
+        qcopy(actor->position, path->points);
         state->route_point = 2;
-        follower_set_push_vector(actor, path + 0x20);
+        follower_set_push_vector(actor, &path->points[1]);
         FastVecSub(movement->velocity, movement->goal, actor->position);
         vec_scale_to_length(movement->velocity, movement->velocity, 1.0f);
         movement->state_timer = 2000000;
     } else if (follower_has_reached_target(actor) != 0) {
         int next = state->route_point;
-        if (next >= *(int *)path)
+        if (next >= path->count)
             g_route_l05_flag = one;
         else {
             state->route_point = next + 1;
-            follower_set_push_vector(actor, path + (next * 16 + 16));
+            follower_set_push_vector(actor, &path->points[next]);
             movement->state_timer = 2000000;
         }
     }
@@ -70,11 +70,11 @@ void moby_follow_point_route(Moby *actor)
     mode = movement->is_active;
     if (mode == 1) {
         if (state->target_index != -1) {
-            u8 *other;
+            Moby *other;
             movement->wants_side_offset = mode;
-            other = (u8 *)g_feltzin_target_mobys + (state->target_index << 8);
+            other = &g_moby_pool_start_l05[state->target_index];
             *(u8 **)(&movement->target) = other;
-            if (fast_vec_dist(other + 0x10, actor->position) < 15.0f) {
+            if (fast_vec_dist(other->position, actor->position) < 15.0f) {
                 float alignment;
                 FastVecSub(&direction, actor->position, *(u8 **)(&movement->target) + 0x10);
                 vec_scale_to_length(&direction, &direction, 1.0f);

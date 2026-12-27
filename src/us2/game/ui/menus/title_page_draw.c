@@ -42,8 +42,8 @@ extern int list_menu_get_selected_record(unsigned char *);
 int title_options_page_update_us2(void)
 {
     int result = 0;
-    int *state = (int *)&g_pad_state;
-    int flags = state[0x1C4 / 4];
+    PadState *state = &g_pad_state;
+    int flags = state->pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
     }
@@ -51,7 +51,7 @@ int title_options_page_update_us2(void)
         result = 1;
     else {
         resident_list_menu_update_alt(flags);
-        if ((state[0x1C4 / 4] & 0x40) && g_ui[0]) {
+        if (((int)state->pressed_unmasked & 0x40) && g_ui[0]) {
             char *entry = (char *)list_menu_get_selected_record(&g_ui[0]->list_menu);
             struct { short unused; unsigned short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);

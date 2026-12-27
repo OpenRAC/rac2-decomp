@@ -27,16 +27,16 @@ typedef struct {
     s32 timer;
 } HudTimerVars;
 
-extern u8 *g_gorn_hud_moby __attribute__((sda));
+extern u8 *g_hud_blink_moby_l15 __attribute__((sda));
 extern s32 g_gorn_hud_timer_started_flag __attribute__((sda));
 extern s32 g_gorn_hud_last_time __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
-extern u8 *g_challenge_menu_data;
+extern u8 *g_ui_l15;
 extern s32 g_gorn_hud_icon_x __attribute__((sda)), g_gorn_hud_badge_x __attribute__((sda));
 extern s32 g_gorn_hud_bar_x __attribute__((sda)), g_gorn_hud_text_x __attribute__((sda));
 extern s32 g_gorn_hud_icon_y, g_gorn_hud_badge_y, g_gorn_hud_bar_y, g_gorn_hud_text_y;
-extern f32 g_screen_l15_scale;
-extern s32 g_screen_l15_mode;
+extern f32 g_hud_scale_l15;
+extern s32 g_hud_mode_l15;
 extern Block g_gorn_hud_color;
 extern char g_str_gorn_hud_format[] MACRO_ADDR;
 
@@ -45,7 +45,7 @@ extern s32 sprintf(char *, char *, ...);
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
-    f32 scaled = value * g_screen_l15_scale + 0.5f;
+    f32 scaled = value * g_hud_scale_l15 + 0.5f;
 
     if (mode == 1)
         return (s32)(scaled + offset);
@@ -58,7 +58,7 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
    which see the block they end. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_screen_l15_mode;
+    int mode = g_hud_mode_l15;
     float scaled = value * scale + half;
     int result = (int)scaled;
     void *copy;
@@ -77,15 +77,15 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 #define HUD_SPRITE(id, color, X, Y, a, b, c)                                                        \
     {                                                                                               \
         f32 x;                                                                                      \
-        sprite = image_table_find(g_challenge_menu_data + 0x8710, id);                                       \
+        sprite = image_table_find(D_L15_001A904C + 0x8710, id);                                       \
         x = (f32)(X);                                                                               \
-        gfx_draw_scaled_object_two_axes(sprite, color, x, (f32)label_y(sprite, (f32)(Y), g_screen_l15_scale, 0.5f, 1), a, \
+        gfx_draw_scaled_object_two_axes(sprite, color, x, (f32)label_y(sprite, (f32)(Y), D_L15_001B2E84, 0.5f, 1), a, \
                       b, c);                                                                        \
     }
 
 void gorn_hud_draw_sprites_pal(s32 first, s32 timed, s32 third, s32 fourth)
 {
-    HudTimerVars *vars = *(HudTimerVars **)(g_gorn_hud_moby + 0x68);
+    HudTimerVars *vars = *(HudTimerVars **)(g_hud_blink_moby_l15 + 0x68);
     f32 fade;
     void *sprite;
     char text[128];
@@ -95,7 +95,7 @@ void gorn_hud_draw_sprites_pal(s32 first, s32 timed, s32 third, s32 fourth)
         g_gorn_hud_last_time = g_current_map_index[3];
         g_gorn_hud_timer_started_flag = 1;
     }
-    if (!g_challenge_menu_data)
+    if (!g_ui_l15)
         return;
     if (first) {
         HUD_SPRITE(0xBD, 0x60442D00, g_gorn_hud_icon_x, g_gorn_hud_icon_y, -1.0f, 1.0f, 0.0f);
@@ -127,7 +127,7 @@ void gorn_hud_draw_sprites_pal(s32 first, s32 timed, s32 third, s32 fourth)
             {
                 s32 icon = GetIconFrame(0xEAA2, 3);
                 s32 x = g_gorn_hud_badge_x - 51;
-                s32 y = screen_coord(g_screen_l15_mode, (f32)(g_gorn_hud_badge_y - 13), 1.0f);
+                s32 y = screen_coord(g_hud_mode_l15, (f32)(g_gorn_hud_badge_y - 13), 1.0f);
 
                 hud_draw_sprite_gradient(icon, x, y, 28, 28, &color);
             }
@@ -135,7 +135,7 @@ void gorn_hud_draw_sprites_pal(s32 first, s32 timed, s32 third, s32 fourth)
             {
                 s32 text_x = g_gorn_hud_badge_x + 5;
 
-                text_draw_medium(text_x, label_y((void *)text_x, (f32)(g_gorn_hud_badge_y + 2), g_screen_l15_scale, 0.5f, 1),
+                text_draw_medium(text_x, label_y((void *)text_x, (f32)(g_gorn_hud_badge_y + 2), g_hud_scale_l15, 0.5f, 1),
                               0x80808080, text, 128);
             }
         timed_done:;

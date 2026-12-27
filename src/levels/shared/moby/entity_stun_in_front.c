@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/bot.h"
 #include "pvars/falling_debris.h"
@@ -13,18 +14,18 @@
 extern void DeleteMoby(void *object);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
-extern CallbackTimer g_callback_timer;
-extern f32 g_timer_tick_step __attribute__((sda));
+extern CameraSystem g_camera_l04;
+extern f32 g_timer_tick_step_l04 __attribute__((sda));
 
 /* The group count is read through $gp here; the group table and the resident word are
-   absolute, and the entity base (g_moby_record_base in the -G0 sibling) is the bare `lui`/`lw` pair,
+   absolute, and the entity base (g_moby_pool_start_l03 in the -G0 sibling) is the bare `lui`/`lw` pair,
    a second name sized over 8 bytes with `sda` in this -G8 unit. */
 
-extern int g_object_group_count __attribute__((sda));
+extern int g_moby_group_count_l03 __attribute__((sda));
 
 extern u8 *D_L03_001B2A1C_1[3] __attribute__((sda));
 
-extern unsigned short *g_entity_id_lists[];
+extern unsigned short *g_moby_group_lists_l03[];
 
 /* Puts into state 5 every entity of the object's group (state byte other than 1, kind byte
    below 2) that lies in front of it, within 1.0 ahead, 0.7 sideways and 0.5 up or down in the
@@ -37,9 +38,9 @@ void entity_stun_in_front(Moby *obj, float value) {
 
     if (obj->group == 0xFF)
         return;
-    for (idPtr = g_entity_id_lists[obj->group];
-         obj->group != 0xFF && obj->group <= g_object_group_count && idPtr != 0 &&
-         ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_entity_id_lists[obj->group]);
+    for (idPtr = g_moby_group_lists_l03[obj->group];
+         obj->group != 0xFF && obj->group <= g_moby_group_count_l03 && idPtr != 0 &&
+         ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_moby_group_lists_l03[obj->group]);
          idPtr++) {
         entity = D_L03_001B2A1C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
@@ -71,9 +72,9 @@ int group_is_state_word_matching(Moby *obj) {
         return 1;
     if (obj->group == 0xFF)
         return 0;
-    for (idPtr = g_entity_id_lists[obj->group];
-         obj->group != 0xFF && obj->group <= g_object_group_count && idPtr != 0 &&
-         ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_entity_id_lists[obj->group]);
+    for (idPtr = g_moby_group_lists_l03[obj->group];
+         obj->group != 0xFF && obj->group <= g_moby_group_count_l03 && idPtr != 0 &&
+         ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_moby_group_lists_l03[obj->group]);
          idPtr++) {
         entity = D_L03_001B2A1C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
@@ -93,9 +94,9 @@ int group_is_nearest_to_target(Moby *obj, u8 *target) {
     Moby *entity;
 
     ownDist = vec_distance_xy(obj->position, target);
-    for (idPtr = g_entity_id_lists[obj->group];
-         obj->group != 0xFF && obj->group <= g_object_group_count && idPtr != 0 &&
-         ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_entity_id_lists[obj->group]);
+    for (idPtr = g_moby_group_lists_l03[obj->group];
+         obj->group != 0xFF && obj->group <= g_moby_group_count_l03 && idPtr != 0 &&
+         ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_moby_group_lists_l03[obj->group]);
          idPtr++) {
         entity = D_L03_001B2A1C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
@@ -115,7 +116,7 @@ extern f32 g_moby_opposite_point_distance __attribute__((sda));
 
 extern f32 g_attached_child_speed __attribute__((sda));
 
-extern u8 g_moby_basis_matrix[] __attribute__((nosda));
+extern CameraSystem g_camera_l03 __attribute__((nosda));
 
 extern void refresh_moby_spatial_bounds(u8 *);
 
@@ -135,8 +136,8 @@ void moby_update_attached_child(Moby *obj) {
     InfiltratorLockVars *vars = obj->pvars;
     Moby *child = (void *)vars->child;
 
-    vec_scale_to_length(child->position, g_moby_basis_matrix, g_attached_child_speed);
-    FastVecAdd(child->position, child->position, g_moby_basis_matrix - 0x230);
+    vec_scale_to_length(child->position, g_camera_l03.matrix[0], g_attached_child_speed);
+    FastVecAdd(child->position, child->position, g_camera_l03.pos);
     if ((u32)child->update != 0)
         (vars->child->update)(child);
     refresh_moby_spatial_bounds((void *)vars->child);
@@ -144,11 +145,11 @@ void moby_update_attached_child(Moby *obj) {
 
 /* updates the registered countdown state and clears its original completion flags */
 void timer_tick_countdown(void) {
-    CallbackTimer *timer = &g_callback_timer;
+    CallbackTimer *timer = (CallbackTimer *)&g_camera_l04.target_look.camera;
     u32 mode = timer->keep;
     timer->unk_008 = 10000.0f;
     if (mode == 0) {
-        timer->field0_c -= g_timer_tick_step;
+        timer->field0_c -= g_timer_tick_step_l04;
         if (timer->field0_c < 0.0f) timer->field0_c = 0.0f;
     } else {
         timer->keep = 0;
@@ -202,11 +203,6 @@ typedef struct {
     s32 flag;
 } PathEntry;
 
-typedef struct {
-    u8 order[16];
-    u8 visited[16];
-    u8 path[16];
-} PathState;
 
 extern PathEntry g_path_entries[];
 

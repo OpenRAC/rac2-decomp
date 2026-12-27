@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/text.h"
@@ -39,7 +40,6 @@ extern s32  g_movie_file_entry;
 extern s32  g_movie_mode;
 
 extern s32 g_movie_flag __attribute__((sda));
-extern s16 g_current_music_id[];
 
 /* Starts playing a movie: remembers where it is on the disc and fades out to begin it. */
 void mpeg_begin_movie_playback(s32 sector, s32 size, s32 file_entry, s32 mode, s32 flag)
@@ -51,7 +51,7 @@ void mpeg_begin_movie_playback(s32 sector, s32 size, s32 file_entry, s32 mode, s
     snd_clear_all_voices();
     snd_wait_for_music_idle();
     g_movie_sector = sector;
-    g_movie_music_stream = (s32) g_current_music_id[0];
+    g_movie_music_stream = (s32) g_music_state.primary.track;
     g_movie_size = size;
     g_movie_file_entry = file_entry;
     g_movie_mode = mode;

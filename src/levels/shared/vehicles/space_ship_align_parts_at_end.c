@@ -51,13 +51,13 @@ void space_ship_align_parts_at_end(Moby *obj) {
         state1 = part->state;
         if (state1 != MOBY_FREE) {
             if (state1 != MOBY_DELETED) {
-                if (((u32)((part->next_seq) - 1) < 3U) ||
+                if (((u32)((part->next_seq) - 1) < 3) ||
                     (vars->space_ship_tilt != 0)) {
                     ref_L22_003A4490_02(obj, 1, part->position);
                 } else {
                     ref_L22_003A4490_03(obj, part, 1, 0);
                 }
-                (*(f32 *)((s8 *)(((void *)vars->child)) + 0x48)) =
+                (*(f32 *)((s8 *)((vars->child)) + 0x48)) =
                     (f32)obj->anim_speed;
             }
         }

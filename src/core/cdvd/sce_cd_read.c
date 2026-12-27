@@ -2,22 +2,22 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-extern int r1_D_001313EC;
+extern int cd_scmd_sema;
 
 
-extern char r1_D_00132E08[];
+extern char cd_scmd_client[];
 
 
-extern int r1_D_001325C0;
+extern int cd_scmd_result;
 
-extern volatile int r1_D_00131414;
+extern volatile int cd_callback_num;
 
 
-extern int r1_D_001313D0;
+extern int cd_debug;
 
-extern char r1_D_001530F0[];
+extern char cd_read_clock_before_rpc_debug_message[];
 
-extern char r1_D_00153110[];
+extern char cd_read_clock_after_copy_debug_message[];
 
 typedef struct {
     char b[8];
@@ -35,45 +35,45 @@ typedef struct {
 
 
           /* sceGsGetGParam */
-extern int r1_func_00118DE0();
+extern int GsPutIMR();
 
                 /* GsPutIMR */
-extern int r1_func_00118AA0();
+extern int RemoveIntcHandler();
 
                 /* RemoveIntcHandler */
-extern int r1_func_00119328();
+extern int kernel_process_queue_entry();
 
-extern void r1_func_00118A50(int, int, int);
+extern void set_gs_crt(int, int, int);
 
-extern int r1_D_001313E8;
-extern int r1_D_001313F0;
-extern int r1_func_00120D28(int);
-extern char r1_D_00132590[];
-extern int r1_D_001313D0;
-extern int r1_func_00120E98(void);
-extern int r1_D_001313F4 NOT_SDA;
-extern char r1_D_001314C0[];
-extern char r1_D_001324C0[];
-extern int r1_D_00132580 NOT_SDA;
-extern char r1_D_001530C8[];
-extern char r1_D_001530E0[];
-extern volatile int r1_D_00131414;
-extern void r1_func_00120A88();
+extern int cd_ncmd_sema;
+extern int cd_read_pending;
+extern int cd_scmd_check_ready(int);
+extern char cd_ncmd_client[];
+extern int cd_debug;
+extern int sceCdDiskReady(void);
+extern int cd_read_mode_flags NOT_SDA;
+extern char native_cd_read_request[];
+extern char native_cd_read_completion_buffer[];
+extern int native_cd_read_response NOT_SDA;
+extern char native_cd_read_submit_debug_message[];
+extern char native_cd_read_queued_debug_message[];
+extern volatile int cd_callback_num;
+extern void cd_read_end_callback();
 
 
 /* rac1-decomp src/core/00121750.c: func_001253A8 */
 /* Starts reading sectors from the disc into a memory buffer. */
 int sceCdRead(int lba, int sectors, void *buf, unsigned char *mode) {
-    char *req = r1_D_001314C0;
+    char *req = native_cd_read_request;
     int byte_count;
     int rpc_result;
 
-    if ((r1_D_001313F4 & 1) == 0) {
-        if (r1_func_00120E98() == 6) {
+    if ((cd_read_mode_flags & 1) == 0) {
+        if (sceCdDiskReady() == 6) {
             return 0;
         }
     }
-    if (r1_func_00120D28(4) == 0) {
+    if (cd_scmd_check_ready(4) == 0) {
         return 0;
     }
 
@@ -83,8 +83,8 @@ int sceCdRead(int lba, int sectors, void *buf, unsigned char *mode) {
     req[0xC] = mode[0];
     req[0xD] = mode[1];
     req[0xE] = mode[2];
-    *(void **)(req + 0x10) = r1_D_001324C0;
-    *(void **)(req + 0x14) = &r1_D_00132580;
+    *(void **)(req + 0x10) = native_cd_read_completion_buffer;
+    *(void **)(req + 0x14) = &native_cd_read_response;
 
     switch (mode[2]) {
     case 1:
@@ -99,35 +99,35 @@ int sceCdRead(int lba, int sectors, void *buf, unsigned char *mode) {
         break;
     }
 
-    r1_D_00132580 = 0;
-    if ((*(volatile int *)&r1_D_001313F4 & 2) == 0) {
-        r1_func_0011AD70(buf, byte_count);
+    native_cd_read_response = 0;
+    if ((*(volatile int *)&cd_read_mode_flags & 2) == 0) {
+        sif_process_cmd_queue_b(buf, byte_count);
     }
-    r1_func_0011AD70(r1_D_001324C0, 0x90);
-    r1_func_0011AD70(req, 0x18);
-    r1_func_0011AD70(&r1_D_00132580, 4);
-    if (r1_D_001313D0 > 0) {
-        r1_func_0011A6C8(r1_D_001530C8);
+    sif_process_cmd_queue_b(native_cd_read_completion_buffer, 0x90);
+    sif_process_cmd_queue_b(req, 0x18);
+    sif_process_cmd_queue_b(&native_cd_read_response, 4);
+    if (cd_debug > 0) {
+        printf_to_deci2_console(native_cd_read_submit_debug_message);
     }
 
-    r1_D_00131414 = 1;
-    *(volatile int *)&r1_D_001313F0 = 1;
-    rpc_result = r1_func_0011B4C8(r1_D_00132590, 1, 1, req, 0x18, 0, 0,
-                      (void *)r1_func_00120A88, r1_D_001324C0);
+    cd_callback_num = 1;
+    *(volatile int *)&cd_read_pending = 1;
+    rpc_result = sceSifCallRpc(cd_ncmd_client, 1, 1, req, 0x18, 0, 0,
+                      cd_read_end_callback, native_cd_read_completion_buffer);
     if (rpc_result < 0) {
-        r1_D_00131414 = 0;
-        r1_D_001313F0 = 0;
-        r1_func_00118C90(*(volatile int *)&r1_D_001313E8);
+        cd_callback_num = 0;
+        cd_read_pending = 0;
+        SignalSema(*(volatile int *)&cd_ncmd_sema);
         return 0;
     }
-    if (r1_D_001313D0 > 0) {
-        r1_func_0011A6C8(r1_D_001530E0);
+    if (cd_debug > 0) {
+        printf_to_deci2_console(native_cd_read_queued_debug_message);
     }
     return 1;
 }
 
 /* rac1-decomp src/core/00121750.c: func_00121930 */
-/* sceCdGetError, r1_func_00120E98's sibling: S-command 3, RPC 4, and -1
+/* sceCdGetError, sceCdDiskReady's sibling: S-command 3, RPC 4, and -1
    rather than 0 as the failure result.
 
    The RPC failure is handled first (SignalSema, return -1), then the
@@ -138,21 +138,21 @@ int sceCdRead(int lba, int sectors, void *buf, unsigned char *mode) {
 int sceCdGetError(void) {
     int result;
 
-    if (r1_func_00121040(3) == 0) {
+    if (cd_ncmd_check_ready(3) == 0) {
         return -1;
     }
-    if (r1_func_0011B4C8(r1_D_00132E08, 4, 0, 0, 0, &r1_D_001325C0, 4, 0, 0) < 0) {
-        r1_func_00118C90(r1_D_001313EC);
+    if (sceSifCallRpc(cd_scmd_client, 4, 0, 0, 0, &cd_scmd_result, 4, 0, 0) < 0) {
+        SignalSema(cd_scmd_sema);
         return -1;
     }
-    result = *(int *)((unsigned int)&r1_D_001325C0 | 0x20000000);
-    r1_func_00118C90(r1_D_001313EC);
+    result = *(int *)((unsigned int)&cd_scmd_result | 0x20000000);
+    SignalSema(cd_scmd_sema);
     return result;
 }
 
 /* rac1-decomp src/core/00121750.c: func_001219C8 */
 /* sceCdBreak, sibling of sceCdGetError: S-command 0x1E, RPC 0x16 on
-   r1_D_00132E08 under the r1_D_001313EC semaphore, with the r1_D_00131414 busy flag
+   cd_scmd_client under the cd_scmd_sema semaphore, with the cd_callback_num busy flag
    set around it; returns the reply word read uncached. The volatile flag
    and semaphore reads stay out of the delay slots, where reorg never puts
    a volatile access (this module sees its globals as volatile, as
@@ -164,18 +164,18 @@ int sceCdGetError(void) {
 int sceCdBreak(void) {
     int result;
 
-    if (r1_func_00121040(0x1E) == 0) {
+    if (cd_ncmd_check_ready(0x1E) == 0) {
         return 0;
     }
-    r1_D_00131414 = 8;
-    if (r1_func_0011B4C8(r1_D_00132E08, 0x16, 0, 0, 0, &r1_D_001325C0, 4, 0, 0) < 0) {
-        r1_func_00118C90(*(volatile int *)&r1_D_001313EC);
-        r1_D_00131414 = 0;
+    cd_callback_num = 8;
+    if (sceSifCallRpc(cd_scmd_client, 0x16, 0, 0, 0, &cd_scmd_result, 4, 0, 0) < 0) {
+        SignalSema(*(volatile int *)&cd_scmd_sema);
+        cd_callback_num = 0;
         return 0;
     }
-    r1_D_00131414 = 0;
-    result = *(int *)((unsigned int)&r1_D_001325C0 | 0x20000000);
-    r1_func_00118C90(*(volatile int *)&r1_D_001313EC);
+    cd_callback_num = 0;
+    result = *(int *)((unsigned int)&cd_scmd_result | 0x20000000);
+    SignalSema(*(volatile int *)&cd_scmd_sema);
     return result;
 }
 
@@ -187,22 +187,22 @@ int sceCdBreak(void) {
 int sceCdReadClock(CdClock *clock_out) {
     int status;
 
-    if (r1_func_00121040(0xF) == 0) {
+    if (cd_ncmd_check_ready(0xF) == 0) {
         return 0;
     }
-    if (r1_D_001313D0 > 0) {
-        r1_func_0011A6C8(r1_D_001530F0);
+    if (cd_debug > 0) {
+        printf_to_deci2_console(cd_read_clock_before_rpc_debug_message);
     }
-    if (r1_func_0011B4C8(r1_D_00132E08, 1, 0, 0, 0, &r1_D_001325C0, 0x10, 0, 0) < 0) {
-        r1_func_00118C90(r1_D_001313EC);
+    if (sceSifCallRpc(cd_scmd_client, 1, 0, 0, 0, &cd_scmd_result, 0x10, 0, 0) < 0) {
+        SignalSema(cd_scmd_sema);
         return 0;
     }
-    *clock_out = *(CdClock *)(((unsigned int)&r1_D_001325C0 + 4) | 0x20000000);
-    if (r1_D_001313D0 > 0) {
-        r1_func_0011A6C8(r1_D_00153110);
+    *clock_out = *(CdClock *)(((unsigned int)&cd_scmd_result + 4) | 0x20000000);
+    if (cd_debug > 0) {
+        printf_to_deci2_console(cd_read_clock_after_copy_debug_message);
     }
-    status = *(int *)((unsigned int)&r1_D_001325C0 | 0x20000000);
-    r1_func_00118C90(r1_D_001313EC);
+    status = *(int *)((unsigned int)&cd_scmd_result | 0x20000000);
+    SignalSema(cd_scmd_sema);
     return status;
 }
 
@@ -216,31 +216,31 @@ void sceGsResetGraph(short mode, short inter, short out, short ff) {
 
     switch (mode) {
     case 0:
-        g_param = (sceGsGParam *)r1_func_00121D08();
+        g_param = (sceGsGParam *)gfx_get_data_block_address();
         GS_CSR = 0x200;
         g_param->sceGsInterMode = inter;
         g_param->sceGsOutMode = out;
         g_param->sceGsVersion = (short)((GS_CSR >> 16) & 0xFF);
-        r1_func_00118DE0(0xFF00);
+        GsPutIMR(0xFF00);
         g_param->sceGsFFMode = (ff != 0);
         if (g_param->sceGsVSCfunc != 0) {
-            r1_func_00119328(2);
-            r1_func_00118AA0(2, g_param->sceGsVSCid);
+            kernel_process_queue_entry(2);
+            RemoveIntcHandler(2, g_param->sceGsVSCid);
             g_param->sceGsVSCfunc = 0;
             g_param->sceGsVSCid = 0;
         }
-        r1_func_00118A50(inter & 1, out & 0xFF, ff & 1);
+        set_gs_crt(inter & 1, out & 0xFF, ff & 1);
         break;
     case 1:
         GS_CSR = 0x100;
         break;
     case 5:
-        g_param = (sceGsGParam *)r1_func_00121D08();
+        g_param = (sceGsGParam *)gfx_get_data_block_address();
         g_param->sceGsFFMode = (ff != 0);
         g_param->sceGsInterMode = inter;
         g_param->sceGsOutMode = out;
         g_param->sceGsVersion = (short)((GS_CSR >> 16) & 0xFF);
-        r1_func_00118A50(inter & 1, out & 0xFF, ff & 1);
+        set_gs_crt(inter & 1, out & 0xFF, ff & 1);
         break;
     }
 }

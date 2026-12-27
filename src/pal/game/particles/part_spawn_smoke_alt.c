@@ -25,7 +25,6 @@ typedef struct {
         int unk1C;
     } motion;
 } Particle;
-extern unsigned char *g_part_tex_smoke_table;
 
 extern unsigned char *g_random_byte_table;
 

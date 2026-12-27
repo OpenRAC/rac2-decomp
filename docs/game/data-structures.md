@@ -15,7 +15,7 @@ use are in `include/globals/`.
 | `CheckpointState` | [checkpoint.h](../../include/structs/checkpoint.h) | how a level is now and at the last checkpoint; [gameplay.md](gameplay.md#checkpoints) |
 | `Impact`, `HitInfo` | [impact.h](../../include/structs/impact.h), [hit_info.h](../../include/structs/hit_info.h) | a hit; [gameplay.md](gameplay.md#hits) |
 | `Cuboid` | [cuboid.h](../../include/structs/cuboid.h) | a box or a marker of the level |
-| `LevelFloors` | [level_floors.h](../../include/structs/level_floors.h) | the floors of a level |
+| `LevelChunks` | [level_chunks.h](../../include/structs/level_chunks.h) | the parts of the ground of a level |
 | `WeaponRow` | [weapon_row.h](../../include/structs/weapon_row.h) | one weapon or item: damage, ammo, price, upgrades; [weapons.md](weapons.md) |
 | `VendorState` | [vendor.h](../../include/structs/vendor.h) | the shop |
 | `MenuSystem`, `MenuPage`, `MenuScreen` | [menu.h](../../include/structs/menu.h) | the menus; [ui.md](ui.md) |

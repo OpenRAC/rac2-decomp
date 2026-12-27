@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 #include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -38,9 +40,9 @@ typedef struct {
 
 #define SOUND_SLOT_SIZE 0x70
 
-extern int g_game_l03_mode;
-extern char g_effect_descriptor_default[] __attribute__((sda));
-extern char g_collision_start_point[]; /* where the last ray hit (assumed) */
+extern int g_current_game_mode_l03;
+extern Vec4 g_zero_vector_l03 __attribute__((sda));
+extern CollisionHit g_collision_hit_l03;
 extern float g_vars_drift_rate_a __attribute__((sda)); /* these two: turns of the scroll per second */
 extern float g_vars_drift_rate_b __attribute__((sda));
 extern void part_spawn_emitter_pair(void *moby, void *position, void *velocity);
@@ -56,7 +58,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
     SoundSlotView *slot;
     float angle, speed;
 
-    if (g_game_l03_mode == GAME_MODE_CUTSCENE) {
+    if (g_current_game_mode_l03 == GAME_MODE_CUTSCENE) {
         DeleteMoby(moby);
         return;
     }
@@ -86,7 +88,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
         qcopy(ray_start, position);
         qcopy(ray_end, position);
         ray_end[2] -= beam->progress * 5.0f;
-        make_hit_descriptor(hit, moby, 0x10001, g_effect_descriptor_default, (float)beam->damage);
+        make_hit_descriptor(hit, moby, 0x10001, &g_zero_vector_l03, (float)beam->damage);
         if (CollLine(ray_start, ray_end, 0, moby, hit) && !beam->parent) {
             angle = math_random_angle();
             speed = math_random_float_range(0, 0.5f) * PER_SECOND;
@@ -94,7 +96,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
             spawn_vector[1] = FastSin(angle) * speed;
             spawn_vector[2] = 0;
             spawn_vector[2] = math_random_float_range(1, 2) * PER_SECOND;
-            part_spawn_emitter_pair(moby, g_collision_start_point, spawn_vector);
+            part_spawn_emitter_pair(moby, g_collision_hit_l03.point.i, spawn_vector);
         }
         if (!beam->parent && !math_random_int_below(2)) {
             /* Here spawn_vector is the position, somewhere along the beam. */

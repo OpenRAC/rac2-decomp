@@ -7,7 +7,7 @@
 /* tv_l01_screens_update_us2, the USA v2.00 copy of tv_l01_screens_update: the same C with one more
  * test first in case 1. */
 
-extern s32 g_hero_l01_control_mode __attribute__((sda));
+extern s32 g_current_game_mode_l01 __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 
 extern void math_store_angle_update_result(s8 *, s8 *, f32, s32, s32);
@@ -28,10 +28,10 @@ void tv_l01_screens_update_us2(Moby *moby) {
             return;
         }
         if (vars != 0) {
-            if (g_hero_l01_control_mode == 2) {
-                math_store_angle_update_result(moby, vars + 0xC, DEG_PER_SEC(190), (s32)0x80AABED2u, (s32)0x80466464u);
+            if (g_current_game_mode_l01 == 2) {
+                math_store_angle_update_result(moby, vars + 0xC, DEG_PER_SEC(190), (s32)0x80AABED2, (s32)0x80466464);
             } else {
-                math_store_angle_update_result(moby, vars + 0xC, PER_SEC(DEG(130)), (s32)0x8096AAAAu, (s32)0x80466464u);
+                math_store_angle_update_result(moby, vars + 0xC, PER_SEC(DEG(130)), (s32)0x8096AAAA, (s32)0x80466464);
             }
         }
         break;

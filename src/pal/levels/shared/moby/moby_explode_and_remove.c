@@ -8,7 +8,7 @@ extern void mat_get_euler_angles(void *source, void *angles);
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern int g_tether_lock_active __attribute__((sda));
+extern int g_spherical_world_l02 __attribute__((sda));
 extern void SetDeathBits_pal(char *, int, int);
 extern unsigned char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void vec_transform_and_set_height(char *, void *, void *, float, void *);
@@ -35,7 +35,7 @@ void moby_l02_explode_and_remove_pal(Moby *object)
     FastVecSub(&impulse, origin, g_hero.motion.pos);
     vec_transform_and_set_height(object, &impulse, &impulse, 0.0f, 0);
     vec_scale_to_length(&impulse, &impulse, 0.120000005f);
-    if (g_tether_lock_active)
+    if (g_spherical_world_l02)
         colour = math_random_int_below(255);
     else
         colour = 255;

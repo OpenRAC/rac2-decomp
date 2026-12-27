@@ -9,7 +9,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-extern int g_frame_l09_counter MACRO_ADDR;
+extern int g_level_frame_count_l09 MACRO_ADDR;
 extern int g_frame_l09_counter_gp SDATA(D_L09_001B2388);
 extern float g_enemy_sway_speed __attribute__((sda));
 extern float g_enemy_sway_random_max __attribute__((sda));
@@ -86,7 +86,7 @@ void enemy_face_hero_sway(Moby *object)
         state->joint1_turn.goal[1] = FastSin(math_wrap_angle_to_pi(
             IntToFloat(g_frame_l09_counter_gp) * PER_SEC(1))) * DEG_PER_SEC(900);
         state->joint0_turn.goal[2] = FastSin(math_wrap_angle_to_pi(
-            IntToFloat(g_frame_l09_counter) * 0.014285714f)) * DEG(20);
+            IntToFloat(g_level_frame_count_l09) * 0.014285714f)) * DEG(20);
     }
     joint_turn_update(object, &state->joint0_turn, 0, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);
     joint_turn_update(object, &state->joint1_turn, 1, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);

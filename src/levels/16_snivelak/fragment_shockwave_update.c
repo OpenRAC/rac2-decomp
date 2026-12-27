@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "pvars/fragment_shockwave.h"
 #include "structs/moby.h"
@@ -10,7 +11,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 
-extern char g_aim_target_position[];
+extern CollisionHit g_collision_hit_l16;
 extern f32 g_shockwave_growth_rate __attribute__((sda));
 extern f32 g_shockwave_radius_limit __attribute__((sda));
 extern void part_spawn_score_particle(char *);
@@ -32,7 +33,7 @@ void fragment_shockwave_update(Moby *self) {
         st->velocity[2] -= st->speed;
         part_spawn_score_particle(self);
         if (CollLine(old, position, 0, (s32)self->parent, 0)) {
-            qcopy(position ,g_aim_target_position);
+            qcopy(position ,(char *)g_collision_hit_l16.point.i);
             if (st->kind) moby_set_state(self, 2, -1);
             else moby_set_state(self, 1, -1);
         }

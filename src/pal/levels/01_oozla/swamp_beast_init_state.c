@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -7,8 +8,8 @@
 
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
-extern int g_oozla_intro_stage MACRO_ADDR;
-extern void *g_path_l01_table[];
+extern int g_level_frame_count_l01 MACRO_ADDR;
+extern LevelPath *g_paths_l01[];
 extern float g_swamp_beast_accel_param __attribute__((sda));
 extern float g_swamp_beast_speed_param __attribute__((sda));
 extern float g_swamp_beast_move_step_param __attribute__((sda));
@@ -26,17 +27,17 @@ void swamp_beast_init_state_pal(Moby *moby)
     float height, scale, angular_step, movement_step;
     float acceleration, velocity, angular_acceleration, angular_velocity;
     int wait_time;
-    if (g_oozla_intro_stage == 0 && moby->group != MOBY_NO_GROUP) *(int *)state->group_count = 0;
+    if (g_level_frame_count_l01 == 0 && moby->group != MOBY_NO_GROUP) *(int *)state->group_count = 0;
     height = level_get_water_height_pal();
     if (height > 0.0f) state->height = height;
-    if (!(height > 0.0f) && g_oozla_intro_stage < 4) return;
+    if (!(height > 0.0f) && g_level_frame_count_l01 < 4) return;
     state->stage_seen = 0;
     if (moby->group != MOBY_NO_GROUP) {
         *(int *)state->group_stage = 0;
         *(int *)state->next_stage = -1;
         *(int *)state->group_leader = -1;
     }
-    qcopy((((u8 *)state->goal)), moby->position);
+    qcopy(((state->goal)), moby->position);
     state->info.look_range = FloatToInt(10.0f);
     state->info.look_height = FloatToInt(8.0f);
     state->reaction.behavior = 5;
@@ -71,12 +72,12 @@ void swamp_beast_init_state_pal(Moby *moby)
     state->move.walk_angle = DEG(30);
     state->move.gravity = PAL_ACCEL(0.005f);
     moby_set_controller_speed_limits(moby,acceleration,velocity,angular_acceleration,angular_velocity);
-    if (state->chase_path != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->chase_path]);
-    if (state->jump_path != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->jump_path]);
+    if (state->chase_path != -1) path_l01_compute_segment_lengths(g_paths_l01[state->chase_path]);
+    if (state->jump_path != -1) path_l01_compute_segment_lengths(g_paths_l01[state->jump_path]);
     if (state->start_path == -1) {
         if (state->is_airborne == 0) goto grounded;
     } else {
-        path_l01_compute_segment_lengths(g_path_l01_table[state->start_path]);
+        path_l01_compute_segment_lengths(g_paths_l01[state->start_path]);
         state->move.area_path = state->start_path;
         moby_set_state(moby,1,1);
         moby->position[2] = state->height;
@@ -107,7 +108,7 @@ next:
         state->attack_distance = state->range;
         moby_set_state(moby,6,3);
     }
-    qcopy((((u8 *)state->home)), moby->position);
+    qcopy(((state->home)), moby->position);
     hit_relay_create(moby,moby->position,5,0.2f,2.0f);
     state->attack_distance = 0;
     state->aim_target = state->near_record;

@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/vector.h"
 
-/* The record of g_camera_move_state: CamMove. */
+/* The record of g_camera_follow_state_l00: CamMove. */
 typedef struct CameraMoveState {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ VecQuad axis;

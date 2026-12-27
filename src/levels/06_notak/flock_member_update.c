@@ -1,6 +1,7 @@
 /* flock_member_update: per-frame update of a flock member (moby 0x75E): wall and sibling separation, hand-off fade. */
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -12,8 +13,8 @@
 #include "game/particles.h"
 
 typedef union { VecQuad whole; float f[4] __attribute__((aligned(16))); } Vector;
-extern CollisionHit g_collision_l06_result;
-#define COLLISION (*(CollisionHit *)&g_collision_l06_result)
+extern CollisionHit g_collision_hit_l06;
+#define COLLISION (*(CollisionHit *)&D_L06_001BFC80)
 extern char *SpawnSpawnerChild(char *, Vector *);
 extern void flock_release_member(char *, char *);
 
@@ -50,7 +51,7 @@ void flock_member_update(Moby *object)
                         object->state = 1;
                 }
             } else {
-                if (((Moby *)COLLISION.moby)->oclass != 0x75e /* moby class 1886 */) {
+                if (((Moby *)COLLISION.moby)->oclass != MOBY_CLASS_FLOCK_MEMBER) {
                     reflect_vector(state, state, &COLLISION.normal);
                     if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1)
                         FastVecScale(state, state, 1.2f);
@@ -74,7 +75,7 @@ void flock_member_update(Moby *object)
                     if (FastVecLength(state) < 0.025f)
                         object->state = 1;
                 }
-            } else if (((Moby *)COLLISION.moby)->oclass != 0x75e /* moby class 1886 */) {
+            } else if (((Moby *)COLLISION.moby)->oclass != MOBY_CLASS_FLOCK_MEMBER) {
                 reflect_vector(state, state, &COLLISION.normal);
                 if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < DEG(40) && GetCollHitMaterial() == -1)
                     FastVecScale(state, state, 1.2f);
@@ -89,7 +90,7 @@ void flock_member_update(Moby *object)
         siblings = (char **)(((Moby *)state->owner)->pvars + 0xa0);
         for (i = 0; i < 20; i++, siblings++) {
             other = *siblings;
-            if (other != object && other != 0 && other->oclass == 0x75e /* moby class 1886 */ && other->state != 0xfe && other->state != 0xfd) {
+            if (other != object && other != 0 && other->oclass == MOBY_CLASS_FLOCK_MEMBER && other->state != 0xfe && other->state != 0xfd) {
                 FastVecSub(&work.separation, object->position, other->position);
                 work.separation.f[2] = 0;
                 distance = FastVecLength(&work.separation);

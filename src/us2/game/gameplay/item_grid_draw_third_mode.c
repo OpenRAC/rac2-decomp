@@ -88,15 +88,6 @@ void item_grid_draw_first_mode_us2(UiItemScreen *menu)
     DrawItemGrid(desc);
 }
 
-extern float g_info_panel_counter_x0 __attribute__((sda));
-extern float g_info_panel_counter_x1 __attribute__((sda));
-extern float g_info_panel_counter_x2 __attribute__((sda));
-extern float g_info_panel_counter_offset_x __attribute__((sda));
-extern float g_info_panel_counter_y0;
-extern float g_info_panel_counter_y1;
-extern float g_info_panel_counter_y2;
-extern float g_info_panel_counter_offset_y;
-
 extern float g_object_offset_x_a_2 __attribute__((sda));
 extern float g_object_offset_y_a_2;
 extern float g_object_offset_x_b_2 __attribute__((sda));

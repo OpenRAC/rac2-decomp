@@ -1,25 +1,23 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
 #include "game/ui.h"
 #include "game/math.h"
-extern void *g_mode_leave_jump_table[];
-extern void *g_mode_enter_jump_table[];
 extern int g_current_game_mode;
 extern int g_previous_game_mode;
 extern int g_requested_game_mode;
-extern int g_request_enabled_flag __attribute__((nosda));
 extern int g_requested_setting_b __attribute__((sda));
 extern int g_requested_mode_arg_a __attribute__((sda));
 extern int g_requested_mode_arg_b __attribute__((sda));
 extern char *g_requested_mode_done_flag __attribute__((sda));
 extern float g_mode_fade_scale;
-extern float g_screen_fade;
+extern float g_black_fade;
 extern int g_mode_change_flag;
 extern float g_fov_tangent __attribute__((nosda));
-extern int g_moby_hide_mode_a;
+extern int g_scene_switch_moby;
 extern void RestoreMenuDisplayState(void);
 extern void menu_end(void);
 extern void mpeg_resume_after_movie(void);
@@ -58,7 +56,7 @@ void game_mode_apply_request_us2(void)
         g_requested_setting_b--;
         return;
     }
-    if (g_request_enabled_flag == 0)
+    if (g_hero.health.hp == 0)
         return;
     switch (mode) {
     case 3:
@@ -120,9 +118,9 @@ void game_mode_apply_request_us2(void)
                         float f;
                         ApproachValue(&g_mode_fade_scale, 1.2f, PER_SEC(6));
                         f = g_mode_fade_scale;
-                        g_screen_fade = f;
+                        g_black_fade = f;
                         if (1.0f < f)
-                            g_screen_fade = 1.0f;
+                            g_black_fade = 1.0f;
                         if (1.2f <= f) {
                             hold = 0;
                             g_mode_fade_scale = 1.0f;
@@ -152,7 +150,7 @@ void game_mode_apply_request_us2(void)
                     goto E2;
             case 7:
                     {
-                        int fallback = g_moby_hide_mode_a;
+                        int fallback = g_scene_switch_moby;
                         moby_hide_all(g_requested_mode_arg_a ? g_requested_mode_arg_a : fallback, g_requested_mode_arg_b);
                     }
                     goto E2;

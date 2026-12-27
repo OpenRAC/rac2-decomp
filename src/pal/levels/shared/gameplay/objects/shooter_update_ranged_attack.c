@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -43,7 +44,7 @@ int shooter_update_ranged_attack_pal(Moby *moby)
     ShooterVars *vars = moby->pvars;
     int changed = 0;
     switch (moby->oclass) {
-    case 0xEC0: /* moby class 3776 */
+    case MOBY_CLASS_RECEIVER_BOT_2: /* moby class 3776 */
         if (moby->command != 1) {
             if (vec_distance_xy(moby->position, vars->target) < g_shooter_attack_distance)
                 moby_step_at_own_position_pal(moby);

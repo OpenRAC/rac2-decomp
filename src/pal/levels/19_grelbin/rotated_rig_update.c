@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -7,14 +8,11 @@
 #include "structs/moby.h"
 #include "pvars/rotated_rig.h"
 
-
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern int g_mover_var_index[];
-extern u16 *g_group_ptr_table[];
-extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern s32 g_max_l19_group_index[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
+extern LevelChunks g_level_chunks_l19;
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern float g_group_release_speed_min_a[] SDATA(g_group_release_speed_min_a);
@@ -46,7 +44,7 @@ void rotated_rig_update_pal(Moby *moby)
             { u8 opacity = 0xFF; moby->update_dist = opacity; }
             BuildObjectAttachmentTransforms(moby, (char *)rig + 0x30, 0x32, rig->moby_group, *(s32 *)rig, rig->shrub_group, 7, 0);
             if (rig->unk_07A == 0) {
-                DeleteMoby((u8 *)moby);
+                DeleteMoby(moby);
             } else {
                 rig->unk_07D = 1;
                 moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
@@ -56,7 +54,7 @@ void rotated_rig_update_pal(Moby *moby)
         }
         return;
     case 1:
-        if (g_mover_var_index[0] == rig->unk_00C) {
+        if (g_level_chunks_l19.current == rig->unk_00C) {
             turn[0] = rig->unk_010 * PAL_SPEED(DEG_PER_SEC(1));
             turn[1] = rig->unk_014 * PAL_SPEED(DEG_PER_SEC(1));
             turn[2] = rig->unk_018 * PAL_SPEED(DEG_PER_SEC(1));

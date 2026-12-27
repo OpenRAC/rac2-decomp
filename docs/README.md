@@ -27,6 +27,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 
 | Doc | What it covers |
 |---|---|
+| [tour.md](game/tour.md) | A first walk through the code: from a button to the picture |
 | [architecture.md](game/architecture.md) | The programs, the folders, and where to look for something |
 | [system.md](game/system.md) | Boot, from level to level, the loop of a level, memory |
 | [gameplay.md](game/gameplay.md) | Game modes, a frame of play, checkpoints, hits |
@@ -34,6 +35,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [data-structures.md](game/data-structures.md) | The large records and their headers |
 | [mobys.md](game/mobys.md) | The objects of the game: the record, its flags, its states and its private data |
 | [hero.md](game/hero.md) | How the player works: one frame, states, jumps, water, ground |
+| [hero_motion.md](game/hero_motion.md) | How the hero moves: steering, slopes, ledges, wall jumps, joints, being hit |
 | [pvars.md](game/pvars.md) | The private data of each kind of moby, and where its struct is |
 | [moby-classes.md](game/moby-classes.md) | Every kind of object: its name, update function, levels, count, and struct |
 | [effects.md](game/effects.md) | Particles, explosions, trails, lights |

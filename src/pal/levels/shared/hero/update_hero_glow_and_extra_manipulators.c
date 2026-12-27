@@ -9,8 +9,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern unsigned char g_cheat_big_head_clank;
-extern float g_big_head_clank_scale SDATA(D_L00_001A7CF8);
-extern int g_frame_l00_counter;
+extern float g_hero_float_param_l00 SDATA(D_L00_001A7CF8);
+extern int g_level_frame_count_l00;
 extern VecQuad g_clank_blink_quaternions[4] SDATA(D_L00_001A7E60);
 extern VecQuad g_clank_blink_scales[4] SDATA(D_L00_001A7EA0);
 extern VecQuad g_clank_blink_translations[4] SDATA(D_L00_001A7EE0);
@@ -22,31 +22,33 @@ extern float g_clank_blink_blend_by_frame[22];
  * (src/overlays/shared/hero_idle_and_animation.c, GPL-3.0).
  */
 void UpdateHeroGlowAndExtraManipulators_pal(void) {
-    unsigned char *hero, *g, *g2;
+    Hero *hero;
+    Hero *g;
+    Hero *g2;
     Moby *object;
     int alpha, k, amp_int, red, blue, green, g_wave, r_wave, b_wave, period;
     float normalized, wave, amplitude;
     if (g_cheat_big_head_clank)
-        ApproachValue(&g_big_head_clank_scale, 1.8f, 0.05f);
+        ApproachValue(&g_hero_float_param_l00, 1.8f, 0.05f);
     else
-        ApproachValue(&g_big_head_clank_scale, 1.0f, 0.05f);
-    hero = (unsigned char *)&g_hero;
-    if ((unsigned int)(hero[0x22B4] - 1) < 2)
-        object = *(unsigned char **)(hero + 0x2290);
+        ApproachValue(&g_hero_float_param_l00, 1.0f, 0.05f);
+    hero = &g_hero;
+    if ((unsigned int)(hero->vehicle_mode - 1) < 2)
+        object = hero->moby;
     else {
-        if (*(short *)(hero + 0x24FC)) return;
-        object = *(unsigned char **)(hero + 0x1314);
+        if (hero->pack_disabled) return;
+        object = hero->items[3].moby2;
     }
     if (object == 0) return;
-    g = (unsigned char *)&g_hero;
+    g = &g_hero;
     object->flags |= MOBY_GLOWS;
     alpha = 128;
     green = 136;
     blue = 56;
-    if (*(int *)(g + 0x24CC) == 1) blue = green;
+    if (g->health.hp == 1) blue = green;
     period = 92;
     normalized = IntToFloat(period);
-    normalized = (float)(g_frame_l00_counter % period) / normalized;
+    normalized = (float)(g_level_frame_count_l00 % period) / normalized;
     normalized = normalized + normalized;
     normalized = normalized * PI;
     wave = FastSin(normalized + -PI);
@@ -59,14 +61,14 @@ void UpdateHeroGlowAndExtraManipulators_pal(void) {
     green = k + 160;
     r_wave = amp_int + 12;
     red = amp_int + 76;
-    if (*(short *)(g + 0x20E) != 0) {
+    if (g->hurt_glow_timer != 0) {
         float blend = 1.0f;
         int max = 33;
-        int age = *(short *)(g + 0x20E);
+        int age = g->hurt_glow_timer;
         if (max < age)
-            blend = IntToFloat(37 - *(short *)(g + 0x20E)) / IntToFloat(4);
-        if (*(short *)(g + 0x20E) < 17)
-            blend = IntToFloat(*(short *)(g + 0x20E)) / IntToFloat(17);
+            blend = IntToFloat(37 - g->hurt_glow_timer) / IntToFloat(4);
+        if (g->hurt_glow_timer < 17)
+            blend = IntToFloat(g->hurt_glow_timer) / IntToFloat(17);
         blue -= FloatToInt((float)b_wave * blend);
         green -= FloatToInt((float)g_wave * blend);
         red -= FloatToInt((float)r_wave * blend);
@@ -79,11 +81,11 @@ void UpdateHeroGlowAndExtraManipulators_pal(void) {
         color |= blue;
         object->glow_color = color;
     }
-    g2 = (unsigned char *)&g_hero;
-    if (g2[0x22B4] != 0 || *(int *)(g2 + 0x2294) == 124) return;
-    if (FastDecTimer((short *)(g2 + 0x118C)) && object->next_seq == 1) {
-        *(short *)(g2 + 0x118C) = math_random_int_range(42, 167);
-        *(short *)(g2 + 0x118E) = 1;
+    g2 = &g_hero;
+    if (g2->vehicle_mode != 0 || g2->state.current == 124) return;
+    if (FastDecTimer(&g2->clank_blink_delay) && object->next_seq == 1) {
+        g2->clank_blink_delay = math_random_int_range(42, 167);
+        g2->clank_blink_phase = 1;
     }
     if (g_hero.clank_blink_phase == 0) return;
     g_hero.clank_blink_phase++;
@@ -92,13 +94,13 @@ void UpdateHeroGlowAndExtraManipulators_pal(void) {
         int i;
         for (i = 0; i < 4; i++)
             if (g_hero.clank_manipulators[i].attached)
-                moby_detach_manipulator((char *)object, (char *)&g_hero.clank_manipulators[i]);
+                moby_detach_manipulator(object, &g_hero.clank_manipulators[i]);
     } else {
         int i, j;
         const VecQuad *scale = g_clank_blink_scales;
         for (i = 0; i < 4; scale++, i++) {
             if (!g_hero.clank_manipulators[i].attached) {
-                AttachManipulator(object, g_clank_blink_joints[i], (unsigned char *)&g_hero.clank_manipulators[i]);
+                AttachManipulator(object, g_clank_blink_joints[i], &g_hero.clank_manipulators[i]);
                 g_hero.clank_manipulators[i].absolute = 1;
                 qcopy(&g_hero.clank_manipulators[i].quat.q, &g_clank_blink_quaternions[i]);
                 qcopy(&g_hero.clank_manipulators[i].scale.q, scale);

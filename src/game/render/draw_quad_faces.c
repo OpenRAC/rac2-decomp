@@ -2,6 +2,7 @@
  * alone, and the second loop's table base uses the _1 alias so its %hi stays out of PRE. The initial
  * values fix the order and bucket count of the PRE expressions, which sets the two spill slots. */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,6 +10,7 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "structs/vector.h"
+#include "structs/gs_packet.h"
 #include <stddef.h>
 
 /* The private data of the object, as far as this file uses it. */
@@ -28,7 +30,7 @@ typedef struct {
     Vec4 matrix[4];
 } RenderPacket;
 
-extern Vec4 g_camera_eye_state;
+extern CameraSystem g_camera;
 extern long long g_screen_fade_texture_desc;
 extern int g_quad_packet_tag_bits_base __attribute__((sda));
 extern int g_quad_packet_tag_bits_mid_a __attribute__((sda));
@@ -72,7 +74,7 @@ void DrawQuadFaces(Moby *object)
 
     state = object->pvars;
     packet.tag[1] = g_screen_fade_texture_desc;
-    packet.tag[2] = 0xFF9000000260LL;
+    packet.tag[2] = GS_TEX1_SMOOTH;
     packet.tag[3] = (long long)g_quad_packet_tag_bits_base;
     packet.tag[3] |= (long long)g_quad_packet_tag_bits_mid_a << 2;
     packet.tag[3] |= (long long)g_quad_packet_tag_bits_mid_b << 4;
@@ -81,11 +83,11 @@ void DrawQuadFaces(Moby *object)
     packet.tag[0] = 0;
 
     moby_get_facing_direction(g_hero.motion.body_center, &up);
-    FastVecSub(&difference, &g_camera_eye_state, g_hero.motion.body_center);
-    vec_scale_to_length(&packet.matrix[0], &difference, 1.0f);
-    FastVecCross(&packet.matrix[1], &packet.matrix[0], &up);
+    FastVecSub(&difference, g_camera.pos, g_hero.motion.body_center);
+    vec_scale_to_length(packet.matrix, &difference, 1.0f);
+    FastVecCross(&packet.matrix[1], packet.matrix, &up);
     vec_scale_to_length(&packet.matrix[1], &packet.matrix[1], 1.0f);
-    FastVecCross(&packet.matrix[2], &packet.matrix[1], &packet.matrix[0]);
+    FastVecCross(&packet.matrix[2], &packet.matrix[1], packet.matrix);
     vec_scale_to_length(&difference, &difference, 2.0f);
     packet.matrix[3].f[0] = g_hero.motion.body_center[0] + difference.f[0];
     packet.matrix[3].f[1] = g_hero.motion.body_center[1] + difference.f[1];

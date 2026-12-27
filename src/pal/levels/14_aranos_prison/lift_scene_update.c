@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/player_stats.h"
+#include "structs/music.h"
 #include "units.h"
 #include "pal_frames.h"
 #include "structs/pad.h"
@@ -17,8 +20,8 @@
 
 /* lift_scene_update_pal, the PAL copy of lift_scene_update: the same C, where the fade length 0x7D
    becomes 0x68 and both timers take the 50 Hz scale, the fade timer first. */
-extern char *g_platform_projection_table __attribute__((sda));
-extern unsigned char *g_moby_l14_pool __attribute__((sda));
+extern Cuboid *g_cuboids_l14 __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 /* The 0x100-byte entity record, with only the fields this function uses. */
 typedef struct {
     char pad00[0x24];
@@ -32,15 +35,13 @@ typedef struct {
 extern int g_lift_l14_scene_flag;
 extern char g_lift_module_handler_arg[];
 extern u8 g_moby_group_flags[];
-extern char g_hero_position[];
 extern int g_current_map_index __attribute__((sda));
-extern int g_player_stats __attribute__((sda));
-extern int g_hero_mode_state __attribute__((sda));
-extern int g_lift_scene_mode __attribute__((sda));
-extern int g_lift_scene_count __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
+extern int g_current_game_mode_alt __attribute__((sda));
+extern int g_notice_style_l14 __attribute__((sda));
+extern int g_notice_owner_l14 __attribute__((sda));
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_help_unlocked_flags[] __attribute__((sda));
-extern short g_current_music_id[];
 extern u8 g_lift_scene_flag;
 
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
@@ -58,9 +59,9 @@ extern void snd_queue_level_jingle(char *);
 /* Runs the prison lift scene (PAL): sets up the checkpoint by progress, moves the hero through the lift, panel and guard stages, then fades the music and plays the end scene. */
 void lift_scene_update_pal(Moby *moby) {
     LiftSceneVars *state = moby->pvars;
-    unsigned char *lift = g_moby_l14_pool + state->lift * 256;
-    Moby *panel = g_moby_l14_pool + state->panel * 256;
-    Moby *guard = g_moby_l14_pool + state->guard * 256;
+    Moby *lift = &g_moby_pool_start_l14[state->lift];
+    Moby *panel = &g_moby_pool_start_l14[state->panel];
+    Moby *guard = &g_moby_pool_start_l14[state->guard];
     VecQuad pos;
 
     switch (moby->state) {
@@ -68,10 +69,10 @@ void lift_scene_update_pal(Moby *moby) {
         moby->update_dist = 0xFF;
         state->fade_length = 0x68;
         if (g_moby_group_flags[state->text5_c + g_current_map_index * 16] & 0x80) {
-            if (IsPointInCuboid(g_hero_position, state->enter_trigger)) {
-                hero_reset_position_and_direction_pal(g_platform_projection_table + state->door_camera * 128 + 0x30,
-                                  g_platform_projection_table + state->door_camera * 128 + 0x70, 0, 1);
-                *(short *)(g_hero_position + 0x247C) = 0;
+            if (IsPointInCuboid(g_hero.motion.pos, state->enter_trigger)) {
+                hero_reset_position_and_direction_pal(g_cuboids_l14[state->door_camera].position,
+                                  g_cuboids_l14[state->door_camera].rotation, 0, 1);
+                g_hero.pack_disabled = 0;
                 g_item_owned_flags[ITEM_HELI_PACK] = 1;
                 g_help_unlocked_flags[2] = 1;
                 g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
@@ -79,11 +80,11 @@ void lift_scene_update_pal(Moby *moby) {
             }
             if (g_moby_group_flags[state->zone60 + g_current_map_index * 16] & 0x80) {
                 moby_activate_group_entities(moby);
-                moby_set_flag_bit(g_moby_l14_pool + state->door * 256, 1);
+                moby_set_flag_bit(&g_moby_pool_start_l14[state->door], 1);
             }
             moby_set_state(moby, 7, -1);
         } else {
-            *(short *)(g_hero_position + 0x247C) = 1;
+            g_hero.pack_disabled = 1;
             g_item_owned_flags[ITEM_HELI_PACK] = 0;
             g_help_unlocked_flags[2] = 0;
             g_item_owned_flags[ITEM_THRUSTER_PACK] = 0;
@@ -104,20 +105,20 @@ void lift_scene_update_pal(Moby *moby) {
         }
         break;
     case 1:
-        if (IsPointInCuboid(g_hero_position, state->enter_trigger)) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->enter_trigger)) {
             level_l00_call_module_handler_with_arg_10((int)g_lift_module_handler_arg, 1);
-            g_lift_scene_mode = 2;
-            g_lift_scene_count = 8;
+            g_notice_style_l14 = 2;
+            g_notice_owner_l14 = 8;
             if (g_pad_state.pressed & PAD_TRIANGLE)
                 moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            Moby *liftNow = g_moby_l14_pool + state->lift * 256;
+            Moby *liftNow = &g_moby_pool_start_l14[state->lift];
             hero_reset_position_and_direction_pal(liftNow->position, liftNow->rot, 0x6F, 1);
             SetHeroMode_pal(1, 0x3F, liftNow);
-            if (g_current_music_id[0] != state->music7_c)
+            if (g_music_state.primary.track != state->music7_c)
                 script_queue_keyed_request(state->music7_c, state->music88);
         }
         part_update_slot_triggered_record_pal(moby);
@@ -134,11 +135,11 @@ void lift_scene_update_pal(Moby *moby) {
             hero_reset_carried_objects(0);
             hero_reset_position_and_direction_pal(moby->position, moby->rot, 0, 1);
             moby_activate_group_entities(moby);
-            g_hero.health.hp = g_player_stats;
-            if (g_current_music_id[0] != state->music80)
+            g_hero.health.hp = *(int *)g_player_stats.unk_000;
+            if (g_music_state.primary.track != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
-        if (lift_is_moving(g_moby_l14_pool + state->panel * 256)) {
+        if (lift_is_moving(&g_moby_pool_start_l14[state->panel])) {
             moby_mark_table_entry_flagged(state->text64);
             level_capture_checkpoint_state(guard->position, guard->rot);
             state->next_state = 4;
@@ -147,20 +148,20 @@ void lift_scene_update_pal(Moby *moby) {
         break;
     case 4:
         if (flag_set_first_pending(moby)) {
-            PrisonLiftEntity *beam;
+            Moby *beam;
             lift_request_start(panel);
             if (guard != 0 && guard->state != MOBY_FREE && guard->state != MOBY_DELETED)
                 DeleteMoby(guard);
-            beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
-            beam->target = 0;
+            beam = &g_moby_pool_start_l14[state->beam];
+            beam->collision = 0;
             beam->flags = (beam->flags | 0x41) & ~0x1000;
             hero_reset_position_and_direction_pal(guard->position, guard->rot, 0x6F, 1);
             SetHeroMode_pal(1, 0x3F, lift);
-            if (g_current_music_id[0] != state->music7_c)
+            if (g_music_state.primary.track != state->music7_c)
                 script_queue_keyed_request(state->music7_c, state->music88);
         }
         part_update_slot_triggered_record_pal(moby);
-        if (IsPointInCuboid(g_hero_position, state->exit_trigger)) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->exit_trigger)) {
             moby_mark_table_entry_flagged(state->text58);
             level_capture_checkpoint_state(&pos, panel->rot);
             state->next_state = 5;
@@ -169,29 +170,29 @@ void lift_scene_update_pal(Moby *moby) {
         break;
     case 5:
         if (flag_set_first_pending(moby)) {
-            PrisonLiftEntity *beam;
+            Moby *beam;
             DeleteMoby(lift);
-            beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
+            beam = &g_moby_pool_start_l14[state->beam];
             beam->flags = (beam->flags & ~0x41) | 0x1000;
-            beam->target = *(int *)(beam->info + 0x10);
-            qcopy(&pos, g_platform_projection_table + state->gate_camera * 128 + 0x30);
+            beam->collision = *(int *)((char *)beam->pclass + 0x10);
+            qcopy(&pos, g_cuboids_l14[state->gate_camera].position);
             if (g_hero.vehicle_mode == HERO_AS_CLANK)
                 hero_reset_carried_objects(0);
-            hero_reset_position_and_direction_pal(&pos, g_platform_projection_table + state->gate_camera * 128 + 0x70, 0, 1);
+            hero_reset_position_and_direction_pal(&pos, g_cuboids_l14[state->gate_camera].rotation, 0, 1);
             lift_set_moving_state(panel);
-            g_hero.health.hp = g_player_stats;
-            if (g_current_music_id[0] != state->music80)
+            g_hero.health.hp = *(int *)g_player_stats.unk_000;
+            if (g_music_state.primary.track != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
-        if (g_hero_mode_state != 2 && g_moby_l14_pool[state->switch_entity * 256 + 0x20] > 0x80) {
+        if (g_current_game_mode_alt != 2 && g_moby_pool_start_l14[state->switch_entity].state > 0x80) {
             moby_mark_table_entry_flagged(state->text5_c);
-            level_capture_checkpoint_state(g_platform_projection_table + state->door_camera * 128 + 0x30,
-                          g_platform_projection_table + state->door_camera * 128 + 0x70);
+            level_capture_checkpoint_state(g_cuboids_l14[state->door_camera].position,
+                          g_cuboids_l14[state->door_camera].rotation);
             g_item_owned_flags[ITEM_HELI_PACK] = 1;
             g_help_unlocked_flags[2] = 1;
             g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
             g_help_unlocked_flags[3] = 1;
-            *(short *)(g_hero_position + 0x247C) = 0;
+            g_hero.pack_disabled = 0;
             moby_set_state(moby, 7, -1);
         }
         break;
@@ -207,7 +208,7 @@ void lift_scene_update_pal(Moby *moby) {
     case 7:
         if (flag_set_first_pending(moby))
             state->frames = 0;
-        if (g_hero_mode_state != 2 && state->frames >= 6 && g_current_music_id[0] != state->music84)
+        if (g_current_game_mode_alt != 2 && state->frames >= 6 && g_music_state.primary.track != state->music84)
             script_queue_keyed_request(state->music84, state->music88);
         state->frames++;
         break;

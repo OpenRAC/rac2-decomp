@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -11,7 +12,7 @@
 
 
 /* The measured table step is 0x80 bytes; count is unspecified. */
-extern char *g_platform_projection_table __attribute__((sda));
+extern Cuboid *g_cuboids_l14 __attribute__((sda));
 
 /* Slides a platform toward its target height, moves whatever rides on it and keeps its motion sound playing. */
 void elevator_platform_move_to_target(Moby *self) {
@@ -20,7 +21,7 @@ void elevator_platform_move_to_target(Moby *self) {
     float target;
     int sound_slot;
     if (vars->goes_up)
-        target = *(float *)(((char (*)[0x80])g_platform_projection_table)[vars->cuboid_index] + 0x38);
+        target = *(float *)(((char (*)[0x80])g_cuboids_l14)[vars->cuboid_index] + 0x38);
     else
         target = vars->original_height;
     math_step_value_toward_target(&self->position[2], &vars->speed, target,

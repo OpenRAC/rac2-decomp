@@ -1,8 +1,10 @@
+#include "names.h"
 /* UpdateTargetedHeroLauncher_pal, the PAL copy of UpdateTargetedHeroLauncher: the same C, where 0.00027777778f becomes
    0.00040000002f, the timer 10 becomes 8, the limit 1080 becomes 900, the callees take their PAL names, and
    g_frame_counter is read through the 50 Hz scale PAL_FRAMES(x) and without $gp. */
 /* Update the launch target, hero motion, fade state, tutorial and looping sound. */
 #include "common.h"
+#include "globals/cam_override_slots.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -22,14 +24,14 @@ extern UsageStat g_subtitle_history[];
 extern u32 g_current_map_index[] __attribute__((sda));
 extern u32 level_gp SDATA(D_001A79F0);
 extern u32 g_frame_counter[] __attribute__((sda));
-extern int g_snivelak_state[] __attribute__((sda));
+extern int g_current_game_mode_l16[] __attribute__((sda));
 extern float g_hero_speed_param_a[] __attribute__((sda));
 extern float launch_gp SDATA(D_L16_001A7CD8);
 extern float g_hero_speed_param_b[] __attribute__((sda));
-extern u32 g_frame_l16_counter __attribute__((sda));
-extern u8 (*g_moby_instance_table[])[256] __attribute__((sda));
+extern u32 g_level_frame_count_l16 __attribute__((sda));
+extern u8 (*g_moby_pool_start_l16[])[256] __attribute__((sda));
 extern u8 (*objects_gp)[256] SDATA(D_L16_001B2B1C);
-extern u8 (*g_beam_definition_table)[128] __attribute__((sda));
+extern u8 (*g_cuboids_l16)[128] __attribute__((sda));
 extern float g_effect_float_param __attribute__((sda));
 extern float g_effect_field_a __attribute__((sda)),g_effect_field_b __attribute__((sda));
 extern float g_effect_angle_degrees __attribute__((sda));
@@ -44,14 +46,14 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
     float difference[4],value,distance,rate,multiplier;
     LaunchState *state=object->pvars;
     u8 *target;
-    PoolRecord64 *effect;
+    CamOverrideSlots *effect;
     int handle;
-    if (g_snivelak_state[0]==2) return;
+    if (g_current_game_mode_l16[0]==2) return;
     switch (object->state) {
     case 0:
         if (level_gp==16) g_hero_speed_param_b[0]=g_effect_float_param;
         if (state->target_index!=-1) {
-            target=(u8 *)((state->target_index<<7)+(u32)g_beam_definition_table);
+            target=(u8 *)((state->target_index<<7)+(u32)g_cuboids_l16);
             object->rot[2]=fast_arc_tan(object->position[0]-*(float *)((u8 *)target + 0x30),object->position[1]-*(float *)((u8 *)target + 0x34));
         } else {
             if (state->object_index==-1) { DeleteMoby(object); return; }
@@ -72,7 +74,7 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
         if (g_hero.state.current==HERO_STATE_BOUNCE_JUMP) {
             if (g_hero.ground_moby==object && g_hero.motion.velocity[2]>0.0f) {
                 multiplier=0.5f;
-                PlayMobySound(1,0,(char *)object);
+                PlayMobySound(1,0,object);
                 if (g_current_map_index[0]==LEVEL_SNIVELAK) multiplier=0.3f;
                 distance=vec_distance_xy(g_hero.motion.pos,state->position);
                 rate=g_hero_speed_param_b[0]*(distance*PAL_ACCEL(PER_SEC_SQ(1)))*multiplier/g_hero_speed_param_a[0];
@@ -84,7 +86,7 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
                 state->rate=rate;
                 moby_set_state(object,2,-1);
             }
-        } else if ((g_frame_l16_counter&15)==(((s32)object>>8)&15)) {
+        } else if ((g_level_frame_count_l16&15)==(((s32)object>>8)&15)) {
             if (state->object_index!=-1 && (*(u16 *)(objects_gp[state->object_index]+0x34)&1)) moby_set_state(object,3,-1);
         }
         break;
@@ -107,11 +109,11 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
             g_hero.invulnerable_frames=8;
             if (g_current_map_index[0]==LEVEL_SMOLG && !state->active) {
                 effect=cam_alloc_override_slot_pal(5);
-                state->effect=effect;
+                state->effect=(PoolRecord64 *)effect;
                 if (effect) {
                     state->active=1;
-                    qcopy(effect->pad32,&g_effect_quad_pad);
-                    effect->f0=g_effect_field_a;
+                    qcopy((unsigned char *)((u8 *)effect + 0x20),&g_effect_quad_pad);
+                    effect->unk_000=g_effect_field_a;
                     state->effect->f4=g_effect_field_b;
                     state->effect->f12=g_effect_angle_degrees*DEG(1);
                     state->effect->f30=1;
@@ -121,14 +123,14 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
         } else {
             if (state->active) {
                 state->effect->f26=0;
-                cam_end_override((u8 *)state->effect);
+                cam_end_override(state->effect);
                 state->active=0;
             }
             moby_set_state(object,1,-1);
         }
         break;
     case 3: {
-        u8 *fade_target=g_moby_instance_table[0][state->object_index];
+        u8 *fade_target=g_moby_pool_start_l16[0][state->object_index];
         if ((*(u16 *)(fade_target+0x34)&1)) {
             if (object->alpha) {
                 object->collision=0;
@@ -156,14 +158,14 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
         } else {
             g_subtitle_history[99].count++;
             if (g_subtitle_history[99].last_time<PAL_FRAMES(g_frame_counter[0])) g_subtitle_history[99].last_time=PAL_FRAMES(g_frame_counter[0]);
-            g_subtitle_history[99].level_mask=(g_subtitle_history[99].level_mask|(1U<<g_current_map_index[0]))|0x80000000U;
+            g_subtitle_history[99].level_mask=(g_subtitle_history[99].level_mask|(1<<g_current_map_index[0]))|0x80000000;
         }
     }
     if (object->state==2) g_subtitle_history[99].count=-1;
     if (((object->flags^1)&1) && object->collision!=0) {
         VoicePoolRow *sound = VOICE_ROW(state->sound);
         if ((u8 *)sound->voice.moby==object && sound->voice.state) return;
-        state->sound=PlayMobySound(0,4,(char *)object);
+        state->sound=PlayMobySound(0,4,object);
         return;
     }
     handle=state->sound;

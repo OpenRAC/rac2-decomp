@@ -2,6 +2,7 @@
    the emit timer, and the closing state clears flags ahead of requested. */
 #include "common.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/gameplay.h"
@@ -53,7 +54,7 @@ extern void DrawFadingField(char *self);
 extern void part_l14_spawn_flash(void *);
 
 /* The level's entity array, read as a bare symbol (lui/lw) as in the level's other units. */
-extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));
+extern unsigned char *g_moby_pool_start_l14[3] __attribute__((sda));
 extern int g_emitter_color_blue __attribute__((sda));
 extern int g_emitter_color_green __attribute__((sda));
 extern int g_emitter_color_red __attribute__((sda));
@@ -77,7 +78,7 @@ void prison_energy_field_update_pal(FieldMob *self) {
         get_moby_color(self, &red, &green, &blue);
         state->color = (long long)(int)(0x80000000 + (blue << 16) + (green << 8)) + red;
         if (state->mobIndex != -1) {
-            state->linked = D_L14_001B259C_base[0] + (state->mobIndex << 8);
+            state->linked = g_moby_pool_start_l14[0] + (state->mobIndex << 8);
         } else {
             state->linked = 0;
         }
@@ -113,7 +114,7 @@ void prison_energy_field_update_pal(FieldMob *self) {
         moby_copy_pos_rot(self, a, b);
         moby_rebuild_matrix_scaled(self);
         moby_record_ride(self, a, b);
-        gfx_add_draw_callback_third(DrawFadingField, (char *)self);
+        gfx_add_draw_callback_third(DrawFadingField, self);
         break;
     case 1:
         if (flag_set_first_pending(self)) {
@@ -146,7 +147,7 @@ void prison_energy_field_update_pal(FieldMob *self) {
         moby_copy_pos_rot(self, a, b);
         moby_rebuild_matrix_scaled(self);
         moby_record_ride(self, a, b);
-        gfx_add_draw_callback_third(DrawFadingField, (char *)self);
+        gfx_add_draw_callback_third(DrawFadingField, self);
         break;
     case 3:
         if (flag_set_first_pending(self)) {
@@ -161,7 +162,7 @@ void prison_energy_field_update_pal(FieldMob *self) {
         }
         if ((hero_is_current_selected_id(self) && !state->contact) || (g_hero.wall_moby == self && state->contact)) {
             linked_moby = state->linked;
-            if (linked_moby != 0 && linked_moby->oclass == 0xAFE) {
+            if (linked_moby != 0 && linked_moby->oclass == MOBY_CLASS_PRISON_ENERGY_FIELD) {
                 *(int *)(linked_moby->pvars + 0x80) = 1;
             }
         }

@@ -35,15 +35,15 @@ void destructible_smoke_burst_update_pal(Moby *moby)
         break;
     case 1:
         FastVecScale(position,position,moby->scale);
-        state->child=(int)part_spawn_object_following_effect(position,moby,0x28202080u,-1,1,2,0,0x60,moby->scale*3780000.0f,0.75f);
-        if(moby_get_hit(moby,0x4010000u,0)!=0 && state->unk_00==0) moby_set_state((unsigned char *)moby,2,-1);
+        state->child=(int)part_spawn_object_following_effect(position,moby,0x28202080,-1,1,2,0,0x60,moby->scale*3780000.0f,0.75f);
+        if(moby_get_hit(moby,0x4010000,0)!=0 && state->unk_00==0) moby_set_state((unsigned char *)moby,2,-1);
         moby->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby,g_destructible_smoke_params_c,g_destructible_smoke_params_b,g_destructible_smoke_params_a,0xffff,0,g_destructible_smoke_group_bit,0,0xffff,0xff,0);
         part_l00_spawn_spark_burst_pal(moby,position,0.2f,velocity,PAL_SPEED(PER_SEC(7)),40,1,1.0f,5.0f,1.0f);
         *(VecQuad *)zero=0;
-        vec_local_offset_to_world(moby,(char *)position,13.0f,0.0f,14.0f);
+        vec_local_offset_to_world(moby,position,13.0f,0.0f,14.0f);
         SpawnExplosionEffects_pal(moby,zero,position,0.0f,0.0f,10,3,5,0.0f,-1,1.0f,9.0f,0.75f,0.0f,0,0,-1,0,0x810001);
         if(state->child!=0) part_kill((void *)state->child);
         moby_l00_spawn_child(moby,0x10f2,0);

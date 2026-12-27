@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -12,9 +13,9 @@
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 
-extern DL11001b359cGp *g_moby_l11_table __attribute__((section(".sdata")));
+extern DL11001b359cGp *g_moby_pool_start_l11 __attribute__((section(".sdata")));
 extern DL11001b359cGp *g_moby_l11_table_gp SDATA(D_L11_001B359C);
-extern u8 *g_path_l11_table[];
+extern LevelPath *g_paths_l11[];
 extern float g_ribbon_scale_target_a __attribute__((sda)), g_ribbon_scale_target_b __attribute__((sda));
 extern float g_ribbon_scale_approach_rate __attribute__((sda)), g_ribbon_phase_speed __attribute__((sda));
 /* Opens, resizes and closes the ribbon effect by easing its scale over time. */
@@ -26,15 +27,16 @@ void joba_update_ribbon_scale(Moby *moby)
     switch (state->crowd_mood) {
     case 1: {
         int i;
-        u8 *dst, *src;
-        set_identity_rotation_rows(&g_moby_l11_table[state->center_moby].rest[138]);
+        LevelPath *dst;
+        LevelPath *src;
+        set_identity_rotation_rows(&g_moby_pool_start_l11[state->center_moby].rest[138]);
         previous=1.0f;
-        dst=g_path_l11_table[state->area_path];
-        src=g_path_l11_table[state->source_path];
-        for(i=0;i<*(int *)dst;i++) qcopy_nc(dst+16+i*16,src+16+i*16);
-        g_moby_l11_table[state->center_moby].flags&=0xfffe;
-        g_moby_l11_table[state->center_moby].enabled=1;
-        g_moby_l11_table[state->center_moby].mask=255;
+        dst=(unsigned char *)g_paths_l11[state->area_path];
+        src=(unsigned char *)g_paths_l11[state->source_path];
+        for(i=0;i<dst->count;i++) qcopy_nc(&dst->points[i],&src->points[i]);
+        g_moby_pool_start_l11[state->center_moby].flags&=0xfffe;
+        g_moby_pool_start_l11[state->center_moby].enabled=1;
+        g_moby_pool_start_l11[state->center_moby].mask=255;
         state->previous=g_ribbon_scale_target_a;
         state->ribbon_level=0.5f;
         state->crowd_mood=2;
@@ -55,29 +57,30 @@ void joba_update_ribbon_scale(Moby *moby)
         break;
     case 5:
         state->previous=g_ribbon_scale_target_a;
-        g_moby_l11_table[state->center_moby].flags|=1;
-        g_moby_l11_table[state->center_moby].enabled=0;
+        g_moby_pool_start_l11[state->center_moby].flags|=1;
+        g_moby_pool_start_l11[state->center_moby].enabled=0;
         state->crowd_mood=0;
         break;
     }
     if (previous != state->previous) {
         int i;
-        u8 *dst, *vertex;
-        dst=g_path_l11_table[state->area_path];
-        for (i=0;i<*(int *)dst;i++) {
-            vertex=dst+16+i*16;
-            FastVecSub(vector,vertex,g_moby_l11_table[state->center_moby].position);
+        LevelPath *dst;
+        u8 *vertex;
+        dst=(unsigned char *)g_paths_l11[state->area_path];
+        for (i=0;i<dst->count;i++) {
+            vertex=(unsigned char *)&dst->points[i];
+            FastVecSub(vector,vertex,g_moby_pool_start_l11[state->center_moby].position);
             FastVecScale(vector,vector,state->previous/previous);
-            FastVecAdd(vertex,g_moby_l11_table[state->center_moby].position,vector);
-            *(float *)(vertex + 8)=g_moby_l11_table[state->center_moby].position[2];
+            FastVecAdd(vertex,g_moby_pool_start_l11[state->center_moby].position,vector);
+            *(float *)(vertex + 8)=g_moby_pool_start_l11[state->center_moby].position[2];
         }
-        vec_scale_to_length(&g_moby_l11_table[state->center_moby].rest[138],&g_moby_l11_table[state->center_moby].rest[138],state->previous);
-        vec_scale_to_length(&g_moby_l11_table[state->center_moby].rest[154],&g_moby_l11_table[state->center_moby].rest[154],state->previous);
+        vec_scale_to_length(&g_moby_pool_start_l11[state->center_moby].rest[138],&g_moby_pool_start_l11[state->center_moby].rest[138],state->previous);
+        vec_scale_to_length(&g_moby_pool_start_l11[state->center_moby].rest[154],&g_moby_pool_start_l11[state->center_moby].rest[154],state->previous);
     }
     if (state->crowd_mood==2) {
         int i = 0;
         float *phase = &state->ribbon_phase;
-        float *weight = (float *)state->weights;
+        float *weight = state->weights;
         for(;i<2;i++) {
             float *phase_row = phase + i;
             *phase_row+=g_ribbon_phase_speed*0.016666668f;

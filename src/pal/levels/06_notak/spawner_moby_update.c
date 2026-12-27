@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -37,15 +40,15 @@ typedef struct SpawnerMobyUpdate2Vars {
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void spawner_update_damage_timer_pal(char *, char *);
 extern int flock_count_members_find_free(void *, void *);
-extern char *g_path_list[];
-extern char *g_region_table __attribute__((sda));
-extern int g_game_l06_frame_counter __attribute__((sda));
-extern Vector g_hero_l06_position;
-extern char g_effect_vector[] MACRO_ADDR;
+extern LevelPath *g_paths_l06[];
+extern Cuboid *g_cuboids_l06 __attribute__((sda));
+extern int g_level_frame_count_l06 __attribute__((sda));
+extern CameraSystem g_camera_l06;
+extern Vec4 g_zero_vector_l06 MACRO_ADDR;
 extern char *flock_create_member_pal(void *, void *, void *, int, int);
 extern void *part_spawn_flying_fragment(void *, int, void *, void *, int, int, float, void *, void *, void *);
 
-/* regions[] holds indices into the 0x80-byte region table at g_region_table,
+/* regions[] holds indices into the 0x80-byte region table at g_cuboids_l06,
  * -1 for an empty slot. */
 typedef struct {
     char pad[0x90];
@@ -57,12 +60,12 @@ typedef struct {
 void spawner_moby_update_pal(Moby *moby)
 {
     Vector point, delta, origin, step;
-    char *region;
+    Cuboid *region;
     void *anchor;
     int has_anchor;
     char *path_points;
     int path_count;
-    char *path;
+    LevelPath *path;
     Moby *target;
     int first;
     SpawnerMobyUpdate2Vars *state = moby->pvars;
@@ -71,7 +74,7 @@ void spawner_moby_update_pal(Moby *moby)
     switch (moby->state) {
     case 0: {
         char *child;
-        if (g_game_l06_frame_counter) {
+        if (g_level_frame_count_l06) {
             child = 0;
             while (!GetFirstMobyInGroup(&child, state->group, 0, 0))
                 DeleteMoby(child);
@@ -93,9 +96,9 @@ void spawner_moby_update_pal(Moby *moby)
                 has_anchor = 1;
             }
             if (state->unk_78 != -1) {
-                path = g_path_list[state->unk_78];
-                path_points = path + 0x10;
-                path_count = *(int *)path;
+                path = g_paths_l06[state->unk_78];
+                path_points = path->points;
+                path_count = path->count;
             }
             FindHeroOrMobyTarget(moby, state->unk_F0, anchor, has_anchor,
                              path_points, path_count,
@@ -123,8 +126,8 @@ void spawner_moby_update_pal(Moby *moby)
                 for (i = 0; i < 4; i++) {
                     int index = ((int *)((char *)state + 0x90))[i];
                     if (index != -1) {
-                        char *candidate = g_region_table + index * 0x80;
-                        float current = fast_vec_dist((*(Vector *)g_hero.motion.pos), candidate + 0x30);
+                        Cuboid *candidate = &g_cuboids_l06[index];
+                        float current = fast_vec_dist((*(Vector *)g_hero.motion.pos), candidate->position);
                         if (current < nearest) {
                             region = candidate;
                             nearest = current;
@@ -140,7 +143,7 @@ void spawner_moby_update_pal(Moby *moby)
                         vec_scale_to_length(point, point, 3.0f);
                     FastVecAdd(point, point, moby->position);
                 } else {
-                    qcopy(point, region + 0x30);
+                    qcopy(point, region->position);
                 }
             } else {
                 int i;
@@ -151,7 +154,7 @@ void spawner_moby_update_pal(Moby *moby)
                 for (i = 0; i < 4; i++) {
                     int k = (i + first) % 4;
                     if (((SpawnerSlots *)state)->regions[k] != -1) {
-                        region = g_region_table + ((SpawnerSlots *)state)->regions[k] * 0x80;
+                        region = &g_cuboids_l06[((SpawnerSlots *)state)->regions[k]];
                         break;
                     }
                 }
@@ -162,13 +165,13 @@ void spawner_moby_update_pal(Moby *moby)
                     math_random_planar_offset(point, radius);
                     FastVecAdd(point, point, moby->position);
                 } else {
-                    qcopy(point, region + 0x30);
+                    qcopy(point, region->position);
                 }
             }
             if (region) {
                 FastVecScale(delta, region, math_random_float_range(-1.0f, 1.0f));
                 FastVecAdd(point, point, delta);
-                FastVecScale(delta, region + 0x10, math_random_float_range(-1.0f, 1.0f));
+                FastVecScale(delta, region->axes[1], math_random_float_range(-1.0f, 1.0f));
                 FastVecAdd(point, point, delta);
             }
             {
@@ -199,15 +202,15 @@ void spawner_moby_update_pal(Moby *moby)
                       0x810001);
         snd_play_from_class_bank(1, 0, moby, 0x75D);
         part_spawn_flying_fragment(moby, 0x6C5, moby->position, moby->rot, 0, 0, 0.0f,
-                          g_effect_vector, g_effect_vector, g_effect_vector);
+                          &g_zero_vector_l06, &g_zero_vector_l06, &g_zero_vector_l06);
         part_spawn_flying_fragment(moby, 0x6C6, moby->position, moby->rot, 0, 0, 0.0f,
-                          g_effect_vector, g_effect_vector, g_effect_vector);
+                          &g_zero_vector_l06, &g_zero_vector_l06, &g_zero_vector_l06);
         part_spawn_flying_fragment(moby, 0x6C7, moby->position, moby->rot, 0, 0, 0.0f,
-                          g_effect_vector, g_effect_vector, g_effect_vector);
+                          &g_zero_vector_l06, &g_zero_vector_l06, &g_zero_vector_l06);
         DeleteMoby(moby);
         return;
     }
-    if (moby->in_view && fast_vec_dist(moby->position, g_hero_l06_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l06.pos) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 0x16;
     }

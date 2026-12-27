@@ -8,6 +8,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "structs/gs_packet.h"
 
 typedef struct {
     Vec4 point[4];
@@ -81,7 +82,7 @@ void DrawAnimatedEffectQuads_pal(u8 *object)
     qcopy(&frame[3],object+0x10);
     for(k=0;k<4;k++) {
         packet[k].texture=GetEffectTextureDescriptor(g_teleporter_effect_texture_id);
-        packet[k].setup=0xFF9000000260ULL;
+        packet[k].setup=GS_TEX1_SMOOTH;
         packet[k].reserved=0;
         packet[k].state=GsAlpha(g_teleporter_effect_blend_a,g_teleporter_effect_blend_b,g_teleporter_effect_blend_c,g_teleporter_effect_blend_d,0x80);
     }

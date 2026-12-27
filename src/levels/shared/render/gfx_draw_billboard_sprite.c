@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -13,7 +14,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern char g_camera_l04_position[];
+extern CameraSystem g_camera_l04;
 /* Draws a flat glowing sprite that faces the camera at a position. It can be turned by an angle and squashed. */
 void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, int flags, float scale, float size, float angle, float skew)
 {
@@ -47,7 +48,7 @@ void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, in
         }
     }
     qcopy(transform[3], position);
-    FastVecSub(transform[0], g_camera_l04_position, transform[3]);
+    FastVecSub(transform[0], g_camera_l04.pos, transform[3]);
     vec_scale_to_length(transform[0], transform[0], 1.0f);
     FastVecCross(transform[1], transform[0], g_hero.gravity_dir);
     vec_scale_to_length(transform[1], transform[1], 1.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "pvars/security_robot.h"
 #include "structs/moby.h"
@@ -20,7 +21,7 @@ extern void part_spawn_masked_debris(char *a0, int a1, void *a2, float f12, floa
 void security_robot_kill_us2(Moby *object, int skip_fade, int reset_now)
 {
     SecurityRobotVars *state = object->pvars;
-    char *rig;
+    Manipulator *rig;
     VecQuad vec;
     float epsilon;
 
@@ -43,14 +44,14 @@ void security_robot_kill_us2(Moby *object, int skip_fade, int reset_now)
         state->part_2B0.scale.f[1] = epsilon;
         state->part_2B0.scale.f[0] = epsilon;
         vec_random_direction((char *)&vec, 1.0f / 60.0f, PER_SEC(3));
-        part_spawn_masked_debris(object, 0x20, (char *)&vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+        part_spawn_masked_debris(object, 0x20, &vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     object->collision = 0;
     object->flags &= ~MOBY_IS_TARGET;
     if (skip_fade == 0)
         moby_set_anim_type_three(object, 0, -1);
     if (reset_now == 0)
-        part_queue_moby_for_glow(object, 0, (char *)security_robot_deactivate);
+        part_queue_moby_for_glow(object, 0, security_robot_deactivate);
     else
         security_robot_deactivate(object);
 }

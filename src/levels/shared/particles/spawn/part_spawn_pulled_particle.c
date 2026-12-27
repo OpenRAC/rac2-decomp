@@ -1,3 +1,4 @@
+#include "names.h"
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
 #include "common.h"
 #include "structs/particle.h"
@@ -6,8 +7,8 @@
 #include "vector_math.h"
 
 
-extern u8 *g_pulled_particle_bytes; /* the pictures */
-extern float g_camera_position_vec[];
+extern u8 *g_part_tex_flash_puffs_table_l00; /* the pictures */
+extern Vec4 g_camera_eye_alt;
 
 /* Spawns a particle 0.9 nearer to the camera, which starts to move and change after a delay. turn is 0 for a quarter
    turn, 1 for 0x5A, 2 for random. Sizes are parts of PARTICLE_SIZE_ONE. */
@@ -27,7 +28,7 @@ Particle *part_spawn_pulled_particle(float end_size, float start_size, VecQuad *
         particle->blend = PARTICLE_ADDS;
         particle->draw_range = PARTICLE_DRAW_RANGE(0.1f, 2);
         particle->shape = 0;
-        particle->texture = g_pulled_particle_bytes[picture];
+        particle->texture = g_part_tex_flash_puffs_table_l00[picture];
         particle->timer = life;
         particle->size = end_size * PARTICLE_SIZE_ONE;
         if (turn == 0) {
@@ -51,7 +52,7 @@ Particle *part_spawn_pulled_particle(float end_size, float start_size, VecQuad *
             velocity_out[1] = velocity[1];
             velocity_out[2] = velocity[2];
         }
-        FastVecSub(to_camera, g_camera_position_vec, particle->position);
+        FastVecSub(to_camera, &g_camera_eye_alt, particle->position);
         vec_scale_to_length(to_camera, to_camera, 0.9f);
         FastVecAdd(particle->position, particle->position, to_camera);
     }

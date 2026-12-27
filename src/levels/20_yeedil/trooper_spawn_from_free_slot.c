@@ -7,22 +7,22 @@
 /* This unit is built with -G8: trooper_spawn_from_free_slot needs the -G8 profile. In a -G0 unit
    the loop's copies of the group index and the entry address are allocated to other
    registers (as in trooper_legs_destroy_group). It does not share moby_set_scaled_speed_capped.c, which
-   declares g_group_l20_id_lists and g_group_l20_member_table as char tables.
+   declares g_moby_group_lists_l20 and g_moby_pool_start_l20 as char tables.
 
    The objects are typed as a struct, so the store to found->parent cannot alias the
    scalar globals: loop.c hoists the table-base load and the in-loop re-test of
-   g_group_count, and cse2 folds the hoisted re-test into the retail's
+   g_moby_group_count_l20, and cse2 folds the hoisted re-test into the retail's
    `daddu $t1,$zero,$zero` + `bnez $t1`. The clear of the 16-byte buffer is qzero, which
    puts the `sq $zero` first after the found test, as in the retail. */
 
 
 /* The level's object table: 0x100 bytes per object. */
 
-extern unsigned short *g_group_l20_id_lists[];
+extern unsigned short *g_moby_group_lists_l20[];
 
-extern int g_group_count;
+extern int g_moby_group_count_l20;
 
-extern Moby *g_group_l20_member_table;
+extern Moby *g_moby_pool_start_l20;
 
 
 extern int trooper_init_spawned(void *, const void *, void *);
@@ -32,12 +32,12 @@ extern int trooper_init_spawned(void *, const void *, void *);
    sets it up at pos; returns it, or 0 if there is none or the setup fails. */
 Moby *trooper_spawn_from_free_slot(void *parent, int group, const float *pos) {
     Moby *found = 0;
-    unsigned short *p = g_group_l20_id_lists[group];
+    unsigned short *p = g_moby_group_lists_l20[group];
     Moby *obj;
 
-    if ((group & 0xFF) == 0xFF || g_group_count < group || p == 0) goto end;
+    if ((group & 0xFF) == 0xFF || g_moby_group_count_l20 < group || p == 0) goto end;
     for (;;) {
-        obj = &g_group_l20_member_table[*p & 0x7FFF];
+        obj = &g_moby_pool_start_l20[*p & 0x7FFF];
 
         if (obj == 0) {
             goto end;
@@ -48,11 +48,11 @@ Moby *trooper_spawn_from_free_slot(void *parent, int group, const float *pos) {
             goto end;
         }
         p++;
-        if ((group & 0xFF) == 0xFF || g_group_count < group || p == 0) goto end;
+        if ((group & 0xFF) == 0xFF || g_moby_group_count_l20 < group || p == 0) goto end;
         if ((short)p[-1] >= 0) {
             continue;
         }
-        if (p == g_group_l20_id_lists[group]) {
+        if (p == g_moby_group_lists_l20[group]) {
             continue;
         }
         break;

@@ -7,7 +7,7 @@
 #include "vector_math.h"
 
 extern ShipItem g_ship_items_l10[];
-extern int g_mission_state[];
+extern int g_level_challenge_state_l10[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_map_play_counts[];
 extern void moby_spawn_and_count(char *);
@@ -29,24 +29,24 @@ void cloud_drop_reward(Moby *object, int bonus)
             if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto ordinary;
             space_pickup_spawn(object);
-            g_mission_state[24]++;
-            g_mission_state[28]++;
+            g_level_challenge_state_l10[24]++;
+            g_level_challenge_state_l10[28]++;
             break;
         case 5:
             slot = ship_item_get_owned_level(SHIP_ITEM_TORPEDO);
             if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_a(object);
-            g_mission_state[26]++;
-            g_mission_state[28]++;
+            g_level_challenge_state_l10[26]++;
+            g_level_challenge_state_l10[28]++;
             break;
         case 6:
             slot = ship_item_get_owned_level(SHIP_ITEM_MINE);
             if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_b(object);
-            g_mission_state[22]++;
-            g_mission_state[28]++;
+            g_level_challenge_state_l10[22]++;
+            g_level_challenge_state_l10[28]++;
             break;
         case 7:
             slot = ship_item_get_owned_level(SHIP_ITEM_NUKE);
@@ -57,14 +57,14 @@ void cloud_drop_reward(Moby *object, int bonus)
                 break;
             }
             moby_spawn_class_c(object);
-            g_mission_state[27]++;
-            g_mission_state[28]++;
+            g_level_challenge_state_l10[27]++;
+            g_level_challenge_state_l10[28]++;
             break;
         default:
         ordinary:
             pickup_spawn_homing(object);
-            g_mission_state[23]++;
-            g_mission_state[28]++;
+            g_level_challenge_state_l10[23]++;
+            g_level_challenge_state_l10[28]++;
             break;
         }
     }
@@ -74,8 +74,8 @@ void cloud_drop_reward(Moby *object, int bonus)
             chance = 11;
         if (chance >= math_random_int_below(100)) {
             space_pickup_spawn(object);
-            g_mission_state[24]++;
-            g_mission_state[28]++;
+            g_level_challenge_state_l10[24]++;
+            g_level_challenge_state_l10[28]++;
         }
     }
 }

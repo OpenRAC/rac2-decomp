@@ -4,7 +4,7 @@
 /* Converts the three tfrag LOD distances to fixed point and builds the 4x4 blend matrix
    that fades between them (rac1's set_tfrag_dists). Retail compiles this with -g (the
    nop pairs before div.s). */
-extern float g_lod_range_scales[3];
+extern float g_tfrag_scale_params[3];
 extern int g_lod_range_fixed[3];
 extern float g_range_scale[];
 extern float g_projection_matrix[4][4];
@@ -14,12 +14,12 @@ void SetTfragDists(void)
 {
     float scaled_far_range, scaled_middle_range, scaled_near_range, ab, bc;
 
-    g_lod_range_fixed[0] = FloatToInt(g_lod_range_scales[0] * 1024.0f);
-    g_lod_range_fixed[1] = FloatToInt(g_lod_range_scales[1] * 1024.0f);
-    g_lod_range_fixed[2] = FloatToInt(g_lod_range_scales[2] * 1024.0f);
-    scaled_far_range = g_lod_range_scales[0] * g_range_scale[0];
-    scaled_middle_range = g_lod_range_scales[1] * g_range_scale[0];
-    scaled_near_range = g_lod_range_scales[2] * g_range_scale[0];
+    g_lod_range_fixed[0] = FloatToInt(g_tfrag_scale_params[0] * 1024.0f);
+    g_lod_range_fixed[1] = FloatToInt(g_tfrag_scale_params[1] * 1024.0f);
+    g_lod_range_fixed[2] = FloatToInt(g_tfrag_scale_params[2] * 1024.0f);
+    scaled_far_range = g_tfrag_scale_params[0] * g_range_scale[0];
+    scaled_middle_range = g_tfrag_scale_params[1] * g_range_scale[0];
+    scaled_near_range = g_tfrag_scale_params[2] * g_range_scale[0];
     ab = 1.0f / (scaled_far_range - scaled_middle_range);
     bc = 1.0f / (scaled_middle_range - scaled_near_range);
     FastMemZero16(g_projection_matrix, 0x40);

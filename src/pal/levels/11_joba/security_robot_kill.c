@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -22,7 +23,7 @@ void security_robot_deactivate(char *a0);
 void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
 {
     SecurityRobotVars *state = object->pvars;
-    char *rig;
+    Manipulator *rig;
     VecQuad vector;
     float rig_scale;
 
@@ -45,14 +46,14 @@ void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
         state->part_2B0.scale.f[1] = rig_scale;
         state->part_2B0.scale.f[0] = rig_scale;
         vec_random_direction((char *)&vector, 0.020000001f, 0.060000002f);
-        part_spawn_masked_debris_pal(object, 0x20, (char *)&vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+        part_spawn_masked_debris_pal(object, 0x20, &vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     object->flags &= ~MOBY_IS_TARGET;
     object->collision = 0;
     if (skip_anim == 0)
         moby_set_anim_type_three_pal(object, 0, -1);
     if (deactivate_now == 0)
-        part_queue_moby_for_glow(object, 0, (char *)security_robot_deactivate);
+        part_queue_moby_for_glow(object, 0, security_robot_deactivate);
     else
         security_robot_deactivate(object);
 }

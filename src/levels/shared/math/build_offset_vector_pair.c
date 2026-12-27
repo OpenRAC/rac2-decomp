@@ -6,13 +6,13 @@
 #include "game/collision.h"
 
 
-extern int g_hero_locked_flag __attribute__((sda));
+extern int g_spherical_world_l00 __attribute__((sda));
 
 /* Builds two points offset from the hero's position, first_height and second_height units up.
    With mode set they are measured along the hero's up axis (the surface's when the hero is
    locked to it) and a collision helper then adjusts them; otherwise they are measured along the
    world's vertical and the second is kept at or above zero. */
-void BuildOffsetVectorPair(char *first_point, char *second_point, float first_height, float second_height, int along_hero_up)
+void BuildOffsetVectorPair(char *first_point, float *second_point, float first_height, float second_height, int along_hero_up)
 {
     char offset[16] __attribute__((aligned(16)));
     VecQuad first_copy;
@@ -20,13 +20,13 @@ void BuildOffsetVectorPair(char *first_point, char *second_point, float first_he
     float raised_z;
 
     if (along_hero_up) {
-        if (g_hero_locked_flag)
+        if (g_spherical_world_l00)
             vec_scale_to_length(offset, g_hero.gravity_dir, -second_height);
         else
             vec_scale_to_length(offset, g_hero.moby->rot_rows[2], second_height);
         hero_position = &g_hero.motion;
         FastVecAdd(second_point, hero_position, offset);
-        if (g_hero_locked_flag)
+        if (g_spherical_world_l00)
             vec_scale_to_length(offset, hero_position + 0x240, -first_height);
         else
             vec_scale_to_length(offset, *(char **)(hero_position + 0x2210) + 0xe0, first_height);
@@ -36,10 +36,10 @@ void BuildOffsetVectorPair(char *first_point, char *second_point, float first_he
     } else {
         qcopy(offset, g_hero.motion.pos);
         qcopy(second_point, offset);
-        raised_z = *(float *)(second_point + 8) + second_height;
-        *(float *)(second_point + 8) = raised_z;
+        raised_z = second_point[2] + second_height;
+        second_point[2] = raised_z;
         if (raised_z < 0.0f)
-            *(float *)(second_point + 8) = 0.0f;
+            second_point[2] = 0.0f;
         qcopy(first_point, offset);
         *(float *)(first_point + 8) += first_height;
     }

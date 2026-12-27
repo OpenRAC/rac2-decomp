@@ -4,12 +4,13 @@
 #include "game/render.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/notak_wandering_creature.h"
-extern u8 *g_group_l06_id_lists[];
-extern unsigned char *D_L06_001B281C_base[3] __asm__("D_L06_001B281C") __attribute__((sda));
-extern int g_moby_l06_group_count;
-extern int g_game_l06_frame_counter;
+extern u8 *g_moby_group_lists_l06[];
+extern unsigned char *g_moby_pool_start_l06[3] __attribute__((sda));
+extern int g_moby_group_count_l06;
+extern int g_level_frame_count_l06;
 typedef struct {
     char pad0[0x220];
     float vec[4];
@@ -45,27 +46,27 @@ void marker_update_pulse_pal(Moby *self)
     blend = FastSin(angle) * 0.5f + 0.5f;
     state->blend = blend;
     self->glow_color = FastTweenColor(colors.a, colors.b, blend);
-    if (state->stamp != g_game_l06_frame_counter) {
-        for (id_ptr = (unsigned short *)g_group_l06_id_lists[self->group];
-             self->group != 0xFF && self->group <= g_moby_l06_group_count && id_ptr != 0 &&
-             ((id_ptr != 0 && (short)id_ptr[-1] >= 0) || id_ptr == (unsigned short *)g_group_l06_id_lists[self->group]);
+    if (state->stamp != g_level_frame_count_l06) {
+        for (id_ptr = (unsigned short *)g_moby_group_lists_l06[self->group];
+             self->group != 0xFF && self->group <= g_moby_group_count_l06 && id_ptr != 0 &&
+             ((id_ptr != 0 && (short)id_ptr[-1] >= 0) || id_ptr == (unsigned short *)g_moby_group_lists_l06[self->group]);
              id_ptr++) {
-            entity = (Moby *)(D_L06_001B281C_base[0] + ((*id_ptr & 0x7FFF) << 8));
+            entity = (Moby *)(g_moby_pool_start_l06[0] + ((*id_ptr & 0x7FFF) << 8));
             if (entity == 0)
                 break;
             if (entity->in_view != 0) {
-                if (entity->oclass == 0xDB0) {
+                if (entity->oclass == MOBY_CLASS_WANDERING_CREATURE) {
                     /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one */
                     if (entity->state != MOBY_FREE) {
                         if (entity->state != MOBY_DELETED) {
                             entity_cfg = entity->pvars;
                             moby_transform_joint_point(entity, 0, &entity_cfg->vec);
-                            entity_cfg->stamp = g_game_l06_frame_counter;
+                            entity_cfg->stamp = g_level_frame_count_l06;
                         }
                     }
                 }
             }
         }
-        gfx_add_draw_callback_first((void *)marker_draw_group, self);
+        gfx_add_draw_callback_first(marker_draw_group, self);
     }
 }

@@ -13,19 +13,19 @@ extern char g_str_number_plain_format[];
 
 extern void Fbbb7bee1_FUN_00282A38(int value);
 
-extern int g_packet_l06_buffer_index __attribute__((sda));
+extern int g_packet_buffer_index_l06 __attribute__((sda));
 
-extern int g_packet_l06_buffer_size __attribute__((sda));
+extern int g_packet_buffer_size_l06 __attribute__((sda));
 
 extern int g_packet_l06_buffer_offset __attribute__((sda));
 
-extern int g_packet_buffer_starts[];
+extern int g_packet_buffer_table_l06[];
 
 extern int D_L06_001B2F88_5 __attribute__((sda));
 
-extern int g_packet_buffer_cursor __attribute__((sda));
+extern int g_scratch_buffer_l06 __attribute__((sda));
 
-extern int g_packet_buffer_limit __attribute__((sda));
+extern int g_scratch_buffer_end_l06 __attribute__((sda));
 
 /* shared native body of family bc82131e */
 /* Writes a number as text, with a space or comma between each group of three digits. */
@@ -124,14 +124,14 @@ void VU1_swapChain(void)
     int offset;
     int bufferStart;
 
-    nextBuffer = 1 - g_packet_l06_buffer_index;
-    target = g_packet_l06_buffer_size;
+    nextBuffer = 1 - g_packet_buffer_index_l06;
+    target = g_packet_buffer_size_l06;
     offset = g_packet_l06_buffer_offset;
-    g_packet_l06_buffer_index = nextBuffer;
-    bufferStart = g_packet_buffer_starts[nextBuffer];
-    target = bufferStart + g_packet_l06_buffer_size;
+    g_packet_buffer_index_l06 = nextBuffer;
+    bufferStart = g_packet_buffer_table_l06[nextBuffer];
+    target = bufferStart + g_packet_buffer_size_l06;
     D_L06_001B2F88_5 = bufferStart;
     target = target - offset;
-    g_packet_buffer_cursor = target;
-    g_packet_buffer_limit = target - 8192;
+    g_scratch_buffer_l06 = target;
+    g_scratch_buffer_end_l06 = target - 8192;
 }

@@ -123,13 +123,13 @@ void UpdateSnivelakSteering(Moby *object)
     if (math_fabs(state->turn_speed)>0.0f || math_fabs(state->speed)>0.0f) {
         int handle = state->handle;
         VoicePoolRow *sound = VOICE_ROW(handle);
-        if (((char *)sound->voice.moby) != object || sound->voice.state == VOICE_FREE)
+        if ((sound->voice.moby) != object || sound->voice.state == VOICE_FREE)
             state->handle = PlayMobySound(4, 4, object);
     } else {
         int handle = state->handle;
         if (handle != -1) {
             VoicePoolRow *sound = VOICE_ROW(handle);
-            if (((char *)sound->voice.moby) == object && sound->voice.state != VOICE_FREE)
+            if ((sound->voice.moby) == object && sound->voice.state != VOICE_FREE)
                 snd_stop_voice(handle);
         }
         state->handle = -1;

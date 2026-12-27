@@ -6,13 +6,13 @@
 
 
 /* Picks a spot near a point for the robot to walk to, a little off to one side of the line between them. */
-void security_robot_pick_wander_point(Moby *object, char *point)
+void security_robot_pick_wander_point(Moby *object, float *point)
 {
     SecurityRobotVars *state = object->pvars;
 
     if (state->active != 0) {
-        float dx = object->position[0] - *(float *)(point + 0x0);
-        float dy = object->position[1] - *(float *)(point + 0x4);
+        float dx = object->position[0] - point[0];
+        float dy = object->position[1] - point[1];
         float base = fast_arc_tan(dx, dy) + math_random_float_range(-DEG(10), DEG(10));
         float scale = 15.0f;
         float height_jitter;
@@ -23,8 +23,8 @@ void security_robot_pick_wander_point(Moby *object, char *point)
         height_jitter = math_random_float_range(-4.0f, 4.0f);
         state->goal[2] = object->position[2] + height_jitter;
     } else {
-        float dx = object->position[0] - *(float *)(point + 0x0);
-        float dy = object->position[1] - *(float *)(point + 0x4);
+        float dx = object->position[0] - point[0];
+        float dy = object->position[1] - point[1];
         float base = fast_arc_tan(dx, dy) + math_random_float_range(-DEG(45), DEG(45));
         float scale = math_random_float_range(-2.0f, 2.0f) + 8.0f;
 

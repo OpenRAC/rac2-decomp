@@ -37,7 +37,7 @@ extern s8 g_linked_effect_camera_position[];
 
 /* Updates a group of linked effect objects. At start it fills in each entry from two values, then it switches between two states depending on a timed check. */
 void linked_effect_group_update(Moby *moby) {
-    void *moby_copy  = moby;
+    Moby *moby_copy  = moby;
     s32 *id_list  = moby->pvars;
     s32 state_or_base  = moby->state;
     s32 remaining ;

@@ -5,10 +5,6 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-extern char g_drift_particle_desc_a __attribute__((sda));
-extern char g_drift_particle_desc_b __attribute__((sda));
-extern char g_drift_particle_desc_c __attribute__((sda));
-
 extern char g_particle_params_a __attribute__((sda));
 extern char g_particle_params_b __attribute__((sda));
 extern char g_particle_params_c __attribute__((sda));

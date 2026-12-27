@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 
-extern CollisionHit g_collision_l13_result;
+extern CollisionHit g_collision_hit_l13;
 
 /* Tests whether a creature would hit something and, if so, moves it to the contact point. */
 int creature_push_out_of_coll(Moby *object, MoveController *record) {
@@ -23,9 +23,9 @@ int creature_push_out_of_coll(Moby *object, MoveController *record) {
     if (!coll_test_point(&position, record->flags & 2, object, *(float *)record)) {
         result = 0;
     } else {
-        record->wall_moby = g_collision_l13_result.moby;
-        qcopy(record->wall_point, &g_collision_l13_result.point);
-        qcopy(&position, g_collision_l13_result.pushed.f);
+        record->wall_moby = g_collision_hit_l13.moby;
+        qcopy(record->wall_point, &g_collision_hit_l13.point);
+        qcopy(&position, g_collision_hit_l13.pushed.f);
         FastVecSub((float *)origin, (float *)&position, (float *)&offset);
         result = 1;
     }

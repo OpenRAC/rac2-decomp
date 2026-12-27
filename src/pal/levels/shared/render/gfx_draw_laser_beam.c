@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
 
@@ -38,17 +40,10 @@ extern u32 g_laser_color_e_green __attribute__((sda));
 extern u32 g_laser_color_e_blue __attribute__((sda));
 extern float g_laser_base_length_a __attribute__((sda));
 extern float g_laser_base_length_b __attribute__((sda));
-extern char g_hero_prev_position[];
+extern CameraSystem g_camera_l12;
 extern float g_laser_base_length_c[];
 extern void ref_L12_00429ED8_00(void *);
 
-typedef struct {
-    float vertices[4][4];
-    u32 colors[4];
-    union { float uv[8]; u32 bits[8]; } tex;
-    u64 flags;
-    char pad[0x18];
-} RenderQuad;
 
 typedef struct {
     float direction[4];
@@ -62,7 +57,7 @@ typedef struct {
 void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
                       int unused4, Moby *moby)
 {
-    RenderQuad quad;
+    WorldQuad quad;
     float from_hero[4], tip_offset[4], end_center[4], half_width[4], start_center[4], centered_uv[4];
     BeamState *beam = moby->pvars;
     float *second_vertex;
@@ -72,9 +67,9 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     int i, j;
     ref_L12_00429ED8_00(&quad);
     gfx_init_quad_packet_state(&quad, g_laser_quad_state_a, 1, 0x80);
-    second_vertex = quad.vertices[1];
-    tex_u = quad.tex.uv;
-    tex_v = quad.tex.uv + 1;
+    second_vertex = quad.corners[1];
+    tex_u = quad.uv[0];
+    tex_v = quad.uv[0] + 1;
     quad.colors[1] = g_laser_color_a_alpha << 24;
     quad.colors[1] |= g_laser_color_a_blue << 16;
     quad.colors[1] |= g_laser_color_a_green << 8;
@@ -85,14 +80,14 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     quad.colors[3] |= g_laser_color_b_red;
     quad.colors[0] = quad.colors[1];
     quad.colors[2] = quad.colors[3];
-    quad.tex.bits[0] = 0;
-    quad.tex.bits[1] = 0;
-    quad.tex.bits[2] = 0;
-    quad.tex.uv[3] = 1;
-    quad.tex.uv[4] = 1;
-    quad.tex.bits[5] = 0;
-    quad.tex.uv[6] = 1;
-    quad.tex.uv[7] = 1;
+    quad.uv[0][0] = 0;
+    quad.uv[0][1] = 0;
+    quad.uv[1][0] = 0;
+    quad.uv[1][1] = 1;
+    quad.uv[2][0] = 1;
+    quad.uv[2][1] = 0;
+    quad.uv[3][0] = 1;
+    quad.uv[3][1] = 1;
     {
         float *u_coord = tex_u;
         for (i = 3; i >= 0; i--) {
@@ -107,35 +102,35 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     beam->scroll += 0.1f;
     if (beam->scroll >= 4.0f)
         beam->scroll -= 4.0f;
-    FastVecSub(from_hero, moby->position, g_hero_prev_position);
+    FastVecSub(from_hero, moby->position, g_camera_l12.pos);
     vec_scale_to_length(tip_offset, beam, -g_laser_offset_a);
     FastVecAdd(end_center, moby->position, tip_offset);
     FastVecCross(half_width, from_hero, tip_offset);
     vec_scale_to_length(half_width, half_width, g_laser_beam_width_d);
     vec_scale_to_length(start_center, beam, g_laser_base_length_c[0]);
     FastVecAdd(start_center, moby->position, start_center);
-    FastVecAdd(quad.vertices[0], start_center, half_width);
+    FastVecAdd(quad.corners[0], start_center, half_width);
     FastVecSub(second_vertex, start_center, half_width);
-    FastVecAdd(quad.vertices[2], end_center, half_width);
-    FastVecSub(quad.vertices[3], end_center, half_width);
+    FastVecAdd(quad.corners[2], end_center, half_width);
+    FastVecSub(quad.corners[3], end_center, half_width);
     draw_world_quad(&quad, 0, 0);
     quad.colors[0] = quad.colors[2];
     quad.colors[1] = quad.colors[3];
     quad.colors[2] = quad.colors[3] = 0x202020;
-    qcopy(quad.vertices[0], quad.vertices[2]);
-    qcopy(second_vertex, quad.vertices[3]);
-    FastVecAdd(quad.vertices[2], quad.vertices[2], tip_offset);
-    FastVecAdd(quad.vertices[3], quad.vertices[3], tip_offset);
+    qcopy(quad.corners[0], quad.corners[2]);
+    qcopy(second_vertex, quad.corners[3]);
+    FastVecAdd(quad.corners[2], quad.corners[2], tip_offset);
+    FastVecAdd(quad.corners[3], quad.corners[3], tip_offset);
     draw_world_quad(&quad, 0, 0);
     vec_scale_to_length(tip_offset, beam, -g_laser_offset_b);
-    quad.tex.bits[0] = 0;
-    quad.tex.bits[1] = 0;
-    quad.tex.bits[2] = 0;
-    quad.tex.uv[3] = 1;
-    quad.tex.uv[4] = 1;
-    quad.tex.bits[5] = 0;
-    quad.tex.uv[6] = 1;
-    quad.tex.uv[7] = 1;
+    quad.uv[0][0] = 0;
+    quad.uv[0][1] = 0;
+    quad.uv[1][0] = 0;
+    quad.uv[1][1] = 1;
+    quad.uv[2][0] = 1;
+    quad.uv[2][1] = 0;
+    quad.uv[3][0] = 1;
+    quad.uv[3][1] = 1;
     /* The second set of strips uses the same UVs rotated about their middle by the beam's spin
        angle. */
     angle = beam->angle;
@@ -164,18 +159,18 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     quad.colors[3] = g_laser_color_d_blue << 16;
     quad.colors[3] |= g_laser_color_d_green << 8;
     quad.colors[3] |= g_laser_color_d_red;
-    quad.flags = 5;
+    quad.clamp = 5;
     quad.colors[0] = quad.colors[1];
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(half_width, half_width, g_laser_beam_width_a);
     vec_scale_to_length(start_center, beam, g_laser_base_length_c[0]);
     FastVecAdd(start_center, moby->position, start_center);
-    FastVecAdd(quad.vertices[0], start_center, half_width);
+    FastVecAdd(quad.corners[0], start_center, half_width);
     FastVecSub(second_vertex, start_center, half_width);
     FastVecAdd(end_center, start_center, tip_offset);
     FastVecAdd(end_center, end_center, tip_offset);
-    FastVecAdd(quad.vertices[2], end_center, half_width);
-    FastVecSub(quad.vertices[3], end_center, half_width);
+    FastVecAdd(quad.corners[2], end_center, half_width);
+    FastVecSub(quad.corners[3], end_center, half_width);
     draw_world_quad(&quad, 0, 0);
     quad.colors[1] = g_laser_alpha_a << 24;
     quad.colors[1] |= g_laser_color_c_blue << 16;
@@ -189,12 +184,12 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     vec_scale_to_length(half_width, half_width, g_laser_beam_width_b);
     vec_scale_to_length(start_center, beam, g_laser_base_length_a);
     FastVecAdd(start_center, moby->position, start_center);
-    FastVecAdd(quad.vertices[0], start_center, half_width);
+    FastVecAdd(quad.corners[0], start_center, half_width);
     FastVecSub(second_vertex, start_center, half_width);
     FastVecAdd(end_center, start_center, tip_offset);
     FastVecAdd(end_center, end_center, tip_offset);
-    FastVecAdd(quad.vertices[2], end_center, half_width);
-    FastVecSub(quad.vertices[3], end_center, half_width);
+    FastVecAdd(quad.corners[2], end_center, half_width);
+    FastVecSub(quad.corners[3], end_center, half_width);
     draw_world_quad(&quad, 0, 0);
     quad.colors[1] = g_laser_alpha_c << 24;
     quad.colors[1] |= g_laser_color_c_blue << 16;
@@ -208,12 +203,12 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     vec_scale_to_length(half_width, half_width, g_laser_beam_width_c);
     vec_scale_to_length(start_center, beam, g_laser_base_length_a);
     FastVecAdd(start_center, moby->position, start_center);
-    FastVecAdd(quad.vertices[0], start_center, half_width);
+    FastVecAdd(quad.corners[0], start_center, half_width);
     FastVecSub(second_vertex, start_center, half_width);
     FastVecAdd(end_center, start_center, tip_offset);
     FastVecAdd(end_center, end_center, tip_offset);
-    FastVecAdd(quad.vertices[2], end_center, half_width);
-    FastVecSub(quad.vertices[3], end_center, half_width);
+    FastVecAdd(quad.corners[2], end_center, half_width);
+    FastVecSub(quad.corners[3], end_center, half_width);
     draw_world_quad(&quad, 0, 0);
     quad.colors[1] = g_laser_alpha_b << 24;
     quad.colors[1] |= g_laser_color_e_blue << 16;
@@ -227,13 +222,13 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     vec_scale_to_length(half_width, half_width, g_laser_beam_width_a);
     vec_scale_to_length(start_center, beam, g_laser_base_length_b);
     FastVecAdd(start_center, moby->position, start_center);
-    FastVecAdd(quad.vertices[0], start_center, half_width);
+    FastVecAdd(quad.corners[0], start_center, half_width);
     FastVecSub(second_vertex, start_center, half_width);
     vec_scale_to_length(tip_offset, beam, -0.6f);
     FastVecAdd(end_center, start_center, tip_offset);
     FastVecAdd(end_center, end_center, tip_offset);
-    FastVecAdd(quad.vertices[2], end_center, half_width);
-    FastVecSub(quad.vertices[3], end_center, half_width);
+    FastVecAdd(quad.corners[2], end_center, half_width);
+    FastVecSub(quad.corners[3], end_center, half_width);
     draw_world_quad(&quad, 0, 0);
     gfx_draw_billboard_quad(moby->position, g_laser_billboard_texture, g_laser_billboard_color, 1,
                    g_laser_glow_size, 0.08f, math_random_angle());

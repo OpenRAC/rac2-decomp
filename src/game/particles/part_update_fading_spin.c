@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -10,13 +11,12 @@ typedef struct {
     s32 has_timer; /* 0: it sways, and Particle.timer is the period, a power of 2 */
 } FadingSpin;
 
-extern float g_camera_eye_z; /* the height of the camera: the z of g_camera_eye_state */
+extern CameraSystem g_camera;
 extern int g_particle_spin_counter[] __attribute__((sda));
 /* KEPT: a second name for g_particle_spin_counter. The game stores it through $gp but reads it by its address. */
 extern int D_001B1DD4_sda __attribute__((sda));
-extern int g_game_time[] __attribute__((sda));
+extern int g_level_frame_count[] __attribute__((sda));
 extern char g_particle_spin_vector[] __attribute__((sda));
-extern char g_sway_vector[];
 
 /* Updates a drifting, spinning particle: it fades in, may sway, and fades out when its time is up or it is more than 7
    below the camera. */
@@ -28,7 +28,7 @@ void part_update_fading_spin(Particle *particle)
     int alpha;
     int color;
 
-    if ((particle->position[2] - g_camera_eye_z < -7.0f)
+    if ((particle->position[2] - g_camera.pos[2] < -7.0f)
         || ((data->has_timer != 0) && FastDecTimer(&particle->timer))) {
         alpha = data->alpha - 1;
         data->alpha = alpha;
@@ -55,10 +55,10 @@ void part_update_fading_spin(Particle *particle)
     FastVecAdd(position, position, g_particle_spin_vector);
     if (data->has_timer == 0) {
         s16 period = particle->timer;
-        float sway = FastSin((float)(g_game_time[0] & (period - 1)) / (float)period
+        float sway = FastSin((float)(g_level_frame_count[0] & (period - 1)) / (float)period
                                             * 6.2831855f /* 360 degrees */);
 
-        FastVecScale(sway_step, g_sway_vector, sway * PER_SEC(1));
+        FastVecScale(sway_step, g_camera.matrix[1], sway * PER_SEC(1));
         FastVecAdd(position, sway_step, position);
     }
 }

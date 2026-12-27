@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
@@ -14,7 +15,7 @@
    instead of moving the object, and also sets obj + 0xA8 only there. */
 extern float g_yeedil_small_speed_b __attribute__((sda));
 extern float g_yeedil_small_accel_a __attribute__((sda));
-extern float g_level_shared_float;
+extern float g_death_height_l20;
 extern void SetDeathBits_us2(char *, int, int);
 extern void moby_enter_state_six(char *);
 extern int weapon_select_aim_target(char *, int, void *, int, float, float);
@@ -64,7 +65,7 @@ void yeedil_small_enemy_init_damage_us2(Moby *moby) {
         }
     }
 
-    vars->reaction.min_height = g_level_shared_float;
+    vars->reaction.min_height = g_death_height_l20;
     if (moby->state == 6) {
         return;
     }
@@ -76,7 +77,7 @@ void yeedil_small_enemy_init_damage_us2(Moby *moby) {
     vars->info.morph = 1;
 
     if (moby->state == 7 && vars->info.health > 0.0f) {
-        char *hit = moby_get_hit(moby, 0x10000, 0);
+        Impact *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength(moby, hit);
 
         ApproachValue(&vars->info.health, 0.0f, damage);

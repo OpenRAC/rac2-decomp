@@ -47,7 +47,7 @@ What a level brings along is found by number. Each level has three tables ([more
 | what one kind of object does | [moby-classes.md](moby-classes.md) finds its function, [pvars.md](pvars.md) its data |
 | what is in a level | [levels/](levels/README.md) |
 | an enemy that is in several levels | [shared-enemies.md](shared-enemies.md) |
-| how Ratchet and Clank move | [hero.md](hero.md) |
+| how Ratchet and Clank move | [hero.md](hero.md), [hero_motion.md](hero_motion.md) |
 | a weapon, its price or its damage | [weapons.md](weapons.md) |
 | what happens in a frame, checkpoints, hits | [gameplay.md](gameplay.md) |
 | start, loading, memory | [system.md](system.md), [disc.md](disc.md) |

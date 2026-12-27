@@ -10,13 +10,14 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/render.h"
+#include "structs/gs_packet.h"
 
 /* Three 0x90-byte quad packets (the RAC1 layout: four positions, four colours,
    eight UVs, then tag, TEX0, TEX1 and ALPHA register words). */
 typedef struct { u8 header[0x40]; unsigned int colour[4]; float uv[8]; unsigned long tag, tex0, tex1, alpha; } DoorPacket;
 extern DoorPacket g_effect_quad_packets_a, g_effect_quad_packets_b, g_effect_quad_packets_c;
 extern u8 *g_moby_pointer_table[];
-extern int g_frame_l08_counter MACRO_ADDR;
+extern int g_level_frame_count_l08 MACRO_ADDR;
 extern int g_flare_last_frame __attribute__((sda));
 extern int g_flare_quad_count __attribute__((sda));
 extern int g_flare_l08_texture_id __attribute__((sda));
@@ -69,7 +70,7 @@ void door_update_vertical(Moby *moby)
         return;
     switch (moby->behavior) {
     case 0:
-        if (g_frame_l08_counter != g_flare_last_frame) {
+        if (g_level_frame_count_l08 != g_flare_last_frame) {
             FastMemSet(g_moby_pointer_table, 0, 128);
             g_flare_quad_count = 0;
         }
@@ -86,12 +87,12 @@ void door_update_vertical(Moby *moby)
         g_effect_quad_packets_a.colour[0] = g_effect_quad_packets_a.colour[1] = g_effect_quad_packets_a.colour[2] = g_effect_quad_packets_a.colour[3] = g_flare_first_colour;
         g_effect_quad_packets_a.tex0 = texture;
         g_effect_quad_packets_a.tag = 0;
-        g_effect_quad_packets_a.tex1 = 0xff9000000260UL;
+        g_effect_quad_packets_a.tex1 = GS_TEX1_SMOOTH;
         texture = GetEffectTextureDescriptor(72);
         /* As in RAC1, each of these packets gets its ALPHA word last. */
         g_effect_quad_packets_b.colour[0] = g_effect_quad_packets_b.colour[1] = g_effect_quad_packets_b.colour[2] = g_effect_quad_packets_b.colour[3] = g_flare_second_colour;
         g_effect_quad_packets_b.tex0 = texture;
-        g_effect_quad_packets_b.tex1 = 0xff9000000260UL;
+        g_effect_quad_packets_b.tex1 = GS_TEX1_SMOOTH;
         g_effect_quad_packets_b.tag = 0;
         alpha = (unsigned long)((long)((unsigned long)(
                     (long)((unsigned long)g_flare_tex_bits_f |
@@ -102,7 +103,7 @@ void door_update_vertical(Moby *moby)
         g_effect_quad_packets_b.alpha = alpha;
         g_effect_quad_packets_c.colour[0] = g_effect_quad_packets_c.colour[1] = g_effect_quad_packets_c.colour[2] = g_effect_quad_packets_c.colour[3] = g_flare_third_colour;
         g_effect_quad_packets_c.tex0 = texture;
-        g_effect_quad_packets_c.tex1 = 0xff9000000260UL;
+        g_effect_quad_packets_c.tex1 = GS_TEX1_SMOOTH;
         g_effect_quad_packets_c.tag = 0;
         alpha = (unsigned long)((long)((unsigned long)(
                     (long)((unsigned long)g_flare_tex_bits_k |
@@ -147,10 +148,10 @@ void door_update_vertical(Moby *moby)
          g_hero.state.current != HERO_STATE_BURN_DEATH))
         data->z = FastAddRotations(data->z, data->w);
     data->w = rate;
-    if (g_frame_l08_counter != g_flare_last_frame) {
-        phase = FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * g_flare_wave_speed));
+    if (g_level_frame_count_l08 != g_flare_last_frame) {
+        phase = FastSin(math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * g_flare_wave_speed));
         g_flare_z_offset = g_flare_wave_amplitude * phase;
-        uv = fast_fmod(IntToFloat(g_frame_l08_counter) * g_flare_uv_speed, 1.0f);
+        uv = fast_fmod(IntToFloat(g_level_frame_count_l08) * g_flare_uv_speed, 1.0f);
         corner = uv + 2.0f;
         g_effect_quad_packets_a.uv[0] = uv;
         g_effect_quad_packets_a.uv[4] = uv;
@@ -160,7 +161,7 @@ void door_update_vertical(Moby *moby)
         g_effect_quad_packets_a.uv[5] = corner;
         g_effect_quad_packets_a.uv[3] = uv;
         g_effect_quad_packets_a.uv[7] = corner;
-        g_flare_last_frame = g_frame_l08_counter;
+        g_flare_last_frame = g_level_frame_count_l08;
         g_moby_pointer_table[0] = 0;
         g_flare_quad_count = 0;
     }

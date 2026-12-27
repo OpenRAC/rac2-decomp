@@ -1,5 +1,6 @@
 /* part_spawn_fragment_fan_and_smoke_pal, the PAL copy of part_spawn_fragment_fan_and_smoke: the same C, where expr 0.016666668f becomes 0.020000001f; scale g_fragment_cloud_life; rename part_spawn_cloud becomes part_spawn_cloud_pal. */
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
@@ -39,23 +40,23 @@ void part_spawn_fragment_fan_and_smoke_pal(Moby *moby)
     math_apply_axis_rotation_to_quat(base, g_hero.basis, g_hero.basis[1], DEG(20));
     qcopy(direction, base);
     for (count = 0; count < 20; count++) {
-        char *fragment;
+        Particle *fragment;
         angle = FastAddRotations(angle, math_random_float_range(0.0f, DEG(36)));
         FastVecScale(velocity, direction, math_random_float_range(0.120000005f, PAL_SPEED(0.3f)));
         fragment = part_spawn_streak_effect(origin, velocity);
         if (fragment) {
-            char *tail = fragment + 0x30;
+            char *tail = &fragment->data[16];
             float duration = 2.0f;
             float rate = 0.05f;
             float scale = 0.5f;
             FastVecScale(velocity, direction, 0.75f);
-            FastVecAdd(fragment + 0x10, origin, velocity);
-            qcopy(fragment + 0x20, origin);
+            FastVecAdd((char *)fragment->position, origin, velocity);
+            qcopy((char *)fragment->data, origin);
             *(float *)(tail + 0xC) = duration;
-            *(float *)(fragment + 0x1C) = rate;
-            *(float *)(fragment + 0x2C) = scale;
-            *(int *)(fragment + 4) = 0x307F7F7F;
-            *(int *)(fragment + 0xC) = 0x307F7F7F;
+            fragment->position[3] = rate;
+            *(float *)&fragment->data[12] = scale;
+            fragment->color = 0x307F7F7F;
+            *(int *)&fragment->size = 0x307F7F7F;
         }
         if (math_fabs(angle) > 0.00001f) {
             math_build_axis_angle_quat(rotation, g_hero.basis, angle);

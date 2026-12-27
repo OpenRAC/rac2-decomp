@@ -18,7 +18,7 @@ void moby_set_child_fade_colors_pal(Moby *moby) {
         Moby *child;
         KeyedGroupVars *child_vars;
         int green;
-        child = (void *)vars->child_28;
+        child = vars->child_28;
         if (child) {
             child_vars = child->pvars;
             *(int *)(&child_vars->timer) = *(s16 *)&vars->timer - ((s32)(height_a) * 5 + 2) / 6;
@@ -29,7 +29,7 @@ void moby_set_child_fade_colors_pal(Moby *moby) {
             child_vars->wrap_count = child_vars->member = (vars->blue_b << 16) | green | vars->red_b;
             *(float *)(&child_vars->pad_00[12]) = 1.0f;
         }
-        child = (void *)vars->child_2C;
+        child = vars->child_2C;
         if (child) {
             child_vars = child->pvars;
             *(int *)(&child_vars->timer) = *(s16 *)&vars->timer - ((s32)(height_a) * 5 + 2) / 6;
@@ -48,7 +48,7 @@ extern void moby_draw_fading_quads(char *);
 /* scrolling_l14_texture_update_pal, the PAL copy of scrolling_l14_texture_update: the same C, where both scroll
  * speeds are scaled by 1.2f for 50 Hz. */
 void scrolling_l14_texture_update_pal(Moby *moby) {
-    char *moby_copy = moby;
+    Moby *moby_copy = moby;
     ScrollingTextureVars *vars = moby->pvars;
 
     if (moby->state == 0) {

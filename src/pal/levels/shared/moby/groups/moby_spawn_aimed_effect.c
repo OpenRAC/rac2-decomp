@@ -5,6 +5,7 @@
 #include "game/math.h"
 
 
+#include "moby_classes.h"
 #include "pvars/projectile4.h"
 #include "pvars/projectile_trail_impact.h"
 #include "structs/moby.h"
@@ -14,7 +15,7 @@ extern char *part_spawn_sized(char *object, int direction, u32 position, int a3,
 /* Creates a small moving effect object at a position, aims it along a direction and returns it. */
 char *moby_spawn_aimed_effect_pal(Moby *object, char *direction, char *position, float speed)
 {
-    Moby *spawned = CreateMoby(0x3A6 /* moby class 934 */);
+    Moby *spawned = CreateMoby(MOBY_CLASS_SENTRYBOT_SHOT);
     ProjectileTrailImpactVars *vars;
     float length;
 

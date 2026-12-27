@@ -5,18 +5,18 @@
 
 extern int sceDmaPause(void *);
 
-extern char r1_D_001534E0[];
+extern char dma_sync_timeout_msg[];
 
 extern void dma_wait_channel_done(void *);
 
 extern int dma_convert_scratchpad_address(int);
 
-extern int r1_D_00132E70[];
+extern int DmaChannels[];
 
 /*
  * sceDmaReset(mode): ret = D_CTRL.DMAE; for each of the ten channels
- * whose flag (r1_D_001534F8[i]) is set, zero chcr/tadr/madr/as1/as0/sadr of
- * the channel's registers (r1_D_00132E70[i]); D_STAT = 0xFF1F, then
+ * whose flag (DmaChannelsUsed[i]) is set, zero chcr/tadr/madr/as1/as0/sadr of
+ * the channel's registers (DmaChannels[i]); D_STAT = 0xFF1F, then
  * D_STAT &= 0xFF1F0000; zero a 0x14-byte sceDmaEnv (mem_zero_fill_bytes) and
  * sceDmaPutEnv it (sceDmaPutEnv); if mode == 1 set DMAE. Exact under
  * both compilers.
@@ -32,14 +32,14 @@ extern int r1_D_00132E70[];
  *    does);
  *  - sceDmaPutEnv returns int: the `li 1` after it is in $v1.
  */
-extern int r1_D_001534F8[];
+extern int DmaChannelsUsed[];
 
 extern int sceDmaPutEnv(void *);
 
 /* rac1-decomp src/core/00123168.c: func_00123208 */
 /*
  * Wait for a DMA channel: spin while CHCR.STR (bit 8 of *arg0) is set;
- * after 0x1000000 polls report through r1_func_0011A6C8(r1_D_001534E0,
+ * after 0x1000000 polls report through printf_to_deci2_console(dma_sync_timeout_msg,
  * "libdma: sync timeout") and sceDmaPause (sceDmaPause) the channel on
  * every further poll.
  *
@@ -56,7 +56,7 @@ void dma_wait_channel_done(void *channel_reg) {
 
     while ((*(volatile int *)channel_reg & 0x100) != 0) {
         if (--polls_left < 0) {
-            r1_func_0011A6C8(r1_D_001534E0);
+            printf_to_deci2_console(dma_sync_timeout_msg);
             sceDmaPause(channel_reg);
         }
     }
@@ -97,7 +97,7 @@ void mem_zero_fill_bytes(char *dst, int n) {
 /* Returns the register block of a DMA channel, or 0 if the number is too big. */
 int sceDmaGetChan(unsigned int channel_id) {
     if (channel_id < 0xA) {
-        return r1_D_00132E70[channel_id];
+        return DmaChannels[channel_id];
     }
     return 0;
 }
@@ -112,8 +112,8 @@ int sceDmaReset(int mode) {
     dma_enabled = D_CTRL & 1;
 
     for (i = 0; i < 10; i++) {
-        if (r1_D_001534F8[i] != 0) {
-            int *chan_regs = (int *)r1_D_00132E70[i];
+        if (DmaChannelsUsed[i] != 0) {
+            int *chan_regs = (int *)DmaChannels[i];
             chan_regs[0] = 0;
             chan_regs[0xC] = 0;
             chan_regs[4] = 0;

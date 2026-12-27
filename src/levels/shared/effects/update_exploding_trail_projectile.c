@@ -21,8 +21,8 @@ extern void ref_L00_004045E8_00(void (*)(char *),char *);
 extern void shot_handle_impact(void *,void *),part_spawn_spark_trail_between_points(void *,void *,void *),shot_draw_glow_sparks(char *);
 extern char *explosion_spawn(float, void *, int, int, int, int, int, int, int, int, int);
 extern int coll_process_hit(void *, float, int, void *, int);
-extern char *g_area_hit_targets[];
-extern char g_item_slot_to_record[],g_weapon_l00_table[],g_light_table[];
+extern Moby *g_nearby_mobys_l00[];
+extern char g_item_slot_to_record[],g_weapon_table_l00[],g_point_lights_l00[];
 extern void make_hit_descriptor(void *,void *,float,int,void *);
 
 /* Moves a projectile, applies its explosion hit to nearby objects, and updates
@@ -64,7 +64,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
         explosion_spawn(0.5f, arg->position, 1, 50, 40, 40, 40, 90, 1, 1, 1);
         n=coll_process_hit(arg->position, 3.0f, 0, arg, 0);
         if(n>0) {
-            objects=g_area_hit_targets;
+            objects=g_nearby_mobys_l00;
             count=n;
             do {
                 obj=*objects;
@@ -73,7 +73,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
                     vec_scale_to_length(delta,delta,1.0f);
                     vec_scale_to_length(hit,hit,1.0f);
                     force=10.0f;
-                    power=g_weapon_l00_table+224*(unsigned char)g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE];
+                    power=g_weapon_table_l00+224*(unsigned char)g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE];
                     boosted=*(int *)power && (unsigned char)power[4]==3;
                     if(boosted) force=20.0f;
                     make_hit_descriptor(hit,arg,force,0x810000,delta);
@@ -82,7 +82,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
                     hit[25]=3; *(int *)(hit+0x20)=1; hit[24]=5;
                     *(unsigned short *)(hit+0x1A)=(u16)obj->oclass;
                     QueueMobyImpact(obj,hit);
-                    StartAttachedEffect(obj,78,*(int *)(((char *)ctx->target)+184));
+                    StartAttachedEffect(obj,78,*(int *)((ctx->target)+184));
                 }
                 objects++;
             } while(--count);
@@ -98,13 +98,13 @@ void UpdateExplodingTrailProjectile(Moby *arg)
     ref_L00_004045E8_00(shot_draw_glow_sparks,arg);
     vec_copy((delta), arg->position);
     part_spawn_spark_trail_between_points(arg,delta,old);
-    FastVecAdd((char *)delta,arg->position,ctx->velocity);
-    FastVecAdd(hit,(char *)old,ctx->velocity);
+    FastVecAdd(delta,arg->position,ctx->velocity);
+    FastVecAdd(hit,old,ctx->velocity);
     part_spawn_spark_trail_between_points(arg,delta,hit);
     if (ctx->light==-1)
         ctx->light=part_l00_alloc_effect_slot_2(arg->position,5.0f,0.0f,1.0f,0.8f,0.25f);
     else {
-        entry=g_light_table+32*ctx->light;
+        entry=g_point_lights_l00+32*ctx->light;
         qcopy(entry+16,arg->position);
         *(float *)(entry+0x18)+=1.0f;
         *(float *)(entry+0x1C)=5.0f;

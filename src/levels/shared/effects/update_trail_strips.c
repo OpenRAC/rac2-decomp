@@ -4,11 +4,13 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/hero.h"
+#include "structs/gs_packet.h"
+#include "structs/world_quad.h"
 
 /* Advances a trail object's phase and draws its four-vertex strips. The template, state and packet
  * layouts are measured from this function; the four selected rows stay in separate locals because
  * retail spills each one on its own, and the hero's moby is read through the cast on every use. */
-extern int g_frame_l00_counter;
+extern int g_level_frame_count_l00;
 typedef struct {
     short selected[4];
     int colors[4][4];
@@ -28,12 +30,6 @@ typedef struct {
     int unknown74;
     short kind;
 } TrailState;
-typedef struct {
-    Vec4 position[4];
-    int colors[4];
-    float uv[4][2];
-    u64 count, texture, tag, primitive;
-} TrailPacket;
 typedef struct { char pad[0x2290]; u8 *moby; } TrailHero;
 
 extern TrailTemplate g_trail_template_table[];
@@ -43,7 +39,7 @@ extern float g_shape_uv_scale __attribute__((sda));
 /* Advance and draw the four-vertex strips for the current weapon trail. */
 void UpdateTrailStrips(Moby *object)
 {
-    TrailPacket packet;
+    WorldQuad packet;
     int selected0, selected1, selected2, selected3;
     int baseColor;
     TrailState *state = object->pvars;
@@ -94,13 +90,13 @@ void UpdateTrailStrips(Moby *object)
     selected2 = shape->selected[2];
     selected3 = shape->selected[3];
     if (phase == 1.0f) {
-        u8 *moby = g_hero.moby;
-        qcopy(state->basis, moby + 0xC0);
-        qcopy(&state->basis[1], moby + 0xD0);
-        qcopy(&state->basis[2], moby + 0xE0);
-        g_last_frame_stamp = g_frame_l00_counter;
+        Moby *moby = g_hero.moby;
+        qcopy(state->basis, moby->rot_rows[0]);
+        qcopy(&state->basis[1], moby->rot_rows[1]);
+        qcopy(&state->basis[2], moby->rot_rows[2]);
+        g_last_frame_stamp = g_level_frame_count_l00;
     }
-    frame = g_frame_l00_counter;
+    frame = g_level_frame_count_l00;
     elapsed = frame - g_last_frame_stamp;
     if (elapsed <= 0)
         elapsed = 1;
@@ -113,10 +109,10 @@ void UpdateTrailStrips(Moby *object)
             state->phase = 0.0f;
         return;
     }
-    packet.texture = GetEffectTextureDescriptor(texture);
-    packet.tag = 0xFF9000000260ULL;
-    packet.count = 5;
-    packet.primitive = ((u64)primitive << 2) | 0x8000000040ULL;
+    packet.tex0 = GetEffectTextureDescriptor(texture);
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.clamp = 5;
+    packet.alpha = ((u64)primitive << 2) | 0x8000000040ULL;
     qcopy(&state->position, (u8 *)g_hero.moby + 0x10);
     for (segment = 0; segment < shape->count; segment++) {
         for (vertex = 0; vertex < 4; vertex++) {
@@ -133,8 +129,8 @@ void UpdateTrailStrips(Moby *object)
                 packet.colors[vertex] = shape->colors[3][vertex];
             else
                 packet.colors[vertex] = 0x50808080;
-            packet.colors[vertex] = (FloatToInt((float)(packet.colors[vertex] >> 24) * alpha) << 24) | baseColor;
-            FastVecScale(&packet.position[vertex], &shape->vertices[index], scale);
+            packet.colors[vertex] = (FloatToInt((float)((int)packet.colors[vertex] >> 24) * alpha) << 24) | baseColor;
+            FastVecScale(packet.corners[vertex], &shape->vertices[index], scale);
             uvIndex = shape->indices[segment][vertex * 2 + 1];
             scroll = 1.0f - state->phase * shape->scroll;
             packet.uv[vertex][0] = (shape->uv[uvIndex][0] - 0.5f) * g_shape_uv_scale + 0.5f;

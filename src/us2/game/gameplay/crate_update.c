@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/impact.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -6,20 +8,16 @@
 #include "game/audio.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "pvars/crate_drop_loot.h"
-typedef Moby CrateMoby;
 typedef struct {
     char pad00[0x24];
     int flags;                   
     char pad28[4];
     float f2C;                   
 } CrateHit;
-typedef struct {
-    char pad00[0x1E];
-    unsigned short flags;        
-} CrateColl;
 typedef struct {
     float position[4];           
     Moby *moby;             
@@ -29,7 +27,7 @@ typedef struct {
     int f20;                     
     char pad24[0xC];
 } __attribute__((aligned(16))) CrateBurst;
-extern int g_game_time MACRO_ADDR;
+extern int g_level_frame_count MACRO_ADDR;
 extern char g_nearby_mobys[];
 extern void UpdateCrateStackMotion_us2(Moby *);
 extern void GroundAttachedUpdate(Moby *);
@@ -45,17 +43,17 @@ void CrateUpdate_us2(Moby *moby)
     float position[4] __attribute__((aligned(16)));
     Moby *found;
     CrateDropLootVars *vars = moby->pvars;
-    CrateHit *hit;
+    Impact *hit;
     int touched;
-    CrateColl *coll = &vars->info;
+    TargetInfo *coll = &vars->info;
 
     if (vars->flags & 0xC) {
-        if (vars->frame != g_game_time) {
+        if (vars->frame != g_level_frame_count) {
             UpdateCrateStackMotion_us2(moby);
         }
     }
     if (vars->above == 0) {
-        coll->flags |= 1;
+        *(unsigned short *)&coll->unk_1E |= 1;
     }
     hit = moby_get_hit(moby, 0x5830001, 0);
     touched = 0;
@@ -109,10 +107,10 @@ void CrateUpdate_us2(Moby *moby)
             moby->state = 5;
             break;
         }
-        if (hit != 0 && hit->f2C > 0.0f) {
+        if (hit != 0 && hit->damage > 0.0f) {
             int do_hit = 1;
 
-            if (moby->oclass == 0x1F6 /* moby class 502 */ && !(hit->flags & 0x20000)) {
+            if (moby->oclass == MOBY_CLASS_METAL_CRATE && !(hit->flags & 0x20000)) {
                 do_hit = 0;
             }
             if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE) {
@@ -126,7 +124,7 @@ void CrateUpdate_us2(Moby *moby)
                 do_hit = 0;
             }
             if (do_hit) {
-                DestroyCrate(moby, moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE, hit);
+                DestroyCrate(moby, moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE, (CrateHit *)hit);
                 crate_drop_loot_us2(moby);
             }
             moby->hit_slot = 255;

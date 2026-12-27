@@ -3,7 +3,6 @@
 #include "pvars/path_walker.h"
 #include "game/math.h"
 
-
 void gfx_call_sync_helper(void);
 
 /* Called when the enemy dies: wakes up its group mates (PAL build). */
@@ -13,10 +12,8 @@ void flyer_alert_group_on_death_pal(void)
   return;
 }
 
-
 #include "structs/moby.h"
 extern void moby_wobble(float, float, char *, char *, float, char *);
-extern void flyer_tick_timers(char *);
 extern void gfx_update_color_fade_pal(char *, char *);
 extern void moby_bob(char *, float, float, char *, float, char *);
 extern void moby_wobble(float, float, char *, char *, float, char *);

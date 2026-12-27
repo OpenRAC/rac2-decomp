@@ -2,6 +2,7 @@
 #include "pal_units.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/gold_bolt4688.h"
 #include "structs/moby.h"
 extern u32 g_pHeroMoby[];
@@ -17,7 +18,7 @@ void *SpawnGoldBolt_pal(void *position, void *owner_a, void *owner_b, void *owne
     GoldBolt4688Vars *vars;
     f32 value, spin_x, spin_y, spin_z;
 
-    moby = (u8 *)CreateMoby(0x1250);
+    moby = (u8 *)CreateMoby(MOBY_CLASS_GOLD_BOLT);
     if (moby != 0) {
         vars = moby->pvars;
         moby->light = *(u64 *)((u8 *)g_pHeroMoby[0] + 0x38);

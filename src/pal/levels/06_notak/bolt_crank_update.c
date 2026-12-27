@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "structs/pad.h"
 #include "structs/checkpoint.h"
 #include "enums/hero_anim.h"
@@ -25,9 +27,8 @@ extern void level_capture_checkpoint_state(void *vec_a, void *vec_b);
 extern char g_moby_nibble_table[], g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_cheat_mirrored_hero;
-extern HeroPosition g_hero_l06_position;
-extern char *g_region_table MACRO_ADDR, *g_target_l06_list[];
-extern int g_camera_l06_state_ptr[];
+extern Cuboid *g_cuboids_l06 MACRO_ADDR, *g_target_list_l06[];
+extern CameraSystem g_camera_l06;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern float g_hero_spring_distance SDATA(D_L06_001B06E8);
 extern char *g_region_table_sda SDATA(D_L06_001B290C);
@@ -48,12 +49,12 @@ void bolt_crank_update_pal(Moby *obj)
     int i, clear;
     unsigned short id;
     unsigned char *save;
-    char *nearby;
+    Cuboid *nearby;
     int packed;
     if (!ctx) { obj->rot[2]=FastAddRotations(obj->rot[2],0.12566373f); return; }
     if (g_hero.state.current!=HERO_STATE_CRANK && obj->state==3) {
         obj->state=1;
-        if (g_camera_l06_state_ptr[0]) cam_set_mode_state(4);
+        if ((int)g_camera_l06.current) cam_set_mode_state(4);
         return;
     }
     switch (obj->state) {
@@ -65,50 +66,50 @@ void bolt_crank_update_pal(Moby *obj)
         packed=*(unsigned char *)((u8 *)g_moby_nibble_table + (((short)id>>1)+(g_current_map_index<<10)));
         if ((id&1) ? ((packed>>4)&7) : (packed&7)) {
 used:
-            obj->state=5; obj->position[2]-=0.5f; *(float *)((u8 *)ctx)=1.0f; break;
+            obj->state=5; obj->position[2]-=0.5f; *(float *)(ctx)=1.0f; break;
         }
         if (vec_distance_xy(obj->position,g_hero.motion.pos)<1.75f && !g_hero.items[0].thrown && !g_hero.vehicle_mode
             && FastDiffRots(g_hero.motion.rot[2],fast_arc_tan(obj->position[0]-g_hero.motion.pos[0],obj->position[1]-g_hero.motion.pos[1]))<1.5707965f
             && math_fabs(g_hero.motion.pos[2]-0.3f-obj->position[2])<0.2f && g_hero.items[0].item_id==ITEM_WRENCH
             && (int)g_hero.items[0].moby && PadPressedWithin(PAD_SQUARE,6,0) && (unsigned)*(int *)((u8 *)ctx + 0x14)>=26
-            && obj->position[2]==*(float *)((u8 *)ctx + 0x3C) && *(float *)((u8 *)ctx)<1.0f) {
+            && obj->position[2]==*(float *)((u8 *)ctx + 0x3C) && *(float *)(ctx)<1.0f) {
             *(int *)((u8 *)ctx + 0x14)=0; clear=1; g_hero_spring_distance=0;
-            for(i=0,nearby=g_target_l06_list[0]; nearby; nearby=g_target_l06_list[++i]) {
-                if(fast_vec_dist(obj->position,nearby+0x10)<3.25f) {clear=0;break;}
+            for(i=0,nearby=g_target_list_l06[0]; (char *)nearby; nearby=g_target_list_l06[++i]) {
+                if(fast_vec_dist(obj->position,nearby->axes[1])<3.25f) {clear=0;break;}
             }
             if(clear) {
                 hero_l00_set_move_state_pal(HERO_STATE_CRANK,1);
-                SetCamera5Pose(g_hero_l06_position.position,g_hero_l06_position.rotation,3,0x96,0);
-                cam_set_state_rotation(g_region_table+(*(int *)((u8 *)ctx + 0x20)<<7)+0x70);
-                object_copy_vector_to_selected(g_region_table+(*(int *)((u8 *)ctx + 0x20)<<7)+0x30);
+                SetCamera5Pose(g_camera_l06.pos,g_camera_l06.rot,3,0x96,0);
+                cam_set_state_rotation(g_cuboids_l06[*(int *)((u8 *)ctx + 0x20)].rotation);
+                object_copy_vector_to_selected(g_cuboids_l06[*(int *)((u8 *)ctx + 0x20)].position);
                 object_set_kind_five_settings(*(float *)((u8 *)ctx + 0x28),*(float *)((u8 *)ctx + 0x2C));
-                obj->state=3; *(int *)((u8 *)ctx + 0x24)=0; *(float *)((u8 *)ctx + 0x18)=*(float *)((u8 *)ctx)*6.2831855f**(float *)((u8 *)ctx + 0x30);
+                obj->state=3; *(int *)((u8 *)ctx + 0x24)=0; *(float *)((u8 *)ctx + 0x18)=*(float *)(ctx)*6.2831855f**(float *)((u8 *)ctx + 0x30);
             }
             break;
         }
-        if(*(float *)((u8 *)ctx)<1.0f) {
+        if(*(float *)(ctx)<1.0f) {
             (*(int *)((u8 *)ctx + 0x14))++;
             ApproachValue(ctx,0.0f,0.02f);
-            if(*(float *)((u8 *)ctx)>0.0f) obj->rot[2]=fast_subtract_rotations(obj->rot[2],*(float *)((u8 *)ctx + 0x30)*0.12566371f);
+            if(*(float *)(ctx)>0.0f) obj->rot[2]=fast_subtract_rotations(obj->rot[2],*(float *)((u8 *)ctx + 0x30)*0.12566371f);
             obj->position[2]+=0.010000001f;
             if(obj->position[2]>=*(float *)((u8 *)ctx + 0x3C)) obj->position[2]=*(float *)((u8 *)ctx + 0x3C);
         } else if(*(int *)((u8 *)ctx + 0x38)) {
             if(*(int *)((u8 *)ctx + 0x34)!=-1 && !(*(unsigned char *)((u8 *)g_moby_group_flags + (obj->mission+(g_current_map_index_gp<<4)))&0x80)) {
                 save_moby_bytes(ctx,4,obj,2,&g_level_l06_state_mobys); moby_mark_table_entry_flagged(obj->mission);
-                if(*(int *)((u8 *)ctx + 0x34)!=-1) level_capture_checkpoint_state(g_region_table+(*(int *)((u8 *)ctx + 0x34)<<7)+0x30,g_region_table+(*(int *)((u8 *)ctx + 0x34)<<7)+0x70);
+                if(*(int *)((u8 *)ctx + 0x34)!=-1) level_capture_checkpoint_state(g_cuboids_l06[*(int *)((u8 *)ctx + 0x34)].position,g_cuboids_l06[*(int *)((u8 *)ctx + 0x34)].rotation);
             }
             obj->position[2]-=0.010000001f;
             if(obj->position[2]<=*(float *)((u8 *)ctx + 0x3C)-0.5f) obj->position[2]=*(float *)((u8 *)ctx + 0x3C)-0.5f;
         }
         break;
     case 3:
-        temp.q=0; temp.f[2]=g_hero_l06_position.rotation[2]; axis.q=temp.q;
+        temp.q=0; temp.f[2]=g_camera_l06.rot[2]; axis.q=temp.q;
         angle=fast_arc_tan(g_hero.motion.pos[0]-obj->position[0],g_hero.motion.pos[1]-obj->position[1]);
-        if((PadPressedWithin(PAD_SQUARE,6,0) && g_hero.state_timer>=51) || *(float *)((u8 *)ctx)==1.0f) {
+        if((PadPressedWithin(PAD_SQUARE,6,0) && g_hero.state_timer>=51) || *(float *)(ctx)==1.0f) {
             hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);
             if(*(int *)((u8 *)ctx + 0x38)) {obj->state=1;}
             else
-            if(*(float *)((u8 *)ctx)==1.0f) {
+            if(*(float *)(ctx)==1.0f) {
                 save_moby_bytes(ctx,4,obj,2,&g_level_l06_state_mobys); obj->state=4;
                 id=(u16)obj->uid;
                 if(id&1) {
@@ -174,9 +175,9 @@ used:
             else if(fast_subtract_rotations(obj->rot[2],targetYaw)< -1.0471977f) obj->rot[2]=FastAddRotations(obj->rot[2],1.0471977f);
         }
         *(float *)((u8 *)ctx + 0x18)+=FastDiffRots(turn,angle);
-        *(float *)((u8 *)ctx)=*(float *)((u8 *)ctx + 0x18)/(*(float *)((u8 *)ctx + 0x30)*6.2831855f);
-        if(*(float *)((u8 *)ctx)>1) *(float *)((u8 *)ctx)=1;
-        if(*(float *)((u8 *)ctx)<0) *(float *)((u8 *)ctx)=0;
+        *(float *)(ctx)=*(float *)((u8 *)ctx + 0x18)/(*(float *)((u8 *)ctx + 0x30)*6.2831855f);
+        if(*(float *)(ctx)>1) *(float *)(ctx)=1;
+        if(*(float *)(ctx)<0) *(float *)(ctx)=0;
         FastMemZero16(g_hero.motion.velocity,0xA0);
         }
         break;
@@ -187,10 +188,10 @@ used:
         if(obj->position[2]<=bottom) {
             obj->position[2]=bottom;
             obj->state=5;
-            *(float *)((u8 *)ctx)=1.0f;
+            *(float *)(ctx)=1.0f;
         }
         break;
     }
-    case 5: *(float *)((u8 *)ctx)=1.0f; break;
+    case 5: *(float *)(ctx)=1.0f; break;
     }
 }

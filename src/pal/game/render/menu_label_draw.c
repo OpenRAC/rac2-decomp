@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
@@ -37,7 +38,6 @@ extern int g_label_line_height __attribute__((sda));
 extern int g_label_centered_flag __attribute__((sda));
 extern int g_label_origin_y __attribute__((sda));
 extern int g_label_outline_flag __attribute__((sda));
-extern char *g_active_menu_object NOT_SDA;
 extern char g_page_map_missions[];
 extern int text_find_pair_in_table(short, int, unsigned short *);
 extern int sprintf(char *, const char *, ...);
@@ -47,7 +47,6 @@ extern void FontPrintWindow_pal(void *, long, char *, long, long, unsigned char 
 extern char g_hud_screen_data[];
 extern char g_hud_screen_default[];
 extern void gfx_draw_box_outline(int, int, int, int, int);
-#define ST (*(char **)(g_active_menu_object + 0xE8))
 #define TEXT(id) GetLocalizedString(id)
 #define DRAW(c,t) text_window_print_unit_scale(&win,c,t,-1,tex,glyphs)
 #define SCREEN (((Screen *)g_hud_screen_data)->screen)
@@ -112,14 +111,14 @@ int menu_label_draw_pal(LabelSO *text_label) {
         *(int *)((u8 *)text_label + 0x48) = 0;
         *(int *)((u8 *)text_label + 0x4C) = 0;
     } else if (flags & 0x80) {
-        content = *(int *)(ST + 0x40);
+        content = *(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x40);
         if (flags & 0x8000) {
             variant = g_is_pal_video[0] != 0;
         }
     } else if (flags & 0x100) {
         char *cell;
-        content = *(int *)(ST + 0x3C);
-        cell = *(char **)(ST + 0x48) + content * 10;
+        content = *(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x3C);
+        cell = *(char **)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x48) + content * 10;
         if (*(short *)(cell + 4) == 0) {
             id = g_item_owned_flags[*(short *)(cell + 6)];
         } else {
@@ -130,7 +129,7 @@ int menu_label_draw_pal(LabelSO *text_label) {
             t = 0;
         }
     } else if (flags & 0x1000) {
-        char *st = ST;
+        char *st = (*(char **)((char *)g_menu_system.current + 0xE8));
         content = *(int *)(st + 0x40);
         id = *(short *)(*(char **)(st + 0x34) + content * 12);
         *(int *)((u8 *)text_label + 0x34) = 0xFFFF;
@@ -138,7 +137,7 @@ int menu_label_draw_pal(LabelSO *text_label) {
     } else {
         char *cell;
         int k;
-        cell = (char *)(*(int *)(ST + 0x3C) * 10 + *(int *)(ST + 0x48));
+        cell = (char *)(*(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x3C) * 10 + *(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x48));
         k = *(short *)(cell + 6);
         variant = 0;
         if (*(short *)(cell + 4) == 0)

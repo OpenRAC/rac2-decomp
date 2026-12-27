@@ -10,7 +10,7 @@
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void part_l18_spawn_exhaust(void *, void *);
 extern void gfx_draw_beams_both_tables(void *);
-extern u8 *g_moby_l18_table;
+extern Moby *g_moby_pool_start_l18;
 extern float g_leader_yaw_blend __attribute__((sda));
 extern float g_leader_yaw_limit __attribute__((sda));
 extern float g_leader_pitch_blend __attribute__((sda));
@@ -81,7 +81,7 @@ void leader_steer(Moby *moby, int turn, int tilt)
 
         for (i = 0; i < 6; i++, offset += 16, ids++) {
             if (*ids != -1) {
-                Moby *piece = g_moby_l18_table + (*ids << 8);
+                Moby *piece = &g_moby_pool_start_l18[*ids];
                 matrix_mul_vec3(piece->position, offset, moby->rot_rows);
                 FastVecAdd(piece->position, piece->position, moby->position);
                 if (i < 3) {

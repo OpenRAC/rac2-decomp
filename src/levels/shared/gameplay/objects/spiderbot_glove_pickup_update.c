@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "structs/pad.h"
 #include "pvars/spiderbot_glove.h"
@@ -20,9 +21,9 @@ extern void ref_L00_003B7D48_00(void (*)(void *), void *);
 extern void helper_update_hit_test(void *);
 
 extern ActivePickupObject *g_active_pickup_object __attribute__((sda));
-extern int g_game_l00_mode MACRO_ADDR;
-extern int g_requested_l00_game_mode MACRO_ADDR;
-extern int g_hero_action_blocked_flag MACRO_ADDR;
+extern int g_current_game_mode_l00 MACRO_ADDR;
+extern int g_requested_game_mode_l00 MACRO_ADDR;
+extern int g_hollow_world_l00 MACRO_ADDR;
 
 /* Updates the Spiderbot Glove: traces where a thrown bot would land and marks the throw blocked
    when the hero's state or what it would hit forbids it. A button press then spends ammo and, 12
@@ -46,9 +47,9 @@ void spiderbot_glove_pickup_update(Moby *moby) {
     CalculateAimedLaunchVelocity(launch_velocity, pos, 0, 1.6f, height, PER_SEC(8), PER_SEC_SQ(11), 0);
     vars->has_hit = coll_trace_projectile_to_impact(pos, launch_velocity, vars, vars->normal, moby, &hit, &aux, PER_SEC_SQ(11));
     result = weapon_get_group(aux);
-    if (g_game_l00_mode || g_requested_l00_game_mode != -2)
+    if (g_current_game_mode_l00 || g_requested_game_mode_l00 != -2)
         vars->is_shown = 1;
-    if (g_hero_action_blocked_flag && vars->hero_distance < 462.43f)
+    if (g_hollow_world_l00 && vars->hero_distance < 462.43f)
         vars->is_shown = 1;
     if (result || !vars->has_hit || !vars->is_valid)
         goto blocked;
@@ -58,9 +59,9 @@ void spiderbot_glove_pickup_update(Moby *moby) {
         state == HERO_STATE_FATAL_FALL || state == HERO_STATE_BOUNCE_JUMP)
         goto blocked;
     if (g_hero.ground_moby && (g_hero.ground_moby->oclass == MOBY_CLASS_TAXI ||
-                                  g_hero.ground_moby->oclass == 0xB21 /* moby class 2849 */))
+                                  g_hero.ground_moby->oclass == MOBY_CLASS_FLOATING_PLATFORM))
         goto blocked;
-    if (hit && (hit->oclass == 0xB21 /* moby class 2849 */ || hit->oclass == 0xB5B /* moby class 2907 */))
+    if (hit && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == 0xB5B /* moby class 2907 */))
         goto blocked;
     moby_get_facing_direction(vars, normal);
     if (!(FastVecDot(vars->normal, normal) < 0.75f))

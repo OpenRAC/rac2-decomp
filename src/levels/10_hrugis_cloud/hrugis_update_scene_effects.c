@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -10,7 +11,7 @@
 #include "globals/scene_marker_state.h"
 
 extern s32 g_current_map_index MACRO_ADDR;
-extern SceneMarkerState g_scene_marker_state;
+extern ScenePlaybackState g_scene_playback_state_l10;
 extern void *part_spawn_shockwave_burst(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 extern u8 g_scene_spark_table[];
 
@@ -24,8 +25,8 @@ void hrugis_update_scene_effects(void) {
     s32 i;
     f32 side;
     anim_start_startup_animations();
-    for(i=0;i<g_scene_marker_state.count;i++) {
-        Moby *object=g_scene_marker_state.objects[i];
+    for(i=0;i<g_scene_playback_state_l10.count;i++) {
+        Moby *object=g_scene_playback_state_l10.objects[i];
         if(object && object->oclass==0xE29 /* moby class 3625 */) object->flags|=0x800;
         if(object->oclass==0xD54 /* moby class 3412 */) UpdateEquipmentPieces(object);
         if(object && object->oclass==MOBY_CLASS_TV_SCREENS) {
@@ -33,9 +34,9 @@ void hrugis_update_scene_effects(void) {
             if(state) math_store_angle_update_result(object,state+0xC,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
         }
     }
-    if(g_current_map_index!=LEVEL_HRUGIS_CLOUD || g_scene_marker_state.mode) return;
-    boss=g_scene_marker_state.objects[2];
-    if(g_scene_marker_state.frame==0x195) {
+    if(g_current_map_index!=LEVEL_HRUGIS_CLOUD || g_scene_playback_state_l10.selected) return;
+    boss=g_scene_playback_state_l10.objects[2];
+    if(g_scene_playback_state_l10.frame==0x195) {
         vec_fast_to_int_helper(boss->cur_frame_data+0x10,scratch.matrix);
         quaternion_to_rotation_basis(scratch.matrix,(f32 *)boss->rot_rows);
         moby_compute_local_point(boss,pos,4.0f,3.0f,5.0f);
@@ -43,7 +44,7 @@ void hrugis_update_scene_effects(void) {
         moby_compute_local_point(boss,pos,9.0f,4.0f,4.0f);
         part_spawn_shockwave_burst(pos, 35, 50, 30, 30, 30, 50, 1, 1, 1, 1, 1.0f);
     }
-    if(!((u32)(g_scene_marker_state.frame-0x187)<0x79 || g_scene_marker_state.frame>=0x327)) return;
+    if(!((u32)(g_scene_playback_state_l10.frame-0x187)<0x79 || g_scene_playback_state_l10.frame>=0x327)) return;
     if(math_random_int_below(4)) return;
     side=1.0f;
     if(math_random_int_below(2)) side=-1.0f;
@@ -53,7 +54,7 @@ void hrugis_update_scene_effects(void) {
     scratch.vectors.v[0]+=math_random_signed_float_range(0.5f,1.5f);
     scratch.vectors.v[1]+=math_random_signed_float_range(0.5f,1.5f);
     scratch.vectors.v[2]+=math_random_signed_float_range(0.5f,1.5f);
-    FastVecSub((u8 *)scratch.vectors.d,(u8 *)scratch.vectors.v,(u8 *)pos);
+    FastVecSub(scratch.vectors.d,scratch.vectors.v,pos);
     vec_scale_to_length(scratch.vectors.d,scratch.vectors.d,PER_SEC(70));
     /* The two packed RGB colours become the effect's start/end colours. */
     moby_spawn_shot_effect(boss,pos,scratch.vectors.d,0x46BE20,0x327814,1,0,1,side);

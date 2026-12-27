@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
 #include "game/moby.h"
@@ -15,9 +16,9 @@
    lands one word late (docs/build/compiler-notes.md, labels in front of the hazard nop). */
 
 
-extern u16 *g_condition_target_lists[];
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern s32 g_max_l18_group_index[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l18[];
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
+extern s32 g_moby_group_count_l18[] __attribute__((sda));
 
 extern s32 weapon_select_aim_target(u8 *, s32, float, float, s32, s32);
 extern void extermibot_destroy_piece_and_parts(u8 *);
@@ -30,7 +31,7 @@ void extermibot_update_hits(Moby *object)
 {
     ExtermibotVars *state = object->pvars;
     Impact *hit;
-    u8 *otherMoby;
+    Moby *otherMoby;
     u16 *idList;
     u8 savedAnim;
     s32 red;
@@ -72,47 +73,47 @@ void extermibot_update_hits(Moby *object)
         extermibot_release_all_group_pieces(object);
     }
     object->hit_slot = MOBY_NO_HIT;
-    if ((void *)state->move.ground_moby != 0 && state->move.ground_moby->oclass == 0xF59 /* moby class 3929 */) {
+    if ((void *)state->move.ground_moby != 0 && state->move.ground_moby->oclass == MOBY_CLASS_EFFECT_RING) {
         SetDeathBits(object, 0, 3);
         extermibot_destroy_piece_and_parts(object);
     }
     if ((void *)state->target_7C0 != 0) {
-        part_spawn_damage_debris((void *)state->target_7C0, state->target_7C0->pvars + 0x20, &state->info.health);
+        part_spawn_damage_debris(state->target_7C0, state->target_7C0->pvars + 0x20, &state->info.health);
         if (!(state->target_7C0->parts_left & 2) && (void *)state->child_7C4 == 0) {
             Moby *newPart = CreateMoby(0xF0C /* moby class 3852 */);
             state->child_7C4 = newPart;
             if (newPart != 0) {
                 newPart->update_dist = object->update_dist;
                 state->child_7C4->draw_dist = (u16)object->draw_dist;
-                *(long *)(((u8 *)(void *)state->child_7C4) + 0x38) = object->light;
-                refresh_moby_spatial_bounds((void *)state->child_7C4);
+                *(long *)(((u8 *)state->child_7C4) + 0x38) = object->light;
+                refresh_moby_spatial_bounds(state->child_7C4);
                 state->child_7C4->collision = 0;
-                if ((((u8 *)(void *)state->child_7C4))[0x43] != 0x14)
-                    anim_start_blended((void *)state->child_7C4, 0x14, 0, 3);
+                if ((((u8 *)state->child_7C4))[0x43] != 0x14)
+                    anim_start_blended(state->child_7C4, 0x14, 0, 3);
                 state->child_7C4->flags |= 6;
                 state->child_7C4->flags |= object->flags & MOBY_MIRRORED;
                 state->child_7C4->scale =
-                    *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C4) + 0x24) + 0x24) * state->barrel_scale;
+                    *(float *)(*(u8 **)(((u8 *)state->child_7C4) + 0x24) + 0x24) * state->barrel_scale;
             } else {
                 extermibot_destroy_piece_and_parts(object);
             }
         }
         if ((void *)state->target_7C0 != 0) {
             get_moby_color(object, &red, &green, &blue);
-            set_moby_color((void *)state->target_7C0, red, green, blue);
+            set_moby_color(state->target_7C0, red, green, blue);
         }
     }
     if ((void *)state->child_7C4 != 0) {
         get_moby_color(object, &red, &green, &blue);
-        set_moby_color((void *)state->child_7C4, red, green, blue);
+        set_moby_color(state->child_7C4, red, green, blue);
     }
     if (state->burst_limit != -1) {
         state->burst_count = 0;
-        for (idList = g_condition_target_lists[object->group];
-             object->group != MOBY_NO_GROUP && object->group <= g_max_l18_group_index[0] && idList != 0 &&
-             ((idList != 0 && (s16)idList[-1] >= 0) || idList == g_condition_target_lists[object->group]);
+        for (idList = g_moby_group_lists_l18[object->group];
+             object->group != MOBY_NO_GROUP && object->group <= g_moby_group_count_l18[0] && idList != 0 &&
+             ((idList != 0 && (s16)idList[-1] >= 0) || idList == g_moby_group_lists_l18[object->group]);
              idList++) {
-            otherMoby = g_moby_l18_table[0] + ((*idList & 0x7FFF) << 8);
+            otherMoby = &g_moby_pool_start_l18[0][*idList & 0x7FFF];
             if (otherMoby == 0)
                 break;
             if (extermibot_is_in_attack_state(otherMoby))
@@ -143,12 +144,12 @@ void extermibot_update_hits(Moby *object)
         object->scale = object->pclass->scale * state->barrel_scale;
         if ((void *)state->target_7C0 != 0)
             state->target_7C0->scale =
-                *(float *)(*(u8 **)(((u8 *)(void *)state->target_7C0) + 0x24) + 0x24) * state->barrel_scale;
+                *(float *)(*(u8 **)(((u8 *)state->target_7C0) + 0x24) + 0x24) * state->barrel_scale;
         if ((void *)state->child_7C4 != 0)
             state->child_7C4->scale =
-                *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C4) + 0x24) + 0x24) * state->barrel_scale;
+                *(float *)(*(u8 **)(((u8 *)state->child_7C4) + 0x24) + 0x24) * state->barrel_scale;
         if ((void *)state->child_7C8 != 0)
             state->child_7C8->scale =
-                *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C8) + 0x24) + 0x24) * state->barrel_scale;
+                *(float *)(*(u8 **)(((u8 *)state->child_7C8) + 0x24) + 0x24) * state->barrel_scale;
     }
 }

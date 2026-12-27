@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -20,20 +21,19 @@ extern RefL000040166800 ref_L00_00401668_00;
 
 extern float g_spider_ground_probe_offsets[8][4];
 extern float g_spider_ground_probe_points[8][4];
-extern float g_global_object_vector[4] __attribute__((sda));
-extern float g_hero_l00_position[4];
-extern float g_hero_l00_velocity[4] __attribute__((sda));
+extern float g_vehicle_gravity_direction_l00[4] __attribute__((sda));
+extern CollisionHit g_collision_hit_l00;
 extern int g_global_object_flag;
-extern float g_spider_bot_probe_distance __attribute__((sda));
+extern float g_ridden_vehicle_probe_lift_l00 __attribute__((sda));
 extern float g_spider_bot_angle_scale __attribute__((sda));
 extern float g_spider_bot_ground_lerp_rate __attribute__((sda));
 
 /* Casts the eight ground probes in a fixed order. A hit on a surface that
    weapon_get_group accepts sets states 9/10 instead; otherwise the hit point
-   (g_hero_l00_position) is kept when its normal (g_hero_l00_velocity) passes the slope test
+   (g_coll_hit_position_l00) is kept when its normal (g_coll_hit_normal_l00) passes the slope test
    or g_global_object_flag is set. Then turns the orientation matrix (+0xC0) so its
    third row (+0xE0) follows the mean normal of the kept points and eases
-   the position (+0x10) toward their centre along g_global_object_vector. Without any
+   the position (+0x10) toward their centre along g_vehicle_gravity_direction_l00. Without any
    hit it sets state 4 and a velocity along the first row. */
 /* Tests the ground under the Turret Spider Bot, tilts it to match the slope and keeps it on the floor. If there is no ground it starts to fall. */
 void AlignVehicleToGroundProbes(Moby *object)
@@ -49,12 +49,12 @@ void AlignVehicleToGroundProbes(Moby *object)
     float (*points)[4];
     float (*next_point)[4];
     float inv, angle;
-    char *vehicle = object;
+    Moby *vehicle = object;
 
     vec_clear_128(center);
     hit = 0;
     vec_clear_128(normal);
-    vec_scale_to_length(offset, g_global_object_vector, g_spider_bot_probe_distance + g_spider_bot_probe_distance);
+    vec_scale_to_length(offset, g_vehicle_gravity_direction_l00, g_ridden_vehicle_probe_lift_l00 + g_ridden_vehicle_probe_lift_l00);
     points = g_spider_ground_probe_points;
     next_point = points;
     point_count = 0;
@@ -68,13 +68,13 @@ void AlignVehicleToGroundProbes(Moby *object)
                 state->unk_60 = 10;
                 continue;
             }
-            FastVecScale(b, g_hero_l00_velocity, 0.0009765625f);
+            FastVecScale(b, g_collision_hit_l00.normal.f, 0.0009765625f);
             vec_scale_to_length(b, b, 1.0f);
-            vec_scale_to_length(c, g_global_object_vector, -1.0f);
+            vec_scale_to_length(c, g_vehicle_gravity_direction_l00, -1.0f);
             if (subtract_integer_with_clamp(FastVecDot(b, c) > 0.5f) || g_global_object_flag) {
-                qcopy(next_point, g_hero_l00_position);
+                qcopy(next_point, g_collision_hit_l00.point.f);
                 ++next_point;
-                FastVecAdd(center, center, g_hero_l00_position);
+                FastVecAdd(center, center, g_collision_hit_l00.point.f);
                 ++point_count;
             }
         }
@@ -114,7 +114,7 @@ void AlignVehicleToGroundProbes(Moby *object)
             multiply_matrix3x3(moby->rot_rows, matrix, moby->rot_rows);
             FastVecScale(center, center, inv);
             FastVecSub(target, center, moby->position);
-            FastVecScale(target, g_global_object_vector, FastVecDot(target, g_global_object_vector));
+            FastVecScale(target, g_vehicle_gravity_direction_l00, FastVecDot(target, g_vehicle_gravity_direction_l00));
             FastVecAdd(target, target, moby->position);
             lerp_vector(moby->position, moby->position, target, g_spider_bot_ground_lerp_rate);
         }

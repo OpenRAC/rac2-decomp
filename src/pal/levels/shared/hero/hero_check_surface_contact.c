@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -12,39 +13,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
-extern int g_hero_mode_state[] __attribute__((sda));
+extern float g_disturb_grid_params_l04 MACRO_ADDR, g_surface_box_origin_y_l04 MACRO_ADDR;
+extern int g_current_game_mode_alt[] __attribute__((sda));
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
-extern char g_surface_table[];
+extern char g_impact_queue_l04[];
 extern float fade_reduce_value_pal(float);
 extern s32 hero_l04_set_move_state_pal(int,int);
 extern void AdjustPlayerHealth_pal(int);
-typedef union {
-    unsigned char b[0x2500];
-    short h[0x1280];
-    int i[0x940];
-    float f[0x940];
-    char *p[0x940];
-} GroundHero;
-extern int g_hero_height_zone_active MACRO_ADDR;
-extern float g_hero_airborne_speed_limit MACRO_ADDR;
-typedef struct {
-    u8 pad00[0x7A8];
-    f32 unk_7A8;
-    f32 unk_7AC;
-    f32 unk_7B0;
-    f32 unk_7B4;
-    u8 pad7B8[0x2290 - 0x7B8];
-    u32 unk_2290;
-    u32 unk_2294;
-} D00189E20;
-extern u32 g_part_tex_sparkle;
-extern u32 g_part_tex_streak;
-extern u8 *g_part_tex_joint_follow[];
-extern f32 g_water_texture_coords[];
-extern f32 g_water_base_texture_coords[];
-extern s32 g_water_scroll_flags[];
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];
@@ -66,7 +42,6 @@ extern u16 g_particle_fade_out_timers[];
 extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
-extern u32 g_running_total __attribute__((sda));
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
 int hero_check_surface_contact_pal(int update) {
@@ -76,26 +51,26 @@ int hero_check_surface_contact_pal(int update) {
     int is_special;
     float push_scale;
 
-    if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x229C / 4] == 20) return 0;
-    if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x229C / 4] == 7) return 0;
-    if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x2294 / 4] == 0x31) return 0;
-    if ((*(GroundHero *)((D00189E20 *)&g_hero)).h[0x1DC / 2]) return 0;
-    if (g_hero_mode_state[0]) return 0;
-    (*(GroundHero *)((D00189E20 *)&g_hero)).i[0x249C / 4] = 0;
-    moby = (*(GroundHero *)((D00189E20 *)&g_hero)).p[0x2290 / 4];
+    if (g_hero.state.control_mode == 20) return 0;
+    if (g_hero.state.control_mode == 7) return 0;
+    if (g_hero.state.current == 0x31) return 0;
+    if (g_hero.invulnerable_frames) return 0;
+    if (g_current_game_mode_alt[0]) return 0;
+    g_hero.damage_source_moby = 0;
+    moby = g_hero.moby;
     if (moby->hit_slot == 255) return 0;
-    surface_entry = g_surface_table + moby->hit_slot * 64;
+    surface_entry = g_impact_queue_l04 + moby->hit_slot * 64;
     if (surface_entry->target != moby) return 0;
     if (!(surface_entry->flags & 9)) return 0;
     if (surface_entry->damage != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
-    if (fade_get_value() != 0.0f && !(*(GroundHero *)((D00189E20 *)&g_hero)).b[0x22B4]) {
+    if (fade_get_value() != 0.0f && !g_hero.vehicle_mode) {
         surface_entry->damage = fade_reduce_value_pal(surface_entry->damage);
         if (surface_entry->damage == 0.0f) return 0;
     }
-    (*(GroundHero *)((D00189E20 *)&g_hero)).p[0x249C / 4] = surface_entry->source;
+    g_hero.damage_source_moby = surface_entry->source;
     if (!update) return 1;
     hero_clear_tracked_slots();
     is_special = 0;
@@ -103,43 +78,43 @@ int hero_check_surface_contact_pal(int update) {
         qcopy(&push, surface_entry->push);
         if (surface_entry->push[3] == HIT_PUSH_MARK) is_special = 1;
     } else if (surface_entry->source) {
-        FastVecSub(push.f, (float *)((*(GroundHero *)((D00189E20 *)&g_hero)).b + 0x80),
+        FastVecSub(push.f, (float *)(((unsigned char *)g_hero.rot_matrix) + 0x80),
                      (float *)(*(char **)((u8 *)surface_entry + 0x20) + 0x10));
     } else {
         hero_build_relative_point(&push, 0, -1.0f, 0.0f, 0.0f);
     }
-    if (!(*(GroundHero *)((D00189E20 *)&g_hero)).b[0x22B4]) {
-        Moby *moby = (*(GroundHero *)((D00189E20 *)&g_hero)).p[0x249C / 4];
-        if (moby && (moby->oclass == 0x4EB || moby->oclass == 0x558)) {
+    if (!g_hero.vehicle_mode) {
+        Moby *moby = g_hero.damage_source_moby;
+        if (moby && (moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             hero_l04_set_move_state_pal(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
-        if (((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x2294 / 4] == 1 ||
-             (*(GroundHero *)((D00189E20 *)&g_hero)).i[0x2294 / 4] == 0x1D || (*(GroundHero *)((D00189E20 *)&g_hero)).i[0x1500 / 4]) &&
+        if ((g_hero.state.current == 1 ||
+             g_hero.state.current == 0x1D || g_hero.item_mode) &&
             !(surface_entry->flags & 8)) {
-            Moby *moby = moby_get_hit((*(GroundHero *)((D00189E20 *)&g_hero)).p[0x2290 / 4], 1, 0);
-            if (moby) AdjustPlayerHealth_pal(FloatToInt(moby->scale));
-            if (!(*(GroundHero *)((D00189E20 *)&g_hero)).i[0x24CC / 4]) hero_l04_set_move_state_pal(HERO_STATE_HURT, 1);
-            (*(GroundHero *)((D00189E20 *)&g_hero)).h[0x1DC / 2] = 0x40;
-            if (!(*(GroundHero *)((D00189E20 *)&g_hero)).h[0x21C / 2]) (*(GroundHero *)((D00189E20 *)&g_hero)).h[0x21C / 2] = 0xF;
+            Impact *moby = moby_get_hit(g_hero.moby, 1, 0);
+            if (moby) AdjustPlayerHealth_pal(FloatToInt(moby->damage));
+            if (!g_hero.health.hp) hero_l04_set_move_state_pal(HERO_STATE_HURT, 1);
+            g_hero.invulnerable_frames = 0x40;
+            if (!g_hero.glow_quads_timer) g_hero.glow_quads_timer = 0xF;
             hero_play_sound(20, 0);
             return 0;
         }
-        if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x229C / 4] == 0x12) hero_l04_set_move_state_pal(HERO_STATE_WATER_SURFACE_HURT, 1);
-        else if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x229C / 4] == 0x11) hero_l04_set_move_state_pal(HERO_STATE_SWIM_HURT, 1);
+        if (g_hero.state.control_mode == 0x12) hero_l04_set_move_state_pal(HERO_STATE_WATER_SURFACE_HURT, 1);
+        else if (g_hero.state.control_mode == 0x11) hero_l04_set_move_state_pal(HERO_STATE_SWIM_HURT, 1);
         else if (surface_entry->flags & 8) hero_l04_set_move_state_pal(HERO_STATE_SURFACE_HURT, 1);
         else hero_l04_set_move_state_pal(HERO_STATE_HURT, 1);
-        if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x2294 / 4] == 0x8C) {
+        if (g_hero.state.current == 0x8C) {
             qzero(&push);
         } else {
             push_scale = PAL_SPEED(PER_SEC(3.3f));
-            if ((*(GroundHero *)((D00189E20 *)&g_hero)).b[0x1497]) push_scale = 0.0f;
+            if (g_hero.on_magnet_ground) push_scale = 0.0f;
             hero_flatten_push_vector(&push, is_special, push_scale, 0.034f);
             if (is_special && surface_entry->kind == 4)
                 cam_scale_view_space_height(&push, &push, 2.0f);
         }
     }
-    FastVecAdd((*(GroundHero *)((D00189E20 *)&g_hero)).b + 0xF0, (*(GroundHero *)((D00189E20 *)&g_hero)).b + 0xF0, &push);
-    FastVecAdd((*(GroundHero *)((D00189E20 *)&g_hero)).b + 0x110, (*(GroundHero *)((D00189E20 *)&g_hero)).b + 0x110, &push);
+    FastVecAdd(((unsigned char *)g_hero.rot_matrix) + 0xF0, ((unsigned char *)g_hero.rot_matrix) + 0xF0, &push);
+    FastVecAdd(((unsigned char *)g_hero.rot_matrix) + 0x110, ((unsigned char *)g_hero.rot_matrix) + 0x110, &push);
     return 1;
 }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/collision.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/gorn_ship.h"
@@ -11,8 +13,8 @@
 #include "game/math.h"
 
 
-extern char *g_path_l15_table[];
-extern char *g_moby_base __attribute__((sda));
+extern LevelPath *g_paths_l15[];
+extern Moby *g_moby_pool_start_l15 __attribute__((sda));
 typedef struct GornOwner {
     char pad00[0x11C];
     int flag11C;
@@ -21,7 +23,7 @@ typedef struct GornOwner {
     int timer;
 } GornOwner;
 extern char g_ship_route_points[];
-extern char *g_line_hit_result[];
+extern CollisionHit g_collision_hit_l15;
 extern int g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
 /* Returns a pointer (src/levels/shared/particles/part_reset_emitter_slot_effect.c); this caller ignores it, but the
    call must still set $v0 for local-alloc to give the joint-table base $v0. */
@@ -36,17 +38,17 @@ extern void gorn_ship_spawn_damage_effects(void *);
 void gorn_ship_update_flight(Moby *object, int flag) {
     float up[4], point[4], matrix[16];
     GornShipVars *vars = object->pvars;
-    GornOwner *owner;
+    FlightMotion *owner;
     FlightMotion *shot_vars;
-    char *route;
+    LevelPath *route;
     Moby *shot;
     VoicePoolRow *entry;
     int i, j, route_index, parts_left, sound;
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
-    owner = (GornOwner *)moby_get_motion_data((unsigned char *)object);
-    owner->flag11C = 1;
-    owner->target = g_moby_base + (vars->linked_moby << 8);
+    owner = (GornOwner *)moby_get_motion_data(object);
+    owner->wants_side_offset = 1;
+    owner->target = &g_moby_pool_start_l15[vars->linked_moby];
     if (fast_dec_word_timer(&vars->timer_444)) {
         vars->timer_444 = 300;
         for (i = vars->gun_side * 3; i < vars->gun_side * 3 + 3; i++) {
@@ -55,7 +57,7 @@ void gorn_ship_update_flight(Moby *object, int flag) {
             FastVecAdd(point, point, object->position);
             shot = SpawnFreeLevelObjectById(0x957 /* moby class 2391 */, 1);
             if (shot) {
-                shot_vars = moby_get_motion_data((unsigned char *)shot);
+                shot_vars = moby_get_motion_data(shot);
                 qcopy_nc(shot->position, point);
                 vec_scale_to_length(shot->rot_rows, object->rot_rows[1], vars->gun_side ? -1.0f : 1.0f);
                 qcopy_nc(shot_vars->velocity, shot->rot_rows);
@@ -77,21 +79,21 @@ void gorn_ship_update_flight(Moby *object, int flag) {
         }
     }
     gorn_ship_aim_parts(object);
-    route = g_path_l15_table[vars->path];
+    route = g_paths_l15[vars->path];
     if (follower_has_reached_target(object)) {
         route_index = vars->route_index;
         vars->route_index = route_index + 1;
-        follower_set_push_vector(object, route + 16 + route_index * 16);
-        owner->timer = 2000000;
-        if (vars->route_index >= *(int *)route) vars->route_index = 0;
+        follower_set_push_vector(object, &route->points[route_index]);
+        owner->state_timer = 2000000;
+        if (vars->route_index >= route->count) vars->route_index = 0;
     }
     follower_set_state(object, 2);
     moby_update_movement_state(object);
     qcopy_nc(point, object->position);
     point[3] = object->bsphere[3] * 0.00097656f;
     if (fast_bsphere_check(point, 100.0f) != -1 &&
-        CollLine(object->position, owner->target + 0x10, 0, object, 0) &&
-        g_line_hit_result[0] && *(short *)(g_line_hit_result[0] + 0xAA) == ((Moby *)owner->target)->oclass)
+        CollLine(object->position, (char *)owner->target + 0x10, 0, object, 0) &&
+        (char *)g_collision_hit_l15.moby && *(short *)((char *)g_collision_hit_l15.moby + 0xAA) == ((Moby *)(char *)owner->target)->oclass)
         gorn_path_mover_fire_shots(object);
     if (fast_bsphere_check(point, 192.0f) != -1 && (unsigned char)(s8)object->state != 2)
         part_l15_spawn_exhaust(object);

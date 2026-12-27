@@ -1,6 +1,7 @@
 /* KEPT: built with -frac2-zero-ti-por and -G8 (config/cflags.txt), for how retail clears a vector and reads the
    colours. */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -32,7 +33,7 @@ void part_spawn_trail_at_owner(Moby *moby)
     vars = moby->pvars;
     matrix_mul_vec3(&place, &place, moby->rot_rows);
     FastVecAdd(&place, &place, moby->position);
-    if (moby->oclass == 0xB5A /* moby class 2906 */) {
+    if (moby->oclass == MOBY_CLASS_PROJECTILE_2) {
         color = g_owner_trail_tint_class_2906;
     } else {
         color = g_owner_trail_tint_other;

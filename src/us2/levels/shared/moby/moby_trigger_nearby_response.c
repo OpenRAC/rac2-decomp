@@ -4,9 +4,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-extern u8 *build_resident_visibility_list(void);
-extern u8 *g_moby_l00_list_head __attribute__((sda));
-extern u8 g_level_update_enable_flags[] __attribute__((sda));
+extern u8 *g_moby_list_head_l00 __attribute__((sda));
 extern unsigned char g_hero_override_flag __attribute__((sda));
 typedef struct Kind {
     unsigned char pad00[0x46];
@@ -22,7 +20,7 @@ typedef struct Node {
 extern int moby_is_ammo(char *object);
 extern int pickup_check_stock_increase(char *value);
 
-/* Walk the level's node list from g_moby_l00_list_head: each node's own measure is
+/* Walk the level's node list from g_moby_list_head_l00: each node's own measure is
  * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind
  * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
@@ -39,7 +37,7 @@ void moby_trigger_nearby_response_us2(char *object)
     limit = 2.7f;
     if (g_hero_override_flag != 0)
         limit = 10.0f;
-    node = (Node *)g_moby_l00_list_head;
+    node = (Node *)g_moby_list_head_l00;
     if (node == 0)
         return;
     step = DEG(1);
@@ -53,7 +51,7 @@ void moby_trigger_nearby_response_us2(char *object)
             value = fast_vec_dist((char *)node + 0x10, object + 0x10);
             if (value < limit) {
                 value = math_random_float_range(-30.0f, 30.0f);
-                result = pickup_start_fly_to_target((char *)node, (int)g_hero.moby, value * step, 0.0f);
+                result = pickup_start_fly_to_target(node, (int)g_hero.moby, value * step, 0.0f);
             } else {
                 node = node->next;
                 goto next;

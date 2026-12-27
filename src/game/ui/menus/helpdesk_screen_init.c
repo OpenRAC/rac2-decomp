@@ -25,8 +25,8 @@ void helpdesk_screen_init(UiToggleScreen *self, UiPool *arg) {
         ((s32 *)allocation)[0] = 0;
     }
     prompt = &self->prompts;
-    ((f32 *)(void *)self->position)[0] = 255.0f;
-    ((f32 *)(void *)self->position)[1] = 195.0f;
+    ((f32 *)self->position)[0] = 255.0f;
+    ((f32 *)self->position)[1] = 195.0f;
     prompt_bar_init(prompt, arg, g_prompt_menu_data);
     textA = GetLocalizedString(11667);
     textB = GetLocalizedString(11598);

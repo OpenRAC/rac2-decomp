@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -19,13 +20,13 @@
  * The contact vector is an array, so its address is a constant that reload
  * rematerialises at every use (addiu ...,$sp,0x20), and it takes the first stack slot. */
 
-extern int g_hero_vehicle_mode;
+extern int g_current_game_mode_l20;
 
-extern int g_hit_l20_result NOT_SDA;
+extern CollisionHit g_collision_hit_l20 NOT_SDA;
 
 extern float g_homing_shot_radius __attribute__((sda));
 
-extern int g_homing_shot_trail_param __attribute__((sda));
+extern int g_spark_puff_color_l20 __attribute__((sda));
 
 
 extern void *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
@@ -46,7 +47,7 @@ void homing_l20_shot_update(Moby *moby) {
     float spark_scratch[4] __attribute__((aligned(16)));
     u8 mode;
 
-    if (g_hero_vehicle_mode == 2) {
+    if (g_current_game_mode_l20 == 2) {
         DeleteMoby(moby);
         return;
     }
@@ -70,7 +71,7 @@ void homing_l20_shot_update(Moby *moby) {
         ApproachValue(&state->homing, 1.0f, state->homing_step);
         FastVecAdd(new_pos, base, step);
         if (coll_test_point(new_pos, 0, moby, g_homing_shot_radius) != 0) {
-            int id = g_hit_l20_result;
+            int id = g_collision_hit_l20.moby;
 
             if (id != 0 && id != (int)moby->parent) {
                 moby_set_state(moby, 1, -1);
@@ -82,7 +83,7 @@ void homing_l20_shot_update(Moby *moby) {
         vec_clear_128(spark_scratch);
         start_size = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         end_size = math_random_float_range(0.2f, 0.4f) * 210000.0f;
-        part_spawn_gravity_fade(moby->position, spark_velocity, 0xF, g_homing_shot_trail_param, 3, 0x50, 0, start_size, end_size, 0.0f, 0);
+        part_spawn_gravity_fade(moby->position, spark_velocity, 0xF, g_spark_puff_color_l20, 3, 0x50, 0, start_size, end_size, 0.0f, 0);
     } break;
     case 1: {
         char *base;

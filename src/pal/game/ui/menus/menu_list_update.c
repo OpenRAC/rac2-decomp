@@ -11,7 +11,7 @@
 extern int g_label_default_color __attribute__((sda));
 extern int g_current_map_index;
 extern int g_save_menu_flags;
-extern int *g_map_select_list;
+extern int *g_map_id_list;
 extern int menu_process_selected_row_request_pal(MenuList *, int, int *);
 
 /* The timers are compared signed and stepped as unsigned halfwords; returning the new
@@ -109,7 +109,7 @@ int menu_list_update_pal(MenuList *list)
     if (list->selected != previous || g_menu_system.current->pending_focus != 0) {
         snd_play_from_global_bank(3, 0, 0);
         if (list->flags & LIST_CHOOSES_PLANET)
-            map_set_current_and_refresh(g_map_select_list[list->selected]);
+            map_set_current_and_refresh(g_map_id_list[list->selected]);
     }
     return 0;
 }

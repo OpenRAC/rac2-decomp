@@ -17,8 +17,8 @@ typedef struct Row {
     char *params;
 } Row;
 
-extern char *g_camera_def_table __attribute__((section(".sdata")));
-extern char *g_follow_camera_object;
+extern char *g_camera_defs_l00 __attribute__((section(".sdata")));
+extern CameraSystem g_camera_l00;
 extern int cam_test_trigger_volumes(char *);
 extern void follow_camera_set_view_offset(float, float, float);
 
@@ -29,13 +29,13 @@ void UpdateVolumeAimCamera(Camera *camera)
     char to_position[16] __attribute__((aligned(16)));
     char gravity_offset[16] __attribute__((aligned(16)));
     char horizontal[16] __attribute__((aligned(16)));
-    char *params = *(char **)(g_camera_def_table + camera->def_index*32 + 0x1C);
+    char *params = *(char **)(g_camera_defs_l00 + camera->def_index*32 + 0x1C);
     char *camera_position;
     FollowCameraState *state;
     FollowCameraView *reset;
     FollowCameraOrbit *tail;
     FollowCameraTarget *follow;
-    char *snap;
+    FollowCameraCollision *snap;
     FollowCameraState *rig;
     float yaw, height, tangent, pitch;
     if (cam_test_trigger_volumes(camera)) {
@@ -53,20 +53,20 @@ void UpdateVolumeAimCamera(Camera *camera)
 run:
     if (*(int *)(params + 0x20)<2) {
         if (*(float *)(params + 0x2C)==0.0f && *(float *)(params + 0x30)==0.0f) {
-            char *table = g_camera_def_table;
+            char *table = g_camera_defs_l00;
             *(float *)(params + 0x2C) = *(float *)(table + camera->def_index*32 + 0x14);
             *(float *)(params + 0x30) = *(float *)(table + camera->def_index*32 + 0x18);
         }
         yaw = fast_arc_tan(
-            g_hero.motion.pos[0] - ((Row *)g_camera_def_table)[camera->def_index].position[0],
-            g_hero.motion.pos[1] - ((Row *)g_camera_def_table)[camera->def_index].position[1]);
+            g_hero.motion.pos[0] - ((Row *)g_camera_defs_l00)[camera->def_index].position[0],
+            g_hero.motion.pos[1] - ((Row *)g_camera_defs_l00)[camera->def_index].position[1]);
         if (FastDiffRots(*(float *)(params + 0x30), yaw)>DEG(2))
             *(float *)(params + 0x44) = fast_subtract_rotations(*(float *)(params + 0x30), yaw);
-        position[0] = ((Row *)g_camera_def_table)[camera->def_index].position[0];
-        position[1] = ((Row *)g_camera_def_table)[camera->def_index].position[1];
-        position[2] = ((Row *)g_camera_def_table)[camera->def_index].position[2];
+        position[0] = ((Row *)g_camera_defs_l00)[camera->def_index].position[0];
+        position[1] = ((Row *)g_camera_defs_l00)[camera->def_index].position[1];
+        position[2] = ((Row *)g_camera_defs_l00)[camera->def_index].position[2];
         position[3] = 0.0f;
-        FastVecSub(to_position, (char *)position, g_hero.motion.pos);
+        FastVecSub(to_position, position, g_hero.motion.pos);
         height = FastVecDot(to_position, g_hero.gravity_dir);
         FastVecScale(gravity_offset, g_hero.gravity_dir, height);
         FastVecSub(horizontal, to_position, gravity_offset);
@@ -79,7 +79,7 @@ run:
             tangent/=FastCos(pitch);
             *(float *)(params + 0x40) = *(float *)(params + 0x3C) - *(float *)(params + 0x38)*tangent;
         }
-        camera_position = g_follow_camera_object;
+        camera_position = (char *)g_camera_l00.current;
         rig = *(char **)(camera_position + 0x70);
         camera_position+=0x30;
         follow = &rig->target;
@@ -94,7 +94,7 @@ run:
         follow->look_height = *(float *)(params + 0x40);
         FastVecScale(gravity_offset, g_hero.gravity_dir,  - tail->height);
         FastVecAdd(state->target.origin, g_hero.motion.pos, gravity_offset);
-        FastVecSub(tail, (char *)position, state->target.origin);
+        FastVecSub(tail, position, state->target.origin);
         qcopy(state->orbit.eased_offset, tail);
         FastVecScale(gravity_offset, g_hero.gravity_dir,  - follow->look_height);
         FastVecAdd(state->target.look, g_hero.motion.pos, gravity_offset);
@@ -103,7 +103,7 @@ run:
         qcopy(state->target.eased, follow);
         qcopy(state, camera_position);
         qcopy(state->collision.eye, camera_position);
-        *(int *)(snap + 0x30) = 0;
+        *(int *)&snap->pull_in = 0;
         *(int *)((char *)reset + 0x14) = 0;
         reset->look_height = follow->look_height;
         {

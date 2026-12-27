@@ -41,7 +41,7 @@ extern f32 g_orbit_enemy_start_z __attribute__((sda));
 
 /* Puts the Joba rail object back on its rail at angle zero and resets its state. */
 void joba_rail_reset(Moby *moby_bytes) {
-    L11Moby *moby = (L11Moby *)moby_bytes;
+    Moby *moby = moby_bytes;
     u8 *vars = moby_bytes->pvars;
     f32 *rail_point;
     f32 trig;
@@ -49,15 +49,15 @@ void joba_rail_reset(Moby *moby_bytes) {
     u32 model_word;
 
     *(f32 *)(vars + 0x20) = (f32)*(s16 *)(vars + 0x24);
-    model_word = *(u32 *)(moby->model + 0x10);
+    model_word = *(u32 *)((u8 *)moby->pclass + 0x10);
     moby->flags &= 0xFFFE;
-    moby->b31 = 1;
-    moby->w98 = model_word;
+    moby->in_view = 1;
+    moby->collision = model_word;
     *(u8 *)(vars + 0x2E) = 1;
-    moby->b7F = 0;
+    moby->unk_7F = 0;
     moby->flags = (moby->flags & 0xFFB9) | 0x1000;
     *(s32 *)(vars + 0x60) = 0;
-    part_spawn_damage_debris((char *)moby, (char *)(vars + 0x50), (char *)(vars + 0x20));
+    part_spawn_damage_debris(moby, (char *)(vars + 0x50), (char *)(vars + 0x20));
     if (*(s16 *)(vars + 0x70) != 0) {
         *(s16 *)(vars + 0x70) = 0;
         set_moby_color(moby, *(u32 *)(vars + 0x280), *(u32 *)(vars + 0x284),
@@ -67,15 +67,15 @@ void joba_rail_reset(Moby *moby_bytes) {
     moby_set_state(moby_bytes, 2, 2);
     *(s32 *)(vars + 0x250) = 0;
     trig = FastCos(*(f32 *)(vars + 0x250));
-    rail_point = arena_get_center_point(moby->slot);
-    moby->x = g_joba_orbit_radius * trig + rail_point[0];
+    rail_point = arena_get_center_point((s32)moby->parent);
+    moby->position[0] = g_joba_orbit_radius * trig + rail_point[0];
     trig = FastSin(*(f32 *)(vars + 0x250));
-    rail_point = arena_get_center_point(moby->slot);
+    rail_point = arena_get_center_point((s32)moby->parent);
     new_y = g_joba_orbit_radius * trig + rail_point[1];
-    moby->z = g_orbit_enemy_start_z;
-    moby->rotX = -DEG(90);
-    moby->rotW = 0;
-    moby->y = new_y;
-    moby->rotZ = FastAddRotations(PI, *(f32 *)(vars + 0x250));
-    euler_rotation_basis(moby->mtx, &moby->rotW);
+    moby->position[2] = g_orbit_enemy_start_z;
+    moby->rot[1] = -DEG(90);
+    *(s32 *)moby->rot = 0;
+    moby->position[1] = new_y;
+    moby->rot[2] = FastAddRotations(PI, *(f32 *)(vars + 0x250));
+    euler_rotation_basis(moby->rot_rows[0], moby->rot);
 }

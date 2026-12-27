@@ -15,7 +15,7 @@ extern ClassDispatchRecord g_class_dispatch_table[];
 
 extern void (*g_moby_class_updates[])(char *);
 extern void (*g_moby_class_updates_second[])(char *);
-extern int g_class_cache_count MACRO_ADDR;
+extern int g_moby_class_count MACRO_ADDR;
 extern int g_class_cache_next MACRO_ADDR;
 
 /* Looks up a moby class in the dispatch table and queues its update function in one of two lists. */
@@ -31,6 +31,6 @@ void moby_queue_class_update(int classId, int noHeader)
     if (noHeader) {
         g_moby_class_updates_second[g_class_cache_next] = g_class_dispatch_table[i].update;
     } else {
-        g_moby_class_updates[g_class_cache_count] = g_class_dispatch_table[i].update;
+        g_moby_class_updates[g_moby_class_count] = g_class_dispatch_table[i].update;
     }
 }

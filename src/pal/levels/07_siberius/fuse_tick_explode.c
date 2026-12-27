@@ -21,7 +21,7 @@ void fuse_tick_explode_pal(Moby *moby)
     ApproachValue(&vars->info.health, 0.0f, step);
     if (vars->info.health <= 0.0f) {
         SetDeathBits_pal(moby, 0, 3);
-        PlayMobySound(1, 0, (char *)moby);
+        PlayMobySound(1, 0, moby);
         moby_set_state(moby, 1, -1);
         flags = moby->flags;
         moby->hit_slot = MOBY_NO_HIT;

@@ -14,7 +14,7 @@ typedef struct {
     int w58;
     int w5C;
 } ObjectView;
-extern char g_anim_entry_buffer[];
+extern char g_hero_current_anim_buffer[];
 
 /* Starts the object's animation at the given sequence and frame, ending one frame later or at the last frame. */
 void anim_start_object_at_frame(int seq, int frame)
@@ -30,6 +30,6 @@ void anim_start_object_at_frame(int seq, int frame)
     obj->b42 = seq;
     obj->b43 = seq;
     update_moby_animation_state(obj);
-    obj->w58 = anim_copy_entry_data(obj, obj->b42, obj->b40, g_anim_entry_buffer);
-    obj->w5C = anim_copy_entry_data(obj, obj->b43, obj->b41, g_anim_entry_buffer + 0x600);
+    obj->w58 = anim_copy_entry_data(obj, obj->b42, obj->b40, g_hero_current_anim_buffer);
+    obj->w5C = anim_copy_entry_data(obj, obj->b43, obj->b41, g_hero_current_anim_buffer + 0x600);
 }

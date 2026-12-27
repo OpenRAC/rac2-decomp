@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/hit_info.h"
@@ -20,8 +21,8 @@ extern void make_hit_descriptor(char *,int,int,float,DefaultEffectVector *);
 extern void gfx_draw_pulsing_glow_strip(void *);
 extern int g_current_map_index;
 
-extern char *g_hit_l13_result NOT_SDA;
-extern DefaultEffectVector g_default_l13_effect_vector MACRO_ADDR;
+extern CollisionHit g_collision_hit_l13 NOT_SDA;
+extern Vec4 g_zero_vector_l13 MACRO_ADDR;
 extern float g_marker_rotation_speed __attribute__((sda));
 extern float g_marker_l13_rise_speed __attribute__((sda));
 extern float g_marker_value_speed __attribute__((sda));
@@ -51,8 +52,8 @@ active:
         qcopy(&work.position,g_hero.motion.pos);
         vec_scale_to_length(&work.offset,g_hero.moby->rot_rows[2],0.75f);
         FastVecAdd(&work.position,&work.position,&work.offset);
-        if (coll_test_point(&work.position,0,g_hero.moby,0.5f)!=0 && g_hit_l13_result!=0 && g_hit_l13_result==moby) {
-            make_hit_descriptor((char *)&work.request,(int)moby,1,100.0f,&g_default_l13_effect_vector);
+        if (coll_test_point(&work.position,0,g_hero.moby,0.5f)!=0 && (char *)g_collision_hit_l13.moby!=0 && (char *)g_collision_hit_l13.moby==moby) {
+            make_hit_descriptor((char *)&work.request,(int)moby,1,100.0f,(DefaultEffectVector *)&g_zero_vector_l13);
             work.request.source_class=(u16)moby->oclass;
             hero_record_play_counters();
         }

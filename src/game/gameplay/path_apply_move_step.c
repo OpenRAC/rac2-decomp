@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/draw.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -40,23 +41,12 @@ extern void F4778f810_FUN_00283738(char *a, char *b, char *c);
 
 extern void F4778f810_FUN_00282CF0(char *a, char *b, char *c);
 
-#ifndef RAC2_T_V4_F4778F810
-#define RAC2_T_V4_F4778F810
-#endif
-
-#ifndef RAC2_T_SUB_F4778F810
-#define RAC2_T_SUB_F4778F810
 typedef struct {
     u8 pad000[0x10];
     u8 at010[0x10];
     u8 at020[0x28];
     f32 f048;
 } Sub;
-#endif
-
-#ifndef RAC2_T_OBJ_F4778F810
-#define RAC2_T_OBJ_F4778F810
-#endif
 
 /* Append an observed point index and update the original geometric descriptor. */
 typedef struct {
@@ -78,7 +68,7 @@ typedef struct SlotValueRecord {
     int v[10];
 } SlotValueRecord;
 
-extern SlotValueRecord g_slot_l04_value_table[];
+extern SlotValueRecord g_fading_text_layouts_l04[];
 
 extern char Fd8e166aa_D_001B7F80[];
 
@@ -105,8 +95,6 @@ extern int coll_test_segment_hit(float *a, float *b, int c, int d);
 
 extern int coll_test_point(float *out, int mode, float scale, char *data);
 
-extern float g_coll_hit_position[];
-
 /* Collision-hit nudge subject: geometry plane at 0x20, scale 0x2C, data pointer 0x54. */
 typedef struct {
     u8 pad000[0x20];
@@ -116,10 +104,10 @@ typedef struct {
     char *p054;
 } HitNudge;
 
-extern float g_coll_hit_point[];
+extern CollisionHit g_collision_hit;
 
 extern int g_saved_draw_position;
-extern int g_vram_frame_base __attribute__((sda));
+extern Moby *g_vram_frame_base __attribute__((sda));
 
 extern char g_shared_data_block[];
 
@@ -143,7 +131,7 @@ typedef struct {
     int count;
 } OozlaTable;
 
-extern OozlaTable g_disc_player_seq_table;
+extern OozlaTable g_fading_text_layouts;
 extern int AdvanceGroupedTableOffset(int, int *, int *);
 
 /* The index holder itself, named through the symbol the file already uses for it. */
@@ -159,7 +147,7 @@ extern int AdvanceGroupedTableOffset(int, int *, int *);
    gp-relative instead. */
 extern int g_level_sequence_state __attribute__((sda));
 
-extern int g_vis_update_mode __attribute__((sda));
+extern int g_occlusion_mode __attribute__((sda));
 extern char g_visibility_bitmap[];
 extern void UpdateVisibilityBitmap(void);
 
@@ -167,9 +155,9 @@ extern void UpdateVisibilityBitmap(void);
    merged visibility bitmaps, and the two fallback tables (octant and
    directional, both a 16-byte origin followed by 128-byte bitmaps). */
 typedef struct { float origin[4]; char visibility[0][128]; } OcclDirectional;
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern char g_visibility_work_bitmap[128];
-extern float *g_vis_cell_cursor __attribute__((sda));
+extern float *g_occlusion_octants __attribute__((sda));
 extern float *g_vis_directional_data __attribute__((sda));
 extern int g_occl_fallback_mode __attribute__((sda));
 extern int g_vis_cell_found_flag __attribute__((sda));
@@ -229,12 +217,12 @@ void moby_slide_along_hit_points(Moby *moby)
     float *rotation;
 
     if (((unsigned char *)pvars)[0x5C] >= 2) {
-        lerp_vector(contact_local, (float *)(((char *)pvars->unk_30) + ((unsigned char *)pvars)[0x59] * 16), (float *)(((char *)pvars->unk_30) + ((unsigned char *)pvars)[0x5A] * 16), 0.5f);
-        FastVecSub(edge_axis, (float *)(((char *)pvars->unk_30) + ((unsigned char *)pvars)[0x59] * 16), (float *)(((char *)pvars->unk_30) + ((unsigned char *)pvars)[0x5A] * 16));
+        lerp_vector(contact_local, (float *)((pvars->unk_30) + ((unsigned char *)pvars)[0x59] * 16), (float *)((pvars->unk_30) + ((unsigned char *)pvars)[0x5A] * 16), 0.5f);
+        FastVecSub(edge_axis, (float *)((pvars->unk_30) + ((unsigned char *)pvars)[0x59] * 16), (float *)((pvars->unk_30) + ((unsigned char *)pvars)[0x5A] * 16));
         matrix_mul_vec3(edge_axis, edge_axis, moby->rot_rows);
         rotation = moby->rot_rows;
     } else {
-        qcopy(contact_local, ((char *)pvars->unk_30) + ((unsigned char *)pvars)[0x59] * 16);
+        qcopy(contact_local, (pvars->unk_30) + ((unsigned char *)pvars)[0x59] * 16);
         rotation = moby->rot_rows;
     }
     matrix_mul_vec3(contact_before, contact_local, rotation);
@@ -289,7 +277,7 @@ int moby_push_out_of_hit_point(Moby *obj)
             matrix_mul_vec3(point, pvars->points[i], (float *)obj->rot_rows);
             F4778f810_FUN_00282CC0((char *)point, (char *)point, obj->position);
             if (coll_test_segment_hit(center, point, sphere_hit, 0) != 0) {
-                hit_data = g_coll_hit_position;
+                hit_data = g_collision_hit.point.f;
                 F4778f810_FUN_00282CF0((char *)depth_vector, (char *)point, (char *)hit_data);
                 vec_scale_to_length(hit_data + 8, hit_data + 8, 1.0f);
                 depth = FastVecDot(depth_vector, hit_data + 8);
@@ -310,10 +298,10 @@ int moby_push_away_from_hit(Moby *obj)
     Vec4f vectors[2];
     HitNudge *pvars = (HitNudge *)obj->pvars;
 
-    matrix_mul_vec3((char *)vectors, pvars->at020, obj->rot_rows);
-    FastVecAdd((char *)vectors, (char *)vectors, obj->position);
+    matrix_mul_vec3(vectors, pvars->at020, obj->rot_rows);
+    FastVecAdd(vectors, vectors, obj->position);
     if (coll_test_point((float *)vectors, 2, pvars->f02C, pvars->p054) != 0) {
-        FastVecSub((char *)&vectors[1], (char *)g_coll_hit_point, (char *)vectors);
+        FastVecSub((char *)&vectors[1], g_collision_hit.pushed.f, vectors);
         FastVecAdd(obj->position, obj->position, (char *)&vectors[1]);
         return 1;
     }
@@ -435,18 +423,18 @@ void gfx_restore_draw_position(void) {
 void table_set_slot_values(int value0, int value1, int value2, int value3, int value4, int value5,
                                       int value6, int value7, int value8, int value9, unsigned slot)
 {
-    if (slot >= 32u)
+    if (slot >= 32)
         return;
-    g_slot_l04_value_table[slot].v[0] = value0;
-    g_slot_l04_value_table[slot].v[1] = value1;
-    g_slot_l04_value_table[slot].v[2] = value2;
-    g_slot_l04_value_table[slot].v[3] = value3;
-    g_slot_l04_value_table[slot].v[4] = value4;
-    g_slot_l04_value_table[slot].v[5] = value5;
-    g_slot_l04_value_table[slot].v[6] = value6;
-    g_slot_l04_value_table[slot].v[7] = value7;
-    g_slot_l04_value_table[slot].v[8] = value8;
-    g_slot_l04_value_table[slot].v[9] = value9;
+    g_fading_text_layouts_l04[slot].v[0] = value0;
+    g_fading_text_layouts_l04[slot].v[1] = value1;
+    g_fading_text_layouts_l04[slot].v[2] = value2;
+    g_fading_text_layouts_l04[slot].v[3] = value3;
+    g_fading_text_layouts_l04[slot].v[4] = value4;
+    g_fading_text_layouts_l04[slot].v[5] = value5;
+    g_fading_text_layouts_l04[slot].v[6] = value6;
+    g_fading_text_layouts_l04[slot].v[7] = value7;
+    g_fading_text_layouts_l04[slot].v[8] = value8;
+    g_fading_text_layouts_l04[slot].v[9] = value9;
 }
 
 /* Walk the item table from the current index, carrying the offset across entries of one group; return 1 when it lands inside an entry. */
@@ -459,10 +447,10 @@ int AdvanceGroupedTableOffset(int value, int *out_index, int *out_offset)
     *out_index = (short)OozlaHolder->entry_index;
     *out_offset = (short)OozlaHolder->frame + value;
 
-    while (*out_index >= 0 && *out_index < g_disc_player_seq_table.count) {
+    while (*out_index >= 0 && *out_index < g_fading_text_layouts.count) {
         int row, start, end, offset, next_offset;
 
-        table = &g_disc_player_seq_table;
+        table = &g_fading_text_layouts;
         start_field = (char *)table + 4;
         end_field = (char *)table + 8;
         row = *out_index * sizeof(OozlaEntry);
@@ -507,24 +495,24 @@ int data_advance_to_next_item_group(void)
         }
         return 1;
     }
-    if (AdvanceGroupedTableOffset(g_disc_player_seq_table.e[(short)cursor->entry_index].ptr, &next_index, &next_offset)) {
-        if (g_disc_player_seq_table.e[(short)cursor->entry_index].ptr != 0) {
+    if (AdvanceGroupedTableOffset(g_fading_text_layouts.e[(short)cursor->entry_index].ptr, &next_index, &next_offset)) {
+        if (g_fading_text_layouts.e[(short)cursor->entry_index].ptr != 0) {
             cursor->entry_index = (unsigned short)next_index;
             cursor->frame = (unsigned short)next_offset;
             return 1;
         }
     }
     {
-        OozlaEntry *entry = &g_disc_player_seq_table.e[(short)OozlaHolder->entry_index];
+        OozlaEntry *entry = &g_fading_text_layouts.e[(short)OozlaHolder->entry_index];
 
         same_group = 1;
-        count = g_disc_player_seq_table.count;
+        count = g_fading_text_layouts.count;
         key = entry->group;
         OozlaHolder->frame = 0;
         OozlaHolder->entry_index = OozlaHolder->entry_index + 1;
         if ((short)OozlaHolder->entry_index < count) {
             do {
-                if (g_disc_player_seq_table.e[(short)OozlaHolder->entry_index].group != key) {
+                if (g_fading_text_layouts.e[(short)OozlaHolder->entry_index].group != key) {
                     same_group = 0;
                 } else {
                     OozlaHolder->entry_index = OozlaHolder->entry_index + 1;
@@ -575,9 +563,9 @@ void UpdateVisibilityBitmap(void)
     unsigned char *vis, *gx, *gy, *gz, *previous;
     float *p;
 
-    x = FloatToInt(g_active_camera.pos[0] * scale);
-    y = FloatToInt(g_active_camera.pos[1] * scale);
-    z = FloatToInt(g_active_camera.pos[2] * scale);
+    x = FloatToInt(g_camera.pos[0] * scale);
+    y = FloatToInt(g_camera.pos[1] * scale);
+    z = FloatToInt(g_camera.pos[2] * scale);
     vis = (unsigned char *)Fcdb4d905_FUN_0027A0F8(x, y, z);
     if (vis) {
         g_vis_cell_found_flag = 0;
@@ -593,11 +581,11 @@ void UpdateVisibilityBitmap(void)
             zp = z + 1;
             ym = y - 1;
             zm = z - 1;
-            gx = (unsigned char *)vis_find_nearer_cell(g_active_camera.pos[0] * scale - fraction, xm, y, z, xp, y, z);
+            gx = (unsigned char *)vis_find_nearer_cell(g_camera.pos[0] * scale - fraction, xm, y, z, xp, y, z);
             fraction = IntToFloat(y);
-            gy = (unsigned char *)vis_find_nearer_cell(g_active_camera.pos[1] * scale - fraction, x, ym, z, x, yp, z);
+            gy = (unsigned char *)vis_find_nearer_cell(g_camera.pos[1] * scale - fraction, x, ym, z, x, yp, z);
             fraction = IntToFloat(z);
-            gz = (unsigned char *)vis_find_nearer_cell(g_active_camera.pos[2] * scale - fraction, x, y, zm, x, y, zp);
+            gz = (unsigned char *)vis_find_nearer_cell(g_camera.pos[2] * scale - fraction, x, y, zm, x, y, zp);
             if (gx || gy || gz) {
                 FastMemZero16(g_visibility_work_bitmap, 128);
                 if (gx) fast_mem_or16(g_visibility_work_bitmap, g_visibility_work_bitmap, gx, 128);
@@ -616,11 +604,11 @@ void UpdateVisibilityBitmap(void)
                 else FastMemSet(g_visibility_bitmap, -1, 128);
                 break;
             case 2:
-                p = g_vis_cell_cursor;
+                p = g_occlusion_octants;
                 if (p) {
-                    bx = 0.0f < g_active_camera.pos[0] - p[0];
-                    by = 0.0f < g_active_camera.pos[1] - p[1];
-                    bz = 0.0f < g_active_camera.pos[2] - p[2];
+                    bx = 0.0f < g_camera.pos[0] - p[0];
+                    by = 0.0f < g_camera.pos[1] - p[1];
+                    bz = 0.0f < g_camera.pos[2] - p[2];
                     FastMemCopy(g_visibility_bitmap, (char *)p + ((bz + by * 2 + bx * 4) * 128 + 16), 128);
                     break;
                 }
@@ -639,32 +627,32 @@ void UpdateVisibilityBitmap(void)
                     origin[1] = directional[1];
                     origin[2] = directional[2];
                     origin[3] = 0;
-                    delta[0] = g_active_camera.pos[0] - origin[0];
-                    delta[1] = g_active_camera.pos[1] - origin[1];
-                    delta[2] = g_active_camera.pos[2] - origin[2];
+                    delta[0] = g_camera.pos[0] - origin[0];
+                    delta[1] = g_camera.pos[1] - origin[1];
+                    delta[2] = g_camera.pos[2] - origin[2];
                     delta[3] = 0;
                     index = 0;
                     if (delta[0] > 0 && delta[1] > 0) {
                         index = FloatToInt(fast_arc_tan(delta[0], delta[1]) * 10.185916f) << 6;
-                        delta[0] = vec_distance_xy(g_active_camera.pos, origin);
+                        delta[0] = vec_distance_xy(g_camera.pos, origin);
                     } else if (delta[0] <= 0 && delta[1] > 0) {
                         index = 1024;
                         if (delta[0] == 0) {
                             delta[0] = delta[1];
                         } else {
                             index += FloatToInt(fast_arc_tan(delta[1], -delta[0]) * 10.185916f) << 6;
-                            delta[0] = vec_distance_xy(g_active_camera.pos, origin);
+                            delta[0] = vec_distance_xy(g_camera.pos, origin);
                         }
                     } else if (delta[0] < 0 && delta[1] < 0) {
                         index = FloatToInt(fast_arc_tan(-delta[0], -delta[1]) * 10.185916f) << 6;
-                        delta[0] = -vec_distance_xy(g_active_camera.pos, origin);
+                        delta[0] = -vec_distance_xy(g_camera.pos, origin);
                     } else if (delta[0] >= 0 && delta[1] < 0) {
                         index = 1024;
                         if (delta[0] == 0) {
                             delta[0] = delta[1];
                         } else {
                             index += FloatToInt(fast_arc_tan(-delta[1], delta[0]) * 10.185916f) << 6;
-                            delta[0] = -vec_distance_xy(g_active_camera.pos, origin);
+                            delta[0] = -vec_distance_xy(g_camera.pos, origin);
                         }
                     }
                     if (delta[2] > 0 && delta[0] > 0) {
@@ -699,9 +687,9 @@ void UpdateVisibilityBitmap(void)
 /* Updates the visibility data depending on the visibility mode setting. */
 void UpdateOcclusion(void)
 {
-    if (g_vis_update_mode == 0)
+    if (g_occlusion_mode == 0)
         FastMemSet(g_visibility_bitmap, -1, 0x80);
-    else if (g_vis_update_mode == 2)
+    else if (g_occlusion_mode == 2)
         UpdateVisibilityBitmap();
 }
 

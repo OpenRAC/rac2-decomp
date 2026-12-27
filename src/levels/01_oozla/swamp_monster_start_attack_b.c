@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "pvars/debris_piece.h"
 #include "structs/moby.h"
@@ -106,7 +107,7 @@ void swamp_monster_update_timers(Moby *moby)
 
 /* Oozla debris update. */
 extern float g_debris_drift_scale __attribute__((sda));
-extern char g_coll_line_hit_point[];
+extern CollisionHit g_collision_hit_l01;
 
 /* Updates a falling debris piece. It drifts, tilts, bounces off walls, fades out near the end of its life and is then removed. */
 void debris_l01_piece_update(Moby *moby)
@@ -158,7 +159,7 @@ void debris_l01_piece_update(Moby *moby)
     }
     pos[2] += 1.0f;
     if (CollLine(pos, moby->position, 2, moby, 0)) {
-        qcopy(moby->position, g_coll_line_hit_point);
+        qcopy(moby->position, g_collision_hit_l01.point.i);
         /* qzero(state + 8): retail passes a misaligned pointer here (original bug; sq ignores the low four address bits). Allowed by owner ruling (2026-11-09). */
         qzero(&vars->height);
         vars->fall_speed = 0;

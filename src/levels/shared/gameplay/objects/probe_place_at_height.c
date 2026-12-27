@@ -14,15 +14,6 @@ typedef struct PartEmit2Vars {
 } PartEmit2Vars;
 
 /* Small-data controls this level reads through $gp in ordinary flow. */
-extern s32 g_enemy_timer_threshold __attribute__((sda));
-
-extern s32 g_enemy_timer_min __attribute__((sda));
-
-extern s32 g_enemy_timer_max __attribute__((sda));
-
-extern f32 g_enemy_smooth_time __attribute__((sda));
-
-extern f32 g_shot_hit_height __attribute__((sda));
 
 extern f32 g_probe_threshold __attribute__((sda));
 
@@ -48,7 +39,6 @@ void probe_place_at_height(Moby *obj) {
 }
 
 /* hands the two sampled buffers and the measured flag pair to the shared placement. */
-extern s32 coll_cast_object_line(void *, void *, void *, s32, f32, f32, s32, s32, s32);
 
 /* The state's banner timer: the shared helper refits the object's height against the
    state's own rise, and the two ends of the countdown are eased into the frame rate. */

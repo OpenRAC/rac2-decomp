@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -7,7 +8,7 @@
 
 extern PadState g_pad_state;
 extern f32 g_puzzle_node_directions[][4];
-extern f32 g_path_puzzle_stick_axes[][4];
+extern CameraSystem g_camera_l03;
 /* Reads the stick direction and picks the open node that lies closest to it; returns 1 when one was chosen. */
 int path_puzzle_select_node_from_stick(Moby *moby) {
     f32 node_dir[4] __attribute__((aligned(16)));
@@ -23,8 +24,8 @@ int path_puzzle_select_node_from_stick(Moby *moby) {
     for (i = 0; i < 8 && ((u8 *)vars)[0x40+i] != 255; i++) {
         index = ((u8 *)vars)[0x40+i];
         matrix_mul_vec3(node_dir, g_puzzle_node_directions[index], moby->rot_rows);
-        dot_x = FastVecDot(node_dir, g_path_puzzle_stick_axes[0]);
-        dot_y = FastVecDot(node_dir, g_path_puzzle_stick_axes[1]);
+        dot_x = FastVecDot(node_dir, g_camera_l03.matrix[1]);
+        dot_y = FastVecDot(node_dir, g_camera_l03.matrix[2]);
         node_angle = fast_arc_tan(dot_x, dot_y);
         angle_diff = FastDiffRots(node_angle, angle);
         if (angle_diff < best) { selected = index; best = angle_diff; }
@@ -32,8 +33,8 @@ int path_puzzle_select_node_from_stick(Moby *moby) {
     index = vars->goal_index;
     if (index != vars->start_index) {
         matrix_mul_vec3(node_dir, g_puzzle_node_directions[index], moby->rot_rows);
-        dot_x = FastVecDot(node_dir, g_path_puzzle_stick_axes[0]);
-        dot_y = FastVecDot(node_dir, g_path_puzzle_stick_axes[1]);
+        dot_x = FastVecDot(node_dir, g_camera_l03.matrix[1]);
+        dot_y = FastVecDot(node_dir, g_camera_l03.matrix[2]);
         node_angle = fast_arc_tan(dot_x, dot_y);
         angle_diff = FastDiffRots(node_angle, angle);
         if (angle_diff < best) selected = index;

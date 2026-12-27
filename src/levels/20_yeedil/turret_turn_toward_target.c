@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/yeedil_projectile.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
@@ -12,41 +14,21 @@
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
-
-extern float g_path_movement_seconds __attribute__((sda));
-
 extern float g_vanish_sweep_radius __attribute__((sda));
 
-extern float g_pop_touch_radius __attribute__((sda));
-
 extern float g_yeedil_projectile_radius __attribute__((sda));
-
-extern float g_turret_bob_amplitude __attribute__((sda));
-
-extern float g_turret_bob_phase __attribute__((sda));
-
-extern float g_turret_bob_amount __attribute__((sda));
 
 extern float g_turret_small_turn_step __attribute__((sda));
 
 extern float g_turret_turn_step __attribute__((sda));
 
-extern int g_frame_l20_counter __attribute__((sda));
-
-
 /* coll_sweep_from_object returns a value here: retail keeps $v0 live after the call,
    and only a non-void prototype gives the flag word $v1 instead of $v0. */
 extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 
-
 extern float math_approach_target_with_direction_mode(char *a, float d, char *b, float e, float f, float g, int c);
 
-
-extern int coll_process_hit(char *a, float f, int b, char *c, int d);
-
-extern void moby_local_to_world_point(char *arg0, char *arg1);
-
-extern char g_camera_l20_position[] __attribute__((nosda));
+extern CameraSystem g_camera_l20 __attribute__((nosda));
 
 /* Turns the turret to face its target and eases its yaw and pitch toward the aimed angles. */
 void turret_turn_toward_target(Moby *moby) {
@@ -71,7 +53,7 @@ void turret_turn_toward_target(Moby *moby) {
 void moby_vanish_with_effect(Moby *moby) {
     VecQuad offset;
 
-    FastVecSub(&offset, g_camera_l20_position, moby->position);
+    FastVecSub(&offset, g_camera_l20.pos, moby->position);
     vec_scale_to_length(&offset, &offset, 1.0f);
     part_spawn_blast_effect_moby(moby, moby->position, &offset, moby->position[2] - 0.5f);
     coll_sweep_from_object(moby, moby->position, 6.0f, 0x10000, g_vanish_sweep_radius, 2.0f, 0, 1, 0);
@@ -79,7 +61,6 @@ void moby_vanish_with_effect(Moby *moby) {
     moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
     moby_set_state(moby, 1, -1);
 }
-
 
 /* The moby fields yeedil_projectile_spawn sets.  Written as casts of byte offsets, these four
    accesses let the scheduler put the $gp scale load after the pVars load; as struct
@@ -92,9 +73,9 @@ char *yeedil_projectile_spawn(char *source, char *position, char *direction, flo
     Moby *projectile;
     YeedilProjectileVars *state;
 
-    projectile = CreateMoby(0x12EE /* moby class 4846 */);
+    projectile = CreateMoby(MOBY_CLASS_YEEDIL_PROJECTILE);
     if (projectile != 0) {
-        moby_init_child_from_parent((u8 *)projectile, (u8 *)source);
+        moby_init_child_from_parent(projectile, source);
         qcopy(projectile->position, position);
         projectile->rot[0] = math_random_angle();
         projectile->rot[1] = math_random_angle();

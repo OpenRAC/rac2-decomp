@@ -3,13 +3,6 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-
-extern void func_L00_00430948_3(char *p, float a, float b);
-
-extern void prompt_bar_update_us2 (char *object);
-extern void mem_store_two_floats_through_cell (char *object, float x, float y);
-
-
 extern void Fc558ca70_FUN_0033AE28(char *p);
 extern void Fc558ca70_FUN_0033B018(char *p, float a, float b);
 extern int Fc558ca70_FUN_002E5E58(int a, int b, int c);
@@ -46,17 +39,4 @@ int menu_handle_page_input_c_pal(char *object, int buttons)
     }
     return (buttons >> 6) & 1;
 }
-
-
-extern void F5979c03f_FUN_0033AE28 (char *object);
-extern void F5979c03f_FUN_0033B018 (char *object, float x, float y);
-extern int F5979c03f_FUN_002E5E58 (int a, int b, int c);
-
-
-extern void *prompt_bar_construct_us2(void *);
-extern unsigned long long option_list_construct(void *);
-
-
-extern void *cam_init_object_table_d(void *);
-
 

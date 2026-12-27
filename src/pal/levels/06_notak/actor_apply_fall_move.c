@@ -10,14 +10,14 @@
 void actor_apply_fall_move_pal(Moby *moby, Moby4070Vars *vars, float f, float g, float h)
 {
     char position[16];
-    char *q = vars;
+    Moby4070Vars *q = vars;
 
     if (*(float *)vars->ceiling - 0.3f < moby->position[2]) {
         vars->drift[2] -= PAL_SPEED(PER_SEC(9.8f));
     }
     qcopy(position, moby->position);
-    math_step_value_toward_target(position + 8, q + 0xC8, *(float *)(q + 0x128), f, g, h);
-    if (math_blend_scaled_count(moby, q + 0xC0, 0x400, 0x10, 1.0f, 0.0f) != 0) {
-        FastVecScale(q + 0xC0, q + 0xC0, 0.5f);
+    math_step_value_toward_target(position + 8, &q->drift[2], q->hover_z, f, g, h);
+    if (math_blend_scaled_count(moby, q->drift, 0x400, 0x10, 1.0f, 0.0f) != 0) {
+        FastVecScale(q->drift, q->drift, 0.5f);
     }
 }

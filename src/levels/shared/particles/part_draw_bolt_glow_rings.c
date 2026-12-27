@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/glow_rings.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
@@ -18,7 +19,7 @@ typedef struct {
 /* KEPT: the float last: retail sets up the arguments in that order. */
 extern Particle *part_spawn_fading(void *position, int color, u8 spin, int texture_type, int blends, int life,
                                    int follows_hero, float size);
-extern f32 g_camera_l01_position[];
+extern CameraSystem g_camera_l01;
 extern int g_bolt_glow_ring_color_a __attribute__((sda));
 extern int g_bolt_glow_ring_color_b __attribute__((sda));
 extern int g_bolt_glow_ring_blend_flag __attribute__((sda));
@@ -44,7 +45,7 @@ void part_draw_bolt_glow_rings(Moby *moby)
             scale = 1.0f;
         }
     }
-    FastVecSub(ring_position, g_camera_l01_position, center);
+    FastVecSub(ring_position, g_camera_l01.pos, center);
     vec_scale_to_length(ring_position, ring_position, -0.3f);
     vec_scale_to_length(ring_step, ring_position, 0.1f);
     FastVecAdd(ring_position, ring_position, center);

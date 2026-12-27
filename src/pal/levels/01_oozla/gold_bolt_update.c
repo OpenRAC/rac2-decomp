@@ -30,8 +30,8 @@ extern s32 g_platinum_bolt_timer MACRO_ADDR;
 extern struct {
     s16 f0, f2, f4, pad6;
     s32 busy;
-} g_cutscene_trigger_state MACRO_ADDR;
-extern s32 g_camera_lock_flag MACRO_ADDR;
+} D_L01_001B22A0 MACRO_ADDR;
+extern s32 g_cutscene_active_flag_l01 MACRO_ADDR;
 extern s32 g_camera_lock_flag_gp SDATA(D_L01_001B1FA8);
 extern void gold_bolt_glow_init_pal(void *);
 extern void gfx_draw_glow_rings_pal(void *);
@@ -138,12 +138,12 @@ void GoldBoltUpdate_pal(Moby *moby) {
             moby->flags |= 0x8000;
         }
         g_hero.hide_item = 1;
-        g_camera_lock_flag = 1;
+        g_cutscene_active_flag_l01 = 1;
         moby->state = 2;
         (*(s32 *)((u8 *)vars + 0x6C)) = 50;
         break;
     case 2:
-        g_cutscene_trigger_state.busy = 1;
+        g_weapon_wheel_slot_six_l01.busy = 1;
         gold_bolt_cam_update(moby);
         qcopy((Vec4A *)moby->position, (Vec4A *)g_hero.motion.pos);
         qcopy((Vec4A *)moby->rot, (Vec4A *)g_hero.motion.rot);

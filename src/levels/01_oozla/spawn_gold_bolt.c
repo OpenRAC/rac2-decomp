@@ -1,6 +1,8 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "pvars/gold_bolt.h"
 
 extern u32 g_pHeroMoby[];
 extern f32 g_spin_rate_x __attribute__((sda));
@@ -12,10 +14,10 @@ extern void gold_bolt_glow_init(void *a0);
  * Adapted from the state 0 of RAC1's gold_bolt_update (GPL-3.0). */
 void *SpawnGoldBolt(void *position, void *owner_a, void *owner_b, void *owner_c) {
     Moby *bolt;
-    u8 *vars;
+    GoldBoltVars *vars;
     f32 value, spin_x, spin_y, spin_z;
 
-    bolt = (u8 *)CreateMoby(0x1250);
+    bolt = (u8 *)CreateMoby(MOBY_CLASS_GOLD_BOLT);
     if (bolt != 0) {
         vars = bolt->pvars;
         bolt->light = *(u64 *)((u8 *)g_pHeroMoby[0] + 0x38);
@@ -23,10 +25,10 @@ void *SpawnGoldBolt(void *position, void *owner_a, void *owner_b, void *owner_c)
         bolt->draw_dist = 0x5A;
         bolt->update_dist = 0x40;
         bolt->in_view = 1;
-        *(u32 *)vars = (u32)owner_a;
-        qcopy(vars + 0x10, bolt->position);
+        vars->first_owner = (u32)owner_a;
+        qcopy(vars->start, bolt->position);
         value = bolt->rot[2];
-        *(f32 *)(vars + 0x1C) = value;
+        vars->start[3] = value;
         value = math_random_angle();
         bolt->rot[0] = value;
         value = math_random_angle();
@@ -38,11 +40,11 @@ void *SpawnGoldBolt(void *position, void *owner_a, void *owner_b, void *owner_c)
         spin_y = g_spin_rate_y;
         spin_z = g_spin_rate_z;
         bolt->rot[3] = value;
-        *(u32 *)(vars + 8) = (u32)owner_c;
-        *(u32 *)(vars + 4) = (u32)owner_b;
-        *(f32 *)(vars + 0x68) = spin_x * 0.00029088825f;
-        *(f32 *)(vars + 0x64) = spin_y * 0.00029088825f;
-        *(f32 *)(vars + 0x60) = spin_z * 0.00029088825f;
+        vars->third_owner = (u32)owner_c;
+        vars->second_owner = (u32)owner_b;
+        vars->spin[2] = spin_x * 0.00029088825f;
+        vars->spin[1] = spin_y * 0.00029088825f;
+        vars->spin[0] = spin_z * 0.00029088825f;
         bolt->state = 1;
         gold_bolt_glow_init(bolt);
     }

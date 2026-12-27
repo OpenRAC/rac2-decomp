@@ -2,7 +2,7 @@
 #define GLOBALS_R1_D0015B640_H
 #include "common.h"
 
-/* One entry of r1_D_0015B640. */
+/* One entry of pad2_sockets. */
 typedef struct R1D0015b640 {
     /* 0x000 */ s8 unk_000[4];
     /* 0x004 */ s32 is_linked;

@@ -1,9 +1,12 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
 /* robot_init_check_health_pal, the PAL copy of robot_init_check_health: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename SetDeathBits becomes SetDeathBits_pal; expr 0.004166667f becomes 0.006f; expr 0.06666667f becomes 0.080000006f; expr 0.008333334f becomes 0.012f; expr 0.13333334f becomes 0.16000001f. */
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 
@@ -15,12 +18,12 @@ extern int weapon_select_aim_target(char *, int, float, float, int, int);
 extern void part_spawn_explosion_with_sparks_pal(char *, void *, int, float, float);
 extern void SetDeathBits_pal(char *, int, int);
 extern int moby_apply_damage_to_object_pal(char *, void *, int);
-extern float g_coll_hit_position[];
-extern char *g_vec_record_table MACRO_ADDR;
-extern char g_camera_eye_state[];
+extern CollisionHit g_collision_hit;
+extern char *g_cuboids MACRO_ADDR;
+extern CameraSystem g_camera;
 extern int g_moby_group_count MACRO_ADDR;
 extern short *g_moby_group_lists[];
-extern char *g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 /* Sets up the robot enemy on its first frame, then each frame checks hits and damage. Returns 1 when the enemy should be removed (PAL: 50 Hz timings). */
 int robot_init_check_health_pal(Moby *object)
 {
@@ -75,7 +78,7 @@ int robot_init_check_health_pal(Moby *object)
         moby_transform_joint_to_world(object,0,data->drop_position);
         data->drop_position[2]+=20.0f;
         moby_transform_joint_to_world(object,0,data->glow_position);
-        if(CollLine(data->glow_position,data->drop_position,0,object,0)) qcopy(data->drop_position,g_coll_hit_position);
+        if(CollLine(data->glow_position,data->drop_position,0,object,0)) qcopy(data->drop_position,g_collision_hit.point.f);
         if(!data->starts_high && data->drop_point==-1) {
             object->position[2]=coll_probe_ground_height_below(object->position,0,0.5f);
             moby_set_state((unsigned char *)object,1,0);
@@ -97,11 +100,11 @@ int robot_init_check_health_pal(Moby *object)
         }
         if(data->drop_point!=-1) {
             moby_set_state((unsigned char *)object,2,0);
-            qcopy(data->drop_position,g_vec_record_table+(data->drop_point<<7)+0x30);
+            qcopy(data->drop_position,g_cuboids+(data->drop_point<<7)+0x30);
             object->update_dist=0x80;
         }
     }
-    if(object->in_view && fast_vec_dist(object->position,g_camera_eye_state)<24.0f) {
+    if(object->in_view && fast_vec_dist(object->position,(char *)g_camera.pos)<24.0f) {
         moby_update_ground_check(object);object->shadow_range=22;
     }
     moby_transform_joint_to_world(object,0,data->glow_position);
@@ -122,11 +125,11 @@ int robot_init_check_health_pal(Moby *object)
         if((status==4 || status==5 || special) && g_moby_group_count>=object->group && moby_count_group_not_in_state(object->group,-1)>=2) {
             list=g_moby_group_lists[object->group];
             for (;;) {
-                other=(char *)(g_moby_pool_start+((*list & 0x7fff)<<8));
-                if (other->oclass==0xb0a) {
+                other=&g_moby_pool_start[*list & 0x7fff];
+                if (other->oclass==MOBY_CLASS_FLYING_ENEMY) {
                     HoveringRobotVars *d=other->pvars;
                     if (!d->may_fight) {d->may_fight=1;break;}
-                } else if (other->oclass==0xb0b) {
+                } else if (other->oclass==MOBY_CLASS_ROBOT) {
                     HoveringRobotVars *d=other->pvars;
                     if (!d->may_fight) {
                         d->may_fight=1;

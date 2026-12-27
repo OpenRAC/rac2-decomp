@@ -14,11 +14,6 @@ extern int g_mothership_slot_count MACRO_ADDR;
 extern int *g_path_lists[];
 extern int mothership_check_clear_path(void *, void *, void *);
 
-typedef struct ScanSub {
-    char pad[0x230];
-    int record_ids[0];
-} ScanSub;
-
 /* Reading the slot through an accessor matters: its inlined block stays at
  * the top of the rotated while loop, so cse1 does not merge the loop's table
  * base with the pre-test's and retail's separate loop copy is kept. */

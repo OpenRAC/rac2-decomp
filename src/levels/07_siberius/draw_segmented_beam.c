@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -19,7 +20,7 @@ typedef struct DrawSegmentedBeamVars {
    word) through lui. */
 
 extern void beam_get_end_points(void *a, void *start, void *end);
-extern u8 g_hero_position_block[] NOT_SDA;
+extern CameraSystem g_camera_l07 NOT_SDA;
 extern s32 g_beam_texture_param __attribute__((sda));
 extern s32 g_beam_l07_core_color __attribute__((sda));
 extern s32 g_beam_l07_glow_color __attribute__((sda));
@@ -54,7 +55,7 @@ void DrawSegmentedBeam(Moby *moby)
 
     beam_get_end_points(moby, start, end);
     FastVecSub(delta, end, start);
-    FastVecSub(side, g_hero_position_block, moby->position);
+    FastVecSub(side, g_camera_l07.pos, moby->position);
     FastVecCross(normal, side, delta);
     vec_scale_to_length(normal, normal, 1);
     qzero_nc(side);

@@ -1,7 +1,9 @@
 #include "names.h"
+#include "structs/cuboid.h"
 /* item_reward_trigger_update_us2, the v2.00 copy of item_reward_trigger_update: the same C, where stub_empty_14 becomes
  * stub_empty_15 and snd_play_indexed becomes snd_play_indexed_us2. */
 #include "common.h"
+#include "globals/request_queue.h"
 #include "enums/level.h"
 #include "enums/game_mode.h"
 #include "pvars/item_trigger.h"
@@ -23,9 +25,9 @@ extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_current_game_mode;
 extern char g_str_item_reward_trigger_debug[];
-extern int g_game_time;
-extern char *g_vec_record_table;
-extern char g_loader_movie[];
+extern int g_level_frame_count;
+extern Cuboid *g_cuboids;
+extern RequestQueue g_request_queue;
 extern short **g_item_reward_tables[];
 extern char g_str_reward_trigger_debug[];
 
@@ -75,7 +77,7 @@ void item_reward_trigger_update_us2(Moby *moby)
                     if (g_scene_played_bits[(unsigned int)reward_item >> 2] & bit)
                         continue;
                 }
-                if (req_push_queue(g_loader_movie, reward_item) == 0 && i == 0) {
+                if (req_push_queue(&g_request_queue, reward_item) == 0 && i == 0) {
                     STUB_printf(g_str_reward_trigger_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, reward_item);
                     return;
                 }
@@ -96,16 +98,16 @@ void item_reward_trigger_update_us2(Moby *moby)
             break;
         }
         vars->tail.b.has_request = 1;
-        req_launch_queued(g_loader_movie);
-        if (g_game_time < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
+        req_launch_queued(&g_request_queue);
+        if (g_level_frame_count < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
             game_set_slowdown_factor();
         moby_set_state(moby, 3, -1);
         break;
     case 3:
         if (game_is_either_mode_two() == 0) {
             if (vars->link != -1) {
-                char *record = g_vec_record_table + (vars->link << 7);
-                stub_empty_14(record + 0x30, record + 0x70, 0, 1);
+                Cuboid *record = &g_cuboids[vars->link];
+                stub_empty_14(record->position, record->rotation, 0, 1);
             }
             moby_set_state(moby, 4, -1);
         }
@@ -128,10 +130,10 @@ void item_reward_trigger_update_us2(Moby *moby)
         }
         if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                char *record = g_vec_record_table + (vars->link << 7);
-                level_capture_checkpoint_state(record + 0x30, record + 0x70);
+                Cuboid *record = &g_cuboids[vars->link];
+                level_capture_checkpoint_state(record->position, record->rotation);
             } else
-                level_capture_checkpoint_state(((char *)moby->position), ((char *)moby->rot));
+                level_capture_checkpoint_state((moby->position), (moby->rot));
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);
@@ -152,8 +154,8 @@ void item_reward_trigger_update_us2(Moby *moby)
         }
         if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {
             if (vars->link != -1) {
-                char *record = g_vec_record_table + (vars->link << 7);
-                level_capture_checkpoint_state(record + 0x30, record + 0x70);
+                Cuboid *record = &g_cuboids[vars->link];
+                level_capture_checkpoint_state(record->position, record->rotation);
             } else
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }

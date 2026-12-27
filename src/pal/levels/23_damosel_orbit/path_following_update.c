@@ -27,20 +27,20 @@ extern void enemy_snap_to_ground_pal(char *,int);
 void path_following_update_pal(Moby *moby)
 {
     float destination[4] __attribute__((aligned(16))),reference[4] __attribute__((aligned(16))),node[4] __attribute__((aligned(16))),direction[4] __attribute__((aligned(16)));
-    float *target;
+    Moby *target;
     DamoselEnemy2Vars *vars=moby->pvars;
     u8 *path;
     int arrived,allow,mode,choice,index,path_index,next,base;
     unsigned short allow_mode;
     float side,first,second;
     {
-        float *copy_target=(void *)vars->target;
+        Moby *copy_target=vars->target;
         qcopy(destination, copy_target);
         qcopy(reference, copy_target);
     }
     mothership_project_point_onto_surface((char *)reference,0.0f);
     target=(void *)vars->target;
-    arrived=target==g_hero.motion.pos ? vars->sees_hero : IsPathClear(moby,moby->position,target);
+    arrived=(float *)target==g_hero.motion.pos ? vars->sees_hero : IsPathClear(moby,moby->position,target);
     if (arrived==0 && vars->allow_mode==0 && vars->has_side==0) vars->allow_mode=1;
     if (vars->has_side == 0) {
         allow=1;
@@ -115,8 +115,8 @@ void path_following_update_pal(Moby *moby)
                     vars->path_direction=1;
                     coll_project_point_on_segment(vars->saved_node,node,(float *)(path+0x20+vars->initial_index*16),moby->position);
                 } else { VecQuad saved_node=*(VecQuad *)node; vars->path_direction=-1; *(VecQuad *)vars->saved_node=saved_node; }
-            } else if (index==*(int *)((u8 *)path)-1) {
-                second=fast_vec_dist(path+(*(int *)((u8 *)path)*16-4*4),reference);
+            } else if (index==*(int *)(path)-1) {
+                second=fast_vec_dist(path+(*(int *)(path)*16-4*4),reference);
                 if (second<first) {
                     vars->path_direction=-1;
                     coll_project_point_on_segment(vars->saved_node,node,(float *)(path+vars->initial_index*16),moby->position);
@@ -143,7 +143,7 @@ void path_following_update_pal(Moby *moby)
                 if (next<0) path_choose_next_piece((char *)moby,g_path_end_masks[g_path_piece_table[vars->path_end]].first,1,1);
                 else {
                     path_index=g_path_piece_table[vars->path_end];
-                    if (next>=*(int *)((u8 *)g_path_lists[path_index])) {
+                    if (next>=*(int *)(g_path_lists[path_index])) {
                         path_choose_next_piece((char *)moby,g_path_end_masks[path_index].last,1,1);
                     } else {
                         vars->initial_index=next;
@@ -162,7 +162,7 @@ void path_following_update_pal(Moby *moby)
     }
     FastVecSub(node,destination,moby->position);
     vec_scale_to_length(node,node,vars->attack_delay*0.020000001f);
-    moby_check_target_point_from_offset((char *)moby,destination);
-    moby_copy_vector_to_child((char *)moby,(VecQuad *)node);
-    enemy_snap_to_ground_pal((char *)moby,1);
+    moby_check_target_point_from_offset(moby,destination);
+    moby_copy_vector_to_child(moby,node);
+    enemy_snap_to_ground_pal(moby,1);
 }

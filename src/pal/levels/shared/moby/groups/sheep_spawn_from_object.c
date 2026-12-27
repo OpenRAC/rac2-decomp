@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "moby_classes.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -29,8 +30,8 @@ typedef struct {
     u8 f17;
 } Link;
 
-extern s32 g_enemy_ai_frozen[] __attribute__((sda));
-extern s32 g_hero_height_zone_active[] __attribute__((sda));
+extern s32 g_hollow_world_alt[] __attribute__((sda));
+extern s32 g_spherical_world_alt[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 
 extern void SetDeathBits_pal(void *, int, int);
@@ -43,7 +44,7 @@ Moby *sheep_spawn_from_object_pal(Moby *self) {
     f32 mtx[16] __attribute__((aligned(16)));
     Moby *new_moby;
     Vars *vars;
-    Link *link;
+    TargetInfo *link;
     WeaponRow *weapon;
     f32 rate;
 
@@ -55,7 +56,7 @@ Moby *sheep_spawn_from_object_pal(Moby *self) {
         vars = new_moby->pvars;
         new_moby->anim_speed = math_random_float_range(0.85f, 1.15f);
         qcopy(new_moby->position, self->position);
-        if (g_enemy_ai_frozen[0] != 0 || g_hero_height_zone_active[0] != 0) {
+        if (g_hollow_world_alt[0] != 0 || g_spherical_world_alt[0] != 0) {
             copy_matrix_rotation(mtx, ((float *)self->rot_rows[0]));
             mat_get_euler_angles(mtx, new_moby->rot);
         } else {
@@ -72,7 +73,7 @@ Moby *sheep_spawn_from_object_pal(Moby *self) {
         new_moby->state = 4;
         sheep_add_to_active_list(new_moby);
         new_moby->collision = ((MobyClass *)new_moby->pclass)->collision;
-        weapon = (WeaponRow *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
+        weapon = (WeaponRow *)&g_weapon_table_l00[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
         if (weapon->level != 0) {
             rate = 4.0f;
@@ -80,12 +81,12 @@ Moby *sheep_spawn_from_object_pal(Moby *self) {
         vars->rate = rate;
         vars->f60 = -1;
         link = moby_get_target_info(self);
-        link->f17 = 0x10;
+        link->hit_kind = 0x10;
         if (self->flags & 0x1000) {
             SetDeathBits_pal(self, 0, 3);
         }
-        if ((link != 0 && link->mode == 1) || link->mode == 2) {
-            link->mode = 2;
+        if (((Link *)link != 0 && link->morph == 1) || link->morph == 2) {
+            link->morph = 2;
         } else {
             DeleteMoby(self);
         }

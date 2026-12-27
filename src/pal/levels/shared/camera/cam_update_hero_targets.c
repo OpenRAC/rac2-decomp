@@ -17,47 +17,31 @@ typedef struct {
     unsigned char pad_15C[0x214];
     HopVector basis;
 } HopSavedState;
-extern CameraSystem g_camera_l03_state;
-#define HOP_SAVED (*(HopSavedState *)&g_camera_l03_state)
+#define HOP_SAVED (*(HopSavedState *)&D_L03_001B9840)
 /* Object (moby) header: its state pointer and class id. */
-/* Particle record returned by SpawnSpinningSparkParticle; its payload follows at 0x20. */
-typedef struct {
-    unsigned char pad_0[4];
-    int mode;
-    unsigned char pad_8[2];
-    unsigned char alpha;
-    unsigned char alpha_copy;
-} ParticlePayload;
 
 /* Particle emitter inputs; the two register banks retain their EE argument order. */
-extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
-
-extern unsigned char g_hero_l03[];
-
-extern int r1_D_L02_0015F04C MACRO_ADDR;
-
-extern VecQuad g_default_quad;
 
 /* hero_place_held_object_in_front is in its dedicated zero-vector profile unit. */
 
 /* Picks target values for the hero's camera settings from the hero's state, then eases the current values toward them. (PAL: 50 Hz easing rates) */
 void cam_update_hero_targets_pal(void) {
-    switch (g_hero_l03[0x22B4]) {
+    switch (g_hero.vehicle_mode) {
     case 0:
-        *(float *)(g_hero_l03 + 0x258) = 0.8f;
-        *(float *)(g_hero_l03 + 0x25C) = 0.7f;
-        *(float *)(g_hero_l03 + 0x260) = 0.45f;
+        g_hero.capsule_top_target = 0.8f;
+        g_hero.capsule_bottom_target = 0.7f;
+        g_hero.capsule_radius_target = 0.45f;
         break;
     case 1:
-        *(float *)(g_hero_l03 + 0x258) = 0.59999996f;
-        *(float *)(g_hero_l03 + 0x25C) = 0.45000002f;
-        *(float *)(g_hero_l03 + 0x260) = 0.3f;
+        g_hero.capsule_top_target = 0.59999996f;
+        g_hero.capsule_bottom_target = 0.45000002f;
+        g_hero.capsule_radius_target = 0.3f;
         break;
     }
     {
-        Hero *hero = g_hero_l03;
+        Hero *hero = (unsigned char *)&g_hero;
         if (hero->state.control_mode == HERO_MODE_JUMP) {
             if (hero->takeoff_frame < hero->state_timer && !hero->past_jump_apex)
                 hero->capsule_bottom_target = hero->jump_capsule_bottom;
@@ -69,13 +53,13 @@ void cam_update_hero_targets_pal(void) {
             hero->capsule_radius_target = 0.8f;
         }
     }
-    if (!g_hero_l03[0x287] || *(int *)(g_hero_l03 + 0x22A4) == 0x12 ||
-        *(int *)(g_hero_l03 + 0x22B0) == 0x12 ||
-        (!g_hero_l03[0x22B4] && *(float *)(g_hero_l03 + 0x254) < 0.53f) ||
-        *(int *)(g_hero_l03 + 0x229C) == 0x11 || g_hero_l03[0x1494] ||
-        vec_distance_xy(g_hero_l03 + 0x240, g_hero_l03 + 0x80) > *(float *)(g_hero_l03 + 0x264) * 0.5f) {
-        float *settings = (float *)(g_hero_l03 + 0x250);
-        Hero *hero = g_hero_l03;
+    if (!g_hero.wall_hit || g_hero.state.prev_control_mode == 0x12 ||
+        g_hero.state.prev2_control_mode == 0x12 ||
+        (!g_hero.vehicle_mode && g_hero.capsule_bottom < 0.53f) ||
+        g_hero.state.control_mode == 0x11 || g_hero.in_water ||
+        vec_distance_xy((unsigned char *)g_hero.wall_contact_point, g_hero.motion.pos) > g_hero.capsule_radius * 0.5f) {
+        float *settings = &g_hero.capsule_top;
+        Hero *hero = (unsigned char *)&g_hero;
         ApproachValue(settings, hero->capsule_top_target, 0.024f);
         ApproachValue(settings + 1, hero->capsule_bottom_target, 0.024f);
         math_spring_float_to_goal(settings + 5, settings + 6, hero->capsule_radius_target, PAL_ACCEL(0.02f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(4)));
@@ -89,7 +73,7 @@ void cam_update_hero_targets_pal(void) {
 /* rac1-decomp src/overlays/shared/camera_001FC308.c: func_L02_001FC308 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay/camera/001fc008.c, FUN_L02_001fc008. */
 /* Emits two particle groups scaled by the object's transformed basis length. */
-extern float (*g_path_l03_entry_table[])[4];
+extern float (*g_paths_l03[])[4];
 
 /* Effect state hung off an object: four vertex-table indices, a vertex count and an offset. */
 /* Adjusts each vertex of the object's groups relative to a computed centre, then offsets it by the state vector. */

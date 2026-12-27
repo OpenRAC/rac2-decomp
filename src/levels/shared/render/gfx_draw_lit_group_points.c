@@ -28,14 +28,14 @@ typedef struct GfxDraw13Vars {
     /* 0x6C */ s32 unk_6C;
 } GfxDraw13Vars;
 
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 
 extern void gfx_append_point_and_color(char *, int *, char *, int *, int *);
 extern void DrawOffsetBillboardBatch(int, void *, void *, float, float);
 
-extern unsigned short **g_level_reloc_record __attribute__((sda));
-extern unsigned char *g_tie_table __attribute__((sda));
-extern unsigned char *g_tie_matrix_table __attribute__((sda));
+extern unsigned short **g_instance_groups __attribute__((sda));
+extern unsigned char *g_tie_table_l00 __attribute__((sda));
+extern unsigned char *g_tie_matrix_table_l00 __attribute__((sda));
 
 /* Goes through a list of lit points near the object, keeps the ones in view, and works out
    each colour from how much the point faces the camera. Then it sends them all to be drawn. */
@@ -59,11 +59,11 @@ void gfx_draw_lit_group_points(Moby *obj)
 
     idx = *(int *)vars;
     count = 0;
-    index_list = g_level_reloc_record[idx];
-    for (; index_list != 0 && ((short)index_list[-1] >= 0 || index_list == g_level_reloc_record[*(int *)vars]) &&
-           (entry = g_tie_matrix_table + ((*index_list & 0x7FFF) << 6)) != 0;
+    index_list = g_instance_groups[idx];
+    for (; index_list != 0 && ((short)index_list[-1] >= 0 || index_list == g_instance_groups[*(int *)vars]) &&
+           (entry = g_tie_matrix_table_l00 + ((*index_list & 0x7FFF) << 6)) != 0;
          index_list++) {
-        qcopy(pos, g_tie_table + ((*index_list & 0x7FFF) << 5));
+        qcopy(pos, g_tie_table_l00 + ((*index_list & 0x7FFF) << 5));
         *(float *)(pos + 0xC) += vars->size;
         if (fast_bsphere_check(pos, vars->unk_60) < 0)
             continue;
@@ -73,20 +73,20 @@ void gfx_draw_lit_group_points(Moby *obj)
         *(float *)(scratch + 4) = vars->unk_54;
         *(float *)(scratch + 8) = vars->unk_58;
         vec_copy(offset, scratch);
-        matrix_mul_vec3(offset, offset, (char *)entry);
+        matrix_mul_vec3(offset, offset, entry);
         FastVecAdd(group_point, group_point, offset);
         if (vars->unk_6C != 0) {
             gfx_append_point_and_color(group_point, (int *)&vars->unk_30, buf0, (int *)buf1, &count);
             continue;
         }
-        FastVecSub(scratch, (char *)&g_camera_l00_state.pos[0], group_point);
+        FastVecSub(scratch, g_camera_l00.pos, group_point);
         vec_scale_to_length(scratch, scratch, 1.0f);
         *(VecQuad *)facing_base = 0;
         *(float *)facing_base = vars->unk_40;
         *(float *)(facing_base + 4) = vars->unk_44;
         *(float *)(facing_base + 8) = vars->unk_48;
         vec_copy(facing, facing_base);
-        matrix_mul_vec3(facing, facing, (char *)entry);
+        matrix_mul_vec3(facing, facing, entry);
         vec_scale_to_length(facing, facing, 1.0f);
         dot = FastVecDot(scratch, facing);
         if (vars->unk_3C < dot) {

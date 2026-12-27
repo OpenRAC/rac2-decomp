@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -101,7 +102,7 @@ extern s32 ref_L23_003BF9B0_00;
 extern s32 g_flying_enemy_active_flag __attribute__((sda));
 extern s32 g_enemy_relocate_count;
 extern s32 g_enemy_effect_param;
-extern u8 g_camera_l23_position[];
+extern u8 g_camera_eye_l23[];
 extern void moby_reset_idle_clear_links(Moby *);
 extern void enemy_relocate_near_hero_pal(Moby *);
 extern int moby_apply_damage_to_object_pal(Moby *, void *, s32);
@@ -193,19 +194,19 @@ void flying_enemy_init_and_update_pal(Moby *moby)
         vars->child->glow_color = moby->glow_color;
         vars->child->in_view = 1;
         vars->child->scale = vars->child->pclass->scale * scale_factor;
-        if (vars->child->in_view != 0 && fast_vec_dist(vars->child->position, g_camera_l23_position) < 24.0f) {
+        if (vars->child->in_view != 0 && fast_vec_dist(vars->child->position, g_camera_eye_l23) < 24.0f) {
             moby_update_ground_check(vars->child);
             vars->child->shadow_range = 22;
         }
     }
-    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_camera_l23_position) < 24.0f) {
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_camera_eye_l23) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }
     {
-        Found *found = moby_get_hit(moby, 0x30000, 1);
+        Impact *found = moby_get_hit(moby, 0x30000, 1);
 
-        if (found != 0 && found->info != 0 && found->info->fAA == 0x1190)
+        if (found != 0 && (Info *)found->source != 0 && ((Info *)found->source)->fAA == 0x1190)
             vars->f20 = 0;
     }
     if (moby->state == 2)

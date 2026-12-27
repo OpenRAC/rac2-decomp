@@ -120,4 +120,3 @@ void activation_trigger_update_pal(Moby *moby)
     }
 }
 
-extern ParticleEffectSlots g_particle_l01_effect_slots[];

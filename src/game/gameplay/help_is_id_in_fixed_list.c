@@ -102,7 +102,7 @@ unsigned int help_find_record_marker_by_class(unsigned int key)
 {
     int i;
     for (i = 0; i < 56; i++) {
-        WeaponRow *record = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[i]].is_weapon;
+        WeaponRow *record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[i]].is_weapon;
         if (record->icon == key)
             return record->is_weapon;
     }
@@ -131,7 +131,7 @@ void help_show_message_for_id(int helpId)
     messageId = -1;
     table = g_help_message_id_tables;
     {
-        WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[helpId]].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[helpId]].is_weapon;
         int *actionList = 0;
         if (entry->level < 6) {
             actionList = (int *)table.lists[((u8 *)entry)[4]];
@@ -143,7 +143,7 @@ void help_show_message_for_id(int helpId)
         }
     }
     if (helpId == 10) {
-        u8 *levelEntry = (unsigned char *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
+        u8 *levelEntry = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
         int level = levelEntry[4];
         if (level >= 2) messageId = 0x1296;
         if (level >= 3) messageId = 0x1297;
@@ -235,7 +235,7 @@ s32 req_push_queue(u8 *queue,s32 value) {
  s32 next;
  if(*(s32 *)(queue+0x38)==5 || *(s32 *)(queue+0x44)!=0) return 0;
  *(s32 *)((u32)queue+(*(s32 *)(queue+0x30)<<3)+8)=value;
- *(u32 *)((u32)queue+(*(s32 *)(queue+0x30)<<3)+12)=(u32)(value-0x20U)<0x91;
+ *(u32 *)((u32)queue+(*(s32 *)(queue+0x30)<<3)+12)=(u32)(value-0x20)<0x91;
  next=*(s32 *)(queue+0x30)+1;
  if(next==5) next=0;
  *(s32 *)(queue+0x38)=*(s32 *)(queue+0x38)+1;

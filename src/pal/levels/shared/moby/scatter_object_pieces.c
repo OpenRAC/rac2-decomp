@@ -7,7 +7,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
-extern char *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
+extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
 extern void vector_min(void *, void *, void *);
 extern void vector_max(void *, void *, void *);
 

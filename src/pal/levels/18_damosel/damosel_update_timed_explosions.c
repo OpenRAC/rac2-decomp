@@ -9,6 +9,7 @@
  * takes the shake stores in channel order, and the scene, table and id locals, whose longer
  * lifetimes let loop.c hoist those values in its first pass. */
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "pal_frames.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -20,11 +21,11 @@
 #include "globals/moby_table_end.h"
 #include "globals/explosion_spots.h"
 
-extern SceneMovablesState g_scene_movables_state;
+extern ScenePlaybackState g_scene_playback_state_l18;
 extern int g_current_map_index __attribute__((sda));
-extern MobyTableEnd *g_moby_l18_table MACRO_ADDR;
-extern MobyTableEnd *g_moby_l18_table_end MACRO_ADDR;
-extern CameraSystem g_camera_l18_state;
+extern MobyTableEnd *g_moby_pool_start_l18 MACRO_ADDR;
+extern MobyTableEnd *g_moby_pool_end_l18 MACRO_ADDR;
+extern CameraSystem g_camera_l18;
 extern ExplosionSpots g_explosion_spots[];
 
 extern void update_equipment_pieces_pal(void *);
@@ -38,11 +39,11 @@ void damosel_update_timed_explosions_pal(void)
     unsigned char *state;
     MobyTableEnd *moby;
     ExplosionSpots *spot, *table;
-    SceneMovablesState *scene;
+    ScenePlaybackState *scene;
 
     anim_start_startup_animations();
-    for (i = 0; i < g_scene_movables_state.count; i++) {
-        object = g_scene_movables_state.objects[i];
+    for (i = 0; i < g_scene_playback_state_l18.count; i++) {
+        object = g_scene_playback_state_l18.objects[i];
         if (object && object->oclass == 0xE29) {
             object->flags |= 0x800;
         }
@@ -60,32 +61,32 @@ void damosel_update_timed_explosions_pal(void)
             }
         }
     }
-    if (g_current_map_index != LEVEL_DAMOSEL || g_scene_movables_state.mode != 4) {
+    if (g_current_map_index != LEVEL_DAMOSEL || g_scene_playback_state_l18.selected != 4) {
         return;
     }
-    if (g_scene_movables_state.timer == 1) {
-        for (k = 0; &g_moby_l18_table[k] < g_moby_l18_table_end; k++) {
-            moby = &g_moby_l18_table[k];
+    if (g_scene_playback_state_l18.frame == 1) {
+        for (k = 0; &g_moby_pool_start_l18[k] < g_moby_pool_end_l18; k++) {
+            moby = &g_moby_pool_start_l18[k];
             moby->flags |= 0x41;
         }
     }
     for (j = 0; j < 13; j++) {
-        scene = &g_scene_movables_state;
+        scene = &g_scene_playback_state_l18;
         table = g_explosion_spots;
         spot = &table[j];
-        if (scene->timer == PAL_FRAMES(spot->time)) {
+        if (scene->frame == PAL_FRAMES(spot->time)) {
             qcopy(position, spot->position);
             if (spot->camera_relative) {
-                matrix_mul_vec3(position, position, ((float *)g_camera_l18_state.matrix[0]));
-                FastVecAdd(position, position, g_camera_l18_state.pos);
+                matrix_mul_vec3(position, position, ((float *)g_camera_l18.matrix[0]));
+                FastVecAdd(position, position, g_camera_l18.pos);
             }
             SpawnExplosion_pal(position, 0, 25, 20, 20, 20, 45, 1, spot->scale, 20.0f, 1, 1, 0, 0);
             if (spot->shake > 0.0f) {
-                g_camera_l18_state.shake[0].frames = 46;
-                g_camera_l18_state.shake[0].amplitude = spot->shake * 0.08f;
-                g_camera_l18_state.shake[0].frames_max = 0;
-                g_camera_l18_state.shake[2].frames = 58;
-                g_camera_l18_state.shake[2].amplitude = spot->shake * 0.07f;
+                g_camera_l18.shake[0].frames = 46;
+                g_camera_l18.shake[0].amplitude = spot->shake * 0.08f;
+                g_camera_l18.shake[0].frames_max = 0;
+                g_camera_l18.shake[2].frames = 58;
+                g_camera_l18.shake[2].amplitude = spot->shake * 0.07f;
             }
         }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -48,10 +49,10 @@ extern float g_hover_max_step_speed __attribute__((sda));
 extern float g_hover_push_strength __attribute__((sda));
 extern float g_hover_max_angle_degrees __attribute__((sda));
 extern float g_debris_velocity_vector[] MACRO_ADDR;
-extern WeaponRow g_weapon_l01_table[];
-extern u8 g_collision_l01_hit[];
-extern u8 g_contact_moby_list[];
-extern int g_hero_misc_flag;
+extern WeaponRow g_weapon_table_l01[];
+extern CollisionHit g_collision_hit_l01;
+extern u8 g_nearby_mobys_l01[];
+extern int g_underwater_l01;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void hero_get_clamped_stick_tilt(float *,float *);
 extern void moby_move_with_collision(void *);
@@ -100,7 +101,7 @@ void steered_moby_update_pal(Moby *moby)
 
                 hero_get_clamped_stick_tilt(&horizontal,&vertical);
                 state->unk_18 = state->unk_44 = FastAddRotations(state->unk_44,g_hover_turn_rate_scale*(horizontal*0.0003490659f));
-                maximum = (&g_weapon_l01_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->shot_speed*0.020000001f;
+                maximum = (&g_weapon_table_l01[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->shot_speed*0.020000001f;
                 state->speed += (((vertical*maximum-state->speed)) * 1.2f)*g_hover_vertical_smoothing;
                 speed = state->speed/maximum;
                 moby->anim_speed = speed+speed+horizontal;
@@ -138,19 +139,19 @@ void steered_moby_update_pal(Moby *moby)
                     progress += 1.0f;
                 }
                 if (collision) {
-                    qcopy(hit, (g_collision_l01_hit+0x20));
+                    qcopy(hit, ((unsigned char *)g_collision_hit_l01.point.i));
                     vec_scale_to_length(normal,moby->rot_rows[2],1.0f);
-                    vec_scale_to_length(force,g_collision_l01_hit+0x40,1.0f);
+                    vec_scale_to_length(force,(unsigned char *)g_collision_hit_l01.normal.i,1.0f);
                     angle = 1.5707964f-FastArcSin(FastVecDot(normal,force));
                     if (g_hover_max_angle_degrees*0.017453294f < angle) {
                         qcopy(moby->position, previous);
                     } else {
-                        vec_scale_to_length(adjustment,g_collision_l01_hit+0x40,g_hover_adjust_length);
+                        vec_scale_to_length(adjustment,(unsigned char *)g_collision_hit_l01.normal.i,g_hover_adjust_length);
                         vec_scale_to_length(angles,moby->rot_rows[2],g_moby_probe_length);
                         FastVecSub(finish,moby->position,angles);
                         FastVecAdd(angles,angles,moby->position);
                         if (CollLine(angles,finish,line_flags,moby,line_packet)) {
-                            vec_scale_to_length(edge,g_collision_l01_hit+0x40,g_hover_edge_length_a);
+                            vec_scale_to_length(edge,(unsigned char *)g_collision_hit_l01.normal.i,g_hover_edge_length_a);
                             FastVecAdd(adjustment,adjustment,edge);
                         }
                         vec_scale_to_length(edge,moby->rot_rows[2],g_hover_edge_length_b);
@@ -191,11 +192,11 @@ void steered_moby_update_pal(Moby *moby)
                 SpawnExplosionEffects_pal((char *)moby,velocity,explosion_at,0.0f,0.0f,sparks,flashes,smoke,4.0f,2.0f,0.0f,1.0f,1,20.0f,1,1,-1,0,0x810001);
                 count = coll_process_hit(moby->position,sphere_flags,moby,sphere_hit,g_hover_collision_radius);
                 vec_copy(center, moby->position);
-                moby_queue_knockback_for_nodes(moby,center,g_contact_moby_list,count,spared,0x830000,3,2,(&g_weapon_l01_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage,1.0f,1.0f);
+                moby_queue_knockback_for_nodes(moby,center,g_nearby_mobys_l01,count,spared,0x830000,3,2,(&g_weapon_table_l01[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage,1.0f,1.0f);
                 state->timer = PAL_FRAMES(g_hover_state_flags);
                 moby->collision = 0;
                 moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
-                g_hero_misc_flag = 0;
+                g_underwater_l01 = 0;
                 moby->state = 2;
             }
         }

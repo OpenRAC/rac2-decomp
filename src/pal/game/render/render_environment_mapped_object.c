@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "structs/camera.h"
+#include "structs/gs_packet.h"
 /* render_environment_mapped_object_pal, the PAL copy of render_environment_mapped_object: the same C. */
 
 /* func_PAL_002EDA88 draws the 38 environment-mapped quads of a 43-vertex mesh, as RAC1's
@@ -14,7 +15,7 @@ extern float g_env_object_normals[][4], g_env_object_points[][4], g_env_map_poin
 extern float g_env_map_uvs[][2], g_env_map_uvs_backup[][2];
 extern short g_env_object_quads[][8];
 extern int g_current_game_mode;
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern int g_env_map_state __attribute__((sda));
 extern int g_env_map_active __attribute__((sda));
 extern int g_env_map_fade_timer __attribute__((sda));
@@ -42,14 +43,14 @@ void render_environment_mapped_object_pal(void *object)
  quad.packet[0] = 0;
  color = g_current_game_mode == GAME_MODE_CUTSCENE ? 0x28a5a281 : 0x3ca5a281;
  active = 0;
- quad.packet[2] = 0xff9000000260ULL;
- quad.packet[3] = 0x8000000044ULL;
+ quad.packet[2] = GS_TEX1_SMOOTH;
+ quad.packet[3] = GS_BLEND_MIX | GS_BLEND_FIXED(128);
  quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = color;
  moby_transform_joint_point(object, 0, matrix);
  transform = matrix;
  if (g_current_game_mode == GAME_MODE_PLAY || g_current_game_mode == GAME_MODE_CUTSCENE) {
-  if (math_fabs(g_active_camera.pos[0] - *(float *)(env_object + 0x10)) < 16.0f &&
-      math_fabs(g_active_camera.pos[1] - *(float *)(env_object + 0x14)) < 16.0f) active = 1;
+  if (math_fabs(g_camera.pos[0] - *(float *)(env_object + 0x10)) < 16.0f &&
+      math_fabs(g_camera.pos[1] - *(float *)(env_object + 0x14)) < 16.0f) active = 1;
  } else active = 1;
  if (g_current_game_mode == GAME_MODE_SPACE && g_transition_mode == 2) active = 0;
  if (active || g_env_map_state == 1) {
@@ -63,7 +64,7 @@ void render_environment_mapped_object_pal(void *object)
   for (i = 0; i < 43; i++) {
    float divisor, x;
    transform_vector(g_env_map_points[i], object_points[i], xform);
-   FastVecSub(ray, g_env_map_points[i], g_active_camera.pos);
+   FastVecSub(ray, g_env_map_points[i], g_camera.pos);
    vec_scale_to_length(ray, ray, 1.0f);
    transform_vector(normal, object_normals[i], xform);
    vec_scale_to_length(normal, normal, 0.1f);

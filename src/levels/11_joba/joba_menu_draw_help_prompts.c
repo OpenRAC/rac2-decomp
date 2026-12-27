@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -24,13 +25,13 @@ typedef struct JobaMenuDraw2Vars {
     /* 0x1E8 */ s16 unk_1E8;
 } JobaMenuDraw2Vars;
 
-extern u8 *g_help_prompt_table;
-extern float g_hud_label_y_param;
-extern int g_arena_progress_level;
+extern UiState *g_ui_l11;
+extern float g_hud_scale_l11;
+extern int g_level_frame_count_l11;
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
-extern WeaponRow g_weapon_l11_table[];
+extern WeaponRow g_weapon_table_l11[];
 /* The class pointer table is addressed through gp. */
-extern int *g_arena_challenge_table[] SDATA(D_L11_001B14F8);
+extern int *g_arena_challenge_table_2_l11[] SDATA(D_L11_001B14F8);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern int arena_get_challenge_flag_index(unsigned int);
 extern float g_help_prompt_label_scale __attribute__((sda));
@@ -53,7 +54,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 {
     int mode = g_hud_coord_mode;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     void *copy;
 
     if (mode == active)
@@ -73,45 +74,45 @@ void joba_menu_draw_help_prompts(Moby *moby, int enabled)
     int label, phase, i, one, entry;
     unsigned int color, label_color;
     float confirm_x, next_x, label_x, labelY, pulse, scale;
-    if (g_help_prompt_table == 0) return;
+    if ((unsigned char *)g_ui_l11 == 0) return;
     gfx_append_draw_list_packet_c();
     entry = 0x8710;
     state = moby->pvars;
 
-    label = image_table_find(g_help_prompt_table + entry, 0x49);
+    label = image_table_find((unsigned char *)((u8 *)g_ui_l11 + entry), 0x49);
     label_x = (float)g_help_prompt_label_x;
     one = 1;
-    labelY = (float)label_y((void *)label, (float)g_help_prompt_label_y, g_hud_label_y_param, 0.5f, one);
+    labelY = (float)label_y((void *)label, (float)g_help_prompt_label_y, g_hud_scale_l11, 0.5f, one);
     scale = 1.0f;
     gfx_draw_scaled_object_two_axes((char *)label, g_help_l11_prompt_color_b, label_x, labelY, g_help_prompt_label_scale, scale, 0.0f);
-    label = image_table_find(g_help_prompt_table + entry, 0x48);
+    label = image_table_find((unsigned char *)((u8 *)g_ui_l11 + entry), 0x48);
     label_x = (float)g_help_prompt_label_x;
-    labelY = (float)label_y((void *)label, (float)g_help_prompt_label_y, g_hud_label_y_param, 0.5f, 1);
+    labelY = (float)label_y((void *)label, (float)g_help_prompt_label_y, g_hud_scale_l11, 0.5f, 1);
     gfx_draw_scaled_object_two_axes((char *)label, g_help_l11_prompt_color_a, label_x, labelY, g_help_prompt_label_scale, scale, 0.0f);
-    phase = g_arena_progress_level % 50;
+    phase = g_level_frame_count_l11 % 50;
     if (phase >= 25) pulse = scale - (float)(phase - 25) * 0.04f;
     else pulse = (float)phase * 0.04f;
     color = FastTweenColor(g_help_l11_prompt_color_a, g_help_l11_prompt_color_b, pulse);
     if (enabled) {
         if (state->unk_1E8 != 0) {
-            label = image_table_find(g_help_prompt_table + 0x8710, 0x4b);
+            label = image_table_find(g_ui_l11->images, 0x4b);
             confirm_x = (float)g_help_prompt_confirm_x;
             label_color = (g_pad_state.held & PAD_LEFT) ? g_help_prompt_pressed_color_a : color;
-            labelY = (float)label_y((void *)label, (float)g_help_prompt_confirm_y, g_hud_label_y_param, 0.5f, 1);
+            labelY = (float)label_y((void *)label, (float)g_help_prompt_confirm_y, g_hud_scale_l11, 0.5f, 1);
             gfx_draw_scaled_object_two_axes((char *)label, label_color, confirm_x, labelY, g_help_prompt_label_scale, 1.0f, 0.0f);
         }
         for (i = state->unk_1E8 + 1; i < 13; i++) {
-            if (!g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table[i][2])]) continue;
+            if (!g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table_2_l11[i][2])]) continue;
             if (i >= 11 && !flag_is_byte_set()) continue;
             if (i == 8) {
-                WeaponRow *choice = (WeaponRow *)&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                WeaponRow *choice = (WeaponRow *)&g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (!choice->level) continue;
             }
-            label = image_table_find(g_help_prompt_table + 0x8710, 0x4a);
+            label = image_table_find(g_ui_l11->images, 0x4a);
             one = 1;
             label_color = (g_pad_state.held & PAD_RIGHT) ? g_help_prompt_pressed_color_b : color;
             next_x = (float)g_help_l11_prompt_next_x;
-            labelY = (float)label_y((void *)label, (float)g_help_l11_prompt_next_y, g_hud_label_y_param, 0.5f, one);
+            labelY = (float)label_y((void *)label, (float)g_help_l11_prompt_next_y, g_hud_scale_l11, 0.5f, one);
             gfx_draw_scaled_object_two_axes((char *)label, label_color, next_x, labelY, g_help_prompt_label_scale, 1.0f, 0.0f);
             break;
         }

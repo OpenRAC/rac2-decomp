@@ -7,12 +7,6 @@
 #include "game/math.h"
 #include "game/animation.h"
 
-extern u8 g_sound_l03_slot_table[];
-extern void endako_boss_blend_parts(u8 *entity);
-extern u8 *g_moby_record_base __attribute__((sda));
-extern u8 *g_entity_id_lists[];
-extern u8 g_status_flag_b[0x40] __attribute__((sda));
-
 /* steps the entity's two blend channels and its rate */
 void endako_boss_blend_parts_pal(Moby *entity) {
     EndakoBossVars *state = entity->pvars;

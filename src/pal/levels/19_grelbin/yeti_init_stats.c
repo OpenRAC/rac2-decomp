@@ -8,7 +8,7 @@
 #include "structs/moby.h"
 
 extern int g_active_yeti_count __attribute__((sda));
-extern int g_frame_l19_counter;
+extern int g_level_frame_count_l19;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void group_mark_entities(void *);
@@ -62,7 +62,7 @@ int yeti_init_stats_pal(Moby *moby)
         return 1;
     }
     if (moby_apply_damage_to_object_pal(moby, &vars->reaction.fade.timer, 0)) group_mark_entities(moby);
-    if (g_frame_l19_counter >= 6) {
+    if (g_level_frame_count_l19 >= 6) {
         vars->sees_target = weapon_select_aim_target(moby, vars->aim_target_2, vars->far_range, 10.0f, vars->range, 0);
         vars->sees_target_2 = weapon_select_aim_target(moby, vars->aim_target, vars->near_range, 10.0f, vars->range, 0);
     }

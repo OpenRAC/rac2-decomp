@@ -1,13 +1,10 @@
 #include "common.h"
+#include "structs/music.h"
 #include "pvars/robot_guard.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 
-
-extern s32 g_moby_list_start __attribute__((sda));
-extern s32 g_hero_l12_lock_flag __attribute__((sda));
-extern u8 g_path_shooter_state[];
-extern u8 g_path_zone_table[];
+extern s32 g_moby_pool_start_l12 __attribute__((sda));
 
 /* Tries to take the shared attack slot for this group so only one member attacks at a time. */
 void group_try_claim_attack_slot_pal(s32 moby_addr) {
@@ -16,7 +13,7 @@ void group_try_claim_attack_slot_pal(s32 moby_addr) {
     s32 owner_index = *(s32 *)((u32)vars->attacker_slot);
 
     if (owner_index != -1) {
-        s32 moby_base = g_moby_list_start;
+        s32 moby_base = g_moby_pool_start_l12;
         Moby *owner = (u8 *)((u32)moby_base + (owner_index << 8));
 
         if (owner != 0) {
@@ -32,7 +29,7 @@ void group_try_claim_attack_slot_pal(s32 moby_addr) {
     }
     moby_set_state(moby, 0xF, 5);
     {
-        s32 i = ((s32)moby - g_moby_list_start) >> 8;
+        s32 i = ((s32)moby - g_moby_pool_start_l12) >> 8;
 
         vars->attack_turn_timer = 0xFA;
         *(s32 *)((u32)vars->attacker_slot) = i;

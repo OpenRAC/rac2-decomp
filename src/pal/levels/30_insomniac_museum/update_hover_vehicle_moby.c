@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/pad.h"
 #include "structs/collision.h"
@@ -56,8 +57,8 @@ extern int coll_process_hit(void *,int,void *,void *,float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void hover_read_inputs_basic(float *,float *,float *,float *);
 extern void hud_draw_vehicle_gauges_pal(char *);
-extern CollisionHit g_collision_l30_result NOT_SDA;
-extern char g_camera_l30_position[] NOT_SDA;
+extern CollisionHit g_collision_hit_l30 NOT_SDA;
+extern CameraSystem g_camera_l30 NOT_SDA;
 typedef struct {
     Vec4 velocity, other;
     float lean, pitch, heading;
@@ -175,7 +176,7 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
             } else {
                 st->velocity.f[2]+=((target-frame.old.f[2])*g_vehicle_l30_hover_spring-st->velocity.f[2])*g_vehicle_l30_hover_spring;
             }
-            part_spawn_spark_effect_pal(&g_collision_l30_result.point,obj->basis,speed*0.9f);
+            part_spawn_spark_effect_pal(&g_collision_hit_l30.point,obj->basis,speed*0.9f);
             if(in.w>0) {
                 float drag=1-g_vehicle_drag_coeff*in.w;
                 st->velocity.f[0]*=drag;
@@ -183,7 +184,7 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
             }
             {
                 Vec4 *right=frame.matrix, *up, *ahead=&frame.matrix[2];
-                vec_scale_to_length(ahead,&g_collision_l30_result.normal,1.0f);
+                vec_scale_to_length(ahead,&g_collision_hit_l30.normal,1.0f);
                 up=&frame.matrix[1];
                 FastVecCross(up,obj->basis,ahead);
                 FastVecCross(right,up,ahead);
@@ -205,14 +206,14 @@ physics:
         moby_transform_joint_to_world(obj,0,&frame.matrix[3]);
         frame.matrix[3].f[2]+=g_vehicle_l30_probe_radius;
         FastVecSub(&frame.pos,&obj->position,&frame.matrix[3]);
-        if(coll_test_point(&frame.matrix[3],0,obj,g_vehicle_l30_probe_radius) && g_collision_l30_result.moby!=g_hero.moby) {
-            FastVecAdd(&obj->position,&g_collision_l30_result.pushed,&frame.pos);
-            FastVecCross(&frame.scratch.contact.normal,&g_collision_l30_result.normal,st);
-            FastVecCross(&frame.scratch.contact.delta,&frame.scratch.contact.normal,&g_collision_l30_result.normal);
+        if(coll_test_point(&frame.matrix[3],0,obj,g_vehicle_l30_probe_radius) && g_collision_hit_l30.moby!=g_hero.moby) {
+            FastVecAdd(&obj->position,&g_collision_hit_l30.pushed,&frame.pos);
+            FastVecCross(&frame.scratch.contact.normal,&g_collision_hit_l30.normal,st);
+            FastVecCross(&frame.scratch.contact.delta,&frame.scratch.contact.normal,&g_collision_hit_l30.normal);
             vec_scale_to_length(&frame.scratch.contact.delta,&frame.scratch.contact.delta,1.0f);
             vec_scale_to_length(st,&frame.scratch.contact.delta,FastVecDot(st,&frame.scratch.contact.delta));
             FastVecScale(st,st,g_vehicle_ground_friction);
-            part_spawn_spark_effect_pal(&g_collision_l30_result.point,obj->basis,0.0f);
+            part_spawn_spark_effect_pal(&g_collision_hit_l30.point,obj->basis,0.0f);
         }
         speed = FastVecLength(st);
         if(g_vehicle_l30_min_speed*(0.020000001f)<speed) {
@@ -256,7 +257,7 @@ physics:
         gfx_add_draw_callback_first(hud_draw_vehicle_gauges_pal,obj);
     }
     obj->flags=(int)obj->mclass->collision;
-    if(obj->interaction && fast_vec_dist(&obj->position,g_camera_l30_position)<64.0f) {
+    if(obj->interaction && fast_vec_dist(&obj->position,(char *)g_camera_l30.pos)<64.0f) {
         moby_update_ground_check(obj);
         obj->touch_timer=60;
     }

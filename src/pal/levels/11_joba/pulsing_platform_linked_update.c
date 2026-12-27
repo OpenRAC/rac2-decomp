@@ -8,18 +8,18 @@
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
-extern u8 *g_moby_l11_table;
-extern VecQuad g_identity_l11_matrix __attribute__((sda));
+extern Moby *g_moby_pool_start_l11;
+extern Vec4 g_zero_vector_l11 __attribute__((sda));
 extern s32 g_pulsing_platform_linked_counter __attribute__((sda));
 
 /* Waits for its trigger object to become active, then bobs the object out and back in a smooth
    wave with a sound, and repeats (PAL: 50 Hz step sizes). */
 void pulsing_platform_linked_update_pal(u8 *moby) {
     f32 offset[4] __attribute__((aligned(16)));
-    u8 *moby_table = g_moby_l11_table;
+    Moby *moby_table = g_moby_pool_start_l11;
     Moby *platform = moby;
     PulsingPlatformLinkedVars *state = platform->pvars;
-    Moby *target = moby_table + state->target_index * 256;
+    Moby *target = (unsigned char *)&moby_table->bsphere[state->target_index * 64];
     switch (platform->state) {
     case 0:
         state->ride.flags |= 4;
@@ -99,5 +99,5 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
         break;
     }
     }
-    moby_ride_from_poses(&state->ride, &g_identity_l11_matrix, platform->rot, platform->rot);
+    moby_ride_from_poses(&state->ride, &g_zero_vector_l11, platform->rot, platform->rot);
 }

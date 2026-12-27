@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "moby_classes.h"
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -12,23 +14,23 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int g_mission_progress_flag __attribute__((section(".data")));
+extern int g_player_view_mode_l10 __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, int);
 extern int g_hud_blink_timer_first __attribute__((sda));
 extern int g_hud_blink_timer_second __attribute__((sda));
 extern int g_no_first_completion_flag __attribute__((sda));
-extern int g_mission_completion_counts __attribute__((sda));
+extern int g_feltzin_challenge_data_l10 __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
-extern char *g_moby_base_table;
+extern Moby *g_moby_pool_start_l10;
 extern void *energy_strip_create_pal(void *, void *, int, int, int, int, int, int, float, float, float, float);
 extern void mission_store_completion_counts(void);
 extern void *g_gate_first __attribute__((sda));
 extern void *g_gate_second __attribute__((sda));
 
-extern MissionState g_mission_state;
-extern u8 *g_spot_record_table;
+extern MissionState g_level_challenge_state_l10;
+extern Cuboid *g_spheres_alt;
 extern void entry_spawn_list_objects_with_flag_pal(void *, int);
 extern void hrugis_set_group_states(void *);
 extern void hrugis_finish_mission_reward_pal(void *, int);
@@ -39,7 +41,7 @@ extern void hrugis_reset_mission_state(void *);
    moby_mark_flag_and_append_to_list(12) also runs right after that restart.
    First call: resets the g_mission_initialized block, marks every class-0xF85 moby, spawns 75
    objects and the effect box. Then, until the 0xF85 moby reports done, each timer expiry
-   either closes the g_no_first_completion_flag sequence (with g_mission_completion_counts raised around the
+   either closes the g_no_first_completion_flag sequence (with g_feltzin_challenge_data_l10 raised around the
    MemcardSave call, which returns an int) or restarts state 0 through hrugis_finish_mission_reward_pal. */
 void mission_first_update_pal(Moby *object)
 {
@@ -50,7 +52,7 @@ void mission_first_update_pal(Moby *object)
     int i;
     if (!g_mission_initialized) {
         union { VecQuad q; float f[4]; } av, bv;
-        g_mission_progress_flag = 0;
+        g_player_view_mode_l10 = 0;
         g_mission_initialized = 1;
         g_hud_blink_timer_first = 0;
         g_hud_blink_timer_second = 0;
@@ -77,7 +79,7 @@ void mission_first_update_pal(Moby *object)
             g_gate_second = 0;
         }
     }
-    p = level_find_object_by_class_id(0xF85);
+    p = level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BOSS);
     result = p ? group_count_alive(p) : 0;
     if (!result) {
         entry_init_all_registered();
@@ -85,11 +87,11 @@ void mission_first_update_pal(Moby *object)
             if (fast_dec_word_timer(&st->timer_58)) {
                 st->timer_58 = 8;
                 moby_mark_flag_and_append_to_list(12);
-                g_mission_completion_counts++;
+                g_feltzin_challenge_data_l10++;
                 mission_store_completion_counts();
                 MemcardSave(0,-1);
-                g_mission_completion_counts--;
-                moby_set_flag_bit(g_moby_base_table + *(int *)((char *)st + 0x2C) * 256,1);
+                g_feltzin_challenge_data_l10--;
+                moby_set_flag_bit(&g_moby_pool_start_l10[*(int *)((char *)st + 0x2C)],1);
                 g_state_frame_count = 0;
                 g_no_first_completion_flag = 0;
                 hero_set_state_value_c(1);
@@ -115,7 +117,7 @@ void mission_second_update_pal(u8 *object) {
 
     if (g_mission_initialized == 0) {
         g_mission_initialized = 1;
-        g_mission_state.waiting = 0;
+        g_level_challenge_state_l10.waiting = 0;
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
@@ -129,8 +131,8 @@ void mission_second_update_pal(u8 *object) {
                 break;
             case 0xF93:
                 entry_spawn_list_objects_with_flag_pal(entry, 1);
-                moby_scatter_group_on_radius(objects[i], g_spot_record_table + g_mission_state.idx * 128 + 0x30, 64.0f);
-                moby_set_group_random_push(objects[i], g_spot_record_table + g_mission_state.idx * 128 + 0x30, 64.0f);
+                moby_scatter_group_on_radius(objects[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
+                moby_set_group_random_push(objects[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
                 hrugis_set_group_states(objects[i]);
                 break;
             }
@@ -146,12 +148,12 @@ void mission_second_update_pal(u8 *object) {
             g_gate_second = 0;
         }
     }
-    group = level_find_object_by_class_id(0xF93);
+    group = level_find_object_by_class_id(MOBY_CLASS_FLYING_ENEMY_4);
     alive = group ? group_count_alive(group) : 0;
     if (alive == 0) {
         hrugis_finish_mission_reward_pal(object, 1);
     }
-    if (list_count_ready_objects(level_find_object_by_class_id(0xCBE)) == 0) {
+    if (list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BEAM)) == 0) {
         FadeToBlack(0x19);
         hero_set_state_value_c(0);
         hrugis_reset_mission_state(object);
@@ -166,7 +168,7 @@ void mission_third_update_pal(void *object)
     int i, count;
 
     if (!g_mission_initialized) {
-        g_mission_progress_flag = 0;
+        g_player_view_mode_l10 = 0;
         g_mission_initialized = 1;
         music_Unpause();
         entry_init_all_registered();
@@ -188,6 +190,6 @@ void mission_third_update_pal(void *object)
             g_gate_second = 0;
         }
     }
-    if (!list_count_ready_objects(level_find_object_by_class_id(0xF8E)))
+    if (!list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_MISSION_TARGET_SHIP)))
         hrugis_finish_mission_reward_pal(object, 2);
 }

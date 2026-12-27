@@ -78,7 +78,7 @@ extern volatile int g_enemy_relocate_count;
 
 extern volatile int g_selected_moby;
 
-extern char *g_mothership_crowd_mobys[];
+extern Moby *g_mothership_crowd_mobys[];
 
 
 extern int weapon_get_targetable_point(char *, float *);
@@ -94,7 +94,7 @@ void mothership_update_gun_pick_target(Moby *moby) {
     float jointPos[4];
     float jointMatrix[16];
     float dist;
-    char *best;
+    Moby *best;
     float bestDist;
     char **objPtr;
     int i;
@@ -104,13 +104,13 @@ void mothership_update_gun_pick_target(Moby *moby) {
     int visible;
 
     if (state->unk_59C != 0) {
-        moby_transform_joint_to_world(moby, state->unk_594 + 0x1E, (char *)jointPos);
+        moby_transform_joint_to_world(moby, state->unk_594 + 0x1E, jointPos);
         g_gun_joint_position = *(VecQuad *)jointPos;
         FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);
         FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, (char *)state->unk_59C + 0x10);
-        moby_transform_joint_point(moby, state->unk_594 + 0x1E, (char *)jointMatrix);
-        FastVecScale((char *)backOffset, (char *)(jointMatrix + 8), -16.0f);
-        FastVecAdd((char *)jointPos, (char *)jointPos, (char *)backOffset);
+        moby_transform_joint_point(moby, state->unk_594 + 0x1E, jointMatrix);
+        FastVecScale(backOffset, (char *)(jointMatrix + 8), -16.0f);
+        FastVecAdd(jointPos, jointPos, backOffset);
         fast_dec_word_timer(&state->timer_598);
         if (state->timer_598 == 0) {
             state->unk_59C = 0;

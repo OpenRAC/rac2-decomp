@@ -10,7 +10,7 @@
 #include "common.h"
 #include "structs/vector.h"
 
-extern int g_oozla_intro_stage;
+extern int g_level_frame_count_l01;
 extern float level_get_water_height(void);
 extern float g_water_l01_height[];
 
@@ -23,7 +23,7 @@ void part_spawn_water_splash(Moby *moby, int bubbles, int drops, int splash)
     BurstingPodVars *state = moby->pvars;
     void *effect;
     int i, j, type, lifetime;
-    if (g_oozla_intro_stage - state->last_stage < 11)
+    if (g_level_frame_count_l01 - state->last_stage < 11)
         return;
     height = level_get_water_height();
     if (splash) {
@@ -62,5 +62,5 @@ void part_spawn_water_splash(Moby *moby, int bubbles, int drops, int splash)
         part_spawn_water_drop(position, velocity, type, lifetime);
       } while (j != 0);
     }
-    state->last_stage = g_oozla_intro_stage;
+    state->last_stage = g_level_frame_count_l01;
 }

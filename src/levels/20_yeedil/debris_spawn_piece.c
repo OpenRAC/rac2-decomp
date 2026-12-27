@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/yeedil_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,7 +20,7 @@ extern float g_debris_speed_min __attribute__((sda));
 
 /* Creates a small piece of debris (moby class 4698) at the given place with a random size and spin. Returns the new object. */
 char *debris_l20_spawn_piece(char *owner, char *position, char *rotation, char *velocity) {
-    Moby *obj = (char *)CreateMoby(0x125A /* moby class 4698 */);
+    Moby *obj = (char *)CreateMoby(MOBY_CLASS_DEBRIS);
     YeedilDebrisVars *state;
     float f;
 

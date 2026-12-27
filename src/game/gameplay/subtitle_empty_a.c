@@ -28,7 +28,7 @@ void hud_queue_hint_message(int, int);
 
 extern void hud_load_element_from_table(char *, int);
 
-extern UpdateRecordEntry g_update_record_table[13];
+extern UpdateRecordEntry g_hud_elements_l00[13];
 
 typedef struct {
     char pad0[0x8];
@@ -621,7 +621,7 @@ char *hud_alloc_mem(int size)
     cursor = g_hud_pool_start;
     if (end - cursor < size)
         return 0;
-    size = (size + 15) & 0xFFFFFFF0u;
+    size = (size + 15) & 0xFFFFFFF0;
     g_hud_pool_start = cursor + size;
     return cursor;
 }
@@ -683,12 +683,12 @@ void set_animation_parameter(int key, unsigned int value)
 {
     int i;
     for (i = 0; i < 13; i++) {
-        if (g_update_record_table[i].key == key) break;
+        if (g_hud_elements_l00[i].key == key) break;
     }
     if (i < 13) {
-        g_update_record_table[i].fields[9] = value;
-        if (g_update_record_table[i].busy == 0)
-            g_update_record_table[i].fields[1] = value;
+        g_hud_elements_l00[i].fields[9] = value;
+        if (g_hud_elements_l00[i].busy == 0)
+            g_hud_elements_l00[i].fields[1] = value;
     }
 }
 
@@ -789,7 +789,7 @@ void hud_init_counter_values(HudElement *e) {
 }
 
 /* Sets up a HUD counter element. */
-void hud_init_counter_element(HudElem *element) { element->visibleTimer = 0xD2; element->unk48 = 0; element->unk4A = 0; hud_init_counter_values((u8 *)element); }
+void hud_init_counter_element(HudElem *element) { element->visibleTimer = 0xD2; element->unk48 = 0; element->unk4A = 0; hud_init_counter_values(element); }
 
 extern s32 hud_pick_anim_frame(void *);
 

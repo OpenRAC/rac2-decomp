@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/beam_endpoint_and_particles.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -20,7 +21,7 @@ extern float g_projectile_range __attribute__((sda));
 
 /* Creates a new moving object (moby class 3336) at the given position, aimed along the given direction, and starts it. Returns the new object, or 0 if none could be made. */
 u8 *projectile_l02_spawn(u8 *position, int owner, u8 *direction, float speed) {
-    Moby *spawned = CreateMoby(0xD08 /* moby class 3336 */);
+    Moby *spawned = CreateMoby(MOBY_CLASS_BEAM_ENDPOINT_AND_PARTICLES);
     BeamEndpointAndParticlesVars *vars;
     int steps;
     float frameTime;

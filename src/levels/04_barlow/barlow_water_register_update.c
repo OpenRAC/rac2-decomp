@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -7,6 +9,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
+#include "pvars/tether_beam.h"
 
 /* Small data reached through $gp: only one instruction at -G8. */
 extern int g_barlow_water_color_r __attribute__((sda));
@@ -15,19 +18,15 @@ extern int g_barlow_water_color_b __attribute__((sda));
 
 extern char water_draw_ripple_surface[];
 
-extern int g_tether_l04_hit_result __attribute__((nosda));
-extern char g_effect_default_params[1];
+extern CollisionHit g_collision_hit_l04 __attribute__((nosda));
+extern char g_zero_vector_l04[1];
 extern int g_barlow_hit_countdown __attribute__((sda));
 
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern int coll_test_point(void *, int, float, void *);
 extern void part_spawn_sparks_around_moby(void *owner, char *offset, void *filter);
 
-extern int g_unused_word_a __attribute__((sda));
-extern int g_unused_word_b __attribute__((sda));
-extern int g_unused_word_c __attribute__((sda));
-extern char g_camera_l04_position[];
-extern char water_draw_ripple_surface_second[];
+extern CameraSystem g_camera_l04;
 
 /* Sets up the object on its first frame, then keeps registering its update routine and clearing its flags. */
 void barlow_water_register_update(char *mobyArg)
@@ -45,9 +44,6 @@ void barlow_water_register_update(char *mobyArg)
     }
 }
 
-extern int g_moby_l04_pool __attribute__((sda));
-extern char g_moby_l04_group_lists[];
-
 /* Checks if the object is hit and starts a 60 frame countdown, while it runs the countdown it keeps the effect going. */
 void barlow_hit_countdown_update(char *mobyArg)
 {
@@ -56,14 +52,14 @@ void barlow_hit_countdown_update(char *mobyArg)
 
     coll_sweep_from_object(moby, position, 1.0f, 0x10001, 1.0f, 1.0f, 5, 1, 0);
     if (coll_test_point(position, 1, 1.0f, moby) != 0) {
-        if (g_tether_l04_hit_result != 0 && g_tether_l04_hit_result == (int)g_hero.moby) {
+        if (g_collision_hit_l04.moby != 0 && g_collision_hit_l04.moby == (int)g_hero.moby) {
             if (g_barlow_hit_countdown <= 0) {
                 g_barlow_hit_countdown = 0x3C;
             }
         }
     }
     if (g_barlow_hit_countdown > 0) {
-        part_spawn_sparks_around_moby((int)g_hero.moby, g_effect_default_params, 0xFFFF);
+        part_spawn_sparks_around_moby((int)g_hero.moby, g_zero_vector_l04, 0xFFFF);
         fast_dec_word_timer(&g_barlow_hit_countdown);
     }
 }
@@ -79,7 +75,6 @@ typedef struct {
     VecQuad corner;
 } EffectQuadFrame;
 
-extern char g_camera_l04_position[];
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_tether_beam_uv_u_table[] __attribute__((sda));
 extern float g_tether_beam_uv_v_table[] __attribute__((sda));
@@ -91,20 +86,20 @@ extern float g_tether_beam_uv_v_table[] __attribute__((sda));
 void gfx_draw_tether_beam_red(Moby *obj, void *q)
 {
     EffectQuadFrame frame;
-    char *vars;
+    TetherBeamVars *vars;
     int i;
 
     frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
-    FastVecSub(frame.c, vars + 0x260, vars + 0x270);
-    FastVecSub(frame.a, vars + 0x260, g_camera_l04_position);
-    FastVecSub(frame.b, vars + 0x270, g_camera_l04_position);
+    FastVecSub(frame.c, vars->start, vars->end);
+    FastVecSub(frame.a, vars->start, g_camera_l04.pos);
+    FastVecSub(frame.b, vars->end, g_camera_l04.pos);
     FastVecCross(frame.a, frame.a, frame.c);
     vec_scale_to_length(frame.a, frame.a, 0.1f);
     FastVecCross(frame.b, frame.b, frame.c);
     vec_scale_to_length(frame.b, frame.b, 0.1f);
     frame.quad.tex0 = GetEffectTextureDescriptor(7);
-    frame.quad.tex1 = 0x0000ff9000000260UL;
+    frame.quad.tex1 = GS_TEX1_SMOOTH;
     frame.quad.alpha = 0x7000000048UL;
     frame.quad.clamp = GS_CLAMP_REPEAT;
     frame.quad.colors[0] = frame.quad.colors[1] = frame.quad.colors[2] = frame.quad.colors[3] = 0x2F0000FF;
@@ -112,18 +107,17 @@ void gfx_draw_tether_beam_red(Moby *obj, void *q)
         frame.quad.uv[i][0] = g_tether_beam_uv_u_table[i * 2];
         frame.quad.uv[i][1] = g_tether_beam_uv_v_table[i * 2];
     }
-    FastVecSub(&frame.corner, vars + 0x260, frame.a);
+    FastVecSub(&frame.corner, vars->start, frame.a);
     *(VecQuad *)frame.quad.corners[0] = frame.corner;
-    FastVecAdd(&frame.corner, vars + 0x260, frame.a);
+    FastVecAdd(&frame.corner, vars->start, frame.a);
     *(VecQuad *)frame.quad.corners[1] = frame.corner;
-    FastVecSub(&frame.corner, vars + 0x270, frame.b);
+    FastVecSub(&frame.corner, vars->end, frame.b);
     *(VecQuad *)frame.quad.corners[2] = frame.corner;
-    FastVecAdd(&frame.corner, vars + 0x270, frame.b);
+    FastVecAdd(&frame.corner, vars->end, frame.b);
     *(VecQuad *)frame.quad.corners[3] = frame.corner;
     draw_world_quad(&frame.quad, 0, 0);
 }
 
-extern char g_camera_l04_position[];
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_tether_beam_uv_u_table[] __attribute__((sda));
 extern float g_tether_beam_uv_v_table[] __attribute__((sda));
@@ -135,39 +129,39 @@ extern float g_tether_beam_uv_v_table[] __attribute__((sda));
 void gfx_draw_tether_beam_white(Moby *obj, void *q)
 {
     EffectQuadFrame frame;
-    char *vars;
+    TetherBeamVars *vars;
     int i;
 
     frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
-    FastVecSub(frame.c, vars + 0x260, vars + 0x270);
-    FastVecSub(frame.a, vars + 0x260, g_camera_l04_position);
-    FastVecSub(frame.b, vars + 0x270, g_camera_l04_position);
+    FastVecSub(frame.c, vars->start, vars->end);
+    FastVecSub(frame.a, vars->start, g_camera_l04.pos);
+    FastVecSub(frame.b, vars->end, g_camera_l04.pos);
     FastVecCross(frame.a, frame.a, frame.c);
     vec_scale_to_length(frame.a, frame.a, 0.05f);
     FastVecCross(frame.b, frame.b, frame.c);
     vec_scale_to_length(frame.b, frame.b, 0.05f);
     frame.quad.tex0 = GetEffectTextureDescriptor(0x13);
-    frame.quad.tex1 = 0x0000ff9000000260UL;
-    frame.quad.alpha = 0x8000000048UL;
+    frame.quad.tex1 = GS_TEX1_SMOOTH;
+    frame.quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     frame.quad.clamp = GS_CLAMP_REPEAT;
     frame.quad.colors[0] = frame.quad.colors[1] = frame.quad.colors[2] = frame.quad.colors[3] = 0x2FFFFFFF;
     for (i = 0; i < 4; i++) {
         frame.quad.uv[i][0] = g_tether_beam_uv_u_table[i * 2];
         frame.quad.uv[i][1] = g_tether_beam_uv_v_table[i * 2];
     }
-    FastVecSub(&frame.corner, vars + 0x260, frame.a);
+    FastVecSub(&frame.corner, vars->start, frame.a);
     *(VecQuad *)frame.quad.corners[0] = frame.corner;
-    FastVecAdd(&frame.corner, vars + 0x260, frame.a);
+    FastVecAdd(&frame.corner, vars->start, frame.a);
     *(VecQuad *)frame.quad.corners[1] = frame.corner;
-    FastVecSub(&frame.corner, vars + 0x270, frame.b);
+    FastVecSub(&frame.corner, vars->end, frame.b);
     *(VecQuad *)frame.quad.corners[2] = frame.corner;
-    FastVecAdd(&frame.corner, vars + 0x270, frame.b);
+    FastVecAdd(&frame.corner, vars->end, frame.b);
     *(VecQuad *)frame.quad.corners[3] = frame.corner;
     draw_world_quad(&frame.quad, 0, 0);
     frame.quad.tex0 = GetEffectTextureDescriptor(0x10);
-    frame.quad.tex1 = 0x0000ff9000000260UL;
-    frame.quad.alpha = 0x8000000048UL;
+    frame.quad.tex1 = GS_TEX1_SMOOTH;
+    frame.quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     frame.quad.clamp = GS_CLAMP_REPEAT;
     draw_world_quad(&frame.quad, 0, 0);
 }

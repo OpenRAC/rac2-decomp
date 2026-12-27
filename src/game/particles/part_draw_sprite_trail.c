@@ -25,7 +25,7 @@ void part_draw_sprite_trail(void *start, void *step, int count, unsigned int col
     places[0] = *(VecQuad *)start;
     amount_step = 1.0f / IntToFloat(count);
     for (i = 0; i < count; i++) {
-        short *state = (short *)&g_hero_moby_default;
+        HeroMobyDefault *state = &g_hero_moby_default;
         float amount = IntToFloat(i) * amount_step;
         float size = from_size + (to_size - from_size) * amount;
         float angle = math_random_angle();
@@ -33,7 +33,7 @@ void part_draw_sprite_trail(void *start, void *step, int count, unsigned int col
         places[1] = places[0];
         vec_add_random_offset((float *)&places[1], radius);
         /* What the short at 0x20 stands for is not known. */
-        gfx_draw_billboard_quad(&places[1], state[0x10] == 2 ? 5 : 46, color, 1, size, 0.0f, angle);
+        gfx_draw_billboard_quad(&places[1], state->mode == 2 ? 5 : 46, color, 1, size, 0.0f, angle);
         FastVecAdd(places, places, step);
     }
 }

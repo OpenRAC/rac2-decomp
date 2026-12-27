@@ -1,5 +1,7 @@
+#include "names.h"
 /* lock_on_target_tracker_update_pal, the PAL copy of lock_on_target_tracker_update: the same C, where rename cam_alloc_override_slot becomes cam_alloc_override_slot_pal. */
 #include "common.h"
+#include "structs/camera.h"
 #include "pvars/lock_on_target_tracker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -27,8 +29,8 @@ extern float g_lock_on_marker_x_a __attribute__((sda));
 extern float g_lock_on_marker_x_b __attribute__((sda));
 extern float g_lock_on_marker_xc __attribute__((sda));
 extern float g_lock_on_marker_x8 __attribute__((sda));
-extern VecQuad g_hero_position_vec;
-extern s32 g_lock_on_state MACRO_ADDR;
+extern CameraSystem g_camera_l08;
+extern s32 g_occl_fallback_mode_l08 MACRO_ADDR;
 
 extern LockOnMarker *cam_alloc_override_slot_pal(int);
 
@@ -71,8 +73,8 @@ void lock_on_target_tracker_update_pal(Moby *object)
     default:
         return;
     }
-    if (data->cuboid_index != -1 && IsPointInCuboid(&g_hero_position_vec, data->cuboid_index))
-        g_lock_on_state = 2;
+    if (data->cuboid_index != -1 && IsPointInCuboid((VecQuad *)g_camera_l08.pos, data->cuboid_index))
+        g_occl_fallback_mode_l08 = 2;
     if (g_hero.state.current == HERO_STATE_RIDE && (vehicle = g_hero.ship_moby) != 0) {
         vec_build_spherical_offset(offset, g_lock_on_offset_radius, vehicle->rot[2], -vehicle->rot[1] * 0.5f);
         FastVecAdd(&g_lock_on_targets[0].pos, offset, g_hero.ship_moby->position);
@@ -91,7 +93,7 @@ void lock_on_target_tracker_update_pal(Moby *object)
             g_lock_on_marker->unk_008 = g_lock_on_marker_x8;
         }
         g_lock_on_marker->x1_f = 1;
-        FastVecSub(g_lock_on_marker->pos, &g_lock_on_targets[0].pos, &g_hero_position_vec);
+        FastVecSub(g_lock_on_marker->pos, &g_lock_on_targets[0].pos, g_camera_l08.pos);
         goto shift;
     }
     if (g_lock_on_targets[2].owner == g_lock_on_targets[1].owner)
@@ -117,7 +119,7 @@ void lock_on_target_tracker_update_pal(Moby *object)
         }
         g_lock_on_marker->unk_000 = 7.0f;
         g_lock_on_marker->x1_f = 1;
-        FastVecSub(g_lock_on_marker->pos, &g_lock_on_targets[0].pos, &g_hero_position_vec);
+        FastVecSub(g_lock_on_marker->pos, &g_lock_on_targets[0].pos, g_camera_l08.pos);
     } else if (g_lock_on_marker != 0) {
         cam_end_override(g_lock_on_marker);
         g_lock_on_marker = 0;

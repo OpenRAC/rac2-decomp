@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -23,7 +24,7 @@ typedef union {
 #define VERTEX(p, i) (&(p).fields.vertex[i])
 #define COLORS(p) ((p).fields.color)
 #define UV(p) ((p).fields.uv)
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 typedef struct {
     int timer;
@@ -53,7 +54,7 @@ void gfx_draw_ribbon_effect(Moby *moby) {
     Vec4 midpoint;
     Vec4 normal;
     RibbonState *pvars = moby->pvars;
-    char *position;
+    Vec4 *position;
     float fade;
     float alpha;
     int i;
@@ -82,8 +83,8 @@ void gfx_draw_ribbon_effect(Moby *moby) {
     }
     pvars->scroll -= 0.1f;
     if (pvars->scroll <= 4.0f) pvars->scroll += 4.0f;
-    position = (char *)&origin;
-    FastVecSub(&camera_delta, position, g_camera_l00_position);
+    position = &origin;
+    FastVecSub(&camera_delta, position, g_camera_l00.pos);
     FastVecSub(&segment, &endpoint, position);
     FastVecScale(&segment, &segment, 0.5f);
     FastVecAdd(&midpoint, position, &segment);

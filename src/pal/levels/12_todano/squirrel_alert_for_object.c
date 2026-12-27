@@ -1,43 +1,38 @@
 #include "common.h"
+#include "structs/path.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "game/moby.h"
 #include "game/text.h"
 #include "game/math.h"
 
 #include "moby_classes.h"
 #include "structs/moby.h"
-extern u8 g_hero_prev_position[];
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern u8 g_hero_l12_state_records[];
-extern s32 g_moby_list_start __attribute__((sda));
-extern s32 D_L12_001B2E9C_2;
-extern u16 *g_moby_l12_group_lists[];
-extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_item_owned_flags[] __attribute__((sda));
-extern u8 g_cheats MACRO_ADDR;
-extern u32 g_object_state_flags_f;
-extern u8 g_requirement_queue[];
-extern s32 *g_path_zone_table[];
+extern Moby *g_moby_pool_start_l12 __attribute__((sda));
+extern u16 *g_moby_group_lists_l12[];
+extern LevelPath *g_paths_l12[];
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 
 /* Finds the mutant squirrel in the group whose zone contains the object, wakes it and sends it after the object. Returns the squirrel or 0. */
 u8 *squirrel_alert_for_object_pal(s32 group_id, u8 *moby)
 {
-    u16 *list = g_moby_l12_group_lists[group_id];
+    u16 *list = g_moby_group_lists_l12[group_id];
     u16 *entry;
-    u8 *found = 0;
+    Moby *found = 0;
 
     if (list == 0) {
         return 0;
     }
     entry = list;
     do {
-        Moby *squirrel = (u8 *)g_moby_list_start + (*entry & 0x7FFF) * 0x100;
+        Moby *squirrel = &g_moby_pool_start_l12[*entry & 0x7FFF];
 
         if (squirrel->oclass == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
             u8 *vars = squirrel->pvars;
-            s32 *zone = g_path_zone_table[*(s32 *)(vars + 0x138)];
+            LevelPath *zone = g_paths_l12[*(s32 *)(vars + 0x138)];
 
-            if (point_in_path_xy(moby + 0x10, zone + 4, zone[0]) != 0) {
+            if (point_in_path_xy(moby + 0x10, zone->points, zone->count) != 0) {
                 if (squirrel->state == 9) {
                     squirrel->flags = (squirrel->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
                     squirrel->collision = squirrel->pclass->collision;
@@ -57,5 +52,5 @@ u8 *squirrel_alert_for_object_pal(s32 group_id, u8 *moby)
             }
         }
     } while ((s16)*entry++ >= 0);
-    return found;
+    return (unsigned char *)found;
 }

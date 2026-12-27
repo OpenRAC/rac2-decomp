@@ -22,8 +22,8 @@ typedef struct {
     char pad_90[0x50];
 } PickupResource;
 
-extern int g_ground_check_inhibit[] __attribute__((sda));
-extern int g_game_time[] __attribute__((sda));
+extern int g_spherical_world[] __attribute__((sda));
+extern int g_level_frame_count[] __attribute__((sda));
 extern int g_pickup_time[] MACRO_ADDR;
 
 extern int weapon_add_ammo(int,int);
@@ -54,7 +54,7 @@ void AmmoPickupUpdate_us2(Moby *moby)
         }
         break;
     case 1:
-        if(vars->unk_5C==3 && (g_game_time[0]&15)==(((int)moby>>8)&15)) {
+        if(vars->unk_5C==3 && (g_level_frame_count[0]&15)==(((int)moby>>8)&15)) {
             qzero(vars);vec_store_helper(vars->rotation);vars->unk_5C=0;
         }
         qcopy(work,vars);
@@ -74,7 +74,7 @@ void AmmoPickupUpdate_us2(Moby *moby)
         }
         if(g_item_ammo_counts[vars->item] >=
            g_weapon_table[g_item_slot_to_record[vars->item]].max_ammo)can_pick_up=0;
-        if(g_ground_check_inhibit[0]) {
+        if(g_spherical_world[0]) {
             if(gravity_get_center_distance(moby->position)<vars->ground_z-2.0f)goto force_pickup;
         } else if(moby->position[2]<vars->ground_z-2.0f)goto force_pickup;
         if(!g_hero.quick_drops)goto check_enabled;
@@ -99,8 +99,8 @@ check_enabled:
             moby_set_state(moby,2,-1);
             vars->pull_speed=PER_SEC(8);
             vec_clear_128(vars);
-            if(subtract_integer_with_clamp(g_game_time[0]-g_pickup_time[0])>10) {
-                PlayMobySound(0,0,moby);g_pickup_time[0]=g_game_time[0];
+            if(subtract_integer_with_clamp(g_level_frame_count[0]-g_pickup_time[0])>10) {
+                PlayMobySound(0,0,moby);g_pickup_time[0]=g_level_frame_count[0];
             }
         }
         break;

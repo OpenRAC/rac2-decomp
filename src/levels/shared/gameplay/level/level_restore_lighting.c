@@ -14,40 +14,40 @@ typedef struct {
     unsigned char b42;
 } State;
 
-extern int g_lighting_saved_flag __attribute__((section(".sdata")));
-extern float g_fog_near __attribute__((section(".sdata")));
-extern float g_fog_far __attribute__((section(".sdata")));
-extern float g_fog_near_intensity __attribute__((section(".sdata")));
-extern float g_fog_far_intensity __attribute__((section(".sdata")));
-extern unsigned char g_fog_color_r __attribute__((section(".sdata")));
-extern unsigned char g_fog_color_g __attribute__((section(".sdata")));
-extern unsigned char g_fog_color_b __attribute__((section(".sdata")));
-extern float g_light_far_param __attribute__((section(".sdata")));
-extern float g_light_falloff_param __attribute__((section(".sdata")));
-extern int g_light_scale_first __attribute__((section(".sdata")));
-extern int g_light_distance_param __attribute__((section(".sdata")));
-extern int g_light_scale_second __attribute__((section(".sdata")));
-extern HudFloatParams g_hud_float_params;
+extern int g_underwater_l00 __attribute__((section(".sdata")));
+extern float g_fog_near_l00 __attribute__((section(".sdata")));
+extern float g_fog_far_l00 __attribute__((section(".sdata")));
+extern float g_fog_near_intensity_l00 __attribute__((section(".sdata")));
+extern float g_fog_far_intensity_l00 __attribute__((section(".sdata")));
+extern unsigned char g_fog_color_red_l00 __attribute__((section(".sdata")));
+extern unsigned char g_fog_color_green_l00 __attribute__((section(".sdata")));
+extern unsigned char g_fog_color_blue_l00 __attribute__((section(".sdata")));
+extern float g_tfrag_draw_distance __attribute__((section(".sdata")));
+extern float g_shrub_draw_distance __attribute__((section(".sdata")));
+extern int g_moby_draw_distance_l00 __attribute__((section(".sdata")));
+extern int g_particle_draw_distance_l00 __attribute__((section(".sdata")));
+extern int g_tie_draw_distance_l00 __attribute__((section(".sdata")));
+extern HudFloatParams g_view_params_l00;
 
 /* Restores the lighting and fog settings saved by visibomb_start_view; when full is set it also resets the view range. */
 void level_restore_lighting(Moby *object, int full)
 {
     State *st = object->pvars;
 
-    g_lighting_saved_flag = 0;
-    g_fog_near = st->f30;
-    g_fog_far = st->f34;
-    g_fog_near_intensity = st->f38;
-    g_fog_far_intensity = st->f3C;
-    g_fog_color_r = st->b40;
-    g_fog_color_g = st->b41;
-    g_fog_color_b = st->b42;
+    g_underwater_l00 = 0;
+    g_fog_near_l00 = st->f30;
+    g_fog_far_l00 = st->f34;
+    g_fog_near_intensity_l00 = st->f38;
+    g_fog_far_intensity_l00 = st->f3C;
+    g_fog_color_red_l00 = st->b40;
+    g_fog_color_green_l00 = st->b41;
+    g_fog_color_blue_l00 = st->b42;
     if (full) {
-        g_light_far_param = 983040.0f;
-        g_light_falloff_param = 500.0f;
-        g_light_scale_second = 0x3C0;
-        g_light_scale_first = 0x3C0;
-        g_light_distance_param = 0x1F4000;
+        g_tfrag_draw_distance = 983040.0f;
+        g_shrub_draw_distance = 500.0f;
+        g_tie_draw_distance_l00 = 0x3C0;
+        g_moby_draw_distance_l00 = 0x3C0;
+        g_particle_draw_distance_l00 = 0x1F4000;
     }
-    SetBackgroundColor(g_hud_float_params.background_r, g_hud_float_params.background_g, g_hud_float_params.background_b);
+    SetBackgroundColor(g_view_params_l00.background_r, g_view_params_l00.background_g, g_view_params_l00.background_b);
 }

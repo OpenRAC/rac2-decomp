@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
@@ -14,14 +15,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern u8 g_boss_started_flag NOT_SDA;
-extern u8 g_boss_request_queue[] NOT_SDA;
+extern RequestQueue g_request_queue_l07 NOT_SDA;
 typedef struct { u8 pad[0x30]; f32 pos[4]; u8 rest[0x40]; } PathRec;
-extern PathRec *g_shooter_mount_table[] __attribute__((sda));
-extern u8 *g_moby_l07_array[] __attribute__((sda));
+extern PathRec *g_cuboids_l07[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l07[] __attribute__((sda));
 extern f32 g_boss_l07_turn_rate_2;
 extern s32 g_boss_active_flag;
 extern s32 g_boss_frame_offset;
-extern s32 g_game_l07_mode;
+extern s32 g_current_game_mode_l07;
 extern void UpdatePhasedDamageState(u8 *);
 extern void boss_setup_screen_effect(u8 *);
 extern void boss_start_move_tier(u8 *,s32,s32);
@@ -67,14 +68,14 @@ void boss_update_us2(Moby *boss)
         if (IsPointInCuboid(g_hero.motion.pos,state->cuboid_index)) {
             g_boss_active_flag=1;
             if (!g_boss_started_flag) {
-                if (req_push_queue(g_boss_request_queue,0x4f)) {
-                    req_launch_queued(g_boss_request_queue);
+                if (req_push_queue(&g_request_queue_l07,0x4f)) {
+                    req_launch_queued(&g_request_queue_l07);
                     moby_set_state(boss,2,-1);
                     goto start_path;
                 }
             }
             boss_start_move_tier(boss,0,2);
-            qcopy_nc(state->move_goal,g_shooter_mount_table[0][state->mount_index].pos);
+            qcopy_nc(state->move_goal,g_cuboids_l07[0][state->mount_index].pos);
             state->move_goal[2]+=1.5f;
 start_path:
             script_queue_keyed_request(state->request_key,-1);
@@ -83,13 +84,13 @@ start_path:
     case 2:
         if (!game_is_either_mode_two()) {
             g_boss_started_flag=1;
-            vec_scale_to_length(pos,(u8 *)&g_shooter_mount_table[0][state->mount_index]+0x10,8.0f);
-            FastVecAdd(pos,pos,g_shooter_mount_table[0][state->mount_index].pos);
+            vec_scale_to_length(pos,(u8 *)&g_cuboids_l07[0][state->mount_index]+0x10,8.0f);
+            FastVecAdd(pos,pos,g_cuboids_l07[0][state->mount_index].pos);
             qzero_nc(rot);
-            rot[2]=fast_arc_tan(g_shooter_mount_table[0][state->mount_index].pos[0]-pos[0],g_shooter_mount_table[0][state->mount_index].pos[1]-pos[1]);
+            rot[2]=fast_arc_tan(g_cuboids_l07[0][state->mount_index].pos[0]-pos[0],g_cuboids_l07[0][state->mount_index].pos[1]-pos[1]);
             hero_reset_position_and_direction(pos,rot,0,1);
             boss_start_move_tier(boss,0,2);
-            qcopy_nc(state->move_goal,g_shooter_mount_table[0][state->mount_index].pos);
+            qcopy_nc(state->move_goal,g_cuboids_l07[0][state->mount_index].pos);
             state->move_goal[2]+=1.5f;
         }
         break;
@@ -169,15 +170,15 @@ start_path:
         boss_move_toward_target(boss,-1.0f);
         if (state->info.health<=0.0f) {
             g_hero.reach_distance=40.0f;
-            coll_sweep_from_object(boss,g_shooter_mount_table[0][state->mount_index].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
+            coll_sweep_from_object(boss,g_cuboids_l07[0][state->mount_index].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
         }
         if (boss->anim_flags&2) {
             if (state->info.health<=0.0f) moby_set_state(boss,13,2);
             else {
                 switch(state->tier) {
                 case 3: break;
-                case 4: path_reset_follower_to_point(g_moby_l07_array[0]+(state->linked_moby<<8)); break;
-                case 5: path_reset_follower_to_point(g_moby_l07_array[0]+(state->linked_moby_2<<8)); break;
+                case 4: path_reset_follower_to_point(&g_moby_pool_start_l07[0][state->linked_moby]); break;
+                case 5: path_reset_follower_to_point(&g_moby_pool_start_l07[0][state->linked_moby_2]); break;
                 }
                 moby_set_state(boss,4,-1);
                 state->turn_side=0;
@@ -185,18 +186,18 @@ start_path:
         }
         break;
     case 13:
-        if (req_push_queue(g_boss_request_queue,0x50)) {
-            req_push_queue(g_boss_request_queue,0x51);
-            req_push_queue(g_boss_request_queue,8);
-            req_push_queue(g_boss_request_queue,0x52);
-            req_launch_queued(g_boss_request_queue);
+        if (req_push_queue(&g_request_queue_l07,0x50)) {
+            req_push_queue(&g_request_queue_l07,0x51);
+            req_push_queue(&g_request_queue_l07,8);
+            req_push_queue(&g_request_queue_l07,0x52);
+            req_launch_queued(&g_request_queue_l07);
             moby_set_state(boss,14,-1);
         }
         break;
     case 14:
-        if (((boss->flags^1)&1) && g_game_l07_mode==GAME_MODE_CUTSCENE) boss_reset_with_children(boss);
-        coll_sweep_from_object(boss,g_shooter_mount_table[0][state->mount_index].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
-        if (!game_is_either_mode_two() && g_game_l07_mode!=GAME_MODE_CUTSCENE && g_game_l07_mode!=GAME_MODE_MOVIE && g_hero.state.control_mode!=HERO_MODE_DYING) {
+        if (((boss->flags^1)&1) && g_current_game_mode_l07==GAME_MODE_CUTSCENE) boss_reset_with_children(boss);
+        coll_sweep_from_object(boss,g_cuboids_l07[0][state->mount_index].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
+        if (!game_is_either_mode_two() && g_current_game_mode_l07!=GAME_MODE_CUTSCENE && g_current_game_mode_l07!=GAME_MODE_MOVIE && g_hero.state.control_mode!=HERO_MODE_DYING) {
             moby_mark_flag_and_append_to_list(8);
             data_set_small_value_and_refresh(8,1);
         }

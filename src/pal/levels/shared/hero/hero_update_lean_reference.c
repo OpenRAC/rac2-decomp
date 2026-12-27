@@ -5,7 +5,6 @@
 #include "structs/vector.h"
 
 #include "structs/hero.h"
-typedef int Quadword __attribute__((mode(TI)));
 typedef struct {
     int a;
     int b;
@@ -17,7 +16,7 @@ typedef struct {
     u8 area080[0x218 - 0x80];
     short h218;
     u8 pad21a[0x2a0 - 0x21a];
-    Quadword q2A0;
+    VecQuad q2A0;
     u8 pad2b0[0x2c0 - 0x2b0];
     u8 area2C0[0x31c - 0x2c0];
     float f31C;
@@ -35,9 +34,9 @@ void hero_update_lean_reference_pal(void)
     float hi = PAL_ACCEL(0.035f);
     float lo = PAL_ACCEL(0.3f);
 
-    *(Quadword *)&A = 0;
-    *(Quadword *)&B = 0;
-    *(Quadword *)&C = 0;
+    *(VecQuad *)&A = 0;
+    *(VecQuad *)&B = 0;
+    *(VecQuad *)&C = 0;
 
     A.c = 1.0f;
     B.c = 0.8f;
@@ -45,13 +44,13 @@ void hero_update_lean_reference_pal(void)
 
     transform_vector(&B, &B, ((ResidentState *)&g_hero));
 
-    *(Quadword *)&A = *(Quadword *)(Quadword *)g_hero.ground_normal;
+    vec_copy(&A, (VecQuad *)g_hero.ground_normal);
     if (g_hero.gravity_mode == HERO_GRAVITY_TOWARD_REFERENCE_POINT) {
         FastVecScale(&A, g_hero.gravity_dir, -1.0f);
     }
 
     if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL && (g_hero.air_frames < 8 || g_hero.ground_distance < 1.0f))
-        *(Quadword *)&A = *(Quadword *)(Quadword *)g_hero.ground_normal;
+        vec_copy(&A, (VecQuad *)g_hero.ground_normal);
 
     if (g_hero.air_frames != 0 && g_hero.ground_tilt_timer != 0) {
         lo = PAL_ACCEL(0.001f);

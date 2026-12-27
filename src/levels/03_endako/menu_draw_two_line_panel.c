@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -11,16 +12,16 @@
  * 12 November 2026; forced on everywhere the switch changes no other function.
  */
 
-struct MenuCoordinate { float x, y; };
-extern unsigned char *g_menu_data_base __attribute__((sda));
+typedef struct MenuCoordinate { float x, y; } MenuCoordinate;
+extern UiState *g_ui_l03 __attribute__((sda));
 extern float g_panel_text_x SDATA(D_L03_001B014C);
 extern float g_panel_title_y SDATA(D_L03_001B0150);
 extern float g_panel_param_c SDATA(D_L03_001B0154);
 extern float g_panel_param_d SDATA(D_L03_001B0158);
-extern struct MenuCoordinate g_panel_line_coords[] SDATA(D_L03_001B0160);
+extern MenuCoordinate g_panel_line_coords[] SDATA(D_L03_001B0160);
 extern int g_remote_view_index SDATA(D_L03_001B0140);
-extern int g_screen_l03_mode __attribute__((sda));
-extern float g_screen_l03_scale __attribute__((sda));
+extern int g_hud_mode_l03 __attribute__((sda));
+extern float g_hud_scale_l03 __attribute__((sda));
 extern char g_str_panel_label_format[], g_str_menu_label_format[];
 extern unsigned char g_panel_line_flag[] __attribute__((sda));
 extern int sprintf(char *, char *, ...);
@@ -31,9 +32,9 @@ extern void sub_object_get_value_second(char *);
    checks leave the result unchanged. */
 static __inline__ int label_y(void *handle, float base_y, float scale, float half, int active)
 {
-    int mode = g_screen_l03_mode;
+    int mode = g_hud_mode_l03;
     float scaled = base_y * scale + half;
-    int y = (int)scaled;
+    int y = scaled;
     void *copy;
 
     if (mode == active)
@@ -49,9 +50,9 @@ static __inline__ int label_y(void *handle, float base_y, float scale, float hal
    and the screen mode also leave the result unchanged. */
 static __inline__ int label_y2(void *handle, float base_y, float scale, float half, int active)
 {
-    int mode = g_screen_l03_mode;
+    int mode = g_hud_mode_l03;
     float scaled = base_y * scale + half;
-    int y = (int)scaled;
+    int y = scaled;
 
     if (mode == active)
         scaled = scale;
@@ -64,7 +65,7 @@ static __inline__ int label_y2(void *handle, float base_y, float scale, float ha
    mode equals the value passed as `one`. */
 static __inline__ int screen_coord(int mode, float coord, float offset, int one)
 {
-    float scaled = coord * g_screen_l03_scale + 0.5f;
+    float scaled = coord * g_hud_scale_l03 + 0.5f;
 
     if (mode == one)
         return (int)(scaled + offset);
@@ -74,7 +75,7 @@ static __inline__ int screen_coord(int mode, float coord, float offset, int one)
 /* Draws the two-line menu panel: a title line, four option labels and, when needed, the extra panel. */
 int menu_draw_two_line_panel(void)
 {
-    if (g_menu_data_base) {
+    if (g_ui_l03) {
         int one;
         int i;
 
@@ -83,8 +84,8 @@ int menu_draw_two_line_panel(void)
             float y, x, scale_x, scale_y;
 
             do {
-                title = (char *)image_table_find(g_menu_data_base + 0x8710, 0xc6);
-                y = (float)label_y(title, g_panel_title_y, g_screen_l03_scale, 0.5f, 1);
+                title = (char *)image_table_find(g_ui_l03->images, 0xc6);
+                y = (float)label_y(title, g_panel_title_y, g_hud_scale_l03, 0.5f, 1);
                 x = g_panel_text_x;
                 scale_x = g_panel_param_c;
                 scale_y = g_panel_param_d;
@@ -97,8 +98,8 @@ int menu_draw_two_line_panel(void)
 
             do {
             do {
-                title = (char *)image_table_find(g_menu_data_base + 0x8710, 0xc7);
-                y = (float)label_y2(title, g_panel_title_y, g_screen_l03_scale, 0.5f, 1);
+                title = (char *)image_table_find(g_ui_l03->images, 0xc7);
+                y = (float)label_y2(title, g_panel_title_y, g_hud_scale_l03, 0.5f, 1);
                 x = g_panel_text_x;
                 scale_x = g_panel_param_c;
                 scale_y = g_panel_param_d;
@@ -120,19 +121,19 @@ int menu_draw_two_line_panel(void)
                 int x;
                 unsigned char *label = GetLocalizedString(string_ids[i]);
                 if (i == one) {
-                    sprintf((char *)text, g_str_panel_label_format, label, g_remote_view_index + 1);
+                    sprintf(text, g_str_panel_label_format, label, g_remote_view_index + 1);
                     shift = -4;
                 } else {
-                    sprintf((char *)text, g_str_menu_label_format, label);
+                    sprintf(text, g_str_menu_label_format, label);
                 }
                 x = FloatToInt(g_panel_line_coords[i].x);
-                text_draw_centered_medium(x, FloatToInt((float)screen_coord(g_screen_l03_mode, g_panel_line_coords[i].y, (float)shift, one)), 0x80808080UL, text, 0x80);
+                text_draw_centered_medium(x, FloatToInt((float)screen_coord(g_hud_mode_l03, g_panel_line_coords[i].y, (float)shift, one)), 0x80808080UL, text, 0x80);
                 i++;
             } while (i < 4);
         }
         if (g_panel_line_flag[0]) {
-            sub_object_get_value_first((char *)g_menu_data_base + 0x36f28);
-            sub_object_get_value_second((char *)g_menu_data_base + 0x36f28);
+            sub_object_get_value_first((char *)g_ui_l03->hud.bars);
+            sub_object_get_value_second((char *)g_ui_l03->hud.bars);
         }
     }
     return 1;

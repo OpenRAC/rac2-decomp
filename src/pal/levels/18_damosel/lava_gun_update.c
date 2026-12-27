@@ -18,11 +18,11 @@ extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "structs/pad.h"
+#include "structs/voice.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
 
-extern u8 g_sound_state[], g_item_slot_to_record[];
-extern WeaponRow g_weapon_l18_table[];
+extern WeaponRow g_weapon_table_l18[];
 typedef struct DamoselHitRecord {
     float direction[4];
     u8 pad10[8];
@@ -32,11 +32,11 @@ typedef struct DamoselHitRecord {
     u8 pad24[12];
 } __attribute__((aligned(16))) DamoselHitRecord;
 
-extern u8 *g_lava_gun_entries __attribute__((sda));
-extern u8 *g_lava_gun_slot_body __attribute__((sda));
+extern u8 *g_lava_gun_ring_entries_l18 __attribute__((sda));
+extern u8 *g_lava_gun_beam_slots_l18 __attribute__((sda));
 extern u8 *g_lava_gun_buffer_b __attribute__((sda));
-extern u8 *g_nearby_hit_targets[];
-extern int g_hero_l18_busy_flag, g_game_l18_mode;
+extern u8 *g_nearby_mobys_l18[];
+extern int g_spherical_world_l18, g_current_game_mode_l18;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
@@ -57,9 +57,9 @@ void lava_l18_gun_update_pal(Moby *obj)
     int i = 0, active, count;
     u8 *entry;
     u8 **targets;
-    if (g_hero.items[0].state == HERO_ITEM_RELEASED && g_lava_gun_entries) {
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED && g_lava_gun_ring_entries_l18) {
         for (i = 0; i < 35; i++) {
-            u8 *entry = g_lava_gun_entries + i * 64;
+            u8 *entry = g_lava_gun_ring_entries_l18 + i * 64;
             if (*(int *)(entry + 0x38) >= 0) {
                 effect_slot_free(*(int *)(entry + 0x38));
                 *(int *)(entry + 0x38) = -1;
@@ -68,18 +68,18 @@ void lava_l18_gun_update_pal(Moby *obj)
     }
     if (!obj->state) {
         state->handle_2 = AcquireEntitySlot(obj, 0, &scratch);
-        g_lava_gun_slot_body = level_get_slot_body(obj->oclass, state->handle_2);
-        g_lava_gun_buffer_b = mem_align_up_sixteen_alt(g_lava_gun_slot_body + 0x33E0);
-        g_lava_gun_entries = mem_align_up_sixteen_alt(g_lava_gun_buffer_b + 0x1F40);
+        g_lava_gun_beam_slots_l18 = level_get_slot_body(obj->oclass, state->handle_2);
+        g_lava_gun_buffer_b = mem_align_up_sixteen_alt(g_lava_gun_beam_slots_l18 + 0x33E0);
+        g_lava_gun_ring_entries_l18 = mem_align_up_sixteen_alt(g_lava_gun_buffer_b + 0x1F40);
         {
             int *word = (int *)(g_lava_gun_buffer_b + 0x1F30);
             for (i = 124; i >= 0; i--, word -= 16) *word = 1;
         }
-        entry = g_lava_gun_slot_body + 0x33C4;
+        entry = g_lava_gun_beam_slots_l18 + 0x33C4;
         for (i = 9; i >= 0; i--, entry -= 0x530) *(int *)entry = 0;
         {
             int invalid = -1;
-            entry = g_lava_gun_entries + 0x8B8;
+            entry = g_lava_gun_ring_entries_l18 + 0x8B8;
             for (i = 34; i >= 0; i--, entry -= 64) *(int *)entry = invalid;
         }
         state->ring_tail = 0; state->ring_head = 0;
@@ -92,8 +92,7 @@ void lava_l18_gun_update_pal(Moby *obj)
     if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
         int handle = state->handle;
         if (handle != -1) {
-            u8 *p = g_sound_state + handle * 0x70;
-            if (*(u8 **)(p + 0x88) == obj && p[0x74]) snd_stop_voice(handle);
+            if (g_sound_state.voices[handle].moby == obj && g_sound_state.voices[handle].state) snd_stop_voice(handle);
         }
         state->handle = -1;
         return;
@@ -112,7 +111,7 @@ void lava_l18_gun_update_pal(Moby *obj)
         if (obj->next_seq != 2) anim_start_blended_pal(obj, 2, 0, 0);
         count = coll_process_hit(0.5f, state, 16, obj, 0);
         if (count > 0) {
-            targets = g_nearby_hit_targets;
+            targets = g_nearby_mobys_l18;
             {
                 int remaining = count;
                 do {
@@ -121,7 +120,7 @@ void lava_l18_gun_update_pal(Moby *obj)
                         vec_scale_to_length(direction, direction, 1.0f);
                         vec_scale_to_length(&hit, &hit, 1.0f);
                         make_hit_descriptor(&hit, obj, 0x910000,
-                            (&g_weapon_l18_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage,
+                            (&g_weapon_table_l18[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage,
                             direction);
                         hit.flag = 1;
                         vec_copy(&hit, direction);
@@ -139,8 +138,7 @@ void lava_l18_gun_update_pal(Moby *obj)
     } else {
         int handle = state->handle;
         if (handle != -1) {
-            u8 *p = g_sound_state + handle * 0x70;
-            if (*(u8 **)(p + 0x88) == obj && p[0x74]) snd_stop_voice(handle);
+            if (g_sound_state.voices[handle].moby == obj && g_sound_state.voices[handle].state) snd_stop_voice(handle);
         }
         state->handle = -1;
         if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) PlayMobySound(2, 0, obj);
@@ -157,7 +155,7 @@ void lava_l18_gun_update_pal(Moby *obj)
     if (g_hero.lock_target) {
         g_hero.aim_target = g_hero.lock_target;
         vec_compute_object_to_target(g_hero.lock_target, state, velocity, state->stream_speed * 0.05f);
-        if (g_hero_l18_busy_flag) {
+        if (g_spherical_world_l18) {
             FastVecScale(direction, obj->rot_rows[2], 0.02f);
             FastVecAdd(velocity, velocity, direction);
         } else {
@@ -178,5 +176,5 @@ void lava_l18_gun_update_pal(Moby *obj)
         state->ring_head = 0; state->ring_frames = 0;
     }
     part_l00_update_effect_slots_2_pal(obj);
-    if (g_game_l18_mode != GAME_MODE_CUTSCENE && obj->in_view) gfx_add_draw_callback_third(lava_gun_draw_shot, obj);
+    if (g_current_game_mode_l18 != GAME_MODE_CUTSCENE && obj->in_view) gfx_add_draw_callback_third(lava_gun_draw_shot, obj);
 }

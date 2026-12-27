@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 /* debris_l20_spawn_piece_pal, the PAL copy of debris_l20_spawn_piece: the same C, where scale math_random_int_range(g_debris_l20_life_min, g_debris_l20_life_max). */
+#include "moby_classes.h"
 #include "pvars/yeedil_debris.h"
 #include "structs/moby.h"
 
@@ -20,7 +21,7 @@ extern float g_debris_speed_min __attribute__((sda));
 
 /* Creates a small piece of debris (moby class 4698) at the given place with a random size and spin (PAL: lifetime scaled to 50 Hz). Returns the new object. */
 char *debris_l20_spawn_piece_pal(char *parent, char *position, char *rotation, char *velocity) {
-    Moby *debris = (char *)CreateMoby(0x125A);
+    Moby *debris = (char *)CreateMoby(MOBY_CLASS_DEBRIS);
     YeedilDebrisVars *state;
     float value;
 

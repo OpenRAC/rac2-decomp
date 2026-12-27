@@ -11,7 +11,7 @@
 /* Own unit: the 32-byte g_flipbook_u_table table is gp-relative only under -G32. */
 typedef struct { Vec4 pos[4]; u32 color[4]; float uv[4][2]; char tail[24]; u64 regs; } DrawPacket;
 
-extern unsigned char *g_moby_l14_pool[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l14[] __attribute__((sda));
 extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
 extern float g_flipbook_uv_table[];
 extern float g_flipbook_u_table[8] __attribute__((sda));
@@ -30,7 +30,7 @@ void gfx_draw_flipbook_billboard(Moby *self) {
     int frame, i;
     float angle, u, u_coord;
     float *vertex, *tex_coord, *uv_table, *u_table;
-    frame = moby_get_count_in_state_two(g_moby_l14_pool[0] + (*(int *)(self->pvars + 4) << 8));
+    frame = moby_get_count_in_state_two(&g_moby_pool_start_l14[0][*(int *)(self->pvars + 4)]);
     copy_matrix_rotation(mtx, self->rot_rows);
     scale_matrix_rows(mtx, mtx, self->scale / self->pclass->scale);
     qcopy(mtx + 12, self->position);

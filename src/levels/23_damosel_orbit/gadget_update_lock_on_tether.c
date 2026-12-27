@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/tether.h"
 #include "pvars/lock_on_tether.h"
@@ -27,7 +28,7 @@ extern short g_tether_l23_fades[] MACRO_ADDR;
 extern short g_tether_l23_timer_resets[] MACRO_ADDR;
 extern short g_tether_l23_x_positions[] MACRO_ADDR;
 extern float g_camera_l23_state[];
-extern char g_camera_l23_position[];
+extern char g_camera_eye_l23[];
 extern CollisionHitPart g_tether_l23_hit_result;
 extern Moby *g_target_l23_list[];
 extern float g_tether_l23_ray_starts[][4], g_tether_l23_pull_offsets[][4];
@@ -97,16 +98,19 @@ void gadget_l23_update_lock_on_tether(Moby *self)
     int list_index;
     float dist, heading_diff, aim_diff, cs, sm, score, proj, angle_score, distance_score;
     float best_distance;
-    float *pvars_a, *pvars_b;
+    TargetInfo *pvars_a;
+    TargetInfo *pvars_b;
     Moby *target_a, *target_b;
     float length, blend;
     float amp, height, angle, previous_height, cd;
     int fa2;
     Moby *hit_moby;
-    float *hit_pvars;
-    float *tv, apj, *target_a_pvars;
+    TargetInfo *hit_pvars;
+    float *tv, apj;
+    TargetInfo *target_a_pvars;
     int an;
-    float bpj, *target_b_pvars;
+    float bpj;
+    TargetInfo *target_b_pvars;
     int bn;
     float ksize, kf, zigzag_sign;
     int j1, j2;
@@ -213,7 +217,7 @@ void gadget_l23_update_lock_on_tether(Moby *self)
         pvars_a = moby_get_target_info(rope->first_target);
         target_a = rope->first_target;
         qcopy(v0, target_a->position);
-        FastVecScale(va, target_a->rot_rows[2], pvars_a[4]);
+        FastVecScale(va, target_a->rot_rows[2], pvars_a->aim_height);
         FastVecAdd(v0, v0, va);
         length_to_a = fast_vec_dist(rope, v0);
         segment_length = length_to_a * 0.05f;
@@ -222,7 +226,7 @@ void gadget_l23_update_lock_on_tether(Moby *self)
         pvars_b = moby_get_target_info(rope->second_target);
         target_b = rope->second_target;
         qcopy(va, target_b->position);
-        FastVecScale(vb, target_b->rot_rows[2], pvars_b[4]);
+        FastVecScale(vb, target_b->rot_rows[2], pvars_b->aim_height);
         FastVecAdd(va, va, vb);
         segment_length = (fast_vec_dist(v0, va) + length_to_a) * 0.05f;
     }
@@ -353,7 +357,7 @@ void gadget_l23_update_lock_on_tether(Moby *self)
             qcopy(sway, &g_tether_l23_sway_vecs[i]);
         }
         if (i >= 2 && (i == 0x13 || !(i & 1))) {
-            FastVecSub(vb, &g_tether_l23_rope_points[0][i], g_camera_l23_position);
+            FastVecSub(vb, &g_tether_l23_rope_points[0][i], g_camera_eye_l23);
             if (g_hero_special_mode != 0) {
                 float cpj = FastVecDot(vb, g_hero.moby->rot_rows[2]);
                 {
@@ -376,7 +380,7 @@ void gadget_l23_update_lock_on_tether(Moby *self)
                 hit_moby = g_tether_l23_hit_result.moby;
                 if (hit_moby != 0) {
                     hit_pvars = moby_get_target_info(hit_moby);
-                    if (hit_pvars == 0) {
+                    if ((float *)hit_pvars == 0) {
                         QueueMobyImpact(hit_moby, &hit1);
                     } else if (hit_moby->pclass == 0 || hit_moby->pclass->type != 5) {
                         QueueMobyImpact(hit_moby, &hit1);
@@ -406,12 +410,12 @@ void gadget_l23_update_lock_on_tether(Moby *self)
     /* Give the caught targets their collision back; it was cleared while the chain was being
        traced. */
     for (n = 0; n < caught_count; n++)
-        caught_mobys[n]->collision = (int)caught_mobys[n]->pclass->collision;
+        caught_mobys[n]->collision = caught_mobys[n]->pclass->collision;
     if (hit_found == 0)
         qcopy(rope->end, &g_tether_l23_end_vec);
     if (rope->first_target != 0 && (rope->u.q & 0x0000FFFF0000FFFFUL) == 0) {
         tv = hb.q;
-        FastVecSub(s2B0, rope->first_target->position, g_camera_l23_position);
+        FastVecSub(s2B0, rope->first_target->position, g_camera_eye_l23);
         if (g_hero_special_mode != 0) {
             apj = FastVecDot(s2B0, g_hero.moby->rot_rows[2]);
             FastVecScale(tv, g_hero.moby->rot_rows[2], apj);
@@ -428,8 +432,8 @@ void gadget_l23_update_lock_on_tether(Moby *self)
         an = 5;
         QueueMobyImpact(rope->first_target, &hb.a.r);
         target_a_pvars = moby_get_target_info(rope->first_target);
-        if (target_a_pvars != 0) {
-            if (((short *)target_a_pvars)[2] == 1)
+        if ((float *)target_a_pvars != 0) {
+            if (target_a_pvars->max_health == 1)
                 an = 1;
         }
         {
@@ -438,7 +442,7 @@ void gadget_l23_update_lock_on_tether(Moby *self)
         }
     }
     if (rope->second_target != 0 && (rope->u.q & 0xFFFF0000FFFF0000UL) == 0) {
-        FastVecSub(s2B0, rope->second_target->position, g_camera_l23_position);
+        FastVecSub(s2B0, rope->second_target->position, g_camera_eye_l23);
         if (g_hero_special_mode != 0) {
             bpj = FastVecDot(s2B0, g_hero.moby->rot_rows[2]);
             FastVecScale(hb.q, g_hero.moby->rot_rows[2], bpj);
@@ -455,8 +459,8 @@ void gadget_l23_update_lock_on_tether(Moby *self)
         bn = 5;
         QueueMobyImpact(rope->second_target, &hb.b.r);
         target_b_pvars = moby_get_target_info(rope->second_target);
-        if (target_b_pvars != 0) {
-            if (((short *)target_b_pvars)[2] == 1)
+        if ((float *)target_b_pvars != 0) {
+            if (target_b_pvars->max_health == 1)
                 bn = 1;
         }
         {
@@ -487,7 +491,7 @@ void gadget_l23_update_lock_on_tether(Moby *self)
             zigzag_sign = 1.0f;
             FastVecAdd(&g_tether_l23_hit_nodes[k].points[1], hb.q, s2B0);
             for (j1 = 2; j1 < 5; j1++) {
-                FastVecSub(hb.q + 4, &g_tether_l23_hit_headers[k].points[j1 - 1], g_camera_l23_position);
+                FastVecSub(hb.q + 4, &g_tether_l23_hit_headers[k].points[j1 - 1], g_camera_eye_l23);
                 kf = math_random_float_range(DEG(10), DEG(55)) * zigzag_sign;
                 zigzag_sign = -zigzag_sign;
                 math_apply_axis_rotation_to_quat(s2B0, s2B0, hb.q + 4, kf);

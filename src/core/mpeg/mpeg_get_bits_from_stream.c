@@ -4,10 +4,10 @@
 
 
 /* rac1-decomp src/core/0012A2F0.c: func_0012AB60 */
-/* Get n bits: peek them (r1_func_0012AAA8), then consume them
-   (r1_func_0012AAC8). */
+/* Get n bits: peek them (mpeg_peek_top_bits64), then consume them
+   (sysbit_flush). */
 int mpeg_get_bits_from_stream(void *stream, int bit_count) {
-    int bits = r1_func_0012AAA8(stream, bit_count);
-    r1_func_0012AAC8(stream, bit_count);
+    int bits = mpeg_peek_top_bits64(stream, bit_count);
+    sysbit_flush(stream, bit_count);
     return bits;
 }

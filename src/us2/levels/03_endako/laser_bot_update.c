@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/animation.h"
@@ -17,10 +20,10 @@
 typedef union { VecQuad q; struct { float x,y,z,w; } v; } VecE2D8;
 extern VecE2D8 g_laser_bot_beam_point SDATA(D_L03_001B1C30);
 extern float g_laser_bot_turn_rate __attribute__((sda));
-extern u8 g_camera_pose_buffer[];
-extern u8 g_effect_descriptor_default[] __attribute__((sda));
-extern u8 *g_linked_effect_records;
-extern u8 *g_path_l03_entry_table[];
+extern CameraSystem g_camera_l03;
+extern Vec4 g_zero_vector_l03 __attribute__((sda));
+extern Cuboid *g_cuboids_l03;
+extern LevelPath *g_paths_l03[];
 extern void laser_bot_init_check_hit_us2(u8 *);
 extern void robot_update_timers(u8 *);
 extern void laser_bot_trace_beam(u8 *);
@@ -35,14 +38,14 @@ extern int coll_sweep_from_object(void *,void *,int,float,float,float,int,int,in
 void laser_bot_update_us2(Moby *moby) {
     LaserBotVars *vars = moby->pvars;
     int flags;
-    u8 *path;
+    LevelPath *path;
     VecE2D8 point, delta;
     float angle;
     laser_bot_init_check_hit_us2(moby);
     switch (moby->behavior) {
     case 0:
         if (vars->cuboid_index != -1) {
-            if (!IsPointInCuboid(g_camera_pose_buffer,vars->cuboid_index)) {
+            if (!IsPointInCuboid((unsigned char *)g_camera_l03.pos,vars->cuboid_index)) {
                 if (vars->voice_index != -1) {
                     snd_stop_voice(vars->voice_index);
                     vars->voice_index = -1;
@@ -89,7 +92,7 @@ void laser_bot_update_us2(Moby *moby) {
     }
     switch (moby->state) {
     case 3:
-        path = g_path_l03_entry_table[vars->path];
+        path = g_paths_l03[vars->path];
         if (flag_set_first_pending(moby)) {
             vars->trail_slot=0;
             vars->shots=0;
@@ -102,8 +105,8 @@ void laser_bot_update_us2(Moby *moby) {
         ApproachValue(&vars->speed,6.0f,PER_SEC(3));
         laser_bot_trace_beam(moby);
         moby->rot[2]=FastAddRotations(moby->rot[2],g_laser_bot_turn_rate*DEG_PER_SEC(1));
-        if (moby_l01_turn_toward_target(moby,path+(vars->path_point*16+16))&0x80)
-            vars->path_point=(vars->path_point+1)%*(s32 *)((u8 *)path);
+        if (moby_l01_turn_toward_target(moby,&path->points[vars->path_point])&0x80)
+            vars->path_point=(vars->path_point+1)%path->count;
         if (moby->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
         break;
     case 2:
@@ -112,7 +115,7 @@ void laser_bot_update_us2(Moby *moby) {
             vars->has_noticed=1;
         }
         point.q=0; point.v.x=6.0f; point.v.w=1.0f;
-        transform_vector(&point,&point,g_linked_effect_records+vars->home_cuboid*128);
+        transform_vector(&point,&point,&g_cuboids_l03[vars->home_cuboid]);
         if (moby_l01_turn_toward_target(moby,&point)&0x80) moby_set_state(moby,3,-1);
         break;
     case 6:
@@ -139,7 +142,7 @@ void laser_bot_update_us2(Moby *moby) {
             matrix_mul_vec3(&delta,&g_laser_bot_beam_point,moby->rot_rows);
             FastVecAdd(&delta,&delta,moby->position);
             SpawnExplosion(&delta,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
-            part_spawn_masked_debris(moby,3.0f,6.0f,31,g_effect_descriptor_default,3.0f,6.0f,255);
+            part_spawn_masked_debris(moby,3.0f,6.0f,31,&g_zero_vector_l03,3.0f,6.0f,255);
             DeleteMoby(moby);
             return;
         }
@@ -168,8 +171,8 @@ void laser_bot_update_us2(Moby *moby) {
             moby->flags=(moby->flags&0xFFBE)|0x1000;
             moby->collision=moby->pclass->collision;
             coll_sweep_from_object(moby,moby->position,0x10001,0.5f,2.0f,1.0f,0,1,0);
-            { u8 *transform=g_linked_effect_records+vars->home_cuboid*128;
-            moby_fuse_linked_objects(moby,transform+0x30,transform+0x70,0,0); }
+            { Cuboid *transform=&g_cuboids_l03[vars->home_cuboid];
+            moby_fuse_linked_objects(moby,transform->position,transform->rotation,0,0); }
             moby->unk_7F=0;
         }
         moby->collision=0;

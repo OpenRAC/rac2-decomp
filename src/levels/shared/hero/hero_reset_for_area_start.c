@@ -1,3 +1,4 @@
+#include "names.h"
 /* hero_reset_for_area_start in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
 #include "common.h"
 #include "structs/moby.h"
@@ -9,11 +10,11 @@
 #include "game/animation.h"
 
 
-extern char g_hero_buffer_a[];
+extern char g_hero_current_anim_buffer_l01[];
 
-extern char g_hero_buffer_b[];
+extern char g_hero_next_anim_buffer_l01[];
 
-extern int g_area_start_mode;
+extern int g_current_game_mode_alt2;
 
 
 /* Resets the hero when a new area starts: clears the old target, copies the spawn position from the spawn object and sets up the two attached objects. */
@@ -43,14 +44,14 @@ void hero_reset_for_area_start(void) {
     hero_moby = g_hero.moby;
     if (hero_moby->seq != 0xFF) {
         attached_item = anim_copy_entry_data(hero_moby, hero_moby->seq,
-                              hero_moby->frame, g_hero_buffer_a);
+                              hero_moby->frame, g_hero_current_anim_buffer_l01);
         g_hero.moby->cur_frame_data = attached_item;
     }
     hero_moby = g_hero.moby;
     attached_item = anim_copy_entry_data(hero_moby, hero_moby->next_seq,
-                          hero_moby->next_frame, g_hero_buffer_b);
+                          hero_moby->next_frame, g_hero_next_anim_buffer_l01);
     g_hero.moby->next_frame_data = attached_item;
     if (g_hero.state.current != HERO_STATE_CUTSCENE ||
-        (g_area_start_mode != 2 && g_area_start_mode != 6))
+        (g_current_game_mode_alt2 != 2 && g_current_game_mode_alt2 != 6))
         SetHeroMoveState(0, 1);
 }

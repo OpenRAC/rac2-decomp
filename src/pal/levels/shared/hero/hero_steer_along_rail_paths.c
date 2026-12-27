@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/path.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
-extern char *g_launch_path_table[];
+extern LevelPath *g_paths_l00[];
 typedef struct { int paths[20]; float velocity[4]; float speed, radius; int initialized, pad6C, count; } RailState;
 /* Precomputes path segment lengths and steers the hero along the nearest active path. */
 typedef struct { float f[4]; } PV; typedef struct { char h[16]; PV p[1]; } PC;
@@ -14,28 +15,29 @@ void hero_steer_along_rail_paths_pal(Moby *actor) {
     float previous[4], point[4], delta[4], step[4];
     int segment, best_segment;
     float t, best_t;
-    char *curve, *best_curve;
+    LevelPath *curve;
+    LevelPath *best_curve;
     int i, j, path;
     float distance, best_distance, advance, length;
     if (!state || state->paths[0] == -1 || state->count == 0) return;
     if (state->initialized == 0) {
         state->initialized = 1;
         for (path = 0; path < state->count; path++) {
-            char *init_curve = g_launch_path_table[state->paths[path]];
+            LevelPath *init_curve = g_paths_l00[state->paths[path]];
             j = 0;
-            if (j < *(int *)init_curve - 1) {
-                float *lengths = (float *)(init_curve + 0x1C);
-                char *next = init_curve + 0x20;
-                char *current = init_curve + 0x10;
+            if (j < init_curve->count - 1) {
+                float *lengths = &init_curve->points[0].w;
+                char *next = (char *)&init_curve->points[1];
+                char *current = (char *)init_curve->points;
                 do {
                     *lengths = fast_vec_dist(current, next);
                     j++;
                     next += 16;
                     lengths += 4;
                     current += 16;
-                } while (j < *(int *)init_curve - 1);
+                } while (j < init_curve->count - 1);
             }
-            ((PC *)init_curve)->p[j].f[3] = fast_vec_dist(init_curve + (j * 16 + 0x10), init_curve + 0x10);
+            init_curve->points[j].w = fast_vec_dist((char *)&init_curve->points[j], init_curve->points);
         }
         actor->update_dist = 0xFF;
     }
@@ -43,7 +45,7 @@ void hero_steer_along_rail_paths_pal(Moby *actor) {
     best_curve = 0;
     best_distance = 9999.0f;
     for (i = 0; i < state->count; i++) {
-        curve = g_launch_path_table[state->paths[i]];
+        curve = g_paths_l00[state->paths[i]];
         find_nearest_path_point(curve, g_hero.motion.pos, point, &segment, &t, 0, 999.0f, 5.0f, 0.0f);
         distance = fast_vec_dist(g_hero.motion.pos, point);
         if (distance < best_distance) {

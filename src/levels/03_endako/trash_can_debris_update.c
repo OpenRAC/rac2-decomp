@@ -4,8 +4,8 @@
 #include "vector_math.h"
 #include "game/camera.h"
 extern int coll_process_hit(void *, float, int, void *, int);
-extern int g_frame_l03_counter;
-extern char *g_nearby_l03_moby_list[];
+extern int g_level_frame_count_l03;
+extern char *g_nearby_mobys_l03[];
 extern int g_shared_trace_point __attribute__((sda));
 /* Per-frame update of moby class 2516, a piece of debris thrown from a trash can: it flies, breaks when it hits a Megacorp bot or the hero, then fades away. */
 void trash_can_debris_update(Moby *moby)
@@ -18,11 +18,11 @@ void trash_can_debris_update(Moby *moby)
         }
         break;
     case 1:
-        if ((g_frame_l03_counter & 15) == (((int)moby >> 8) & 15)) {
+        if ((g_level_frame_count_l03 & 15) == (((int)moby >> 8) & 15)) {
             int count = coll_process_hit(moby->position, 0.2f, 0, moby, 0);
             if (count > 0) {
                 int remaining = count;
-                char **nearby_list = g_nearby_l03_moby_list;
+                char **nearby_list = g_nearby_mobys_l03;
                 do {
                     int type = *(s16 *)(*nearby_list + 0xAA);
                     if (type == MOBY_CLASS_MEGACORP_SWEEPER_BOT || type == MOBY_CLASS_MEGACORP_LASER_BOT)

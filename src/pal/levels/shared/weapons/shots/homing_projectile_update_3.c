@@ -162,7 +162,6 @@ void homing_projectile_update_pal(HomingFallbackTarget *obj)
     }
 }
 
-extern u16 g_homing_trail_value __attribute__((sda));
 extern HomingFallbackTarget *ref_L22_0039CDC0_0(s32);
 extern void ref_L22_0039CDC0_1(void *, void *);
 extern void ref_L22_0039CDC0_2(void *, void *, f32);

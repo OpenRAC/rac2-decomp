@@ -5,7 +5,7 @@
 
 /* the level's object-handle table: a pointer global holding the base of 0x100-byte entries */
 
-extern Moby *g_moby_array __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 
 /* handle is valid and the entry's class byte is a live one */
 /* Tells whether the linked object is running (or when there is no link, says yes). */
@@ -15,7 +15,7 @@ s32 moby_l08_is_linked_running(s32 mobyIndex)
     s32 byteOffset;
 
     if (mobyIndex != -1) {
-        mobyTable = g_moby_array;
+        mobyTable = g_moby_pool_start_l08;
         byteOffset = mobyIndex << 8;
         return *(u8 *)((u8 *)mobyTable + byteOffset + 0x20) >= 3;
     }
@@ -30,7 +30,7 @@ s32 moby_l08_is_linked_running_2(s32 mobyIndex)
     s32 byteOffset;
 
     if (mobyIndex != -1) {
-        mobyTable = g_moby_array;
+        mobyTable = g_moby_pool_start_l08;
         byteOffset = mobyIndex << 8;
         return *(u8 *)((u8 *)mobyTable + byteOffset + 0x20) >= 3;
     }
@@ -45,7 +45,7 @@ s32 moby_l08_is_linked_gone(s32 mobyIndex)
     s32 gone;
 
     if (mobyIndex != -1) {
-        linked = g_moby_array + mobyIndex;
+        linked = g_moby_pool_start_l08 + mobyIndex;
         gone = 0;
         if (linked == 0 || linked->state == MOBY_FREE || linked->state == MOBY_DELETED) gone = 1;
         return gone;
@@ -61,7 +61,7 @@ s32 moby_l08_is_linked_gone_2(s32 mobyIndex)
     s32 gone;
 
     if (mobyIndex != -1) {
-        linked = g_moby_array + mobyIndex;
+        linked = g_moby_pool_start_l08 + mobyIndex;
         gone = 0;
         if (linked == 0 || linked->state == MOBY_FREE || linked->state == MOBY_DELETED) gone = 1;
         return gone;
@@ -77,7 +77,7 @@ s32 moby_l08_is_linked_gone_3(s32 mobyIndex)
     s32 gone;
 
     if (mobyIndex != -1) {
-        linked = g_moby_array + mobyIndex;
+        linked = g_moby_pool_start_l08 + mobyIndex;
         gone = 0;
         if (linked == 0 || linked->state == MOBY_FREE || linked->state == MOBY_DELETED) gone = 1;
         return gone;
@@ -93,7 +93,7 @@ s32 moby_l08_is_linked_gone_4(s32 mobyIndex)
     s32 gone;
 
     if (mobyIndex != -1) {
-        linked = g_moby_array + mobyIndex;
+        linked = g_moby_pool_start_l08 + mobyIndex;
         gone = 0;
         if (linked == 0 || linked->state == MOBY_FREE || linked->state == MOBY_DELETED) gone = 1;
         return gone;
@@ -110,10 +110,10 @@ s32 moby_l08_is_linked_running_or_gone(s32 mobyIndex)
     s32 ready;
 
     if (mobyIndex != -1) {
-        linked = g_moby_array + mobyIndex;
+        linked = g_moby_pool_start_l08 + mobyIndex;
         stateByte = linked->state;
         ready = 0;
-        if (stateByte >= 3u || linked == 0 || stateByte == MOBY_FREE || stateByte == MOBY_DELETED) ready = 1;
+        if (stateByte >= 3 || linked == 0 || stateByte == MOBY_FREE || stateByte == MOBY_DELETED) ready = 1;
         return ready;
     }
     return 1;
@@ -128,10 +128,10 @@ s32 moby_l08_is_linked_running_or_gone_2(s32 mobyIndex)
     s32 ready;
 
     if (mobyIndex != -1) {
-        linked = g_moby_array + mobyIndex;
+        linked = g_moby_pool_start_l08 + mobyIndex;
         stateByte = linked->state;
         ready = 0;
-        if (stateByte >= 3u || linked == 0 || stateByte == MOBY_FREE || stateByte == MOBY_DELETED) ready = 1;
+        if (stateByte >= 3 || linked == 0 || stateByte == MOBY_FREE || stateByte == MOBY_DELETED) ready = 1;
         return ready;
     }
     return 1;

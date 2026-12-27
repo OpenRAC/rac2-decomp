@@ -12,9 +12,9 @@
  * there, which keeps the second saved copy of the target position (daddu of e + 0x10). The same
  * body, with a visibility test in front, is AimAtGroupEntityInCone. */
 
-extern u16 *g_entity_group_lists[];
+extern u16 *g_moby_group_lists_l02[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
-extern int g_group_max_index __attribute__((sda));
+extern int g_moby_group_count_l02 __attribute__((sda));
 extern float g_enemy_aim_range __attribute__((sda));
 extern float g_enemy_l02_aim_cone_degrees __attribute__((sda));
 extern float g_enemy_turn_angle_degrees __attribute__((sda));
@@ -32,9 +32,9 @@ int AimAtGroupEntityInConeL02(Moby *self) {
 
     if (state->group == -1)
         return 0;
-    for (id_ptr = g_entity_group_lists[state->group];
-         (state->group & 0xFF) != 0xFF && state->group <= g_group_max_index && id_ptr != 0 &&
-         ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_entity_group_lists[state->group]);
+    for (id_ptr = g_moby_group_lists_l02[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l02 && id_ptr != 0 &&
+         ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_moby_group_lists_l02[state->group]);
          id_ptr++) {
         entity = (char *)D_L02_001B359C_1[0] + ((*id_ptr & 0x7FFF) << 8);
         if (entity == 0)

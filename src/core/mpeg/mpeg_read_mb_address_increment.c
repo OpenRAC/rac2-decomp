@@ -6,7 +6,7 @@
 /* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
 extern short mpeg_read_ipu_vlc_code(int, int);
 
-extern char r1_D_001538A8[];
+extern char str_mpeg_invalid_mb_addr_inc[];
 
 extern int mpeg_peek_bits(void *, int);
 
@@ -18,13 +18,13 @@ extern int mpeg_read_mb_address_increment(void *);
 extern void mpeg_wait_ipu_idle(void *);
 
 
-extern char r1_D_001538E0[];
+extern char skip_to_next_picture_error_message[];
 
 extern int mpeg_decode_slice_macroblocks(void *, int);
 
 extern int mpeg_wait_block_decode_done(void *);
 
-extern int r1_func_001263A8(void *, int);
+extern void mpeg_run_block_callbacks(void *, int);
 
 extern int mpeg_decode_picture(void *);
 
@@ -50,7 +50,7 @@ int mpeg_read_mb_address_increment(void *decoder_ptr) {
                 mpeg_skip_bits(dec, 11);
                 cont = 1;
             } else {
-                r1_func_0012C430(dec, r1_D_001538A8, code);
+                mpeg_format_error(dec, str_mpeg_invalid_mb_addr_inc, code);
                 dec->slice_error = 1;
                 return 1;
             }
@@ -96,11 +96,11 @@ int mpeg_decode_picture(void *decoder_ptr) {
         ;
 
     if (ret == 0) {
-        r1_func_001263A8(dec, (unsigned int)dec->mb_buf_index < 1);
+        mpeg_run_block_callbacks(dec, (unsigned int)dec->mb_buf_index < 1);
     }
 
     if ((unsigned int)(ret - 1) < 2) {
-        r1_func_0012C468(dec, r1_D_001538E0);
+        mpeg_report_error(dec, skip_to_next_picture_error_message);
     }
 
     return (unsigned int)ret < 1;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
@@ -21,87 +22,9 @@ extern float fast_subtract_rotations(float, float);
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
 /* Player (Ratchet) state block in the level's data, reached through g_hero_l03. */
-typedef struct {
-    HopVector field_0;
-    unsigned char pad_10[0x10];
-    HopVector field_20;
-    unsigned char pad_30[0x68];
-    float rot_z;
-    unsigned char pad_9C[0x54];
-    float vel_x;
-    float vel_y;
-    unsigned char pad_F8[0x68];
-    HopVector field_160;
-    unsigned char pad_170[0x4];
-    float field_174;
-    unsigned char pad_178[0x18];
-    HopVector field_190;
-    float facing_angle;
-    float field_1A4;
-    float field_1A8;
-    unsigned char pad_1AC[0x4];
-    float field_1B0;
-    float field_1B4;
-    int state_time;
-    unsigned char pad_1BC[0x18c];
-    short field_348;
-    short field_34A;
-    unsigned char pad_34C[0x108];
-    float field_454;
-    unsigned char pad_458[0x18];
-    HopVector field_470;
-    HopVector field_480;
-    unsigned char pad_490[0x4];
-    float field_494;
-    unsigned char pad_498[0x6];
-    unsigned char field_49E;
-    unsigned char pad_49F[0xf];
-    short field_4AE;
-    unsigned char pad_4B0[0xc];
-    float field_4BC;
-    float field_4C0;
-    float field_4C4;
-    unsigned char pad_4C8[0xc];
-    int field_4D4;
-    float field_4D8;
-    float field_4DC;
-    unsigned char pad_4E0[0x10];
-    HopVector field_4F0;
-    unsigned char pad_500[0x20];
-    float field_520;
-    short field_524;
-    unsigned char pad_526[0x7];
-    unsigned char field_52D;
-    unsigned char pad_52E[0x532];
-    HopVector field_A60;
-    unsigned char pad_A70[0x14];
-    float field_A84;
-    unsigned char pad_A88[0x1b0];
-    float anim_time;
-    unsigned char pad_C3C[0x804];
-    HopVector field_1440;
-    unsigned char pad_1450[0x4];
-    short field_1454;
-    unsigned char pad_1456[0x2];
-    float field_1458;
-    unsigned char pad_145C[0xe38];
-    int state;
-    unsigned char pad_2298[0x4];
-    int field_229C;
-    unsigned char pad_22A0[0x23];
-    unsigned char field_22C3;
-    unsigned char pad_22C4[0x1f4];
-    float field_24B8;
-} HopPlayer;
-extern int g_hero_l03_block_flag[] __attribute__((sda));
+extern int g_spherical_world_l03[] __attribute__((sda));
 extern float g_hero_camera_speed_params[] __attribute__((sda));
-typedef struct {
-    unsigned char pad_0[0x158];
-    float angle;
-    unsigned char pad_15C[0x214];
-    HopVector basis;
-} HopSavedState;
-extern CameraSystem g_camera_l03_state;
+extern CameraSystem g_camera_l03;
 extern void hero_build_move_impulse(float, float);
 extern void hero_approach_speed(float, float);
 extern void cam_set_view_space_vector_length(void *, void *, float);
@@ -125,60 +48,47 @@ typedef struct {
 } ParticlePayload;
 
 /* Particle emitter inputs; the two register banks retain their EE argument order. */
-extern float g_effect_descriptor_default[] __attribute__((sda));
+extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
-
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
+extern int level_camera_callback_count MACRO_ADDR;
 
-extern unsigned char g_hero_l03[];
-
-extern int r1_D_L02_0015F04C MACRO_ADDR;
-
-extern int r1_D_L02_00169670[];
-
-
-extern VecQuad g_default_quad;
-
-
-extern int g_effect_init_flag __attribute__((sda));
-
+extern int level_camera_callbacks[];
 
 extern void SetHeroMode(int, int, void *);
 
 extern int route_query_graph_heading(void *, void *, int, void *, void *, void *, float, float);
 
-
 /* hero_place_held_object_in_front is in its dedicated zero-vector profile unit. */
 
 /* Copies a value from the hero into the object the hero is holding, when the hero has one. */
 void hero_copy_value_to_held_object(void) {
-    Hero *hero = g_hero_l03;
+    Hero *hero = &g_hero;
 
     if (hero->grind_rolls != 0 && hero->rail_switching == 0)
         *(float *)(*(unsigned char **)((char *)hero + 0x2290) + 0xF4) = hero->grind_roll;
 }
 
-
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Picks target values for the hero's camera settings from the hero's state, then eases the current values toward them. */
 void cam_update_hero_targets(void) {
-    switch (g_hero_l03[0x22B4]) {
+    switch (g_hero.vehicle_mode) {
     case 0:
-        *(float *)(g_hero_l03 + 0x258) = 0.8f;
-        *(float *)(g_hero_l03 + 0x25C) = 0.7f;
-        *(float *)(g_hero_l03 + 0x260) = 0.45f;
+        g_hero.capsule_top_target = 0.8f;
+        g_hero.capsule_bottom_target = 0.7f;
+        g_hero.capsule_radius_target = 0.45f;
         break;
     case 1:
-        *(float *)(g_hero_l03 + 0x258) = 0.59999996f;
-        *(float *)(g_hero_l03 + 0x25C) = 0.45000002f;
-        *(float *)(g_hero_l03 + 0x260) = 0.3f;
+        g_hero.capsule_top_target = 0.59999996f;
+        g_hero.capsule_bottom_target = 0.45000002f;
+        g_hero.capsule_radius_target = 0.3f;
         break;
     }
     {
-        Hero *hero = g_hero_l03;
+        Hero *hero = &g_hero;
         if (hero->state.control_mode == HERO_MODE_JUMP) {
             if (hero->takeoff_frame < hero->state_timer && !hero->past_jump_apex)
                 hero->capsule_bottom_target = hero->jump_capsule_bottom;
@@ -190,13 +100,13 @@ void cam_update_hero_targets(void) {
             hero->capsule_radius_target = 0.8f;
         }
     }
-    if (!g_hero_l03[0x287] || *(int *)(g_hero_l03 + 0x22A4) == 0x12 ||
-        *(int *)(g_hero_l03 + 0x22B0) == 0x12 ||
-        (!g_hero_l03[0x22B4] && *(float *)(g_hero_l03 + 0x254) < 0.53f) ||
-        *(int *)(g_hero_l03 + 0x229C) == 0x11 || g_hero_l03[0x1494] ||
-        vec_distance_xy(g_hero_l03 + 0x240, g_hero_l03 + 0x80) > *(float *)(g_hero_l03 + 0x264) * 0.5f) {
-        float *values = (float *)(g_hero_l03 + 0x250);
-        Hero *hero = g_hero_l03;
+    if (!g_hero.wall_hit || g_hero.state.prev_control_mode == 0x12 ||
+        g_hero.state.prev2_control_mode == 0x12 ||
+        (!g_hero.vehicle_mode && g_hero.capsule_bottom < 0.53f) ||
+        g_hero.state.control_mode == 0x11 || g_hero.in_water ||
+        vec_distance_xy(g_hero.wall_contact_point, g_hero.motion.pos) > g_hero.capsule_radius * 0.5f) {
+        float *values = &g_hero.capsule_top;
+        Hero *hero = &g_hero;
         ApproachValue(values, hero->capsule_top_target, 0.02f);
         ApproachValue(values + 1, hero->capsule_bottom_target, 0.02f);
         math_spring_float_to_goal(values + 5, values + 6, hero->capsule_radius_target, 0.02f, 0.3f, PER_SEC(4));
@@ -208,170 +118,169 @@ void HeroUpdateHopVelocity(void) {
     HopVector temp;
     float step, scale;
 
-    if ((*(HopPlayer *)g_hero_l03).state == 10) {
+    if (g_hero.state.current == 10) {
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy(&(*(HopPlayer *)g_hero_l03).field_160, &(*(HopPlayer *)g_hero_l03).field_A60);
-        (*(HopPlayer *)g_hero_l03).field_1B4 = (*(HopPlayer *)g_hero_l03).field_174;
+        qcopy(g_hero.motion.momentum, g_hero.move_impulse);
+        g_hero.ground_speed = g_hero.motion.flat_speed;
         return;
     }
 
-    if ((*(HopPlayer *)g_hero_l03).state == 0x10) {
-        if ((*(HopPlayer *)g_hero_l03).state_time > 0x36)
-            ApproachValue(&(*(HopPlayer *)g_hero_l03).field_520, PER_SEC_SQ(25), PER_SEC_SQ(7));
-        if ((*(HopPlayer *)g_hero_l03).state_time <= 0x36)
-            (*(HopPlayer *)g_hero_l03).field_1B0 = (*(HopPlayer *)g_hero_l03).field_454;
+    if (g_hero.state.current == 0x10) {
+        if (g_hero.state_timer > 0x36)
+            ApproachValue(&g_hero.jump_gravity, PER_SEC_SQ(25), PER_SEC_SQ(7));
+        if (g_hero.state_timer <= 0x36)
+            g_hero.target_speed = g_hero.long_jump_speed;
         else
-            (*(HopPlayer *)g_hero_l03).field_1B0 = PER_SEC(3.5f);
+            g_hero.target_speed = PER_SEC(3.5f);
         hero_approach_speed(PER_SEC_SQ(44), 0.0125f);
-        cam_set_view_space_vector_length(&(*(HopPlayer *)g_hero_l03).vel_x, &(*(HopPlayer *)g_hero_l03).vel_x, 0.0f);
-        cam_offset_point_by_side_direction(&(*(HopPlayer *)g_hero_l03).vel_x, &(*(HopPlayer *)g_hero_l03).vel_x, (*(HopPlayer *)g_hero_l03).field_1B4);
+        cam_set_view_space_vector_length(g_hero.motion.velocity, g_hero.motion.velocity, 0.0f);
+        cam_offset_point_by_side_direction(g_hero.motion.velocity, g_hero.motion.velocity, g_hero.ground_speed);
         return;
     }
 
-    if ((*(HopPlayer *)g_hero_l03).state == 0x1B) {
-        if ((*(HopPlayer *)g_hero_l03).state_time > 0x28) {
+    if (g_hero.state.current == 0x1B) {
+        if (g_hero.state_timer > 0x28) {
             hero_steer_heading(0, 0.04f, 0.2f, PER_SEC(DEG(860)));
             hero_approach_velocity(PER_SEC_SQ(20));
         }
-        if ((*(HopPlayer *)g_hero_l03).anim_time >= 13.0f && (*(HopPlayer *)g_hero_l03).anim_time <= 30.0f) {
-            if ((*(HopPlayer *)g_hero_l03).anim_time > 27.0f)
-                ApproachValue(&(*(HopPlayer *)g_hero_l03).field_4BC, 0.0f, PER_SEC_SQ(8));
+        if (g_hero.anim_frame >= 13.0f && g_hero.anim_frame <= 30.0f) {
+            if (g_hero.anim_frame > 27.0f)
+                ApproachValue(&g_hero.ledge_jump_speed, 0.0f, PER_SEC_SQ(8));
             else
-                ApproachValue(&(*(HopPlayer *)g_hero_l03).field_4BC, PER_SEC(2), PER_SEC_SQ(8));
+                ApproachValue(&g_hero.ledge_jump_speed, PER_SEC(2), PER_SEC_SQ(8));
         }
-        temp.f.x = (*(HopPlayer *)g_hero_l03).field_4BC;
+        temp.f.x = g_hero.ledge_jump_speed;
         temp.f.y = 0.0f;
-        temp.f.z = FastVecDot(&(*(HopPlayer *)g_hero_l03).vel_x, &(*(HopPlayer *)g_hero_l03).field_20);
-        matrix_mul_vec3(&(*(HopPlayer *)g_hero_l03).vel_x, &temp, &(*(HopPlayer *)g_hero_l03));
+        temp.f.z = FastVecDot(g_hero.motion.velocity, &g_hero.rot_matrix[8]);
+        matrix_mul_vec3(g_hero.motion.velocity, &temp, &g_hero);
         return;
     }
 
-    if ((*(HopPlayer *)g_hero_l03).state == 0x48) {
-        if ((*(HopPlayer *)g_hero_l03).anim_time >= 5.0f && (*(HopPlayer *)g_hero_l03).anim_time <= 18.0f) {
-            if ((*(HopPlayer *)g_hero_l03).anim_time > 15.0f)
-                ApproachValue(&(*(HopPlayer *)g_hero_l03).field_4BC, 0.0f, PER_SEC_SQ(8));
+    if (g_hero.state.current == 0x48) {
+        if (g_hero.anim_frame >= 5.0f && g_hero.anim_frame <= 18.0f) {
+            if (g_hero.anim_frame > 15.0f)
+                ApproachValue(&g_hero.ledge_jump_speed, 0.0f, PER_SEC_SQ(8));
             else
-                ApproachValue(&(*(HopPlayer *)g_hero_l03).field_4BC, PER_SEC_SQ(75), PER_SEC_SQ(8));
+                ApproachValue(&g_hero.ledge_jump_speed, PER_SEC_SQ(75), PER_SEC_SQ(8));
         }
-        temp.f.x = (*(HopPlayer *)g_hero_l03).field_4BC;
+        temp.f.x = g_hero.ledge_jump_speed;
         temp.f.y = 0.0f;
-        temp.f.z = FastVecDot(&(*(HopPlayer *)g_hero_l03).vel_x, &(*(HopPlayer *)g_hero_l03).field_20);
-        matrix_mul_vec3(&(*(HopPlayer *)g_hero_l03).vel_x, &temp, &(*(HopPlayer *)g_hero_l03));
+        temp.f.z = FastVecDot(g_hero.motion.velocity, &g_hero.rot_matrix[8]);
+        matrix_mul_vec3(g_hero.motion.velocity, &temp, &g_hero);
         return;
     }
 
-    if ((*(HopPlayer *)g_hero_l03).state == 0xB) {
-        (*(HopPlayer *)g_hero_l03).facing_angle = (*(HopPlayer *)g_hero_l03).field_4C4;
-        qcopy(&(*(HopPlayer *)g_hero_l03).field_190, &(*(HopPlayer *)g_hero_l03).field_480);
+    if (g_hero.state.current == 0xB) {
+        g_hero.motion.move_yaw = g_hero.takeoff_yaw;
+        qcopy(g_hero.motion.move_dir, g_hero.takeoff_forward);
         hero_steer_heading(0, 0.04f, 0.2f, DEG_PER_SEC(400));
-        if ((*(HopPlayer *)g_hero_l03).field_4D4 != 3)
-            (*(HopPlayer *)g_hero_l03).field_1B4 = (*(HopPlayer *)g_hero_l03).field_4D8;
+        if (g_hero.high_jump_dir != 3)
+            g_hero.ground_speed = g_hero.air_target_speed;
         else
-            (*(HopPlayer *)g_hero_l03).field_1B4 = 0.0f;
-        if ((*(HopPlayer *)g_hero_l03).field_52D) {
-            step = (*(HopPlayer *)g_hero_l03).field_24B8 * PER_SEC(5);
+            g_hero.ground_speed = 0.0f;
+        if (g_hero.high_jump_strafes) {
+            step = g_hero.stick_magnitude * PER_SEC(5);
             if (step < PER_SEC(2))
                 step = PER_SEC(2);
-            ApproachValue(&(*(HopPlayer *)g_hero_l03).field_4DC, step, PER_SEC_SQ(37));
-            (*(HopPlayer *)g_hero_l03).field_1B4 = (*(HopPlayer *)g_hero_l03).field_174;
+            ApproachValue(&g_hero.high_jump_drift_speed, step, PER_SEC_SQ(37));
+            g_hero.ground_speed = g_hero.motion.flat_speed;
         } else {
-            if ((*(HopPlayer *)g_hero_l03).field_49E && (*(HopPlayer *)g_hero_l03).field_4AE <= 11)
-                ApproachValue(&(*(HopPlayer *)g_hero_l03).field_4DC, 0.0f, PER_SEC_SQ(8));
+            if (g_hero.past_jump_apex && g_hero.past_apex_frames <= 11)
+                ApproachValue(&g_hero.high_jump_drift_speed, 0.0f, PER_SEC_SQ(8));
             else
-                ApproachValue(&(*(HopPlayer *)g_hero_l03).field_4DC, 0.07f, PER_SEC_SQ(8));
+                ApproachValue(&g_hero.high_jump_drift_speed, 0.07f, PER_SEC_SQ(8));
         }
-        if (!(*(HopPlayer *)g_hero_l03).field_22C3) {
-            (*(HopPlayer *)g_hero_l03).vel_x = FastCos((*(HopPlayer *)g_hero_l03).field_4C0);
-            (*(HopPlayer *)g_hero_l03).vel_x *= (*(HopPlayer *)g_hero_l03).field_4DC;
-            (*(HopPlayer *)g_hero_l03).vel_y = FastSin((*(HopPlayer *)g_hero_l03).field_4C0);
-            (*(HopPlayer *)g_hero_l03).vel_y *= (*(HopPlayer *)g_hero_l03).field_4DC;
+        if (!g_hero.gravity_mode) {
+            g_hero.motion.velocity[0] = FastCos(g_hero.high_jump_drift_yaw);
+            g_hero.motion.velocity[0] *= g_hero.high_jump_drift_speed;
+            g_hero.motion.velocity[1] = FastSin(g_hero.high_jump_drift_yaw);
+            g_hero.motion.velocity[1] *= g_hero.high_jump_drift_speed;
         } else {
-            cam_set_view_space_vector_length(&temp, &(*(HopPlayer *)g_hero_l03).field_470, (*(HopPlayer *)g_hero_l03).field_4DC);
+            cam_set_view_space_vector_length(&temp, g_hero.high_jump_dir_vec, g_hero.high_jump_drift_speed);
             cam_set_view_space_height(&temp, &temp, 0.0f);
-            cam_set_view_space_vector_length(&(*(HopPlayer *)g_hero_l03).vel_x, &(*(HopPlayer *)g_hero_l03).vel_x, 0.0f);
-            FastVecAdd(&(*(HopPlayer *)g_hero_l03).vel_x, &(*(HopPlayer *)g_hero_l03).vel_x, &temp);
+            cam_set_view_space_vector_length(g_hero.motion.velocity, g_hero.motion.velocity, 0.0f);
+            FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &temp);
         }
-        if (!(*(HopPlayer *)g_hero_l03).field_22C3 && !(*(HopPlayer *)g_hero_l03).field_52D) {
-            scale = (*(HopPlayer *)g_hero_l03).field_4D8 * FastSin(FastDiffRots((*(HopPlayer *)g_hero_l03).field_4C4, (*(HopPlayer *)g_hero_l03).field_4C0));
-            (*(HopPlayer *)g_hero_l03).vel_x += FastCos((*(HopPlayer *)g_hero_l03).field_4C4) * scale;
-            (*(HopPlayer *)g_hero_l03).vel_y += FastSin((*(HopPlayer *)g_hero_l03).field_4C4) * scale;
+        if (!g_hero.gravity_mode && !g_hero.high_jump_strafes) {
+            scale = g_hero.air_target_speed * FastSin(FastDiffRots(g_hero.takeoff_yaw, g_hero.high_jump_drift_yaw));
+            g_hero.motion.velocity[0] += FastCos(g_hero.takeoff_yaw) * scale;
+            g_hero.motion.velocity[1] += FastSin(g_hero.takeoff_yaw) * scale;
         }
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy(&(*(HopPlayer *)g_hero_l03).field_160, &(*(HopPlayer *)g_hero_l03).field_A60);
+        qcopy(g_hero.motion.momentum, g_hero.move_impulse);
         return;
     }
 
-    if ((*(HopPlayer *)g_hero_l03).state == 0x11) {
-        (*(HopPlayer *)g_hero_l03).facing_angle = (*(HopPlayer *)g_hero_l03).field_4F0.f.w;
-        qcopy(&(*(HopPlayer *)g_hero_l03).field_190, &(*(HopPlayer *)g_hero_l03).field_4F0);
-        if ((*(HopPlayer *)g_hero_l03).state_time > 9)
+    if (g_hero.state.current == 0x11) {
+        g_hero.motion.move_yaw = g_hero.wall_jump_plane[3];
+        qcopy(g_hero.motion.move_dir, g_hero.wall_jump_plane);
+        if (g_hero.state_timer > 9)
             hero_steer_heading(-1, 0.042f, 0.2f, PER_SEC(DEG(680)));
-        if ((*(HopPlayer *)g_hero_l03).state_time > 8) {
-            if (!(*(HopPlayer *)g_hero_l03).field_348) {
-                (*(HopPlayer *)g_hero_l03).vel_x = FastCos((*(HopPlayer *)g_hero_l03).facing_angle) * PER_SEC(4.9f);
-                (*(HopPlayer *)g_hero_l03).vel_y = FastSin((*(HopPlayer *)g_hero_l03).facing_angle) * PER_SEC(4.9f);
+        if (g_hero.state_timer > 8) {
+            if (!g_hero.magnet_mode) {
+                g_hero.motion.velocity[0] = FastCos(g_hero.motion.move_yaw) * PER_SEC(4.9f);
+                g_hero.motion.velocity[1] = FastSin(g_hero.motion.move_yaw) * PER_SEC(4.9f);
             } else {
-                cam_set_view_space_vector_length(&(*(HopPlayer *)g_hero_l03).vel_x, &(*(HopPlayer *)g_hero_l03).vel_x, 0.0f);
-                vec_scale_to_length(&temp, &(*(HopPlayer *)g_hero_l03).field_190, PER_SEC(4.9f));
-                FastVecAdd(&(*(HopPlayer *)g_hero_l03).vel_x, &(*(HopPlayer *)g_hero_l03).vel_x, &temp);
+                cam_set_view_space_vector_length(g_hero.motion.velocity, g_hero.motion.velocity, 0.0f);
+                vec_scale_to_length(&temp, g_hero.motion.move_dir, PER_SEC(4.9f));
+                FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &temp);
             }
         }
-        (*(HopPlayer *)g_hero_l03).field_1B4 = (*(HopPlayer *)g_hero_l03).field_174;
+        g_hero.ground_speed = g_hero.motion.flat_speed;
         return;
     }
 
-    if ((*(HopPlayer *)g_hero_l03).state == 0x81 && !g_hero_l03_block_flag[0]) {
-        hero_steer_heading(0, 0.04f, 0.2f, (*(HopPlayer *)g_hero_l03).field_494);
-        (*(HopPlayer *)g_hero_l03).field_1B4 = 0.0f;
+    if (g_hero.state.current == 0x81 && !g_spherical_world_l03[0]) {
+        hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
+        g_hero.ground_speed = 0.0f;
         return;
     }
 
-    if ((*(HopPlayer *)g_hero_l03).state == 0x2C) {
-        float angle = (*(HopPlayer *)g_hero_l03).rot_z;
+    if (g_hero.state.current == 0x2C) {
+        float angle = g_hero.motion.rot[2];
         float delta;
 
-        (*(HopPlayer *)g_hero_l03).field_1A8 = math_approach_with_velocity(&angle, (*(HopPlayer *)g_hero_l03).facing_angle, &(*(HopPlayer *)g_hero_l03).field_1A4, 0.018f, 0.2f, PER_SEC(DEG(420)), 0);
-        delta = fast_subtract_rotations(angle, (*(HopPlayer *)g_hero_l03).rot_z);
+        g_hero.motion.yaw_error = math_approach_with_velocity(&angle, g_hero.motion.move_yaw, &g_hero.motion.yaw_rate, 0.018f, 0.2f, PER_SEC(DEG(420)), 0);
+        delta = fast_subtract_rotations(angle, g_hero.motion.rot[2]);
         hero_start_pose_offset(0.0f, 0.0f, delta);
     } else {
-        float oldAngle = (*(HopPlayer *)g_hero_l03).facing_angle;
+        float oldAngle = g_hero.motion.move_yaw;
 
-        qcopy(&temp, &(*(HopPlayer *)g_hero_l03).field_190);
-        if ((*(HopPlayer *)g_hero_l03).field_1454) {
-            (*(HopPlayer *)g_hero_l03).facing_angle = g_camera_l03_state.rot[2];
-            qcopy(&(*(HopPlayer *)g_hero_l03).field_190, g_camera_l03_state.matrix[0]);
+        qcopy(&temp, g_hero.motion.move_dir);
+        if (g_hero.locked_on) {
+            g_hero.motion.move_yaw = g_camera_l03.rot[2];
+            qcopy(g_hero.motion.move_dir, g_camera_l03.matrix[0]);
         }
-        hero_steer_heading(0, 0.04f, 0.2f, (*(HopPlayer *)g_hero_l03).field_494);
-        if ((*(HopPlayer *)g_hero_l03).field_1454) {
-            (*(HopPlayer *)g_hero_l03).field_1458 = oldAngle;
-            qcopy(&(*(HopPlayer *)g_hero_l03).field_1440, &temp);
-            (*(HopPlayer *)g_hero_l03).facing_angle = oldAngle;
-            qcopy(&(*(HopPlayer *)g_hero_l03).field_190, &(*(HopPlayer *)g_hero_l03).field_1440);
+        hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
+        if (g_hero.locked_on) {
+            g_hero.lock_yaw = oldAngle;
+            qcopy(g_hero.lock_dir, &temp);
+            g_hero.motion.move_yaw = oldAngle;
+            qcopy(g_hero.motion.move_dir, g_hero.lock_dir);
         }
     }
 
     hero_build_move_impulse(0.7f, 0.0f);
-    qcopy(&(*(HopPlayer *)g_hero_l03).field_160, &(*(HopPlayer *)g_hero_l03).field_A60);
+    qcopy(g_hero.motion.momentum, g_hero.move_impulse);
 
     step = PER_SEC_SQ(20);
-    if ((*(HopPlayer *)g_hero_l03).field_1B0 < g_hero_camera_speed_params[0] * 0.0033333336f) {
-        if ((*(HopPlayer *)g_hero_l03).field_229C == 2) {
-            float brake = (*(HopPlayer *)g_hero_l03).field_A84;
-            float angle = cam_get_view_space_vector_length(&(*(HopPlayer *)g_hero_l03).vel_x);
+    if (g_hero.target_speed < g_hero_camera_speed_params[0] * 0.0033333336f) {
+        if (g_hero.state.control_mode == 2) {
+            float brake = g_hero.stickless_decel;
+            float angle = cam_get_view_space_vector_length(g_hero.motion.velocity);
 
             ApproachValue(&angle, 0.0f, brake);
-            cam_set_view_space_vector_length(&(*(HopPlayer *)g_hero_l03).vel_x, &(*(HopPlayer *)g_hero_l03).vel_x, angle);
+            cam_set_view_space_vector_length(g_hero.motion.velocity, g_hero.motion.velocity, angle);
             return;
         }
-        if ((*(HopPlayer *)g_hero_l03).field_34A)
+        if (g_hero.on_no_walk_moby)
             step = PER_SEC_SQ(11);
         else
-            step = (*(HopPlayer *)g_hero_l03).field_524 ? PER_SEC_SQ(2) : PER_SEC_SQ(8);
+            step = g_hero.jump_blocked_ahead ? PER_SEC_SQ(2) : PER_SEC_SQ(8);
     }
 
     hero_approach_velocity(step);
 }
-
 
 /* rac1-decomp src/overlays/shared/camera_001FC308.c: func_L02_001FC308 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay/camera/001fc008.c, FUN_L02_001fc008. */
@@ -379,19 +288,17 @@ void HeroUpdateHopVelocity(void) {
 void register_camera_update_callback(int id) {
     int i;
 
-    if (r1_D_L02_0015F04C < 16) {
-        for (i = 0; i < r1_D_L02_0015F04C; i++) {
-            if (id == r1_D_L02_00169670[i]) {
+    if (level_camera_callback_count < 16) {
+        for (i = 0; i < level_camera_callback_count; i++) {
+            if (id == level_camera_callbacks[i]) {
                 return;
             }
         }
-        r1_D_L02_00169670[r1_D_L02_0015F04C++] = id;
+        level_camera_callbacks[level_camera_callback_count++] = id;
     }
 }
 
-
 ASM_FUNC("asm/levels", scale_matrix_rows);
-
 
 /* Emits two particle groups scaled by the object's transformed basis length. */
 void EmitScaledObjectParticles(Moby *object)
@@ -430,7 +337,7 @@ void EmitScaledObjectParticles(Moby *object)
             spin = math_random_int_below(16);
             if (math_random_int_below(2))
                 spin = -spin;
-            particle = SpawnSpinningSparkParticle(point, radius, 1.0f, 0.75f, spin, g_effect_descriptor_default, energy, 0x503030FF, 0);
+            particle = SpawnSpinningSparkParticle(point, radius, 1.0f, 0.75f, spin, &g_zero_vector_l03, energy, 0x503030FF, 0);
             if (particle != 0) {
                 ParticlePayload *payload = &particle->data;
 
@@ -464,7 +371,7 @@ void EmitScaledObjectParticles(Moby *object)
             do {
                 Particle *particle;
 
-                particle = SpawnSpinningSparkParticle(point, radius, 1.0f, 1.0f, 16, g_effect_descriptor_default, energy, 0x7FFFFFFF, 0);
+                particle = SpawnSpinningSparkParticle(point, radius, 1.0f, 1.0f, 16, &g_zero_vector_l03, energy, 0x7FFFFFFF, 0);
                 if (particle != 0) {
                     ParticlePayload *payload = &particle->data;
 
@@ -480,7 +387,6 @@ void EmitScaledObjectParticles(Moby *object)
     }
 }
 
-
 /* Starts an effect only when the entry is in use and the check on it passes. */
 /* rac1-decomp src/overlays/shared/effect_particle_updates.c: update_number_particle() */
 void part_start_effect_if_active(Particle *part) {
@@ -490,7 +396,6 @@ void part_start_effect_if_active(Particle *part) {
         }
     }
 }
-
 
 /* Sets up an effect record with the same value in its first four slots and default scales. */
 void part_l03_init_effect_record(unsigned char *effect, int param_a, int param_b, int fill_value) {
@@ -514,23 +419,14 @@ void part_l03_init_effect_record(unsigned char *effect, int param_a, int param_b
 }
 
 extern void vec_average_list(void *, void *, int);
-extern float (*g_path_l03_entry_table[])[4];
-
-/* Effect state hung off an object: four vertex-table indices, a vertex count and an offset. */
-typedef struct {
-    unsigned char pad_0[0x28];
-    int groups[4];
-    int count;
-    unsigned char pad_3C[0xA4];
-    float offset[4];
-} VertexGroupState;
+extern float (*g_paths_l03[])[4];
 
 /* Adjusts each vertex of the object's groups relative to a computed centre, then offsets it by the state vector. */
 void moby_recenter_group_vertices(Moby *object)
 {
     float center[4];
     TimedEffectVars *state = object->pvars;
-    float (**table)[4] = g_path_l03_entry_table;
+    float (**table)[4] = g_paths_l03;
     float (*vertices)[4];
     int i, j;
 
@@ -546,20 +442,17 @@ void moby_recenter_group_vertices(Moby *object)
     }
 }
 
-
 /* Fires a trigger on the object when the hero is standing close to it. */
 void moby_trigger_when_hero_near(unsigned char *object) {
-    Hero *hero = g_hero_l03;
+    Hero *hero = &g_hero;
 
     if (hero->vehicle_mode == HERO_AS_RATCHET)
         if (fast_vec_dist(&hero->motion, object + 0x10) < 1.7f)
             SetHeroMode(1, 0x3F, object);
 }
 
-
 /* Returns true when the object is in state 1. */
 int moby_l03_is_state_one(unsigned char *object) { return object[0x20] == 1; }
-
 
 float bot_compute_speed_from_turn(unsigned char *);
 
@@ -578,13 +471,11 @@ int bot_move_toward_waypoint(Moby *object, int index, int use_extra) {
     return result;
 }
 
-
 /* The level's own copy of the object's tilt routine (moby_aim_body_toward_point), at another address
    in every level that has it. */
 extern void ref_L03_003C4BD8_00(unsigned char *, void *);
 
 /* The position the tilt is measured from: a four-float vector in the boot's resident data. */
-extern char g_zero_l00_vector[];
 
 /* Every so often picks a new random head tilt for the bot, or makes it look toward a fixed point. */
 void bot_update_head_tilt(Moby *object) {
@@ -613,7 +504,7 @@ void bot_update_head_tilt(Moby *object) {
     }
 
     if (*(int *)&state->unk_384[12] != 0) {
-        ref_L03_003C4BD8_00(object, g_zero_l00_vector);
+        ref_L03_003C4BD8_00(object, g_hero.motion.body_center);
     } else {
         tilt_yaw = *(float *)&state->unk_384[8];
         tilt_pitch = *(float *)&state->unk_384[4];
@@ -628,20 +519,11 @@ void bot_update_head_tilt(Moby *object) {
 
 /* The level's entity table base, the group count and the table of group id lists (in the
    resident image: the list of group g ends after its first entry with bit 15 set). */
-extern unsigned char *g_moby_record_base __attribute__((sda));
+extern Moby *g_moby_pool_start_l03 __attribute__((sda));
 
-extern int g_object_group_count[] __attribute__((sda));
+extern int g_moby_group_count_l03[] __attribute__((sda));
 
-extern unsigned short *g_entity_id_lists[];
-
-/* The part of the object's private state (at +0x68) that these walks read: eight group ids at
-   +0x200 and the id of an entity at +0x220. */
-typedef struct {
-    unsigned char pad0[0x200];
-    int ids[8];
-    unsigned int ref220;
-} L03GroupState;
-
+extern unsigned short *g_moby_group_lists_l03[];
 
 /* Returns the entity nearest to the object, within 15.0, among its eight groups, that has bit 12
    of its flags at 0x34 set, a value of 5 at 0x46 of the record at 0x24, a height (at 0x18)
@@ -650,17 +532,17 @@ unsigned char *moby_find_nearest_tilt_target(Moby *object) {
     BotVars *vars = object->pvars;
     unsigned short *id_list;
     Moby *entity;
-    unsigned char *best = 0;
+    Moby *best = 0;
     float best_distance = 15.0f;
     float distance;
     int i;
 
     for (i = 0; i < 8; i++) {
-        for (id_list = g_entity_id_lists[vars->ids[i]];
-             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_object_group_count[0] && id_list != 0 &&
-             ((short)id_list[-1] >= 0 || id_list == g_entity_id_lists[vars->ids[i]]);
+        for (id_list = g_moby_group_lists_l03[vars->ids[i]];
+             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_moby_group_count_l03[0] && id_list != 0 &&
+             ((short)id_list[-1] >= 0 || id_list == g_moby_group_lists_l03[vars->ids[i]]);
              id_list++) {
-            entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l03[*id_list & 0x7FFF];
             if (entity == 0)
                 break;
             if (entity->state == MOBY_FREE)
@@ -691,20 +573,20 @@ unsigned char *moby_find_nearest_entity_a(Moby *object) {
     BotVars *vars = object->pvars;
     unsigned short *id_list;
     Moby *entity;
-    unsigned char *best = 0;
+    Moby *best = 0;
     float best_distance = 15.0f;
     float distance;
     int i;
 
     for (i = 0; i < 8; i++) {
-        for (id_list = g_entity_id_lists[vars->ids[i]];
-             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_object_group_count[0] && id_list != 0 &&
-             ((short)id_list[-1] >= 0 || id_list == g_entity_id_lists[vars->ids[i]]);
+        for (id_list = g_moby_group_lists_l03[vars->ids[i]];
+             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_moby_group_count_l03[0] && id_list != 0 &&
+             ((short)id_list[-1] >= 0 || id_list == g_moby_group_lists_l03[vars->ids[i]]);
              id_list++) {
-            entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l03[*id_list & 0x7FFF];
             if (entity == 0)
                 break;
-            if (entity->oclass == 0xEF9 /* moby class 3833 */) {
+            if (entity->oclass == MOBY_CLASS_LINKED_DOOR) {
                 if (moby_get_count_in_state_two(entity)) {
                     if (route_check_points(vars->route, object->position, entity->position)) {
                         distance = vec_distance_xy(object->position, entity->position);
@@ -729,23 +611,23 @@ extern unsigned int moby_check_against_stored_value(unsigned char *, unsigned ch
    out of the walk, as in retail. */
 unsigned char *moby_find_entity_nearby(Moby *object) {
     BotVars *vars = object->pvars;
-    unsigned short **group_table = g_entity_id_lists;
+    unsigned short **group_table = g_moby_group_lists_l03;
     unsigned short *id_list;
     Moby *entity;
     int i;
 
     for (i = 0; i < 8; i++) {
         for (id_list = group_table[vars->ids[i]];
-             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_object_group_count[0] && id_list != 0 &&
+             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_moby_group_count_l03[0] && id_list != 0 &&
              ((short)id_list[-1] >= 0 || id_list == group_table[vars->ids[i]]);
              id_list++) {
-            entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l03[*id_list & 0x7FFF];
             if (entity == 0)
                 break;
-            if (entity->oclass == 0x97A /* moby class 2426 */) {
+            if (entity->oclass == MOBY_CLASS_TOGGLING) {
                 if (moby_check_against_stored_value(entity, object->position))
                     return entity;
-                if (moby_check_against_stored_value(entity, g_hero_l03 + 0x80))
+                if (moby_check_against_stored_value(entity, g_hero.motion.pos))
                     return entity;
             }
         }
@@ -753,27 +635,26 @@ unsigned char *moby_find_entity_nearby(Moby *object) {
     return 0;
 }
 
-
 /* Returns the entity of class 0xE87 or 0xE88 in state 1 nearest to the object, within 14.0,
    among its eight groups, or 0. */
 unsigned char *moby_find_nearest_entity_b(Moby *object) {
     BotVars *vars = object->pvars;
     unsigned short *id_list;
     Moby *entity;
-    unsigned char *best = 0;
+    Moby *best = 0;
     float best_distance = 14.0f;
     float distance;
     int i;
 
     for (i = 0; i < 8; i++) {
-        for (id_list = g_entity_id_lists[vars->ids[i]];
-             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_object_group_count[0] && id_list != 0 &&
-             ((short)id_list[-1] >= 0 || id_list == g_entity_id_lists[vars->ids[i]]);
+        for (id_list = g_moby_group_lists_l03[vars->ids[i]];
+             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_moby_group_count_l03[0] && id_list != 0 &&
+             ((short)id_list[-1] >= 0 || id_list == g_moby_group_lists_l03[vars->ids[i]]);
              id_list++) {
-            entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l03[*id_list & 0x7FFF];
             if (entity == 0)
                 break;
-            if ((u16)entity->oclass == 0xE87 /* moby class 3719 */ || (u16)entity->oclass == 0xE88 /* moby class 3720 */) {
+            if ((u16)entity->oclass == MOBY_CLASS_RISING || (u16)entity->oclass == 0xE88 /* moby class 3720 */) {
                 if (moby_is_first_state(entity)) {
                     distance = vec_distance_xy(object->position, entity->position);
                     if (distance < best_distance) {
@@ -795,10 +676,10 @@ extern int moby_is_in_state_one(unsigned char *);
    what leaves 0xFE out of loop.c's budget for hoisting the walk's constants, as in retail. */
 unsigned char *moby_find_nearest_pickup_target(Moby *object) {
     BotVars *vars = object->pvars;
-    unsigned short **group_table = g_entity_id_lists;
+    unsigned short **group_table = g_moby_group_lists_l03;
     unsigned short *id_list;
     Moby *entity;
-    unsigned char *best = 0;
+    Moby *best = 0;
     float best_distance = 10.0f;
     float distance;
     int class_id;
@@ -806,10 +687,10 @@ unsigned char *moby_find_nearest_pickup_target(Moby *object) {
 
     for (i = 0; i < 8; i++) {
         for (id_list = group_table[vars->ids[i]];
-             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_object_group_count[0] && id_list != 0 &&
+             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_moby_group_count_l03[0] && id_list != 0 &&
              ((short)id_list[-1] >= 0 || id_list == group_table[vars->ids[i]]);
              id_list++) {
-            entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l03[*id_list & 0x7FFF];
             if (entity == 0)
                 break;
             if (entity->state == MOBY_FREE)
@@ -817,8 +698,8 @@ unsigned char *moby_find_nearest_pickup_target(Moby *object) {
             if (entity->state == MOBY_DELETED)
                 continue;
             class_id = entity->oclass;
-            if (class_id == 0xB10 /* moby class 2832 */ || class_id == 0xF4D /* moby class 3917 */) {
-                if (class_id == 0xF4D && moby_is_in_state_one(entity) == 0)
+            if (class_id == MOBY_CLASS_TIMED_STATE_EFFECT || class_id == MOBY_CLASS_SWING) {
+                if (class_id == MOBY_CLASS_SWING && moby_is_in_state_one(entity) == 0)
                     continue;
                 distance = vec_distance_xy(object->position, entity->position);
                 if (distance < best_distance) {
@@ -828,9 +709,8 @@ unsigned char *moby_find_nearest_pickup_target(Moby *object) {
             }
         }
     }
-    return best;
+    return (unsigned char *)best;
 }
-
 
 typedef struct {
     unsigned char pad0[0x200];
@@ -862,14 +742,14 @@ void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forw
     else
         reachable = 0;
     for (i = 0; i < 8; i++) {
-        for (id_list = g_entity_id_lists[vars->ids[i]];
-             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_object_group_count[0] && id_list != 0 &&
-             ((short)id_list[-1] >= 0 || id_list == g_entity_id_lists[vars->ids[i]]);
+        for (id_list = g_moby_group_lists_l03[vars->ids[i]];
+             (vars->ids[i] & 0xFF) != 0xFF && vars->ids[i] <= g_moby_group_count_l03[0] && id_list != 0 &&
+             ((short)id_list[-1] >= 0 || id_list == g_moby_group_lists_l03[vars->ids[i]]);
              id_list++) {
-            entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l03[*id_list & 0x7FFF];
             if (entity == 0)
                 break;
-            if (entity->oclass == 0x972 /* moby class 2418 */) {
+            if (entity->oclass == MOBY_CLASS_BREAKABLE) {
                 distance = vec_distance_xy(object->position, entity->position);
                 if (distance < best_distance) {
                     qcopy(lifted, entity->position);
@@ -891,7 +771,6 @@ void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forw
     qcopy_nc(out_position, chosen + 0x10);
     out_position[2] = coll_probe_ground_height_below(out_position, 0, 0.5f);
 }
-
 
 /* Works out a speed-like value from the bot's turn amount, capped, times its count. */
 float bot_compute_speed_from_turn(unsigned char *object) {

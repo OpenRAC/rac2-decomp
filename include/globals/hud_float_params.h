@@ -2,7 +2,7 @@
 #define GLOBALS_HUD_FLOAT_PARAMS_H
 #include "common.h"
 
-/* The record of g_hud_float_params: float array index 44 scale. */
+/* The record of g_view_params_l00: float array index 44 scale. */
 typedef struct HudFloatParams {
     /* 0x000 */ u8 pad_000[0xB0];
     /* 0x0B0 */ f32 scale;

@@ -12,7 +12,7 @@ extern SourceEntry g_menu_source_entries[];
 extern char g_page_planet_missions[];
 extern MenuEntry g_menu_entry_table[];
 /* Retail rereads the list pointer at each search step. */
-extern int * volatile g_map_select_list __attribute__((sda));
+extern int * volatile g_map_id_list __attribute__((sda));
 extern MapOverlayState g_map_overlay_state;
 
 /* Builds the menu entries from a table and puts the cursor on the entry matching the current selection. */
@@ -26,11 +26,11 @@ int menu_entries_init_from_table(char *object)
         g_menu_entry_table[i].id = g_menu_source_entries[g_menu_entry_ids[i]].id;
         g_menu_entry_table[i].value = g_menu_source_entries[g_menu_entry_ids[i]].value;
     }
-    list = g_map_select_list;
+    list = g_map_id_list;
     g_menu_entry_table[i].id = 0;
     *(int *)(object + 0x40) = 0;
     *(unsigned int *)(object + 0x30) |= 0x8000;
-    for (i = 0, entry = list[0]; entry; entry = g_map_select_list[++i]) {
+    for (i = 0, entry = list[0]; entry; entry = g_map_id_list[++i]) {
         if (g_map_overlay_state.level == entry) {
             *(int *)(object + 0x40) = i;
             break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -57,7 +58,7 @@ void guard_update_attack_sequence(Moby *moby)
         }
     } else if(vars->keeps_moving && moby->behavior==TROOPER_FIGHTS) {
         Moby *partner=vars->torso;
-        if(partner && partner->oclass==0x114B /* moby class 4427 */ && partner->state!=MOBY_FREE && partner->state!=MOBY_DELETED) {
+        if(partner && partner->oclass==MOBY_CLASS_TROOPER_TORSO && partner->state!=MOBY_FREE && partner->state!=MOBY_DELETED) {
             vars->checks_other_arm=0;
             vars->shoots_up=1;
             if(partner->seq==10) guard_aim_hand_helper_at_target(moby);

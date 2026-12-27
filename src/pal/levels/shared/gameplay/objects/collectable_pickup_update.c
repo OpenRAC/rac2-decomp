@@ -10,7 +10,7 @@
 
 extern u8 g_map_visited_flags[] __attribute__((sda));
 extern u8 g_progress_flag __attribute__((sda));
-extern int g_game_l06_frame_counter __attribute__((sda));
+extern int g_level_frame_count_l06 __attribute__((sda));
 extern void hud_show_pickup_notice(void);
 
 /* Updates a collectable pickup: it waits for the hero to touch it, gives the item, then shrinks and fades away (PAL: shorter timings). */
@@ -53,7 +53,7 @@ void collectable_pickup_update_pal(Moby *moby)
             }
         }
         gfx_add_draw_callback_first(hud_show_pickup_notice, moby);
-        if ((g_game_l06_frame_counter ^ 1) & 1) vars->frames++;
+        if ((g_level_frame_count_l06 ^ 1) & 1) vars->frames++;
         if (fast_dec_word_timer((int *)&vars->timer)) {
             ApproachValue(&vars->alpha, 0, 0.060000002f);
             if (vars->alpha <= 0) DeleteMoby(moby);

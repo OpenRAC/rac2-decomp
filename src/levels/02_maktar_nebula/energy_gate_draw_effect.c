@@ -3,6 +3,7 @@
    docs/build/compiler-notes.md). The option keys on that mode, and the widened save mode
    carries over to later functions of a unit, so nothing else shares this file. */
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -38,7 +39,7 @@ extern const EffectQuad g_energy_gate_left_quad;
 extern const EffectQuad g_energy_gate_right_quad;
 extern u32 g_energy_gate_primary_packet_flags __attribute__((sda));
 extern u32 g_energy_gate_secondary_packet_flags __attribute__((sda));
-extern Vec4 g_camera_l02_position;
+extern CameraSystem g_camera_l02;
 
 /* Render seven related quads with scrolling UVs and two expanding wave pairs. */
 void energy_gate_draw_effect(Moby *object)
@@ -83,8 +84,8 @@ void energy_gate_draw_effect(Moby *object)
     context[3].f[3] = 1.0f;
     vec_scale_to_length(context, context, 4.0f);
     vec_scale_to_length(&context[1], &context[1], 10.0f);
-    FastVecSub(&direction, &g_camera_l02_position, position);
-    vec_transform_by_object_or_given((char *)object, (char *)&direction, (char *)&direction, 0);
+    FastVecSub(&direction, g_camera_l02.pos, position);
+    vec_transform_by_object_or_given(object, (char *)&direction, (char *)&direction, 0);
     if (direction.f[0] < 0.0f)
         FastVecScale(context, context, -1.0f);
     phase = FastSin(state->unk_2C) * 0.5f + 0.5f;

@@ -5,9 +5,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 
-
 extern char g_stage_draw_callback[];
-extern u8 g_game_flag_table[];
 
 /* Ticks the arena controller's frame counter and timer and, once it is past state 1, registers the stage draw callback (PAL). */
 void arena_tick_controller_pal(char *moby) {

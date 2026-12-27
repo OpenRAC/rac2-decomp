@@ -1,8 +1,11 @@
+#include "names.h"
 /* UpdateTargetSeekingProjectile_pal, the PAL copy of UpdateTargetSeekingProjectile: the same C, where rename weapon_start_health_drain becomes weapon_start_health_drain_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename part_spawn_owner_forward becomes part_spawn_owner_forward_pal; wrap vars- becomes accel (({e}) * 1.44f). */
 /* Homing projectile update, in all 27 levels. A unit of its own for -ffast-math (min.s) and
  * -frac2-hazard-labels (the fast/slow arms' cross-jump lands on the mtc1 hazard nop). */
 
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "moby_classes.h"
 #include "structs/vector.h"
@@ -18,12 +21,11 @@
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 extern void moby_forward_position_call(struct Moby *object, void *output, int mode);
-extern void *moby_get_target_info(struct Moby *moby);
+extern TargetInfo *moby_get_target_info(struct Moby *moby);
 
-typedef int Quadword __attribute__((mode(TI)));
 
 typedef union Quad {
-    Quadword q;
+    VecQuad q;
     Vec4A v;
 } Quad;
 
@@ -108,12 +110,11 @@ typedef struct Collide {
     u16 oclass;
 } Collide;
 
-extern MobyView *g_area_hit_targets[];
-extern s32 g_hero_locked_flag __attribute__((sda));
-extern s32 g_hero_action_blocked_flag;
-extern s32 g_active_tether_object MACRO_ADDR;
-extern Collide *g_hit_l00_result;
-extern u8 g_collision_position[];
+extern MobyView *g_nearby_mobys_l00[];
+extern s32 g_spherical_world_l00 __attribute__((sda));
+extern s32 g_hollow_world_l00;
+extern s32 g_turret_target_moby_l00 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l00;
 extern struct Pair g_seeker_info_pair;
 
 extern int coll_process_hit(float, void *, int, void *, int);
@@ -151,16 +152,16 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         self->state = 1;
         vars->flip = rand() % 2;
         vars->spin = 0.0f;
-        vec_scale_to_length(&self->m[0], &vars->vel, 1.0f);
-        FastVecCross(&self->m[1], &self->m[0], &up);
+        vec_scale_to_length(self->m, &vars->vel, 1.0f);
+        FastVecCross(&self->m[1], self->m, &up);
         vec_scale_to_length(&self->m[1], &self->m[1], 1.0f);
-        FastVecCross(&self->m[2], &self->m[1], &self->m[0]);
-        matrix_mul_vec3(&off, &off, &self->m[0]);
+        FastVecCross(&self->m[2], &self->m[1], self->m);
+        matrix_mul_vec3(&off, &off, self->m);
         vec_transform_or_copy(&self->pos, &self->pos);
         shop_trigger_current_state_effect(vars, vars);
         FastVecAdd(&off, &off, &self->pos);
         vec_scale_to_length(&step, &off, 0.01f);
-        qcopy(&vars->trail[0], &off);
+        qcopy(vars->trail, &off);
         for (i = 0; i < 3; i++)
             FastVecAdd(&vars->trail[i + 1], &vars->trail[i], &step);
         vars->trail_timer = 2;
@@ -192,7 +193,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
 
                     if (i >= n)
                         goto searched;
-                    m = g_area_hit_targets[i];
+                    m = g_nearby_mobys_l00[i];
                     mode = &m->flags.h.mode;
                     if ((*mode & 0x1000) && m->oclass != 0xA7E && m != g_hero.moby) {
                         cls = m->cls;
@@ -209,10 +210,10 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         }
 
         qcopy(&saved, &self->pos);
-        vec_scale_to_length(&self->m[0], &vars->vel, 1.0f);
-        FastVecCross(&self->m[1], &self->m[0], &up);
+        vec_scale_to_length(self->m, &vars->vel, 1.0f);
+        FastVecCross(&self->m[1], self->m, &up);
         vec_scale_to_length(&self->m[1], &self->m[1], 1.0f);
-        FastVecCross(&self->m[2], &self->m[1], &self->m[0]);
+        FastVecCross(&self->m[2], &self->m[1], self->m);
         FastVecAdd(&self->pos, &self->pos, &vars->vel);
         life = vars->life;
         if (fast_dec_word_timer(&life) != 0) {
@@ -232,7 +233,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         off.v.w = 1.0f;
         off.v.y = 0.0f;
         off.v.z = 0.0f;
-        matrix_mul_vec3(&off, &off, &self->m[0]);
+        matrix_mul_vec3(&off, &off, self->m);
         FastVecAdd(&off, &off, &self->pos);
         vec_transform_or_copy(&off, &off);
         self->m[1].y = self->m[1].y * 0.5f;
@@ -243,23 +244,23 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         else
             hit = CollLine(&saved, &self->pos, 0x10, self, 0) != 0;
         if (hit) {
-            if (g_hit_l00_result != 0 && (g_hit_l00_result->oclass == MOBY_CLASS_MINITURRET || g_hit_l00_result->oclass == MOBY_CLASS_MEGATURRET))
+            if ((Collide *)g_collision_hit_l00.moby != 0 && (((Collide *)g_collision_hit_l00.moby)->oclass == MOBY_CLASS_MINITURRET || ((Collide *)g_collision_hit_l00.moby)->oclass == MOBY_CLASS_MEGATURRET))
                 hit = 0;
             if (hit) {
                 int n = coll_process_hit(1.0f, &self->pos, 0, self, 0);
                 int i;
 
                 for (i = 0; i < n; i++) {
-                    if (g_area_hit_targets[i]->flags.all & 0x500000000000ULL) {
+                    if (g_nearby_mobys_l00[i]->flags.all & 0x500000000000ULL) {
                         make_hit_descriptor(&info, self, 0x210000, vars->damage, vars);
                         info.hit.oclass = self->oclass;
                         info.hit.kind = 5;
                         info.hit.count = 3;
-                        QueueMobyImpact(g_area_hit_targets[i], &info);
-                        weapon_start_health_drain_pal(g_area_hit_targets[i], 0x40, self->b8);
+                        QueueMobyImpact(g_nearby_mobys_l00[i], &info);
+                        weapon_start_health_drain_pal(g_nearby_mobys_l00[i], 0x40, self->b8);
                     }
                 }
-                part_spawn_explosion_with_sparks_pal(self, g_collision_position, 1.0f, 13.0f, 0);
+                part_spawn_explosion_with_sparks_pal(self, g_collision_hit_l00.pushed.i, 1.0f, 13.0f, 0);
                 self->state = 2;
                 self->flags.h.mode |= 0x41;
             }
@@ -270,14 +271,14 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         vars->speed = vars->speed + (vars->accel * 1.44f);
 
         if (vars->target != 0) {
-            float *health = ((float *)moby_get_target_info(vars->target));
+            TargetInfo *health = ((float *)moby_get_target_info(vars->target));
             int n;
 
             moby_forward_position_call(vars->target, &info, 1);
-            if (health != 0 && g_hero_locked_flag == 0) {
-                FastVecScale(&info.v.b, &vars->target->m[2], health[4]);
+            if ((float *)health != 0 && g_spherical_world_l00 == 0) {
+                FastVecScale(&info.v.b, &vars->target->m[2], health->aim_height);
                 FastVecAdd(&info.v.b, &info.v.b, &vars->target->pos);
-            } else if (g_hero_locked_flag != 0) {
+            } else if (g_spherical_world_l00 != 0) {
                 moby_call_handler_on_inner_data(self, &info.v.direction);
                 vec_scale_to_length(&info.v.direction, &info.v.direction, 1.0f);
                 FastVecAdd(&info.v.b, &info.v.direction, &vars->target->pos);
@@ -292,9 +293,9 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
                 if (dist < 0.25f)
                     dist = 0.0f;
             }
-            n = g_hero_locked_flag;
+            n = g_spherical_world_l00;
             if (n == 0)
-                n = g_hero_action_blocked_flag;
+                n = g_hollow_world_l00;
             if (n == 0 && g_hero.magnet_mode == 0) {
                 info.v.b.y += FastSin(vars->wobble) * (dist * 0.749f < 0.749f ? dist * 0.749f : 0.749f);
                 info.v.b.x -= FastCos(vars->wobble) * (dist * 0.751f < 0.751f ? dist * 0.751f : 0.751f);
@@ -317,18 +318,18 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         vars->spark = spark;
         vars->wobble = FastAddRotations(vars->wobble, math_random_float_range(0.01f, 0.1f));
         vars->wobble_z = fast_subtract_rotations(vars->wobble_z, math_random_float_range(0.025f, 0.25f));
-        fast_trail = g_active_tether_object;
+        fast_trail = g_turret_target_moby_l00;
         trail_timer = vars->trail_timer;
         if (fast_trail != 0) {
             for (i = 3; i > 0; i--) {
                 qcopy(&vars->trail[i], &vars->trail[i - 1]);
                 vec_transform_or_copy(&vars->trail[i], &vars->trail[i]);
             }
-            qcopy(&vars->trail[0], &off);
+            qcopy(vars->trail, &off);
         } else if (fast_dec_word_timer(&trail_timer) != 0) {
             for (i = 3; i > 0; i--)
                 qcopy(&vars->trail[i], &vars->trail[i - 1]);
-            qcopy(&vars->trail[0], &off);
+            qcopy(vars->trail, &off);
             trail_timer = 2;
         }
         vars->trail_timer = trail_timer;

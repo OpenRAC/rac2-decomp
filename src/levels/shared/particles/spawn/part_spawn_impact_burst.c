@@ -18,9 +18,8 @@
 #define WEAPON_SLOT 12 /* the item that this shot comes from (assumed) */
 
 extern LightTemplate g_particle_packet_template;
-extern char g_camera_l00_position[];
-extern CameraSystem g_camera_l00_state;
-extern u8 *g_part_tex_l00_by_type[PARTICLE_FIREWORK + 1]; /* the pictures of each PARTICLE_* type */
+extern CameraSystem g_camera_l00;
+extern u8 *g_particle_texture_table_l00[PARTICLE_FIREWORK + 1]; /* the pictures of each PARTICLE_* type */
 
 extern Moby *part_spawn_spinning_debris(void *position, void *velocity, int life, int mode, int flag);
 extern Particle *part_spawn_bubble(void *position, void *velocity, float size, float surface_z);
@@ -45,9 +44,9 @@ void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
     int sound_index, sound_value, sound_kind;
 
     flash = g_particle_packet_template;
-    scale = 1.0f + IntToFloat(g_weapon_l00_table[g_item_slot_to_record[WEAPON_SLOT]].level != 0);
+    scale = 1.0f + IntToFloat(g_weapon_table_l00[g_item_slot_to_record[WEAPON_SLOT]].level != 0);
     FastVecScale(velocity, velocity, scale);
-    FastVecSub(&delta, g_camera_l00_position, moby->position);
+    FastVecSub(&delta, g_camera_l00.pos, moby->position);
     distance = FastVecLength(&delta);
     raised_moby = moby;
     lowered_moby = moby;
@@ -75,7 +74,7 @@ void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
             vec_scale_to_length(&shard, &shard, shard_scale * math_random_float_range(3.5f, 6.5f) * (1.0f / 60.0f));
             FastVecAdd(&shard, &shard, base_velocity);
             life = math_random_int_range(life_min, life_max);
-            weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[WEAPON_SLOT]];
+            weapon = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[WEAPON_SLOT]];
             part_spawn_spinning_debris(shard_moby->position, &shard, life, mode, weapon->level != 0);
         }
     }
@@ -190,13 +189,13 @@ void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
                     size = math_random_float_range(0.15f * PARTICLE_SIZE_ONE, 0.25f * PARTICLE_SIZE_ONE);
                     part_spawn_spark(&drift, &point, color, end_color, size,
                                      math_random_int_range(life_min, life_max), has_trail,
-                                     *g_part_tex_l00_by_type[PARTICLE_FIREWORK], blend, position_w);
+                                     *g_particle_texture_table_l00[PARTICLE_FIREWORK], blend, position_w);
                 }
             }
         }
     }
     {
-        CameraSystem *camera = &g_camera_l00_state;
+        CameraSystem *camera = (CameraSystem *)&g_camera_l00;
 
         if (distance < 20.0f) {
             camera->shake[0].amplitude = 0.4f - distance * 0.0175f;
@@ -204,8 +203,8 @@ void part_l00_spawn_impact_burst(Moby *moby, Vec4 *velocity, Vec4 *normal)
             camera->shake[0].amplitude = 0.050000012f; /* KEPT: the next float above 0.05f */
         }
     }
-    g_camera_l00_state.shake[0].frames = 25;
-    g_camera_l00_state.shake[0].frames_max = 0;
+    g_camera_l00.shake[0].frames = 25;
+    g_camera_l00.shake[0].frames_max = 0;
     moby_spawn_template_effect(&flash, moby->position, 0, 0);
     DeleteMoby(moby);
 }

@@ -7,27 +7,8 @@
 #include "structs/collision.h"
 
 /* The resident block, as far as hero_try_surface_push_response reads it. */
-typedef struct {
-    u8 pad000[0xF0];
-    float velocity[4];
-    u8 pad100[0x214 - 0x100];
-    short h214;
-    u8 pad216[0x34E - 0x216];
-    short h34E;
-    u8 pad350[0x1497 - 0x350];
-    u8 b1497;
-    u8 pad1498[0x2290 - 0x1498];
-    int i2290;
-    int i2294;
-    u8 pad2298[4];
-    int i229C;
-    u8 pad22a0[0x22B4 - 0x22A0];
-    u8 b22B4;
-    u8 pad22b5[0x24B8 - 0x22B5];
-    float f24B8;
-} ResidentState_9F00;
 
-extern CollisionHit g_collision_result;
+extern CollisionHit g_collision_hit_l00;
 
 extern void hero_scale_saved_vectors(float);
 
@@ -36,16 +17,16 @@ void hero_try_surface_push_response(float amount, float minimum)
 {
     /* The resident block is viewed from three symbols (velocity, block, hero). */
     char *vel = g_hero.motion.velocity;
-    ResidentState_9F00 *state;
-    ResidentState_9F00 *hero;
+    Hero *state;
+    Hero *hero;
     float push[4], probe[4];
     char *origin;
     float enabled;
 
     if (cam_get_view_space_vector_length(vel) == 0.0f)
         return;
-    state = (ResidentState_9F00 *)((unsigned)vel - 0xF0);
-    if (0.5f < state->f24B8 && state->i229C != 6 && state->h214 == 0 && state->b1497 == 0)
+    state = (Hero *)((unsigned)vel - 0xF0);
+    if (0.5f < state->stick_magnitude && state->state.control_mode != 6 && state->carried_timer == 0 && state->on_magnet_ground == 0)
         return;
     if (g_hero.air_frames != 0)
         return;
@@ -63,13 +44,13 @@ void hero_try_surface_push_response(float amount, float minimum)
     FastVecAdd(push, push, origin);
     qcopy(probe, push);
     cam_offset_point_in_view_space(push, push, 0.3f);
-    hero = (ResidentState_9F00 *)(origin - 0x80);
-    cam_offset_point_in_view_space(probe, probe, hero->b22B4 == 2 ? -0.7f : -0.35f);
+    hero = (Hero *)(origin - 0x80);
+    cam_offset_point_in_view_space(probe, probe, hero->vehicle_mode == 2 ? -0.7f : -0.35f);
 
     enabled = 1.0f;
-    if (CollLine(push, probe, 4, hero->i2290, 0)) {
-        if (g_collision_result.surface > 0 &&
-            cam_get_view_space_angle(g_collision_result.normal.f) <= DEG(50))
+    if (CollLine(push, probe, 4, (int)hero->moby, 0)) {
+        if (g_collision_hit_l00.surface > 0 &&
+            cam_get_view_space_angle(g_collision_hit_l00.normal.f) <= DEG(50))
             enabled = 0.0f;
     }
     if (enabled != 0.0f)

@@ -37,8 +37,8 @@ extern s32 g_beam_rgba_a_alpha __attribute__((sda));
 extern s32 g_beam_rgba_b_alpha __attribute__((sda));
 extern s32 g_beam_rgba_c_alpha __attribute__((sda));
 extern float g_beam_l23_spin_degrees __attribute__((sda));
-extern s32 g_beam_l23_quad_texture_a __attribute__((sda));
-extern s32 g_beam_l23_quad_texture_b __attribute__((sda));
+extern s32 g_blast_glow_param_a_l23 __attribute__((sda));
+extern s32 g_blast_glow_param_b_l23 __attribute__((sda));
 extern s32 g_beam_rgba_d_red __attribute__((sda));
 extern s32 g_beam_rgba_d_green __attribute__((sda));
 extern s32 g_beam_rgba_d_blue __attribute__((sda));
@@ -53,15 +53,10 @@ extern s32 g_beam_rgba_f_blue __attribute__((sda));
 extern s32 g_beam_rgba_g_red __attribute__((sda));
 extern s32 g_beam_rgba_g_green __attribute__((sda));
 extern s32 g_beam_rgba_g_blue __attribute__((sda));
-extern s32 g_beam_rgba_h_red __attribute__((sda));
-extern s32 g_beam_rgba_h_green __attribute__((sda));
-extern s32 g_beam_rgba_h_blue __attribute__((sda));
 extern float g_beam_l23_base_length_a __attribute__((sda));
 extern float g_beam_l23_base_length_b __attribute__((sda));
 extern float g_beam_base_length_c __attribute__((nosda));
-extern float g_camera_l23_position[];
-
-extern void gfx_init_quad_packet_block_copy(WorldQuad *);
+extern float g_camera_eye_l23[];
 
 /* Same body as gfx_l23_draw_glowing_beam, with this function's own callees. */
 extern void ref_L12_00408368_00(WorldQuad *);
@@ -88,7 +83,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
 
     vars = obj->pvars;
     ref_L12_00408368_00(&q);
-    gfx_init_quad_packet_state(&q, g_beam_l23_quad_texture_a, 1, 0x80);
+    gfx_init_quad_packet_state(&q, g_blast_glow_param_a_l23, 1, 0x80);
     q.colors[1] = g_beam_rgba_d_alpha << 24;
     q.colors[1] |= g_beam_rgba_d_blue << 16;
     q.colors[1] |= g_beam_rgba_d_green << 8;
@@ -122,7 +117,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     if (vars->scroll >= 4.0f) {
         vars->scroll -= 4.0f;
     }
-    FastVecSub(rel, obj->position, g_camera_l23_position);
+    FastVecSub(rel, obj->position, g_camera_eye_l23);
     vec_scale_to_length(axis, vars->dir, -D_len);
     FastVecAdd(tip, obj->position, axis);
     FastVecCross(side, rel, axis);
@@ -166,7 +161,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
         q.uv[j][1] += 0.5f;
     }
     vars->spin = FastAddRotations(vars->spin, g_beam_l23_spin_degrees * DEG(1));
-    gfx_init_quad_packet_state(&q, g_beam_l23_quad_texture_b, 1, 0x80);
+    gfx_init_quad_packet_state(&q, g_blast_glow_param_b_l23, 1, 0x80);
     q.clamp = GS_CLAMP_EDGE;
 
     q.colors[1] = g_beam_rgba_a_alpha << 24;

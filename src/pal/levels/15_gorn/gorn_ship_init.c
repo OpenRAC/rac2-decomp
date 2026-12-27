@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pvars/gorn_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,51 +13,23 @@
 #include "structs/flight_motion.h"
 #include "game/particles.h"
 #include "structs/camera.h"
+#include "structs/lightning_bolt.h"
 
 extern void moby_set_record_callback(int, void *);
 
 /* Measured prefixes with integer/float views of the same game records. */
-typedef union { float f[0x660 / 4]; int i[0x660 / 4]; } GornState;
 typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0x80]; } GornOwnerFields;
-
-extern char g_camera_l15_position[];
-
-extern void DrawPath(char *, int, int, int, float, int);
-
-extern char *g_path_l15_table[];
-extern void gorn_path_mover_init(char *);
-extern void path_start_following(void);
 
 /* ---- shared declarations ---- */
 
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
 extern void level_set_object_state_field(int arg0, int value);
-extern void gfx_draw_scrolling_grid_if_enabled(void);
-extern void backdrop_update_effects(void);
-extern void backdrop_draw_fade_layers(void);
-
-extern void DrawGornRibbon(void *, int, int, float, float, float, int, int, int);
-extern short g_screen_adjust_offsets[];
-extern char g_part_channel_points[];
 
 extern void gorn_ship_init_pal(Moby *);
-extern void gorn_ship_update_flight(void *, int);
-extern void ResetGroupToPathStart(void);
-extern void gorn_ship_spawn_damage_effects(void *);
 
-extern s32 g_ship_damage_effect_count[] __attribute__((sda));
 extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
 extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
-extern u8 g_ship_sound_slots[];
-extern void *CreateEnergyStrip(void *a, void *b, s32 c, s32 d, f32 e, f32 f, f32 g, f32 h, s32 i, s32 j, s32 k, s32 l);
-extern void gorn_part_spawn_puff(char *object, int a1, int joint, float radius);
 /* The particle helper has a different catalogue body in PAL. */
-extern void ref_L15_00434D28_00(char *object, int joint, int unused, float radius);
-
-extern CameraSystem g_camera_l15_state;
-extern unsigned char *g_particle_l15_byte_ptr;
-extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
-                                   void *, int, void *, int, int);
 
 /* First-time setup of the Gorn ship: health, joint offsets and the eight manipulators on its parts. */
 void gorn_ship_init_pal(Moby *object)
@@ -158,20 +131,8 @@ void gorn_ship_init_pal(Moby *object)
     moby_set_record_callback((int)object, (void *)1);
 }
 
-extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, float,
-                              int, int, int);
-
-extern int g_tether_l15_active[] __attribute__((sda));
-extern unsigned char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-
 /* The level's id lists: the number of groups, the table of the groups' lists (part_a pointer, read
    through $gp in part_a branch delay slot and as part_a bare lui/lw elsewhere: `sda` arrays of unknown size
    give that), the base of the 64-byte records of the first walk, the base of the 32-byte records
    of the second, and the table that maps part_a motion's byte at +0x1D to part_a class. */
-extern int g_gorn_group_count[] __attribute__((sda));
-extern unsigned short **g_gorn_group_paths[] __attribute__((sda));
-extern unsigned char *g_gorn_group_record_base[] __attribute__((sda));
-extern unsigned char *g_gorn_aim_record_base[] __attribute__((sda));
-extern short g_gorn_group_class_table[];
 
-extern void level_set_record_payload_by_key(void *, int, int, void *);

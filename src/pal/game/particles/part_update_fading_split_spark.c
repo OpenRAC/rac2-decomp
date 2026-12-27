@@ -29,7 +29,7 @@ void part_update_fading_split_spark_pal(FadeSplitParticle *m) {
         r = m->fC * PER_SEC_SQ(0.004f);
         m->fC *= 0.8f;
         nr = -r;
-        FastVecScale((char *)&v, (char *)e, math_random_float_range(0.5f, 0.7f));
+        FastVecScale((char *)&v, e, math_random_float_range(0.5f, 0.7f));
         p.f[0] = m->pos.f[0] + math_random_float_range(nr, r);
         p.f[1] = m->pos.f[1] + math_random_float_range(nr, r);
         p.f[2] = m->pos.f[2] + math_random_float_range(nr, r);
@@ -41,7 +41,7 @@ void part_update_fading_split_spark_pal(FadeSplitParticle *m) {
             n->hA = 2;
             n->fC = m->fC;
         }
-        FastVecScale((char *)e, (char *)e, math_random_float_range(0.5f, 0.7f));
+        FastVecScale(e, e, math_random_float_range(0.5f, 0.7f));
         e->v.f[0] += math_random_float_range(-e->v.f[0] * 0.2f, e->v.f[0] * 0.2f);
         e->v.f[1] += math_random_float_range(-e->v.f[1] * 0.2f, e->v.f[1] * 0.2f);
         e->v.f[2] += math_random_float_range(-e->v.f[2] * 0.2f, 0.0f);
@@ -52,7 +52,7 @@ void part_update_fading_split_spark_pal(FadeSplitParticle *m) {
     tab = g_part_tex_smoke_table;
     { int index = m->b2 - tab[0];
     m->b2 = tab[(m->hA + e->h16 + index) & 7]; }
-    FastVecAdd((char *)&v, (char *)&m->pos, (char *)e);
+    FastVecAdd((char *)&v, (char *)&m->pos, e);
     hit = 0;
     if (e->h14 > 2) {
         FastVecSub(&p, &m->pos, e);

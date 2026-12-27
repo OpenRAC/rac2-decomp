@@ -14,7 +14,7 @@ typedef struct {
 
 
 extern int g_oozla_intro_timer MACRO_ADDR;
-extern float g_breakable_alpha_check_a, g_breakable_alpha_check_b;
+extern float g_draw_frame_time_ratio_l01, g_frame_time_scale_l01;
 extern int g_breakable_count MACRO_ADDR;
 extern int g_breakable_active_limit MACRO_ADDR;
 extern void part_l01_spawn_ring_of_sparks(void *, int, float, float, float, float);
@@ -39,7 +39,7 @@ void breakable_l01_object_update(Moby *moby)
         moby->hit_slot = 255;
         break;
     case 2:
-        if (moby->in_view && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f &&
+        if (moby->in_view && g_draw_frame_time_ratio_l01 < 0.9f && g_frame_time_scale_l01 < 0.9f &&
             g_breakable_count < g_breakable_active_limit)
             part_l01_spawn_ring_of_sparks(moby, 15, 1.5f, 6.5f, 1.5f, PER_SEC(4));
         else

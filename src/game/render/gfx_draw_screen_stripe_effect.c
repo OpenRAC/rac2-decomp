@@ -10,8 +10,6 @@
  * symbol aliases or assembly devices are included. RAC2 retail supplies the
  * actual fields, descriptor extents, argument banks and packet constants.
  */
-extern int g_screen_offset_x;
-extern int g_screen_offset_y;
 /* Adapted control-flow reference: src/rendering/draw_screen_effect.c.
  * Local changes: actual RAC2 viewport array, real pointer and observed 0x30-byte
  * settings prefix; canonical helpers, no aliases or undersized SDA object.
@@ -44,7 +42,7 @@ void gfx_draw_screen_stripe_effect(void)
     if (background_alpha != 0)
         VU1_addGSregister(GS_REG_ALPHA, background_alpha & 0xFF000000FFULL);
     background_color = g_screen_stripe_settings->background;
-    if (background_color & 0xFF000000u)
+    if (background_color & 0xFF000000)
         gfx_draw_colored_rectangle(0, height, 0, g_screen_adjust_offsets.width, (unsigned long)background_color);
     if (height > 0) {
         do {
@@ -52,7 +50,7 @@ void gfx_draw_screen_stripe_effect(void)
             if (first_alpha != 0)
                 VU1_addGSregister(GS_REG_ALPHA, first_alpha & 0xFF000000FFULL);
             first_color = g_screen_stripe_settings->first_color;
-            if (first_color & 0xFF000000u)
+            if (first_color & 0xFF000000)
                 gfx_draw_colored_rectangle(line,
                     line + g_screen_stripe_settings->first_step < height - 1
                         ? line + g_screen_stripe_settings->first_step : height - 1,
@@ -62,7 +60,7 @@ void gfx_draw_screen_stripe_effect(void)
             if (second_alpha != 0)
                 VU1_addGSregister(GS_REG_ALPHA, second_alpha & 0xFF000000FFULL);
             second_color = g_screen_stripe_settings->second_color;
-            if (second_color & 0xFF000000u)
+            if (second_color & 0xFF000000)
                 gfx_draw_colored_rectangle(line,
                     line + g_screen_stripe_settings->second_step < height - 1
                         ? line + g_screen_stripe_settings->second_step : height - 1,

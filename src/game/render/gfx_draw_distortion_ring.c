@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -15,7 +16,7 @@ typedef struct GfxDraw3Vars {
 /* The 144-byte quad packet draw_world_quad draws: four vertices, their colours,
    their UVs and four GS words. */
 
-extern Vec4 g_camera_eye_state;
+extern CameraSystem g_camera;
 extern int g_distortion_ring_bits_base __attribute__((sda));
 extern int g_distortion_ring_bits_mid_a __attribute__((sda));
 extern int g_distortion_ring_bits_mid_b __attribute__((sda));
@@ -30,7 +31,7 @@ extern short g_distortion_ring_faces[][4][2];
 extern Vec4 g_distortion_ring_vertices[];
 extern float g_random_angle_pairs[][2];
 
-/* Draws the object's ring facing the camera (g_camera_eye_state), scaled by its
+/* Draws the object's ring facing the camera (g_camera_eye), scaled by its
    state's size, with each corner's UV taken from its screen position and
    pushed along a rotating angle; the push weakens as the size nears
    g_distortion_ring_duration. Then advances every angle. */
@@ -49,7 +50,7 @@ void gfx_draw_distortion_ring(Moby *moby)
     up.q = 0;
     up.f[2] = 1.0f;
     packet.tex0 = GetEffectTextureDescriptor(g_distortion_ring_texture_id);
-    packet.tex1 = 0xFF9000000260LL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     gs_flags = (long long)g_distortion_ring_bits_base;
     gs_flags |= (long long)g_distortion_ring_bits_mid_a << 2;
     gs_flags |= (long long)g_distortion_ring_bits_mid_b << 4;
@@ -57,7 +58,7 @@ void gfx_draw_distortion_ring(Moby *moby)
     gs_flags |= (long long)g_distortion_ring_bits_high << 32;
     packet.alpha = gs_flags;
     packet.clamp = GS_CLAMP_REPEAT;
-    FastVecSub(matrix, &g_camera_eye_state, moby->position);
+    FastVecSub(matrix, g_camera.pos, moby->position);
     vec_scale_to_length(matrix, matrix, 1.0f);
     FastVecCross(&matrix[1], matrix, &up);
     vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);

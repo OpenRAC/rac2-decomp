@@ -27,11 +27,11 @@ void trigger_slot_burst_update(Moby *object)
         {
             VoicePoolRow *active = VOICE_ROW(state->sound);
             if ((u8 *)active->voice.moby != object || !active->voice.state)
-                state->sound = PlayMobySound(1, 4, (char *)object);
+                state->sound = PlayMobySound(1, 4, object);
         }
         object->rot[2] = FastAddRotations(object->rot[2], state->spin_speed * DEG_PER_SEC(1));
         if (moby_get_hit(object, 0x4010000, 0) && state->unbreakable == 0) {
-            PlayMobySound(0, 0, (char *)object);
+            PlayMobySound(0, 0, object);
             moby_set_state(object, 2, -1);
             slot = state->sound;
             if (slot != -1) {
@@ -49,7 +49,7 @@ void trigger_slot_burst_update(Moby *object)
         offset.q = 0;
         offset.f[0] = -PER_SEC(7);
         matrix_mul_vec3(&offset, &offset, object->rot_rows);
-        part_spawn_masked_debris((char *)object, 31, &offset, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+        part_spawn_masked_debris(object, 31, &offset, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         DeleteMoby(object);
         break;
     }

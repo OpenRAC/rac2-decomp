@@ -17,7 +17,6 @@ extern float g_ridden_vehicle_probe_lift __attribute__((sda));
 extern float g_ridden_vehicle_probe_radius __attribute__((sda));
 extern float g_vehicle_gravity_direction[4] __attribute__((sda));
 extern int g_vehicle_probe_skip;
-extern float g_coll_hit_point[4];
 extern CollisionHit g_collision_hit;
 
 /* Casts 32 rays over a quarter turn about the row at +0xE0, in the direction
@@ -53,7 +52,7 @@ void SweepMobyArcProbe(Moby *object)
     if (speed < threshold) return;
     {
         Moby *self;
-        char *moby = object;
+        Moby *moby = object;
 
         settings = g_vehicle_sweep_settings;
         self = moby;
@@ -68,7 +67,7 @@ void SweepMobyArcProbe(Moby *object)
         vec_scale_to_length(base, g_vehicle_gravity_direction, drop);
         FastVecAdd(base, base, self->position);
         if (!g_vehicle_probe_skip && coll_process_triangles(base, g_ridden_vehicle_probe_radius)) {
-            FastVecSub(axis, g_coll_hit_point, base);
+            FastVecSub(axis, g_collision_hit.pushed.f, base);
             FastVecAdd(self->position, axis, self->position);
         }
         for (i = 0; i < 32; i++) {
@@ -108,7 +107,7 @@ void SweepMobyArcProbe(Moby *object)
                 vec_scale_to_length(normal, normal, one);
                 FastVecSub(correction, g_collision_hit.point.f, endpoint);
                 FastVecAdd(sum, sum, correction);
-                other = (char *)g_collision_hit.moby;
+                other = g_collision_hit.moby;
                 if (other) {
                     info = other->pclass;
                     if (info->type == 5) {

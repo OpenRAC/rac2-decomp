@@ -14,7 +14,7 @@ void moby_show_with_linked_parts(Moby *moby)
     moby_class = moby->pclass;
     moby->collision = moby_class->collision;
     moby->flags &= ~MOBY_HIDDEN;
-    part_slot = (char **)(((char *)moby->pvars) + 0x14);
+    part_slot = (char **)((moby->pvars) + 0x14);
     moby->in_view = 1;
     for (i = 0; i < 3; i++) {
         if (*part_slot != 0) {

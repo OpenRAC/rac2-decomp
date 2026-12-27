@@ -46,12 +46,12 @@ void sliding_l11_gate_update_pal(Moby *self) {
         state->child_1C->flags |= 0x41;
         state->child_1C->update_dist = self->update_dist;
         state->child_1C->draw_dist = 0;
-        moby_transform_joint_to_world(self, 0, (char *)position);
+        moby_transform_joint_to_world(self, 0, position);
         matrix_mul_vec3(transformed, g_l11_gate_local_offset, self->rot_rows);
         FastVecAdd(position, transformed, position);
         {
-            char *child = (void *)state->child_1C;
-            qcopy(child + 0x10, position);
+            Moby *child = state->child_1C;
+            qcopy(child->position, position);
             refresh_moby_spatial_bounds(child);
         }
         {
@@ -66,7 +66,7 @@ void sliding_l11_gate_update_pal(Moby *self) {
             } while (count < 3);
         }
         mat_normalize_columns(state->child_1C->rot_rows);
-        refresh_moby_spatial_bounds_from_basis((void *)state->child_1C);
+        refresh_moby_spatial_bounds_from_basis(state->child_1C);
         state->child_1C->flags |= 6;
         break;
     case 1:
@@ -122,26 +122,26 @@ void sliding_l11_gate_update_pal(Moby *self) {
         break;
     }
     if ((void *)state->child_1C && ((Moby *)self)->anim_speed != 0.0f) {
-        moby_transform_joint_to_world(self, 0, (char *)updated);
+        moby_transform_joint_to_world(self, 0, updated);
         matrix_mul_vec3(position, g_l11_gate_local_offset, self->rot_rows);
         FastVecAdd(updated, position, updated);
         {
-            char *child = (void *)state->child_1C;
-            qcopy(child + 0x10, updated);
+            Moby *child = state->child_1C;
+            qcopy(child->position, updated);
             refresh_moby_spatial_bounds(child);
         }
         {
-        char *childMatrix = (void *)state->child_1C;
+        Moby *childMatrix = state->child_1C;
         source = (VecQuad *)self->rot_rows;
-        destination = (VecQuad *)(childMatrix + 0xC0);
+        destination = (VecQuad *)childMatrix->rot_rows[0];
         for (i = 0; i < 3; i++) {
             *destination = *source;
             source++;
             destination++;
         }
-        mat_normalize_columns(childMatrix + 0xC0);
+        mat_normalize_columns(childMatrix->rot_rows[0]);
         }
-        refresh_moby_spatial_bounds_from_basis((void *)state->child_1C);
+        refresh_moby_spatial_bounds_from_basis(state->child_1C);
         state->child_1C->flags |= 6;
     }
 }

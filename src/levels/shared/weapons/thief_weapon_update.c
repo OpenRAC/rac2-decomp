@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/charge_boots_pickup.h"
 #include "pvars/trigger_linked_records.h"
@@ -27,7 +28,7 @@ void thief_weapon_update(Moby *self)
 
     if (self->state == 1) {
         ApproachValue(vars, 1.0f, vars->phase[1]);
-        gfx_add_draw_callback_first((void *)part_emit_colored_burst, self);
+        gfx_add_draw_callback_first(part_emit_colored_burst, self);
         if (fast_dec_word_timer((char *)vars + 8) != 0) {
             moby_set_state(self, 0, -1);
         }
@@ -39,9 +40,9 @@ void moby_l00_update_empty_4(void)
 {
 }
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
-/* Fifteen times over: take the angle of the constant vector at g_camera_l00_position and the point,
+/* Fifteen times over: take the angle of the constant vector at g_camera_eye_l00 and the point,
    build a direction from a random step and a random magnitude, jitter the point by a random
    small amount on each axis and hand the result to the spawn helper with 210000.0f, 500.0f,
    1.0f, 0.0f and 0.0f; the original game role is unknown. */
@@ -59,7 +60,7 @@ void part_l00_spawn_spark_spray_2(float *pos)
     int id;
     int i;
 
-    FastVecSub((char *)v, g_camera_l00_position, (char *)pos);
+    FastVecSub(v, g_camera_l00.pos, pos);
     ang = fast_arc_tan(v[0], v[1]);
 
     for (i = 14; i >= 0; i--) {
@@ -87,7 +88,7 @@ void timed_draw_object_update(Moby *self)
     if (fast_dec_word_timer(self->pvars) != 0) {
         DeleteMoby(self);
     } else {
-        func_2E6EF8((void *)spark_trail_draw_ribbon_wide, self);
+        func_2E6EF8(spark_trail_draw_ribbon_wide, self);
     }
 }
 
@@ -95,8 +96,8 @@ void timed_draw_object_update(Moby *self)
    pointer, the last one with its sign bit set) and the base of those records; both are read
    bare (`lui`/`lw`), the table's first read of each list in a branch delay slot, where the
    assembler gives it the $gp form. */
-extern unsigned short **g_level_reloc_record __attribute__((sda));
-extern unsigned char *g_tie_table __attribute__((sda));
+extern unsigned short **g_instance_groups __attribute__((sda));
+extern unsigned char *g_tie_table_l00 __attribute__((sda));
 
 /* Applies OP to the flag byte at +0x1E of every record of the 14 id lists named by the first 14
    words of the object's state (-1: no list). */
@@ -104,9 +105,9 @@ extern unsigned char *g_tie_table __attribute__((sda));
     for (i = 0; i < 14; i++) {                                                          \
         id = *(int *)(priv + (i << 2));                                                 \
         if (id != -1) {                                                                 \
-            for (p = g_level_reloc_record[id];                                                \
-                 p != 0 && ((short)p[-1] >= 0 || p == g_level_reloc_record[id]); p++) {       \
-                e = g_tie_table + ((*p & 0x7FFF) << 5);                              \
+            for (p = D_L00_001A9014[id];                                                \
+                 p != 0 && ((short)p[-1] >= 0 || p == D_L00_001A9014[id]); p++) {       \
+                e = D_L00_001B2514 + ((*p & 0x7FFF) << 5);                              \
                 if (e == 0)                                                             \
                     break;                                                              \
                 e[0x1E] op;                                                             \
@@ -116,7 +117,7 @@ extern unsigned char *g_tie_table __attribute__((sda));
 
 /* A three-state switch on the object's state byte (+0x20) over its private state (+0x68), whose
    words at +0x38 and +0x3C are two optional trigger ids (-1: none) tested against the resident
-   g_camera_l00_position by IsPointInCuboid and coll_point_inside_region. State 0: with no trigger at all it
+   g_camera_eye_l00 by IsPointInCuboid and coll_point_inside_region. State 0: with no trigger at all it
    hands the object to DeleteMoby and returns; otherwise it stamps +0x30 with 0xFF and moves to
    state 1. State 1: once a trigger holds it sets bit 2 of the flag byte of every listed record
    (MARK_LISTS) and moves to state 2. State 2: while a trigger holds the bit is set again; when
@@ -143,15 +144,15 @@ void trigger_linked_records_update(Moby *self)
         self->state = 1;
         break;
     case 1:
-        if ((((TriggerLinkedRecordsVars *)priv)->cuboid_index != -1 && IsPointInCuboid(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->cuboid_index)) ||
-            (((TriggerLinkedRecordsVars *)priv)->cuboid != -1 && coll_point_inside_region(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->cuboid))) {
+        if ((((TriggerLinkedRecordsVars *)priv)->cuboid_index != -1 && IsPointInCuboid((char *)g_camera_l00.pos, ((TriggerLinkedRecordsVars *)priv)->cuboid_index)) ||
+            (((TriggerLinkedRecordsVars *)priv)->cuboid != -1 && coll_point_inside_region((char *)g_camera_l00.pos, ((TriggerLinkedRecordsVars *)priv)->cuboid))) {
             MARK_LISTS(|= 4)
             self->state = 2;
         }
         break;
     case 2:
-        if ((((TriggerLinkedRecordsVars *)priv)->cuboid_index == -1 || IsPointInCuboid(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->cuboid_index) == 0) &&
-            (((TriggerLinkedRecordsVars *)priv)->cuboid == -1 || coll_point_inside_region(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->cuboid) == 0)) {
+        if ((((TriggerLinkedRecordsVars *)priv)->cuboid_index == -1 || IsPointInCuboid((char *)g_camera_l00.pos, ((TriggerLinkedRecordsVars *)priv)->cuboid_index) == 0) &&
+            (((TriggerLinkedRecordsVars *)priv)->cuboid == -1 || coll_point_inside_region((char *)g_camera_l00.pos, ((TriggerLinkedRecordsVars *)priv)->cuboid) == 0)) {
             MARK_LISTS(&= 0xFB)
             self->state = 1;
         } else {
@@ -175,7 +176,7 @@ int bouncer_spawn_debris(Moby *owner, int position, int velocity)
     return debris;
 }
 
-extern char *SpawnSpinningSparkParticle(char *, float, float, float, int, char *, float, unsigned int, int);
+extern Particle *SpawnSpinningSparkParticle(char *, float, float, float, int, char *, float, unsigned int, int);
 extern char *moby_spawn_template_effect(void *, void *, void *, void *);
 extern char g_muzzle_spark_burst_template[];
 
@@ -200,7 +201,7 @@ void part_spawn_muzzle_spark_burst(void *shooter, void *position, void *directio
         math_random_int_below(2);
         radius = math_random_float_range(70000.0f, 150000.0f);
         shade = math_random_int_range(10, 127);
-        shadeMid = (shade << 8) | 0x7f000000U;
+        shadeMid = (shade << 8) | 0x7f000000;
         shadeHigh = (shade << 16) | shadeMid;
         shade = shadeHigh | shade;
         vec_random_direction(local, 0.000016666669f,

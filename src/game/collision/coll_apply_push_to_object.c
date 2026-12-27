@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,11 +7,6 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-
-
-#ifndef RAC2_T_V4_002AD6F0
-#define RAC2_T_V4_002AD6F0
-#endif
 
 typedef struct { char pad[64]; } Matrix64;
 
@@ -30,12 +26,12 @@ int coll_apply_push_to_object(Moby *rider, Moby *carrier, char *local_position, 
     char carrier_matrix[64];
     char local_matrix[64];
     char carry[16];
-    char *info;
+    MobyRide *info;
 
     info = moby_get_ride(carrier);
     if (info == 0)
         return 0;
-    if (*(int *)(info + 0x3C) & 0x40)
+    if (info->flags & 0x40)
         euler_to_matrix(carrier_matrix, carrier->rot);
     else
         copy_matrix_rotation(carrier_matrix, carrier->rot_rows);
@@ -44,15 +40,15 @@ int coll_apply_push_to_object(Moby *rider, Moby *carrier, char *local_position, 
     euler_to_matrix(local_matrix, local_rotation);
     multiply_matrix(local_matrix, carrier_matrix, local_matrix);
     mat_get_euler_angles(local_matrix, out_rotation);
-    if (*(int *)(info + 0x3C) & 4) {
-        FastVecAdd(out_position, out_position, info + 16);
+    if (info->flags & 4) {
+        FastVecAdd(out_position, out_position, info->step);
         moby_get_attachment_rotation_angles(rider, carrier, out_position, out_rotation, local_position, local_rotation);
         return 1;
     }
     if (rider == g_hero.moby)
         return 1;
     if ((unsigned char)(char)rider->class_slot < (unsigned char)carrier->class_slot) {
-        qcopy(carry, info + 16);
+        qcopy(carry, info->step);
         vec_clamp_length(carry, 1.0f);
         FastVecAdd(out_position, out_position, carry);
     }
@@ -67,11 +63,11 @@ void moby_ride_from_poses(void *info, void *movement, void *old_rotation, void *
     Matrix64 old_matrix, old_inverse, new_matrix, delta_matrix;
     VecQuad *field;
 
-    euler_to_matrix((char *)&old_matrix, (char *)old_rotation);
+    euler_to_matrix((char *)&old_matrix, old_rotation);
     matrix_from_basis_rows((char *)&old_inverse, (char *)&old_matrix);
-    euler_to_matrix((char *)&new_matrix, (char *)rotation);
+    euler_to_matrix((char *)&new_matrix, rotation);
     multiply_matrix((char *)&delta_matrix, (char *)&old_inverse, (char *)&new_matrix);
-    mat_get_euler_angles((char *)&delta_matrix, (char *)info);
+    mat_get_euler_angles((char *)&delta_matrix, info);
     if (*(int *)((char *)info + 0x3C) & 2) {
         field = (VecQuad *)((char *)info + 0x20);
         *field = *(VecQuad *)old_rotation;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
@@ -13,7 +14,7 @@ extern void moby_update_ground_probe(char *);
 extern float coll_find_ground_height_floor(void *, float, float, float);
 extern void *puff_spawn_linked_child(void *);
 extern void STUB_printf(void *, int, int, int);
-extern int *g_path_list_table[];
+extern LevelPath *g_paths_l08[];
 extern char g_str_hover_init_debug[];
 
 /* Fills the 0x68 context with its timing and animation defaults, sets the record's height from
@@ -41,7 +42,7 @@ void hover_init_defaults(Moby *moby) {
     vec_copy(probe, moby->position);
     floor_height = coll_point_depth_in_volumes(probe, vars->plane_list_index_1D8, vars->corner_box_index, vars->face_box_index_1DC, -1);
     if (floor_height > 0.0f) vars->wake_range = FloatToInt(floor_height + 2.0f);
-    if (vars->patrol_path != -1) path_l01_compute_segment_lengths(g_path_list_table[vars->patrol_path]);
+    if (vars->patrol_path != -1) path_l01_compute_segment_lengths((int *)g_paths_l08[vars->patrol_path]);
     vars->reaction.state = 5;
     vars->reaction.behavior = -1;
     vars->reaction.small_anim = 8;

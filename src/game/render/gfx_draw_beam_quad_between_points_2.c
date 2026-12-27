@@ -29,8 +29,8 @@ void gfx_draw_beam_quad_between_points_2(Moby *obj)
     p1 = vars + 0x310;
     p0 = vars + 0x300;
     quad.axis = 0;
-    quad.packet.tex1 = 0x0000ff9000000260UL;
-    quad.packet.alpha = 0x0000008000000048UL;
+    quad.packet.tex1 = GS_TEX1_SMOOTH;
+    quad.packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     quad.packet.clamp = GS_CLAMP_REPEAT;
     quad.packet.colors[1] = 0x1F7F7F7F;
     quad.packet.colors[0] = 0x1F7F7F7F;

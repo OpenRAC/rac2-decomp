@@ -5,7 +5,7 @@
 
 /*
  * The parts of the camera state that effects use. Each level has its own name for it; SpawnExplosion
- * reads the same offsets from g_active_camera.
+ * reads the same offsets from g_camera.
  *
  * KEPT: there are four lengths of the same record, because the compiler writes the size of an
  * extern into its output. CameraState is the longest.

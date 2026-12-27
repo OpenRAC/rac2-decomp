@@ -58,7 +58,7 @@ extern void initialize_moby_animation_blend(struct Moby *source, void *state, in
 extern int list_is_key_missing(int key);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void manipulator_free(unsigned int index);
-extern void *manipulator_get(int index);
+extern struct Manipulator *manipulator_get(int index);
 extern int moby_aim_at_target_offset(struct Moby *object, void *target);
 extern int moby_aim_move_record_at_target(struct Moby *moby, void *target_position, float horizontal_speed,
     float gravity);
@@ -103,18 +103,18 @@ extern float moby_get_anim_value(struct Moby *moby);
 extern int moby_get_attachment_rotation_angles(void *, struct Moby *platform, void *world_position,
     void *world_angles, void *local_position, void *local_angles);
 extern int moby_get_busy_flag(struct Moby *moby);
-extern void *moby_get_controller(struct Moby *moby);
+extern struct MoveController *moby_get_controller(struct Moby *moby);
 extern u32 moby_get_count_in_state_two(struct Moby *moby);
 extern int moby_get_current_variant_index(void);
 extern void moby_get_facing_direction(void *object, void *destination);
-extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
-extern void *moby_get_hit_reaction(struct Moby *moby);
-extern void *moby_get_motion_data(struct Moby *);
+extern struct Impact *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern struct HitReaction *moby_get_hit_reaction(struct Moby *moby);
+extern struct FlightMotion *moby_get_motion_data(struct Moby *);
 extern struct Moby *moby_get_or_find_target(void *, void *, float, float, float, float, float, int);
-extern void *moby_get_ride(struct Moby *moby);
+extern struct MobyRide *moby_get_ride(struct Moby *moby);
 extern float moby_get_state_progress(struct Moby *moby);
-extern void *moby_get_target_info(struct Moby *moby);
-extern void *moby_get_vars_word_18(struct Moby *object);
+extern struct TargetInfo *moby_get_target_info(struct Moby *moby);
+extern struct MoveController *moby_get_vars_word_18(struct Moby *object);
 extern int moby_handle_request_slot_state(int index);
 extern int moby_has_free_child_slot_state2(struct Moby *moby);
 extern void moby_init_child_from_parent(struct Moby *child, struct Moby *parent);

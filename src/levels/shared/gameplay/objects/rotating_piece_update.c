@@ -34,15 +34,15 @@ void rotating_piece_update(Moby *object) {
         if (child) {
             child->update_dist = object->update_dist;
             {
-                ActorPrefix *metadata = (void *)data->child;
-                metadata->kind = ((ActorPrefix *)object)->kind;
+                Moby *metadata = data->child;
+                metadata->draw_dist = ((ActorPrefix *)object)->kind;
             }
             {
-                ActorPrefix *snapshot = (void *)data->child;
-                snapshot->position = ((ActorPrefix *)object)->position;
+                Moby *snapshot = data->child;
+                *(VecQuad *)snapshot->position = ((ActorPrefix *)object)->position;
             }
             {
-                ActorPrefix *flags = (void *)data->child;
+                Moby *flags = data->child;
                 flags->flags |= 0x41;
             }
         } else {

@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/draw.h"
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/ui.h"
 #include "vector_math.h"
 #include "globals/view_params.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 #include "globals/map_overlay_state.h"
 #include "structs/menu.h"
 #include "structs/collision.h"
@@ -31,45 +32,6 @@
  */
 
 typedef struct {
-    u8 pad0[0x8];
-    int state;          /* 0x08 */
-    u8 pad1[0x8];
-    int *page;          /* 0x14 */
-    int *next;          /* 0x18 */
-    u8 pad2[0x4];
-    int unk20;          /* 0x20 */
-    u8 pad3[0x4];
-    int unk28;          /* 0x28 */
-    u8 pad4[0x4];
-    int unk30[4];       /* 0x30 */
-    int unk40[4];       /* 0x40 */
-    u8 v50[0x10];       /* 0x50 */
-    u8 v60[0x10];       /* 0x60 */
-    u8 pad5[0x60];
-    int unkD0;          /* 0xD0 */
-    u8 pad6[0xC];
-    int unkE0;          /* 0xE0 */
-    u8 pad7[0x10];
-    int unkF4;          /* 0xF4 */
-    float unkF8;        /* 0xF8 */
-    u8 pad8[0x4];
-    int *queued;        /* 0x100 */
-    int hasQueued;      /* 0x104 */
-    u8 pad9[0x4];
-    int unk10C;         /* 0x10C */
-    int unk110;         /* 0x110 */
-    int unk114;         /* 0x114 */
-    int unk118;         /* 0x118 */
-    int unk11C;         /* 0x11C */
-    u8 padA[0x14];
-    int unk134;         /* 0x134 */
-    u8 padB[0x8];
-    int unk140;         /* 0x140 */
-    u8 padC[0x200 - 0x144];
-    u8 v200[0x30];      /* 0x200 */
-} Menu;
-
-typedef struct {
     int a;
     int b;
     int *c;
@@ -80,7 +42,7 @@ typedef struct {
 
 extern CollisionHit g_collision_hit;
 extern ViewParams g_view_params;
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 extern MapOverlayState g_map_overlay_state;
 extern Cutscene g_pause_cinema_controller;
 extern int g_page_map[], g_page_planets[], g_page_save_at_end[], g_page_title[], g_page_start[], g_page_empty[], g_page_level_select[], g_menu_text_id_table[];
@@ -88,7 +50,7 @@ extern int g_menu_panel_flag[] __attribute__((sda));
 extern int g_loader_state_word[] __attribute__((sda));
 extern int g_packet_buffer_size[] __attribute__((sda));
 extern int g_packet_buffer_offset __attribute__((sda));
-extern int g_frame_counter_3[] __attribute__((sda));
+extern int g_play_frame_count[] __attribute__((sda));
 extern int D_001B1598_sda __attribute__((sda));
 extern int g_vram_frame_base[] __attribute__((sda));
 extern int g_vram_fb_offset[] __attribute__((sda));   /* the two frame buffers */
@@ -98,12 +60,11 @@ extern u8 g_save_at_end_action[16] __attribute__((sda));
 extern u8 g_pause_camera_scale_vec[16] __attribute__((sda));
 extern u8 g_pause_camera_copy_vec[16] __attribute__((sda));
 extern u8 g_pause_camera_state[];
-extern u8 g_camera_eye_state[];
+extern CameraSystem g_camera;
 
 extern void menu_draw_level_select_list(void);
 extern int RebuildLevelSelectAvailability(int);
 extern void menu_ring_list_step_forward(void *);
-extern void cam_reset_active_position(void);
 extern int sceGsSyncV(int);
 extern void map_reset_cache_and_reload(void);
 extern void hud_unlink_bank_group(int);
@@ -122,7 +83,7 @@ void menu_enter_pause_state_us2(void)
 
     (s32)g_collision_hit.flags |= 0x80000000;
     g_menu_system.close_locked = 0;
-    *(int *)&g_menu_system.previous = 0;
+    g_menu_system.previous = 0;
     switch (g_menu_system.opened_as) {
     case 0:
     case 7:
@@ -201,19 +162,19 @@ void menu_enter_pause_state_us2(void)
         qzero_nc(camera_ptr);
     }
     qzero_nc(g_pause_camera_state + 0x10);
-    qcopy(g_menu_system.saved_camera_pos.i, g_camera_eye_state);
-    qcopy(g_menu_system.saved_camera_rot.i, g_camera_eye_state + 0x10);
-    mem_copy_aligned(g_menu_system.unk_200, g_camera_eye_state + 0x230, 0x30);
+    qcopy(g_menu_system.saved_camera_pos.i, g_camera.pos);
+    qcopy(g_menu_system.saved_camera_rot.i, g_camera.rot);
+    mem_copy_aligned(g_menu_system.unk_200, g_camera.matrix[0], 0x30);
     g_menu_system.saved_fov = g_view_params.fov;
     view_reset_fov_and_fog();
     VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
-    D_001B1598_sda = g_frame_counter_3[0] + 1;
+    D_001B1598_sda = g_play_frame_count[0] + 1;
 
     if (queued) {
         int area_a, area_b, area_c, area_d;
-        area_a = g_loader_memory.start + 0x30000;
-        area_b = g_loader_memory.end + 0x30000;
+        area_a = g_level_memory.draw_lists[0] + 0x30000;
+        area_b = g_level_memory.draw_lists[1] + 0x30000;
         area_c = area_a + 0x3C000;
         area_d = area_b + 0xE0000;
         g_menu_system.free_memory = area_c + 0x11800;
@@ -226,8 +187,8 @@ void menu_enter_pause_state_us2(void)
         menu_stream_chunk_table_init(0);
     } else {
         int area_a, area_b, area_c, area_d, area_e, area_f;
-        area_a = g_loader_memory.start + 0x60000;
-        area_b = g_loader_memory.end + 0x60000;
+        area_a = g_level_memory.draw_lists[0] + 0x60000;
+        area_b = g_level_memory.draw_lists[1] + 0x60000;
         area_b = area_b + 0xC000;
         area_a = area_a + 0xC000;
         area_c = area_a + 0x30000;

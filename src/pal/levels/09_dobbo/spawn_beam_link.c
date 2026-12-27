@@ -2,6 +2,7 @@
 #include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 /* spawn_beam_link_pal, the PAL copy of SpawnBeamLink: the same C, where the duration is scaled
@@ -61,18 +62,18 @@ struct DobboMoby {
 DobboMoby *spawn_beam_link_pal(void *position, void *direction, DobboMoby *owner, DobboMoby *partner,
                                  int duration, float radius, float f2c, float max_distance)
 {
-    DobboMoby *moby = (DobboMoby *)CreateMoby(0xD09);
+    Moby *moby = CreateMoby(MOBY_CLASS_BEAM_LINK);
     DobboLinkState *state;
 
     if (moby) {
-        moby->f30 = 255;
-        moby->f32 = 255;
-        moby->f31 = 1;
-        state = moby->data;
-        moby->rotation[2] = math_random_angle();
-        moby->rotation[1] = math_random_angle();
-        moby->rotation[0] = math_random_angle();
-        moby->scale = moby->cls->scale;
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->in_view = 1;
+        state = moby->pvars;
+        moby->rot[2] = math_random_angle();
+        moby->rot[1] = math_random_angle();
+        moby->rot[0] = math_random_angle();
+        moby->scale = moby->pclass->scale;
         state->owner = owner;
         moby->flags |= 0x2200;
         qcopy(moby->position, position);
@@ -88,13 +89,13 @@ DobboMoby *spawn_beam_link_pal(void *position, void *direction, DobboMoby *owner
         moby->alpha = 0;
         /* stored as !partner: a plain 1 here is not what retail emits */
         if (!partner)
-            moby->f_bc = !partner;
-        if (moby->f43)
-            anim_start_blended_pal((unsigned char *)moby, 0, 0, 1);
-        moby->f31 = 0;
-        moby->f48 = 0.5f;
+            moby->command = !partner;
+        if (moby->next_seq)
+            anim_start_blended_pal(moby, 0, 0, 1);
+        moby->in_view = 0;
+        moby->anim_speed = 0.5f;
         moby->flags |= 1;
-        moby_set_state((unsigned char *)moby, 0, -1);
+        moby_set_state(moby, 0, -1);
     }
-    return moby;
+    return (DobboMoby *)moby;
 }

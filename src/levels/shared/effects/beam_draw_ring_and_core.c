@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
@@ -27,7 +28,7 @@ typedef struct BeamDrawVars {
 
 typedef struct { u8 pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 typedef struct { float vertex[4][4]; unsigned int color[4]; float uv[4][2]; long registers[4]; } EffectQuad;
-extern float g_camera_l00_position[4];
+extern CameraSystem g_camera_l00;
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern float g_beam_ring_radius_scale __attribute__((sda));
 extern float g_beam_ring_spoke_length __attribute__((sda));
@@ -54,8 +55,8 @@ void beam_draw_ring_and_core(Moby *moby)
     unsigned int color;
     int i;
     qcopy(position, state->unk_10);
-    gravity_get_up_direction((char *)position, (char *)normal, 1);
-    FastVecSub(view, g_camera_l00_position, position);
+    gravity_get_up_direction(position, normal, 1);
+    FastVecSub(view, g_camera_l00.pos, position);
     vec_scale_to_length(view, view, 1.0f);
     if (state->unk_08) {
         float ringAlpha = IntToFloat(state->unk_08) * state->unk_20;
@@ -100,7 +101,7 @@ void beam_draw_ring_and_core(Moby *moby)
     quad.uv[3][0] = 1.0f; quad.uv[3][1] = 1.0f;
     FastVecScale(radius, state->unk_30, alpha * -16.0f + 16.0f);
     FastVecAdd(center, position, radius);
-    FastVecSub(rotation, g_camera_l00_position, center);
+    FastVecSub(rotation, g_camera_l00.pos, center);
     vec_scale_to_length(rotation, rotation, 1.0f);
     math_build_axis_angle_quat(spoke, rotation, state->angle_28);
     FastVecCross(side, rotation, normal);
@@ -134,7 +135,7 @@ void beam_draw_ring_and_core(Moby *moby)
         gfx_init_quad_packet_state((QuadPacket *)&quad, 11, 4, 0x80);
         quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = (FloatToInt(alpha * 255.0f) << 24) | 0x808080;
         FastVecScale(temporary, view, -0.1f);
-        FastVecAdd(center, g_camera_l00_position, temporary);
+        FastVecAdd(center, g_camera_l00.pos, temporary);
         FastVecCross(vertical, view, normal);
         vec_scale_to_length(vertical, vertical, g_beam_ring_quad_length);
         FastVecCross(horizontal, vertical, view);

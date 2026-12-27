@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "structs/draw.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
@@ -8,13 +9,13 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "globals/hero_moby_default.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 #include "globals/subtitle_state.h"
 #include "globals/subtitle_entry.h"
 #include "structs/disc_table.h"
 /* RunBootTitleLoop (boot only), the boot title loop: it reads the boot archive from disc, waits on
  * the memory-card state machine while the loading screens show, unpacks the archive tables, then
- * runs front-end frames by state g_current_game_mode until g_frontend_done_flag is set.
+ * runs front-end frames by state g_current_game_mode until g_level_is_over is set.
  *
  * A unit of its own for -fcall-used-hi1 -fcall-used-lo1 -fcall-used-accum1 (config/cflags.txt),
  * allowed for this function by the lead maintainer (2026-11-07). Patch 0055 (r5900-no-second-hilo)
@@ -35,7 +36,7 @@
  *     retail; the archive offsets are read as members for the same reason.
  *   - `sound = &g_music_state` after the g_hero store: sched1 then forms that address before
  *     g_loader_buffer's, so reload rebuilds the two %hi values in $v1 and $a0 as retail does, while
- *     the stores keep their order (g_global_bank_count = 20 before g_loader_constant_flag = 20 puts the constant's
+ *     the stores keep their order (g_global_sound_count = 20 before g_loader_constant_flag = 20 puts the constant's
  *     last use on g_loader_constant_flag).
  */
 #include "structs/music.h"
@@ -51,21 +52,21 @@ typedef struct { int offsets[0x64 / 4]; } LoaderArchive;
 
 typedef struct { int active; short *sequence; } LoaderMovie;
 
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 extern DiscTable g_disc_table;
 extern SubtitleState g_subtitle_state;
-extern LoaderMovie g_loader_movie;
+extern RequestQueue g_request_queue;
 extern HeroMobyDefault g_hero_moby_default;
 extern char g_loader_buffer[], g_splash_screen_buffer_a[], g_splash_screen_buffer_b[];
-extern char *g_texture_data_base __attribute__((sda));
+extern char *g_effect_texture_data __attribute__((sda));
 extern SubtitleEntry *g_subtitle_entries __attribute__((sda));
 extern LoaderArchives g_loader_archives __attribute__((sda));
 extern unsigned long long g_timer_base_count __attribute__((sda));
 extern int g_menu_panel_active[] __attribute__((sda));
-extern int g_loader_constant_flag[] __attribute__((sda)), g_global_sound_bank_table[] __attribute__((sda));
+extern int g_loader_constant_flag[] __attribute__((sda)), g_level_sounds[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda)), g_previous_game_mode[] __attribute__((sda));
-extern int g_requested_game_mode[] __attribute__((sda)), g_global_bank_count[] __attribute__((sda));
-extern int g_frontend_done_flag[] __attribute__((sda)), g_load_progress_counter[] __attribute__((sda)), g_frame_counter_3[] __attribute__((sda));
+extern int g_requested_game_mode[] __attribute__((sda)), g_global_sound_count[] __attribute__((sda));
+extern int g_level_is_over[] __attribute__((sda)), g_level_loop_count[] __attribute__((sda)), g_play_frame_count[] __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern short g_player_state_shorts[] __attribute__((sda));
 extern int g_iop_block_table[] __attribute__((sda)), g_current_weapon_channel[] __attribute__((sda));
@@ -122,7 +123,7 @@ void RunBootTitleLoop(void)
 
     g_menu_panel_active[0] = 1;
     InitOnce();
-    load_start_disc_read((int)g_loader_memory.archive + 0x400000, g_disc_table.boot.sector + g_disc_table.misc_base, g_disc_table.boot.size);
+    load_start_disc_read((int)g_level_memory.assets + 0x400000, g_disc_table.boot.sector + g_disc_table.misc_base, g_disc_table.boot.size);
     while (((MemoryCardState *)&g_memcard_state)->state == CARD_IDLE && ((MemoryCardState *)&g_memcard_state)->job < 0) {
         mc_update_state();
         map_update_state_machine();
@@ -168,17 +169,17 @@ void RunBootTitleLoop(void)
     }
     snd_pump_music_and_disc_read(1);
     FlushCache(0);
-    fast_decompress((int)g_loader_memory.archive + 0x400000, (int)g_loader_memory.archive);
+    fast_decompress((int)g_level_memory.assets + 0x400000, (int)g_level_memory.assets);
     FlushCache(0);
     gfx_reset_buffer_slot_table();
-    archive = g_loader_memory.archive;
+    archive = g_level_memory.assets;
     ShowSplashImage(archive->offsets[0x50 / 4] + (int)archive);
-    g_loader_archives.archive0 = g_loader_memory.archive;
+    g_loader_archives.archive0 = g_level_memory.assets;
     hud_load_banks();
     snd_start_bank_load(archive->offsets[8 / 4] + (int)archive, 0);
     {
         LoaderBank *bank = (LoaderBank *)(archive->offsets[0] + (int)archive);
-        g_texture_data_base = (char *)bank + bank->code + bank->size;
+        g_effect_texture_data = (char *)bank + bank->code + bank->size;
         gfx_load_texture_upload_params((int *)((char *)bank + bank->data), bank->count);
     }
     {
@@ -214,14 +215,14 @@ void RunBootTitleLoop(void)
         MusicStreamState *sound;
         g_hero.health.hp = 1;
         sound = &g_music_state;
-        g_global_bank_count[0] = 20;
+        g_global_sound_count[0] = 20;
         g_loader_constant_flag[0] = 20;
-        g_global_sound_bank_table[0] = (int)g_loader_buffer;
+        g_level_sounds[0] = (int)g_loader_buffer;
         ((MusicStreamState *)sound)->updates_suspended = 0;
         g_requested_game_mode[0] = GAME_MODE_NONE;
         g_current_game_mode[0] = GAME_MODE_PLAY;
         g_previous_game_mode[0] = GAME_MODE_PLAY;
-        g_load_progress_counter[0] = 0;
+        g_level_loop_count[0] = 0;
     }
     map_setup_screen();
     InitializeHudSlotsAndBuffers();
@@ -234,15 +235,15 @@ void RunBootTitleLoop(void)
     }
     FadeToBlack(30);
     frames = 1800;
-    g_frame_counter_3[0] = 0;
+    g_play_frame_count[0] = 0;
     sceGsSyncV(0);
     gfx_query_display_buffer();
     snd_hold_command_batches();
     g_loader_state_word = 3;
-    req_push_queue((unsigned char *)&g_loader_movie, 0xB2);
-    req_launch_queued(&g_loader_movie);
+    req_push_queue(&g_request_queue, 0xB2);
+    req_launch_queued((LoaderMovie *)&g_request_queue);
     game_mode_apply_request();
-    while (!g_frontend_done_flag[0]) {
+    while (!g_level_is_over[0]) {
         g_subtitle_entries = subtitle_tables[g_language_settings[4]];
         g_subtitle_state.count = subtitle_counts[g_language_settings[4]];
         /* T1_COUNT, the timer-1 counter register. */
@@ -262,11 +263,11 @@ void RunBootTitleLoop(void)
             if (g_previous_game_mode[0] == GAME_MODE_MENU || frames >= 1800) {
                 frames = 0;
                 menu_fill_shuffled_tile_table((unsigned short *)sequence);
-                g_loader_movie.active = 1;
+                *(int *)((u8 *)&g_request_queue) = 1;
                 g_loader_state_word = 2;
-                g_loader_movie.sequence = sequence;
-                req_push_queue((unsigned char *)&g_loader_movie, sequence[1]);
-                req_launch_queued(&g_loader_movie);
+                *(short **)((u8 *)&g_request_queue + 0x4) = sequence;
+                req_push_queue(&g_request_queue, sequence[1]);
+                req_launch_queued((LoaderMovie *)&g_request_queue);
             } else {
                 tex_upload_blocks_return_setup((int)(background_image + 0x10), g_vram_cursor[3], 512, 416);
                 game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 6, 0, 0);
@@ -310,9 +311,9 @@ void RunBootTitleLoop(void)
             break;
         }
         if (g_current_game_mode[0] != state)
-            g_load_progress_counter[0] = 0;
+            g_level_loop_count[0] = 0;
         else
-            g_load_progress_counter[0]++;
+            g_level_loop_count[0]++;
         mc_update_state();
         map_update_state_machine();
         VU1_syncChain(CHAIN_END);
@@ -320,7 +321,7 @@ void RunBootTitleLoop(void)
         g_frame_time_scale = ticks * (g_is_pal_video[0] ? 0.00008680556f : 0.00010416667f);
         ResetGsRegistersPr();
         game_mode_apply_request();
-        g_frame_counter_3[0]++;
+        g_play_frame_count[0]++;
         sceGsSyncV(0);
     }
     if (g_iop_block_table[0] != g_player_state_shorts[4])

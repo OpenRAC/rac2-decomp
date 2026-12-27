@@ -2,7 +2,7 @@
 #define GLOBALS_GLOW_CONTEXT_H
 #include "common.h"
 
-/* The record of g_glow_context: mode/count/dest struct. */
+/* The record of g_scene_playback_state_l09: mode/count/dest struct. */
 typedef struct GlowContext {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 mode;

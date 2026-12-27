@@ -4,7 +4,7 @@
    each one's class word. The counterpart of moby_restore_object_list_flags. */
 
 extern u8 *g_object_list_head;
-extern u8 *g_disabled_object_list[];
+extern u8 *g_equipment_pieces_l08[];
 
 /* Turns on the two low flag bits for the current object and every object in its list, and clears their class word. */
 void moby_disable_object_list_flags(void)
@@ -14,9 +14,9 @@ void moby_disable_object_list_flags(void)
     if (g_object_list_head != 0) {
         *(u16 *)(g_object_list_head + 0x34) |= 3;
         *(s32 *)(g_object_list_head + 0x98) = 0;
-        for (i = 0; g_disabled_object_list[i] != 0; i++) {
-            *(u16 *)(g_disabled_object_list[i] + 0x34) |= 3;
-            *(s32 *)(g_disabled_object_list[i] + 0x98) = 0;
+        for (i = 0; g_equipment_pieces_l08[i] != 0; i++) {
+            *(u16 *)(g_equipment_pieces_l08[i] + 0x34) |= 3;
+            *(s32 *)(g_equipment_pieces_l08[i] + 0x98) = 0;
         }
     }
 }

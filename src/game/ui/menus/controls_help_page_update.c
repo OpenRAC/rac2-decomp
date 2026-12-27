@@ -28,24 +28,17 @@
 #include "structs/menu.h"
 #include "structs/pad.h"
 
-typedef struct {
-    char reserved00[0x14];
-    char *source;
-    int value;
-    char reserved1c[0x118];
-    int fallback;
-} CallbackState;
 extern MenuSystem g_menu_system;
 extern unsigned char g_language;
 extern int g_menu_selection_input_state __attribute__((nosda));
 /* Checks whether a menu item matches the current selection and reports accept, cancel or nothing based on the buttons pressed. */
 int controls_help_page_update(int selection)
 {
-    CallbackState *state = (CallbackState *)&g_menu_system;
+    MenuSystem *state = &g_menu_system;
     g_menu_selection_input_state = g_language;
-    if (*(int *)(state->source + 0xE8) != selection)
+    if (*(int *)((char *)state->current + 0xE8) != selection)
         return 0;
-    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) && state->fallback == 0)
+    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) && state->close_locked == 0)
         return 1;
     if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
         return menu_go_back();

@@ -23,7 +23,7 @@ extern float g_wave_line_width_max __attribute__((sda));
 extern float g_wave_ribbon_width_start __attribute__((sda));
 extern float g_wave_ribbon_outline_scale __attribute__((sda));
 extern int g_wave_ribbon_second_alpha __attribute__((sda));
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 
 /* Draws a two-layer ribbon through count points, one quad per segment. */
 void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, int count)
@@ -38,8 +38,8 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
     float progress, width;
 
     outer.tex0 = GetEffectTextureDescriptor(0x17);
-    outer.alpha = 0x8000000048ULL;
-    outer.tex1 = 0xff9000000260ULL;
+    outer.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    outer.tex1 = GS_TEX1_SMOOTH;
     outer.colors[0] = outer.colors[1] = outer.colors[2] = outer.colors[3] =
         (g_wave_line_color & 0xffffff) | ((unsigned)alpha << 24);
     outer.clamp = GS_CLAMP_REPEAT;
@@ -88,7 +88,7 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
     transform_vector(&second, &points[1], &frame);
     FastVecSub(segment.row, &second, &first);
     vec_scale_to_length(segment.row, segment.row, 1);
-    FastVecSub(&segment.row[1], g_camera_l00_state.pos, &first);
+    FastVecSub(&segment.row[1], g_camera_l00.pos, &first);
     FastVecCross(&segment.row[2], &segment.row[1], segment.row);
     vec_scale_to_length(&segment.row[2], &segment.row[2], 1);
     FastVecCross(&segment.row[1], segment.row, &segment.row[2]);
@@ -110,7 +110,7 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
             transform_vector(&second, &points[i + 1], &frame);
             FastVecSub(segment.row, &second, &first);
             vec_scale_to_length(segment.row, segment.row, 1);
-            FastVecSub(&segment.row[1], g_camera_l00_state.pos, &first);
+            FastVecSub(&segment.row[1], g_camera_l00.pos, &first);
             FastVecCross(&segment.row[2], &segment.row[1], segment.row);
             vec_scale_to_length(&segment.row[2], &segment.row[2], 1);
             FastVecCross(&segment.row[1], segment.row, &segment.row[2]);
@@ -191,7 +191,7 @@ typedef struct {
 } BoltState;
 
 extern unsigned char g_wave_line_weapon_index[];
-extern char g_default_vector[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern char ref_L00_00413358_00[];
 extern float g_wave_ribbon_noise_min __attribute__((sda));
 extern float g_wave_ribbon_noise_max __attribute__((sda));
@@ -226,7 +226,7 @@ void UpdateWaveLineEffect(Moby *object)
             scratch.packet.flags = 0x810000;
             scratch.packet.has_push = 1;
             scratch.packet.source = object;
-            scratch.packet.damage = (&g_weapon_l00_table[g_wave_line_weapon_index[0]])->damage;
+            scratch.packet.damage = (&g_weapon_table_l00[g_wave_line_weapon_index[0]])->damage;
             FastVecSub(&scratch, &state->pos, object->position);
             vec_scale_to_length(&scratch, &scratch, 1);
             scratch.vector.f[3] = HIT_PUSH_MARK;
@@ -300,6 +300,6 @@ void UpdateWaveLineEffect(Moby *object)
             sign = -sign;
         }
         burst = math_random_float_range(0.15f, 3);
-        part_spawn_ground_effect(&state->pos, 12, burst * 0.1f, burst, state->color | 0x7F000000, 0, sign, g_default_vector, 0, 0);
+        part_spawn_ground_effect(&state->pos, 12, burst * 0.1f, burst, state->color | 0x7F000000, 0, sign, &g_zero_vector_l00, 0, 0);
     }
 }

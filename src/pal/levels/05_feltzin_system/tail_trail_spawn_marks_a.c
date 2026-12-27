@@ -5,9 +5,6 @@
 #include "game/particles.h"
 
 #include "structs/vector.h"
-extern s32 g_tail_mark_a1_params __attribute__((sda));
-extern s32 g_tail_mark_a2_params __attribute__((sda));
-extern s32 g_tail_mark_a3_params __attribute__((sda));
 
 extern s32 g_mark_particle_params_a __attribute__((sda));
 extern s32 g_mark_particle_params_b __attribute__((sda));

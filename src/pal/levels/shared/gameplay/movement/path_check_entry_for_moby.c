@@ -1,17 +1,18 @@
 #include "common.h"
+#include "structs/path.h"
 #include "game/gameplay.h"
 
-extern unsigned int g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 
 /* Looks up the entry for an index in the level table and checks it against the object. Returns 0 if there is no entry. */
 int path_check_entry_for_moby_pal(char *object, int index)
 {
-    unsigned int entry;
+    LevelPath *entry;
 
     if (index == -1)
         return 0;
-    entry = g_path_l09_table[index];
+    entry = (unsigned int)g_paths_l09[index];
     if (entry == 0)
         return 0;
-    return path_follow_nodes(object, entry);
+    return path_follow_nodes(object, (unsigned int)entry);
 }

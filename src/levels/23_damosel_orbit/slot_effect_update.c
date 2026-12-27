@@ -10,7 +10,7 @@ extern float g_slot_effect_scale_table[] __attribute__((sda));
 extern int g_slot_effect_alpha_table[] __attribute__((sda));
 extern int g_slot_effect_in_use[] __attribute__((sda));
 extern float g_active_slot_effect_count __attribute__((sda));
-extern char g_camera_l23_position[];
+extern char g_camera_eye_l23[];
 extern void DrawExpandingBillboardEffect(void *);
 
 /* Per-frame update of an effect object. It picks its strength from the distance to the
@@ -23,13 +23,13 @@ void slot_effect_update(Moby *object)
         g_slot_effect_scale_table[state->slot_index] = 0.01f;
         g_slot_effect_alpha_table[state->slot_index] = 0xFF;
         object->state = 1;
-        if (fast_vec_dist(object->position, g_camera_l23_position) > 200.0f)
+        if (fast_vec_dist(object->position, g_camera_eye_l23) > 200.0f)
             state->unk_40 = 4.0f;
-        else if (fast_vec_dist(object->position, g_camera_l23_position) > 100.0f)
+        else if (fast_vec_dist(object->position, g_camera_eye_l23) > 100.0f)
             state->unk_40 = 2.0f;
-        else if (fast_vec_dist(object->position, g_camera_l23_position) > 25.0f)
+        else if (fast_vec_dist(object->position, g_camera_eye_l23) > 25.0f)
             state->unk_40 = 1.0f;
-        else if (fast_vec_dist(object->position, g_camera_l23_position) > 0.0f)
+        else if (fast_vec_dist(object->position, g_camera_eye_l23) > 0.0f)
             state->unk_40 = 0.5f;
     }
     if (!FastDecTimer(state)) {

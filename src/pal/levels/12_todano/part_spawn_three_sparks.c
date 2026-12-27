@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -8,11 +9,6 @@
 #include "pvars/flying_boss.h"
 #include "structs/moby.h"
 
-extern s32 *g_path_zone_table[];
-extern s32 *g_path_zone_table[];
-extern s32 *g_path_zone_table[];
-extern s32 g_spark_timer_min __attribute__((sda));
-extern u8 g_zone_event_flag;
 extern u8 *part_spawn_spinning_spark_pal(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
 /* Retail tests the first allocation again after its second and third calls;

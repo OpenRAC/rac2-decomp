@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "pvars/homing_projectile.h"
 #include "structs/vector.h"
@@ -10,8 +11,7 @@
 extern void DeleteMoby(void *object);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
-extern float g_projectile_hit_normal[4];
-extern u8 *g_aim_target_moby;
+extern CollisionHit g_collision_hit_l16;
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
 extern void make_hit_descriptor(char *, int, int, Quad16 *, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
@@ -48,7 +48,7 @@ void homing_l16_projectile_update(Moby *object)
         vec_scale_to_length(finish,object->rot_rows[2],-3.0f);
         FastVecAdd(start,start,object->position);
         FastVecAdd(finish,finish,object->position);
-        if (CollLine(start,finish,2,object,0)) vec_scale_to_length(normal,g_projectile_hit_normal,1.0f);
+        if (CollLine(start,finish,2,object,0)) vec_scale_to_length(normal,g_collision_hit_l16.normal.f,1.0f);
         else vec_scale_to_length(normal,object->rot_rows[2],-1.0f);
         FastVecScale(normal,normal,-1.0f);
         vec_scale_to_length(state,state,1.0f);
@@ -70,8 +70,8 @@ void homing_l16_projectile_update(Moby *object)
         make_hit_descriptor((char *)&hit, (int)object, 1, (Quad16 *)state, state->speed);
         hit.source_class=(u16)object->oclass;
         if (CollLine(object->position,destination,0,object,&hit) || coll_test_point(object->position,0,object,0.3f)) {
-            if (g_aim_target_moby) {
-                if (g_aim_target_moby != (void *)state->owner) {
+            if ((u8 *)g_collision_hit_l16.moby) {
+                if ((u8 *)g_collision_hit_l16.moby != (void *)state->owner) {
                     qcopy(impact,state);
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;

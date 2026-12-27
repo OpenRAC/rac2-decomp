@@ -1,6 +1,10 @@
+#include "names.h"
 /* minirocket_tube_update_pal, the PAL copy of minirocket_tube_update: the same C, where rename EmitLayeredSparks becomes EmitLayeredSparks_pal; rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; rename anim_start_blended becomes anim_start_blended_pal; rename part_spawn_fragment_fan_and_smoke becomes part_spawn_fragment_fan_and_smoke_pal; rename weapon_spawn_muzzle_effect becomes weapon_spawn_muzzle_effect_pal; rename set_hero_animation becomes set_hero_animation_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; lit 10 becomes 12. */
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "enums/hero_anim.h"
 #include "structs/collision.h"
@@ -36,13 +40,13 @@ typedef struct {
     int sound;
 } TurretVars;
 
-extern int g_game_l00_mode MACRO_ADDR;
+extern int g_current_game_mode_l00 MACRO_ADDR;
 extern int g_minirocket_fire_held MACRO_ADDR;
-extern float g_camera_l00_position[];
-extern Moby *g_area_hit_targets[];
-extern CollisionHit g_collision_result;
-extern PointLight g_light_table[];
-extern WeaponRow g_weapon_table_2[];
+extern CameraSystem g_camera_l00;
+extern Moby *g_nearby_mobys_l00[];
+extern CollisionHit g_collision_hit_l00;
+extern PointLight g_point_lights_l00[];
+extern WeaponRow g_weapon_table_alt[];
 extern u8 g_minirocket_rumble_waves[];
 
 extern void EmitLayeredSparks_pal(void *);
@@ -80,7 +84,7 @@ void minirocket_tube_update_pal(Moby *moby)
         hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
-    if ((s32)g_hero.lock_target != 0)
+    if (g_hero.lock_target != 0)
         g_hero.aim_target = g_hero.lock_target;
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags & 1)) {
@@ -113,9 +117,9 @@ void minirocket_tube_update_pal(Moby *moby)
     candidate = moby_get_or_find_target(&origin, &direction, horizontal, vertical, 75.0f, horizontal, horizontal, 1);
 
     if (vars->target != 0) {
-        float *hp = ((float *)moby_get_target_info(vars->target));
+        TargetInfo *hp = ((float *)moby_get_target_info(vars->target));
         if (vars->target == 0 || vars->target->state == MOBY_FREE || vars->target->state == MOBY_DELETED ||
-            (hp != 0 && *hp <= 0.0f) || vars->target->in_view == 0 || g_hero.item_near_wall != 0) {
+            ((float *)hp != 0 && hp->health <= 0.0f) || vars->target->in_view == 0 || g_hero.item_near_wall != 0) {
             vars->target = 0;
             vars->candidateTimer = 4;
         } else if (candidate != vars->target) {
@@ -125,26 +129,26 @@ void minirocket_tube_update_pal(Moby *moby)
             }
         } else {
             float distance;
-            float *health;
+            TargetInfo *health;
             vars->lockTimer = 4;
-            distance = fast_vec_dist(g_camera_l00_position, candidate->position) * 0.006666667f;
+            distance = fast_vec_dist(g_camera_l00.pos, candidate->position) * 0.006666667f;
             health = ((float *)moby_get_target_info(candidate));
-            vars->lockHeight = health ? health[4] : 0.1f;
+            vars->lockHeight = health ? health->aim_height : 0.1f;
             FastVecScale(&aim, &candidate->rot_rows[2], vars->lockHeight);
             FastVecAdd(&aim, candidate->position, &aim);
             hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.65f), 0xFF0FFF0F, &aim, 0x26, 0.0f, -1, 90.0f, 4);
-            g_hero.aim_target = (char *)candidate;
+            g_hero.aim_target = candidate;
         }
     } else if (candidate == vars->candidate) {
         if (fast_dec_word_timer(&vars->candidateTimer)) {
-            float *health;
+            TargetInfo *health;
             vars->target = candidate;
             vars->lockTimer = 4;
             health = ((float *)moby_get_target_info(candidate));
             if (health == 0)
                 vars->lockHeight = 0.1f;
             else
-                vars->lockHeight = health[4];
+                vars->lockHeight = health->aim_height;
         }
     } else {
         vars->candidateTimer = 4;
@@ -160,7 +164,7 @@ void minirocket_tube_update_pal(Moby *moby)
     else
         g_hero.weapon_cooldown = 0x21;
 
-    if (g_game_l00_mode != GAME_MODE_CUTSCENE && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && moby->seq < 2 &&
+    if (g_current_game_mode_l00 != GAME_MODE_CUTSCENE && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && moby->seq < 2 &&
         (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 19 && ready) {
         if (moby->next_seq == 0)
             anim_start_blended_pal(moby, 1, 0, 3);
@@ -175,8 +179,8 @@ void minirocket_tube_update_pal(Moby *moby)
                 count = coll_process_hit(1.0f, &muzzle, 1, g_hero.moby, 0);
                 if (count != 0) {
                     for (i = 0; i < count; i++) {
-                        Moby *hit = g_area_hit_targets[i];
-                        float *hp = ((float *)moby_get_target_info(hit));
+                        Moby *hit = g_nearby_mobys_l00[i];
+                        TargetInfo *hp = ((float *)moby_get_target_info(hit));
                         if (hit->in_view == 0)
                             continue;
                         if (hit->draw_dist <= 0)
@@ -187,16 +191,16 @@ void minirocket_tube_update_pal(Moby *moby)
                             continue;
                         if (hit->state == MOBY_DELETED)
                             continue;
-                        if (hit->oclass == 0xC87)
+                        if (hit->oclass == MOBY_CLASS_DECAYING_ENEMY)
                             continue;
                         if (hit->oclass == 0xECC)
                             continue;
                         if (hp == 0)
                             continue;
-                        if (!(*hp > 0.0f) && !moby_is_in_special_class_range(hit))
+                        if (!(hp->health > 0.0f) && !moby_is_in_special_class_range(hit))
                             continue;
                         if (hit->pclass == 0 || hit->pclass->type != 5) {
-                            candidate = g_collision_result.moby;
+                            candidate = g_collision_hit_l00.moby;
                             vars->target = candidate;
                             break;
                         }
@@ -214,7 +218,7 @@ void minirocket_tube_update_pal(Moby *moby)
             anim_start_blended_pal(moby, 2, 0, 0);
             vars->sound = actuator_play_waves(g_minirocket_rumble_waves);
             {
-                WeaponRow *weapon = (WeaponRow *)&g_weapon_table_2[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
+                WeaponRow *weapon = &g_weapon_table_alt[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
                 vars->cooldown = 1.0f / weapon->shots_per_second;
             }
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_minirocket_fire_held == 1) {
@@ -260,7 +264,7 @@ void minirocket_tube_update_pal(Moby *moby)
         if (vars->light == -1) {
             vars->light = part_l00_alloc_effect_slot_2(pos, 8.0f, 0.0f, alpha, width, power);
         } else {
-            PointLight *light = &g_light_table[vars->light];
+            PointLight *light = &g_point_lights_l00[vars->light];
             qcopy(light->position, pos);
             light->position[3] = 8.0f;
             light->red = alpha;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "pvars/damosel_group_trigger.h"
@@ -12,21 +13,21 @@
 #include "game/save.h"
 #include "game/audio.h"
 
-extern u16 *g_group_ptr_table[];
-extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern s32 g_max_l19_group_index[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l19[];
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
+extern s32 g_moby_group_count_l19[] __attribute__((sda));
 extern s32 g_random_range_limit __attribute__((sda));
 extern s32 g_warp_sequence_state __attribute__((sda));
 extern u8 g_hero_l19_reset_position[] SDATA(D_L19_001B0A70);
 extern u8 g_hero_l19_reset_direction[] SDATA(D_L19_001B0A80);
-extern s32 g_frame_l19_counter[] __attribute__((sda));
-extern s32 g_glow_state_flags[] __attribute__((sda));
-extern s32 g_game_l19_mode[] __attribute__((sda));
-extern s32 g_warp_triggered_flags[] __attribute__((sda));
+extern s32 g_level_frame_count_l19[] __attribute__((sda));
+extern s32 g_weapon_wheel_slot_seven_l19[] __attribute__((sda));
+extern s32 g_current_game_mode_l19[] __attribute__((sda));
+extern s32 g_scene_trigger_flag_l19[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 g_game_flag_table[];
-extern u8 g_request_l19_queue[];
+extern RequestQueue g_request_queue_l19;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_trigger_event_flags[] __attribute__((sda));
 
@@ -51,7 +52,7 @@ extern void ref_L19_003DD9D8_02(int);
 static __inline__ s16 *StreamFlag(DamoselGroupTriggerVars *state, int i)
 {
     int byte_offset = i << 1;
-    s16 *flags = (s16 *)state->group_flags;
+    s16 *flags = state->group_flags;
     return (s16 *)((u8 *)flags + byte_offset);
 }
 
@@ -73,7 +74,7 @@ static __inline__ int StreamGroup(u8 *state, int i, int array_offset)
 
 /* The same instructions as UpdateDamoselGroupTriggerController. The group id and g_trigger_group_byte are read
  * again where the logic needs them: GCSE reduces the rereads to one load and a copy.
- * g_infiltrator_state_flags and g_trigger_group_byte are written as a base plus offset, which keeps those
+ * g_cinematic_phase_flag_l19 and g_trigger_group_byte are written as a base plus offset, which keeps those
  * stores out of delay slots.
  */
 /* Runs the group encounter: starts the enemy waves when the hero reaches each trigger point, advances through the stages, and opens or closes the linked gates and doors. */
@@ -86,17 +87,17 @@ void UpdateGroupEncounterController(Moby *object)
     if (!object->state) {
         int i;
         u16 *entry;
-        u8 *entity;
+        Moby *entity;
         object->draw_dist = 0;
         object->update_dist = 255;
         for (i = 0; i < 4; i++) {
             *StreamFlag(state, i) = 0;
-            for (entry = g_group_ptr_table[StreamGroup(state, i, 0)];
+            for (entry = g_moby_group_lists_l19[StreamGroup(state, i, 0)];
                  (StreamGroup(state, i, 0) & 255) != 255 &&
-                 StreamGroup(state, i, 0) <= g_max_l19_group_index[0] && entry &&
-                 ((s16)entry[-1] >= 0 || entry == g_group_ptr_table[StreamGroup(state, i, 0)]);
+                 StreamGroup(state, i, 0) <= g_moby_group_count_l19[0] && entry &&
+                 ((s16)entry[-1] >= 0 || entry == g_moby_group_lists_l19[StreamGroup(state, i, 0)]);
                  entry++) {
-                entity = g_moby_l19_array[0] + ((*entry & 0x7FFF) << 8);
+                entity = &g_moby_pool_start_l19[0][*entry & 0x7FFF];
                 if (!entity) break;
                 owner_set_word(entity, object);
             }
@@ -109,20 +110,20 @@ void UpdateGroupEncounterController(Moby *object)
         state->is_active = 0;
         protopet_reset_group_members(object);
         if (state->first_actor != -1) {
-            u8 *base = g_moby_l19_array[0];
+            u8 *base = g_moby_pool_start_l19[0];
             (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) |= 2;
             (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) |= 1;
             (*(s32 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x98)) = 0;
         }
         if (state->second_actor != -1) {
-            u8 *base = g_moby_l19_array[0];
+            u8 *base = g_moby_pool_start_l19[0];
             (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) |= 2;
             (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) |= 1;
             (*(s32 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x98)) = 0;
         }
         if ((g_moby_group_flags[state->done_mission + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[state->group_flag + g_current_map_index[0] * 16] & 0x80)) {
             state_set_flag_one();
-            hero_reset_position_and_direction((g_moby_l19_array[0] + (state->placed_moby << 8)) + 0x10, (g_moby_l19_array[0] + (state->placed_moby << 8)) + 0xF0, 0, 1);
+            hero_reset_position_and_direction(g_moby_pool_start_l19[0][state->placed_moby].position, g_moby_pool_start_l19[0][state->placed_moby].rot, 0, 1);
         }
         if (g_game_flag_table[0x9F]) {
             state_set_flag_one();
@@ -133,21 +134,21 @@ void UpdateGroupEncounterController(Moby *object)
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_84))
             state->mode = 5;
     } else {
-        if (g_frame_l19_counter[0] < 10 && g_warp_sequence_state == 1) {
-            if (req_push_queue(g_request_l19_queue, 0x95)) {
-                req_launch_queued(g_request_l19_queue);
+        if (g_level_frame_count_l19[0] < 10 && g_warp_sequence_state == 1) {
+            if (req_push_queue(&g_request_queue_l19, 0x95)) {
+                req_launch_queued(&g_request_queue_l19);
                 game_set_slowdown_factor();
                 g_warp_sequence_state = 2;
             }
         } else if (g_warp_sequence_state == 2) {
             if (game_is_either_mode_two()) {
-                g_glow_state_flags[1] = 1;
-                if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
+                g_weapon_wheel_slot_seven_l19[1] = 1;
+                if (g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
                     object->in_view = 0;
                     object->flags |= 1;
                 }
             } else {
-                g_glow_state_flags[1] = 0;
+                g_weapon_wheel_slot_seven_l19[1] = 0;
                 ref_L19_003DD9D8_01(0);
                 g_warp_sequence_state = 0;
                 if (!g_map_overlay_flag[0] && g_game_flag_table[0xA1]) {
@@ -216,28 +217,28 @@ void UpdateGroupEncounterController(Moby *object)
     ref_L19_003DD9D8_00(DrawSegmentedBeams, object);
     if ((g_moby_group_flags[state->start_mission + g_current_map_index[0] * 16] & 0x80) || ((g_moby_group_flags[state->mission + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[state->done_mission + g_current_map_index[0] * 16] & 0x80))) {
         if (state->second_actor != -1 && state->third_actor != -1) {
-            u8 *base = g_moby_l19_array[0];
+            u8 *base = g_moby_pool_start_l19[0];
             if (((*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) & 1) && (((*(u16 *)((((u8 *)((state->third_actor << 8) + (s32)base))) + 0x34)) ^ 1) & 1)) {
                 (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
                 (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
                 (*(s32 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)((state->second_actor << 8) + (s32)base)) + 0x24)) + 0x10));
                 if (state->third_actor != -1) (*(u16 *)((((u8 *)((state->third_actor << 8) + (s32)base))) + 0x34)) |= 2;
                 {
-                    u8 *nextBase = g_moby_l19_array[0];
-                    (*(u16 *)(((u8 *)((state->third_actor << 8) + (s32)nextBase)) + 0x34)) |= 1;
-                    (*(s32 *)(((u8 *)((state->third_actor << 8) + (s32)nextBase)) + 0x98)) = 0;
+                    Moby *nextBase = g_moby_pool_start_l19[0];
+                    (*(u16 *)((u8 *)nextBase + 0x34 + (state->third_actor) * 256)) |= 1;
+                    (*(s32 *)((u8 *)nextBase + 0x98 + (state->third_actor) * 256)) = 0;
                 }
             }
         }
     }
     if ((g_moby_group_flags[state->done_mission + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[state->group_flag + g_current_map_index[0] * 16] & 0x80)) {
-        u8 *base = g_moby_l19_array[0];
+        u8 *base = g_moby_pool_start_l19[0];
         if (state->second_actor != -1) {
             (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) |= 2;
             (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) |= 1;
             (*(s32 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x98)) = 0;
             protopet_clear_link_minus_one(base + (state->protopet << 8));
-            protopet_clear_link_minus_one((g_moby_l19_array[0] + (state->linked_moby << 8)));
+            protopet_clear_link_minus_one(&g_moby_pool_start_l19[0][state->linked_moby]);
         }
     }
     if (!(g_moby_group_flags[state->group_flag + g_current_map_index[0] * 16] & 0x80) && flag_is_third_pending_set(object)) {
@@ -246,35 +247,35 @@ void UpdateGroupEncounterController(Moby *object)
         moby_mark_table_entry_flagged(state->group_flag);
         ref_L19_003DD9D8_02(0);
         if (state->first_actor != -1) {
-            u8 *base = g_moby_l19_array[0];
+            u8 *base = g_moby_pool_start_l19[0];
             (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
             (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
             (*(s32 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)((state->first_actor << 8) + (s32)base)) + 0x24)) + 0x10));
         }
         if (state->moby_to_switch_on != -1) {
-            if (state->first_flagged != -1) moby_set_flag_bit((g_moby_l19_array[0] + (state->first_flagged << 8)), 1);
-            if (state->second_flagged != -1) moby_set_flag_bit((g_moby_l19_array[0] + (state->first_flagged << 8)), 1);
-            ((u8 *)((state->moby_to_switch_on << 8) + (s32)g_moby_l19_array[0]))[0xBC] = 1;
+            if (state->first_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l19[0][state->first_flagged], 1);
+            if (state->second_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l19[0][state->first_flagged], 1);
+            g_moby_pool_start_l19[0][state->moby_to_switch_on].command = 1;
         }
     }
     if (object->command && (g_moby_group_flags[state->start_mission + g_current_map_index[0] * 16] & 0x80)) {
         object->command = 0;
         if (state->second_actor != -1) {
-            u8 *base = g_moby_l19_array[0];
+            u8 *base = g_moby_pool_start_l19[0];
             (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
             (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
             (*(s32 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)((state->second_actor << 8) + (s32)base)) + 0x24)) + 0x10));
         }
         if (state->first_actor != -1) {
-            u8 *base = g_moby_l19_array[0];
+            u8 *base = g_moby_pool_start_l19[0];
             (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) |= 2;
             (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) |= 1;
             (*(s32 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x98)) = 0;
         }
-        if (state->first_flagged != -1) moby_set_flag_bit((g_moby_l19_array[0] + (state->first_flagged << 8)), 1);
-        if (state->second_flagged != -1) moby_set_flag_bit((g_moby_l19_array[0] + (state->first_flagged << 8)), 1);
-        protopet_clear_link_zero((g_moby_l19_array[0] + (state->protopet << 8)));
-        protopet_clear_link_zero((g_moby_l19_array[0] + (state->linked_moby << 8)));
+        if (state->first_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l19[0][state->first_flagged], 1);
+        if (state->second_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l19[0][state->first_flagged], 1);
+        protopet_clear_link_zero(&g_moby_pool_start_l19[0][state->protopet]);
+        protopet_clear_link_zero(&g_moby_pool_start_l19[0][state->linked_moby]);
     }
     {
         if (!g_trigger_event_flags[3]) {
@@ -282,10 +283,10 @@ void UpdateGroupEncounterController(Moby *object)
             u16 *entry;
             Moby *entity;
             ready = 1;
-            for (entry = g_group_ptr_table[state->condition_list];
-            (state->condition_list & 255) != 255 && state->condition_list <= g_max_l19_group_index[0] && entry &&
-            ((entry && (s16)entry[-1] >= 0) || entry == g_group_ptr_table[state->condition_list]); entry++) {
-                entity = g_moby_l19_array[0] + ((*entry & 0x7FFF) << 8);
+            for (entry = g_moby_group_lists_l19[state->condition_list];
+            (state->condition_list & 255) != 255 && state->condition_list <= g_moby_group_count_l19[0] && entry &&
+            ((entry && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l19[state->condition_list]); entry++) {
+                entity = &g_moby_pool_start_l19[0][*entry & 0x7FFF];
                 if (!entity) break;
                 if (entity->state != MOBY_FREE) {
                     if (entity->state != MOBY_DELETED) {
@@ -300,12 +301,12 @@ void UpdateGroupEncounterController(Moby *object)
                 u16 *entry;
                 Moby *entity;
                 for (i = 0; i < 4 && allReady; i++) {
-                    for (entry = g_group_ptr_table[StreamGroup(state, i, 0xF0)];
+                    for (entry = g_moby_group_lists_l19[StreamGroup(state, i, 0xF0)];
                     (StreamGroup(state, i, 0xF0) & 255) != 255 &&
-                    StreamGroup(state, i, 0xF0) <= g_max_l19_group_index[0] && entry &&
-                    ((s16)entry[-1] >= 0 || entry == g_group_ptr_table[StreamGroup(state, i, 0xF0)]);
+                    StreamGroup(state, i, 0xF0) <= g_moby_group_count_l19[0] && entry &&
+                    ((s16)entry[-1] >= 0 || entry == g_moby_group_lists_l19[StreamGroup(state, i, 0xF0)]);
                     entry++) {
-                        entity = g_moby_l19_array[0] + ((*entry & 0x7FFF) << 8);
+                        entity = &g_moby_pool_start_l19[0][*entry & 0x7FFF];
                         if (!entity) break;
                         if (entity->state != MOBY_FREE) {
                             if (entity->state != MOBY_DELETED) {
@@ -322,7 +323,7 @@ void UpdateGroupEncounterController(Moby *object)
                         g_trigger_event_flags[3] = 1;
                         snd_play_from_global_bank(1, 0, 0);
                         msg_box_show_short_text_id(0x1233, -1);
-                        g_warp_triggered_flags[0] = 1;
+                        g_scene_trigger_flag_l19[0] = 1;
                     }
                     moby_mark_table_entry_flagged(state->flag_to_mark);
                 }

@@ -2,7 +2,7 @@
 #define GLOBALS_REQUEST_QUEUE_H
 #include "common.h"
 
-/* The record of g_request_l19_queue: req_push_queue arg. */
+/* The record of g_request_queue_l19: req_push_queue arg. */
 typedef struct RequestQueue {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 unk_030;

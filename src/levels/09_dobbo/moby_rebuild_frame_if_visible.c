@@ -18,7 +18,7 @@ void moby_rebuild_frame_if_visible(unsigned char *moby) {
     sphere[3] = 4.0f;
     if (fast_bsphere_check(sphere, IntToFloat(moby_bytes->draw_dist)) == -1)
         return;
-    moby_transform_joint_point((char *)moby_bytes, 1, (char *)vars->axis_x);
+    moby_transform_joint_point(moby_bytes, 1, vars->axis_x);
     vec_scale_to_length((float *)vars->axis_x, (float *)vars->axis_x, 1.0f);
     vec_scale_to_length((float *)vars->axis_y, (float *)vars->axis_y, 1.0f);
     vec_scale_to_length((float *)vars->axis_z, (float *)vars->axis_z, 1.0f);

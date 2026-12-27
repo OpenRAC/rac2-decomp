@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,7 +11,7 @@
 #include "globals/health_drain_slots.h"
 
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
-extern void *moby_get_target_info(struct Moby *moby);
+extern TargetInfo *moby_get_target_info(struct Moby *moby);
 
 extern HealthDrainSlots g_health_l00_drain_slots[30];
 extern void make_hit_descriptor(void *, void *, int, void *, float);
@@ -34,7 +35,7 @@ void UpdateHealthDrainSlots(Moby *object)
         if (g_health_l00_drain_slots[i].object != 0) {
             HealthDrainSlots *record = &g_health_l00_drain_slots[i];
             int remove;
-            float *health;
+            TargetInfo *health;
 
             record->phase = FastAddRotations(record->phase, PER_SEC(DEG(720)));
             remove = 0;
@@ -43,9 +44,9 @@ void UpdateHealthDrainSlots(Moby *object)
             if (*(int *)(record->object + 0x98) == 0)
                 remove = 1;
             health = moby_get_target_info(record->object);
-            if (health != 0) {
-                *health -= record->damage;
-                if (*health <= 0.0f) {
+            if ((float *)health != 0) {
+                health->health -= record->damage;
+                if (health->health <= 0.0f) {
                     FastVecScale(&direction, record->object + 0xC0, -1.0f);
                     vec_scale_to_length(&impact, &impact, 0.0016666668f);
                     *(int *)&object->parent = record->owner;

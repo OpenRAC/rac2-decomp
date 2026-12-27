@@ -42,7 +42,7 @@ void save_mark_matching_level_slots(void) {
     slot_ids = &g_shop_slot_level_ids;
     for (; (s32) slot_index < 5; slot_index++) {
         if (level_id == *slot_ids) {
-            if (slot_index < 8U) {
+            if (slot_index < 8) {
                 save_data[0x8D] = (u8) (save_data[0x8D] | (one << slot_index));
             }
         }

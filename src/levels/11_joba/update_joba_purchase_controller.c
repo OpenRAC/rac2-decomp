@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "pvars/joba_purchase.h"
@@ -21,12 +22,12 @@ typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
 extern u8 g_inventory_have_flags, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
-extern u8 g_request_l11_queue[];
-extern ArenaCameraEntry *g_arena_camera_table[] MACRO_ADDR;
-extern WeaponRow g_weapon_l11_table[];
+extern RequestQueue g_request_queue_l11;
+extern ArenaCameraEntry *g_cuboids_l11[] MACRO_ADDR;
+extern WeaponRow g_weapon_table_l11[];
 /* The dialogue gate is written before each poll and cleared on completion. */
-extern volatile int g_arena_script_flags[] MACRO_ADDR;
-extern int g_arena_state[] MACRO_ADDR;
+extern volatile int g_cinematic_phase_flag_l11[] MACRO_ADDR;
+extern int g_current_game_mode_l11[] MACRO_ADDR;
 extern void moby_reset_matching_effects_alt(u8 *);
 
 /* Updates the Shady Salesman (moby class 3733): he waits for the hero, offers an item for bolts, takes payment, and turns his head to watch the hero. */
@@ -44,74 +45,74 @@ void UpdateJobaPurchaseController(Moby *object) {
         if (g_inventory_have_flags) { DeleteMoby(object); return; }
         if (g_object_state_flags_d & 0x800) moby_set_state(object, 2, -1);
         else moby_set_state(object, 1, -1);
-        moby_reset_vars_defaults((char *)object);
+        moby_reset_vars_defaults(object);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) && req_push_queue(g_request_l11_queue, 0x6B)) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) && req_push_queue(&g_request_queue_l11, 0x6B)) {
             level_apply_index_for_key((int)object);
-            req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
+            req_launch_queued((BarlowUtilityQueueView *)&g_request_queue_l11);
             moby_set_state(object, 2, -1);
         }
         break;
     case 2:
-        g_arena_script_flags[0] = 1;
-        if (g_arena_state[0] == 2) {
+        g_cinematic_phase_flag_l11[0] = 1;
+        if (g_current_game_mode_l11[0] == 2) {
             object->in_view = 0;
             object->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             ArenaCameraEntry *record;
-            g_arena_script_flags[0] = 0;
-            record = (ArenaCameraEntry *)((u32)g_arena_camera_table[0] + vars->cuboid_index * sizeof(ArenaCameraEntry));
+            g_cinematic_phase_flag_l11[0] = 0;
+            record = (ArenaCameraEntry *)((u32)g_cuboids_l11[0] + vars->cuboid_index * sizeof(ArenaCameraEntry));
             hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             object->in_view = 1;
             *(u16 *)((u8 *)object + 0x34) &= 0xFFFE;
-            if (g_player_bolts < (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price) moby_set_state(object, 3, -1);
+            if (g_player_bolts < (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price) moby_set_state(object, 3, -1);
             else moby_set_state(object, 4, -1);
         }
         break;
     case 3:
-        if ((&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price < g_player_bolts) {
+        if ((&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price < g_player_bolts) {
             moby_set_state(object, 4, -1);
         } else if (hero_is_reachable_for_count(object, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27BC, (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
+            text_print_localized_formatted(0x27BC, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key((int)object);
         }
         break;
     case 4:
-        if (g_player_bolts < (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price) {
+        if (g_player_bolts < (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price) {
             module_call_table_handler(180);
             moby_set_state(object, 3, -1);
         } else if (hero_is_reachable_for_count(object, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27BB, (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
+            text_print_localized_formatted(0x27BB, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key((int)object);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l11_queue, 0x6C)) {
-                req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l11, 0x6C)) {
+                req_launch_queued((BarlowUtilityQueueView *)&g_request_queue_l11);
                 moby_set_state(object, 5, -1);
             }
         }
         break;
     case 5:
-        g_arena_script_flags[0] = 1;
-        if (g_arena_state[0] == 2) {
+        g_cinematic_phase_flag_l11[0] = 1;
+        if (g_current_game_mode_l11[0] == 2) {
             object->in_view = 0;
             object->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
-            g_arena_script_flags[0] = 0;
+            g_cinematic_phase_flag_l11[0] = 0;
             object->in_view = 1;
             object->flags &= ~MOBY_HIDDEN;
             if (object->group != MOBY_NO_GROUP) moby_set_byte_on_group(object->group, 1);
             if (!g_inventory_have_flags) {
-                g_player_bolts = g_player_bolts - (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
+                g_player_bolts = g_player_bolts - (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
                 module_call_table_handler(180);
                 help_unlock_entry(8);
             }
             index = vars->linked_moby;
             if (index != -1) {
-                ArenaCameraEntry *record = (ArenaCameraEntry *)((u32)g_arena_camera_table[0] + index * sizeof(ArenaCameraEntry));
+                ArenaCameraEntry *record = (ArenaCameraEntry *)((u32)g_cuboids_l11[0] + index * sizeof(ArenaCameraEntry));
                 hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             }
             msg_box_show_short_text_id(0x1230, -1);
@@ -170,6 +171,6 @@ void UpdateJobaPurchaseController(Moby *object) {
     }
     if (g_cheats) vars->talk_distance = 2.75f;
     for (index = 0; index < 2; index++)
-        joint_turn_update((char *)object, (u8 *)vars + index * 0x80, (char *)index, rate, 0.3f);
+        joint_turn_update(object, (u8 *)vars + index * 0x80, index, rate, 0.3f);
     return;
 }

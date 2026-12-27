@@ -2,6 +2,7 @@
    step 2*pi/60 becomes 2*pi/50 (0.12566373f); the callee is PAL's pulsing_light_init_pal, and the
    8-byte callback is catalogued in PAL as moby_update_empty_alt. */
 #include "common.h"
+#include "structs/flight_motion.h"
 #include "pal_units.h"
 #include "enums/level.h"
 #include "pvars/pulsing_light4362.h"
@@ -22,7 +23,7 @@ extern void pulsing_light_init_pal(u8 *arg0);
 void pulsing_l10_light_update_pal(Moby *moby) {
     PulsingLight4362Vars *vars = moby->pvars;
     f32 phase;
-    u8 *motion;
+    FlightMotion *motion;
     s32 mode;
 
     switch (moby->state) {
@@ -39,7 +40,7 @@ void pulsing_l10_light_update_pal(Moby *moby) {
     case 1:
         motion = moby_get_motion_data(moby);
         mode = g_current_map_index[0];
-        *(s32 *)((u8 *)motion + 0x14C) = 0;
+        motion->shows_marker = 0;
         if (mode == LEVEL_HRUGIS_CLOUD && level_get_pending_value() == 2) {
             moby->flags |= MOBY_IS_TARGET;
         } else {

@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/weapon_row.h"
 #include "structs/ui_pal.h"
 #include "game/audio.h"
 
 typedef struct { short v[5]; } SelectionEntry;
 extern unsigned char g_item_owned_flags[] __attribute__((section(".sdata")));
-extern int g_selection_grid_cursor[];
 extern int g_selected_item_material __attribute__((sda));
 extern SelectionEntry g_menu_item_table_second[];
 
@@ -52,7 +52,7 @@ void gadget_screen_move_grid_pal(UiGadgetScreen *owner, int buttons)
         int id = g_menu_item_table_second[owner->column + owner->row * 3].v[3];
         if (id && g_item_owned_flags[id]) {
             snd_play_from_global_bank(4, 0, 0);
-            g_selection_grid_cursor[0] = id;
+            g_menu_system.equipped[0] = id;
             owner->selected = id;
         } else
             snd_play_from_global_bank(5, 0, 0);

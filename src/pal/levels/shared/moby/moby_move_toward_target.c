@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -11,8 +12,7 @@
 
 extern int coll_check_ground_below_point(void *,void *,int,float,float);
 extern int math_blend_scaled_count(float,void *,void *,int,float,int);
-typedef struct { float fields[16]; float normal[4]; } CollisionResult;
-extern CollisionResult g_probe_hit;
+extern CollisionHit g_collision_hit_l04;
 /* Accelerates obj toward target, probes the ground ahead and returns the collision flags. */
 int moby_move_toward_target_pal(Moby *moby,u8 *config,float *target,void *out,float scale)
 {
@@ -46,16 +46,16 @@ int moby_move_toward_target_pal(Moby *moby,u8 *config,float *target,void *out,fl
     FastVecAdd(test,moby->position,move);
     test[2]=moby->position[2]-*(float *)(config + 0x30);
     if (coll_check_ground_below_point(test,moby,*(int *)(config + 0x38)&0x20,*(float *)(config + 0x8),*(float *)(config + 0xC))) {
-        step=fast_arc_tan(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal));
-        first=g_probe_hit.fields[10];
+        step=fast_arc_tan(g_collision_hit_l04.normal.f[2],vec_length_xy(g_collision_hit_l04.normal.f));
+        first=g_collision_hit_l04.point.f[2];
         if (step>0.5f) {
             if (vec_length_xy(move)>0.1f) {
                 vec_scale_to_length(probe,move,0.57f);
                 FastVecAdd(probe,probe,moby->position);
                 probe[2]=moby->position[2]-*(float *)(config + 0x30);
                 if (coll_check_ground_below_point(probe,moby,*(int *)(config + 0x38)&0x20,*(float *)(config + 0x8),*(float *)(config + 0xC))) {
-                    second=g_probe_hit.fields[10];
-                    if (fast_arc_tan(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal))>=0.5f) {
+                    second=g_collision_hit_l04.point.f[2];
+                    if (fast_arc_tan(g_collision_hit_l04.normal.f[2],vec_length_xy(g_collision_hit_l04.normal.f))>=0.5f) {
                         flags=0x22;
                         if ((*(int *)(config + 0x38)&8) && second<height && first<height) flags=8;
                     }

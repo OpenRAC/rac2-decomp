@@ -7,8 +7,8 @@
    (part_steer_effect_direction; assumed). */
 typedef struct {
     /* 0x00 */ f32 up[4];
-    /* 0x10 */ f32 ground_weight; /* how much of the bend it follows while g_ground_check_inhibit is set */
-    /* 0x14 */ f32 hero_weight; /* while g_hero_effect_inhibit is set */
+    /* 0x10 */ f32 ground_weight; /* how much of the bend it follows while g_spherical_world is set */
+    /* 0x14 */ f32 hero_weight; /* while g_hollow_world is set */
     /* 0x18 */ f32 attached_weight; /* while the hero is attached to something (assumed) */
     /* 0x1C */ Moby *owner; /* 0: the slot is free */
 } EffectSlot __attribute__((aligned(16)));

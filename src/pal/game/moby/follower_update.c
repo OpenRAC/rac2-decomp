@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
@@ -11,7 +12,7 @@
 extern void follower_clamp_range_spawn_sparks_pal(char *), follower_check_hazard_contact_pal(char *), follower_move_toward_target(char *), follower_limit_speed(char *), UpdateBankedOrientation(char *);
 extern s64 follower_try_place_at_saved_spot(char *);
 extern void follower_start_random_push_pal(char *), follower_start_push_from_target_pal(char *);
-extern char *g_hero_l05_moby;
+extern CameraSystem g_camera_l05;
 
 /* Update the movement state and target position of this object. */
 void follower_update_pal(Moby *obj)
@@ -20,7 +21,8 @@ void follower_update_pal(Moby *obj)
     VecQuad axes[2];
     float v7[4], v8[4], v9[4], probe[4], tmp[4];
     FlightMotion *motion = moby_get_motion_data(obj);
-    char *player, *parent;
+    Camera *player;
+    char *parent;
     float direction;
     if (!motion) return;
     axes[0] = 0;
@@ -34,7 +36,7 @@ void follower_update_pal(Moby *obj)
     follower_move_toward_target(obj);
     follower_limit_speed(obj);
     UpdateBankedOrientation(obj);
-    player = g_hero_l05_moby;
+    player = g_camera_l05.current;
     switch (follower_get_state(obj)) {
     case 7:
         vec_scale_to_length(v, *(char **)(&motion->target) + 0xC0, -50.0f);
@@ -56,7 +58,7 @@ void follower_update_pal(Moby *obj)
             v[1] = -FastCos(motion->circle_angle) * motion->circle_radius;
             v[3] = 0;
             motion->circle_angle = FastAddRotations(motion->circle_angle, motion->circle_direction * PAL_SPEED(PER_SEC(DEG(45))));
-            qcopy(v9, player + 0x20);
+            qcopy(v9, player->basis[2]);
             basis = v7;
             FastVecCross(v8, &axes[1], v9);
             vec_scale_to_length(v8, v8, 1.0f);

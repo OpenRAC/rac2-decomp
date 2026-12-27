@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
@@ -8,9 +9,9 @@
 #include "game/collision.h"
 #include "structs/camera.h"
 
-extern int g_moby_l02_pool;
+extern int g_moby_pool_start_l02;
 extern int g_brawler_target_position __attribute__((sda));
-extern CameraSystem g_camera_l02_state;
+extern CameraSystem g_camera_l02;
 extern int moby_step_at_own_position_factor_pal(char *, float);
 extern int arena_get_state_word(void *);
 extern float *arena_get_camera_point(void *);
@@ -27,8 +28,8 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     float distance = vec_distance_xy(self->position, target);
     float heading = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     float frame = moby_get_anim_value(self);
-    BrawlerLegsVars *part = (char *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool);
-    int saved = part->move.body_turns[0];
+    BrawlerLegsVars *part = (char *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_pool_start_l02);
+    JointTurn *saved = part->move.body_turns[0];
     unsigned int mode;
     float speed;
     part->move.body_turns[0] = 0;
@@ -48,9 +49,9 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
         moby_l01_turn_toward_target_pal(self, arena_get_camera_point(self->parent));
     if ((frame > 0.0f && frame < 2.0f) || (frame > 15.0f && frame < 17.0f) ||
         (frame > 30.0f && frame < 32.0f) || (frame > 45.0f && frame < 47.0f)) {
-        g_camera_l02_state.shake[0].amplitude = 0.05f;
-        g_camera_l02_state.shake[0].frames = 12;
-        g_camera_l02_state.shake[0].frames_max = 0;
+        g_camera_l02.shake[0].amplitude = 0.05f;
+        g_camera_l02.shake[0].frames = 12;
+        g_camera_l02.shake[0].frames_max = 0;
     }
     break;
     case 2:
@@ -70,9 +71,9 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
         FastVecAdd(self->position, self->position, delta);
     }
     if ((frame > 0.0f && frame < 2.0f) || (frame > 29.0f && frame < 31.0f)) {
-        g_camera_l02_state.shake[0].amplitude = 0.1f;
-        g_camera_l02_state.shake[0].frames = 12;
-        g_camera_l02_state.shake[0].frames_max = 0;
+        g_camera_l02.shake[0].amplitude = 0.1f;
+        g_camera_l02.shake[0].frames = 12;
+        g_camera_l02.shake[0].frames_max = 0;
     }
     break;
     case 3:
@@ -85,16 +86,16 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     break;
     case 5:
     if (frame > 3.0f && frame < 5.0f) {
-        g_camera_l02_state.shake[0].amplitude = 0.4f;
-        g_camera_l02_state.shake[0].frames = 21;
-        g_camera_l02_state.shake[0].frames_max = 0;
+        g_camera_l02.shake[0].amplitude = 0.4f;
+        g_camera_l02.shake[0].frames = 21;
+        g_camera_l02.shake[0].frames_max = 0;
     }
     break;
     case 6:
     if (frame > 20.0f && frame < 22.0f) {
-        g_camera_l02_state.shake[0].amplitude = 0.2f;
-        g_camera_l02_state.shake[0].frames = 21;
-        g_camera_l02_state.shake[0].frames_max = 0;
+        g_camera_l02.shake[0].amplitude = 0.2f;
+        g_camera_l02.shake[0].frames = 21;
+        g_camera_l02.shake[0].frames_max = 0;
     }
     break;
     case 7:
@@ -109,22 +110,22 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
                 ApproachValue(self->position, target[0], speed);
                 ApproachValue(&self->position[1], target[1], speed);
             } else {
-                ApproachValue(self->position, arena_get_camera_point(((void *)self->parent))[0], PAL_SPEED(PER_SEC(20)));
-                ApproachValue(&self->position[1], arena_get_camera_point(((void *)self->parent))[1], PAL_SPEED(PER_SEC(20)));
+                ApproachValue(self->position, arena_get_camera_point((self->parent))[0], PAL_SPEED(PER_SEC(20)));
+                ApproachValue(&self->position[1], arena_get_camera_point((self->parent))[1], PAL_SPEED(PER_SEC(20)));
             }
         }
     }
     break;
     case 8:
     if (frame > 30.0f && frame < 32.0f) {
-        g_camera_l02_state.shake[0].amplitude = 0.2f;
-        g_camera_l02_state.shake[0].frames = 21;
-        g_camera_l02_state.shake[0].frames_max = 0;
+        g_camera_l02.shake[0].amplitude = 0.2f;
+        g_camera_l02.shake[0].frames = 21;
+        g_camera_l02.shake[0].frames_max = 0;
     }
     case 9:
         break;
     }
-    if (self->position[2] < arena_get_camera_point(((void *)self->parent))[2])
-        self->position[2] = arena_get_camera_point(((void *)self->parent))[2];
-    *(int *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_l02_pool + 0x98) = saved;
+    if (self->position[2] < arena_get_camera_point((self->parent))[2])
+        self->position[2] = arena_get_camera_point((self->parent))[2];
+    *(int *)((((BrawlerLegsVars *)self->pvars)->body << 8) + g_moby_pool_start_l02 + 0x98) = (int)saved;
 }

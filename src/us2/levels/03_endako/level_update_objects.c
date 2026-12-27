@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -13,18 +14,8 @@
    the loop: loop.c then hoists 0xFA0 on its first pass and 0x33 on its second. */
 
 
-/* The level's runtime block: its mode word and timer, and quad_a counted list of objects. */
-typedef struct {
-    u8 pad00[0x30];
-    u32 mode;
-    s32 timer;
-    u8 pad38[0xC];
-    s16 count;
-    u8 pad46[0x146];
-    u8 *objects[0];
-} EndakoState;
 
-extern EndakoState g_endako_state;
+extern ScenePlaybackState g_scene_playback_state_l03;
 extern s32 g_current_map_index __attribute__((sda));
 extern f32 g_object_scale SDATA(D_L03_001A9420);
 extern s32 g_object_timer SDATA(D_L03_001A9424);
@@ -40,8 +31,8 @@ void level_update_objects_us2(void)
     VecQuad quad_a, quad_b;
 
     anim_start_startup_animations();
-    for (i = 0; i < g_endako_state.count; i++) {
-        u8 *base = (u8 *)&g_endako_state;
+    for (i = 0; i < g_scene_playback_state_l03.count; i++) {
+        u8 *base = (unsigned char *)&g_scene_playback_state_l03;
         moby = *(u8 **)(base + i * 4 + 0x18C);
         if (moby != 0 && moby->oclass == 0xE29)
             moby->flags |= 0x800;
@@ -55,20 +46,20 @@ void level_update_objects_us2(void)
     }
     if (g_current_map_index != LEVEL_ENDAKO)
         return;
-    if (g_endako_state.mode < 3) {
-        u8 *pose = g_endako_state.objects[1];
+    if ((u32)g_scene_playback_state_l03.selected < 3) {
+        u8 *pose = (u8 *)g_scene_playback_state_l03.objects[1];
         *(f32 *)(pose + 0x2C) = *(f32 *)(*(u8 **)(pose + 0x24) + 0x24) * g_object_scale;
     }
-    if (g_endako_state.mode == 6)
-        EmitScaledObjectParticles(g_endako_state.objects[1]);
-    if (g_endako_state.mode == 8)
-        EmitScaledObjectParticles(g_endako_state.objects[3]);
-    if (g_endako_state.mode == 7 && g_endako_state.timer == 0x424) {
+    if ((u32)g_scene_playback_state_l03.selected == 6)
+        EmitScaledObjectParticles((u8 *)g_scene_playback_state_l03.objects[1]);
+    if ((u32)g_scene_playback_state_l03.selected == 8)
+        EmitScaledObjectParticles((u8 *)g_scene_playback_state_l03.objects[3]);
+    if ((u32)g_scene_playback_state_l03.selected == 7 && g_scene_playback_state_l03.frame == 0x424) {
         u8 *target;
         s32 row_index, col_index, i;
 
-        g_object_timer = g_endako_state.timer;
-        target = g_endako_state.objects[2];
+        g_object_timer = g_scene_playback_state_l03.frame;
+        target = (u8 *)g_scene_playback_state_l03.objects[2];
         for (row_index = 0; row_index < 4; row_index++)
             for (col_index = 0; col_index < 3; col_index++)
                 moby_transform_joint_to_world(target, row_index * 3 + col_index, &g_joint_world_matrices[row_index][col_index]);

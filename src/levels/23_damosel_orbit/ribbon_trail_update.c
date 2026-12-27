@@ -41,7 +41,7 @@ void ribbon_trail_update(Moby *obj) {
         break;
     case 1:
         trail_build_curve_points(obj);
-        gfx_add_draw_callback_third((void *)trail_draw_ribbon, obj);
+        gfx_add_draw_callback_third(trail_draw_ribbon, obj);
         break;
     }
     if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f

@@ -25,9 +25,9 @@ typedef struct SheepUpdateL11Vars {
     /* 0x70 */ s32 timer;
 } SheepUpdateL11Vars;
 
-extern CollisionHit g_collision_result;
-extern int g_active_tether_object;
-extern int g_hero_locked_flag, g_hero_action_blocked_flag;
+extern CollisionHit g_collision_hit_l00;
+extern int g_turret_target_moby_l00;
+extern int g_spherical_world_l00, g_hollow_world_l00;
 extern void explosion_effect_update_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void MobySpringTurn(float,void *,void *,float,float,float);
@@ -45,10 +45,10 @@ void sheep_update_l11_pal(Moby *moby)
     float *saved_pos;
     int material;
 
-    if (moby->state && g_active_tether_object) {
+    if (moby->state && g_turret_target_moby_l00) {
         copy_matrix_rotation(work.matrix,moby->rot_rows);
         mat_get_euler_angles(work.matrix,dest);
-        moby_transform_point_and_rotation_by_parent(moby,g_active_tether_object,moby->position,dest,moby->position,temp);
+        moby_transform_point_and_rotation_by_parent(moby,g_turret_target_moby_l00,moby->position,dest,moby->position,temp);
         euler_rotation_basis(moby->rot_rows,temp);
         qcopy(moby->rot,temp);
     }
@@ -66,14 +66,14 @@ void sheep_update_l11_pal(Moby *moby)
             if (roll>=20 && roll<50) anim_start_blended_pal(moby,4,0,8);
             if (roll>=50 && roll<100) anim_start_blended_pal(moby,1,0,8);
         }
-        if (vec_distance_xy(moby->position,g_hero.motion.pos)<2 && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
+        if (vec_distance_xy(moby->position,g_hero.motion.pos)<2 && !g_hollow_world_l00 && !g_spherical_world_l00) {
             moby_set_state(moby,2,-1);
             anim_start_blended_pal(moby,2,0,8);
             moby->anim_speed=0.75f;
         }
         if (fast_dec_word_timer(&vars->timer)) {
-            if (g_hero_action_blocked_flag) return;
-            if (!g_hero_locked_flag) {
+            if (g_hollow_world_l00) return;
+            if (!g_spherical_world_l00) {
                 if (math_random_int_below(2)) {
                     moby_set_state(moby,5,-1);
                     vars->timer=PAL_FRAMES(math_random_int_range(400,600));
@@ -117,7 +117,7 @@ void sheep_update_l11_pal(Moby *moby)
         saved_pos=work.matrix;
         qcopy_nc(saved_pos,pos);
         if (moby_move_over_ground(moby,pos,dest,0.1f,0.7f,0.25f,0.52359885f,2)) {
-            if (coll_test_point(pos,1,moby,0.5f) && g_collision_result.moby) qcopy(pos,saved_pos);
+            if (coll_test_point(pos,1,moby,0.5f) && g_collision_hit_l00.moby) qcopy(pos,saved_pos);
         } else {
             heading=FastAddRotations(moby->rot[2],math_random_float_range(20,135)*0.017453294f);
             MobySpringTurn(heading,moby,(char *)vars+0x58,6.9813184e-05f,0.00062831864f,0.015707966f);
@@ -133,7 +133,7 @@ void sheep_update_l11_pal(Moby *moby)
             saved_pos=work.matrix;
             qcopy_nc(saved_pos,pos);
             if (moby_move_over_ground(moby,pos,dest,0.5f,0.7f,0.25f,0.52359885f,2)) {
-                if (coll_test_point(pos,1,moby,0.5f) && g_collision_result.moby) qcopy(pos,saved_pos);
+                if (coll_test_point(pos,1,moby,0.5f) && g_collision_hit_l00.moby) qcopy(pos,saved_pos);
             } else {
                 heading=FastAddRotations(moby->rot[2],math_random_float_range(-90,-10)*0.017453294f);
                 MobySpringTurn(heading,moby,(char *)vars+0x58,8.377582e-05f,0.00062831864f,0.015707966f);
@@ -150,16 +150,16 @@ void sheep_update_l11_pal(Moby *moby)
         vec_scale_to_length(work.matrix,work.matrix,-1);
         FastVecAdd(work.v.near,moby->position,work.matrix);
         if (CollLine(work.v.near,work.v.far,0,moby,0)) {
-            if (g_collision_result.moby!=g_hero.moby) qcopy(moby->position,g_collision_result.point.f);
+            if (g_collision_hit_l00.moby!=g_hero.moby) qcopy(moby->position,g_collision_hit_l00.point.f);
         }
         material=GetCollHitMaterial();
-        if (material>0 && material!=10 && !g_hero_action_blocked_flag) {explosion_effect_update_pal(moby);return;}
+        if (material>0 && material!=10 && !g_hollow_world_l00) {explosion_effect_update_pal(moby);return;}
         moby_set_state(moby,0,-1);
         break;
     case 3:
         break;
     }
-    if (!g_hero_action_blocked_flag && !g_hero_locked_flag) {
+    if (!g_hollow_world_l00 && !g_spherical_world_l00) {
         qcopy(work.matrix,moby->position);
         work.matrix[2]+=0.5f;
         moby->position[2]=coll_probe_ground_height_below(work.matrix,0,0.5f);

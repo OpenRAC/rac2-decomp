@@ -7,34 +7,11 @@
 #include "game/moby.h"
 /* hero_record_play_counters_pal, the PAL copy of hero_record_play_counters: the same C. */
 
-#ifndef RAC2_T_ROW_F3392E4BC
-#define RAC2_T_ROW_F3392E4BC
-#endif
-
-#ifndef RAC2_T_V4_FA012328C
-#define RAC2_T_V4_FA012328C
-#endif
-
 extern void hero_clear_speeds(void);
 
-
-#ifndef RAC2_T_V4_F6B9E759F
-#define RAC2_T_V4_F6B9E759F
-#endif
-
-#ifndef RAC2_T_M4_F6B9E759F
-#define RAC2_T_M4_F6B9E759F
-#endif
-
-
-#ifndef RAC2_T_V4S_F31E44309
-#define RAC2_T_V4S_F31E44309
-#endif
-
-
-extern int g_ring_animation_counter[] __attribute__((sda)), g_frame_l00_counter[] __attribute__((sda));
+extern int g_play_frame_count_l00[] __attribute__((sda)), g_level_frame_count_l00[] __attribute__((sda));
 /* calls three measured no-argument functions in sequence */
-#define ITEM_DEF(id) (&g_weapon_l00_table[g_item_slot_to_record[id]])
+#define ITEM_DEF(id) (&D_L00_00262570[g_item_slot_to_record[id]])
 
 /* Spawns the mobys for the hero's equipped item slots, releasing disabled slots. */
 #undef ITEM_DEF
@@ -49,7 +26,7 @@ extern int g_ring_animation_counter[] __attribute__((sda)), g_frame_l00_counter[
  * argument out of the range only return. */
 /* Read through its macro symbol: the copy reorg puts in a branch delay slot assembles
  * $gp-relative, the one in ordinary flow as lui/lw. */
-extern int g_ring_animation_counter[] __attribute__((sda));
+extern int g_play_frame_count_l00[] __attribute__((sda));
 
 /* Per-frame pass over the seven 80-byte slots at +0x1220: an empty slot is released; in
  * state 2 a slot counts a tick, is released and, for a flagged entry whose animation set
@@ -72,7 +49,7 @@ extern int g_play_counters[][16];
 extern void level_clear_entry_top_bits(void);
 
 /* Bumps the current level's counter and a global total, runs a helper, then for a valid slot at 0x22C6 bumps a
- * per-level per-slot counter (only once the counter at g_frame_l00_counter reaches 900, or 1800 in modes 0x74 and 0x79,
+ * per-level per-slot counter (only once the counter at g_level_frame_count_l00 reaches 900, or 1800 in modes 0x74 and 0x79,
  * and while the slot's 0x80 flag is clear) and a 16-entry counter; always bumps the per-slot counter, calls
  * FadeToBlack(0x10) and sets the byte at 0x22C1. */
 void hero_record_play_counters_pal(void)
@@ -89,7 +66,7 @@ void hero_record_play_counters_pal(void)
             threshold = 0x5dc;
         else
             threshold = 0x2ee;
-        if (g_frame_l00_counter[0] >= threshold) {
+        if (g_level_frame_count_l00[0] >= threshold) {
             int level = g_current_map_index[0];
             int slot = g_hero.last_area_mission;
             if ((g_moby_group_flags[level][slot] & 0x80) == 0)

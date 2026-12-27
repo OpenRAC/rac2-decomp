@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/moby.h"
-extern unsigned int g_frame_l16_counter MACRO_ADDR;
+extern unsigned int g_level_frame_count_l16 MACRO_ADDR;
 
 /* Emits two particle layers from five bones, with velocity chosen by bone group. */
 void EmitSnivelakBoneParticles(Moby *moby)
@@ -19,7 +19,7 @@ void EmitSnivelakBoneParticles(Moby *moby)
         clear[2] = -(math_random_float_range(4.5f, 5.5f) * PER_SEC(1));
         vec_copy(velocity, clear);
         moby_transform_joint_to_world(moby, bone, position);
-        if (g_frame_l16_counter & 1) {
+        if (g_level_frame_count_l16 & 1) {
             size = math_random_int_range(18, 22);
             part_spawn_scaling(position, velocity, 0xcf0000ff, 0xcf, size, 180, -10, 1);
         } else {
@@ -33,7 +33,7 @@ void EmitSnivelakBoneParticles(Moby *moby)
     for (bone = 3; bone < 5; bone++) {
         vec_scale_to_length(velocity, moby->rot_rows, -(math_random_float_range(4.5f, 5.5f) * PER_SEC(1)));
         moby_transform_joint_to_world(moby, bone, position);
-        if (g_frame_l16_counter & 1) {
+        if (g_level_frame_count_l16 & 1) {
             size = math_random_int_range(18, 22);
             part_spawn_scaling(position, velocity, 0xcf0000ff, 0xcf, size, 50, -10, 1);
         } else {

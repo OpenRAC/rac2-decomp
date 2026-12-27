@@ -1,3 +1,4 @@
+#include "names.h"
 /* target_tether_draw_beam_pal, the PAL copy of target_tether_draw_beam: the same C. */
 /* Draws a beam from the position in g_target_lock_aim_state's state object, four quads per segment, and
  * tracks its length: it grows towards the target moby while the hero holds one of its buttonMask
@@ -63,7 +64,7 @@ extern float g_tether_beam_pulse_speed __attribute__((sda));
 extern float g_tether_beam_max_width __attribute__((sda));
 extern float g_tether_beam_min_width __attribute__((sda));
 extern Ctl *g_target_lock_aim_state __attribute__((sda));
-extern int g_frame_l00_counter MACRO_ADDR;
+extern int g_level_frame_count_l00 MACRO_ADDR;
 
 extern float math_complement_power(float, int);
 
@@ -130,7 +131,7 @@ void target_tether_draw_beam_pal(Moby *moby)
     packet.alpha = alpha0;
     packet.uv[0][0] = g_tether_uv_offset;
     packet.uv[2][0] = g_tether_uv_offset;
-    packet.tex1 = 0xFF9000000260LL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.uv[1][0] = inv;
     packet.uv[3][0] = inv;
     packet.uv[0][1] = g_tether_uv_offset;
@@ -197,7 +198,7 @@ void target_tether_draw_beam_pal(Moby *moby)
                     t = 0.0f;
                 }
                 phase = x * g_tether_beam_phase_scale;
-                u = (FastSin(math_wrap_angle_to_pi(phase + IntToFloat(g_frame_l00_counter) * g_tether_beam_pulse_speed)) + 1.0f) * 0.5f;
+                u = (FastSin(math_wrap_angle_to_pi(phase + IntToFloat(g_level_frame_count_l00) * g_tether_beam_pulse_speed)) + 1.0f) * 0.5f;
                 if (u > 0.99999f) {
                     u = 0.99999f;
                 } else if (u < 0.01f) {
@@ -220,9 +221,9 @@ void target_tether_draw_beam_pal(Moby *moby)
             }
             s = math_complement_power(FastSin(t * PI), 2);
             alpha = FloatToInt((flag ? g_tether_alpha_b : g_tether_alpha_a) * s);
-            red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_frame_l00_counter) + x * g_tether_color_phase_r), g_tether_beam_red_freq_b * DEG(1))) + 1.0f));
-            green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_green_freq), g_tether_beam_green_freq_b * DEG(1))) + 1.0f));
-            blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * DEG(1))) + 1.0f));
+            red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_level_frame_count_l00) + x * g_tether_color_phase_r), g_tether_beam_red_freq_b * DEG(1))) + 1.0f));
+            green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_level_frame_count_l00) + x * g_tether_beam_green_freq), g_tether_beam_green_freq_b * DEG(1))) + 1.0f));
+            blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_level_frame_count_l00) + x * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * DEG(1))) + 1.0f));
             if ((g_pad_state.held & PAD_R1) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
                 alpha = FloatToInt((flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(t * PI), 2));
                 if (x < control->f44 * 0.5f) {

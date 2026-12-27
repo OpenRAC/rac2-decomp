@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/flight_motion.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "pvars/hrugis_beam.h"
 #include "pvars/hrugis_cloud_boss.h"
@@ -10,21 +14,12 @@
 #include "structs/voice.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/cloud_puff.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "globals/mission_state.h"
-
-/* A moby class header, as far as SpawnAttachedObject writes it. */
-typedef struct {
-    u8 pad00[0x24];
-    f32 scale;                  /* 0x24: default scale */
-    u8 pad28[0x3C - 0x28];
-    f32 f3C;                    /* 0x3C */
-    u8 pad40[0x48 - 0x40];
-    f32 *f48;                   /* 0x48 */
-} LClass;
 
 
 /* The instance data of the moby that carries the class 0xF86 mobies. */
@@ -41,57 +36,35 @@ typedef struct {
     Moby *follower;             /* 0x18: the class 0x134F moby that follows it */
 } AttachedVars;
 
-
-extern u8 g_view_origin_vec[];
+extern CameraSystem g_camera_l10;
 
 extern void SpawnSpaceProjectile(u8 *arg0, u32 flags, s32 a, f32 f0, s32 b, f32 f1, f32 f2, f32 f3, s32 c, s32 d, s32 e);
 extern void UpdateAttachedObjectTransform(u8 *arg0);
 extern void hanging_object_aim_joints(u8 *arg0);
-extern s32 func_003062A0(u8 *a0);
-extern s32 func_00335200(s32 a0, s32 a1);
-extern void func_0032BD98(s32 a0, u8 *a1);
-extern void func_0032AF78(s32 a0);
-extern void func_00308B30(u8 *a0, u8 *a1, u8 *a2);
-extern float func_00335258(f32 f12, f32 f13);
-extern void func_0033D090(u8 *a0, f32 f12, f32 f13, f32 f14);
 extern void cloud_puff_init(u8 *arg0);
 extern void part_spawn_large_tail_trail(u8 *arg0);
 extern void hrugis_init_flying_piece(u8 *arg0);
 extern void hrugis_start_timed_effect(u8 *arg0);
-extern void part_spawn_small_tail_trail(u8 *arg0);
 extern void moby_l00_update_empty_4(void);
-extern void func_00308AF8(u8 *a0);
-extern void func_0037DFB8(u8 *a0);
-extern void func_0037D7A0(u8 *a0, s32 a1, f32 f12);
-extern s32 func_0037D6E0(u8 *a0);
-extern void func_0037D528(u8 *a0);
 
-extern u8 *g_unused_pointer_table[];
-extern u8 *g_moby_pool_base;
-extern u8 g_group_state_buffer[];
-extern u8 g_effect_l10_record_table[];
-extern MissionState g_mission_state;
-extern s32 g_unused_sda_word_a __attribute__((sda));
-extern s32 g_unused_sda_word_b __attribute__((sda));
-
+extern MissionState g_level_challenge_state_l10;
 
 #define NOT_SDA __attribute__((section(".data")))
 
-extern void *r1_D_0012F86C_0037CC20 NOT_SDA;
+extern void *_impure_ptr NOT_SDA;
 
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
 /* Returns a small number that the boss code uses to scale how fierce the boss is. */
 int hrugis_get_boss_difficulty(void) {
-    return (int)r1_D_0012F86C_0037CC20;
+    return (int)_impure_ptr;
 }
-
 
 /* Sets up the beam moby: starts it in state 1, always drawn, and scaled up from its class. */
 void hrugis_beam_init(Moby *moby) {
     HrugisBeamVars *vars = moby->pvars;
-    u8 *hero_info = (u8 *)moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_motion_data(moby);
 
-    *(s32 *)(hero_info + 0x148) = 2;
+    hero_info->max_health = 2;
     moby_init_spawned_sub_object(moby, 1);
     vars->info.health = 2.0f;
     moby->state = 1;
@@ -99,30 +72,30 @@ void hrugis_beam_init(Moby *moby) {
     moby->draw_dist = 0x1FF;
     moby->flags = moby->flags | 0x100;
     moby->scale = moby->pclass->scale * 4.1f;
-    *(s32 *)(hero_info + 0x14C) = 0;
+    hero_info->shows_marker = 0;
     moby->flags = moby->flags & 0xEFFF;
 }
 
 /* Sets up the Hrugis boss: starts it in state 1, always drawn, and resets its bobbing
    speeds, carried objects and timers. */
 void hrugis_boss_init(Moby *moby) {
-    u8 *vars = moby->pvars;
+    HrugisCloudBossVars *vars = moby->pvars;
 
     *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 0x1E;
     moby_init_spawned_sub_object(moby, 1);
-    *(f32 *)(vars + 0x180) = 30.0f;
+    vars->info.health = 30.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
-    *(f32 *)(vars + 0x2BC) = math_random_angle();
-    *(f32 *)(vars + 0x2B8) = moby->position[2];
-    *(s32 *)(vars + 0x2C0) = 0;
-    *(s32 *)(vars + 0x2C4) = 0;
-    *(s32 *)(vars + 0x2C8) = 0;
+    vars->unk_2BC = math_random_angle();
+    vars->unk_2B8 = moby->position[2];
+    vars->list_2C0 = 0;
+    vars->list_2C4 = 0;
+    vars->childpos = 0;
     moby->scale = moby->pclass->scale * 6.4f;
-    *(s32 *)(vars + 0x2E4) = 0x21C;
-    *(s32 *)(vars + 0x2D0) = 0;
-    *(s32 *)(vars + 0x2CC) = 0;
+    vars->fire_delay = 0x21C;
+    vars->unk_2D0 = 0;
+    vars->unk_2CC = 0;
     moby->parts_left = 0xFF;
 }
 
@@ -150,29 +123,28 @@ void hrugis_update_sway_speed(Moby *moby) {
     }
 }
 
-
 /* Update of a hanging object carried by the boss. It copies the position of its parent and
    aims its joints at the target when the boss is active. */
 void hanging_object_update(Moby *moby) {
     HangingObjectVars *vars = moby->pvars;
     u32 state = moby->state;
     s32 joint_a, joint_b, joint_c;
-    u8 *hero_info;
+    FlightMotion *hero_info;
 
     switch (state) {
     case 0:
         moby->state = 1;
         /* fall through */
     case 1:
-        get_moby_color((u8 *)vars->parent, &joint_a, &joint_b, &joint_c);
+        get_moby_color(vars->parent, &joint_a, &joint_b, &joint_c);
         set_moby_color(moby, joint_a, joint_b, joint_c);
         break;
     default:
         return;
     }
     UpdateAttachedObjectTransform(moby);
-    hero_info = (u8 *)moby_get_motion_data((u8 *)vars->parent);
-    if (*(s32 *)(hero_info + 0x120) != 0)
+    hero_info = (u8 *)moby_get_motion_data(vars->parent);
+    if (hero_info->target != 0)
         hanging_object_aim_joints(moby);
 }
 
@@ -183,11 +155,11 @@ void hanging_object_update(Moby *moby) {
 Moby *SpawnAttachedObject(Moby *parent, s32 side)
 {
     CarrierVars *parentVars = parent->pvars;
-    Moby *moby = CreateMoby(0xF86 /* moby class 3974 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_HANGING_OBJECT);
     AttachedVars *vars;
     Manipulator *first;
     Manipulator *second;
-    LClass *mclass;
+    MobyClass *mclass;
 
     if (moby != 0) {
         vars = moby->pvars;
@@ -198,8 +170,8 @@ Moby *SpawnAttachedObject(Moby *parent, s32 side)
         vars->side = side;
         mclass = moby->pclass;
         moby->scale = mclass->scale * 0.8f;
-        mclass->f48[3] = 18855.0f;
-        mclass->f3C = 18855.0f;
+        ((f32 *)mclass->seqs[0])[3] = 18855.0f;
+        mclass->bsphere[3] = 18855.0f;
         set_identity_rotation_rows(moby->rot_rows);
 
         if (side) {
@@ -225,17 +197,17 @@ Moby *SpawnAttachedObject(Moby *parent, s32 side)
         second->blend = 1.0f;
         second->absolute = 1;
 
-        UpdateAttachedObjectTransform((u8 *)moby);
+        UpdateAttachedObjectTransform(moby);
         refresh_moby_spatial_bounds(moby);
         vec_clear_128(vars->aim);
         vars->aim[0] = 1.0f;
 
         vars->follower = CreateMoby(0x134F /* moby class 4943 */);
         if (vars->follower != 0) {
-            LClass *followerClass = vars->follower->pclass;
+            MobyClass *followerClass = vars->follower->pclass;
 
-            followerClass->f48[3] = 18855.0f;
-            followerClass->f3C = 18855.0f;
+            ((f32 *)followerClass->seqs[0])[3] = 18855.0f;
+            followerClass->bsphere[3] = 18855.0f;
             vars->follower->update_dist = 0xFF;
             vars->follower->draw_dist = 0x1FF;
             vars->follower->flags |= 0x100;
@@ -244,7 +216,6 @@ Moby *SpawnAttachedObject(Moby *parent, s32 side)
     }
     return moby;
 }
-
 
 /* Copies the parent's position and turn onto this object, then onto the object that
    follows it. */
@@ -258,15 +229,15 @@ void UpdateAttachedObjectTransform(u8 *moby)
 
     if (mode != 0) {
         if (mode == 1) {
-            u8 *parent = (u8 *)vars->parent;
-            qcopy(moby + 0xC0, parent + 0xC0);
-            qcopy(moby + 0xD0, parent + 0xD0);
-            qcopy(moby + 0xE0, parent + 0xE0);
-            qcopy(moby + 0x10, parent + 0x10);
+            Moby *parent = vars->parent;
+            qcopy(moby + 0xC0, parent->rot_rows[0]);
+            qcopy(moby + 0xD0, parent->rot_rows[1]);
+            qcopy(moby + 0xE0, parent->rot_rows[2]);
+            qcopy(moby + 0x10, parent->position);
         }
     } else {
-        u8 *parent = (u8 *)vars->parent;
-        FastVecScale(axis, parent + 0xC0, FastSin(PI / 2));
+        Moby *parent = vars->parent;
+        FastVecScale(axis, parent->rot_rows[0], FastSin(PI / 2));
         axis[3] = FastCos(PI / 2);
         quaternion_to_rotation_basis(axis, matrix);
         multiply_matrix3x3(moby + 0xC0, matrix, (u8 *)vars->parent + 0xC0);
@@ -281,7 +252,6 @@ void UpdateAttachedObjectTransform(u8 *moby)
     }
 }
 
-
 /* Turns the two joints of a hanging object so they point at the target, or at the hero when
    the target is too far away. */
 void hanging_object_aim_joints(u8 *moby) {
@@ -295,13 +265,13 @@ void hanging_object_aim_joints(u8 *moby) {
     f32 matrix_b[16] __attribute__((aligned(16)));
     f32 aim_dir[4] __attribute__((aligned(16)));
     f32 temp[4] __attribute__((aligned(16)));
-    u8 *hero_info;
+    FlightMotion *hero_info;
     u8 *manip_a, *manip_b;
     f32 angle, dot_value;
     *(VecQuad *)x_axis = 0; *(VecQuad *)y_axis = 0; *(VecQuad *)z_axis = 0;
     *(VecQuad *)quat_a = 0; *(VecQuad *)quat_b = 0;
     x_axis[0]=1.0f; y_axis[2]=1.0f; z_axis[1]=1.0f; quat_a[2]=1.0f; quat_b[1]=1.0f;
-    hero_info = (u8 *)moby_get_motion_data((u8 *)state->parent);
+    hero_info = (u8 *)moby_get_motion_data(state->parent);
     if (state->mode) {
         manip_a = ((Moby *)state->parent)->pvars + 0x2F0;
         manip_b = ((Moby *)state->parent)->pvars + 0x330;
@@ -314,32 +284,32 @@ void hanging_object_aim_joints(u8 *moby) {
     matrix_mul_vec3(z_axis,z_axis,moby+0xC0);
     moby_transform_joint_point(moby,0,matrix_a);
     moby_transform_joint_point(moby,1,matrix_b);
-    if (fast_vec_dist(matrix_a+12, *(u8 **)(hero_info+0x120)+0x10) <= 24.0f)
+    if (fast_vec_dist(matrix_a+12, (u8 *)hero_info->target+0x10) <= 24.0f)
         qcopy(aim_dir, state);
     else {
-        FastVecSub((u8 *)aim_dir,g_view_origin_vec,(u8 *)(matrix_a+12));
+        FastVecSub(aim_dir,g_camera_l10.pos,(u8 *)(matrix_a+12));
         qcopy(state, aim_dir);
     }
     dot_value = FastVecDot(aim_dir,y_axis);
-    FastVecScale((u8 *)temp,(u8 *)y_axis,dot_value);
-    FastVecSub((u8 *)aim_dir,(u8 *)aim_dir,(u8 *)temp);
+    FastVecScale(temp,y_axis,dot_value);
+    FastVecSub(aim_dir,aim_dir,temp);
     vec_scale_to_length(aim_dir,aim_dir,1.0f);
     angle = ((PI / 2)-FastArcSin(FastVecDot(x_axis,aim_dir)))*0.5f;
     if (FastVecDot(aim_dir,z_axis)>0.0f) angle=-angle;
-    FastVecScale(manip_a+0x10,(u8 *)quat_a,FastSin(angle));
+    FastVecScale(manip_a+0x10,quat_a,FastSin(angle));
     *(f32 *)(manip_a+0x1C)=FastCos(angle);
-    FastVecSub((u8 *)aim_dir,g_view_origin_vec,(u8 *)(matrix_b+12));
+    FastVecSub(aim_dir,g_camera_l10.pos,(u8 *)(matrix_b+12));
     dot_value = FastVecDot(aim_dir,y_axis);
-    FastVecScale((u8 *)temp,(u8 *)y_axis,dot_value);
-    FastVecSub((u8 *)aim_dir,(u8 *)aim_dir,(u8 *)temp);
+    FastVecScale(temp,y_axis,dot_value);
+    FastVecSub(aim_dir,aim_dir,temp);
     vec_scale_to_length(aim_dir,x_axis,FastVecLength(aim_dir));
-    FastVecAdd((u8 *)aim_dir,(u8 *)temp,(u8 *)aim_dir);
+    FastVecAdd(aim_dir,temp,aim_dir);
     vec_scale_to_length(aim_dir,aim_dir,1.0f);
     dot_value=FastVecDot(aim_dir,y_axis);
     if(dot_value<=-0.3f) dot_value=-0.3f;
     else if(dot_value>0.3f) dot_value=0.3f;
     angle=((PI / 2)-FastArcSin(dot_value))*0.5f;
-    FastVecScale(manip_b+0x10,(u8 *)quat_b,-FastSin(angle));
+    FastVecScale(manip_b+0x10,quat_b,-FastSin(angle));
     *(f32 *)(manip_b+0x1C)=FastCos(angle);
 }
 
@@ -348,7 +318,7 @@ void hanging_object_aim_joints(u8 *moby) {
    table g_sound_state is then looked up before its effect of kind 0xF8D is created. */
 void cloud_puff_update(u8 *moby) {
     Moby *self = moby;
-    u8 *vars = self->pvars;
+    CloudPuffVars *vars = self->pvars;
     u8 state_byte = self->state;
     VoicePoolRow *record;
 
@@ -358,7 +328,7 @@ void cloud_puff_update(u8 *moby) {
         if (state_get_stored_pointer_value() == 0)
             return;
         cloud_puff_init(self);
-        if (*(s32 *)(vars + 0x264) != 0)
+        if (vars->is_active != 0)
             level_append_object(self, (s32)moby_l00_update_empty_4, 0, 0);
         break;
     case 1:
@@ -366,10 +336,10 @@ void cloud_puff_update(u8 *moby) {
         part_spawn_large_tail_trail(self);
         break;
     }
-    record = VOICE_ROW(*(s32 *)(vars + 0x268));
+    record = VOICE_ROW(vars->sound);
     if ((u8 *)record->voice.moby == self && record->voice.state != VOICE_FREE)
         return;
-    *(s32 *)(vars + 0x268) = snd_play_from_class_bank(0, 6, self, 0xF8D);
+    vars->sound = snd_play_from_class_bank(0, 6, self, 0xF8D);
 }
 
 /* Sets the cloud puff up: the builder's record gets state 2, the effect is
@@ -377,9 +347,9 @@ void cloud_puff_update(u8 *moby) {
 /* Sets up the cloud puff: starts it in state 1, always drawn, and gives it a small size. */
 void cloud_puff_init(u8 *moby) {
     u8 *vars = ((Moby *)moby)->pvars;
-    u8 *hero_info = (u8 *)moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_motion_data(moby);
 
-    *(s32 *)(hero_info + 0x148) = 2;
+    hero_info->max_health = 2;
     moby_init_spawned_sub_object(moby, 1);
     *(s32 *)(vars + 0x268) = -1;
     *(f32 *)(vars + 0x180) = 2.0f;
@@ -390,52 +360,50 @@ void cloud_puff_init(u8 *moby) {
     ((Moby *)moby)->scale = 0.16f;
 }
 
-
 /* Stops the object's sound effect if it is still playing, and forgets it. */
 void snd_stop_moby_effect(Moby *moby) {
     MissionTargetVars *vars = moby->pvars;
     s32 effect_id = vars->effect_id;
 
     if (effect_id != -1) {
-        u8 *record = g_effect_l10_record_table + effect_id * 0x70;
 
-        if (*(u8 **)(record + 0x88) == moby && *(u8 *)(record + 0x74) != 0)
+        if (g_sound_state.voices[effect_id].moby == moby && g_sound_state.voices[effect_id].state != 0)
             snd_stop_voice(effect_id);
     }
     vars->effect_id = -1;
 }
 
-extern u8 *g_spot_record_table __attribute__((sda));
+extern Cuboid *g_spheres_alt __attribute__((sda));
 
 /* Sets up a small flying piece: puts it at a random spot around the chosen marker. */
 void hrugis_init_flying_piece(u8 *moby) {
     MissionTargetVars *vars = ((Moby *)moby)->pvars;
-    u8 *spot;
+    Cuboid *spot;
     f32 distance, angle_a, angle_b;
 
     moby[0x20] = 1;
     ((Moby *)moby)->flags |= 0x100;
     *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 10;
     moby_init_spawned_sub_object(moby, 1);
-    spot = g_spot_record_table + g_mission_state.idx * 128;
+    spot = &g_spheres_alt[g_level_challenge_state_l10.idx];
     vars->effect_id = -1;
     vars->info.health = 10.0f;
     vars->sound = 0;
     ((Moby *)moby)->scale = 0.04f;
-    distance = math_random_float_range(0.0f, *(f32 *)spot);
+    distance = math_random_float_range(0.0f, spot->axes[0][0]);
     angle_a = math_random_angle();
     angle_b = math_random_angle();
     vec_build_spherical_offset(moby + 0x10, distance, angle_a, angle_b);
-    FastVecAdd(moby + 0x10, spot + 0x30, moby + 0x10);
+    FastVecAdd(moby + 0x10, spot->position, moby + 0x10);
 }
 
 /* arms one timed effect slot and records it in the state word, skipping out while the
    object is inactive */
 void hrugis_start_timed_effect(u8 *moby) {
     MissionTargetVars *vars = ((Moby *)moby)->pvars;
-    u8 *hero_info = (u8 *)moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_motion_data(moby);
     if (hero_info == 0) return;
-    if (*(s32 *)(hero_info + 0x120) == 0) return;
+    if (hero_info->target == 0) return;
     if (vars->sound != 0) return;
     SpawnSpaceProjectile(moby, 0x60000080, 1, 0.8f, 0, 2.0f, 1.0f, 1.3f, 0, -1, 0);
     if (math_random_int_below(3) != 0) {
@@ -444,14 +412,13 @@ void hrugis_start_timed_effect(u8 *moby) {
     vars->sound = 0x1E;
 }
 
-
-extern u32 g_group_moby_id_lists[];
-extern u8 *D_001B251C_base[] __asm__("D_001B251C") __attribute__((sda));
+extern u32 g_moby_group_lists_l10[];
+extern u8 *g_tie_matrix_table[] __attribute__((sda));
 
 /* Sets every moby in the group to state 2. */
 void hrugis_set_group_states(u8 *group)
 {
-    u32 id_list = g_group_moby_id_lists[group[0x21]];
+    u32 id_list = g_moby_group_lists_l10[group[0x21]];
     s16 *id_ptr;
     u8 *member;
 
@@ -460,7 +427,7 @@ void hrugis_set_group_states(u8 *group)
     }
     id_ptr = (s16 *)id_list;
     do {
-        member = D_001B251C_base[0] + (((*(u16 *)id_ptr & 0x7FFF) << 8));
+        member = g_tie_matrix_table[0] + (((*(u16 *)id_ptr & 0x7FFF) << 8));
         *(member + 0x20) = 2;
     } while (*id_ptr++ >= 0);
 }
@@ -489,7 +456,7 @@ extern s32 g_current_map_index[] __attribute__((sda));
 void pulsing_l10_light_update(Moby *moby) {
     u8 *pvars = moby->pvars;
     f32 phase;
-    u8 *moby_data;
+    FlightMotion *moby_data;
     s32 level;
 
     switch (moby->state) {
@@ -506,7 +473,7 @@ void pulsing_l10_light_update(Moby *moby) {
     case 1:
         moby_data = moby_get_motion_data(moby);
         level = g_current_map_index[0];
-        *(s32 *)((u8 *)moby_data + 0x14C) = 0;
+        moby_data->shows_marker = 0;
         if (level == LEVEL_HRUGIS_CLOUD && level_get_pending_value() == 2) {
             moby->flags |= 0x1000;
         } else {
@@ -523,11 +490,11 @@ void pulsing_l10_light_update(Moby *moby) {
 /* Sets up the pulsing light: starts it in state 1, always drawn, and scaled from its class. */
 void pulsing_light_init(u8 *moby) {
     u8 *vars = ((Moby *)moby)->pvars;
-    u8 *hero_info = (u8 *)moby_get_motion_data(moby);
+    FlightMotion *hero_info = moby_get_motion_data(moby);
 
-    *(s32 *)(hero_info + 0x148) = 1;
+    hero_info->max_health = 1;
     moby_init_spawned_sub_object(moby, 1);
-    *(s32 *)(hero_info + 0x14C) = 0;
+    hero_info->shows_marker = 0;
     *(f32 *)(vars + 0x180) = 1.0f;
     moby[0x30] = 0xFF;
     moby[0x20] = 1;

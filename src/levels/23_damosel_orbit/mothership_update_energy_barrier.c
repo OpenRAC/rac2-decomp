@@ -116,15 +116,15 @@ void mothership_update_energy_barrier(Moby *object) {
     state->wander_angle = FastAddRotations(state->wander_angle, g_barrier_random_turn_degrees * random * DEG_PER_SEC(1));
     qzero_nc(&local.euler);
     ((float *)&local.euler)[2] = state->wander_angle;
-    euler_rotation_basis((char *)local.matrix, (char *)&local.euler);
-    multiply_matrix3x3((char *)local.axes, (char *)local.axes, (char *)local.matrix);
+    euler_rotation_basis(local.matrix, (char *)&local.euler);
+    multiply_matrix3x3(local.axes, local.axes, local.matrix);
     qcopy_nc(local.scaled,local.axes);
     qcopy_nc(&local.scaled[1],&local.axes[1]);
-    FastVecScale((char *)local.scaled, (char *)local.scaled, g_mothership_surface_radius);
+    FastVecScale(local.scaled, local.scaled, g_mothership_surface_radius);
     FastVecScale((char *)&local.scaled[1], (char *)&local.scaled[1], g_mothership_surface_radius);
     qcopy_nc(local.vertex,local.scaled);
-    FastVecScale((char *)&local.vertex[4], (char *)local.vertex, -1.0f);
-    FastVecAdd((char *)&local.vertex[1], (char *)local.scaled, (char *)&local.scaled[1]);
+    FastVecScale((char *)&local.vertex[4], local.vertex, -1.0f);
+    FastVecAdd((char *)&local.vertex[1], local.scaled, (char *)&local.scaled[1]);
     FastVecScale((char *)&local.vertex[1], (char *)&local.vertex[1], 0.5f);
     qcopy_nc(&local.vertex[2],&local.scaled[1]);
     FastVecAdd((char *)&local.vertex[3], (char *)&local.scaled[1], (char *)&local.vertex[4]);
@@ -172,7 +172,7 @@ void mothership_update_energy_barrier(Moby *object) {
     }
     if (state->timer_5C4) fast_dec_word_timer((int *)&state->timer_5C4);
     i = math_random_int_range(1, 4);
-    if ((object->state_time & ((1U << i) - 1)) == 0) {
+    if ((object->state_time & ((1 << i) - 1)) == 0) {
         hit.owner = object;
         hit.flags = 0x8B0000;
         hit.radius = 10.0f;

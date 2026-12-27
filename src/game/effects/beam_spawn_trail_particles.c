@@ -17,8 +17,8 @@ extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity
 typedef struct { f32 f[4]; } __attribute__((aligned(16))) V4;
 typedef struct { s32 f00; u8 p04[8]; s32 f0C; V4 v10; } N;
 typedef struct { u8 p00[0x10]; V4 v10; u8 p20[0x48]; N *f68; u8 p6C[0x54]; V4 vC0; } X;
-extern s32 g_game_time __attribute__((sda));
-extern u8 *SpawnSpinningSparkParticle(V4 *, f32, f32, f32, s32, V4 *, f32, u32, s32);
+extern s32 g_level_frame_count __attribute__((sda));
+extern Particle *SpawnSpinningSparkParticle(V4 *, f32, f32, f32, s32, V4 *, f32, u32, s32);
 
 /* Adapted from RAC1 emit_beam_trail_particles (OpenRAC, GPL-3.0). */
 /* Spawns the smoke and spark particles that trail behind the beam at the player's hand. */
@@ -45,7 +45,7 @@ void beam_spawn_trail_particles(X *moby) {
     FastVecAdd(&velocity, &velocity, g_hero.motion.platform_carry);
     qcopy(&emit_pos, &moby->v10);
     if (g_hero.state.current == HERO_STATE_CHARGE_BOOTS) {
-        if (g_game_time % 3 == 0) {
+        if (g_level_frame_count % 3 == 0) {
             part_spawn_trailing_spark(&emit_pos, &velocity, 0x4F007FFF, 0x1FFFFFFF, 10, 1, 10000.0f);
         }
     } else {

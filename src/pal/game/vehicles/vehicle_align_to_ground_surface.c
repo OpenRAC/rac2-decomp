@@ -38,7 +38,7 @@ void vehicle_align_to_ground_surface_pal(Moby *object)
     float (*points)[4];
     float (*out)[4];
     float inv, angle;
-    char *vehicle = object;
+    Moby *vehicle = object;
 
     vec_clear_128(center);
     hit = 0;
@@ -76,7 +76,7 @@ void vehicle_align_to_ground_surface_pal(Moby *object)
        is the order of the six spill slots at 0x158..0x16C. */
     {
         Moby *moby = vehicle;
-        char *vars = state;
+        SpiderBotVars *vars = state;
         float (*hits)[4] = points;
         int grounded = hit;
 
@@ -111,7 +111,7 @@ void vehicle_align_to_ground_surface_pal(Moby *object)
         FastVecAdd(a, moby->position, a);
         if (!grounded) {
             moby->state = 4;
-            vec_scale_to_length(vars, moby->rot_rows, *(float *)(vars + 0x18));
+            vec_scale_to_length(vars, moby->rot_rows, vars->step_length);
         }
     }
 }

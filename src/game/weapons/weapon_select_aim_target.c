@@ -9,15 +9,15 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int g_ground_check_inhibit __attribute__((sda));
+extern int g_spherical_world __attribute__((sda));
 extern int weapon_is_target_in_range(char *p, char *q, float f12, float f13);
 extern float weapon_rate_aim_target(char *object, char *target);
 
 
 extern int g_current_game_mode __attribute__((sda));
-extern short g_projectile_moby_index_list[2] __attribute__((sda));
-extern short g_explosion_moby_index_list[2] __attribute__((sda));
-extern char *g_moby_pool_start __attribute__((sda));
+extern short g_decoy_moby_index_list[2] __attribute__((sda));
+extern short g_dark_sheep_moby_index_list[2] __attribute__((sda));
+extern Moby *g_moby_pool_start __attribute__((sda));
 extern int g_aim_target_count __attribute__((sda));
 extern char *g_weapon_target_candidates_2[];
 extern char *weapon_pick_best_linked_target(char *, int, int *);
@@ -62,10 +62,10 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
                 qcopy(aim->position, mob->position);
                 info = moby_get_target_info(mob);
                 if (info != 0) {
-                    if (g_ground_check_inhibit == 0)
+                    if (g_spherical_world == 0)
                         aim->position[2] += info->aim_height;
                     else
-                        vec_add_transformed_point(mob, (char *)aim, 0.0f, 0.0f, info->aim_height);
+                        vec_add_transformed_point(mob, aim, 0.0f, 0.0f, info->aim_height);
                 }
             }
         }
@@ -83,8 +83,8 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
                 best_kind = 1;
             }
         }
-        for (i = 1; i <= g_projectile_moby_index_list[0]; i++) {
-            mob = g_moby_pool_start + (g_projectile_moby_index_list[i] << 8);
+        for (i = 1; i <= g_decoy_moby_index_list[0]; i++) {
+            mob = &g_moby_pool_start[g_decoy_moby_index_list[i]];
             if (mob != 0 && mob->oclass == MOBY_CLASS_DECOY
                 && mob->state != MOBY_FREE
                 && mob->state != MOBY_DELETED
@@ -109,8 +109,8 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
                 }
             }
         }
-        for (i = 1; i <= g_explosion_moby_index_list[0]; i++) {
-            mob = g_moby_pool_start + (g_explosion_moby_index_list[i] << 8);
+        for (i = 1; i <= g_dark_sheep_moby_index_list[0]; i++) {
+            mob = &g_moby_pool_start[g_dark_sheep_moby_index_list[i]];
             if (mob != 0 && mob->oclass == MOBY_CLASS_DARK_SHEEP
                 && mob->state != MOBY_FREE
                 && mob->state != MOBY_DELETED
@@ -134,8 +134,8 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
                 qcopy(aim->position, best->position);
                 info = moby_get_target_info(best);
                 if (info != 0) {
-                    if (g_ground_check_inhibit != 0)
-                        vec_add_transformed_point(best, (char *)aim, 0.0f, 0.0f, info->aim_height);
+                    if (g_spherical_world != 0)
+                        vec_add_transformed_point(best, aim, 0.0f, 0.0f, info->aim_height);
                     else
                         aim->position[2] += info->aim_height;
                 }

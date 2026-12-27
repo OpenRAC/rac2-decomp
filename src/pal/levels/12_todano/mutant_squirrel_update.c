@@ -9,6 +9,7 @@
  * becomes 8 and 20 becomes 17, the float pacing values take their 50 Hz forms, and the four timers from
  * math_random_int_range (three at +0x360, one at +0x362) are scaled by ((s32)(x) * 5 + 2) / 6 with their
  * arguments unchanged. */
+#include "moby_classes.h"
 #include "pvars/mutant_squirrel.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -93,7 +94,7 @@ void mutant_squirrel_update_pal(Moby *moby) {
         int hit; Moby *target;
         hit=moby_dispatch_action_by_kind(moby,&vars->reaction.fade.timer);
         target=(void *)vars->info.attacker;
-        if(target && target->oclass==0xFAB) {
+        if(target && target->oclass==MOBY_CLASS_EXPANDING_RING_BLAST) {
             FastVecSub(temp,moby->position,target->position);
             vec_scale_to_length(temp,temp,1.0f);
             moby_queue_hit(moby,g_hero.moby,0x10000,vars->info.attacker->position,temp,50.0f);
@@ -202,7 +203,7 @@ void mutant_squirrel_update_pal(Moby *moby) {
         break;
     case 12: {
         float time;
-        if((void *)vars->target_374) {
+        if(vars->target_374) {
             moby_l01_turn_toward_target_pal(moby,vars->target_374->position);
             time=moby_get_anim_value(moby);
             if(11.0f<=time) {
@@ -210,7 +211,7 @@ void mutant_squirrel_update_pal(Moby *moby) {
                 matrix_mul_vec3(temp,g_squirrel_vec,moby->rot_rows);
                 FastVecAdd(temp,temp,moby->position);
                 if(!(14.0f<=time)) release=0;
-                sub_object_start_move_pal((void *)vars->target_374,temp,moby->rot,release);
+                sub_object_start_move_pal(vars->target_374,temp,moby->rot,release);
                 if(release) vars->target_374=0;
             }
         }

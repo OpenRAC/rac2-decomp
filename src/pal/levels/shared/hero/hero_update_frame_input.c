@@ -11,7 +11,7 @@ extern void hero_reset_speeds_and_vectors(void);
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
-extern s32 g_hero_frozen_flag MACRO_ADDR;
+extern s32 g_target_lock_disabled_l18 MACRO_ADDR;
 typedef struct {
     u8 reserved000[0x80];
     float position[4];
@@ -35,7 +35,7 @@ void hero_update_frame_input_pal(void)
     u8 *snapshot;
     u8 *positions;
     s32 index;
-    s32 active = g_hero_frozen_flag;
+    s32 active = g_target_lock_disabled_l18;
     if (active) {
         hero_reset_speeds_and_vectors();
         return;
@@ -71,7 +71,7 @@ void hero_update_frame_input_pal(void)
     if (++base->yaw_history_count > 32) base->yaw_history_count = 32;
     index = base->pos_history_index;
     positions = ((u8 *)base->pos_history);
-    qcopy_nc(positions + index * 16, (((u8 *)base->motion.pos)));
+    qcopy_nc(positions + index * 16, ((base->motion.pos)));
     base->pos_history_index = (index + 1) % 32;
     if (++base->pos_history_count > 32) base->pos_history_count = 32;
     euler_to_matrix(base, base->motion.rot);
@@ -82,9 +82,7 @@ void hero_update_frame_input_pal(void)
     hero_update_timers_reach_pal();
 }
 
-
-extern s32 hero_get_movement_mode(void);
-extern CollisionHit g_hero_ground_hit;
+extern CollisionHit g_collision_hit_l18;
 extern void hero_build_relative_point(float *, float, float, float, s32);
 
 /* Stops the hero's velocity from pushing into a wall in front of it. */
@@ -119,22 +117,22 @@ void ClipHeroVelocityAtWall_pal(s32 force)
     FastVecAdd(lower_end, lower_end, lower_start);
     {
         Hero *hero = &g_hero;
-        if (CollLine(lower_start, lower_end, 2, hero->moby, 0) && g_hero_ground_hit.surface > 0) material = GetCollHitMaterial();
+        if (CollLine(lower_start, lower_end, 2, hero->moby, 0) && g_collision_hit_l18.surface > 0) material = GetCollHitMaterial();
     }
     angle = 0.0f;
     {
         Hero *hero = &g_hero;
-        if (CollLine(start, end, 2, hero->moby, 0) && g_hero_ground_hit.surface > 0) angle = cam_get_view_space_angle(g_hero_ground_hit.normal.f);
+        if (CollLine(start, end, 2, hero->moby, 0) && g_collision_hit_l18.surface > 0) angle = cam_get_view_space_angle(g_collision_hit_l18.normal.f);
     }
     if (angle >= DEG(50) || material == 8 || material == 12) {
         Hero *hero = &g_hero;
-        *(s32 *)&hero->moby_ahead = g_hero_ground_hit.moby;
-        cam_set_view_space_height(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, 0.0f);
-        vec_scale_to_length(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, 1.0f);
-        dot = FastVecDot(g_hero_ground_hit.normal.f, hero->motion.velocity);
+        *(s32 *)&hero->moby_ahead = g_collision_hit_l18.moby;
+        cam_set_view_space_height(g_collision_hit_l18.normal.f, g_collision_hit_l18.normal.f, 0.0f);
+        vec_scale_to_length(g_collision_hit_l18.normal.f, g_collision_hit_l18.normal.f, 1.0f);
+        dot = FastVecDot(g_collision_hit_l18.normal.f, hero->motion.velocity);
         if (dot < 0.0f) {
-            FastVecScale(g_hero_ground_hit.normal.f, g_hero_ground_hit.normal.f, -dot);
-            FastVecAdd(hero->motion.velocity, hero->motion.velocity, g_hero_ground_hit.normal.f);
+            FastVecScale(g_collision_hit_l18.normal.f, g_collision_hit_l18.normal.f, -dot);
+            FastVecAdd(hero->motion.velocity, hero->motion.velocity, g_collision_hit_l18.normal.f);
         }
     }
 }

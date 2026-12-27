@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -9,9 +10,9 @@
 extern void entry_spawn_list_objects_with_flag_pal(u8 *a0, s32 a1);
 extern void feltzin_mission_reward_update_pal(u8 *a0, s32 a1);
 extern s32 g_feltzin_challenge_active __attribute__((sda));
-extern FeltzinChallengeState g_feltzin_challenge_state;
-extern s32 g_feltzin_mission_index;
-extern u8 *g_feltzin_enemy_table;
+extern FeltzinChallengeState g_level_challenge_state_l05;
+extern s32 g_level_frame_count_l05;
+extern Cuboid *g_spheres_l05;
 
 /* Third Feltzin mission: on the first frame starts the challenge and spawns the listed objects, then pays the reward once the mission is complete. */
 void feltzin_mission_three_update_pal(u8 *actor) {
@@ -20,7 +21,7 @@ void feltzin_mission_three_update_pal(u8 *actor) {
     u8 **objects;
 
     if (g_feltzin_challenge_active == 0) {
-        g_feltzin_challenge_state.pending = 0;
+        g_level_challenge_state_l05.pending = 0;
         g_feltzin_challenge_active = 1;
         music_Unpause();
         entry_init_all_registered();
@@ -32,14 +33,14 @@ void feltzin_mission_three_update_pal(u8 *actor) {
             do {
                 if (*(s16 *)(*objects + 0xAA) == 0xF73) {
                     entry_spawn_list_objects_with_flag_pal(*objects, 1);
-                    moby_scatter_group_on_radius(*objects, (u8 *)g_feltzin_enemy_table + (g_feltzin_challenge_state.count << 7) + 0x30, 64.0f);
-                    moby_set_group_random_push(*objects, (u8 *)g_feltzin_enemy_table + (g_feltzin_challenge_state.count << 7) + 0x30, 64.0f);
+                    moby_scatter_group_on_radius(*objects, g_spheres_l05[g_level_challenge_state_l05.count].position, 64.0f);
+                    moby_set_group_random_push(*objects, g_spheres_l05[g_level_challenge_state_l05.count].position, 64.0f);
                 }
                 remaining--;
                 objects++;
             } while (remaining);
         }
     }
-    if (g_feltzin_challenge_state.objectives == 0 && g_feltzin_mission_index >= 6)
+    if (g_level_challenge_state_l05.objectives == 0 && g_level_frame_count_l05 >= 6)
         feltzin_mission_reward_update_pal(actor, 2);
 }

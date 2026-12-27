@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -11,19 +14,19 @@
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
 #include "structs/hero.h"
-extern char g_hero_prev_position[];
+extern CameraSystem g_camera_l12;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 extern void value_set_and_smooth_pal(void *, void *, int, int, float);
 extern void STUB_printf(const char *, ...);
-extern char *g_path_zone_table[];
+extern LevelPath *g_paths_l12[];
 extern char g_str_debug_robot_guard_init[];
 extern unsigned short g_robot_guard_init_value __attribute__((sda));
 extern float g_robot_guard_spawn_height __attribute__((sda));
 extern float g_robot_guard_smooth_value __attribute__((sda));
-extern int g_frame_l12_counter __attribute__((sda));
-extern char *g_hit_l12_result NOT_SDA;
+extern int g_level_frame_count_l12 __attribute__((sda));
+extern CollisionHit g_collision_hit_l12 NOT_SDA;
 
 /* Updates the robot guard: sets it up on its first frame, then handles its hit reactions, aiming, timers and glow (PAL: 50 Hz timings). */
 void robot_guard_init_update_state_pal(Moby *obj) {
@@ -73,15 +76,15 @@ void robot_guard_init_update_state_pal(Moby *obj) {
             anim_start_blended_pal(obj, 0, 0, 0);
         vars->area = vars->sleep_area;
         if (vars->entry_path == -1)
-            qcopy(obj->position, g_path_zone_table[vars->path] + 0x10);
+            qcopy(obj->position, (char *)g_paths_l12[vars->path]->points);
         else
-            qcopy(obj->position, g_path_zone_table[vars->entry_path] + 0x10);
+            qcopy(obj->position, (char *)g_paths_l12[vars->entry_path]->points);
         if (vars->entry_path != -1)
             moby_set_state(obj, ROBOT_GUARD_WAITS_UNSEEN, ROBOT_GUARD_IS_ABSENT);
         if (vars->attacker_slot)
-            *(int *)((u8 *)((char *)vars->attacker_slot)) = -1;
+            *(int *)((u8 *)(vars->attacker_slot)) = -1;
     }
-    if (obj->in_view && fast_vec_dist(obj->position, g_hero_prev_position) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_camera_l12.pos) < 24.0f) {
         moby_update_ground_check(obj);
         obj->shadow_range = 22;
     }
@@ -114,13 +117,13 @@ void robot_guard_init_update_state_pal(Moby *obj) {
     if (vars->aim.moby && vec_distance_xy(vars->aim.moby->position, obj->position) < 16.0f) {
         qcopy(pos, obj->position);
         pos[2] += g_robot_guard_spawn_height;
-        if (!CollLine(pos, vars->aim.position, 16, 0, 0) || g_hit_l12_result == g_hero.moby) {
+        if (!CollLine(pos, vars->aim.position, 16, 0, 0) || (char *)g_collision_hit_l12.moby == g_hero.moby) {
             if (vars->sees_hero != 1)
                 vars->sees_hero = 1;
         }
     }
     if (obj->in_view) {
-        angle = IntToFloat(g_frame_l12_counter % 50);
+        angle = IntToFloat(g_level_frame_count_l12 % 50);
         angle = angle * (2 * PI) / IntToFloat(50) - PI;
         obj->glow_color = PulseColor(0x80808080, 0x80303030, angle);
     }

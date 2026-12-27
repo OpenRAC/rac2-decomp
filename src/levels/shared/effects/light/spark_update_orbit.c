@@ -23,14 +23,7 @@ typedef struct {
     u8 padA4[0xB0 - 0xA4];
 } Orbit;
 
-typedef struct {
-    u8 pad00[0x58];
-    s32 count;
-} Vars;
-
-
 extern Orbit g_orbit_spark_records[16];
-
 
 /* Spins each orbiting spark owned by this moby around it and frees the ones that finish. */
 void spark_update_orbit(Moby *self) {

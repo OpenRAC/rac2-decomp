@@ -20,7 +20,7 @@ void chopper_update(Moby *object)
 {
     int existing;
     ChopperVars *state=object->pvars;
-    char *ctx=(char *)state;
+    ChopperVars *ctx=state;
     char *cursor,*base,*other,*result;
     int offset;
     void **table;
@@ -28,7 +28,7 @@ void chopper_update(Moby *object)
     weapon_update_target_lock(object);
     if(g_hero.item_mode || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON || g_hero.state.current==HERO_STATE_LOOK) {
         unsigned int color;
-        if(*(float *)((u8 *)ctx + 0xC)>0.0f && get_ammo(-1)) color=0x600000FF;
+        if(ctx->cooldown>0.0f && get_ammo(-1)) color=0x600000FF;
         else color=0x600FFF0F;
         hud_add_moby_marker(object,1.0f,color,0,38,0.0f,-1,90.0f,4);
     }
@@ -42,20 +42,20 @@ void chopper_update(Moby *object)
             cursor=mem_round_up_to_16(cursor+0x64);
             { int i; for(i=0;i<25;i++) {((void **)base)[i]=cursor;cursor+=0x280;} }
             cursor=mem_round_up_to_16(cursor);
-            *(int *)((u8 *)ctx + 4)=cursor-base;
+            ctx->first=cursor-base;
             FastMemZero16(cursor,0x20D0);
             cursor=mem_round_up_to_16(cursor+0x20D0);
-            *(int *)((u8 *)ctx + 8)=cursor-base;
+            ctx->second=cursor-base;
             { int j; for(j=24;j>=0;j--) ((int *)cursor)[j]=0; }
             cursor=mem_round_up_to_16(cursor+0x64);
             offset=cursor-base;
             table=(void **)cursor;
             cursor=mem_round_up_to_16(cursor+0x64);
             { int k; for(k=0;k<25;k++) {table[k]=cursor;cursor+=0x280;} }
-            { AllocationOffsets *offsets=level_get_slot_header(object->oclass,*(void **)ctx);
-            offsets->first=*(int *)((u8 *)ctx + 4);offsets->second=*(int *)((u8 *)ctx + 8);offsets->third=offset; }
+            { AllocationOffsets *offsets=level_get_slot_header(object->oclass,ctx->unk_00);
+            offsets->first=ctx->first;offsets->second=ctx->second;offsets->third=offset; }
         }
-        object->state=1;*(short *)((u8 *)ctx + 0x1C)=4;
+        object->state=1;ctx->acquire=4;
         state->cooldown=0;state->target_14=0;state->target_18=0;state->release=0;
         return;
     }
@@ -65,17 +65,17 @@ void chopper_update(Moby *object)
             if(!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) allowed=0;
         } else g_hero.weapon_cooldown=40;
         if(object->state==1) {
-            if(fast_dec_float_timer((float *)(ctx+0xC)) && allowed &&
+            if(fast_dec_float_timer(&ctx->cooldown) && allowed &&
                (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames>=23 &&
                (g_hero.item_mode || g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) && get_ammo(22)) {
-                { WeaponRow *w=(WeaponRow *)&g_weapon_l00_table[g_chopper_weapon_index].is_weapon;
-                *(float *)((u8 *)ctx + 0xC)=1.0f/w->shots_per_second; }
+                { WeaponRow *w=(WeaponRow *)&g_weapon_table_l00[g_chopper_weapon_index].is_weapon;
+                ctx->cooldown=1.0f/w->shots_per_second; }
                 triggered=1;
             }
             secondary=0;
             if(g_hero.state.current==HERO_STATE_AIMED_ATTACK && !g_hero.anim_changing && math_is_below_plane_within_depth(33.0f)) secondary=get_ammo(22)!=0;
             if(g_hero.state.control_mode==HERO_MODE_JUMP && allowed && !g_hero.frames_since_landing &&
-               *(float *)((u8 *)ctx + 0xC)==0.0f && (g_pad_state.held&PAD_CIRCLE) && g_hero.items[0].ready_frames>=23 && get_ammo(22)) {
+               ctx->cooldown==0.0f && (g_pad_state.held&PAD_CIRCLE) && g_hero.items[0].ready_frames>=23 && get_ammo(22)) {
                 start_equipped_item_animation();
                 other=g_hero.held_item_anim_blend[0];
                 if(other) {
@@ -83,14 +83,14 @@ void chopper_update(Moby *object)
                     initialize_moby_animation_blend(g_hero.moby,other,g_hero.item_hold_anim,1,1,1);
                 }
                 object->state=2;
-                { WeaponRow *w=(WeaponRow *)&g_weapon_l00_table[g_chopper_weapon_index].is_weapon;
-                *(float *)((u8 *)ctx + 0xC)=1.0f/w->shots_per_second; }
-                *(int *)((u8 *)ctx + 0x10)=8;
+                { WeaponRow *w=(WeaponRow *)&g_weapon_table_l00[g_chopper_weapon_index].is_weapon;
+                ctx->cooldown=1.0f/w->shots_per_second; }
+                ctx->unk_10=8;
             }
-        } else if(fast_dec_word_timer((int *)(ctx+0x10))) {finished=1;object->state=1;}
+        } else if(fast_dec_word_timer(&ctx->unk_10)) {finished=1;object->state=1;}
         if(triggered || secondary || finished) {
             weapon_spend_ammo(-1,1);PlayMobySound(2,0,object);
-            result=guided_rocket_create(object,object->position,triggered,*(void **)ctx,*(int *)((u8 *)ctx + 0x14),1);
+            result=guided_rocket_create(object,object->position,triggered,ctx->unk_00,(int)ctx->target_14,1);
             if(result) *(void **)(result+0xB8)=object;
         }
         return;

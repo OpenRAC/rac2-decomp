@@ -44,7 +44,7 @@ int trooper_init_spawned_pal(Moby *obj, char *pos, char *rot)
     } else {
         vars->info.health = vars->info.max_health;
         vars->reaction.flags = 0;
-        anim_start_immediate((void *)vars->child_254, 2, 0);
+        anim_start_immediate(vars->child_254, 2, 0);
         st.a = (s32)(void *)vars->child_254;
         st.b = (s32)(void *)vars->child_258;
         st.c = (s32)(void *)vars->child_25C;

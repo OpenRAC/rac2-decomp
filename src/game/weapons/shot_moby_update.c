@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -37,7 +38,7 @@ typedef struct { char *item; } Candidate;
 
 extern char g_nearby_mobys[];
 extern const QueryParams g_shot_query_params;
-extern char g_coll_hit_position[];
+extern CollisionHit g_collision_hit;
 extern int g_shot_moby_initialized SDATA(D_001AFDF4);
 
 extern void spark_spawn_targeted(void *, void *, int);
@@ -46,7 +47,7 @@ extern void spark_destroy_moby_free_slot(void *);
 extern void spark_update_targeted(void *);
 extern void glow_ring_update_entries(void *);
 extern int coll_process_hit(void *, float, int, void *, int);
-extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
+extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);
 
 /* Updates a flying shot. It moves, damages what it touches, bursts into sparks, sets off a blast around it and then goes away. */
@@ -110,8 +111,8 @@ void shot_moby_update(Moby *moby)
             else
                 hit = coll_test_point(moby->position, 2, moby, 0.1f) != 0;
             if (hit == 1) {
-                qcopy(moby->position, g_coll_hit_position);
-                FastVecScale(temp.v, g_coll_hit_position + 0x20, 0.0009765625f);
+                qcopy(moby->position, g_collision_hit.point.i);
+                FastVecScale(temp.v, g_collision_hit.normal.i, 0.0009765625f);
                 vec_scale_to_length(temp.v, temp.v, 0.1f);
                 FastVecAdd(moby->position, temp.v, moby->position);
                 pvars->timer = 15;
@@ -125,13 +126,13 @@ void shot_moby_update(Moby *moby)
         }
         break;
     case 2: {
-        char *info;
+        TargetInfo *info;
         if (pvars->target) {
             info = moby_get_target_info(pvars->target);
             if (info) {
                 gravity_get_dir_at_object(pvars->target, temp.v, 1);
-                FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
-                FastVecAdd(moby->position, temp.v, ((char *)pvars->target) + 0x10);
+                FastVecScale(temp.v, temp.v, info->aim_height);
+                FastVecAdd(moby->position, temp.v, (pvars->target) + 0x10);
             }
         }
         if (fast_dec_word_timer(&pvars->timer)) {
@@ -152,7 +153,7 @@ void shot_moby_update(Moby *moby)
     case 3:
         break;
     case 4: {
-        char *info;
+        TargetInfo *info;
         if (pvars->target) {
             if (!g_shot_moby_initialized) {
                 g_shot_moby_initialized = 1;
@@ -161,8 +162,8 @@ void shot_moby_update(Moby *moby)
             info = moby_get_target_info(pvars->target);
             if (info) {
                 gravity_get_dir_at_object(pvars->target, temp.v, 1);
-                FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
-                FastVecAdd(moby->position, temp.v, ((char *)pvars->target) + 0x10);
+                FastVecScale(temp.v, temp.v, info->aim_height);
+                FastVecAdd(moby->position, temp.v, (pvars->target) + 0x10);
             }
         }
         if (!pvars->unk_1C) {
@@ -193,6 +194,6 @@ void shot_moby_update(Moby *moby)
         effect_slot_free(pvars->unk_44);
         DeleteMoby(moby);
     } else {
-        gfx_register_overlay_draw_callback((void *)part_spawn_spark_burst, moby);
+        gfx_register_overlay_draw_callback(part_spawn_spark_burst, moby);
     }
 }

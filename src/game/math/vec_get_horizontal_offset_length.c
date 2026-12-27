@@ -12,7 +12,7 @@ float vec_length_xy(unsigned char (*)[16]);
 float vec_get_horizontal_offset_length(char *object, char *vector, char *matrix) {
     unsigned char offset[16];
 
-    vec_transform_by_object_or_given(object, (char *)offset, vector, matrix);
+    vec_transform_by_object_or_given(object, offset, vector, matrix);
     return vec_length_xy((unsigned char (*)[16])offset);
 }
 

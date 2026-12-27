@@ -1,14 +1,16 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "enums/level.h"
 #include "globals/scene_marker_state.h"
 
 extern s32 g_current_map_index;
-extern SceneMarkerState g_scene_marker_state;
+extern ScenePlaybackState g_scene_playback_state_l10;
 extern u8 g_scene_target_data[];
 extern u8 g_scene_marker_dest[];
 extern u8 g_scene_marker_data[64] __attribute__((sda));
-extern u8 g_view_origin_vec[];
+extern CameraSystem g_camera_l10;
 
 /* During the cutscene frames, moves the four scene markers onto the marker object and points the camera target at the scene object (PAL copy of hrugis_update_scene_markers). */
 void hrugis_update_scene_markers_pal(void) {
@@ -23,11 +25,11 @@ void hrugis_update_scene_markers_pal(void) {
     low = -1;
     high = 9999;
     slot = 0;
-    if (g_scene_marker_state.mode == 1) {
+    if (g_scene_playback_state_l10.selected == 1) {
         low = 1;
         high = 1033;
         slot = 3;
-    } else if (g_scene_marker_state.mode == 2) {
+    } else if (g_scene_playback_state_l10.selected == 2) {
         low = 1;
         high = 333;
         slot = 3;
@@ -35,11 +37,11 @@ void hrugis_update_scene_markers_pal(void) {
     if (low == -1) {
         return;
     }
-    if (g_scene_marker_state.frame >= low && g_scene_marker_state.frame <= high) {
-        g_scene_marker_state.target = g_scene_target_data;
+    if (g_scene_playback_state_l10.frame >= low && g_scene_playback_state_l10.frame <= high) {
+        g_scene_playback_state_l10.capture = g_scene_target_data;
         obj = 0;
-        for (i = 0; i < g_scene_marker_state.count; i++) {
-            u8 *p = g_scene_marker_state.objects[i];
+        for (i = 0; i < g_scene_playback_state_l10.count; i++) {
+            u8 *p = g_scene_playback_state_l10.objects[i];
             if (*(s16 *)(p + 0xAA) == 0xD54) {
                 obj = p;
                 break;
@@ -52,13 +54,13 @@ void hrugis_update_scene_markers_pal(void) {
                 u8 *out = dst + j * 16;
                 matrix_mul_vec3(out, src + j * 16, obj + 0xC0);
                 FastVecAdd(out, out, obj + 0x10);
-                FastVecSub(to_view, g_view_origin_vec, out);
+                FastVecSub(to_view, g_camera_l10.pos, out);
                 vec_scale_to_length(to_view, to_view, 0.15f);
                 FastVecAdd(out, out, to_view);
             }
         }
-        *(u8 **)(g_scene_marker_state.target + 0x68) = g_scene_marker_state.objects[slot];
+        *(u8 **)((u8 *)g_scene_playback_state_l10.capture + 0x68) = g_scene_playback_state_l10.objects[slot];
     } else {
-        g_scene_marker_state.target = 0;
+        g_scene_playback_state_l10.capture = 0;
     }
 }

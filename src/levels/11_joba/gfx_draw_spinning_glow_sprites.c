@@ -10,7 +10,7 @@
 
 
 /* The UV table and corner arrays occupy 32 and 64 bytes of small data. */
-extern int g_arena_progress_level[] __attribute__((sda));
+extern int g_level_frame_count_l11[] __attribute__((sda));
 extern int g_glow_quad_param_a __attribute__((sda));
 extern int g_glow_quad_param_c __attribute__((sda));
 extern int g_glow_quad_params_b[] __attribute__((sda));
@@ -27,14 +27,14 @@ void gfx_draw_spinning_glow_sprites(Moby *moby)
     float vector[4];
     WorldQuad packets[2];
     float angles[4], temp[4], transform[12];
-    char *vars = moby->pvars;
+    int *vars = moby->pvars;
     int i, j, k, side;
 
     *(VecQuad *)vector = 0;
     vector[0] = 30.0f;
     vector[3] = 1.0f;
     *(VecQuad *)temp = 0;
-    temp[0] = IntToFloat(g_arena_progress_level[0] % 600) *
+    temp[0] = IntToFloat(g_level_frame_count_l11[0] % 600) *
         (1.0f / 600.0f) * 2.0f * PI - PI;
     vec_copy(angles, temp);
     euler_to_matrix(rotation, angles);
@@ -50,8 +50,8 @@ void gfx_draw_spinning_glow_sprites(Moby *moby)
     FillQuadPacket(&packets[1], g_glow_quad_params_b[0], g_glow_quad_params_d[0],
                       g_glow_l11_quad_uvs, g_glow_render_quads_b, 1);
     for (i = 0; i < 4; i++) {
-        packets[0].colors[i] += *(int *)vars;
-        packets[1].colors[i] += *(int *)vars;
+        packets[0].colors[i] += *vars;
+        packets[1].colors[i] += *vars;
     }
     vec_clear_128(angles);
     angles[0] = 0.5235988f;

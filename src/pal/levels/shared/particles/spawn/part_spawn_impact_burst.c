@@ -24,9 +24,8 @@
 typedef struct { char pad[0x2C]; unsigned char *texture; } BurstParticles;
 
 extern LightTemplate g_particle_packet_template;
-extern char g_camera_l00_position[];
-extern CameraSystem g_camera_l00_state;
-extern PartTexByType g_part_tex_l00_by_type;
+extern CameraSystem g_camera_l00;
+extern PartTexByType g_particle_texture_table_l00;
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 
@@ -41,17 +40,17 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
     WeaponRow *weapon;
     Moby *pa;
     Moby *pb;
-    char *pc;
+    Moby *pc;
     Moby *pd;
-    char *pe;
+    Moby *pe;
     Moby *pf;
     int *pg;
     int kind, z1, z2;
 
     tmpl = g_particle_packet_template;
-    scale = 1.0f + IntToFloat(g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].level != 0);
+    scale = 1.0f + IntToFloat(g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]].level != 0);
     FastVecScale(velocity, velocity, scale);
-    FastVecSub(&delta, g_camera_l00_position, object->position);
+    FastVecSub(&delta, g_camera_l00.pos, object->position);
     distance = FastVecLength(&delta);
     pa = object;
     pb = object;
@@ -60,7 +59,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
         int i;
         int lo = 50, hi = 100;
         Vec4 *n1 = normal, *n2 = normal, *n3 = normal, *v1 = velocity;
-        char *o1 = object;
+        Moby *o1 = object;
         float s1 = scale;
         for (i = 9; i >= 0; --i) {
             int lifetime;
@@ -75,13 +74,13 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
             vec_scale_to_length(&shard, &shard, s1 * math_random_float_range(3.5f, 6.5f) * 0.020000001f);
             FastVecAdd(&shard, &shard, v1);
             lifetime = math_random_int_range(lo, hi);
-            weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon;
-            part_spawn_spinning_debris(o1 + 0x10, &shard, lifetime, 0,
+            weapon = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon;
+            part_spawn_spinning_debris((char *)o1->position, &shard, lifetime, 0,
             weapon->level != 0);
         }
     }
     pa->position[2] += 1.0f;
-    height = coll_get_ground_height_at_position(pc + 0x10, (char *)&shard);
+    height = coll_get_ground_height_at_position((char *)pc->position, &shard);
     pb->position[2] -= 1.0f;
     pd = object;
     pe = object;
@@ -92,7 +91,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
     z2 = 0;
     {
         int i;
-        char *o2 = object;
+        Moby *o2 = object;
         float h2 = height, s2 = scale;
         for (i = 149; i >= 0; --i) {
             drift.q = 0;
@@ -101,7 +100,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
             drift.f[2] = math_random_float_range(-0.5f, 2.0f);
             random.q = (VecQuad)drift.q;
             vec_scale_to_length(&random, &random, s2 * math_random_float_range(0.080000006f, 0.16000001f));
-            part_spawn_bubble(o2 + 0x10, (char *)&random, math_random_float_range(0.05f, 0.1f) * 210000.0f, h2);
+            part_spawn_bubble((char *)o2->position, &random, math_random_float_range(0.05f, 0.1f) * 210000.0f, h2);
         }
     }
     pg[0] = 0;
@@ -121,7 +120,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
         {
             int i;
             int count = 100, alpha = 0x16, on = 1;
-            char *o3 = object;
+            Moby *o3 = object;
             float h3 = height, h4 = height;
             short b1 = cb, b2 = cb, g1 = cg, g2 = cg, r1 = cr, r2 = cr;
             for (i = 0; i < count; i++) {
@@ -138,7 +137,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
                 point.f[0] = FastCos(angle) * radius;
                 point.f[1] = FastSin(angle) * radius;
                 point.f[2] = 0.0f;
-                FastVecAdd(&point, &point, o3 + 0x10);
+                FastVecAdd(&point, &point, o3->position);
                 radius *= 0.16000001f;
                 point.f[2] = h3 + half;
                 drift.f[2] -= radius;
@@ -170,20 +169,20 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
                 drift.f[2] = h5;
                 life = math_random_float_range(31500.002f, 52500.0f);
                 part_spawn_spark(&drift, &point, color1, color2, life, math_random_int_range(lmin, lmax),
-                one, *((BurstParticles *)&g_part_tex_l00_by_type)->texture, ntex, zero);
+                one, *((BurstParticles *)&g_particle_texture_table_l00)->texture, ntex, zero);
             }
         }
     }
     }
     {
-        CameraSystem *camera = &g_camera_l00_state;
+        CameraSystem *camera = &g_camera_l00;
         if (distance < 20.0f)
             camera->shake[0].amplitude = 0.4f - distance * 0.0175f;
         else
             camera->shake[0].amplitude = 0.050000012f;
     }
-    g_camera_l00_state.shake[0].frames = 21;
-    g_camera_l00_state.shake[0].frames_max = 0;
+    g_camera_l00.shake[0].frames = 21;
+    g_camera_l00.shake[0].frames_max = 0;
     moby_spawn_template_effect(&tmpl, object->position, 0, 0);
     DeleteMoby(object);
 }

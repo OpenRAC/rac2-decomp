@@ -19,11 +19,10 @@
 
 /* spread_weapon_update_pal, the PAL copy of UpdateSpreadWeapon: the same C, with its frame counts at 50 Hz. */
 
-typedef int TI128 __attribute__((mode(TI)));
 typedef float AlignedFloat4[4] __attribute__((aligned(16)));
 typedef float Mat3[12] __attribute__((aligned(16)));
 typedef float Mat4[16] __attribute__((aligned(16)));
-typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; TI128 q[0x260]; } HeroView;
+typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; VecQuad q[0x260]; } HeroView;
 
 typedef struct {
     float timer;          /* 0x00 */
@@ -59,9 +58,9 @@ typedef struct {
 
 extern u8 g_hero_weapon_id_index NOT_SDA;
 extern u8 g_spread_weapon_rumble_waves[];
-extern u8 g_default_vector[] MACRO_ADDR;
-extern CameraSystem g_camera_l00_state;
-extern u8 *g_area_hit_targets[];
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
+extern CameraSystem g_camera_l00;
+extern Moby *g_nearby_mobys_l00[];
 extern float g_euler_rotation_params[16] __attribute__((sda));
 extern int g_effect_state_param_a __attribute__((sda));
 extern int g_effect_state_param_b __attribute__((sda));
@@ -87,11 +86,11 @@ extern int weapon_fire_damage_ray_pal(u8 *, void *, void *, Hit *);
 
 static inline void SetShake(float amount)
 {
-    g_camera_l00_state.shake[0].amplitude = amount;
-    g_camera_l00_state.shake[0].frames = PAL_FRAMES(30);
-    g_camera_l00_state.shake[1].amplitude = amount;
-    g_camera_l00_state.shake[1].frames = PAL_FRAMES(30);
-    g_camera_l00_state.shake[0].frames_max = 0;
+    g_camera_l00.shake[0].amplitude = amount;
+    g_camera_l00.shake[0].frames = PAL_FRAMES(30);
+    g_camera_l00.shake[1].amplitude = amount;
+    g_camera_l00.shake[1].frames = PAL_FRAMES(30);
+    g_camera_l00.shake[0].frames_max = 0;
 }
 
 /* Per-frame update of the spread-shot weapon (PAL copy of UpdateSpreadWeapon, 50 Hz timings): charges, fires a shot and the damage rays. */
@@ -134,7 +133,7 @@ void spread_weapon_update_pal(Moby *self)
     /* moby/state and turret/shot are copies, and large and small are named constants, that gcse's cprop folds back:
      * they keep the insn count and the PRE expression numbers that give retail's spill slots at 0x23C-0x270. */
     {
-        u8 *moby = self;
+        Moby *moby = self;
         TurretState *state = st;
         int large = PAL_FRAMES(7);
         int small = PAL_FRAMES(4);
@@ -148,7 +147,7 @@ void spread_weapon_update_pal(Moby *self)
         }
         if (self->state == 1 && g_hero.item_use_locked == 0 && st->timer == 0.0f && g_hero.items[0].ready_frames >= PAL_FRAMES(0x17) && ready) {
             if ((g_pad_state.held & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
-                if (g_hero.moby->next_seq == (&g_weapon_l00_table[g_hero_weapon_id_index])->fire_anim || g_hero.state.control_mode != HERO_MODE_IDLE || g_hero.item_near_wall != 0) {
+                if (g_hero.moby->next_seq == (&g_weapon_table_l00[g_hero_weapon_id_index])->fire_anim || g_hero.state.control_mode != HERO_MODE_IDLE || g_hero.item_near_wall != 0) {
                     delay = PAL_FRAMES(g_effect_state_param_a);
                     st->t40 = 1;
                     st->t6 = delay;
@@ -205,37 +204,37 @@ void spread_weapon_update_pal(Moby *self)
                     matrix_mul_vec3(b, a, turret->rot_rows);
                     FastVecAdd(b, b, turret->position);
                     {
-                        u8 *q = part_spawn_pulled_particle(b, large, 0.4f, 8.0f, 0x80FFFFFF, 2, 0, g_default_vector, 0, 0, 6, 0);
+                        u8 *q = part_spawn_pulled_particle(b, large, 0.4f, 8.0f, 0x80FFFFFF, 2, 0, &g_zero_vector_l00, 0, 0, 6, 0);
                         if (q)
-                            *(TI128 *)(q + 0x10) = *(TI128 *)(b);
+                            vec_copy((q + 0x10), (b));
                     }
                     {
-                        u8 *q = part_spawn_pulled_particle(b, small, 0.5f, 12.0f, 0x3CFF1010, 2, 0, g_default_vector, 3, 0, 6, 0);
+                        u8 *q = part_spawn_pulled_particle(b, small, 0.5f, 12.0f, 0x3CFF1010, 2, 0, &g_zero_vector_l00, 3, 0, 6, 0);
                         if (q)
-                            *(TI128 *)(q + 0x10) = *(TI128 *)(b);
+                            vec_copy((q + 0x10), (b));
                     }
                     {
-                        u8 *q = part_spawn_pulled_particle(b, small, 0.5f, 4.0f, 0x80FFFFFF, 2, 0, g_default_vector, 3, 0, 6, 0);
+                        u8 *q = part_spawn_pulled_particle(b, small, 0.5f, 4.0f, 0x80FFFFFF, 2, 0, &g_zero_vector_l00, 3, 0, 6, 0);
                         if (q)
-                            *(TI128 *)(q + 0x10) = *(TI128 *)(b);
+                            vec_copy((q + 0x10), (b));
                     }
                     a[2] = -a[2];
                     matrix_mul_vec3(b, a, turret->rot_rows);
                     FastVecAdd(b, b, turret->position);
                     {
-                        u8 *q = part_spawn_pulled_particle(b, large, 0.4f, 8.0f, 0x80FFFFFF, 2, 0, g_default_vector, 0, 0, 6, 0);
+                        u8 *q = part_spawn_pulled_particle(b, large, 0.4f, 8.0f, 0x80FFFFFF, 2, 0, &g_zero_vector_l00, 0, 0, 6, 0);
                         if (q)
-                            *(TI128 *)(q + 0x10) = *(TI128 *)(b);
+                            vec_copy((q + 0x10), (b));
                     }
                     {
-                        u8 *q = part_spawn_pulled_particle(b, small, 0.5f, 12.0f, 0x3CFF1010, 2, 0, g_default_vector, 3, 0, 6, 0);
+                        u8 *q = part_spawn_pulled_particle(b, small, 0.5f, 12.0f, 0x3CFF1010, 2, 0, &g_zero_vector_l00, 3, 0, 6, 0);
                         if (q)
-                            *(TI128 *)(q + 0x10) = *(TI128 *)(b);
+                            vec_copy((q + 0x10), (b));
                     }
                     {
-                        u8 *q = part_spawn_pulled_particle(b, small, 0.5f, 4.0f, 0x80FFFFFF, 2, 0, g_default_vector, 3, 0, 6, 0);
+                        u8 *q = part_spawn_pulled_particle(b, small, 0.5f, 4.0f, 0x80FFFFFF, 2, 0, &g_zero_vector_l00, 3, 0, 6, 0);
                         if (q)
-                            *(TI128 *)(q + 0x10) = *(TI128 *)(b);
+                            vec_copy((q + 0x10), (b));
                     }
                     a[2] = 0.0f;
                     a[1] = g_local_pos_y_offset;
@@ -274,7 +273,7 @@ void spread_weapon_update_pal(Moby *self)
                     hit.b18 = 3;
                     hit.b19 = 2;
                     hit.oclass = turret->oclass;
-                    hit.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]])->damage;
+                    hit.damage = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_BLITZ_GUN]])->damage;
                     hit.source = turret;
                     FastVecScale(a, turret->rot_rows[1], -1.35f);
                     FastVecAdd(a, a, turret->position);
@@ -282,11 +281,11 @@ void spread_weapon_update_pal(Moby *self)
                     FastVecAdd(a, a, b);
                     n = coll_process_hit(1.5f, a, 1, g_hero.moby, 0);
                     for (h = 0; h < n; h++) {
-                        if (g_area_hit_targets[h] != g_hero.moby) {
+                        if (g_nearby_mobys_l00[h] != g_hero.moby) {
                             FastVecScale(hit.pos, turret->rot_rows[1], -1.5f);
                             hit.pos[3] = 5627.925f;
-                            QueueMobyImpact(g_area_hit_targets[h], &hit);
-                            StartAttachedEffect_pal(g_area_hit_targets[h], 0x44, turret);
+                            QueueMobyImpact(g_nearby_mobys_l00[h], &hit);
+                            StartAttachedEffect_pal(g_nearby_mobys_l00[h], 0x44, turret);
                         }
                     }
                     euler_to_matrix(mtx, g_euler_rotation_params);
@@ -298,10 +297,10 @@ void spread_weapon_update_pal(Moby *self)
                         FastVecScale(fwd, turret->rot_rows[2], 0.1f);
                         multiply_matrix3x3(basis, turret->rot_rows, inv);
                     } else {
-                        qcopy(up, &g_hero.facing[0] - 12);
+                        qcopy(up, g_hero.facing - 12);
                         qcopy(side, ((HeroView *)&g_hero)->b + 0x740);
                         FastVecScale(fwd, ((HeroView *)&g_hero)->b + 0x750, -0.1f);
-                        multiply_matrix3x3(basis, &g_hero.facing[0] - 12, inv);
+                        multiply_matrix3x3(basis, g_hero.facing - 12, inv);
                     }
                     qcopy(shot->q30, up);
                     spread = 1.0471977f;
@@ -333,7 +332,7 @@ void spread_weapon_update_pal(Moby *self)
                     for (r = 0; r < count; r++)
                         *(int *)(list[r] + 0x98) = saved[r];
                     {
-                        WeaponRow *w = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]];
+                        WeaponRow *w = &g_weapon_table_l00[g_item_slot_to_record[ITEM_BLITZ_GUN]];
                         shot->timer = 1.0f / w->shots_per_second;
                     }
                 }

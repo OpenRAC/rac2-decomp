@@ -543,7 +543,6 @@ ASM_FUNC("asm/game", fast_decompress_spr_dma_start);
 /* Original assembly: RAC1 game/render/miscproc.c, func_0020C758 (live-in $v1, unconditional `teq` traps; one more nop before the final return). */
 ASM_FUNC("asm/game", fast_decompress_spr_dma_wait);
 
-extern void *g_progress_condition_jumps[];
 extern unsigned char g_map_visited_flags[];
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_help_unlocked_flags[];
@@ -582,7 +581,7 @@ int progress_condition_met(short kind, int arg)
     case 7:
             return ((int (*)(void))arg)() != 0;
     case 9: {
-            unsigned int mask = 1u << (arg & 0x1F);
+            unsigned int mask = 1 << (arg & 0x1F);
             return (g_scene_played_bits[(unsigned)arg >> 2] & mask) != 0;
         }
     case 8:

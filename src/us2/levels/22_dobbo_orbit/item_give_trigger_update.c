@@ -132,7 +132,7 @@ void item_l22_give_trigger_update_us2(Moby *trigger)
                 char *link_moby = g_trigger_l22_link_table + (vars->link << 7);
                 level_capture_checkpoint_state(link_moby + 0x30, link_moby + 0x70);
             } else
-                level_capture_checkpoint_state(((char *)trigger->position), ((char *)trigger->rot));
+                level_capture_checkpoint_state((trigger->position), (trigger->rot));
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);

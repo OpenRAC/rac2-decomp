@@ -1,6 +1,7 @@
 /* Contact response (the level-18 copy of hero_handle_contact_hit's routine): pushes the hero along the contact direction. */
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "enums/game_mode.h"
 #include "structs/impact.h"
@@ -10,13 +11,14 @@
 #include "structs/hit_info.h"
 #include "game/hero.h"
 #include "vector_math.h"
+#include "pvars/hero_timer.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/camera.h"
 
-extern Impact g_impact_l18_queue[];
-extern s32 g_game_l18_mode __attribute__((sda));
-extern s32 g_hero_frozen_flag __attribute__((sda));
+extern Impact g_impact_queue_l18[];
+extern s32 g_current_game_mode_l18 __attribute__((sda));
+extern s32 g_target_lock_disabled_l18 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
@@ -38,7 +40,7 @@ s32 hero_handle_hit_object_contact(s32 apply_push) {
     if (g_hero.invulnerable_frames != 0) {
         return 0;
     }
-    if (g_game_l18_mode != GAME_MODE_PLAY) {
+    if (g_current_game_mode_l18 != GAME_MODE_PLAY) {
         return 0;
     }
     g_hero.damage_source_moby = 0;
@@ -46,12 +48,12 @@ s32 hero_handle_hit_object_contact(s32 apply_push) {
     if (touched_moby->hit_slot == 0xFF) {
         return 0;
     }
-    entry = &g_impact_l18_queue[touched_moby->hit_slot];
+    entry = &g_impact_queue_l18[touched_moby->hit_slot];
     if (entry->target != touched_moby) {
         return 0;
     }
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
-        if (g_hero_frozen_flag != 0 || g_hero.state.current == HERO_STATE_STAND_STILL) {
+        if (g_target_lock_disabled_l18 != 0 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             return 0;
         }
     } else if ((entry->flags & 9) == 0) {
@@ -73,11 +75,11 @@ s32 hero_handle_hit_object_contact(s32 apply_push) {
         g_hero.grind_hit = 1;
         return 0;
     }
-    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero_frozen_flag == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
-        u8 *touched_vars = g_hero.moby->pvars;
-        *(s16 *)(touched_vars + 0x3BC) -= 0xB4;
-        if (*(s16 *)(touched_vars + 0x3BC) < 0) {
-            *(s16 *)(touched_vars + 0x3BC) = 0;
+    if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_target_lock_disabled_l18 == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
+        HeroTimerVars *touched_vars = g_hero.moby->pvars;
+        touched_vars->time_left -= 0xB4;
+        if (touched_vars->time_left < 0) {
+            touched_vars->time_left = 0;
         }
     }
     if (apply_push == 0) {
@@ -98,7 +100,7 @@ s32 hero_handle_hit_object_contact(s32 apply_push) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         hit_moby = g_hero.damage_source_moby;
-        if (hit_moby != 0 && (hit_moby->oclass == 0x4EB /* moby class 1259 */ || hit_moby->oclass == 0x558 /* moby class 1368 */)) {
+        if (hit_moby != 0 && (hit_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || hit_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             hero_l18_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }

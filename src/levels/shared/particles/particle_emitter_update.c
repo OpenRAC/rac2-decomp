@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/particle_emitter.h"
 #include "structs/moby.h"
@@ -20,7 +21,7 @@ typedef struct {
 
 enum EmitterState { EMITTER_STARTS = 0, EMITTER_RUNS = 1 };
 
-extern LevelBox *g_linked_record_table;
+extern LevelBox *g_cuboids_l04;
 extern Vec4 g_particle_positions[];
 extern u8 g_particle_mirror_flags[];
 extern s16 g_particle_fade_in_timers[];
@@ -31,7 +32,7 @@ extern int g_spark_spin_speed_max __attribute__((sda));
 extern int g_spark_color_rgb __attribute__((sda));
 extern float g_spark_particle_param_a __attribute__((sda));
 extern float g_spark_particle_param_b __attribute__((sda));
-extern f32 g_camera_l04_position[];
+extern CameraSystem g_camera_l04;
 /* KEPT: the floats stand between the others, which sets up the arguments in retail's order. */
 extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float min_growth, float max_growth, int spin_speed, void *velocity, float size, int color, int position_w);
 extern void ref_L04_003C3BA0_00(void *draw, Moby *moby); /* linker name; a gfx_add_draw_callback function */
@@ -60,14 +61,14 @@ void particle_l04_emitter_update(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        emitter->link_radius = FastVecLength(g_linked_record_table[emitter->box].sides[1]);
-        length = FastVecLength(g_linked_record_table[emitter->box].sides[0]);
+        emitter->link_radius = FastVecLength(g_cuboids_l04[emitter->box].sides[1]);
+        length = FastVecLength(g_cuboids_l04[emitter->box].sides[0]);
         if (emitter->link_radius < length) {
             emitter->link_radius = length;
         }
         /* KEPT: unk_44 through a raw offset, which stores it later, as retail does. */
         *(f32 *)((char *)emitter + 0x44) = emitter->simple_count ? emitter->link_radius : 3.0f;
-        emitter->unk_50 = FastVecLength(g_linked_record_table[emitter->box].sides[2]) * 0.5f;
+        emitter->unk_50 = FastVecLength(g_cuboids_l04[emitter->box].sides[2]) * 0.5f;
         emitter->first = math_add_to_running_total(emitter->count + emitter->simple_count);
         end = emitter->first + emitter->count;
         for (i = emitter->first; i < end; i++) {
@@ -86,20 +87,20 @@ void particle_l04_emitter_update(Moby *moby)
                 part_init_simple(moby, i);
             }
         }
-        g_linked_record_table[emitter->box].position[3] = 1.0f;
+        g_cuboids_l04[emitter->box].position[3] = 1.0f;
         emitter->color = (emitter->blue << 16) | (emitter->green << 8) | emitter->unk_3C;
         break;
     case EMITTER_RUNS: {
         int j;
 
-        box = &g_linked_record_table[emitter->box];
+        box = &g_cuboids_l04[emitter->box];
         qcopy(&bound, box->position);
         bound.f[2] += 9.0f;
         bound.f[3] = 10.0f;
         if (fast_bsphere_check(&bound, g_spark_bound_radius) < 0) {
             return;
         }
-        if (emitter->makes_sparks && (vec_distance_xy(g_camera_l04_position, moby->position) < 128.0f)) {
+        if (emitter->makes_sparks && (vec_distance_xy(g_camera_l04.pos, moby->position) < 128.0f)) {
             for (j = 0; j < g_spark_particle_count; j++) {
                 /* A random place at the top of the box. */
                 velocity.f[0] = math_random_signed_float_range(0.0f, 1.0f);

@@ -17,7 +17,6 @@ extern Vec4 g_beam_level_params_first[], g_beam_level_params_second[];
 extern int g_beam_reset_flag __attribute__((sda));
 extern float g_beam_reach __attribute__((sda));
 extern int g_beam_copy_value __attribute__((sda));
-extern int g_ribbon_halo_color __attribute__((sda));
 extern int g_beam_state_word_a __attribute__((sda));
 extern int g_beam_state_word_b __attribute__((sda));
 extern int g_beam_state_word_c __attribute__((sda));

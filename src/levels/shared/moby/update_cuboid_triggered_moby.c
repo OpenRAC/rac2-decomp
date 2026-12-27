@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -26,7 +27,7 @@ typedef struct UpdateCuboidTriggeredMobyVars {
     /* 0xB8 */ s32 unk_B8;
 } UpdateCuboidTriggeredMobyVars;
 
-extern char *g_moby_pool_base_copy __attribute__((sda));
+extern Moby *g_moby_pool_start_alt __attribute__((sda));
 
 
 /* Moves and rotates a moby between two poses while a cuboid trigger is occupied. */
@@ -41,7 +42,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
     switch (moby->state) {
     case 0:
         if ((unsigned short)((unsigned short)moby->oclass - 0xA6A) < 2 ||
-            moby->oclass == 0xAA0 /* moby class 2720 */ || moby->oclass == 0xAA1 /* moby class 2721 */)
+            moby->oclass == MOBY_CLASS_CUBOID_TRIGGERED || moby->oclass == MOBY_CLASS_CUBOID_TRIGGERED_2)
             moby->flags |= 0x800;
         qcopy_nc(vars->unk_60, moby->position);
         qcopy_nc(vars->unk_70, moby->rot);
@@ -54,9 +55,9 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
             moby_set_state(moby, 2, -1);
         }
         if (vars->unk_B0 != -1) {
-            char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-            if (other && ((Moby *)other)->state != MOBY_FREE && ((Moby *)other)->state != MOBY_DELETED &&
-                IsPointInCuboid(other + 0x10, vars->cuboid_index)) {
+            Moby *other = &g_moby_pool_start_alt[vars->unk_B0];
+            if (other && other->state != MOBY_FREE && other->state != MOBY_DELETED &&
+                IsPointInCuboid(other->position, vars->cuboid_index)) {
                 if (!vars->unk_B8) PlayMobySound(0, 0, moby);
                 moby_set_state(moby, 2, -1);
             }
@@ -85,9 +86,9 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
     case 3:
         if (!vars->unk_A8 && !IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             if (vars->unk_B0 != -1) {
-                char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-                if (!other || ((Moby *)other)->state == MOBY_FREE || ((Moby *)other)->state == MOBY_DELETED ||
-                    IsPointInCuboid(other + 0x10, vars->cuboid_index))
+                Moby *other = &g_moby_pool_start_alt[vars->unk_B0];
+                if (!other || other->state == MOBY_FREE || other->state == MOBY_DELETED ||
+                    IsPointInCuboid(other->position, vars->cuboid_index))
                     break;
             }
             if (!vars->unk_B8) PlayMobySound(0, 0, moby);
@@ -116,9 +117,9 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
             moby_set_state(moby, 2, -1);
         }
         if (vars->unk_B0 != -1) {
-            char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-            if (other && ((Moby *)other)->state != MOBY_FREE && ((Moby *)other)->state != MOBY_DELETED &&
-                IsPointInCuboid(other + 0x10, vars->cuboid_index)) {
+            Moby *other = &g_moby_pool_start_alt[vars->unk_B0];
+            if (other && other->state != MOBY_FREE && other->state != MOBY_DELETED &&
+                IsPointInCuboid(other->position, vars->cuboid_index)) {
                 if (!vars->unk_B8) PlayMobySound(0, 0, moby);
                 moby_set_state(moby, 2, -1);
             }
@@ -131,8 +132,8 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
     }
     moby->command = 0;
     if (vars->unk_B0 != -1) {
-        char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-        if (!other || ((Moby *)other)->state == MOBY_FREE || ((Moby *)other)->state == MOBY_DELETED) vars->unk_B0 = -1;
+        Moby *other = &g_moby_pool_start_alt[vars->unk_B0];
+        if (!other || other->state == MOBY_FREE || other->state == MOBY_DELETED) vars->unk_B0 = -1;
     }
     if (moby->state < 5) {
         FastVecSub(offset, moby->position, oldPosition);

@@ -4,9 +4,9 @@
 #include "structs/flight_motion.h"
 
 extern int g_level_object_count __attribute__((sda));
-extern char *g_feltzin_target_mobys;
+extern Moby *g_moby_pool_start_l05;
 extern int g_level_object_list[];
-extern int g_spawn_list_table[];
+extern int g_moby_group_lists_l05[];
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
 
 /* Finds the free entry of the level list that belongs to id and spawns it there. */
@@ -19,15 +19,15 @@ char *SpawnFreeLevelObjectById_pal(int id, int flag)
         Moby *obj = (char *)g_level_object_list[i];
         if (obj->oclass == id) {
             short *entry;
-            int list = g_spawn_list_table[obj->group];
+            int list = g_moby_group_lists_l05[obj->group];
             if (list == 0)
                 return 0;
             entry = (short *)list;
             do {
                 unsigned int offset = (*entry & 0x7FFF) << 8;
-                FlightMotion *v = moby_get_motion_data(g_feltzin_target_mobys + offset);
+                FlightMotion *v = moby_get_motion_data((u8 *)g_moby_pool_start_l05 + offset);
                 if (v != 0 && v->is_active == 0) {
-                    spawned = g_feltzin_target_mobys + offset;
+                    spawned = (u8 *)g_moby_pool_start_l05 + offset;
                     moby_init_spawned_sub_object_pal(spawned, flag);
                     break;
                 }

@@ -10,10 +10,9 @@
 
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 extern void ref_L00_003FC228_00(void (*)(void *), void *);
-extern char g_default_vector[] MACRO_ADDR;
-extern unsigned char *g_effect_param_pointer_b;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
+extern unsigned char *g_part_tex_ground_effect_l00;
 extern void spark_trail_draw_ribbon(char *);
-extern void large_spark_trail_draw_ribbon(char *);
 
 /* Advance the emitter, spawn its paired particles, and discard out-of-bounds owners. */
 
@@ -26,7 +25,7 @@ void spark_trail_update(Moby *object) {
     Particle *particle;
     int phase;
     qcopy(before, position);
-    gravity_get_up_direction(position, (char *)scratch, 1);
+    gravity_get_up_direction(position, scratch, 1);
     qcopy(after, position);
     vec_transform_or_copy(position, position);
     vec_transform_or_copy(state->position, state->position);
@@ -39,12 +38,12 @@ void spark_trail_update(Moby *object) {
             return;
         }
         phase = math_random_int_below(255);
-        particle = part_spawn_gravity_fade(position, g_default_vector, 2, 0x00202080,
+        particle = part_spawn_gravity_fade(position, &g_zero_vector_l00, 2, 0x00202080,
                                phase, 64, 16, 420000.0f, 420000.0f, 0.0f, 0);
-        if (particle != 0) particle->texture = *g_effect_param_pointer_b;
-        particle = part_spawn_gravity_fade(position, g_default_vector, 2, 0x00202080,
+        if (particle != 0) particle->texture = *g_part_tex_ground_effect_l00;
+        particle = part_spawn_gravity_fade(position, &g_zero_vector_l00, 2, 0x00202080,
                                (phase + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 0);
-        if (particle != 0) particle->texture = *g_effect_param_pointer_b;
+        if (particle != 0) particle->texture = *g_part_tex_ground_effect_l00;
         ref_L00_003FC228_00((void (*)(void *))spark_trail_draw_ribbon, object);
     }
     if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||

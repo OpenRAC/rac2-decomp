@@ -9,8 +9,8 @@
 #include "game/math.h"
 #include "structs/camera.h"
 
-extern char g_default_effect_vector[] __attribute__((sda));
-extern CameraSystem g_active_camera;
+extern Vec4 g_zero_vector __attribute__((sda));
+extern CameraSystem g_camera;
 extern Vec4f g_surface_grid_height_points[];
 extern void ref_00302DA0_00(int, int, float);
 extern int ref_00302DA0_01(int, int);
@@ -29,20 +29,20 @@ void surface_grid_update_pal(Moby *object)
     if (state->press_frames==-1) {
         if (FindSurfaceGridCell(object,g_hero.motion.pos,(int *)&state->cell_x,(int *)&state->cell_y)) {
             state->press_frames=0;
-            moby_set_state((u8 *)object,5,-1);
+            moby_set_state(object,5,-1);
         }
     }
     if (state->press_frames>=0) {
         center=state->base_z+state->speed;
         ceiling=center+state->height_scale+1.0f;
-        if (g_active_camera.pos[2]<=ceiling && center-state->height_scale-1.0f<=g_active_camera.pos[2])
-            g_active_camera.water_offset=ceiling-g_active_camera.pos[2];
+        if (g_camera.pos[2]<=ceiling && center-state->height_scale-1.0f<=g_camera.pos[2])
+            g_camera.water_offset=ceiling-g_camera.pos[2];
         { 
         if (g_hero.state.current!=HERO_STATE_BURN_JUMP && g_hero.state.current!=HERO_STATE_BURN_DEATH &&
             (g_hero.state.current!=HERO_STATE_DYING || *(int *)(((char *)g_hero.moby->pclass)+0x1f0)) &&
             g_hero.state.current!=HERO_STATE_CLANK_BURN_DEATH) {
             if (g_hero.state.current==HERO_STATE_RIDE) {
-                SpawnExplosionEffects_pal(g_hero.ship_moby, g_default_effect_vector, 0, 0.0f, 0.0f, 10, 3, 16,
+                SpawnExplosionEffects_pal(g_hero.ship_moby, &g_zero_vector, 0, 0.0f, 0.0f, 10, 3, 16,
                     4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x00810001);
                 ref_00302DA0_00(0x88,0,0.0f);
                 g_hero.ship_moby=0;

@@ -31,7 +31,7 @@ struct mallinfo {
 #define MINSIZE 16
 #define PREV_INUSE 0x1
 #define SIZE_BITS (PREV_INUSE | 0x2)
-#define MORECORE_FAILURE 0xFFFFFFFFu
+#define MORECORE_FAILURE 0xFFFFFFFF
 
 #define bin_at(i) ((mchunkptr)((char *)&av_[2 * (i) + 2] - 2 * SIZE_SZ))
 #define top (bin_at(0)->fd)

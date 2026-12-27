@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "pvars/breakable_machine.h"
 #include "structs/moby.h"
@@ -11,7 +12,7 @@
 #include "structs/camera.h"
 
 extern void moby_set_state(char *, int, int);
-extern void *moby_get_hit(char *,int,int);
+extern Impact *moby_get_hit(char *,int,int);
 extern void DeleteMoby(char *);
 extern void part_spawn_scaled_bolts(char *, int, float);
 extern void moby_compute_local_point(char *, void *, float, float, float);
@@ -23,7 +24,7 @@ extern void part_spawn_masked_debris(char *, int, void *, float, float, float, f
 extern void part_spawn_crash_debris(char *);
 extern float g_breakable_local_point __attribute__((sda));
 extern float D_L06_001B1D70_4[] MACRO_ADDR;
-extern CameraSystem g_camera_l06_state __attribute__((nosda));
+extern CameraSystem g_camera_l06 __attribute__((nosda));
 /* The two height tests read their own values: with -frac2-gcse-unsplit-edges gcse leaves both
    loads in place, and reorg skips the second ground load on the first test's failure edge. */
 /* Updates a Notak breakable machine: it takes damage until its health runs out, tips over with smoke and sparks, then falls and crashes. */
@@ -75,11 +76,11 @@ void breakable_machine_update(Moby *moby) {
  part_spawn_masked_debris(moby, 0x6FF, pos, 3, 6, 3, 7, 255);
  PlayMobySound(0,0,moby);
  part_spawn_scaled_bolts(moby, 9, 0);
- g_camera_l06_state.shake[2].amplitude=0.1f;
- g_camera_l06_state.shake[2].frames=90;
- g_camera_l06_state.shake[0].amplitude=0.2f;
- g_camera_l06_state.shake[0].frames=60;
- g_camera_l06_state.shake[0].frames_max=0;
+ g_camera_l06.shake[2].amplitude=0.1f;
+ g_camera_l06.shake[2].frames=90;
+ g_camera_l06.shake[0].amplitude=0.2f;
+ g_camera_l06.shake[0].frames=60;
+ g_camera_l06.shake[0].frames_max=0;
  moby->parts_left=0x8100;
  matrix_mul_vec3(vel,&g_breakable_local_point,moby->rot_rows);
  FastVecAdd(moby->position,moby->position,vel);

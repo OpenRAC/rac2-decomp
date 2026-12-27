@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -16,9 +17,9 @@
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders(char *);
 extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
-extern Cuboid *g_platform_projection_table __attribute__((sda));
+extern Cuboid *g_cuboids_l14 __attribute__((sda));
 extern Cuboid *g_platform_projection_table_gp SDATA(D_L14_001B268C);
-extern char g_identity_l14_matrix[] __attribute__((sda));
+extern Vec4 g_zero_vector_l14 __attribute__((sda));
 
 /* Elevator platform update (USA v2.00): moves between the initial height and the projection-table height, updating
  * the collision displacement and keeping the movement sound active. */
@@ -62,7 +63,7 @@ void elevator_platform_update_us2(Moby *moby) {
                         active = 1;
                 }
             } else {
-                if (math_fabs(g_hero.motion.pos[2] - g_platform_projection_table[vars->cuboid_index].position[2]) < 1.0f) {
+                if (math_fabs(g_hero.motion.pos[2] - g_cuboids_l14[vars->cuboid_index].position[2]) < 1.0f) {
                     if (vec_distance_xy((&g_hero.motion), moby->position) < 24.0f)
                         active = 1;
                 }
@@ -93,8 +94,8 @@ void elevator_platform_update_us2(Moby *moby) {
             moby_set_state(moby, 1, -1);
             gfx_draw_moby_edge_lines(moby, 0);
             {
-                char *collision = &vars->ride;
-                moby_ride_from_poses(collision, g_identity_l14_matrix, moby->rot, moby->rot);
+                MobyRide *collision = &vars->ride;
+                moby_ride_from_poses(collision, &g_zero_vector_l14, moby->rot, moby->rot);
             }
         } else {
             math_step_value_toward_target(&moby->position[2], &vars->speed, target, PER_SEC_SQ(2), speed, PER_SEC(10));

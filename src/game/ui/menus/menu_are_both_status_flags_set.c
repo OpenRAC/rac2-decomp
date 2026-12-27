@@ -20,7 +20,7 @@ extern void STUB_printf(const char *, ...);
 
 extern ScenePlayedBits g_scene_played_bits;
 
-extern u8 g_moby_animation_state_pool[];
+extern u8 g_moby_animation_state_pool_l03[];
 
 extern void Ff2d8e5ad_FUN_002A3110(unsigned char *a, int b, unsigned char *c);
 
@@ -36,9 +36,9 @@ extern void Ff2d8e5ad_FUN_00282CC0(unsigned char *a, unsigned char *b, unsigned 
 
 extern float Ff2d8e5ad_FUN_00282E48(unsigned char *a, unsigned char *b);
 
-extern void *g_moby_object_slots[16];
+extern void *g_moby_blend_slots_l00[16];
 
-extern u32 g_moby_object_slot_flags[16];
+extern u32 g_moby_blend_slot_ages_l00[16];
 
 extern void multiply_matrix(char *, char *, char *);
 
@@ -62,7 +62,7 @@ typedef struct {
 
 extern int g_selected_object_table[];
 
-extern ListObjectb5 *g_object_l03_pointer_table[];
+extern ListObjectb5 *g_moby_classes_l03[];
 
 extern Pairb5 g_point_list_pair_table[];
 
@@ -71,11 +71,11 @@ void FastMemSet(unsigned int *dst, unsigned int val, int size);
 /* Return whether both flag bit 0x10000 at data offset 0x90 and flag bit 0x04000000 at offset 0x98 are set, retaining the measured early rejection path. */
 int menu_are_both_status_flags_set(void)
 {
-    if ((g_scene_played_bits.flags_90 & 0x10000u) == 0 &&
-        (g_scene_played_bits.flags_98 & 0x04000000u) != 0)
+    if ((g_scene_played_bits.flags_90 & 0x10000) == 0 &&
+        (g_scene_played_bits.flags_98 & 0x04000000) != 0)
         return 0;
-    if ((g_scene_played_bits.flags_90 & 0x10000u) != 0 &&
-        (g_scene_played_bits.flags_98 & 0x04000000u) != 0)
+    if ((g_scene_played_bits.flags_90 & 0x10000) != 0 &&
+        (g_scene_played_bits.flags_98 & 0x04000000) != 0)
         return 1;
     return 0;
 }
@@ -100,8 +100,8 @@ Moby *CreateMoby(int classId)
     return 0;
 }
 
-extern char *g_moby_pool_end __attribute__((sda));
-extern int g_game_time __attribute__((sda));
+extern Moby *g_moby_pool_end __attribute__((sda));
+extern int g_level_frame_count __attribute__((sda));
 extern void update_moby_grids(char *, unsigned int);
 
 /* Takes a moby out of the level. The slot of one that was spawned is free two frames later. */
@@ -112,8 +112,8 @@ void DeleteMoby(void *object)
         moby->state = MOBY_DELETED;
     else
         moby->state = MOBY_FREE;
-    moby->free_until = g_game_time + 2;
-    update_moby_grids((char *)moby, 0x80807F7Fu);
+    moby->free_until = g_level_frame_count + 2;
+    update_moby_grids((char *)moby, 0x80807F7F);
 }
 
 /* Finds the data of the two frames that the moby is between, and the sound of its animation. */
@@ -128,7 +128,7 @@ void update_moby_animation_state(Moby *moby)
     } else {
         moby->loop_sound = 255;
         moby->anim_trigger_count = 0;
-        moby->cur_frame_data = g_moby_animation_state_pool + (moby->frame << 11);
+        moby->cur_frame_data = g_moby_animation_state_pool_l03 + (moby->frame << 11);
     }
 
     moby->next_frame_data = *(void **)(*(int *)(*(int *)&moby->pclass + (moby->next_seq << 2) + 72) + (moby->next_frame << 2) + 28);
@@ -151,7 +151,7 @@ void moby_update_sound(Moby *moby)
     } else if (moby->loop_sound != 0xFF &&
                (moby->flags & 0x40) == 0 &&
                (moby->parts_left & 0x8000) == 0) {
-        moby->sound_slot = (u8)PlayMobySound(moby->loop_sound, 4, (char *)moby);
+        moby->sound_slot = (u8)PlayMobySound(moby->loop_sound, 4, moby);
     }
 }
 
@@ -211,21 +211,21 @@ void moby_get_joint_midpoint(
 
     moby_class = moby->pclass;
     joint_pair = moby_class + ((unsigned int)*(unsigned char *)(moby_class + 0x2C) << 4);
-    joint_pair = joint_pair + ((pair_index << 4) + 64u);
+    joint_pair = joint_pair + ((pair_index << 4) + 64);
     last_joint = *(short *)(joint_pair + 6);
     if (last_joint < *(short *)(joint_pair + 0xE))
         last_joint = *(short *)(joint_pair + 0xE);
     if (last_joint >= 0)
-        Ff2d8e5ad_FUN_002A3110(moby, last_joint + 1, (unsigned char *)0x80000000u);
+        Ff2d8e5ad_FUN_002A3110(moby, last_joint + 1, (unsigned char *)0x80000000);
     Ff2d8e5ad_FUN_00283130(point_a, *(long long *)(joint_pair));
     Ff2d8e5ad_FUN_00283130(point_b, *(long long *)(joint_pair + 8));
     *(float *)(point_a + 0xC) = 1.0f;
     *(float *)(point_b + 0xC) = 1.0f;
     if (last_joint >= 0) {
         Ff2d8e5ad_FUN_002830C0(point_a, point_a, (unsigned char *)
-            (((unsigned int)*(short *)(joint_pair + 6) << 6) + 0x70000000u));
+            (((unsigned int)*(short *)(joint_pair + 6) << 6) + 0x70000000));
         Ff2d8e5ad_FUN_002830C0(point_b, point_b, (unsigned char *)
-            (((unsigned int)*(short *)(joint_pair + 0xE) << 6) + 0x70000000u));
+            (((unsigned int)*(short *)(joint_pair + 0xE) << 6) + 0x70000000));
     }
     Ff2d8e5ad_FUN_00282D30(point_a, point_a, moby->scale * 0.0009765625f);
     Ff2d8e5ad_FUN_00282D30(point_b, point_b, moby->scale * 0.0009765625f);
@@ -271,7 +271,7 @@ void moby_detach_manipulator(Moby *moby, Manipulator *part)
         if (cur->next == part)
             cur->next = part->next;
     }
-    FastMemSet((char *)part, 0, sizeof(Manipulator));
+    FastMemSet(part, 0, sizeof(Manipulator));
 }
 
 /* Reserve or reuse an object slot, reset its associated state and return signed slot index */
@@ -279,10 +279,10 @@ int moby_alloc_object_slot(void *object)
 {
     int index;
     for (index = 0; index < 16; ++index) {
-        if (g_moby_object_slots[index] == 0 ||
-            g_moby_object_slots[index] == object) {
-            g_moby_object_slots[index] = object;
-            g_moby_object_slot_flags[index] = 0;
+        if (g_moby_blend_slots_l00[index] == 0 ||
+            g_moby_blend_slots_l00[index] == object) {
+            g_moby_blend_slots_l00[index] = object;
+            g_moby_blend_slot_ages_l00[index] = 0;
             return index;
         }
     }
@@ -294,8 +294,8 @@ void moby_clear_object_slots(void)
 {
     int i;
     for (i = 0; i < 16; i++) {
-        g_moby_object_slots[i] = 0;
-        g_moby_object_slot_flags[i] = 0;
+        g_moby_blend_slots_l00[i] = 0;
+        g_moby_blend_slot_ages_l00[i] = 0;
     }
 }
 
@@ -361,7 +361,7 @@ void PatchMobyGifs(void)
     selected = g_selected_object_table;
     while (*selected >= 0) {
         next = selected + 1;
-        object = g_object_l03_pointer_table[*selected];
+        object = g_moby_classes_l03[*selected];
         row = object->rows;
         for (;;) {
             keys = (unsigned char *)row;
@@ -370,11 +370,11 @@ void PatchMobyGifs(void)
                 do {
                     pair = &g_point_list_pair_table[*keys];
                     if (pair->first != 0) {
-                        dst[12] = (dst[12] & 0xFFFFC000u) | pair->first;
+                        dst[12] = (dst[12] & 0xFFFFC000) | pair->first;
                     }
                     keys++;
                     if (pair->second != 0) {
-                        dst[16] = (dst[16] & 0xFFFFC000u) | pair->second;
+                        dst[16] = (dst[16] & 0xFFFFC000) | pair->second;
                     }
                     dst += 16;
                 } while (*keys != 255);
@@ -407,8 +407,8 @@ void shadow_update_direction(void)
 }
 
 extern char g_tex_upload_scratch[];
-extern void *g_scratch_upload_ptr __attribute__((sda));
-extern int g_scratch_upload_arg __attribute__((sda));
+extern void *g_scratch_buffer __attribute__((sda));
+extern int g_scratch_buffer_end __attribute__((sda));
 extern void MobyAnimProc(void *, int);
 
 /* The 16 KB of fast memory in the CPU. */
@@ -420,8 +420,8 @@ extern void MobyAnimProc(void *, int);
 /* rac1-decomp src/game/moby/mobyfunc.c: ProcessMobyAnimData() */
 void tex_upload_scratch_data(void) {
     FlushCache(0);
-    FastMemCopy((void *)NORMAL_TABLE, g_tex_upload_scratch, NORMAL_TABLE_SIZE);
-    MobyAnimProc(g_scratch_upload_ptr, g_scratch_upload_arg);
+    FastMemCopy(NORMAL_TABLE, g_tex_upload_scratch, NORMAL_TABLE_SIZE);
+    MobyAnimProc(g_scratch_buffer, g_scratch_buffer_end);
 }
 
 /* Fills a small scratch area with a fixed pattern. */
@@ -435,13 +435,13 @@ extern void FastMemCopy(void *, void *, int);
 /* Saves the scratch area to a backup buffer. */
 void mem_save_scratch_area(void)
 {
-    FastMemCopy((void *)((char *)g_object_l03_pointer_table - 0x3C0), (void *)0x70003A00, 0x3C0);
+    FastMemCopy((void *)((char *)g_moby_classes_l03 - 0x3C0), 0x70003A00, 0x3C0);
 }
 
 /* Restores the scratch area from the backup buffer. */
 void mem_restore_scratch_area(void)
 {
-    FastMemCopy((void *)0x70003A00, (void *)((char *)g_object_l03_pointer_table - 0x3C0), 0x3C0);
+    FastMemCopy((void *)0x70003A00, (void *)((char *)g_moby_classes_l03 - 0x3C0), 0x3C0);
 }
 
 extern void DmaMobyTextures(void);

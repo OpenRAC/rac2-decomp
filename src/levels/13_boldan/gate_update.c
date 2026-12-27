@@ -29,8 +29,8 @@ void gate_l13_update(Moby *moby) {
                 moby->state=2;
             }
             if (vars->cuboid_index!=-1 || !vars->watched_moby) break;
-            if (*(u8 *)(((char *)vars->watched_moby)+0x20) != 0xFE) {
-                if (*(u8 *)(((char *)vars->watched_moby)+0x20)!=0xFD) break;
+            if (*(u8 *)((vars->watched_moby)+0x20) != 0xFE) {
+                if (*(u8 *)((vars->watched_moby)+0x20)!=0xFD) break;
             }
             if (g_hero.magnet_mode==1) {
                 moby->state_time=0;

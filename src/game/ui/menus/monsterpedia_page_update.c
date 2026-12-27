@@ -16,7 +16,6 @@ typedef struct {
     int motion;
 } MenuSelection;
 
-extern MenuSystem g_menu_system;
 extern int g_monsterpedia_cursor __attribute__((sda));
 extern int g_item_list_prev_row __attribute__((sda));
 extern int g_item_list_next_row __attribute__((sda));

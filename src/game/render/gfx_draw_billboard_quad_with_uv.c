@@ -1,18 +1,14 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/world_quad.h"
 #include "vector_math.h"
 
 typedef struct { u8 pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
-typedef struct {
-    Vec4 vertices[4];
-    unsigned int colors[4];
-    float uv[4][2];
-    u64 primitive, texture, state, flags;
-} UiDrawPacket;
-extern float g_camera_eye_state[];
-extern Vec4 g_billboard_quad_corners[];
+extern CameraSystem g_camera;
+extern Vec4 g_billboard_corners[];
 extern void draw_world_quad(void *, int, int);
 extern void gfx_world_to_screen_unit(int, float *, float *);
 
@@ -23,12 +19,12 @@ extern void gfx_world_to_screen_unit(int, float *, float *);
 void gfx_draw_billboard_quad_with_uv(Vec4 *position, int alpha, float **uv,
                    float size, float inset, float distance)
 {
-    UiDrawPacket packet;
+    WorldQuad packet;
     Vec4 matrix[4], offset;
     int i;
     unsigned int color;
     matrix[3].q = (VecQuad)position->q;
-    FastVecSub(matrix, g_camera_eye_state, &matrix[3]);
+    FastVecSub(matrix, g_camera.pos, &matrix[3]);
     vec_scale_to_length(matrix, matrix, 1.0f);
     FastVecCross(&matrix[1], matrix, g_hero.gravity_dir);
     vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
@@ -37,8 +33,8 @@ void gfx_draw_billboard_quad_with_uv(Vec4 *position, int alpha, float **uv,
     FastVecAdd(&matrix[3], &matrix[3], &offset);
     for (i = 3; i >= 0; i--) {
         int index = 3 - i;
-        FastVecScale(&packet.vertices[index], g_billboard_quad_corners + index, size);
-        transform_vector(&packet.vertices[index], &packet.vertices[index], matrix);
+        FastVecScale(packet.corners[index], g_billboard_corners + index, size);
+        transform_vector(packet.corners[index], packet.corners[index], matrix);
     }
     gfx_init_quad_packet_state((QuadPacket *)&packet, 59, 5, 128);
     color = (alpha << 24) | 0x808080;
@@ -70,7 +66,7 @@ void gfx_draw_billboard_quad_with_uv(Vec4 *position, int alpha, float **uv,
         }
     } else {
         for (i = 0; i < 4; i++) {
-            gfx_world_to_screen_unit((int)&packet.vertices[i], packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit((int)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (i >> 1)
                 packet.uv[i][0] -= inset;
             else

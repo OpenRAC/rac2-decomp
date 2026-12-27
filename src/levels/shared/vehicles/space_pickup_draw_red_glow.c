@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/glow_rings.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,7 +10,6 @@
 /* Glow ring: four pulsing sprites along the actor's facing, each faded in. */
 extern unsigned char g_pickup_glow_away_point[];
 
-typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
 
 /* Draws four pulsing red glow sprites trailing behind the pickup. */
 void space_pickup_draw_red_glow(Moby *moby)
@@ -30,7 +30,7 @@ void space_pickup_draw_red_glow(Moby *moby)
     for (i = 0; i < 4; i++) {
         float value = glow->spin[i] + glow->spin_speed[i];
         void *color;
-        Sprite *sprite;
+        Particle *sprite;
         glow->spin[i] = value;
         if (value >= 255.0f)
             glow->spin[i] = value - 255.0f;
@@ -42,7 +42,7 @@ void space_pickup_draw_red_glow(Moby *moby)
         color = FastTweenColor(0x50FF4040, 0x10FF4040, value);
         sprite = part_spawn_fading(position, color, FloatToInt(glow->spin[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
         if (sprite)
-            sprite->fade = FloatToInt(1.0f) + 0x60;
+            sprite->draw_range = FloatToInt(1.0f) + 0x60;
         FastVecAdd(position, position, step);
     }
 }

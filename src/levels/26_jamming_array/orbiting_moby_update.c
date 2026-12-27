@@ -23,9 +23,9 @@ typedef struct OrbitingMobyVars {
     /* 0x18C */ s32 timer;
 } OrbitingMobyVars;
 
-extern int g_hero_tether_enabled;
+extern int g_spherical_world_l26;
 extern Vec4 g_trail_ribbon_template[6];
-extern Vec4 g_orbit_center_offset MACRO_ADDR;
+extern Vec4 g_spherical_world_center_l26 MACRO_ADDR;
 extern float g_orbit_tilt_min __attribute__((sda));
 /* Upper bounds, snapshotted before the lower bounds are read. */
 extern volatile float g_orbit_tilt_max MACRO_ADDR;
@@ -33,7 +33,7 @@ extern float g_orbit_spin_min __attribute__((sda));
 extern volatile float g_orbit_spin_max MACRO_ADDR;
 extern int g_orbit_object_values[2] __attribute__((sda));
 extern int g_orbit_private_values[2] __attribute__((sda));
-extern int g_frame_l26_counter;
+extern int g_level_frame_count_l26;
 extern void vec_scale_triangle_vertices(unsigned char *, int);
 extern void trail_advance_samples(unsigned char *);
 
@@ -52,7 +52,7 @@ void orbiting_moby_update(Moby *object) {
     float upper;
     float angle;
     unsigned int selection;
-    if (!g_hero_tether_enabled && object->state) {
+    if (!g_spherical_world_l26 && object->state) {
         object->in_view = 0;
         object->flags |= MOBY_HIDDEN;
         return;
@@ -76,7 +76,7 @@ void orbiting_moby_update(Moby *object) {
         object->update_dist = 0xFF;
         object->draw_dist = 0x200;
         object->flags |= MOBY_GLOWS | MOBY_OWN_MATRIX;
-        FastVecSub(private->unk_50, object->position, &g_orbit_center_offset);
+        FastVecSub(private->unk_50, object->position, &g_spherical_world_center_l26);
         radius = FastVecLength(private->unk_50);
         vec_scale_to_length(private->unk_60, object->rot_rows, radius);
         FastVecCross(private->unk_70, private->unk_60, private->unk_50);
@@ -96,7 +96,7 @@ void orbiting_moby_update(Moby *object) {
         position.f[1] = FastSin(private->unk_184);
         position.f[2] = 0.0f;
         matrix_mul_vec3(object->position, &position, private->unk_50);
-        FastVecAdd(object->position, object->position, &g_orbit_center_offset);
+        FastVecAdd(object->position, object->position, &g_spherical_world_center_l26);
         angle = FastAddRotations(private->unk_184, DEG(90));
         workspace.motion.tangent.f[0] = FastCos(angle);
         workspace.motion.tangent.f[1] = FastSin(angle);
@@ -108,7 +108,7 @@ void orbiting_moby_update(Moby *object) {
         workspace.motion.rotation.q = (VecQuad)workspace.motion.rotation_seed.q;
         euler_rotation_basis(matrix, &workspace.motion.rotation);
         multiply_matrix3x3(object->rot_rows, object->rot_rows, matrix);
-        if ((g_frame_l26_counter & 0xFF) == 0) vec_scale_triangle_vertices(object->rot_rows, 0);
+        if ((g_level_frame_count_l26 & 0xFF) == 0) vec_scale_triangle_vertices(object->rot_rows, 0);
         if (fast_dec_word_timer((int *)&private->timer)) {
             selection = (object->command + 1) & 1;
             object->command = selection;

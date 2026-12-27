@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
@@ -7,9 +9,9 @@
 #include "game/math.h"
 #include "structs/camera.h"
 
-extern CameraSystem g_active_camera;
-extern char g_part_tex_l00_by_type[];
-extern char g_default_effect_vector[] __attribute__((sda));
+extern CameraSystem g_camera;
+extern char g_particle_texture_table_l00[];
+extern Vec4 g_zero_vector __attribute__((sda));
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void cam_set_zoom_effect_pal(float);
@@ -54,18 +56,18 @@ void part_emit_blast_and_shake_pal(Moby *self)
     qcopy(sphere, self->position);
     sphere[3] = 2;
     if (fast_bsphere_check(sphere, 48) == 1) {
-        cam_set_zoom_effect_pal(fast_vec_dist(self->position, g_active_camera.pos));
-        g_active_camera.shake[0].frames_max = 0;
-        g_active_camera.shake[0].frames = 33;
-        g_active_camera.shake[0].amplitude = 0.1f;
+        cam_set_zoom_effect_pal(fast_vec_dist(self->position, g_camera.pos));
+        g_camera.shake[0].frames_max = 0;
+        g_camera.shake[0].frames = 33;
+        g_camera.shake[0].amplitude = 0.1f;
     }
-    eye = g_active_camera.pos;
-    SpawnExplosionEffects_pal(self, g_default_effect_vector, self->position, 0, 0, 0, 0, 0, 0, 0, 9, 0, -1, 20, 0, 0, -1, 0, 0x810001);
+    eye = g_camera.pos;
+    SpawnExplosionEffects_pal(self, &g_zero_vector, self->position, 0, 0, 0, 0, 0, 0, 0, 9, 0, -1, 20, 0, 0, -1, 0, 0x810001);
     FastVecSub(delta, eye, self->position);
     vec_scale_to_length(delta, delta, g_blast_delta_length);
     FastVecAdd(center, self->position, delta);
     qcopy(self->position, center);
-    angle = fast_arc_tan(g_active_camera.pos[0] - self->position[0], g_active_camera.pos[1] - self->position[1]);
+    angle = fast_arc_tan(g_camera.pos[0] - self->position[0], g_camera.pos[1] - self->position[1]);
     sign = 1;
     for (i = 0; i < 20; i++) {
         float speed, a, b;
@@ -93,8 +95,8 @@ void part_emit_blast_and_shake_pal(Moby *self)
     for (j = 0; j < 32; j++) {
         float size, speed, a, energy;
         int count, kind;
-        char *particle;
-        int definitions = (int)g_part_tex_l00_by_type;
+        Particle *particle;
+        int definitions = (int)g_particle_texture_table_l00;
 
         count = FloatToInt(math_random_signed_float_range(2, 5));
         kind = math_random_int_range(g_blast_kind_min, g_blast_kind_max);
@@ -115,9 +117,9 @@ void part_emit_blast_and_shake_pal(Moby *self)
         other[2] = position[2] + math_random_signed_float_range(0, 0.01f);
         func_002C65A0_layer(other, velocity, PAL_FRAMES(kind), 0x7F7F7F, -count, 127, 127, energy, 2100, g_blast_fade_life_scale * 0.00040000002f, 1);
         particle = part_spawn_gravity_fade(position, velocity, PAL_FRAMES(kind), 0x202080, -(count << 1), 48, 48, 1, size * 1260000, 4200, g_blast_fade_life_scale * 0.00040000002f);
-        if (particle) particle[2] = **(char **)(definitions + 0xD4);
+        if (particle) particle->texture = **(char **)(definitions + 0xD4);
     }
-    FastVecSub(position, g_active_camera.pos, center);
+    FastVecSub(position, g_camera.pos, center);
     vec_scale_to_length(position, position, 1);
     FastVecAdd(center, center, position);
     {

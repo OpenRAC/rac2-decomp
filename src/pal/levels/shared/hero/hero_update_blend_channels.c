@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -10,7 +11,6 @@
 
 extern void hero_resolve_stick_direction(int mode, float scale);
 
-#include "structs/collision.h"
 
 /* Sets and eases the three hero blend channel targets from the hero state; PAL copy of hero_l01_update_blend_channels: the same C with the step and rates at 50 Hz. */
 void hero_l01_update_blend_channels_pal(void) {
@@ -49,7 +49,7 @@ void hero_l01_update_blend_channels_pal(void) {
     }
     if (g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water != 0) goto slow;
 
-    distance = vec_distance_xy((u8 *)&g_hero + 0x240, (u8 *)&g_hero + 0x80);
+    distance = vec_distance_xy(g_hero.wall_contact_point, g_hero.motion.pos);
     if (distance > g_hero.capsule_radius * 0.5f)
         goto slow;
     return;
@@ -58,10 +58,10 @@ slow:
     {
         /* The channel block sits 0x250 into the runtime block; the block pointer
            is taken first and the runtime block is reached back from it. */
-        u8 *channels = (u8 *)&g_hero + 0x250;
+        u8 *channels = (unsigned char *)&g_hero.capsule_top;
         u8 *hero = channels - 0x250;
         float step = PAL_SPEED(0.02f);
-        ApproachValue((float *)channels, *(float *)(hero + 0x258), step);
+        ApproachValue(channels, *(float *)(hero + 0x258), step);
         ApproachValue((float *)(channels + 4), *(float *)(hero + 0x25C), step);
         math_spring_float_to_goal(
             (float *)(channels + 0x14),
@@ -83,11 +83,7 @@ void hero_refresh_speed_from_timer_pal(void)
         g_hero.target_speed = g_hero_speed_params[4] * (g_hero.stick_magnitude * PAL_SPEED(PER_SEC(1)));
 }
 
-extern char g_hero_l01_state_block[];
-extern char g_hero_l01_state_block[];
-extern CollisionHit g_collision_l01_hit;
-extern char g_hero_l01_velocity[];
-extern int g_collision_hit_count;
+extern CollisionHit g_collision_hit_l01;
 extern void hero_build_relative_point(void *, float, float, float, int);
 
 /* Stops the hero against a wall: casts two rays along the movement direction (or the vector at
@@ -102,7 +98,7 @@ void ClipHeroVelocityAgainstWall_pal(int force)
     float height, radius, slope;
     int material;
     char *base;
-    char *velocity = g_hero_l01_velocity;
+    char *velocity = (char *)g_hero.motion.velocity;
 
     if (cam_get_view_space_vector_length(velocity) < 0.002f)
         return;
@@ -127,29 +123,29 @@ void ClipHeroVelocityAgainstWall_pal(int force)
     material = -1;
     FastVecAdd(far_endpoint, far_endpoint, low_origin);
     {
-        char *hero = g_hero_l01_state_block;
+        Hero *hero = &g_hero;
 
-        if (CollLine(low_origin, far_endpoint, 2, ((Hero *)hero)->moby, 0) && g_collision_hit_count > 0)
+        if (CollLine(low_origin, far_endpoint, 2, hero->moby, 0) && g_collision_hit_l01.surface > 0)
             material = GetCollHitMaterial();
     }
     slope = 0;
     {
-        char *hero = g_hero_l01_state_block;
+        Hero *hero = &g_hero;
 
-        if (CollLine(origin, endpoint, 2, ((Hero *)hero)->moby, 0) && g_collision_l01_hit.surface > 0)
-            slope = cam_get_view_space_angle(g_collision_l01_hit.normal.f);
+        if (CollLine(origin, endpoint, 2, hero->moby, 0) && g_collision_hit_l01.surface > 0)
+            slope = cam_get_view_space_angle(g_collision_hit_l01.normal.f);
     }
     if (slope >= DEG(50) || material == 8 || material == 12) {
         float dot;
-        char *hero = g_hero_l01_state_block;
+        Hero *hero = &g_hero;
 
-        *(void **)(hero + 0x270) = (void *)g_collision_l01_hit.moby;
-        cam_set_view_space_height(g_collision_l01_hit.normal.f, g_collision_l01_hit.normal.f, 0);
-        vec_scale_to_length(g_collision_l01_hit.normal.f, g_collision_l01_hit.normal.f, 1);
-        dot = FastVecDot(g_collision_l01_hit.normal.f, hero + 0xF0);
+        hero->moby_ahead = (void *)g_collision_hit_l01.moby;
+        cam_set_view_space_height(g_collision_hit_l01.normal.f, g_collision_hit_l01.normal.f, 0);
+        vec_scale_to_length(g_collision_hit_l01.normal.f, g_collision_hit_l01.normal.f, 1);
+        dot = FastVecDot(g_collision_hit_l01.normal.f, hero->motion.velocity);
         if (dot < 0) {
-            FastVecScale(g_collision_l01_hit.normal.f, g_collision_l01_hit.normal.f, -dot);
-            FastVecAdd(hero + 0xF0, hero + 0xF0, g_collision_l01_hit.normal.f);
+            FastVecScale(g_collision_hit_l01.normal.f, g_collision_hit_l01.normal.f, -dot);
+            FastVecAdd(hero->motion.velocity, hero->motion.velocity, g_collision_hit_l01.normal.f);
         }
     }
 }

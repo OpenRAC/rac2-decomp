@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "pvars/siberius_boss.h"
 #include "vector_math.h"
@@ -10,7 +11,7 @@
    delay slot. */
 extern u8 g_boss_move_tier_table[32] __attribute__((sda));
 extern u8 g_boss_move_vector[16] __attribute__((sda));
-extern u8 g_hero_position_block[];
+extern CameraSystem g_camera_l07;
 /* `sda` on an array of unknown size: cc1 emits the one-instruction access, which the assembler
    expands absolute outside a delay slot, as retail has it. */
 extern u8 *g_boss_move_object_slots[] __attribute__((sda));
@@ -30,15 +31,15 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
     obj->collision = obj->pclass->collision;
     obj->flags &= 0xFF7F;
     if (state->main_part) {
-        *(u16 *)(((u8 *)state->main_part) + 0x34) &= 0xFFBE;
-        *(u16 *)(((u8 *)state->main_part) + 0x34) |= 0x1000;
-        *(s32 *)(((u8 *)state->main_part) + 0x98) = *(s32 *)(*(u8 **)(((u8 *)state->main_part) + 0x24) + 0x10);
-        *(u16 *)(((u8 *)state->main_part) + 0x34) &= 0xFF7F;
+        *(u16 *)((state->main_part) + 0x34) &= 0xFFBE;
+        *(u16 *)((state->main_part) + 0x34) |= 0x1000;
+        *(s32 *)((state->main_part) + 0x98) = *(s32 *)(*(u8 **)((state->main_part) + 0x24) + 0x10);
+        *(u16 *)((state->main_part) + 0x34) &= 0xFF7F;
     }
-    if ((void *)state->child) {
+    if (state->child) {
         state->child->flags &= 0xFFBE;
         state->child->flags |= 0x1000;
-        state->child->collision = *(s32 *)(*(u8 **)(((u8 *)(void *)state->child) + 0x24) + 0x10);
+        state->child->collision = *(s32 *)(*(u8 **)(((u8 *)state->child) + 0x24) + 0x10);
         state->child->flags &= 0xFF7F;
     }
     if (target) {
@@ -64,8 +65,8 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
     state->info.health = duration - duration * end;
     if (state->health_goal < 0.0f) state->health_goal = 0.0f;
     obj->rot[1] = obj->rot[0] = 0.0f;
-    matrix_mul_vec3(obj->position, g_boss_move_vector, g_hero_position_block + 0x230);
-    FastVecAdd(obj->position, obj->position, g_hero_position_block);
+    matrix_mul_vec3(obj->position, g_boss_move_vector, g_camera_l07.matrix[0]);
+    FastVecAdd(obj->position, obj->position, g_camera_l07.pos);
     refresh_moby_spatial_bounds(obj);
     qzero(state->up);
     if (tier >= 0) {

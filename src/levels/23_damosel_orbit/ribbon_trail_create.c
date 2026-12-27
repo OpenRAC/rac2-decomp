@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/ribbon_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -17,7 +18,7 @@ void *ribbon_trail_create(u8 *startPos, u8 *owner, u8 *targetPos, u8 alpha, u8 o
     Moby *ribbon;
     RibbonTrailVars *vars;
 
-    ribbon = CreateMoby(0x11AC /* moby class 4524 */);
+    ribbon = CreateMoby(MOBY_CLASS_RIBBON_TRAIL);
     if (ribbon != 0) {
         vars = ribbon->pvars;
         vars->alpha = alpha;

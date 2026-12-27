@@ -1,12 +1,14 @@
+#include "names.h"
 /* gfx_draw_ribbon_along_points: Yeedil's own copy of gfx_draw_ribbon_strip (same C); needs -frac2-sticky-volatile-refs, see docs/build/compiler-notes.md. */
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/vector.h"
 #include "structs/world_quad.h"
 
-extern Vec4 g_camera_l20_position;
+extern CameraSystem g_camera_l20;
 
 /* Draws a ribbon along a loop of points, with a second narrower bevel strip drawn on the inside edge. */
 void gfx_draw_ribbon_along_points(Vec4 *points,int count,int texture1,int texture2,
@@ -26,7 +28,7 @@ void gfx_draw_ribbon_along_points(Vec4 *points,int count,int texture1,int textur
     bevel.uv[0][0]=0; bevel.uv[0][1]=0; bevel.uv[1][0]=0; bevel.uv[1][1]=1;
     bevel.uv[2][0]=1; bevel.uv[2][1]=0; bevel.uv[3][0]=1; bevel.uv[3][1]=1;
     next=(first+1)%count;
-    FastVecSub(&radial,&points[first],&g_camera_l20_position);
+    FastVecSub(&radial,&points[first],(Vec4 *)g_camera_l20.pos);
     FastVecSub(&tangent,&points[next],&points[first]);
     FastVecCross(&cross,&tangent,&radial);
     vec_scale_to_length(&cross,&cross,width1);
@@ -37,7 +39,7 @@ void gfx_draw_ribbon_along_points(Vec4 *points,int count,int texture1,int textur
     current=next;
     previous=first;
     while (current!=last) {
-        FastVecSub(&radial,&points[current],&g_camera_l20_position);
+        FastVecSub(&radial,&points[current],(Vec4 *)g_camera_l20.pos);
         FastVecSub(&tangent,&points[current],&points[previous]);
         FastVecCross(&cross,&tangent,&radial);
         vec_scale_to_length(&cross,&cross,width1);
@@ -52,29 +54,29 @@ void gfx_draw_ribbon_along_points(Vec4 *points,int count,int texture1,int textur
         previous=current;
         current=(previous+1)%count;
     }
-    FastVecSub(&previousRadial,&points[first],&g_camera_l20_position);
+    FastVecSub(&previousRadial,&points[first],(Vec4 *)g_camera_l20.pos);
     previousLength=FastVecLength(&previousRadial);
     fraction=step;
     current=next;
     while (current!=last) {
-        FastVecSub(&nextRadial,&points[current],&g_camera_l20_position);
+        FastVecSub(&nextRadial,&points[current],(Vec4 *)g_camera_l20.pos);
         nextLength=FastVecLength(&nextRadial);
         if (previousLength<nextLength) {
             if (previousLength==0.0f) qcopy(&equalRadial1,&nextRadial);
             else FastVecScale(&equalRadial1,&previousRadial,nextLength/previousLength);
-            FastVecAdd(&left,&g_camera_l20_position,&nextRadial);
-            FastVecAdd(&right,&g_camera_l20_position,&equalRadial1);
+            FastVecAdd(&left,(Vec4 *)g_camera_l20.pos,&nextRadial);
+            FastVecAdd(&right,(Vec4 *)g_camera_l20.pos,&equalRadial1);
         } else {
             if (nextLength==0.0f) qcopy(&equalRadial2,&previousRadial);
             else FastVecScale(&equalRadial2,&nextRadial,previousLength/nextLength);
-            FastVecAdd(&left,&g_camera_l20_position,&equalRadial2);
-            FastVecAdd(&right,&g_camera_l20_position,&previousRadial);
+            FastVecAdd(&left,(Vec4 *)g_camera_l20.pos,&equalRadial2);
+            FastVecAdd(&right,(Vec4 *)g_camera_l20.pos,&previousRadial);
         }
         FastVecSub(&tangent,&right,&left);
         FastVecScale(&offset,&tangent,inset);
         FastVecSub(&left,&left,&offset);
         FastVecAdd(&right,&right,&offset);
-        FastVecSub(&scaledRadial,&g_camera_l20_position,&left);
+        FastVecSub(&scaledRadial,(Vec4 *)g_camera_l20.pos,&left);
         FastVecCross(&cross,&scaledRadial,&tangent);
         vec_scale_to_length(&scaledCross,&cross,width2);
         FastVecAdd(bevel.corners[0],&left,&scaledCross);

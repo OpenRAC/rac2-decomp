@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -34,9 +35,9 @@ typedef struct ShotMobyVars {
 typedef struct __attribute__((packed, aligned(4))) { long long a; int b; } QueryParams;
 typedef struct { char *target; int zero; } QueryExclude;
 typedef struct { char *item; } Candidate;
-extern char g_area_hit_targets[];
+extern char g_nearby_mobys_l00[];
 extern const QueryParams g_thrown_shot_query_params;
-extern char g_hero_l00_position[];
+extern CollisionHit g_collision_hit_l00;
 extern int g_thrown_shot_initialized SDATA(D_L00_001B0134);
 extern void part_spawn_hit_sparks_pal(void *, int, int);
 extern int StartAttachedEffect_pal(void *, int, int);
@@ -47,7 +48,7 @@ extern void spark_update_targeted_pal(void *);
 extern void glow_ring_update_entries(void *);
 extern void ref_L00_003CA730_00(void *, void *);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
+extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);
 
 /* Updates a flying shot. It moves, damages what it touches, bursts into sparks, sets off a blast around it and then goes away (PAL: 50 Hz timings). */
@@ -77,7 +78,7 @@ void shot_moby_update_pal(Moby *self)
         snd_set_voice_pitch_bend(state->sound, state->unk_24 + math_random_int_range(-200, 200));
         n = coll_process_hit(self->position, 0, self, 0, 0.45f);
         for (i = 0; i < n; i++) {
-            obj = ((Candidate *)g_area_hit_targets)[i].item;
+            obj = ((Candidate *)g_nearby_mobys_l00)[i].item;
             data = moby_get_target_info(obj);
             if (obj->oclass == MOBY_CLASS_PLASMA_COIL || obj == g_hero.moby
                 || !((s16)obj->flags & MOBY_IS_TARGET))
@@ -95,7 +96,7 @@ void shot_moby_update_pal(Moby *self)
             vec_clear_128(state);
             vec_scale_to_length(temp.v, temp.v, PAL_SPEED(PER_SEC(2)));
             make_hit_descriptor(event.raw, self, 0x210000, temp.v,
-                          (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PLASMA_COIL]])->damage);
+                          (&g_weapon_table_l00[g_item_slot_to_record[ITEM_PLASMA_COIL]])->damage);
             *(unsigned char *)(event.raw + 24) = 1;
             *(unsigned char *)(event.raw + 25) = 3;
             *(short *)(event.raw + 26) = self->oclass;
@@ -111,8 +112,8 @@ void shot_moby_update_pal(Moby *self)
             else
                 hit = coll_test_point(self->position, 2, self, 0.1f) != 0;
             if (hit == 1) {
-                qcopy(self->position, g_hero_l00_position);
-                FastVecScale(temp.v, g_hero_l00_position + 0x20, 0.0009765625f);
+                qcopy(self->position, g_collision_hit_l00.point.i);
+                FastVecScale(temp.v, g_collision_hit_l00.normal.i, 0.0009765625f);
                 vec_scale_to_length(temp.v, temp.v, 0.1f);
                 FastVecAdd(self->position, temp.v, self->position);
                 state->timer = 12;
@@ -126,13 +127,13 @@ void shot_moby_update_pal(Moby *self)
         }
         break;
     case 2: {
-        char *info;
+        TargetInfo *info;
         if (state->target) {
             info = moby_get_target_info(state->target);
             if (info) {
                 gravity_get_dir_at_object(state->target, temp.v, 1);
-                FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
-                FastVecAdd(self->position, temp.v, ((char *)state->target) + 0x10);
+                FastVecScale(temp.v, temp.v, info->aim_height);
+                FastVecAdd(self->position, temp.v, (state->target) + 0x10);
             }
         }
         if (fast_dec_word_timer(&state->timer)) {
@@ -153,7 +154,7 @@ void shot_moby_update_pal(Moby *self)
     case 3:
         break;
     case 4: {
-        char *info;
+        TargetInfo *info;
         if (state->target) {
             if (!g_thrown_shot_initialized) {
                 g_thrown_shot_initialized = 1;
@@ -162,8 +163,8 @@ void shot_moby_update_pal(Moby *self)
             info = moby_get_target_info(state->target);
             if (info) {
                 gravity_get_dir_at_object(state->target, temp.v, 1);
-                FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
-                FastVecAdd(self->position, temp.v, ((char *)state->target) + 0x10);
+                FastVecScale(temp.v, temp.v, info->aim_height);
+                FastVecAdd(self->position, temp.v, (state->target) + 0x10);
             }
         }
         if (!state->unk_1C) {
@@ -194,6 +195,6 @@ void shot_moby_update_pal(Moby *self)
         effect_slot_free(state->unk_44);
         DeleteMoby(self);
     } else {
-        ref_L00_003CA730_00((void *)part_spawn_spark_burst_pal, self);
+        ref_L00_003CA730_00(part_spawn_spark_burst_pal, self);
     }
 }

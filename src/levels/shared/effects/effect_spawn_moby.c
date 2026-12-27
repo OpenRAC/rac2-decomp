@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/moving_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -23,7 +24,7 @@ void *effect_spawn_moby(Moby *owner, char *param, char *position, char *vector)
     char *posPtr;
     unsigned short flags;
 
-    newMoby = (char *)CreateMoby(0x9A9 /* moby class 2473 */);
+    newMoby = (char *)CreateMoby(MOBY_CLASS_MOVING_EFFECT_STATE);
     if (newMoby != 0) {
         flags = newMoby->flags;
         newMoby->update_dist = 0xFF;

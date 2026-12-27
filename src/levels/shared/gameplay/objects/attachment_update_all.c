@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/hero.h"
-extern u8 g_attachment_records[];
+extern u8 g_hero_joint_eases_l24[];
 extern void hero_ease_update(u8 *);
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -16,7 +16,7 @@ extern void hero_queue_delayed_event(short, short, short);
 
 /* calls the measured element helper over a 0x1b80-byte array in 0xb0-byte steps */
 void attachment_update_all(void) {
- u8 *p=g_attachment_records;
+ u8 *p=g_hero_joint_eases_l24;
  u8 *end=p+0x1b80;
  do {hero_ease_update(p);p+=0xb0;}while((s32)p<(s32)end);
 }
@@ -42,8 +42,8 @@ void hero_update_held_object(void) {
             return;
         }
         p = obj->position;
-        qcopy(p, (VecQuad *)g_hero.motion.pos);
-        qcopy(obj->rot, (VecQuad *)g_hero.motion.rot);
+        qcopy(p, g_hero.motion.pos);
+        qcopy(obj->rot, g_hero.motion.rot);
         obj->draw_dist = 0x40;
         g_hero.clank_pack_moby->in_view = 1;
         g_hero.clank_pack_moby->update_dist = 0;
@@ -54,10 +54,10 @@ void hero_update_held_object(void) {
         }
     }
     {
-        u8 *held;
+        Moby *held;
         moby_transform_joint_point(g_hero.moby, 5, s.matrix);
         held = g_hero.clank_pack_moby;
-        qcopy(held + 0x10, s.matrix[3]);
+        qcopy((unsigned char *)held->position, s.matrix[3]);
         refresh_moby_spatial_bounds(held);
         vec_clear_128(s.euler);
         s.euler[2] = -((float *)(VecQuad *)g_hero.motion.rot)[2];

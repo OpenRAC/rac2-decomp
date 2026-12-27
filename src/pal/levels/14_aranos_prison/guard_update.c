@@ -1,3 +1,4 @@
+#include "names.h"
 /* guard_l14_update_pal, the PAL copy of guard_l14_update: the same C, with the rates and speeds
  * rescaled for 50 Hz and the random timers written with the 5/6 scale. */
 #include "common.h"
@@ -17,7 +18,7 @@ extern float g_guard_alt_frame_scale __attribute__((sda));
 /* A float pair (lower, upper), read through two address forms as in hopping_enemy_update. */
 extern float g_guard_random_range[] __attribute__((sda));
 extern float g_guard_random_range_gp[] SDATA(D_L14_001B18B8);
-extern int g_frame_tick_counter[] __attribute__((sda));
+extern int g_level_frame_count_l14[] __attribute__((sda));
 extern void guard_update_common_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void moby_l02_explode_and_remove_pal(void *);
@@ -191,9 +192,9 @@ void guard_l14_update_pal(Moby *moby) {
         }
         moby_start_effect_from_entry(moby,vars->attack_angle);
         if (math_is_value_within_step_pal(moby,13.0f)) {
-            char *t=vars->aim.moby;
+            Moby *t=vars->aim.moby;
             int play=1;
-            if (t && *(s16 *)((u8 *)t + 0xAA)==0x964 && moby->state_time<=49) play=0;
+            if (t && t->oclass==0x964 && moby->state_time<=49) play=0;
             if (play) coll_test_hit_at_bone(moby,1,0.75f,1.0f,0x4000001,1.0f,0,1,0);
         }
         if ((moby->anim_flags&2) && vec_distance_xy(moby->position,vars->aim.position)>1.25f) moby_set_state(moby,9,-1);
@@ -201,7 +202,7 @@ void guard_l14_update_pal(Moby *moby) {
     case 14:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq!=10) anim_start_blended_pal(moby,10,0,5);
-            vars->move.last_frame=g_frame_tick_counter[0];
+            vars->move.last_frame=g_level_frame_count_l14[0];
         }
         vec_scale_to_length(&vec,vars->move.velocity,1.0f);
         moby_run_entry_hook_by_mode_pal(moby,&vec,0);

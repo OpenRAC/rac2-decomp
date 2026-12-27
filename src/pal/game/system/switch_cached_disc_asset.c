@@ -53,8 +53,8 @@ void SwitchCachedDiscAsset_pal(int id)
     }
     for(i=0;i<52;i++) {
         VoicePoolRow *e = VOICE_ROW(i);
-        int *q=(int *)e->voice.definition;
-        if(q && q[7]==4) e->voice.definition=g_object_default_state_words;
+        VoiceDefinition *q=e->voice.definition;
+        if(q && q->bank==4) e->voice.definition=g_object_default_state_words;
     }
     if(g_load_slots.sound) {
         snd_UnloadBank(g_load_slots.sound);

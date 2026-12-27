@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/water_patch.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +15,7 @@ extern int g_water_patch_slot_counts[] SDATA(D_L20_001B2330);
 extern u16 g_water_patch_masks[] SDATA(D_L20_001B2338);
 extern int g_water_patch_slot_count __attribute__((sda));
 extern int g_water_patch_used __attribute__((sda));
-extern u8 *g_group_l20_member_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l20 __attribute__((sda));
 extern u8 g_water_tile_grid[];
 extern u8 g_water_patch_parameters[];
 extern int g_water_patch_buffer[];
@@ -46,7 +47,7 @@ void water_patch_update(Moby *object)
     int *child;
     int absent;
 
-    if (controller != 0 && controller->oclass == 0x45 /* moby class 69 */ &&
+    if (controller != 0 && controller->oclass == MOBY_CLASS_FIGHTER_JET &&
         controller->state != MOBY_FREE && controller->state != MOBY_DELETED &&
         g_hero.state.current == HERO_STATE_RIDE)
         return;
@@ -83,7 +84,7 @@ void water_patch_update(Moby *object)
         child = (int *)state->children;
         for (remaining = 3; remaining >= 0; --remaining, ++child) {
             if (*child != absent)
-                moby_set_flag_bit(g_group_l20_member_table + (*child << 8), state->enable);
+                moby_set_flag_bit(&g_moby_pool_start_l20[*child], state->enable);
         }
         break;
     }

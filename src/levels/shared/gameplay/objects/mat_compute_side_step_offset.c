@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 /* Builds the object matrix and its inverse, brings the offset into the object frame and
@@ -26,7 +27,7 @@ void mat_compute_side_step_offset(Moby *moby, float *point, float *side_position
     ref_L03_003CA148_02(inverse, matrix);
     ref_L03_003CA148_03(local_point, point, moby->position);
     ref_L03_003CA148_00(moby, local_point, local_point, 0);
-    if (moby->oclass == 0xE87 /* moby class 3719 */) {
+    if (moby->oclass == MOBY_CLASS_RISING) {
         side_distance = g_side_step_distance_a;
     } else {
         side_distance = g_side_step_distance_b;

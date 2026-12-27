@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -31,7 +32,7 @@ extern u32 g_nanotech_ball_color_b __attribute__((sda));
 extern u32 g_nanotech_ball_alpha_color_a __attribute__((sda));
 extern u32 g_nanotech_ball_alpha_color_b __attribute__((sda));
 extern u32 g_nanotech_ball_texture_id_alt __attribute__((sda));
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern char g_ball_center_offset[] MACRO_ADDR;
 extern char g_nanotech_ball_vertices[];
 extern char g_nanotech_ball_uvs[];
@@ -68,7 +69,7 @@ void draw_nanotech_ball(Moby *moby) {
     float *u, *v;
 
     quad.texture[1] = GetEffectTextureDescriptor(g_nanotech_ball_texture_id);
-    quad.texture[2] = 0xff9000000260ULL;
+    quad.texture[2] = GS_TEX1_SMOOTH;
     quad.texture[3] = (u64)g_ball_texture_word_a;
     quad.texture[3] |= (u64)g_ball_texture_word_b << 2;
     quad.texture[3] |= (u64)g_ball_texture_word_c << 4;
@@ -89,7 +90,7 @@ void draw_nanotech_ball(Moby *moby) {
     gravity_offset_position(moby->position, center, center, -0.5f - *(float *)vars);
     center[3] = 1.0f;
     FastVecAdd(&center, &center, g_ball_center_offset);
-    FastVecSub(&to_camera, g_camera_eye_state, &center);
+    FastVecSub(&to_camera, g_camera.pos, &center);
     vec_scale_to_length(forward, &to_camera, 1.0f);
     owner = moby->parent;
     FastVecCross(&side, forward, owner->rot_rows[2]);
@@ -126,7 +127,7 @@ void draw_nanotech_ball(Moby *moby) {
     part_draw_glint_effect(0x6d, g_nanotech_ball_points + 0x6d8, sphere_colors + 0x92, g_nanotech_ball_uvs + 0x490, 1);
     part_draw_glint_effect(0x24, g_nanotech_ball_points + 0xbe8, sphere_colors + 0xFE, g_nanotech_ball_uvs + 0x7f0, 1);
     quad.texture[1] = GetEffectTextureDescriptor(0xb);
-    quad.texture[3] = 0x8000000048ULL;
+    quad.texture[3] = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     color = FloatToInt(pulse * 64.0f + 128.0f);
     color += g_ball_color_offset;
     if (vars[0x57]) {
@@ -171,7 +172,7 @@ void draw_nanotech_ball(Moby *moby) {
         quad.colors[2] = 0x107f7f7f;
         quad.colors[1] = 0x107f7f7f;
         quad.colors[0] = 0x107f7f7f;
-        quad.texture[3] = 0x8000000044ULL;
+        quad.texture[3] = GS_BLEND_MIX | GS_BLEND_FIXED(128);
         {
             surface_owner = moby->parent;
             qcopy(basis, surface_owner->rot_rows);
@@ -195,7 +196,7 @@ void draw_nanotech_ball(Moby *moby) {
             corner = (char *)quad.points;
             for (j = 3; j >= 0; j--) {
                 transform_vector(corner, env_corners + (*row++) * 16, basis);
-                FastVecSub(view_dir, corner, g_camera_eye_state);
+                FastVecSub(view_dir, corner, g_camera.pos);
                 corner += 16;
                 view_dir[1] = view_dir[2];
                 vec_set_length_xy(view_dir, view_dir, g_nanotech_ball_normalize_length);

@@ -12,9 +12,9 @@ extern float fast_subtract_rotations(float, float);
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern int g_hero_l07_lock_flag MACRO_ADDR;
+extern int g_spherical_world_l07 MACRO_ADDR;
 extern float g_hero_speed_scale MACRO_ADDR;
-extern CameraSystem g_camera_l07_state;
+extern CameraSystem g_camera_l07;
 extern void hero_approach_velocity_pal(float);
 extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
 
@@ -112,7 +112,7 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
             }
         }
         g_hero.ground_speed = g_hero.motion.flat_speed;
-    } else if (state == HERO_STATE_BOUNCE_JUMP && g_hero_l07_lock_flag == 0) {
+    } else if (state == HERO_STATE_BOUNCE_JUMP && g_spherical_world_l07 == 0) {
         hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), g_hero.air_turn_rate);
         g_hero.ground_speed = 0.0f;
     } else {
@@ -127,8 +127,8 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
             old_heading = g_hero.motion.move_yaw;
             qcopy(&local, (VecQuad *)g_hero.motion.move_dir);
             if (g_hero.locked_on != 0) {
-                g_hero.motion.move_yaw = g_camera_l07_state.rot[2];
-                qcopy((VecQuad *)g_hero.motion.move_dir, g_camera_l07_state.matrix[0]);
+                g_hero.motion.move_yaw = g_camera_l07.rot[2];
+                qcopy((VecQuad *)g_hero.motion.move_dir, g_camera_l07.matrix[0]);
             }
             hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), g_hero.air_turn_rate);
             if (g_hero.locked_on != 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -19,7 +20,7 @@ extern s32 hero_l03_set_move_state_us2(int, int);
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern void tube_start_draw_effect(void *);
 extern unsigned char g_tube_start_flags[];
-extern char *g_linked_effect_records MACRO_ADDR;
+extern Cuboid *g_cuboids_l03 MACRO_ADDR;
 extern float g_tube_start_spin_rate __attribute__((sda));
 extern float g_tube_start_alpha_min __attribute__((sda));
 extern float g_tube_start_alpha_max;
@@ -100,9 +101,9 @@ void tube_start_update_us2(Moby *moby)
         g_hero.body_scale[0]=g_hero.body_scale[1]=1.0f-FastSin(vars->hero_blend);
         g_hero.body_scale[2]=2.0f-FastCos(vars->hero_blend);
         if (moby->state_time==0x30) {
-            qcopy(pos,g_linked_effect_records+vars->exit_index*128+0x30);
+            qcopy(pos,g_cuboids_l03[vars->exit_index].position);
             pos[2]=coll_probe_ground_height_below(pos,0,0.5f);
-            qcopy(rot,g_linked_effect_records+vars->exit_index*128+0x70);
+            qcopy(rot,g_cuboids_l03[vars->exit_index].rotation);
             hero_reset_position_and_direction(pos,rot,0,1);
             if (vars->camera!=-1) cam_reset_entry(vars->camera);
             moby_set_state(moby,4,-1);

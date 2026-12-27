@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "game/hero.h"
 #include "game/animation.h"
 #include "game/moby.h"
@@ -23,9 +24,9 @@ typedef struct {
     u8 pad_ec[4];
     int field_f0;
 } OozlaSpawnState;
-extern int g_oozla_intro_stage[] __attribute__((sda));
-extern u32 g_path_l01_table[];
-extern u8 *g_moby_l01_table MACRO_ADDR;
+extern int g_level_frame_count_l01[] __attribute__((sda));
+extern LevelPath *g_paths_l01[];
+extern Moby *g_moby_pool_start_l01 MACRO_ADDR;
 
 /* Sets up the swamp monster arm when it appears, then starts its idle or attack animation (PAL). */
 void swamp_monster_arm_init_pal(Moby *moby)
@@ -37,7 +38,7 @@ void swamp_monster_arm_init_pal(Moby *moby)
     vars->field_29 = 1;
     moby->scale = moby->pclass->scale * 2.5f;
     qcopy(vars->field_80, moby->position);
-    if (!g_oozla_intro_stage[0] && moby->group != MOBY_NO_GROUP)
+    if (!g_level_frame_count_l01[0] && moby->group != MOBY_NO_GROUP)
         *vars->field_d8 = 0;
     vars->field_30 = 2.0f;
     vars->field_2a = 8;
@@ -45,15 +46,15 @@ void swamp_monster_arm_init_pal(Moby *moby)
     vars->field_2e = 3;
     vars->field_bc = 0;
     if (vars->field_b8 != -1)
-        path_l01_compute_segment_lengths(g_path_l01_table[vars->field_b8]);
+        path_l01_compute_segment_lengths((u32)g_paths_l01[vars->field_b8]);
     vars->field_f0 = vars->field_e8;
     if (vars->field_dd)
         moby->flags |= MOBY_MIRRORED;
     if (vars->field_b4 != -1) {
         vars->field_f0 = vars->field_e0;
-        if ((g_moby_l01_table + (vars->field_b4 << 8)) &&
-            (g_moby_l01_table + (vars->field_b4 << 8))[0x20] != 254 &&
-            (g_moby_l01_table + (vars->field_b4 << 8))[0x20] != 253) {
+        if (&g_moby_pool_start_l01[vars->field_b4] &&
+            g_moby_pool_start_l01[vars->field_b4].state != 254 &&
+            g_moby_pool_start_l01[vars->field_b4].state != 253) {
             moby->draw_dist = 0x3FF;
             moby->update_dist = 255;
             if (vars->field_d0 > 0.0f)

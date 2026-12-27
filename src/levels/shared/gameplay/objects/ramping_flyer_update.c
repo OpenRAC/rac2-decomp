@@ -58,7 +58,7 @@ void ramping_flyer_update(u8 *moby) {
     v[2] = z;
     matrix_mul_vec3(v, v, g_camera_l22_position + 0x230);
     buf = (u8 *)(v + 4);
-    FastVecAdd(buf, (u8 *)v, g_camera_l22_position);
+    FastVecAdd(buf, v, g_camera_l22_position);
     qcopy(dst, buf);
     obj->rot[2] = fast_arc_tan(ctl->goal_x - obj->position[0],
                                          ctl->goal_y - obj->position[1]);

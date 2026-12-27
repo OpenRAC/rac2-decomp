@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/vector.h"
 #include "game/math.h"
 
@@ -11,7 +12,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, s32, f32);
 extern s32 FloatToInt(f32);
 extern f32 IntToFloat(s32);
-extern void *part_alloc(s32);
+extern Particle *part_alloc(s32);
 
 extern u8 *g_part_glow_record_byte;
 
@@ -52,7 +53,7 @@ void math_steer_along_direction(u8 *position, u8 *angle_ref, u8 *speed_ref, u8 *
    allocation fails. */
 void part_spawn_glow_record(VecQuad *source, u8 red, u8 green, u8 blue, s32 handle, f32 scale, f32 value)
 {
-    u8 *record;
+    Particle *record;
     u8 *pair;
     u32 colour;
 
@@ -61,17 +62,17 @@ void part_spawn_glow_record(VecQuad *source, u8 red, u8 green, u8 blue, s32 hand
     record = part_alloc(5);
     if (record == 0)
         return;
-    qcopy(record + 0x10, source);
-    pair = record + 0x20;
+    qcopy(record->position, source);
+    pair = record->data;
     colour = (green << 8) | 0x7F000000;
-    *(u32 *)(record + 0x4) = ((blue << 16) | colour) | red;
-    record[0x9] = FloatToInt(4.0f) - 0x60;
-    record[0x3] = 0x48;
-    *(f32 *)(record + 0xC) = value;
-    record[0x1] = 0;
-    record[0x8] = 0;
-    record[0x2] = *g_part_glow_record_byte;
-    *(s32 *)(record + 0x20) = handle;
+    record->color = ((blue << 16) | colour) | red;
+    record->draw_range = FloatToInt(4.0f) - 0x60;
+    record->blend = 0x48;
+    *(f32 *)((u8 *)record + 0xC) = value;
+    record->shape = 0;
+    record->spin = 0;
+    record->texture = *g_part_glow_record_byte;
+    *(s32 *)record->data = handle;
     *(f32 *)(pair + 0x4) = scale / IntToFloat(handle);
 }
 

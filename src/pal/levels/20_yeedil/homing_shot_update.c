@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -9,10 +10,10 @@
 #include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
 
-extern int g_hero_vehicle_mode;
-extern int g_hit_l20_result NOT_SDA;
+extern int g_current_game_mode_l20;
+extern CollisionHit g_collision_hit_l20 NOT_SDA;
 extern float g_homing_shot_radius __attribute__((sda));
-extern int g_homing_shot_trail_param __attribute__((sda));
+extern int g_spark_puff_color_l20 __attribute__((sda));
 extern void *part_spawn_gravity_fade(void *, void *, float, float, float, int, int, int, int, int,
                            int);
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
@@ -30,7 +31,7 @@ void homing_l20_shot_update_pal(Moby *moby) {
     float zero_vec[4] __attribute__((aligned(16)));
     u8 mode;
 
-    if (g_hero_vehicle_mode == 2) {
+    if (g_current_game_mode_l20 == 2) {
         DeleteMoby(moby);
         return;
     }
@@ -54,7 +55,7 @@ void homing_l20_shot_update_pal(Moby *moby) {
         ApproachValue(&state->homing, 1.0f, state->homing_step);
         FastVecAdd(new_pos, base, offset);
         if (coll_test_point(new_pos, 0, moby, g_homing_shot_radius) != 0) {
-            int id = g_hit_l20_result;
+            int id = g_collision_hit_l20.moby;
 
             if (id != 0 && id != (int)moby->parent) {
                 moby_set_state(moby, 1, -1);
@@ -67,7 +68,7 @@ void homing_l20_shot_update_pal(Moby *moby) {
         a = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
         part_spawn_gravity_fade(moby->position, trail_vel, a, b, 0.0f, 0xF,
-                      g_homing_shot_trail_param, 3, 0x50, 0, 0);
+                      g_spark_puff_color_l20, 3, 0x50, 0, 0);
     } break;
     case 1: {
         char *base;

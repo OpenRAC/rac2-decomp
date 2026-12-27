@@ -4,7 +4,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int g_effect_init_flag __attribute__((sda));
+extern int g_random_vector_frame __attribute__((sda));
 
 /* effect_init_moby_state_pal, the PAL copy of effect_init_moby_state: the same C, with the three
    timers at 0x18, 0x1C and 0x20 scaled to 50 Hz. */
@@ -37,5 +37,5 @@ void effect_init_moby_state_pal(Moby *object) {
     state->unk_20 = PAL_FRAMES(state->unk_20);
     state->handle = -1;
     state->burst_count = state->burst_count << 3;
-    g_effect_init_flag = 0;
+    g_random_vector_frame = 0;
 }

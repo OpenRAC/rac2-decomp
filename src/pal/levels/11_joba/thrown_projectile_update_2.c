@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -15,8 +17,8 @@ extern int coll_sweep_from_object(void *, void *, float, int, float, float, int,
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_two_glow_effects(void);
 extern float g_projectile_coll_radius __attribute__((sda));
-extern int g_spark_l11_puff_color __attribute__((sda));
-extern char *g_hit_l11_result NOT_SDA;
+extern int g_spark_puff_color __attribute__((sda));
+extern CollisionHit g_collision_hit_l11 NOT_SDA;
 
 /* Per-frame update of a thrown Joba projectile: it spins and flies with a spark trail, then explodes on a hit, when it falls below the floor, or on mode 111 (PAL version). */
 void thrown_l11_projectile_update_2_pal(Moby *moby)
@@ -32,7 +34,7 @@ void thrown_l11_projectile_update_2_pal(Moby *moby)
         moby->rot[2] = FastAddRotations(moby->rot[2], vars->spin);
         FastVecAdd(next_pos, moby->position, vars);
         if (coll_test_point(next_pos, 0, moby, g_projectile_coll_radius) &&
-            g_hit_l11_result && g_hit_l11_result != vars->owner) {
+            (char *)g_collision_hit_l11.moby && (char *)g_collision_hit_l11.moby != vars->owner) {
             moby_set_state(moby, 1, -1);
             return;
         }
@@ -41,7 +43,7 @@ void thrown_l11_projectile_update_2_pal(Moby *moby)
         vec_clear_128(unused_zero);
         size_a = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         size_b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
-        part_spawn_gravity_fade(moby->position, velocity, 15, g_spark_l11_puff_color, 3, 80, 0, size_a, size_b, 0.0f, 0);
+        part_spawn_gravity_fade(moby->position, velocity, 15, g_spark_puff_color, 3, 80, 0, size_a, size_b, 0.0f, 0);
         if (vars->split_height < moby->position[2] && vars->split_height > 0.0f)
             moby_set_state(moby, 2, -1);
         effect_slot = moby_get_hit(moby, 0x10000, 0);
@@ -82,7 +84,7 @@ typedef struct {
 char *joba_swirl_effect_create_pal(Moby *owner, void *velocity, void *position, float param_a, float param_b,
                         float scale, float param_d)
 {
-    Moby *obj = (Moby *)CreateMoby(0xE7B);
+    Moby *obj = (Moby *)CreateMoby(MOBY_CLASS_THROWN_PROJECTILE_2);
 
     if (obj) {
         SpawnState *state;
@@ -110,7 +112,7 @@ char *joba_swirl_effect_create_pal(Moby *owner, void *velocity, void *position, 
         obj->scale = g_swirl_effect_scale * scale;
         obj->flags = 0x1008;
         part_l11_spawn_spark_ring_pal(obj->position, arg);
-        snd_play_from_class_bank(0, 0, (char *)obj, 0xE7B);
+        snd_play_from_class_bank(0, 0, obj, 0xE7B);
     }
     return (char *)obj;
 }

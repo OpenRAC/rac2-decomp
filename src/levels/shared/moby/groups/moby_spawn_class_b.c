@@ -1,5 +1,6 @@
 /* Spawn setup; the cached class-0xFBF moby is accessed through $gp. */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -9,7 +10,7 @@
 /* The moby of class 0xFBF, found once (g_glow_ring_follow_moby in the USA release; PAL places it elsewhere). */
 extern Moby *g_feltzin_pickup_target_moby __attribute__((sda));
 /* The head of the moby list. */
-extern Moby *g_moby_l05_list_head;
+extern Moby *g_moby_list_head_l05;
 
 extern void glow_l05_ring_init(Moby *);
 
@@ -29,8 +30,8 @@ Moby *moby_spawn_class_b(Moby *object)
         moby->rot[2] = math_random_angle();
         moby->scale = moby->scale * 0.5f;
         if (g_feltzin_pickup_target_moby == 0) {
-            for (m = g_moby_l05_list_head; m != 0; m = m->next) {
-                if (m->oclass == 0xFBF)
+            for (m = g_moby_list_head_l05; m != 0; m = m->next) {
+                if (m->oclass == MOBY_CLASS_EQUIPMENT_HOLDER)
                     g_feltzin_pickup_target_moby = m;
             }
         }

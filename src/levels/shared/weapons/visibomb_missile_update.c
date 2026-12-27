@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -39,19 +42,13 @@ typedef struct {
     float power;
     int mode;
 } DamageRecord;
-typedef struct {
-    int unknown00[6];
-    Moby *hit;
-    int mesh;
-    Vec4 position, unknown30, normal, edgeStart, edgeEnd, tail;
-} CollisionResult;
-extern int g_visibomb_phase_flag, g_cinematic_phase_flag, g_active_tether_object, g_hero_locked_flag;
+extern int g_occl_fallback_mode_l00, g_cinematic_phase_flag, g_turret_target_moby_l00, g_spherical_world_l00;
 extern int g_visibomb_missile_active __attribute__((sda)), g_pad_device_idle_flag __attribute__((sda));
 extern float g_visibomb_pitch_scale __attribute__((sda)), g_visibomb_min_speed __attribute__((sda)), g_visibomb_max_speed __attribute__((sda));
 extern float g_visibomb_target_speed_blend __attribute__((sda)), g_visibomb_speed_blend __attribute__((sda));
-extern CollisionResult g_collision_result;
-extern Vec4 g_cam_follow_matrix;
-extern int g_area_hit_targets[];
+extern CollisionHit g_collision_hit_l00;
+extern CameraSystem g_camera_l00;
+extern int g_nearby_mobys_l00[];
 extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), visibomb_place_flame(Moby *, TetherState *);
 extern int cam_follow_update_target(Moby *, Moby *);
 extern int moby_find_accepting_table_object(Vec4 *);
@@ -70,18 +67,18 @@ void visibomb_missile_update(Moby *actor) {
     int timer, playerHit = 0, i, hits;
     blast.q = 0; blastNormal.q = 0;
     blast.f[2] = PER_SEC(8); blastNormal.f[2] = 1;
-    g_visibomb_phase_flag = 1; g_visibomb_missile_active = 1;
+    g_occl_fallback_mode_l00 = 1; g_visibomb_missile_active = 1;
     level_start_timed_object_once(); g_cinematic_phase_flag = 1; ForceClaimNotice(6, 0, 1);
     timer = --state->timer;
     if (timer < -99 || g_hero.state.current == HERO_STATE_HURT || g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL ||
         g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode > 12 ||
         g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GLIDE ||
         g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || !g_hero.grounded_frames ||
-        ((mount = g_hero.ground_moby) && (mount->oclass == 0x13E /* moby class 318 */ || mount->oclass == MOBY_CLASS_TELEPORTER)) || g_pad_device_idle_flag) {
+        ((mount = g_hero.ground_moby) && (mount->oclass == MOBY_CLASS_TELEPORTER_3 || mount->oclass == MOBY_CLASS_TELEPORTER)) || g_pad_device_idle_flag) {
         tether_release(actor, state); return;
     }
     if (timer < 0) {
-        if (g_active_tether_object) { tether_release(actor, state); g_hero.move_lock_timer = 12; return; }
+        if (g_turret_target_moby_l00) { tether_release(actor, state); g_hero.move_lock_timer = 12; return; }
         if (state->attached) cam_follow_update_target(state->attached, actor);
         level_restore_lighting(actor, 0); visibomb_place_flame(actor, state); return;
     }
@@ -97,7 +94,7 @@ void visibomb_missile_update(Moby *actor) {
         float stickX = g_hero.stick_x, stickY = g_hero.stick_y;
         state->inputX += (stickX - state->inputX) * 0.1f;
         state->inputY += (stickY - state->inputY) * 0.1f;
-        if (g_hero_locked_flag) {
+        if (g_spherical_world_l00) {
             actor->rot[0] = (state->inputX - actor->rot[0]) * 0.06f;
             actor->rot[1] = state->inputY * 0.012271847f;
             actor->rot[2] = state->inputX * 0.012271847f;
@@ -124,14 +121,14 @@ void visibomb_missile_update(Moby *actor) {
             part_queue_ground_shadow(actor, 0.2f);
         }
     }
-    if (g_hero_locked_flag) FastVecScale(&velocity, actor->rot_rows[0], state->speed);
+    if (g_spherical_world_l00) FastVecScale(&velocity, actor->rot_rows[0], state->speed);
     else vec_build_spherical_offset(velocity.f, state->speed, actor->rot[2], -actor->rot[1]);
     qcopy(&previous, actor->position);
     FastVecAdd(actor->position, actor->position, velocity.f); vec_transform_or_copy(actor->position, actor->position);
     if (state->timer >= 0xB7D) {
         height = coll_probe_ground_height_below(actor->position, 0, 0.5f) + state->hover;
-        if (actor->position[2] < height && (!g_collision_result.hit ||
-            (g_collision_result.hit->pclass && *(s16 *)((char *)g_collision_result.hit->pclass + 0x46) == 5))) {
+        if (actor->position[2] < height && (!(Moby *)g_collision_hit_l00.moby ||
+            (((Moby *)g_collision_hit_l00.moby)->pclass && *(s16 *)((char *)((Moby *)g_collision_hit_l00.moby)->pclass + 0x46) == 5))) {
             turn = fast_arc_tan(state->speed, ApproachValue(&actor->position[2], height, PER_SEC(6)));
             if (turn > PER_SEC(DEG(90))) turn = PER_SEC(DEG(90));
             actor->rot[1] -= turn;
@@ -148,7 +145,7 @@ void visibomb_missile_update(Moby *actor) {
     roll = (state->inputY * 0.5f + math_fabs(state->inputX * PER_SEC(20)));
     build_axis_rotation_quaternion(fin, 1, ((state->inputX - actor->rot[0]) * 1.1f - roll) * 0.7f);
     damage.flags = 0x830000; damage.direction.q = (VecQuad)velocity.q; damage.owner = actor;
-    damage.mode = 1; damage.power = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_VISIBOMB]])->damage;
+    damage.mode = 1; damage.power = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_VISIBOMB]])->damage;
     vec_set_length_xy(&damage.direction, &damage.direction, 1);
     damage.kind = 3; damage.direction.f[3] = 5627.925f;
     damage.objectClass = actor->oclass; damage.direction.f[2] = 1; damage.response = 2;
@@ -156,7 +153,7 @@ void visibomb_missile_update(Moby *actor) {
     if (state->timer > 0xB90) ignore = (void *)g_hero.moby;
     if (moby_find_accepting_table_object(actor->position)) {
         actor->command = 2;
-        qcopy(&contactEdge, &g_cam_follow_matrix);
+        qcopy(&contactEdge, g_camera_l00.matrix[0]);
         scratch.q = 0; scratch.f[2] = 1; scratch.f[3] = 1;
         reflect_vector(&blast, &velocity, &scratch); vec_scale_to_length(&blast, &blast, PER_SEC(2));
         vec_scale_to_length(&blastNormal, &scratch, 1);
@@ -166,26 +163,26 @@ void visibomb_missile_update(Moby *actor) {
         }
         state->sound = -1;
     } else if (CollLine(&previous, actor->position, 0, ignore, &damage)) {
-        Moby *hit = g_collision_result.hit;
+        Moby *hit = (Moby *)g_collision_hit_l00.moby;
         if (hit) {
             if (hit == g_hero.moby) playerHit = 1;
             actor->command = 2;
-            qcopy(actor->position, &g_collision_result.position);
-            FastVecSub(&contactEdge, &g_collision_result.edgeStart, &g_collision_result.edgeEnd);
+            qcopy(actor->position, g_collision_hit_l00.point.i);
+            FastVecSub(&contactEdge, g_collision_hit_l00.corner_0.i, g_collision_hit_l00.corner_1.i);
             vec_scale_to_length(&contactEdge, &contactEdge, 1);
-            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, PER_SEC(2));
-            vec_scale_to_length(&blastNormal, &g_collision_result.normal, 1);
+            reflect_vector(&blast, &velocity, g_collision_hit_l00.normal.i); vec_scale_to_length(&blast, &blast, PER_SEC(2));
+            vec_scale_to_length(&blastNormal, g_collision_hit_l00.normal.i, 1);
             if (state->sound != -1) {
                 sound = VOICE_ROW(state->sound);
                 if (sound->voice.moby == actor && sound->voice.state) snd_stop_voice(state->sound);
             }
             state->sound = -1;
-        } else if (g_collision_result.mesh > 0) {
-            actor->command = 1; qcopy(actor->position, &g_collision_result.position);
-            FastVecSub(&contactEdge, &g_collision_result.edgeStart, &g_collision_result.edgeEnd);
+        } else if (g_collision_hit_l00.surface > 0) {
+            actor->command = 1; qcopy(actor->position, g_collision_hit_l00.point.i);
+            FastVecSub(&contactEdge, g_collision_hit_l00.corner_0.i, g_collision_hit_l00.corner_1.i);
             vec_scale_to_length(&contactEdge, &contactEdge, 1);
-            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, PER_SEC(2));
-            vec_scale_to_length(&blastNormal, &g_collision_result.normal, 1);
+            reflect_vector(&blast, &velocity, g_collision_hit_l00.normal.i); vec_scale_to_length(&blast, &blast, PER_SEC(2));
+            vec_scale_to_length(&blastNormal, g_collision_hit_l00.normal.i, 1);
             if (state->sound != -1) {
                 sound = VOICE_ROW(state->sound);
                 if (sound->voice.moby == actor && sound->voice.state) snd_stop_voice(state->sound);
@@ -207,8 +204,8 @@ after_rebound:
             SpawnExplosionEffects(actor, &blast, 0, 0, 0, 10, 3, 16, 4, 2, 0, 1, 1, 20, 1, 1, -1, 0, 0x810001);
             hits = coll_process_hit(actor->position, 4, 16, actor, 0);
             scratch.q = (VecQuad)*(VecQuad *)actor->position;
-            moby_queue_knockback_for_nodes(actor, &scratch, g_area_hit_targets, hits, 0, 0x830000, 3, 2,
-                          (&g_weapon_l00_table[g_item_slot_to_record[ITEM_VISIBOMB]])->damage, 1, 1);
+            moby_queue_knockback_for_nodes(actor, &scratch, g_nearby_mobys_l00, hits, 0, 0x830000, 3, 2,
+                          (&g_weapon_table_l00[g_item_slot_to_record[ITEM_VISIBOMB]])->damage, 1, 1);
         }
         actor->flags |= 1; state->speed = 0.02f;
         state->inputX *= 0.01f;
@@ -222,7 +219,7 @@ after_rebound:
         velocity.f[0] = 0; actor->command = 0;
     }
     if (state->attached) cam_follow_update_target(state->attached, actor);
-    if (!g_hero_locked_flag) return;
+    if (!g_spherical_world_l00) return;
     gravity_get_up_direction(actor->position, actor->rot_rows[2], 1);
     FastVecCross(&scratch, actor->rot_rows[0], actor->rot_rows[2]); vec_scale_to_length(actor->rot_rows[1], &scratch, 1);
     FastVecCross(actor->rot_rows[2], actor->rot_rows[1], actor->rot_rows[0]);

@@ -55,7 +55,7 @@ void bolt_pickup_update_anchor(Moby *object, void *outPosition, void *outAngles)
             object->state=1;
             vec_clear_128((VecQuad *)state->unk_30);
             state->unk_30[3]=1.0f;
-            parent=(char *)moby_get_ride((u8 *)state->parent);
+            parent=(char *)moby_get_ride(state->parent);
             slot = &state->parent;
             if (parent) {
                 qcopy(state->unk_20, parent->position);

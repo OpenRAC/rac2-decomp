@@ -11,7 +11,8 @@ typedef struct TetherVars {
     /* 0x00 */ s32 linked_moby;
     /* 0x04 */ u8 pad_04[0xC];
     /* 0x10 */ f32 velocity[4];
-    /* 0x20 */ u8 pad_20[0x20];
+    /* 0x20 */ f32 start[4];
+    /* 0x30 */ f32 end[4];
     /* 0x40 */ f32 turn_speed;
     /* 0x44 */ f32 radius;
     /* 0x48 */ f32 yaw_goal;

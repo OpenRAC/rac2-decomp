@@ -2,7 +2,7 @@
 #define GLOBALS_TUTORIAL_PROMPT_STATE_H
 #include "common.h"
 
-/* One entry of g_tutorial_prompt_state: active id. */
+/* One entry of g_subtitle_state_l00: active id. */
 typedef struct TutorialPromptState {
     /* 0x000 */ s32 active;
     /* 0x004 */ u8 pad_004[0x20];

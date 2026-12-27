@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
@@ -9,7 +10,7 @@
 #include "structs/vector.h"
 
 /* Adapted from RAC1 draw_beam_anchor_camera_facing_quads (OpenRAC, GPL-3.0). */
-extern Vec4 g_camera_eye_state;
+extern CameraSystem g_camera;
 extern Vec4 g_anchor_glow_level_offsets[4] __attribute__((sda));
 extern float g_anchor_glow_level_uv_u[8] __attribute__((sda));
 /* V is the suffix view of the interleaved UV table. */
@@ -30,14 +31,14 @@ void beam_draw_anchor_glow_level(Moby *moby) {
     if (g_current_map_index == LEVEL_OOZLA && g_current_game_mode == GAME_MODE_CUTSCENE) vars = g_beam_level_params_first;
     if (g_current_map_index == LEVEL_YEEDIL && g_current_game_mode == GAME_MODE_CUTSCENE) vars = g_beam_level_params_second;
     quad.tex0 = GetEffectTextureDescriptor(11);
-    quad.alpha = 0x8000000048ULL;
-    quad.tex1 = 0xFF9000000260ULL;
+    quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    quad.tex1 = GS_TEX1_SMOOTH;
     quad.clamp = GS_CLAMP_REPEAT;
-    FastVecSub(&basis[3], &g_camera_eye_state, vars);
+    FastVecSub(&basis[3], g_camera.pos, vars);
     vec_scale_to_length(&basis[3], &basis[3], 0.3f);
     FastVecAdd(&basis[3], &basis[3], vars);
     basis[3].f[3] = 1.0f;
-    FastVecSub(basis, &g_camera_eye_state, &basis[3]);
+    FastVecSub(basis, g_camera.pos, &basis[3]);
     vec_scale_to_length(basis, basis, 1.0f);
     FastVecCross(&basis[1], basis, g_hero.gravity_dir);
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);

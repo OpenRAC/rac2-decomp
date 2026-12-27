@@ -21,7 +21,6 @@ extern int g_help_entry_state[],g_item_ammo_counts[];
 extern WeaponRow ref_US2_00348628_04[];
 extern int stub_empty_19(void *);
 extern void *ref_US2_00348628_05[];
-extern void weapon_screen_update_marks(void *),weapon_screen_update_detail(void *);
 extern int ref_US2_00348628_00,ref_US2_00348628_01,ref_US2_00348628_02,ref_US2_00348628_03;
 extern float ref_US2_00348628_06,ref_US2_00348628_07;
 extern Vec2i ref_US2_00348628_08[],ref_US2_00348628_09[];

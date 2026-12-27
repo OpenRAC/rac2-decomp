@@ -10,13 +10,11 @@ extern unsigned int g_burst_color_pair_table[] __attribute__((sda));
 extern unsigned int g_burst_color_pair_table_gp[] SDATA(D_L00_001B0A50); /* g_burst_color_pair_table */
 extern float g_burst_size_scale_table[] __attribute__((sda));
 extern float g_burst_size_scale_table_gp[] SDATA(D_L00_001B0A70); /* g_burst_size_scale_table */
-extern float g_burst_float_table[] __attribute__((sda));
 extern float g_burst_float_table_gp[] SDATA(D_L00_001B0A80); /* g_burst_float_table: where it is on the moby */
 
 /* The textures of the sprites. */
 #define TEXTURE_OUTER 49
 #define TEXTURE_INNER 11
-
 
 /* Draws a flickering glow at a fixed place on a moby: four sprites, each with a random angle and a random mix of two
    colours. */

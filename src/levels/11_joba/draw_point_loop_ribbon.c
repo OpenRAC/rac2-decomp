@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
@@ -20,7 +21,7 @@ typedef struct DrawPointLoopRibbonVars {
 } DrawPointLoopRibbonVars;
 
 typedef float Vec[4] __attribute__((aligned(16)));
-extern char *g_path_l11_table[] NOT_SDA;
+extern LevelPath *g_paths_l11[] NOT_SDA;
 extern s32 g_quad_gs_lo_bits_b[] __attribute__((sda));
 extern s32 g_quad_gs_lo_bits_c[] __attribute__((sda));
 extern s32 g_quad_gs_lo_bits_d[] __attribute__((sda));
@@ -53,7 +54,7 @@ void DrawPointLoopRibbon(Moby *moby) {
     int next_i;
     float *pos1, *pos2, *pos3;
     DrawPointLoopRibbonVars *state = moby->pvars;
-    char *points;
+    LevelPath *points;
     float height;
     float depth;
     if (state->unk_1BC < g_quad_min_progress) return;
@@ -61,7 +62,7 @@ void DrawPointLoopRibbon(Moby *moby) {
     pos1 = quad.corners[1];
     pos2 = quad.corners[2];
     pos3 = quad.corners[3];
-    quad.tex1 = 0xFF9000000260ULL;
+    quad.tex1 = GS_TEX1_SMOOTH;
     quad.clamp = g_quad_gs_lo_bits_a | ((u64)g_quad_gs_lo_bits_b[0] << 2);
     quad.clamp |= (u64)g_quad_gs_lo_bits_c[0] << 4;
     quad.clamp |= (u64)g_quad_gs_lo_bits_d[0] << 14;
@@ -73,17 +74,17 @@ void DrawPointLoopRibbon(Moby *moby) {
     quad.alpha |= (u64)g_effect_quad_gs_bits_e << 32;
     height = g_quad_height_min[0] + (g_quad_height_max - g_quad_height_min[0]) *
         (state->unk_1BC / g_ribbon_scale_target_a);
-    points = g_path_l11_table[state->unk_1C8];
-    for (i = 0; i < *(int *)points - 1; i = next_i) {
+    points = g_paths_l11[state->unk_1C8];
+    for (i = 0; i < points->count - 1; i = next_i) {
         mask = 0xFFFFFF;
-        qcopy(quad.corners[0], points + (i * 16 + 0x20));
+        qcopy(quad.corners[0], (char *)&points->points[i + 1]);
         depth = g_quad_l11_depth;
         quad.corners[0][2] -= depth;
-        qcopy(pos1, points + (i * 16 + 0x10));
+        qcopy(pos1, &points->points[i]);
         quad.corners[1][2] -= depth;
-        qcopy(pos2, points + (i * 16 + 0x20));
+        qcopy(pos2, (char *)&points->points[i + 1]);
         quad.corners[2][2] += height + g_quad_wave_amplitude * FastCos(FastNormalizeAngle(quad.corners[0][1]));
-        qcopy(pos3, points + (i * 16 + 0x10));
+        qcopy(pos3, &points->points[i]);
         next_i = i + 1;
         quad.corners[3][2] += height + g_quad_wave_amplitude * FastCos(FastNormalizeAngle(quad.corners[1][1]));
         quad.uv[0][1] = g_quad_uv_v_corner_a[0];
@@ -111,14 +112,14 @@ void DrawPointLoopRibbon(Moby *moby) {
         }
         draw_world_quad(&quad, 0, 0);
     }
-    qcopy(quad.corners[0], points + 0x10);
+    qcopy(quad.corners[0], points->points);
     depth = g_quad_l11_depth;
     quad.corners[0][2] -= depth;
-    qcopy(pos1, points + (*(int *)points * 16));
+    qcopy(pos1, (char *)((u8 *)points + (points->count) * 16));
     quad.corners[1][2] -= depth;
-    qcopy(pos2, points + 0x10);
+    qcopy(pos2, points->points);
     quad.corners[2][2] += height + g_quad_wave_amplitude * FastCos(FastNormalizeAngle(quad.corners[0][1]));
-    qcopy(pos3, points + (*(int *)points * 16));
+    qcopy(pos3, (char *)((u8 *)points + (points->count) * 16));
     quad.corners[3][2] += height + g_quad_wave_amplitude * FastCos(FastNormalizeAngle(quad.corners[1][1]));
     quad.uv[0][1] = g_quad_uv_v_corner_a[0];
     quad.uv[1][1] = g_quad_uv_v_corner_b[0];

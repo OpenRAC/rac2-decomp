@@ -5,7 +5,7 @@
 #include "structs/dma_regs.h"
 
 
-extern char r1_D_00153888[];
+extern char bdec_error_message[];
 
 extern void mpeg_wait_ipu_idle(void *);
 
@@ -15,11 +15,8 @@ extern int mpeg_wait_block_decode_done(void *);
 /* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
 extern short mpeg_read_ipu_vlc_code(int, int);
 
-struct MpegDecoder;
-extern void r1_func_00125880(struct MpegDecoder *d, int bx, int by, int mb_type, int motion_type,
-                          int pmv[2][2][2], int mvfs[2][2], int *dmvector);
-extern void r1_func_0012A0F8(void *);
-extern char r1_D_001537E8[];
+extern void mpeg_convert_picture_colors(void *);
+extern char str_mpeg_invalid_motion_type[];
 
 /* rac1-decomp src/core/00125630.c: func_00129450 */
 /* Motion-compensate one macroblock (or wait for the intra IDCT) and record its output slot. */
@@ -44,15 +41,15 @@ int mpeg_decode_macroblock_motion(void *decoder, int mbAddr, int mb_inc, int mbT
         d->mb_buf[d->mb_buf_index].predicted = 0;
     } else {
         if ((unsigned int)(motionType - 1) >= 3) {
-            r1_func_0012C430(d, r1_D_001537E8, motionType);
+            mpeg_format_error(d, str_mpeg_invalid_motion_type, motionType);
             d->slice_error = 1;
             return 0;
         }
-        r1_func_00125880((struct MpegDecoder *)d, bx, by, mbType, motionType,
+        mpeg_queue_reference_fetches((struct MpegDecoder *)d, bx, by, mbType, motionType,
                       pmv, mvfs, dmv);
         while ((D9_CHCR >> 8) & 1)
             ;
-        r1_func_0012A0F8(d);
+        mpeg_convert_picture_colors(d);
         d->mb_buf[d->mb_buf_index].predicted = 1;
     }
     if (mb_inc == 1 && (mbType & 2)) {
@@ -133,7 +130,6 @@ extern void mpeg_compute_dual_prime_vectors(MpegDecoderC *d, int DMV[][2], int *
 
 /* _errMessage takes one argument, this call site hands it three; the alias is
    the only spelling that keeps the extra two live in $a1/$a2. */
-extern void func_00130250_msg(MpegDecoderC *d, char *fmt, int code) __asm__("func_00130250");
 
 extern char g_str_mpeg_ref_fetch_a[];
 
@@ -180,7 +176,7 @@ void mpeg_queue_reference_fetches(MpegDecoderC *d, int bx, int by, int mb_type, 
                 _getRef0(d, d->ref_images[0], 0, 1, 0, 8, bx, by, dmv[1][0],
                               dmv[1][1], same, one);
             } else {
-                func_00130250_msg(d, g_str_mpeg_ref_fetch_a, motion_type);
+                mpeg_format_error(d, g_str_mpeg_ref_fetch_a, motion_type);
             }
         } else {
             currentfield = d->picture_structure == MPEG_BOTTOM_FIELD;
@@ -212,7 +208,7 @@ void mpeg_queue_reference_fetches(MpegDecoderC *d, int bx, int by, int mb_type, 
                 _getRef0(d, refs[same][!currentfield], 0, 0, 0, 16, bx, by,
                               dmv[0][0], dmv[0][1], 0, 1);
             } else {
-                func_00130250_msg(d, g_str_mpeg_ref_fetch_b, motion_type);
+                mpeg_format_error(d, g_str_mpeg_ref_fetch_b, motion_type);
             }
         }
         avg = 1;
@@ -239,7 +235,7 @@ void mpeg_queue_reference_fetches(MpegDecoderC *d, int bx, int by, int mb_type, 
             _getRef0(d, mvfs[1][1] ? d->ref_images[9] : d->ref_images[5], 0, 0, 8,
                           8, bx, by, pmv[1][1][0], pmv[1][1][1], 0, avg);
         } else {
-            func_00130250_msg(d, g_str_mpeg_ref_fetch_c, motion_type);
+            mpeg_format_error(d, g_str_mpeg_ref_fetch_c, motion_type);
         }
     }
 }
@@ -359,9 +355,9 @@ void _getRef0(MpegDecoderC *d, MpegRefImage *ref, int sfield, int dfield,
     d->mc[d->cur].n++;
 }
 
-extern void r1_func_00127318(int, int);
-extern void r1_func_001272B8(int, int, int);
-extern char r1_D_00153870[];
+extern void mpeg_clamp_pack_block(int, int);
+extern void mpeg_mc_routine_l(int, int, int);
+extern char intra_skip_mb_error_message[];
 
 
 /* rac1-decomp src/core/00125630.c: func_0012A1C8 */
@@ -377,14 +373,14 @@ void mpeg_run_block_callbacks(void *decoder_ptr, int idx) {
         }
     }
     if (decoder->mb_buf[idx].intra != 0 && decoder->mb_buf[idx].skipped != 0) {
-        r1_func_0012C468(decoder, r1_D_00153870);
+        mpeg_report_error(decoder, intra_skip_mb_error_message);
     }
     if (decoder->mb_buf[idx].intra != 0) {
-        r1_func_00127318(decoder->mb_buf[idx].dest, (int)decoder->mb_buf[idx].ipu_out);
+        mpeg_clamp_pack_block(decoder->mb_buf[idx].dest, (int)decoder->mb_buf[idx].ipu_out);
     } else if (decoder->mb_buf[idx].skipped != 0) {
-        r1_func_00127318(decoder->mb_buf[idx].dest, (int)decoder->mc_work);
+        mpeg_clamp_pack_block(decoder->mb_buf[idx].dest, (int)decoder->mc_work);
     } else {
-        r1_func_001272B8(decoder->mb_buf[idx].dest, (int)decoder->mc_work, (int)decoder->mb_buf[idx].ipu_out);
+        mpeg_mc_routine_l(decoder->mb_buf[idx].dest, (int)decoder->mc_work, (int)decoder->mb_buf[idx].ipu_out);
     }
 }
 
@@ -449,7 +445,7 @@ int mpeg_wait_block_decode_done(void *decoder_ptr) {
         do {
             if (D4_QWC == 0 && !(D4_CHCR & 0x100)) {
                 cb1[0] = 1;
-                r1_func_0012BC78((int)d->mpeg, cb1);
+                mpeg_dispatch_callback((int)d->mpeg, cb1);
             }
         } while (D3_QWC != 0 && !(IPU_CTRL & 0x4000));
     }
@@ -463,18 +459,18 @@ int mpeg_wait_block_decode_done(void *decoder_ptr) {
         d->bit_count = 32;
     }
     if (IPU_CTRL & 0x4000) {
-        r1_func_0012C468(d, r1_D_00153888);
+        mpeg_report_error(d, bdec_error_message);
         cb2[0] = 2;
-        r1_func_0012BC78((int)d->mpeg, cb2);
+        mpeg_dispatch_callback((int)d->mpeg, cb2);
         *(unsigned int *)0x10002010 = 0x40000000;
         cb2[0] = 3;
-        r1_func_0012BC78((int)d->mpeg, cb2);
-        intr = r1_func_0011D960();
+        mpeg_dispatch_callback((int)d->mpeg, cb2);
+        intr = DIntr();
         D_ENABLEW = D_ENABLER | 0x10000;
         D3_CHCR = 0;
         D_ENABLEW = D_ENABLER & ~0x10000;
         if (intr) {
-            r1_func_0011D9A8();
+            EIntr();
         }
         ret = 0;
         D3_QWC = 0;

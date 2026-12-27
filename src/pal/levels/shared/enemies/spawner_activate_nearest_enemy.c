@@ -9,14 +9,14 @@
 
 /* spawner_activate_nearest_enemy_pal, the PAL copy of spawner_activate_nearest_enemy: unit of its own, -G8 and -frac2-qcopy as the template. */
 
-extern unsigned int g_condition_target_lists[];
-extern char *g_moby_l18_table;
+extern unsigned int g_moby_group_lists_l18[];
+extern Moby *g_moby_pool_start_l18;
 extern char *D_L18_001B281C_sda __attribute__((sda));
-extern int g_max_l18_group_index __attribute__((sda));
+extern int g_moby_group_count_l18 __attribute__((sda));
 extern int g_enemy_timer_max __attribute__((sda));
-extern int g_frame_l18_counter;
+extern int g_level_frame_count_l18;
 extern char g_str_spawner_debug[];
-extern char *g_path_pointer_table[];
+extern char *g_paths_alt3[];
 
 extern void STUB_printf(char *fmt, int a1, int a2);
 extern float path_find_best_point_by_id(void *a0, void *a1, void *a2, int a3, float f12);
@@ -37,22 +37,22 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
 
     if (*(s32 *)vars->path_index == -1) {
         if (vars->jump_points == -1) {
-            STUB_printf(g_str_spawner_debug, moby->uid, g_frame_l18_counter);
+            STUB_printf(g_str_spawner_debug, moby->uid, g_level_frame_count_l18);
         } else {
             path_find_best_point_by_id(target_pos, moby->position, g_hero.motion.pos, vars->jump_points, 0.0f);
             found_path_point = 1;
         }
     } else {
-        vec_copy(target_pos, g_path_pointer_table[*(s32 *)vars->path_index] + 0x10);
+        vec_copy(target_pos, g_paths_alt3[*(s32 *)vars->path_index] + 0x10);
     }
 
-    group_list = (u16 *)g_condition_target_lists[moby->group];
-    while (moby->group != MOBY_NO_GROUP && moby->group <= g_max_l18_group_index && group_list != 0 &&
-           ((group_list != 0 && (s16)group_list[-1] >= 0) || group_list == (u16 *)g_condition_target_lists[moby->group])) {
-        cand = (u8 *)(g_moby_l18_table + ((*group_list & 0x7FFF) << 8));
+    group_list = (u16 *)g_moby_group_lists_l18[moby->group];
+    while (moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l18 && group_list != 0 &&
+           ((group_list != 0 && (s16)group_list[-1] >= 0) || group_list == (u16 *)g_moby_group_lists_l18[moby->group])) {
+        cand = &g_moby_pool_start_l18[*group_list & 0x7FFF];
         if (cand == 0)
             break;
-        cand_vars = *(u8 **)(&cand->pvars);
+        cand_vars = cand->pvars;
         dist = vec_distance_xy(cand->position, target_pos);
         if (cand_vars != 0 && (cand_vars->wake_flags & 1) != 0 && dist < best_dist) {
             best_dist = dist;

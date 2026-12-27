@@ -11,38 +11,18 @@
 #include "game/particles.h"
 #include "pvars/bobbing_spinning_object.h"
 
-/* The instance data of the bobbing object. */
-typedef struct {
-    float bobPhase;             /* 0x00 */
-    float bobOffset;            /* 0x04 */
-    float swayPhase;            /* 0x08 */
-    float tiltPhase;            /* 0x0C */
-    float rise;                 /* 0x10: height of the upper rest above the lower one */
-    int state;                  /* 0x14 */
-    int timer;                  /* 0x18 */
-    float baseZ;                /* 0x1C */
-    float minRise;              /* 0x20 */
-    float maxRise;              /* 0x24 */
-    float minWait;              /* 0x28: seconds */
-    float maxWait;              /* 0x2C */
-    float riseTime;             /* 0x30 */
-    float fallTime;             /* 0x34 */
-    float spinSpeed;            /* 0x38: radians per frame */
-    int sound;                  /* 0x3C */
-    int stopped;                /* 0x40 */
-} BobberVars;
 
 
 /* The frame counter is an incomplete array: it keeps its absolute address
    load, while the complete tuning scalars use GP addressing. The -g profile
    keeps retail's div.s hazards. */
-extern int g_flash_frame_counter[] __attribute__((sda));
+extern int g_level_frame_count_l17[] __attribute__((sda));
 extern float g_motion_bob_period __attribute__((sda));
 extern float g_motion_bob_amplitude __attribute__((sda));
 extern float g_motion_sway_amplitude __attribute__((sda));
 extern float g_motion_sway_period __attribute__((sda));
 extern float g_motion_tilt_period __attribute__((sda));
-extern char g_effect_color_params[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l17 MACRO_ADDR;
 
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
@@ -59,7 +39,7 @@ void UpdateBobbingSpinningObject(Moby *moby)
     int flash;
 
     /* Flash bright for 15 frames of every 60, phased by the instance id. */
-    flash = (g_flash_frame_counter[0] + moby->uid) % 60 < 15;
+    flash = (g_level_frame_count_l17[0] + moby->uid) % 60 < 15;
     color = flash ? 0x80FFFFFF : 0x80404040;
     moby->glow_color = color;
     if (vars->stopped == 1)
@@ -159,7 +139,7 @@ void UpdateBobbingSpinningObject(Moby *moby)
 
     if (moby_get_hit(moby, 0x4010000, 0)) {
         SpawnExplosion(moby->position, 10.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
-        part_spawn_masked_debris(moby, 127, g_effect_color_params, 3.0f, 6.0f, 3.0f, 6.0f, 255);
+        part_spawn_masked_debris(moby, 127, &g_zero_vector_l17, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         part_spawn_scaled_bolts(moby, 9, 0);
         DeleteMoby(moby);
     } else {

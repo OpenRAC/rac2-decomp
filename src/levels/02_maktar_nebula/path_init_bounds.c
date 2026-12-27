@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/path.h"
 #include "pvars/maktar_path_follower.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
-extern char *g_route_polygons[];
+extern LevelPath *g_paths_l02[];
 
 /* Prepares the actor's path (built with -g: the line labels pad the two divisions with nops).
    The table entry the state names holds a count and 16-byte points from +0x10: the fourth float
@@ -15,34 +17,34 @@ extern char *g_route_polygons[];
 /* Works out the middle and size of a path of points, plus two timing counts, when the actor is set up. */
 void path_init_bounds(Moby *actor) {
     MaktarPathFollowerVars *state = actor->pvars;
-    char *entry = g_route_polygons[state->path];
+    LevelPath *entry = g_paths_l02[state->path];
     float pointSum[4];
     int i;
     int j;
 
     vec_clear_128(pointSum);
     i = 0;
-    if (*(int *)entry - 1 > 0) {
-        char *nextPoint = entry + 0x20;
+    if (entry->count - 1 > 0) {
+        char *nextPoint = (char *)&entry->points[1];
 
         do {
-            char *point = entry + i * 16 + 0x10;
+            Vec4A *point = &entry->points[i];
 
-            *(float *)(point + 0xC) = vec_distance_xy(point, nextPoint);
+            point->w = vec_distance_xy(point, nextPoint);
             FastVecAdd(pointSum, pointSum, point);
             nextPoint += 0x10;
             i++;
-        } while (i < *(int *)entry - 1);
+        } while (i < entry->count - 1);
     }
-    FastVecScale(state->unk_020, pointSum, 1.0f / (float)(*(int *)entry - 1));
+    FastVecScale(state->unk_020, pointSum, 1.0f / (float)(entry->count - 1));
     state->unk_020[3] = 0.0f;
-    for (j = 0; j < *(int *)entry; j++) {
-        float distance = fast_vec_dist(entry + j * 16 + 0x10, state->unk_020);
+    for (j = 0; j < entry->count; j++) {
+        float distance = fast_vec_dist((char *)&entry->points[j], state->unk_020);
 
         if (state->unk_020[3] < distance)
             state->unk_020[3] = distance;
     }
     state->unk_020[3] += state->unk_004;
-    state->unk_03C = FloatToInt(state->unk_008 / *(float *)(entry + 0x1C));
-    state->unk_040 = FloatToInt(state->unk_004 / *(float *)(entry + 0x1C));
+    state->unk_03C = FloatToInt(state->unk_008 / entry->points[0].w);
+    state->unk_040 = FloatToInt(state->unk_004 / entry->points[0].w);
 }

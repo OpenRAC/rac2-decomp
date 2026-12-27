@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "pvars/projectile4482.h"
@@ -11,13 +12,13 @@ extern float g_impact_spark_scale_b __attribute__((sda));
 extern float g_impact_spark_scale_a __attribute__((sda));
 extern float g_projectile_hit_radius_alt __attribute__((sda));
 extern float g_projectile_hit_radius_normal __attribute__((sda));
-extern char *g_hit_l05_result __attribute__((nosda));
+extern CollisionHit g_collision_hit_l05 __attribute__((nosda));
 extern int coll_process_hit(void *, float, int, char *, void *);
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, u32, int);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, u32, int);
 
 
 /* Queues an impact request (coll_process_hit) from the object at pos, then, when the
-   object in g_hit_l05_result has class 0x956, spawns twenty spark particles there. */
+   object in g_hit_result_l05 has class 0x956, spawns twenty spark particles there. */
 void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, float *position)
 {
     HitInfo impact;
@@ -43,7 +44,7 @@ void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, flo
     impact.strength = 2;
     impact.source_class = (u16)object->oclass;
     coll_process_hit(position, state->is_large ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal, 1, (char *)state->target, &impact);
-    if (g_hit_l05_result && *(short *)(g_hit_l05_result + 0xAA) == 0x956) {
+    if ((char *)g_collision_hit_l05.moby && *(short *)((char *)g_collision_hit_l05.moby + 0xAA) == 0x956) {
         count = 20.0f;
         speed = 3.0f;
         spread = 2.0f;

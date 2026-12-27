@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
@@ -80,7 +81,7 @@ void ship_update_attached_parts(Moby *moby)
     attachment->flags|=MOBY_HIDDEN;
    }
   }
-  side=moby->oclass!=0x11d9 /* moby class 4569 */;
+  side=moby->oclass!=MOBY_CLASS_SIBERIUS_SHIP;
   qcopy(attachment->position,&g_ship_attach_offsets_right[side]);
   attachment->position[2]+=vars->tilt;
   transform_vector(attachment->position,attachment->position,mat);

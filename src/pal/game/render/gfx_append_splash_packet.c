@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_memory.h"
 #include "structs/draw.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -17,24 +18,23 @@ void gfx_append_splash_packet_pal(void)
 {
     unsigned char *p;
 
-    *(unsigned int *)g_dma_packet_cursor = 0x10000003u;
+    *(unsigned int *)g_dma_packet_cursor = 0x10000003;
     *(unsigned int *)(g_dma_packet_cursor + 4) = 0;
     *(unsigned int *)(g_dma_packet_cursor + 8) = 0;
-    *(unsigned int *)(g_dma_packet_cursor + 0xC) = 0x50000003u;
+    *(unsigned int *)(g_dma_packet_cursor + 0xC) = 0x50000003;
     g_dma_packet_cursor += 16;
     p = g_dma_packet_cursor;
     qcopy(p, g_qcopy_source_block);
     p += 16;
     g_dma_packet_cursor = p;
     *(unsigned long long *)p = 0x101;
-    *(unsigned long long *)(p + 8) = 0x80000000u;
-    *(unsigned long long *)(p + 16) = 0x8FE86FF8u;
-    *(unsigned long long *)(p + 24) = 0x8FE88FF8u;
+    *(unsigned long long *)(p + 8) = 0x80000000;
+    *(unsigned long long *)(p + 16) = 0x8FE86FF8;
+    *(unsigned long long *)(p + 24) = 0x8FE88FF8;
     g_dma_packet_cursor += 32;
 }
 
-typedef struct { char prefix[20]; int *data; } SplashState;
-extern char g_loader_memory[];
+extern LevelMemory g_level_memory;
 extern int g_vram_display_address[] __attribute__((sda));
 extern int fast_decompress_pal(int, void *);
 extern int sceGsSyncV(int);
@@ -49,14 +49,14 @@ void ShowSplashImage_pal(int image_src)
     int *data;
     int count;
 
-    fast_decompress_pal(image_src, ((SplashState *)g_loader_memory)->data);
+    fast_decompress_pal(image_src, g_level_memory.work);
     FlushCache(0);
     for (count = 0x80; count >= 0; count -= 2) {
         VU1_initChain();
         SetBackgroundColor(0, 0, 0);
         gfx_append_draw_list_header();
         clear_large_picture(0);
-        data = ((SplashState *)g_loader_memory)->data;
+        data = (int *)g_level_memory.work;
         tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
         ResetGsRegisters();
         gfx_set_clear_color_packet(0, 0, 0, count);
@@ -76,16 +76,16 @@ void ShowSplashImage_pal(int image_src)
 
 void gfx_draw_splash_screen_frame_pal(int image_src)
 {
-    char *state = g_loader_memory;
+    LevelMemory *memory = &g_level_memory;
     int *data;
-    fast_decompress_pal(image_src, *(void **)(state + 0x14));
+    fast_decompress_pal(image_src, memory->work);
     FlushCache(0);
     VU1_initChain();
     gfx_install_dma_handlers();
     SetBackgroundColor(0, 0, 0);
     gfx_append_draw_list_header();
     clear_large_picture(0);
-    data = *(int **)(state + 0x14);
+    data = (int *)memory->work;
     tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
     ResetGsRegisters();
     PutDrawBufferSmall();

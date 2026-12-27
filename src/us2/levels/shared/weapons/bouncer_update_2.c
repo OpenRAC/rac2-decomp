@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -17,7 +18,7 @@
 #include "structs/pad.h"
 extern u8 g_bouncer_weapon_index[];
 extern float ref_US2_L06_00446438_00 __attribute__((sda));
-extern int g_game_l00_mode;
+extern int g_current_game_mode_l00;
 extern int g_bouncer_timer;
 typedef struct { float f00[4]; float f10[4]; char pad20[4]; int result; int handle; int timer; } AimState;
 extern s32 hero_l00_set_move_state_us2(int a0, int a1);
@@ -36,8 +37,8 @@ void bouncer_update_l06_us2(Moby *object) {
     WeaponRow *current_entry;
     WeaponRow *first_entry;
     AimState *state = object->pvars;
-    char *target;
-    s32 target_data;
+    Moby *target;
+    TargetInfo *target_data;
     int allowed;
     int was_running;
     int handle;
@@ -45,7 +46,7 @@ void bouncer_update_l06_us2(Moby *object) {
 
     if (object->state == 0) {
         object->state = 1;
-        first_entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
+        first_entry = (WeaponRow *)&g_weapon_table_l00[g_bouncer_weapon_index[0]].is_weapon;
         rate = 1.0f / first_entry->shots_per_second;
         if (rate < ref_US2_L06_00446438_00 || ref_US2_L06_00446438_00 < 0.0f) ref_US2_L06_00446438_00 = 0.0f;
         state->timer = 0;
@@ -54,11 +55,11 @@ void bouncer_update_l06_us2(Moby *object) {
     }
     if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_us2(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED)) anim_start_blended_with_flags(object, 1, 0, 2, 0);
-    moby_compute_offset_point(object, (char *)origin);
+    moby_compute_offset_point(object, origin);
     target = 0;
     if (g_hero.lock_target != 0 && (u8)(((char *)g_hero.lock_target))[0x20] != 0xFE && (u8)(((char *)g_hero.lock_target))[0x20] != 0xFD) {
-        target_data = moby_get_target_info((u8 *)g_hero.lock_target);
-        if (target_data != 0 && *(float *)target_data > 0.0f) target = g_hero.lock_target;
+        target_data = moby_get_target_info(g_hero.lock_target);
+        if ((s32)target_data != 0 && target_data->health > 0.0f) target = g_hero.lock_target;
     }
     allowed = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
@@ -75,7 +76,7 @@ void bouncer_update_l06_us2(Moby *object) {
         PlayMobySound(1, 0, object);
         g_bouncer_timer = 20;
     }
-    if (g_game_l00_mode == GAME_MODE_PLAY && ref_US2_L06_00446438_00 == 0.0f && g_hero.item_use_locked == 0 &&
+    if (g_current_game_mode_l00 == GAME_MODE_PLAY && ref_US2_L06_00446438_00 == 0.0f && g_hero.item_use_locked == 0 &&
         (u8)object->seq <= 1 && (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23 && allowed) {
         if (get_ammo(-1)) {
             PlayMobySound(0, 0, object);
@@ -94,7 +95,7 @@ void bouncer_update_l06_us2(Moby *object) {
                 state->handle = -1;
             }
         }
-        current_entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
+        current_entry = (WeaponRow *)&g_weapon_table_l00[g_bouncer_weapon_index[0]].is_weapon;
         ref_US2_L06_00446438_00 = 1.0f / current_entry->shots_per_second;
     }
     ref_L00_003FDE48_00(moby_draw_attached_effect, object);

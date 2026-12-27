@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pvars/barlow_lift.h"
 #include "structs/moby.h"
@@ -7,54 +10,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
-
-
-extern u8 g_barlow_trigger_started;
-extern u8 g_barlow_start_trigger_data;
-extern u8 g_inventory_have_flags[] __attribute__((sda));
-extern u8 g_game_flag_table[];
-extern s32 g_game_tick_counter[] __attribute__((sda));
-extern u8 *g_linked_record_table[] __attribute__((sda));
-extern u8 g_moby_group_flags[];
-extern u8 g_request_l04_queue[];
-extern u8 g_camera_l04_position[];
-extern u8 g_str_linked_groups_debug_a[];
-extern u8 g_str_linked_groups_debug_b[];
-extern u8 g_barlow_l04_path_points_a[] __attribute__((sda));
-extern u8 g_barlow_l04_path_points_b[] __attribute__((sda));
-extern u8 g_barlow_path_points_c[] __attribute__((sda));
-extern u8 g_barlow_path_points_d[] __attribute__((sda));
-extern u8 g_barlow_path_points_e[] __attribute__((sda));
-extern u8 g_barlow_l04_path_vectors_b[] __attribute__((sda));
-extern u8 g_barlow_l04_path_vectors_d[] __attribute__((sda));
-extern u8 g_barlow_path_vectors_e[] __attribute__((sda));
-extern u8 g_barlow_path_lengths_a[] __attribute__((sda));
-extern u8 g_barlow_path_lengths_b[] __attribute__((sda));
-extern u8 g_barlow_path_lengths_c[] __attribute__((sda));
-extern u8 g_barlow_path_lengths_d[] __attribute__((sda));
-extern u8 g_barlow_path_lengths_e[] __attribute__((sda));
-extern u8 g_barlow_path_lengths_f[] __attribute__((sda));
-extern u8 g_barlow_path_lengths_g[] __attribute__((sda));
-extern u8 g_barlow_path_starts_a[] __attribute__((sda));
-extern u8 g_barlow_path_starts_b[] __attribute__((sda));
-extern u8 g_barlow_path_starts_c[] __attribute__((sda));
-extern u8 g_barlow_path_starts_d[] __attribute__((sda));
-extern u8 g_barlow_path_starts_e[] __attribute__((sda));
-extern u8 g_barlow_path_starts_f[] __attribute__((sda));
-extern u8 g_barlow_path_starts_g[] __attribute__((sda));
-extern u8 g_barlow_path_total_a[] __attribute__((sda));
-extern u8 g_barlow_path_total_b[] __attribute__((sda));
-extern u8 g_barlow_path_total_c[] __attribute__((sda));
-extern u8 g_barlow_path_total_d[] __attribute__((sda));
-extern u8 g_barlow_path_total_e[] __attribute__((sda));
-extern u8 g_barlow_path_total_f[] __attribute__((sda));
-extern u8 g_barlow_path_total_g[] __attribute__((sda));
-extern u8 g_barlow_path_vectors_a[];
-extern u8 g_barlow_l04_path_vectors_b_2[];
-extern u8 g_barlow_path_vectors_c[];
-extern u8 g_barlow_l04_path_vectors_d_2[];
-extern u8 g_barlow_l04_path_points_a_2[];
-extern u8 g_barlow_l04_path_points_b_2[];
 
 /* Counts the object's state up, easing its timer down while it is over the
    limit, and hands the level's recorder the object's channel when it runs out. */
@@ -75,7 +30,7 @@ void barlow_lift_update_pal(Moby *moby) {
                       0.012f, PAL_ACCEL(PER_SEC_SQ(50)),
                       PAL_SPEED(PER_SEC(27)));
         if (55.0f <= moby->position[2]) {
-            PlayMobySound(0, 0, (char *)moby);
+            PlayMobySound(0, 0, moby);
             vars->unk_04 = 0;
             moby->state = 1;
         }

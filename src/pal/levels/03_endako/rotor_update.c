@@ -8,10 +8,10 @@
 #include "game/math.h"
 
 #include "structs/moby.h"
+#include "structs/voice.h"
 extern f32 g_rotor_spin_speed __attribute__((sda));
 extern f32 g_rotor_roll_speed __attribute__((sda));
 extern f32 g_rotor_speed_table[2] __attribute__((sda));
-extern char g_sound_l03_slot_table[];
 typedef struct { f32 scale; f32 spin; f32 wobble[2]; f32 roll; f32 fade; s32 slot; } SpinState;
 extern void rotor_draw(void);
 
@@ -54,17 +54,15 @@ void rotor_update_pal(char *object)
     }
     }
     if (moby->state == 1) {
-        char *ptr = g_sound_l03_slot_table + vars->slot * 0x70;
 
-        if (*(char **)(ptr + 0x88) != moby || *(u8 *)(ptr + 0x74) == 0)
+        if (g_sound_state.voices[vars->slot].moby != moby || g_sound_state.voices[vars->slot].state == 0)
             vars->slot = PlayMobySound(0, 4, moby);
     } else {
         s32 slot = vars->slot;
 
         if (slot != -1) {
-            char *ptr = g_sound_l03_slot_table + slot * 0x70;
 
-            if (*(char **)(ptr + 0x88) == moby && *(u8 *)(ptr + 0x74) != 0)
+            if (g_sound_state.voices[slot].moby == moby && g_sound_state.voices[slot].state != 0)
                 snd_stop_voice(slot);
         }
         vars->slot = -1;

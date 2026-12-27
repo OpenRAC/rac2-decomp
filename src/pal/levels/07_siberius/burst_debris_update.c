@@ -8,7 +8,7 @@
 
 #include "structs/moby.h"
 extern char *part_spawn_blast_effect_moby_pal(char *, void *, void *, float);
-extern char *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, int, float, float);
+extern Moby *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, int, float, float);
 extern s32 cam_moby_update_pal(char *);
 extern float g_debris_velocity_range[] __attribute__((sda));
 extern float g_debris_velocity_matrix[] SDATA(D_L07_001B0C20);

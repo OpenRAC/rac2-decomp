@@ -6,7 +6,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-extern float g_big_head_clank_scale __attribute__((sda));
+extern float g_hero_float_param_l00 __attribute__((sda));
 extern float g_hero_frame_float __attribute__((nosda));
 extern void AdvanceHeroAnimation_pal(void);
 extern void UpdateHeroInputAndHistory_pal(void);
@@ -25,7 +25,7 @@ extern void hero_update_held_object_pal(void);
    The closing tail always runs, from the hero position block. */
 void hero_l00_update_frame_pal(void)
 {
-    char *hero;
+    HeroMotion *hero;
 
     AdvanceHeroAnimation_pal();
     UpdateHeroInputAndHistory_pal();
@@ -53,7 +53,7 @@ void hero_l00_update_frame_pal(void)
     if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         int record;
 
-        g_hero_frame_float = g_big_head_clank_scale;
+        g_hero_frame_float = g_hero_float_param_l00;
         UpdateHeroGlowAndExtraManipulators_pal();
         UpdateHeroJointEffect_pal();
         hero_update_held_object_pal();
@@ -69,5 +69,5 @@ void hero_l00_update_frame_pal(void)
     hero = &g_hero.motion;
     coll_clear_map_bits_around_pos(hero);
     UpdateHeroMobyProbedHeightBounds();
-    light_moby_from_zones(*(void **)(hero + 0x2210));
+    light_moby_from_zones(*(void **)((u8 *)hero + 0x2210));
 }

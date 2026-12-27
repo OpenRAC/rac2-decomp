@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/player_stats.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/ui.h"
@@ -9,7 +10,7 @@
 
 extern char *g_movie_player_state[] __attribute__((sda));
 extern int g_loader_state_word[] __attribute__((sda));
-extern int g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int sceGsSyncV(int);
 extern void pad_poll_ports_pal(void);
@@ -59,7 +60,7 @@ int read_mpeg_pal(char *vd, char *rb, int *file) {
             if (n == 2 && g_pad_state.held != 0 &&
                 g_pad_state.pressed == 0) {
                 hit = 1;
-            } else if (((g_player_stats[2] & 0xffff0000) || g_loader_state_word[0] != 0 ||
+            } else if (((*(int *)&g_player_stats.unk_000[8] & 0xffff0000) || g_loader_state_word[0] != 0 ||
                         g_current_map_index[0] <= 0) && (g_pad_state.pressed & PAD_START)) {
                 hit = 1;
             } else if ((((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x8000000000FULL) == 0x8000000000FULL) {
@@ -72,7 +73,7 @@ int read_mpeg_pal(char *vd, char *rb, int *file) {
             aborted = 1;
             mpeg_dec_set_state_running(g_movie_player_state[0] + 0xD9048);
         }
-        n = readBufBeginPut((u8 *)rb, &put);
+        n = readBufBeginPut(rb, &put);
         if (toread > 0 && n > 0xFFFF) {
             got = mpeg_read_disc_sectors(file, put, 0x10000, 0);
             readBufEndPut(rb, got);
@@ -80,12 +81,12 @@ int read_mpeg_pal(char *vd, char *rb, int *file) {
         }
         proceedAudio();
         mpeg_start_decoder_dma();
-        avail = readBufBeginGet((u8 *)rb, &get);
+        avail = readBufBeginGet(rb, &get);
         if (avail > 0) {
             int size = *(int *)(rb + 0x50008);
 
             used = sceMpegDemuxPssRing(vd, get, avail, rb, size);
-            readBufEndGet((u8 *)rb, used);
+            readBufEndGet(rb, used);
             left -= used;
         }
         proceedAudio();

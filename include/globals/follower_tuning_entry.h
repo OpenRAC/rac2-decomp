@@ -2,7 +2,7 @@
 #define GLOBALS_FOLLOWER_TUNING_ENTRY_H
 #include "common.h"
 
-/* One entry of g_follower_tuning_table: tuning records indexed. */
+/* One entry of g_spheres: tuning records indexed. */
 typedef struct FollowerTuningEntry {
     /* 0x000 */ f32 lim;
     /* 0x004 */ u8 pad_004[0x2C];

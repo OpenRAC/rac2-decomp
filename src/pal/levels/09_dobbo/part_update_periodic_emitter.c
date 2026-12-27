@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -38,10 +39,8 @@ void dobbo_apply_setting_linked(char *a0, char *a1, s32 a2, s32 a3, s32 a4);
    three offsets when the caller asks for it. */
 void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 
-extern ScenePlayedBits g_scene_played_bits;
 extern int g_player_bolts SDATA(g_player_bolts);
 extern int g_current_map_index SDATA(g_current_map_index);
-extern char *g_dobbo_point_table SDATA(g_dobbo_point_table);
 /* Periodic emitter: counts down a random timer, then throws a puff of sparks and re-arms the timer (PAL: 50 Hz timings). */
 void part_update_periodic_emitter_pal(Moby *moby) {
     PartPeriodicEmitterVars *vars = moby->pvars;

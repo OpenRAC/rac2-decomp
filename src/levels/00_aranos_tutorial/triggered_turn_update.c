@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "pvars/triggered2759.h"
 #include "structs/moby.h"
@@ -14,9 +15,9 @@
 extern unsigned char g_game_flag_table;
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
-extern int g_game_l00_mode __attribute__((sda));
-extern char *g_aranos_launch_poses __attribute__((sda));
-extern int g_turn_state_table[];
+extern int g_current_game_mode_l00 __attribute__((sda));
+extern Cuboid *g_cuboids_l00 __attribute__((sda));
+extern int g_moby_group_lists_l00[];
 
 /* Turns the object by a set angle when triggered, with a sound and an optional camera cut, then settles at the final angle. */
 void triggered_turn_update(Moby *obj) {
@@ -24,7 +25,7 @@ void triggered_turn_update(Moby *obj) {
     Triggered2759Vars *ctx=obj->pvars;
     if(!ctx) return;
     if((unsigned char)obj->state==0) {
-        if(g_turn_state_table[ctx->watched_group]==0) {
+        if(g_moby_group_lists_l00[ctx->watched_group]==0) {
             if(ctx->is_done) { obj->state=3; return; }
             if(!ctx->has_goal) { obj->state=2; return; }
             ctx->goal_angle=obj->rot[1];
@@ -39,8 +40,8 @@ void triggered_turn_update(Moby *obj) {
                 g_game_flag_table=1;
                 cam_lock_entry(ctx->camera);
                 moby_mark_table_entry_flagged((unsigned char)obj->mission);
-                first.q=*(VecQuad *)(g_aranos_launch_poses+ctx->camera_cuboid*128+0x30);
-                second.q=*(VecQuad *)(g_aranos_launch_poses+ctx->camera_cuboid*128+0x70);
+                first.q=*(VecQuad *)g_cuboids_l00[ctx->camera_cuboid].position;
+                second.q=*(VecQuad *)g_cuboids_l00[ctx->camera_cuboid].rotation;
                 level_capture_checkpoint_state(&first,&second);
                 return;
             }
@@ -50,9 +51,9 @@ void triggered_turn_update(Moby *obj) {
     if((unsigned char)obj->state==1) {
         if(ctx->camera) {
             if(cam_is_trigger_ready(ctx->camera)) {
-                char *bank=g_aranos_launch_poses+ctx->camera_cuboid*128;
-                qcopy_nc(g_hero.motion.pos,bank+0x30);
-                qcopy_nc(g_hero.motion.rot,bank+0x70);
+                Cuboid *bank=&g_cuboids_l00[ctx->camera_cuboid];
+                qcopy_nc(g_hero.motion.pos,bank->position);
+                qcopy_nc(g_hero.motion.rot,bank->rotation);
                 obj->state=3;
                 moby_set_flag_bit(obj,1);
             }
@@ -66,7 +67,7 @@ void triggered_turn_update(Moby *obj) {
         if(ctx->turn>135.0f) { PlayMobySound(1,0,obj); obj->state=2; }
     }
     if((unsigned char)obj->state!=4) return;
-    if(g_game_l00_mode) return;
+    if(g_current_game_mode_l00) return;
     if(flag_set_first_pending(obj)) {
         PlayMobySound(1,0,obj);
         qcopy(&second,g_hero.motion.pos);

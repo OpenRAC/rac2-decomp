@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_frames.h"
 #include "pvars/trigger_hint.h"
 #include "structs/voice.h"
@@ -9,13 +10,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 
-extern f32 g_hero_l13_height_limit __attribute__((sda));
 extern u8 g_str_rising_platform_sound[];
-extern u8 g_moby_group_flags[];
-extern u8 *g_moby_slot_table __attribute__((sda));
-extern u8 *D_L13_001B291C_2;
-extern u8 g_str_linked_door_msg_a[];
-extern u8 g_str_linked_door_msg_b[];
 extern u8 g_game_flag_table[];
 extern u8 g_str_rising_platform_sound[];
 
@@ -47,7 +42,7 @@ void moby_spin_yaw_small_pal(Moby *moby) {
 extern u8 g_progress_statistics[];
 extern u32 g_frame_counter[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] __attribute__((sda));
-extern s32 g_scene_trigger_flag[] __attribute__((sda));
+extern s32 g_scene_trigger_flag_alt[] __attribute__((sda));
 extern s32 g_hint_index;
 extern void value_set_entry_by_index_pal(s32 moby, s32 a1);
 extern int subtitle_request_voice_line_pal(s32 moby, s32 a1);
@@ -80,7 +75,7 @@ void trigger_hint_update_pal(Moby *self)
             g_item_enabled_flags[ITEM_HYDRO_PACK] = 1;
             snd_play_from_global_bank(1, 0, 0);
             value_set_entry_by_index_pal(0x1233, -1);
-            g_scene_trigger_flag[0] = 1;
+            g_scene_trigger_flag_alt[0] = 1;
         }
         break;
     }

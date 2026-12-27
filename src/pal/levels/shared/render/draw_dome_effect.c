@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/gs_packet.h"
 
 /* DrawDomeEffect_pal has a unit of its own because it needs -g: retail pads its first
    division (lo's div.s) against the statement's line label, see the div.s floor in
@@ -22,7 +23,7 @@ typedef struct {
     float age;
 } L04_DomeVars;
 
-extern int g_game_tick_counter MACRO_ADDR;
+extern int g_level_frame_count_l04 MACRO_ADDR;
 
 /* Draws the shield dome: ten rings of sixteen quads over the upper sphere, fading in at the
    seam, then three rings of a jagged band of twenty-eight quads around its base. */
@@ -38,7 +39,7 @@ void DrawDomeEffect_pal(Moby *moby)
     union { VecQuad q; float f[4]; } rotation;
     L04_DomeVars *vars = moby->pvars;
     float radius = vars->radius * vars->age;
-    float phase = fast_fmod(IntToFloat(g_game_tick_counter), 25.333334f) * (1.0f / 25.333334f);
+    float phase = fast_fmod(IntToFloat(g_level_frame_count_l04), 25.333334f) * (1.0f / 25.333334f);
     int i, j, k, l;
 
     rotation.q = *(VecQuad *)moby->rot;
@@ -46,8 +47,8 @@ void DrawDomeEffect_pal(Moby *moby)
     euler_to_matrix(matrix, &rotation);
     vec_copy(matrix + 0xC, moby->position);
     quad.packet[1] = GetEffectTextureDescriptor(21);
-    quad.packet[2] = 0xFF9000000260UL;
-    quad.packet[3] = 0x8000000048UL;
+    quad.packet[2] = GS_TEX1_SMOOTH;
+    quad.packet[3] = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     quad.packet[0] = 0;
     for (i = 0; i < 10; i++) {
         float lo = IntToFloat(i) * DEG(10) / IntToFloat(10) - DEG(5);

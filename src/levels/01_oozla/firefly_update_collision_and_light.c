@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "units.h"
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
@@ -10,7 +11,7 @@
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern void moby_update_floor_and_ceiling_heights(void *);
 extern void moby_release_attack_slot(void *), moby_trigger_linked_groups(void *), moby_free_glow_light(void *);
-extern u8 g_dynamic_light_table[];
+extern PointLight g_point_lights_l01[];
 /* Integer and FP arguments retain their independent EE register order. */
 extern u8 *CreateAttachedType57Effect(float, void *, unsigned int, int);
 
@@ -18,7 +19,8 @@ extern u8 *CreateAttachedType57Effect(float, void *, unsigned int, int);
 void firefly_update_collision_and_light(Moby *moby)
 {
     MutantFireflyVars *vars = moby->pvars;
-    u8 *effect, *entry;
+    u8 *effect;
+    PointLight *entry;
     float sphere[4] __attribute__((aligned(16)));
     float effect_position[4] __attribute__((aligned(16)));
     float *object_position;
@@ -51,13 +53,13 @@ void firefly_update_collision_and_light(Moby *moby)
         } else {
             vars->glow_level += 0.01f;
             if (vars->glow_level > 1.0f) vars->glow_level = 1.0f;
-            entry = g_dynamic_light_table + vars->glow_slot * 32;
-            *(float *)entry = vars->glow_level;
-            *(float *)(entry + 4) = vars->glow_level * 0.9f;
-            *(float *)(entry + 8) = vars->glow_level * 0.3f;
-            *(float *)(entry + 0x10) = moby->position[0];
-            *(float *)(entry + 0x14) = moby->position[1];
-            *(float *)(entry + 0x18) = moby->position[2] + 1.0f;
+            entry = &g_point_lights_l01[vars->glow_slot];
+            entry->red = vars->glow_level;
+            entry->green = vars->glow_level * 0.9f;
+            entry->blue = vars->glow_level * 0.3f;
+            entry->position[0] = moby->position[0];
+            entry->position[1] = moby->position[1];
+            entry->position[2] = moby->position[2] + 1.0f;
         }
         if (vars->spark_effect == 0)
             vars->spark_effect = CreateAttachedType57Effect(210000.0f, moby, 0x40105070, -1);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/slot_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -44,7 +45,7 @@ void *slot_effect_create(u8 *pos, Moby *parent, s32 shake_camera, float scale, s
     }
     g_active_slot_effect_count += 1.0f;
     g_slot_effect_in_use[i] = 1;
-    moby = CreateMoby(0x11DF /* moby class 4575 */);
+    moby = CreateMoby(MOBY_CLASS_SLOT_EFFECT);
     if (moby != 0) {
         pvars = moby->pvars;
         moby->update_dist = 0xFF;

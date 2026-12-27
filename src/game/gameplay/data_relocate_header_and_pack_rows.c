@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -115,13 +117,13 @@ extern void F9e2cd219_FUN_00305310(void *owner, void *out);
 
 extern void F9e2cd219_FUN_00307AD0(void *owner, void *out);
 
-    extern int g_hit_break_count;
+extern CollisionHit g_collision_hit;
 
 typedef struct { char pad00[0x14]; u32 selector; } SurfaceControlSettings;
 typedef struct { char pad00[0x50]; float x[4], y[4], z; } SurfaceGridControl;
 extern unsigned short *g_moby_group_lists[];
 extern int g_moby_group_count __attribute__((sda));
-extern char *g_moby_pool_start __attribute__((sda));
+extern Moby *g_moby_pool_start __attribute__((sda));
 extern Vec4f g_surface_grid_built_points[];
 
 extern char g_projectile_cleanup_table[];
@@ -140,7 +142,6 @@ extern void gfx_draw_twin_beam_strips(void *);
 
 extern void projectile_move_owner_entries(void *);
 
-extern int g_hit_break_count;
 
 extern char g_projectile_cleanup_table_b[];
 
@@ -148,8 +149,8 @@ extern void moby_sort_entries_by_distance(void *);
 
 extern void gfx_draw_twin_beam_strips_2(void *p);
 
-extern char g_default_effect_vector[] __attribute__((sda));
-extern CameraSystem g_active_camera;
+extern Vec4 g_zero_vector __attribute__((sda));
+extern CameraSystem g_camera;
 extern Vec4f g_surface_grid_height_points[];
 extern void ref_00302DA0_00(int, int, float);
 extern int ref_00302DA0_01(int, int);
@@ -339,20 +340,20 @@ void surface_grid_update(Moby *moby)
     if (vars->press_frames==-1) {
         if (FindSurfaceGridCell(moby,g_hero.motion.pos,(int *)&vars->cell_x,(int *)&vars->cell_y)) {
             vars->press_frames=0;
-            moby_set_state((u8 *)moby,5,-1);
+            moby_set_state(moby,5,-1);
         }
     }
     if (vars->press_frames>=0) {
         center=vars->base_z+vars->speed;
         ceiling=center+vars->height_scale+1.0f;
-        if (g_active_camera.pos[2]<=ceiling && center-vars->height_scale-1.0f<=g_active_camera.pos[2])
-            g_active_camera.water_offset=ceiling-g_active_camera.pos[2];
+        if (g_camera.pos[2]<=ceiling && center-vars->height_scale-1.0f<=g_camera.pos[2])
+            g_camera.water_offset=ceiling-g_camera.pos[2];
         { 
         if (g_hero.state.current!=HERO_STATE_BURN_JUMP && g_hero.state.current!=HERO_STATE_BURN_DEATH &&
             (g_hero.state.current!=HERO_STATE_DYING || *(int *)(((char *)g_hero.moby->pclass)+0x1f0)) &&
             g_hero.state.current!=HERO_STATE_CLANK_BURN_DEATH) {
             if (g_hero.state.current==HERO_STATE_RIDE) {
-                SpawnExplosionEffects(g_hero.ship_moby, g_default_effect_vector, 0, 0.0f, 0.0f, 10, 3, 16,
+                SpawnExplosionEffects(g_hero.ship_moby, &g_zero_vector, 0, 0.0f, 0.0f, 10, 3, 16,
                     4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x00810001);
                 ref_00302DA0_00(0x88,0,0.0f);
                 g_hero.ship_moby=0;
@@ -378,25 +379,6 @@ void surface_grid_update(Moby *moby)
     }
 }
 
-typedef struct {
-    u8 pad00[0x40];
-    u32 w40;
-    u32 w44;
-    u32 w48;
-    u32 w4c;
-    u32 w50;
-    u32 w54;
-    u32 w58;
-    f32 f5c;
-    f32 f60;
-    u32 w64;
-    f32 f68;
-    f32 f6c;
-    u64 l70;
-    u64 l78;
-    u64 l80;
-    u64 l88;
-} Pkt;
 
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void surface_grid_fill_vertex(void *, void *, int, int, int);
@@ -409,26 +391,26 @@ void surface_grid_draw(Moby *moby)
     int cuboid = vars->cuboid;
 
     if (cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, cuboid) != 0 && ((u32)vars->surface_flags & 4) == 0) {
-        Pkt packet;
+        WorldQuad packet;
         int i = 0;
         int j;
 
-        packet.w50 = 0;
-        packet.w4c = 0x80808080;
-        packet.w48 = 0x80808080;
-        packet.w44 = 0x80808080;
-        packet.w40 = 0x80808080;
-        packet.w54 = 0;
-        packet.w58 = 0;
-        packet.f5c = 1.0f;
-        packet.f60 = 1.0f;
-        packet.w64 = 0;
-        packet.f68 = 1.0f;
-        packet.f6c = 1.0f;
-        packet.l78 = GetEffectTextureDescriptor(vars->texture_frame + 0x3F);
-        packet.l80 = 0xFF9000000260ULL;
-        packet.l88 = 0x8000000088ULL;
-        packet.l70 = 0;
+        packet.uv[0][0] = 0;
+        packet.colors[3] = 0x80808080;
+        packet.colors[2] = 0x80808080;
+        packet.colors[1] = 0x80808080;
+        packet.colors[0] = 0x80808080;
+        packet.uv[0][1] = 0;
+        packet.uv[1][0] = 0;
+        packet.uv[1][1] = 1.0f;
+        packet.uv[2][0] = 1.0f;
+        packet.uv[2][1] = 0;
+        packet.uv[3][0] = 1.0f;
+        packet.uv[3][1] = 1.0f;
+        packet.tex0 = GetEffectTextureDescriptor(vars->texture_frame + 0x3F);
+        packet.tex1 = GS_TEX1_SMOOTH;
+        packet.alpha = 0x8000000088ULL;
+        packet.clamp = 0;
         do {
             j = 0;
             do {
@@ -457,9 +439,9 @@ void surface_grid_build_control(Moby *moby)
     if (moby_count_group_not_in_state((u8)(s8)moby->group,-1)==5) {
         entry=g_moby_group_lists[(u8)(s8)moby->group];
         while ((u8)(s8)moby->group!=MOBY_NO_GROUP && (u8)(s8)moby->group<=g_moby_group_count && entry && ((entry && (short)entry[-1]>=0) || entry==g_moby_group_lists[(u8)(s8)moby->group])) {
-            control=g_moby_pool_start+(*entry&0x7fff)*256;
+            control=&g_moby_pool_start[*entry&0x7fff];
             if (!control) break;
-            if (control->oclass==0x1130 /* moby class 4400 */) {
+            if (control->oclass==MOBY_CLASS_HUD_INIT_DISPLAY_WIDTH_VALUE) {
                 settings=control->pvars;
                 if (settings->selector>3) settings->selector=0;
                 ((SurfaceGridControl *)state)->x[settings->selector]=control->position[0];
@@ -521,7 +503,7 @@ void projectile_apply_random_push(Moby *moby)
 void projectile_check_hit_break(Moby *object) {
     char local[16];
     moby_transform_joint_to_world(object, 0, local);
-    if (coll_test_point(local, 2, object, 0.2f) && g_hit_break_count > 0)
+    if (coll_test_point(local, 2, object, 0.2f) && g_collision_hit.surface > 0)
         object->state = 8;
 }
 
@@ -653,8 +635,8 @@ void gfx_draw_facing_glow(void *owner, float *position)
     float distance, scale;
     gfx_init_effect_packet((char *)&packet);
     packet.tex0 = GetEffectTextureDescriptor(44);
-    packet.tex1 = 0x0000ff9000000260UL;
-    packet.alpha = 0x0000008000000048UL;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.clamp = GS_CLAMP_REPEAT;
     color = ((u32)math_random_int_range(48,64) << 24) + 0x8183f;
     rotation[3] = 0;
@@ -706,8 +688,8 @@ void gfx_draw_facing_glow_small(void *owner, float *position)
     float distance, scale;
     ref_00306040_01(&packet);
     packet.tex0 = GetEffectTextureDescriptor(11);
-    packet.tex1 = 0x0000ff9000000260UL;
-    packet.alpha = 0x0000008000000048UL;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.clamp = GS_CLAMP_REPEAT;
     color = ((u32)math_random_int_range(48,64) << 24) + 0x80;
     rotation[3] = 0;
@@ -764,7 +746,7 @@ void projectile_check_hit_break_2(Moby *owner)
 {
     char local[16];
     moby_transform_joint_to_world(owner, 0, local);
-    if (coll_test_point(local, 2, owner, 0.25f) && g_hit_break_count > 0)
+    if (coll_test_point(local, 2, owner, 0.25f) && g_collision_hit.surface > 0)
         owner->state = 8;
 }
 
@@ -866,8 +848,8 @@ void gfx_draw_facing_glow_2(void *owner, float *position)
     float distance, scale;
     gfx_init_effect_packet_2((char *)&packet);
     packet.tex0 = GetEffectTextureDescriptor(44);
-    packet.tex1 = 0x0000ff9000000260UL;
-    packet.alpha = 0x0000008000000048UL;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.clamp = GS_CLAMP_REPEAT;
     color = ((u32)math_random_int_range(48,64) << 24) + 0x8183f;
     rotation[3] = 0;

@@ -1,5 +1,6 @@
 /* beam_draw_wavy_to_target_pal, the PAL copy of DrawWavyBeamToTarget: the same C, where scale math_random_int_range(kinds.b[2], kinds.b[3]). */
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -34,18 +35,18 @@ extern const SparkKinds g_spark_kinds;
 extern const BeamWidths g_beam_widths;
 extern const BeamLayers g_beam_layers;
 extern const BeamColours g_beam_colours;
-extern u8 *g_matrix_l02_record_table __attribute__((sda));
-extern s32 g_arena_state_words __attribute__((sda));
+extern Cuboid *g_cuboids_l02 __attribute__((sda));
+extern s32 g_current_game_mode_l02 __attribute__((sda));
 
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
 /* Draw callback that beam_emitter_update registers while the actor's fade (+0xC of its block at
    +0x68) is nonzero. A point 1.5 in front of the actor (matrix at +0xC0, position at +0x10) is
-   joined to the target record (g_matrix_l02_record_table, indexed by the block's first word, +0x30) by 13
+   joined to the target record (g_cuboids_l02, indexed by the block's first word, +0x30) by 13
    evenly spaced points; their z is displaced by sin(phase) * sin(j * pi / 13), the phase starting
    at the block's +0x14 and advancing by 2 * pi / 13 per point. The 13 points are drawn as a
    two-layer ribbon (DrawTwoLayerPolylineRibbon) with the two colours faded by +0xC, and while
-   g_arena_state_words is zero a spark of the second kind is thrown from a random point on a random
+   g_current_game_mode_l02 is zero a spark of the second kind is thrown from a random point on a random
    segment, falling at a speed drawn between the last two range words. */
 void beam_draw_wavy_to_target_pal(Moby *moby) {
     SparkRange range = g_spark_l02_range_2;
@@ -78,7 +79,7 @@ void beam_draw_wavy_to_target_pal(Moby *moby) {
     state = moby->pvars;
     matrix_mul_vec3(&front, &front, moby->rot_rows);
     FastVecAdd(&front, &front, moby->position);
-    FastVecSub(&delta, g_matrix_l02_record_table + (*(s32 *)state << 7) + 0x30, &front);
+    FastVecSub(&delta, g_cuboids_l02[*(s32 *)state].position, &front);
     FastVecScale(&delta, &delta, amp / IntToFloat(12));
     qcopy(pts, &front);
     for (i = 0; i < 12; i++) {
@@ -100,7 +101,7 @@ void beam_draw_wavy_to_target_pal(Moby *moby) {
     col1 = FastTweenColor(beam.rgba[1] & 0xFFFFFF, beam.rgba[1], state->unk_0C);
     DrawTwoLayerPolylineRibbon(pts, layers.b[0], layers.b[1], 13, col0, col1, widths.f[0], widths.f[1],
                       state->unk_10);
-    if (g_arena_state_words == 0) {
+    if (g_current_game_mode_l02 == 0) {
         qzero_nc(&vel);
         seg = math_random_int_below(12);
         t = math_random_float_range(0.0f, 1.0f);

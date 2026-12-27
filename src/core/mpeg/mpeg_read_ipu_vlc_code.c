@@ -6,7 +6,7 @@
 /* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
 extern short mpeg_read_ipu_vlc_code(int, int);
 
-extern int r1_D_00132F70[];
+extern int IpuCommandTable[];
 
 
 extern int mpeg_peek_bits(void *, int);
@@ -31,17 +31,17 @@ short mpeg_read_ipu_vlc_code(int decoder_addr, int tbl) {
     j = 0;
     while ((IPU_CTRL & 0x80004000) == 0x80000000) {
         if (j++ > 5000) {
-            r1_func_0012BCC8((int)d->mpeg);
+            mpeg_send_event_one((int)d->mpeg);
             j = 0;
         }
     }
     cmd = (tbl << 26) | 0x30000000;
     IPU_CMD = cmd;
-    d->ipu_cmd_status = r1_D_00132F70[(int)cmd >> 28];
+    d->ipu_cmd_status = IpuCommandTable[(int)cmd >> 28];
     r = IPU_CMD64;
     while (r < 0) {
         if (i++ > 5000) {
-            r1_func_0012BCC8((int)d->mpeg);
+            mpeg_send_event_one((int)d->mpeg);
             i = 0;
         }
         r = IPU_CMD64;
@@ -59,8 +59,8 @@ short mpeg_read_ipu_vlc_code(int decoder_addr, int tbl) {
 }
 extern int mpeg_peek_bits(void *arg, int count);
 extern int mpeg_peek_bits(void *, int);
-extern int r1_D_00132F70[];
-extern long r1_func_00128638(void *arg0);
+extern int IpuCommandTable[];
+extern long mpeg_wait_ipu_command_done(void *arg0);
 
 /* rac1-decomp src/core/00125630.c: func_0012C680 */
 /* _peepBit: return the next count bits of the IPU bit stream without
@@ -76,33 +76,33 @@ int mpeg_peek_bits(void *decoder_ptr, int count) {
         if ((IPU_CTRL & 0x80004000) == 0x80000000) {
             do {
                 if (counter++ >= 0x1389) {
-                    r1_func_0012BCC8(ctx->mpeg);
+                    mpeg_send_event_one(ctx->mpeg);
                     counter = 0;
                 }
             } while ((IPU_CTRL & 0x80004000) == 0x80000000);
         }
         IPU_CMD = 0x40000000;
-        ctx->ipu_cmd_status = r1_D_00132F70[4];
-        ctx->bit_buffer = r1_func_00128638(ctx);
+        ctx->ipu_cmd_status = IpuCommandTable[4];
+        ctx->bit_buffer = mpeg_wait_ipu_command_done(ctx);
         ctx->bit_count = 0x20;
     }
     return (unsigned int)ctx->bit_buffer >> (0x20 - count);
 }
 
 extern void mpeg_skip_bits(MpegDecoder *arg0, int arg1);
-extern long r1_func_00128638();
+extern long mpeg_wait_ipu_command_done();
 
 
 /* rac1-decomp src/core/00125630.c: func_00128968 */
 /*
- * IPU command send: r1_func_00128590's wait (IPU_CTRL & 0x80004000 ==
- * 0x80000000, a r1_func_0012BCC8 kick every 5001 spins) inlined, then
- * cmd = arg1 | 0x40000000 to IPU_CMD, s+0x818 = r1_D_00132F70[cmd >> 28]
- * (r1_func_00128560 inlined), s+0x838 = the narrowed r1_func_00128638 result,
+ * IPU command send: mpeg_wait_ipu_idle's wait (IPU_CTRL & 0x80004000 ==
+ * 0x80000000, a mpeg_send_event_one kick every 5001 spins) inlined, then
+ * cmd = arg1 | 0x40000000 to IPU_CMD, s+0x818 = IpuCommandTable[cmd >> 28]
+ * (mpeg_send_ipu_command inlined), s+0x838 = the narrowed mpeg_wait_ipu_command_done result,
  * s+0x83C = 0x20.
  *
  * Written plainly it is exact under 2.9-ee, which rematerialises the
- * MMIO constants inside the loop and keeps only %hi(r1_D_00132F70) in $18,
+ * MMIO constants inside the loop and keeps only %hi(IpuCommandTable) in $18,
  * like retail; 2.95.3 hoists them into saved registers (SIZE 252/240).
  * The stores go in source order 0x838 then 0x83C.
  */
@@ -113,14 +113,14 @@ void mpeg_skip_bits(MpegDecoder *decoder_ptr, int bit_count) {
 
     while ((((int)IPU_CTRL) & 0x80004000) == 0x80000000) {
         if (counter++ >= 0x1389) {
-            r1_func_0012BCC8((int)decoder_ptr->mpeg);
+            mpeg_send_event_one((int)decoder_ptr->mpeg);
             counter = 0;
         }
     }
     cmd = bit_count | 0x40000000;
     IPU_CMD = cmd;
-    decoder_ptr->ipu_cmd_status = r1_D_00132F70[cmd >> 28];
-    decoder_ptr->bit_buffer = r1_func_00128638(decoder_ptr);
+    decoder_ptr->ipu_cmd_status = IpuCommandTable[cmd >> 28];
+    decoder_ptr->bit_buffer = mpeg_wait_ipu_command_done(decoder_ptr);
     decoder_ptr->bit_count = 0x20;
 }
 
@@ -130,7 +130,7 @@ extern int mpeg_read_bits(void *arg0, int n);
 /* rac1-decomp src/core/00125630.c: func_00128A58 */
 /* _nextBit (libmpeg.a:mpc.o), Get_Bits: waits for the IPU, refills the
  * bit cache when it is empty or short, returns the top n bits and tells
- * the IPU to consume them. The r1_D_00132F70 index needs its own local,
+ * the IPU to consume them. The IpuCommandTable index needs its own local,
  * computed before the command store, or the allocator swaps $v1 and $a0.
  */
 /* Reads the given number of bits from the video stream and moves past them. */
@@ -144,15 +144,15 @@ int mpeg_read_bits(void *decoder_ptr, int n) {
 
     while ((((int)IPU_CTRL) & 0x80004000) == 0x80000000) {
         if (counter++ >= 0x1389) {
-            r1_func_0012BCC8((int)s->mpeg);
+            mpeg_send_event_one((int)s->mpeg);
             counter = 0;
         }
     }
 
     if (s->ipu_cmd_status != 0 || s->bit_count < n) {
         IPU_CMD = 0x40000000;
-        s->ipu_cmd_status = r1_D_00132F70[4];
-        s->bit_buffer = r1_func_00128638(s);
+        s->ipu_cmd_status = IpuCommandTable[4];
+        s->bit_buffer = mpeg_wait_ipu_command_done(s);
     }
 
     s->bit_count = 0x20;
@@ -161,7 +161,7 @@ int mpeg_read_bits(void *decoder_ptr, int n) {
     idx = cmd >> 28;
     IPU_CMD = cmd;
     result = oldBits >> (0x20 - n);
-    s->ipu_cmd_status = r1_D_00132F70[idx];
-    s->bit_buffer = r1_func_00128638(s);
+    s->ipu_cmd_status = IpuCommandTable[idx];
+    s->bit_buffer = mpeg_wait_ipu_command_done(s);
     return result;
 }

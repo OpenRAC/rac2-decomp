@@ -6,12 +6,6 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-
-extern u16 g_fireball_lifetime_frames __attribute__((sda));
-
-extern float g_fireball_size_factor __attribute__((sda));
-
-
 extern char *SpawnExplosion(void *, float, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, float);
 
 extern float g_item_piece_offset __attribute__((sda));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "game/moby.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -24,9 +25,9 @@
  * SOFTWARE.
  */
 
-extern s8 g_default_effect_vector[];
+extern Vec4 g_zero_vector;
 
 /* Queues a hit for a moby (moby_queue_hit) with the default push. */
 void moby_queue_hit_default_push(s32 target, s32 source, s32 flags, s32 position, float damage) {
-    moby_queue_hit(target, source, flags, position, (s32)g_default_effect_vector, damage);
+    moby_queue_hit(target, source, flags, position, (s32)&g_zero_vector, damage);
 }

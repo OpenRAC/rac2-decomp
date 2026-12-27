@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -10,13 +11,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef float VecE[4] __attribute__((aligned(16)));
-extern VecE g_coll_hit_point, g_coll_hit_position;
+extern CollisionHit g_collision_hit;
 typedef struct {
     u8 pad00[0x38]; s16 sound_multiple, sound_single;
     u8 pad3C[0x8E - 0x3C]; u16 max_ammo; u8 pad90[0x50];
 } AmmoDef;
 extern s32 g_item_ammo_counts[];
-extern s32 g_game_time[] __attribute__((sda));
+extern s32 g_level_frame_count[] __attribute__((sda));
 extern s32 g_ammo_pickup_time[] __attribute__((sda));
 extern s32 g_ammo_pickup_time_gp SDATA(D_001B24A8);
 extern void value_forward_three_args_pal(s32, s32, s32);
@@ -32,7 +33,7 @@ void ammo_pickup_update_game_pal(Moby *object)
             qcopy(start, object->position);
             start[2] += 0.5f;
             if (coll_test_point(start,2,0,0.4f)) {
-                qcopy(object->position,g_coll_hit_point);
+                qcopy(object->position,g_collision_hit.pushed.f);
                 object->position[2] -= 0.5f;
             }
         }
@@ -43,7 +44,7 @@ void ammo_pickup_update_game_pal(Moby *object)
         start[2] += 0.1f;
         if (CollLine(start,next,2,0,0)) {
             vec_clear_128(vars+0x10);
-            qcopy(object->position,g_coll_hit_position);
+            qcopy(object->position,g_collision_hit.point.f);
         } else qcopy(object->position,next);
     }
     switch (object->state) {
@@ -74,7 +75,7 @@ void ammo_pickup_update_game_pal(Moby *object)
         if (object->position[2]<*(f32 *)((u8 *)vars + 0x28)-2.0f) eligible=1;
         if (!g_hero.health.hp) eligible=0;
         if (eligible) {
-            stub_empty_7(item,*(s32 *)((u8 *)vars));
+            stub_empty_7(item,*(s32 *)(vars));
             sound_item=*(s32 *)((u8 *)vars + 8);
             current=counts[sound_item];
             if (old<current) {
@@ -86,12 +87,12 @@ void ammo_pickup_update_game_pal(Moby *object)
             object->state=2;
             object->scale*=1.24f;
             vec_clear_128(vars+0x10);
-            elapsed=g_game_time[0]-g_ammo_pickup_time[0];
+            elapsed=g_level_frame_count[0]-g_ammo_pickup_time[0];
             *(f32 *)((u8 *)vars + 0x24)=0.16000001f;
             if (subtract_integer_with_clamp(elapsed)>=9) {
                 snd_play_from_class_bank(0,0,object,0xD5);
                 /* Last pickup-sound frame. */
-                g_ammo_pickup_time_gp=g_game_time[0];
+                g_ammo_pickup_time_gp=g_level_frame_count[0];
             }
         } else {
             if (object->alpha<255) object->alpha++;
@@ -124,7 +125,7 @@ void ammo_pickup_update_game_pal(Moby *object)
         AmmoDef *entry, *defs;
         u8 *mapping;
         s32 *counts;
-        phase = g_game_time[0]%60;
+        phase = g_level_frame_count[0]%60;
         alpha=(f32)object->alpha;
         f=FastCos((f32)phase*0.104719676f-3.14159f);
         pulse=FloatToInt(f*5.0f+5.0f)+10;
@@ -142,13 +143,13 @@ void ammo_pickup_update_game_pal(Moby *object)
         break;
     }
     case 4: {
-        u8 *entry;
+        MobyClass *entry;
         entry=object->pclass;
-        object->scale+=(*(f32 *)((u8 *)entry + 0x24)-object->scale)*0.036000002f;
-        if ((*(f32 *)((u8 *)entry + 0x24)-object->scale)/ *(f32 *)((u8 *)entry + 0x24)<0.01f) {
-            object->scale=*(f32 *)((u8 *)entry + 0x24);
+        object->scale+=(entry->scale-object->scale)*0.036000002f;
+        if ((entry->scale-object->scale)/ entry->scale<0.01f) {
+            object->scale=entry->scale;
             object->state=1;
-            object->collision=*(s32 *)((u8 *)entry + 0x10);
+            object->collision=(s32)entry->collision;
         }
         break;
     }

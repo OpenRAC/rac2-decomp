@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 
@@ -18,16 +19,16 @@ void *FindBestTargetByReach(VecQuad *from, float facing_angle, float max_distanc
     int out_of_range;
     unsigned int moby = g_target_moby_list[0];
     int index = 0;
-    void *target_info;
+    TargetInfo *target_info;
 
     while (moby) {
         target_info = (void *)moby_get_target_info((void *)moby);
-        if (target_info != 0 && *(float *)target_info != 0.0f) {
+        if ((void *)target_info != 0 && target_info->health != 0.0f) {
             score = moby_measure_target_reach(origin_ptr, (char *)moby, facing_angle, max_distance, max_angle, max_elevation, &out_of_range);
             if (!out_of_range) {
                 if (score < best_score) {
                     best_score = score;
-                    best_moby = (int)moby;
+                    best_moby = moby;
                 }
             }
         }

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-extern int g_game_time;
-extern char *g_moby_list_head;
+extern int g_level_frame_count;
+extern Moby *g_moby_list_head;
 extern float g_pickup_attract_radius __attribute__((sda));
 extern int pickup_start_fly_if_idle(void *, void *);
 
@@ -10,7 +10,7 @@ extern int pickup_start_fly_if_idle(void *, void *);
 void moby_push_nearby_away_pal(char *object)
 {
     Moby *cursor;
-    if (g_game_time & 1) {
+    if (g_level_frame_count & 1) {
         cursor = g_moby_list_head;
         while (cursor) {
             int kind = cursor->state;

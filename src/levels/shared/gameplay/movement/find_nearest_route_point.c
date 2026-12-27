@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "moby_classes.h"
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -6,27 +8,11 @@
 #include "game/math.h"
 #include "globals/racer_trail_entry.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct RacerFindVars {
-    /* 0x00 */ u8 pad_00[0x270];
-    /* 0x270 */ s32 unk_270;
-} RacerFindVars;
-
-
-extern void func_0030C948(u8 *a0, s32 a1, s32 a2, s32 a3);
-extern void func_0030ED98(u8 *a0, u8 *a1, u8 *a2);
-extern void func_0030F8B8(u8 *a0, u8 *a1);
-extern void func_0030F298(u8 *a0, u8 *a1, u8 *a2);
-extern f32 func_0030FE40(f32 x, f32 y);
-extern f32 func_0030F3A0(f32 x);
-extern f32 func_0030F3B8(f32 x);
-
 typedef struct {
     s32 count;
     s32 pad04[3];
     f32 points[1][4];
 } L04_Route;
-
 
 typedef struct {
     u8 pad000[0x1A8];
@@ -36,7 +22,7 @@ typedef struct {
     s32 prevLinks[4];
 } L04_RouteState;
 
-extern L04_Route *g_route_path_table[];
+extern LevelPath *g_paths_l04[];
 extern float ProjectLinkedRouteDistance(void *, void *, int, int, int, int);
 
 extern RacerTrailEntry g_racer_trail_pool[];
@@ -46,7 +32,7 @@ void FindNearestRoutePoint(Moby *object, L04_RouteState *state, int *link, int *
                        float *result, int mode)
 {
     float delta[4] __attribute__((aligned(16)));
-    L04_Route *route;
+    LevelPath *route;
     int oldPoint = *point, oldLink = *link;
     int i, j;
     float best = 9999.0f, distance;
@@ -55,9 +41,9 @@ void FindNearestRoutePoint(Moby *object, L04_RouteState *state, int *link, int *
     *point = 0;
     *result = 0;
 
-    route = g_route_path_table[state->route];
+    route = g_paths_l04[state->route];
     for (i = 0; i < route->count - 1; i++) {
-        FastVecSub(delta, object->position, route->points[i]);
+        FastVecSub(delta, object->position, &route->points[i]);
         distance = vector_length_sq(delta);
         if (distance < best) {
             *point = i;
@@ -67,9 +53,9 @@ void FindNearestRoutePoint(Moby *object, L04_RouteState *state, int *link, int *
 
     for (i = 0; i < 4; i++) {
         if (state->links[i] != -1) {
-            route = g_route_path_table[state->links[i]];
+            route = g_paths_l04[state->links[i]];
             for (j = 0; j < route->count - 1; j++) {
-                FastVecSub(delta, object->position, route->points[j]);
+                FastVecSub(delta, object->position, &route->points[j]);
                 distance = vector_length_sq(delta);
                 if (distance < best) {
                     *point = j;
@@ -80,14 +66,13 @@ void FindNearestRoutePoint(Moby *object, L04_RouteState *state, int *link, int *
         }
     }
 
-    route = g_route_path_table[state->route];
+    route = g_paths_l04[state->route];
     i = (int)((float)route->count * 0.5f);
     if (oldLink == -1 && oldPoint == 0 && *link == oldLink && *point > i)
         *point = 0;
 
-    *result = ProjectLinkedRouteDistance(object, state, *link, *point, mode, object->oclass == 0xBBC /* moby class 3004 */);
+    *result = ProjectLinkedRouteDistance(object, state, *link, *point, mode, object->oclass == MOBY_CLASS_HOVERBIKE_RACE);
 }
-
 
 /* Finds the nearest point around the last known position: on the current link and its
    neighbours, or on the base route and the links that leave it near that position. */
@@ -97,9 +82,9 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
     f32 delta[4] __attribute__((aligned(16)));
     f32 best = 9999.0f, dist;
     s32 oldLink = *link;
-    L04_Route *path;
-    L04_Route *base = g_route_path_table[state->route];
-    L04_Route *other;
+    LevelPath *path;
+    LevelPath *base = g_paths_l04[state->route];
+    LevelPath *other;
     s32 start, boundary;
     s32 i, j, k, index, n;
     s32 end;
@@ -115,10 +100,10 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
             entry = links + i;
             if (*entry == -1)
                 continue;
-            path = g_route_path_table[*entry];
+            path = (L04_Route *)g_paths_l04[*entry];
 
             end = start + 10;
-            boundary = FloatToInt(path->points[1][3]);
+            boundary = FloatToInt(path->points[1].w);
             {
                 s32 count = base->count;
 
@@ -128,7 +113,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
             if ((state->prevLinks[i] == -1 && start < end && boundary >= start && boundary < end) ||
                 (end < start && (boundary >= start || boundary < end))) {
                 for (j = 0; j < 5; j++) {
-                    FastVecSub(delta, object->position, path->points[j]);
+                    FastVecSub(delta, object->position, &path->points[j]);
                     dist = vector_length_sq(delta);
                     if (dist < best) {
                         best = dist;
@@ -138,7 +123,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                 }
             }
 
-            boundary = FloatToInt(path->points[2][3]);
+            boundary = FloatToInt(path->points[2].w);
             nextLinks = state->nextLinks;
             nextEntry = nextLinks + i;
             if ((*nextEntry == -1 && start < end && boundary >= start && boundary < end) ||
@@ -147,7 +132,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                     s32 last = path->count - 1;
 
                     index = last - j;
-                    FastVecSub(delta, object->position, path->points[index]);
+                    FastVecSub(delta, object->position, &path->points[index]);
                     dist = vector_length_sq(delta);
                     if (dist < best) {
                         best = dist;
@@ -166,7 +151,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                 if (index >= count)
                     index -= count;
             }
-            FastVecSub(delta, object->position, base->points[index]);
+            FastVecSub(delta, object->position, &base->points[index]);
             dist = vector_length_sq(delta);
             if (dist < best) {
                 best = dist;
@@ -178,11 +163,11 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
         s32 offset = oldLink * 4;
         s32 *links = state->links, *entry, *oldEntry = (s32 *)((u8 *)links + offset);
 
-        path = g_route_path_table[*oldEntry];
+        path = (L04_Route *)g_paths_l04[*oldEntry];
         start = *point - 5;
         if (start < 0) {
             start = 0;
-            n = FloatToInt(path->points[1][3]);
+            n = FloatToInt(path->points[1].w);
             n -= 5;
             if (n < 0) {
                 if (!wrap)
@@ -200,7 +185,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                     if (j >= count)
                         j -= count;
                 }
-                FastVecSub(delta, object->position, base->points[j]);
+                FastVecSub(delta, object->position, &base->points[j]);
                 dist = vector_length_sq(delta);
                 if (dist < best) {
                     best = dist;
@@ -213,11 +198,11 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                     entry = branches + l;
                     if (*entry == -1 || l == oldLink)
                         continue;
-                    other = g_route_path_table[*entry];
-                    if (FloatToInt(other->points[1][3]) != j)
+                    other = (L04_Route *)g_paths_l04[*entry];
+                    if (FloatToInt(other->points[1].w) != j)
                         continue;
                     for (k = 0; k < 5; k++) {
-                        FastVecSub(delta, object->position, other->points[k]);
+                        FastVecSub(delta, object->position, &other->points[k]);
                         dist = vector_length_sq(delta);
                         if (dist < best) {
                             best = dist;
@@ -231,14 +216,14 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
             s32 l;
             s32 *nextLinks;
 
-            n = FloatToInt(path->points[2][3]) - 5;
+            n = FloatToInt(path->points[2].w) - 5;
             nextLinks = state->nextLinks;
             entry = nextLinks + oldLink;
             l = *entry;
             if (l != -1) {
                 s32 *nextEntry = links + l;
 
-                other = g_route_path_table[*nextEntry];
+                other = (L04_Route *)g_paths_l04[*nextEntry];
             } else {
                 other = base;
             }
@@ -256,7 +241,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
                     if (j >= count)
                         j -= count;
                 }
-                FastVecSub(delta, object->position, other->points[j]);
+                FastVecSub(delta, object->position, &other->points[j]);
                 dist = vector_length_sq(delta);
                 if (dist < best) {
                     best = dist;
@@ -274,7 +259,7 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
             index = start + n;
             if (index >= base->count)
                 break;
-            FastVecSub(delta, object->position, path->points[index]);
+            FastVecSub(delta, object->position, &path->points[index]);
             dist = vector_length_sq(delta);
             if (dist < best) {
                 best = dist;
@@ -284,14 +269,14 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
         }
     }
 
-    return ProjectLinkedRouteDistance(object, state, *link, *point, wrap, object->oclass == 0xBBC /* moby class 3004 */);
+    return ProjectLinkedRouteDistance(object, state, *link, *point, wrap, object->oclass == MOBY_CLASS_HOVERBIKE_RACE);
 }
 
 /* Scans the 0x20 slots at +0x110 of the state block for the first whose stored id the
    matcher accepts, and records its index in +0x270. */
 void racer_find_zone_slot(Moby *moby) {
     HoverbikeRacerVars *vars = moby->pvars;
-    s32 *slot = (s32 *)vars->pad_110;
+    s32 *slot = vars->pad_110;
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
@@ -318,7 +303,7 @@ typedef struct RankState {
     u8 pad238[0x244 - 0x238];
     s32 f244;
 } RankState;
-extern Moby *g_moby_l04_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 
 /* Restarts EE timer 0 (T0_MODE = 0x81, T0_COUNT = 0), recomputes the route progress of every
    racer listed in the 21 slots at +0x1E4 of the object's state, bubble-sorts the active ones
@@ -341,10 +326,10 @@ void UpdateRacerRanks(Moby *object) {
     slot = state->slots_1E4;
     for (k = 0; k < 21; k++, slot++) {
         if (*slot != -1) {
-            obj = &g_moby_l04_pool[*slot];
+            obj = &g_moby_pool_start_l04[*slot];
             p = obj->pvars;
             p->progress = UpdateNearestRoutePoint(obj, state, &p->f120, &p->f124, p->lap, p->f244);
-            if (g_moby_l04_pool[*slot].state == 2) {
+            if (g_moby_pool_start_l04[*slot].state == 2) {
                 *out++ = obj;
                 count++;
             }
@@ -367,7 +352,6 @@ void UpdateRacerRanks(Moby *object) {
     }
 }
 
-
 float FastCos(float);
 float FastSin(float);
 float FastAddRotations(float, float);
@@ -385,7 +369,6 @@ void math_step_angle_offset(Moby *moby, HoverbikeRacerVars *vars, float angleSte
     moby->rot[0] = (float) (moby->rot[0] + stepX);
     moby->rot[1] = newY;
 }
-
 
 /* trail_update_active_entries is a near miss: nonmatching/levels/func_L04_00415E28.c */
 
@@ -412,7 +395,6 @@ typedef struct {
     u8 *owner;
     u8 pad14C[0x150 - 0x14C];
 } L04_5EE8Bolt;
-
 
 /* Starts a new trail in the first free one of the 140 trail slots and ties it to the owner. */
 void racer_start_trail(Moby *owner, f32 *pos, f32 *to, f32 *from)

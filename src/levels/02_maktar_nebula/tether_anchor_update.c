@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -37,7 +38,7 @@ void tether_anchor_update(Moby *actor) {
         brightness = FloatToInt((FastSin(vars->angle) * 4.0f - 3.0f) * 208.0f);
         if (brightness > 208) brightness = 208;
         else if (brightness < 80) brightness = 80;
-        if (g_hero.ground_moby != 0 && g_hero.ground_moby->oclass == 0xA61 /* moby class 2657 */ && brightness >= 101) {
+        if (g_hero.ground_moby != 0 && g_hero.ground_moby->oclass == MOBY_CLASS_PROGRESS_PICKUP && brightness >= 101) {
             part_spawn_object_following_effect(&offset, actor, 0x20000012, 315000.0f, -1, 0, 0.0f, 15, 0, -1);
             part_spawn_object_following_effect(&offset, actor, 0x20000012, 315000.0f, -1, 1, 0.0f, 15, 0, -1);
         }
@@ -66,7 +67,7 @@ void tether_anchor_update(Moby *actor) {
             }
         }
         direction = -1.0f;
-        if (actor->oclass == 0xAAC /* moby class 2732 */) direction = 1.0f;
+        if (actor->oclass == MOBY_CLASS_TETHER_ANCHOR) direction = 1.0f;
         vec_scale_to_length(actor->position, actor->rot_rows, direction * vars->position);
         FastVecAdd(actor->position, actor->position, vars);
         break;

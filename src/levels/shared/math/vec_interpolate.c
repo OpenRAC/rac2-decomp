@@ -13,8 +13,8 @@ void vec_interpolate(float t, Vec4f *result, Vec4f *from, Vec4f *to)
     } else if (t == 1.0f) {
         vec_copy(result, to);
     } else {
-        FastVecSub((char *)&offset, (char *)to, (char *)from);
+        FastVecSub((char *)&offset, to, from);
         FastVecScale((char *)&offset, (char *)&offset, t);
-        FastVecAdd((char *)result, (char *)from, (char *)&offset);
+        FastVecAdd(result, from, (char *)&offset);
     }
 }

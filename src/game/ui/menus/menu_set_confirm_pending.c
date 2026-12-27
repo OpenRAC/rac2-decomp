@@ -3,7 +3,6 @@
 #include "structs.h"
 
    /* current buffer */
-extern short r1_D_0015EDC4;
 extern void menu_set_confirm_pending(void);
 extern int g_menu_confirm_pending __attribute__((sda));
 
@@ -11,7 +10,6 @@ extern int g_menu_confirm_pending __attribute__((sda));
 void menu_set_confirm_pending(void) {
     g_menu_confirm_pending = 1;
 }
-
 
 /* Clears the confirmation-pending flag. */
 void menu_clear_confirm_pending(void) {

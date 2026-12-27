@@ -4,6 +4,7 @@
  * owner ruling of 13 November 2026.
  */
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -47,7 +48,7 @@ void moby_update_sway_pal(Moby *self, Sway *sway, float *target)
     float moved[4];
     float shift[4];
     float step[4];
-    char *body;
+    MobyRide *body;
     float roll;
     int i;
     int kick_axis;
@@ -63,7 +64,7 @@ void moby_update_sway_pal(Moby *self, Sway *sway, float *target)
     FastVecSub(delta, target, self->position);
     goto active;
 player_delta:
-    FastVecSub(delta, (VecQuad *)g_hero.motion.pos, self->position);
+    FastVecSub(delta, g_hero.motion.pos, self->position);
 active:
     vec_transform_by_object_or_given(self, delta, delta, 0);
     FastVecSub(delta, delta, &sway->offset);
@@ -114,7 +115,7 @@ update:
         roll = -sway->limit[2];
     gravity_offset_object_position(self, self->position, self->position, roll);
     body = moby_get_ride(self);
-    if (body != 0) {
+    if ((char *)body != 0) {
         FastVecSub(step, self->position, old_position);
         moby_ride_from_poses(body, step, old_rotation, self->rot);
     }

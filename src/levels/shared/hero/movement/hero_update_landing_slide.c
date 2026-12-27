@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "enums/hero_state.h"
 #include "structs/pad.h"
@@ -9,17 +10,10 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 
-
-#ifndef RAC2_T_RES_F458C670E
-#define RAC2_T_RES_F458C670E
-#endif
-
-
 typedef struct S {
     char pad[52];
     unsigned short flags;
 } S;
-
 
 /* Walks the resident player block: when the player is moving, has a short range and a
  * small health, the state word selects a new sub-state. The sub-state then drives a turn
@@ -112,7 +106,6 @@ int hero_classify_input_direction(void)
 
 /* hero_find_active_swingshot_node is built in its dedicated G8/copy-profile unit. */
 
-
 /* Picks the variant of the shared loader the current game state selects. */
 void hero_start_loader_state(int useAlternate)
 {
@@ -127,7 +120,6 @@ void hero_start_loader_state(int useAlternate)
         break;
     }
 }
-
 
 /* Gates the level transition on the shared block: the state word must be 0, 2 or 3, the byte at
  * +0x22B8 non-zero, the counter at +0x1D8 below 6 and the timer at +0x24B8 below 0.7. */
@@ -207,11 +199,9 @@ void hero_update_height_offset(void)
         + g_hero.surface_bob;
 }
 
-
 extern int hero_get_step_offset_from_direction(void);
 
 extern int pad_presses_within_frames(int, int, int, int);
-
 
 /* Looks the object up in the shared table and stops when the lookup fails; otherwise the state
  * machine's offset advances the object and a second lookup asks for a transition when it
@@ -250,13 +240,13 @@ int hero_try_start_move_from_buffer(int slot, int allowFallback)
 /* On a byte-addressable root base: if the word at +6228 is set, calls a helper with it and clears it, then clears bits 0 and 6 of the 16-bit field at +52 of each object pointed to by the base words at +4880 and +4884. */
 void hero_clear_target_flags(void)
 {
-    int heldHandle;
-    S *firstTarget;
-    S *secondTarget;
+    Moby *heldHandle;
+    Moby *firstTarget;
+    Moby *secondTarget;
 
-    heldHandle = (int)g_hero.fidget_moby;
+    heldHandle = g_hero.fidget_moby;
     if (heldHandle != 0) {
-        DeleteMoby(heldHandle);
+        DeleteMoby((int)heldHandle);
         g_hero.fidget_moby = 0;
     }
     firstTarget = g_hero.items[3].moby;

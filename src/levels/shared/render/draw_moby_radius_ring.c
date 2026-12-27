@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "structs/world_quad.h"
+#include "pvars/radius_ring.h"
 
 extern int g_ring_tex_flags_table[4] __attribute__((sda));
 extern int g_ring_texture __attribute__((sda));
@@ -20,7 +21,7 @@ void DrawMobyRadiusRing(void *opaque) {
     int uvIndex;
     WorldQuad packet;
     float matrix[16] __attribute__((aligned(16)));
-    char *private = object->pvars;
+    RadiusRingVars *private = object->pvars;
     float thickness;
     float radius;
     float fade;
@@ -39,7 +40,7 @@ void DrawMobyRadiusRing(void *opaque) {
         state |= (long long)g_ring_tex_flags_table[3] << 6;
         packet.alpha = state | 0x8000000000ULL;
     }
-    packet.tex1 = 0xFF9000000260ULL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_REPEAT;
     for (uvIndex = 0; uvIndex < 4; uvIndex++) {
         packet.uv[uvIndex][0] = g_ring_uv_table[uvIndex][0];
@@ -48,7 +49,7 @@ void DrawMobyRadiusRing(void *opaque) {
     }
     thickness = 0.1f;
     {
-        float delta = *(float *)(private + 0x34);
+        float delta = private->radius;
         float maximum = 1.15f;
         if (delta < maximum) {
             radius = delta;
@@ -68,8 +69,8 @@ void DrawMobyRadiusRing(void *opaque) {
         vertex = packet.corners;
         for (; j < 4; j++, vertex++) {
             angle = (float)(i + j / 2) * 0.19637252f - 3.14159f;
-            vertex->x = FastCos(angle) * *(float *)(private + 0x34);
-            vertex->y = FastSin(angle) * *(float *)(private + 0x34);
+            vertex->x = FastCos(angle) * private->radius;
+            vertex->y = FastSin(angle) * private->radius;
             vertex->z = 0.0f;
             vertex->z = (j & 1) ? g_ring_vertex_z + thickness : g_ring_vertex_z - thickness;
             vertex->w = 1.0f;

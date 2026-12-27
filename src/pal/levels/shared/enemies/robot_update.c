@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/path.h"
 #include "pal_frames.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
@@ -78,7 +80,7 @@ typedef struct RobotL02UpdateVars {
 
 
 extern int g_current_game_mode MACRO_ADDR;
-extern u32 g_path_table[];
+extern LevelPath *g_paths[];
 extern char g_str_robot_debug[];
 
 extern int group_enemy_init_update_pal(char *);
@@ -123,12 +125,12 @@ void robot_l02_update_pal(Moby *self)
         self->flags &= ~MOBY_IS_TARGET;
         self->collision = 0;
         if (vars->entries != 0 && vars->unk_2A4 != 0) {
-            *(u16 *)(((char *)vars->unk_2A4) + 0x34) |= 0x41;
-            *(u16 *)(((char *)vars->unk_2A4) + 0x34) &= ~0x1000;
-            *(int *)(((char *)vars->unk_2A4) + 0x98) = 0;
-            *(u16 *)(((char *)vars->entries) + 0x34) |= 0x41;
-            *(u16 *)(((char *)vars->entries) + 0x34) &= ~0x1000;
-            *(int *)(((char *)vars->entries) + 0x98) = 0;
+            *(u16 *)((vars->unk_2A4) + 0x34) |= 0x41;
+            *(u16 *)((vars->unk_2A4) + 0x34) &= ~0x1000;
+            *(int *)((vars->unk_2A4) + 0x98) = 0;
+            *(u16 *)((vars->entries) + 0x34) |= 0x41;
+            *(u16 *)((vars->entries) + 0x34) &= ~0x1000;
+            *(int *)((vars->entries) + 0x98) = 0;
         }
         return;
     }
@@ -137,12 +139,12 @@ void robot_l02_update_pal(Moby *self)
     self->flags |= MOBY_IS_TARGET;
     self->collision = self->pclass->collision;
     if (vars->entries != 0 && vars->unk_2A4 != 0) {
-        *(u16 *)(((char *)vars->unk_2A4) + 0x34) &= ~0x41;
-        *(u16 *)(((char *)vars->unk_2A4) + 0x34) |= 0x1000;
-        *(int *)(((char *)vars->unk_2A4) + 0x98) = *(int *)(*(char **)(((char *)vars->unk_2A4) + 0x24) + 0x10);
-        *(u16 *)(((char *)vars->entries) + 0x34) &= ~0x41;
-        *(u16 *)(((char *)vars->entries) + 0x34) |= 0x1000;
-        *(int *)(((char *)vars->entries) + 0x98) = *(int *)(*(char **)(((char *)vars->entries) + 0x24) + 0x10);
+        *(u16 *)((vars->unk_2A4) + 0x34) &= ~0x41;
+        *(u16 *)((vars->unk_2A4) + 0x34) |= 0x1000;
+        *(int *)((vars->unk_2A4) + 0x98) = *(int *)(*(char **)((vars->unk_2A4) + 0x24) + 0x10);
+        *(u16 *)((vars->entries) + 0x34) &= ~0x41;
+        *(u16 *)((vars->entries) + 0x34) |= 0x1000;
+        *(int *)((vars->entries) + 0x98) = *(int *)(*(char **)((vars->entries) + 0x24) + 0x10);
     }
 
     switch (self->behavior) {
@@ -165,7 +167,7 @@ void robot_l02_update_pal(Moby *self)
                         anim_start_blended_pal(self, 0x1A, 0, 3);
                 }
             }
-        } else if (vec_distance_xy(self->position, ((char *)vars->target) + 0x10) <= 3.4f) {
+        } else if (vec_distance_xy(self->position, (vars->target) + 0x10) <= 3.4f) {
             moby_set_state(self, 0xB, 4);
             if (self->seq == 0) {
                 if (self->next_seq != 1)
@@ -183,7 +185,7 @@ void robot_l02_update_pal(Moby *self)
         }
         break;
     case 2: {
-        Moby *hit;
+        Impact *hit;
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         self->collision = 0;
@@ -202,9 +204,9 @@ void robot_l02_update_pal(Moby *self)
             vars->unk_2E4 = 1;
         }
         hit = moby_get_hit(vars->child, 0x10000, 0);
-        if (hit != 0 && vars->unk_26 <= 0) {
-            vars->unk_20 -= hit->scale;
-            *(u8 *)(((char *)vars->child) + 0xA8) = 0xFF;
+        if ((Moby *)hit != 0 && vars->unk_26 <= 0) {
+            vars->unk_20 -= hit->damage;
+            *(u8 *)((vars->child) + 0xA8) = 0xFF;
             vars->unk_26 = 0xC;
             if (vars->unk_2E4 == 0) {
                 moby_set_state(self, 5, -1);
@@ -215,7 +217,7 @@ void robot_l02_update_pal(Moby *self)
             if (vars->unk_20 <= 0.0f)
                 moby_set_state(self, 0xF, 5);
         }
-        qcopy(((char *)vars->child) + 0x10, self->position);
+        qcopy((vars->child) + 0x10, self->position);
         break;
     }
     case 3:
@@ -496,10 +498,10 @@ void robot_l02_update_pal(Moby *self)
         break;
     case 12:
         if (vars->unk_2F8 != -1) {
-            if (path_follow_nodes_pal(self, g_path_table[vars->unk_2F8]) != 0
-                || vec_distance_xy(self->position, ((char *)vars->target) + 0x10) <= 3.4f)
+            if (path_follow_nodes_pal(self, (u32)g_paths[vars->unk_2F8]) != 0
+                || vec_distance_xy(self->position, (vars->target) + 0x10) <= 3.4f)
                 vars->unk_2F8 = -1;
-        } else if (vec_distance_xy(self->position, ((char *)vars->target) + 0x10) < 2.8f
+        } else if (vec_distance_xy(self->position, (vars->target) + 0x10) < 2.8f
                    && FastDiffRots(self->rot[2],
                                     fast_arc_tan(vars->unk_230 - self->position[0],
                                                   vars->unk_234 - self->position[1])) < 0.20943953f) {
@@ -511,7 +513,7 @@ void robot_l02_update_pal(Moby *self)
                     anim_start_blended_pal(self, 0x10, 0, 5);
             }
             vars->unk_2B0 = 0;
-        } else if (vec_distance_xy(self->position, ((char *)vars->target) + 0x10) > 2.8f) {
+        } else if (vec_distance_xy(self->position, (vars->target) + 0x10) > 2.8f) {
             moby_turn_toward_target_and_step_pal(self, &vars->unk_230, vars->unk_284);
         } else {
             char *target = vars->target;
@@ -519,7 +521,7 @@ void robot_l02_update_pal(Moby *self)
                           fast_arc_tan(*(float *)(target + 0x10) - self->position[0],
                                         *(float *)(target + 0x14) - self->position[1]));
         }
-        if (vec_distance_xy(self->position, ((char *)vars->target) + 0x10) > 5.0f && self->seq == 8) {
+        if (vec_distance_xy(self->position, (vars->target) + 0x10) > 5.0f && self->seq == 8) {
             if (self->next_seq != 0xB)
                 anim_start_blended_pal(self, 0xB, 0, 3);
             moby_set_controller_speed_limits(self, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
@@ -533,7 +535,7 @@ void robot_l02_update_pal(Moby *self)
                 moby_set_state(self, 0xE, -1);
                 if (self->next_seq != 0x11)
                     anim_start_blended_pal(self, 0x11, 0, 6);
-            } else if (vec_distance_xy(self->position, ((char *)vars->target) + 0x10) > 4.0f) {
+            } else if (vec_distance_xy(self->position, (vars->target) + 0x10) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
                 moby_set_state(self, 0xC, -1);
                 if (self->next_seq != 0xB)
@@ -565,7 +567,7 @@ void robot_l02_update_pal(Moby *self)
     case 14: {
         float frame;
         if (self->anim_flags & MOBY_ANIM_ENDED) {
-            if (vec_distance_xy(self->position, ((char *)vars->target) + 0x10) > 4.0f) {
+            if (vec_distance_xy(self->position, (vars->target) + 0x10) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
                 moby_set_state(self, 0xC, -1);
                 if (self->next_seq != 0xB)

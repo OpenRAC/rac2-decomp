@@ -1,10 +1,13 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 /* group_enemy_init_update_pal, the PAL copy of group_enemy_init_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename SetDeathBits becomes SetDeathBits_pal. */
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 extern void anim_start_blended_pal(void *,int,int,int);
@@ -14,11 +17,11 @@ extern int weapon_select_aim_target(void *,int,void *,float,float,int);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
 extern void SetDeathBits_pal(void *,int,int);
 extern void enemy_destroy_child_cleanup_b(void *);
-extern float g_coll_ground_height NOT_SDA;
+extern CollisionHit g_collision_hit NOT_SDA;
 extern int g_moby_group_count MACRO_ADDR;
-extern char *g_moby_pool_start MACRO_ADDR;
-extern char *g_vec_record_table MACRO_ADDR;
-extern char g_camera_eye_state[];
+extern Moby *g_moby_pool_start MACRO_ADDR;
+extern char *g_cuboids MACRO_ADDR;
+extern CameraSystem g_camera;
 extern unsigned short *g_moby_group_lists[];
 /* Sets up the object on its first frame, then every frame handles being hit, alerting group members and falling out of the world. Returns 1 when the object has been removed or finished (PAL: 50 Hz timings). */
 int group_enemy_init_update_pal(Moby *self)
@@ -57,7 +60,7 @@ int group_enemy_init_update_pal(Moby *self)
         moby_transform_joint_to_world(self,3,data->drop_position);
         data->drop_position[2]+=20.0f;
         moby_transform_joint_to_world(self,3,data->body_position);
-        if(CollLine(data->body_position,data->drop_position,0,self,0)) data->drop_position[2]=g_coll_ground_height;
+        if(CollLine(data->body_position,data->drop_position,0,self,0)) data->drop_position[2]=g_collision_hit.point.f[2];
         if(!data->starts_high && data->drop_point==-1) {
             self->position[2]=coll_probe_ground_height_below(self->position,0,0.5f);
             moby_set_state(self,1,0);
@@ -71,23 +74,23 @@ int group_enemy_init_update_pal(Moby *self)
             if(self->next_seq!=12) anim_start_blended_pal(self,12,0,0);
             self->collision=0; data->info.aim_height=2.5f;
             data->hit_box=CreateMoby(0xAB7);
-            if(!(char *)data->hit_box) return 1;
+            if(!data->hit_box) return 1;
             data->hit_box->update_dist=self->update_dist;
             data->hit_box->draw_dist=(unsigned short)self->draw_dist;
             data->hit_box->in_view=1;
             data->hit_box->light=(long long)self->light;
             data->hit_box->flags|=0x41;
             qcopy_nc(data->hit_box->position,self->position);
-            refresh_moby_spatial_bounds((char *)data->hit_box);
+            refresh_moby_spatial_bounds(data->hit_box);
         }
         if(data->drop_point!=-1) {
             moby_set_state(self,2,0);
-            qcopy(data->drop_position,g_vec_record_table+(data->drop_point<<7)+0x30);
+            qcopy(data->drop_position,g_cuboids+(data->drop_point<<7)+0x30);
             self->update_dist=128;
         }
         enemy_spawn_child_parts(self,data->blades,0,2);
     }
-    if(self->in_view && fast_vec_dist(self->position,g_camera_eye_state)<24.0f) {
+    if(self->in_view && fast_vec_dist(self->position,(char *)g_camera.pos)<24.0f) {
         moby_update_ground_check(self); self->shadow_range=22;
     }
     changed=0; if(data->info.morph==2) changed=1;
@@ -100,11 +103,11 @@ int group_enemy_init_update_pal(Moby *self)
         if((result==4 || result==5 || changed) && self->group<=g_moby_group_count && moby_count_group_not_in_state(self->group,-1)>=2) {
             list=g_moby_group_lists[self->group];
             for (;;) {
-                peer=g_moby_pool_start+((*list&0x7FFF)<<8);
-                if (peer->oclass==0xB0A) {
+                peer=&g_moby_pool_start[*list&0x7FFF];
+                if (peer->oclass==MOBY_CLASS_FLYING_ENEMY) {
                     pd=peer->pvars;
                     if (!*(int *)(pd + 0x294)) { *(int *)(pd + 0x294)=1; break; }
-                } else if (peer->oclass==0xB0B) {
+                } else if (peer->oclass==MOBY_CLASS_ROBOT) {
                     pd=peer->pvars;
                     if (!*(int *)(pd + 0x294)) { *(int *)(pd + 0x294)=1; goto done1; }
                 }
@@ -119,11 +122,11 @@ int group_enemy_init_update_pal(Moby *self)
         if(moby_count_group_not_in_state(self->group,-1)>=2) {
             list=g_moby_group_lists[self->group];
             for (;;) {
-                peer=g_moby_pool_start+((*list&0x7FFF)<<8);
-                if (peer->oclass==0xB0A) {
+                peer=&g_moby_pool_start[*list&0x7FFF];
+                if (peer->oclass==MOBY_CLASS_FLYING_ENEMY) {
                     pd=peer->pvars;
                     if (!*(int *)(pd + 0x294)) { *(int *)(pd + 0x294)=1; break; }
-                } else if (peer->oclass==0xB0B) {
+                } else if (peer->oclass==MOBY_CLASS_ROBOT) {
                     pd=peer->pvars;
                     if (!*(int *)(pd + 0x294)) { *(int *)(pd + 0x294)=1; goto done2; }
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/grouped_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,7 +20,7 @@ void grouped_object_update_by_state(Moby *moby)
 {
     GroupedObjectVars *vars;
     Moby *player = g_hero.ship_moby;
-    if (player && player->oclass == 0x45 &&
+    if (player && player->oclass == MOBY_CLASS_FIGHTER_JET &&
         (unsigned char)(char)player->state != MOBY_FREE && (unsigned char)(char)player->state != MOBY_DELETED &&
         g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;

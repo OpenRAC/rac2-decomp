@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -10,10 +11,10 @@
 #include "globals/target_slot_entry.h"
 
 typedef struct __attribute__((packed)) { u64 fields[6]; } AnimationParameters;
-extern TargetSlotEntry g_target_slot_table[];
-extern char g_camera_l09_position[];
+extern TargetSlotEntry g_impact_queue_l09[];
+extern CameraSystem g_camera_l09;
 extern int g_current_map_index MACRO_ADDR;
-extern u8 *g_moby_record_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l09 __attribute__((sda));
 extern int g_release_busy_flag __attribute__((sda));
 extern int math_random_int_below(int),weapon_select_aim_target(void *,int,void *,int,float,float);
 extern void trooper_legs_init(void *),enemy_apply_stored_values_helper(void *);
@@ -32,7 +33,7 @@ void trooper_legs_update_frame_pal(Moby *object)
     u8 **effects;
     int before, result, i, remove = 0;
     if (object->behavior == TROOPER_STARTS) trooper_legs_init(object);
-    if (object->in_view && fast_vec_dist(object->position, g_camera_l09_position) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_camera_l09.pos) < 24.0f) {
         moby_update_ground_check(object); object->shadow_range = 22;
     }
     if (object->hit_slot == MOBY_NO_HIT) {
@@ -40,7 +41,7 @@ void trooper_legs_update_frame_pal(Moby *object)
         if (child && child->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO && child->state != MOBY_FREE && child->state != MOBY_DELETED) {
             if (child->hit_slot != MOBY_NO_HIT) {
                 int index = child->hit_slot;
-                TargetSlotEntry *slots = g_target_slot_table;
+                TargetSlotEntry *slots = g_impact_queue_l09;
                 if (slots[index].owner == child) {
                     object->hit_slot = index;
                     slots[object->hit_slot].owner = object;
@@ -51,7 +52,7 @@ void trooper_legs_update_frame_pal(Moby *object)
     before = object->state;
     result = moby_apply_damage_to_object(object, &state->reaction, 0);
     if (g_current_map_index == LEVEL_DOBBO && state->reaction.attacker_slot != -1) {
-        if (!moby_is_hero_or_special(g_moby_record_table + (state->reaction.attacker_slot << 8))) g_release_busy_flag = 0;
+        if (!moby_is_hero_or_special(&g_moby_pool_start_l09[state->reaction.attacker_slot])) g_release_busy_flag = 0;
         state->reaction.attacker_slot = -1;
     }
     if (result) {

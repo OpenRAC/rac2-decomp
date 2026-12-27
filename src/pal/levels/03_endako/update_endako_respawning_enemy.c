@@ -1,6 +1,10 @@
+#include "names.h"
+#include "structs/cuboid.h"
 /* UpdateEndakoRespawningEnemy_pal, the PAL copy of UpdateEndakoRespawningEnemy: the same C, where frame counts become 5/6 of
    their value and the 0.1 vector scale becomes 0.12 for 50 Hz. */
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "pvars/endako_respawning_enemy.h"
@@ -20,18 +24,18 @@ extern float g_sweeper_bot_speed_slow SDATA(D_L03_001B1BA0) __attribute__((sda))
 extern float g_sweeper_bot_idle_scale SDATA(D_L03_001B1B90) __attribute__((sda));
 extern float g_sweeper_bot_turn_range SDATA(D_L03_001B1B98) __attribute__((sda));
 extern float g_sweeper_bot_local_offset[4] SDATA(D_L03_001B1BB0) __attribute__((sda));
-extern u8 g_camera_pose_buffer[];
-extern u8 g_effect_descriptor_default[] NOT_SDA __attribute__((sda));
+extern CameraSystem g_camera_l03;
+extern Vec4 g_zero_vector_l03 NOT_SDA __attribute__((sda));
 /* Two bounds of the spin-angle range, with an absolute view of its upper bound. */
 extern float g_sweeper_bot_turn_range_abs[] __asm__("D_L03_001B1B98") __attribute__((sda));
 extern int g_bot_hit_count;
-extern int g_bot_hit_flag[] __attribute__((sda));
+extern int g_scene_trigger_flag_l03[] __attribute__((sda));
 /* The 32 skill-point flags scanned by save_count_nonzero_flags. */
 extern u8 g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
 /* The same path-table pointer is read absolutely and through GP. */
-extern u8 *g_linked_effect_records[] __attribute__((sda));
+extern Cuboid *g_cuboids_l03[] __attribute__((sda));
 extern u8 *g_linked_effect_records_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
-extern u8 *g_collision_hit_result NOT_SDA;
+extern CollisionHit g_collision_hit_l03 NOT_SDA;
 extern void sweeper_bot_update_core_pal(void *);
 extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
@@ -62,7 +66,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
     switch(moby->behavior) {
     case 0:
         if(state->cuboid_index!=-1) {
-            hit=IsPointInCuboid(g_camera_pose_buffer,state->cuboid_index);
+            hit=IsPointInCuboid((unsigned char *)g_camera_l03.pos,state->cuboid_index);
             if(!hit) { moby->in_view=0; moby->flags|=1; return; }
             moby->in_view=1; moby->flags&=0xfffe;
         }
@@ -99,11 +103,11 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
             FastVecSub(&vec_b,moby->position,g_hero.motion.pos);
             vec_b.f[2]=0;
             vec_scale_to_length(&vec_b,&vec_b,PAL_SPEED(0.1f));
-            part_spawn_masked_debris_pal(moby,31,g_effect_descriptor_default,3.0f,6.0f,3.0f,6.0f,255);
+            part_spawn_masked_debris_pal(moby,31,&g_zero_vector_l03,3.0f,6.0f,3.0f,6.0f,255);
             if(g_hero.state.current==HERO_STATE_RIDE) {
                 g_bot_hit_count=g_bot_hit_count+1;
                 if(g_bot_hit_count>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
-                    g_item_enabled_flags[ITEM_PLASMA_COIL]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(0x1233,-1); g_bot_hit_flag[0]=1;
+                    g_item_enabled_flags[ITEM_PLASMA_COIL]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(0x1233,-1); g_scene_trigger_flag_l03[0]=1;
                 }
             }
             SetDeathBits_pal(moby,0,3);
@@ -118,7 +122,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
     }
     switch(moby->state) {
     case 1:
-        if(moby->in_view && moby->state_time>8 && vec_distance_xy(moby->position,g_camera_pose_buffer)<50.0f) {
+        if(moby->in_view && moby->state_time>8 && vec_distance_xy(moby->position,(unsigned char *)g_camera_l03.pos)<50.0f) {
             speed=math_random_float_range(2.0f,5.0f); angle=math_random_angle();
             state->velocity_x=FastCos(angle)*speed;
             state->velocity_y=FastSin(angle)*speed; state->velocity_z=0;
@@ -203,13 +207,13 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
                 vec_a.f[2]=coll_probe_ground_height_below(&vec_a,0,0.5f); qcopy(&vec_b,&vec_a);
                 vec_b.f[2]+=state->move.radius+0.1f;
                 coll_test_point(&vec_b,0,moby,state->move.radius);
-                if(!g_collision_hit_result || *(s16 *)((u8 *)g_collision_hit_result + 0xaa)!=MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
+                if(!(u8 *)g_collision_hit_l03.moby || *(s16 *)((u8 *)(u8 *)g_collision_hit_l03.moby + 0xaa)!=MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
                     moby_set_flag_bit(moby,0); state->move.area_path=-1; sweeper_bot_reset_delays_pal(moby);moby_set_state(moby,9,-1);
                     moby->flags=(moby->flags&0xffbe)|0x1000; moby->collision=moby->pclass->collision;
                     if(moby->next_seq)anim_start_blended_pal(moby,0,0,0);
                     state->reaction.flags=0;
                     coll_sweep_from_object(moby,&vec_b,0x10001,0,1,0,state->move.radius,2.0f,1.0f);
-                    moby_fuse_linked_objects(moby,&vec_a,g_linked_effect_records[0]+state->home_cuboid*128+0x70,0,0);
+                    moby_fuse_linked_objects(moby,&vec_a,g_cuboids_l03[0][state->home_cuboid].rotation,0,0);
                 } else {state->timer_2D8=PAL_FRAMES(math_random_int_range(10,20));}
             } else if(vec_distance_xy(g_hero.motion.pos,state->home)>5.0f) {
                 moby_set_flag_bit(moby,0);sweeper_bot_reset_delays_pal(moby); state->reaction.flags=0;state->info.health=(float)state->info.max_health;
@@ -224,7 +228,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
     case 9:
         if(!state->has_noticed) {PlayMobySound(3,0,moby);state->has_noticed=1;}
         vec_a.q=0;vec_a.f[0]=6.0f;vec_a.f[3]=1.0f;
-        transform_vector(&vec_a,&vec_a,g_linked_effect_records[0]+state->home_cuboid*128);
+        transform_vector(&vec_a,&vec_a,&g_cuboids_l03[0][state->home_cuboid]);
         moby_l01_turn_toward_target_pal(moby,&vec_a);
         if(path_check_point_reached(moby)) {state->move.area_path=state->path;moby_set_state(moby,5,2);}
         break;

@@ -81,9 +81,9 @@ typedef struct {
     u16 halfheight;
 } Box;
 
-extern int g_surface_box_count;
+extern int g_ripple_surface_count;
 extern Box *g_surface_box_table;
-extern SurfaceHeightTiles *g_surface_height_tiles;
+extern SurfaceHeightTiles *g_ripple_surfaces;
 extern float g_disturb_grid_params;
 extern float g_surface_box_origin_y;
 extern float g_surface_box_cell_x;
@@ -102,11 +102,11 @@ int coll_find_surface_box_at_point(float x, float y, float z) {
     Box *box = (Box *)g_surface_box_table;
     int i;
 
-    for (i = 0; i < g_surface_box_count; i++, box++) {
+    for (i = 0; i < g_ripple_surface_count; i++, box++) {
         if (px >= box->x && py >= box->y && pz >= box->z &&
             px < box->x + box->halfwidth && py < box->y + box->halfheight &&
             pz < box->z + 0x800) {
-            SurfaceHeightTiles *record = g_surface_height_tiles + i;
+            SurfaceHeightTiles *record = g_ripple_surfaces + i;
             int column = FloatToInt((x - (record->x + g_disturb_grid_params)) / g_surface_box_cell_x);
             int row = FloatToInt((y - (record->y + g_surface_box_origin_y)) / g_surface_box_cell_y);
             unsigned int mask = 1 << (((column >> 2) & 3) | (row & 0xC));

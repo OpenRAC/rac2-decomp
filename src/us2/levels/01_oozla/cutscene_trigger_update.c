@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
 #include "units.h"
-#include "pvars/swamp_monster_arm.h"
-#include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -17,18 +17,18 @@
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 
 
-extern u8 *g_moby_l01_table __attribute__((sda));
+extern u8 *g_moby_pool_start_l01 __attribute__((sda));
 
 
 /* cutscene_trigger_update: scalar `sda` declarations under -G0 give retail's absolute accesses and
    its $gp loads in delay slots. */
 extern u8 g_swamp_cutscene_flag __attribute__((sda));
 extern u8 g_subtitle_history[];
-extern u8 g_cutscene_vars[];
-extern u8 *g_swamp_patrol_positions __attribute__((sda));
-extern int g_hero_l01_control_mode __attribute__((sda));
+extern RequestQueue g_request_queue_l01;
+extern Cuboid *g_cuboids_l01 __attribute__((sda));
+extern int g_current_game_mode_l01 __attribute__((sda));
 extern int g_cutscene_flag __attribute__((sda));
-extern float g_hero_l01_reach_timer_b __attribute__((sda));
+extern float g_black_fade_l01 __attribute__((sda));
 extern u32 g_frame_counter __attribute__((sda));
 extern void part_spawn_sparkles_and_glow_rings(void *);
 extern void value_set_entry_by_index_us2(int, int);
@@ -46,7 +46,7 @@ extern int subtitle_request_voice_line_us2(int, int);
 /* Releases the three sub-objects at 0xBC, 0xB4 and 0x26, first bumping the counter at 0x96. */
 /* The group count and the entity base, read as bare symbols (`sda` arrays of unknown size: the
    assembler makes the loads $gp ones in a branch delay slot); the base takes a second name
-   because g_moby_l01_table is declared above with its pointer type. */
+   because g_moby_pool_start_l01 is declared above with its pointer type. */
 
 
 /* While the owner's kind (+0x95) is 5 or 6 and its timer (+0x20) is positive, finds the entity
@@ -69,7 +69,8 @@ extern int subtitle_request_voice_line_us2(int, int);
 /* Cutscene trigger. When the hero walks into its zone it plays a movie, runs the level event and removes itself. */
 void cutscene_trigger_update_us2(Moby *moby)
 {
-    u8 *vars = moby->pvars, *anchor;
+    u8 *vars = moby->pvars;
+    Cuboid *anchor;
     int screen_mode;
 
     switch (moby->state) {
@@ -85,7 +86,7 @@ void cutscene_trigger_update_us2(Moby *moby)
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], DEG_PER_SEC(270));
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
-            vars = g_cutscene_vars;
+            vars = (unsigned char *)&g_request_queue_l01;
             if (req_push_queue(vars, 0x26)) {
                 req_launch_queued(vars);
                 moby_set_state(moby, 2, -1);
@@ -95,7 +96,7 @@ void cutscene_trigger_update_us2(Moby *moby)
             part_spawn_sparkles_and_glow_rings(moby);
         break;
     case 2:
-        screen_mode = g_hero_l01_control_mode;
+        screen_mode = g_current_game_mode_l01;
         moby->state_time++;
         if (screen_mode == 2) {
             moby->in_view = 0;
@@ -103,16 +104,16 @@ void cutscene_trigger_update_us2(Moby *moby)
         }
         if (game_is_either_mode_two())
             break;
-        anchor = g_swamp_patrol_positions + (*(int *)(vars + 8) << 7);
+        anchor = &g_cuboids_l01[*(int *)(vars + 8)];
         g_cutscene_flag = 0;
-        g_hero_l01_reach_timer_b = 0;
-        hero_reset_position_and_direction(anchor + 0x30, anchor + 0x70, 0x6F, 1);
+        g_black_fade_l01 = 0;
+        hero_reset_position_and_direction((unsigned char *)anchor->position, anchor->rotation, 0x6F, 1);
         help_unlock_entry(0x24);
         moby_handle_request_slot_state(0x24);
         value_set_entry_by_index_us2(0x1225, -1);
         MemcardSave(0, -1);
         if (*(int *)(vars + 0xC) != -1) {
-            vars = *(u8 **)(g_moby_l01_table + (*(int *)(vars + 0xC) << 8) + 0x68);
+            vars = *(u8 **)(g_moby_pool_start_l01 + (*(int *)(vars + 0xC) << 8) + 0x68);
             if (!*(int *)(vars + 0x3C)) {
                 cam_lock_entry(*(int *)(vars + 0x38));
                 *(int *)(vars + 0x3C) = 1;

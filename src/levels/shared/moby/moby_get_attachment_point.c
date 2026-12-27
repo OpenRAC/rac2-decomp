@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "structs/world_quad.h"
 #include "enums/game_mode.h"
@@ -17,9 +18,9 @@
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 
-extern int g_game_l00_mode __attribute__((sda));
-extern char g_sound_bank_table[];
-extern char g_class_slot_indices[];
+extern int g_current_game_mode_l00 __attribute__((sda));
+extern char g_moby_classes_l00[];
+extern char g_moby_class_slots_l00[];
 char *kilonoid_spawn(char *a, char *b);
 char *SpawnCB2Moby(char *a, char *b);
 int AllocateSoundVoice(char *a, int b, int c, char *d, int e);
@@ -45,7 +46,6 @@ extern int g_collectible_bonus_table[][3];
 
 extern char g_str_collectible_debug[];
 
-extern char g_camera_l00_position[];
 
 /* scales a float field by 1/1024, passes a caller word and two 16/48-byte scratch buffers to a four-argument helper, then forwards the second buffer with the scaled float to one helper and two sub-objects of the same parameter to three more helpers */
 /* Finds where a point on a moving part of an object is in the world. */
@@ -73,7 +73,7 @@ void sweeping_scale_update(Moby *moby)
     float distFromEnd;
     float nearEnd;
     float sizeFactor;
-    int *modelInfo;
+    MobyClass *modelInfo;
 
     if (moby->state == 0) {
         moby->draw_dist = 0xAF0;
@@ -83,7 +83,7 @@ void sweeping_scale_update(Moby *moby)
     }
     if (moby->state != 1)
         return;
-    if (g_game_l00_mode == GAME_MODE_CUTSCENE)
+    if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE)
         return;
 
     posY = moby->position[1];
@@ -100,7 +100,7 @@ void sweeping_scale_update(Moby *moby)
         sizeFactor = 0.0f;
 
     modelInfo = moby->pclass;
-    moby->scale = *(float *)((char *)modelInfo + 0x24) * sizeFactor;
+    moby->scale = modelInfo->scale * sizeFactor;
     if (moby->position[1] <= -3000.0f)
         moby->position[1] = 3000.0f;
 }
@@ -124,24 +124,24 @@ void gfx_init_quad_packet(WorldQuad *quadPacket)
     quadPacket->corners[0][3] = 1.0f;
     quadPacket->corners[1][3] = 1.0f;
     quadPacket->corners[2][3] = 1.0f;
-    quadPacket->tex1 = 0x0000FF9000000260LL;
+    quadPacket->tex1 = GS_TEX1_SMOOTH;
     quadPacket->corners[1][1] = -1.0f;
     quadPacket->corners[3][3] = 1.0f;
 }
 
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 extern void func_3EA860(char *);
 
 /* Builds one aim/render packet: resets the work record, fills the colour and the blend words,
    takes the two aim angles from the level's aim vector, turns them into the packet's orientation
    and scales the packet's four basis vectors by the caller's alpha. */
-void gfx_draw_aimed_glow_sprite(char *unused, char *position, int color, float alpha)
+void gfx_draw_aimed_glow_sprite(char *unused, float *position, int color, float alpha)
 {
     unsigned char work[0xE0];
     float yaw;
     float pitch;
 
-    func_3EA860((char *)work);
+    func_3EA860(work);
     *(int *)(work + 0x50) = 0;
     *(int *)(work + 0x54) = 0;
     *(int *)(work + 0x58) = 0;
@@ -151,8 +151,8 @@ void gfx_draw_aimed_glow_sprite(char *unused, char *position, int color, float a
     *(float *)(work + 0x68) = 1.0f;
     *(float *)(work + 0x6C) = 1.0f;
     *(long long *)(work + 0x78) = GetEffectTextureDescriptor(0x2C);
-    *(long long *)(work + 0x80) = 0x0000FF9000000260LL;
-    *(long long *)(work + 0x88) = 0x0000008000000048LL;
+    *(long long *)(work + 0x80) = GS_TEX1_SMOOTH;
+    *(long long *)(work + 0x88) = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     *(int *)(work + 0x4C) = color;
     *(int *)(work + 0x48) = color;
     *(int *)(work + 0x44) = color;
@@ -160,25 +160,25 @@ void gfx_draw_aimed_glow_sprite(char *unused, char *position, int color, float a
     *(long long *)(work + 0x70) = 0;
     *(int *)(work + 0xDC) = 0;
 
-    yaw = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)position,
-                        g_camera_l00_state.pos[1] - *(float *)(position + 4));
+    yaw = fast_arc_tan(g_camera_l00.pos[0] - position[0],
+                        g_camera_l00.pos[1] - position[1]);
     *(float *)(work + 0xD8) = yaw;
 
-    pitch = fast_arc_tan(vec_distance_xy(position, &g_camera_l00_state.pos[0]),
-                         g_camera_l00_state.pos[2] - *(float *)(position + 8));
+    pitch = fast_arc_tan(vec_distance_xy(position, g_camera_l00.pos),
+                         g_camera_l00.pos[2] - position[2]);
     *(float *)(work + 0xD4) = -pitch;
     *(float *)(work + 0xD0) = math_random_angle();
     euler_to_matrix((char *)work + 0x90, (char *)work + 0xD0);
 
-    *(float *)(work + 0xC0) = *(float *)position;
-    *(float *)(work + 0xC4) = *(float *)(position + 4);
-    *(float *)(work + 0xC8) = *(float *)(position + 8);
+    *(float *)(work + 0xC0) = position[0];
+    *(float *)(work + 0xC4) = position[1];
+    *(float *)(work + 0xC8) = position[2];
     *(float *)(work + 0xCC) = 1.0f;
-    FastVecScale((char *)work, (char *)work, alpha);
+    FastVecScale(work, work, alpha);
     FastVecScale((char *)work + 0x10, (char *)work + 0x10, alpha);
     FastVecScale((char *)work + 0x20, (char *)work + 0x20, alpha);
     FastVecScale((char *)work + 0x30, (char *)work + 0x30, alpha);
-    draw_world_quad((char *)work, (char *)work + 0x90, 0);
+    draw_world_quad(work, (char *)work + 0x90, 0);
 }
 
 /* Draws the effect for the Miniturret Glove when its flag is on. */
@@ -221,7 +221,7 @@ void collectible_pickup_update(Moby *object) {
         g_collectible_bonus_table[object->mission][object->bolt_source]);
 }
 
-extern int g_tutorial_points;
+extern LevelChunks g_level_chunks_l00;
 
 extern void BuildObjectAttachmentTransforms(char *, void *, int, int, int, int, int, int);
 
@@ -287,7 +287,7 @@ void rotating_parts_update(Moby *self)
         self->state = 1;
         break;
     case 1:
-        if (g_tutorial_points != st->level)
+        if (g_level_chunks_l00.current != st->level)
             break;
         if (st->firstStep > 0.0f)
             moby_bob(self, &st->firstAngle, &st->firstVelocity, st->firstSpeed,
@@ -324,9 +324,9 @@ void rotating_parts_update(Moby *self)
 
 extern int moby_count_group_not_in_state(int, int);
 
-extern unsigned char *g_moby_array_base __attribute__((sda));
+extern Moby *g_moby_pool_start_l00 __attribute__((sda));
 
-extern int g_turn_state_table[];
+extern int g_moby_group_lists_l00[];
 
 extern int g_str_object_group_toggle_a[];
 
@@ -351,19 +351,19 @@ void object_group_toggle_update(Moby *self)
             int groupId;
             unsigned short *idList;
             char *entry;
-            char *records;
+            Moby *records;
             char *row;
 
             row = (char *)state + i * 4;
             groupId = *(int *)row;
-            if (g_turn_state_table[groupId] == 0)
+            if (g_moby_group_lists_l00[groupId] == 0)
                 continue;
             if (moby_count_group_not_in_state(groupId, -1) < 2)
                 continue;
-            records = g_moby_array_base;
-            idList = (unsigned short *)g_turn_state_table[*(int *)((char *)state + i * 4)];
+            records = g_moby_pool_start_l00;
+            idList = (unsigned short *)g_moby_group_lists_l00[*(int *)((char *)state + i * 4)];
             do {
-                entry = records + (*idList & 0x7FFF) * 256;
+                entry = (char *)&records->bsphere[((*idList & 0x7FFF)) * 64];
                 *(unsigned short *)(entry + 0x34) |= 0x43;
             } while ((short)*idList++ >= 0);
         }
@@ -380,19 +380,19 @@ void object_group_toggle_update(Moby *self)
             int groupId;
             unsigned short *idList;
             char *entry;
-            char *records;
+            Moby *records;
             char *row;
 
             row = (char *)state + i * 4;
             groupId = *(int *)row;
-            if (g_turn_state_table[groupId] == 0)
+            if (g_moby_group_lists_l00[groupId] == 0)
                 continue;
             if (moby_count_group_not_in_state(groupId, -1) < 2)
                 continue;
-            records = g_moby_array_base;
-            idList = (unsigned short *)g_turn_state_table[*(int *)((char *)state + i * 4)];
+            records = g_moby_pool_start_l00;
+            idList = (unsigned short *)g_moby_group_lists_l00[*(int *)((char *)state + i * 4)];
             do {
-                entry = records + (*idList & 0x7FFF) * 256;
+                entry = (char *)&records->bsphere[((*idList & 0x7FFF)) * 64];
                 *(unsigned short *)(entry + 0x34) &= 0xFFBC;
             } while ((short)*idList++ >= 0);
         }
@@ -464,15 +464,14 @@ void synthenoid_spawn_or_kilonoid(char *spawnPos, int classId)
     } while (++i < 4);
     if (spawned != 0)
         return;
-    AllocateSoundVoice((char *)(*(int *)(*(int *)(g_sound_bank_table + *(unsigned char *)(g_class_slot_indices + cls) * 4) + 0x28) + 0xC0),
+    AllocateSoundVoice((char *)(*(int *)(*(int *)(g_moby_classes_l00 + *(unsigned char *)(g_moby_class_slots_l00 + cls) * 4) + 0x28) + 0xC0),
                       0, 0, g_hero.motion.pos, 0x400);
 }
 
-extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int v, char *local, float fd, unsigned int color, int flag);
+extern Particle *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, int v, char *local, float fd, unsigned int color, int flag);
 
-extern char g_camera_l00_position[];
 
-/* Twenty times over: take the angle of the constant vector at g_camera_l00_position and the point,
+/* Twenty times over: take the angle of the constant vector at g_camera_eye_l00 and the point,
    scale the hero facing direction by a random small amount, spawn a particle at the point
    jittered by a random amount on each axis and fill the new record's fields, then spawn a
    second particle along a random direction with a random magnitude; the original game role
@@ -493,12 +492,12 @@ void part_l00_spawn_impact_spark_burst(float *origin)
     Particle *particle;
     char *extra;
 
-    FastVecSub((char *)toCamera, g_camera_l00_position, (char *)origin);
+    FastVecSub(toCamera, g_camera_l00.pos, origin);
     ang = fast_arc_tan(toCamera[0], toCamera[1]);
 
     for (i = 19; i >= 0; i--) {
         randomValue = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)direction, g_hero.gravity_dir, -(randomValue * PER_SEC(1)));
+        FastVecScale(direction, g_hero.gravity_dir, -(randomValue * PER_SEC(1)));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         randomValue = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
@@ -527,7 +526,7 @@ void part_l00_spawn_impact_spark_burst(float *origin)
     }
 }
 
-/* Twenty rounds: take the angle of the constant vector at g_camera_l00_position and the point,
+/* Twenty rounds: take the angle of the constant vector at g_camera_eye_l00 and the point,
    build a direction from a random step and a random magnitude, jitter the point by a
    random small amount on each axis and hand the result to the spawn helper with
    210000.0f, 500.0f, 1.0f, 0.0f and 1.0f; the original game role is unknown. */
@@ -545,7 +544,7 @@ void part_spawn_small_spark_burst(float *origin)
     int id;
     int i;
 
-    FastVecSub((char *)toCamera, g_camera_l00_position, (char *)origin);
+    FastVecSub(toCamera, g_camera_l00.pos, origin);
     ang = fast_arc_tan(toCamera[0], toCamera[1]);
 
     for (i = 19; i >= 0; i--) {

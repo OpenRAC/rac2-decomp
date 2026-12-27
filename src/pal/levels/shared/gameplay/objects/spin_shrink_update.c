@@ -23,7 +23,6 @@ extern f32 g_spin_shrink_side_offset_positive __attribute__((sda));
 extern f32 g_spin_shrink_side_offset_negative;
 extern const f32 g_spin_shrink_far_distance;
 extern u8 ref_L22_003FC870_08[];
-extern u8 * ref_L22_003FC870_09;
 extern void part_emit_spray_burst_pal(void *, void *, int, int);
 
 /* Updates a spinning-and-shrinking effect moby: spins and scales its matrix, sprays sparks, follows the hero or its target, and occasionally nudges itself out of walls (PAL: 50 Hz timings). */

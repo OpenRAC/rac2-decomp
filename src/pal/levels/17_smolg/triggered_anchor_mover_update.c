@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -12,7 +13,6 @@
    the end of the speed test's block, as GCC 2.95 does, instead of splitting the edge to
    check_clear (config/cflags.txt). */
 
-typedef struct { Vec4 header, position; } MotionAnchor;
 typedef struct {
     char pad[0x3E];
     unsigned short flags;
@@ -25,9 +25,9 @@ typedef struct {
     int direction;
 } MotionState;
 
-extern MotionAnchor *g_path_l17_table[];
+extern LevelPath *g_paths_l17[];
 /* One macro pointer: a GP load in case 1's delay slots, absolute in case 4. */
-extern char *g_moby_l17_pool MACRO_ADDR;
+extern Moby *g_moby_pool_start_l17 MACRO_ADDR;
 extern float g_anchor_move_seconds __attribute__((sda)), g_anchor_delay_seconds __attribute__((sda));
 extern void platform_place_on_path_by_timer_pal(void *, void *, void *);
 extern int platform_is_point_below(void *, void *);
@@ -39,7 +39,7 @@ void triggered_anchor_mover_update_pal(Moby *obj)
     struct { Vec4 old, delta, probe1, probe2; } frame;
     MotionState *vars = obj->pvars;
     Moby *target;
-    MotionAnchor *anchor;
+    LevelPath *anchor;
 
     frame.old.q = *(VecQuad *)obj->position;
     fast_dec_word_timer(&vars->cooldown);
@@ -51,13 +51,13 @@ void triggered_anchor_mover_update_pal(Moby *obj)
         obj->state = 1;
         vars->flags |= 9;
         if (vars->destination0 != -1)
-            *(VecQuad *)obj->position = g_path_l17_table[vars->destination0]->position.q;
+            vec_copy(obj->position, &g_paths_l17[vars->destination0]->points[0].x);
         else if (vars->destination1 != -1)
-            *(VecQuad *)obj->position = g_path_l17_table[vars->destination1]->position.q;
+            vec_copy(obj->position, &g_paths_l17[vars->destination1]->points[0].x);
         break;
     case 1:
         if (vars->source0 != -1 && vars->destination0 != -1) {
-            target = g_moby_l17_pool + (vars->source0 << 8);
+            target = &g_moby_pool_start_l17[vars->source0];
             if (!target || (unsigned char)target->state == 254 || (unsigned char)target->state == 253
                 || (unsigned char)target->state == vars->activeState) {
                 vars->timer = 0;
@@ -67,7 +67,7 @@ void triggered_anchor_mover_update_pal(Moby *obj)
             }
         }
         if (vars->destination0 == -1 && vars->source1 != -1 && vars->destination1 != -1) {
-            target = g_moby_l17_pool + (vars->source1 << 8);
+            target = &g_moby_pool_start_l17[vars->source1];
             if (!target || (unsigned char)target->state == 254 || (unsigned char)target->state == 253
                 || (unsigned char)target->state == vars->activeState) {
                 vars->timer = 0;
@@ -82,9 +82,9 @@ void triggered_anchor_mover_update_pal(Moby *obj)
         if (vars->timer >= (g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f)
             vars->timer = (g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f;
         if (vars->direction == 0)
-            anchor = g_path_l17_table[vars->destination0];
+            anchor = g_paths_l17[vars->destination0];
         else
-            anchor = g_path_l17_table[vars->destination1];
+            anchor = g_paths_l17[vars->destination1];
         platform_place_on_path_by_timer_pal(obj, anchor, &frame.old);
         if (vars->timer >= (g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f) {
             if (vars->once0 && !vars->direction) {
@@ -105,9 +105,9 @@ void triggered_anchor_mover_update_pal(Moby *obj)
         if (vars->timer <= 0.0f)
             vars->timer = 0.0f;
         if (vars->direction == 0)
-            anchor = g_path_l17_table[vars->destination0];
+            anchor = g_paths_l17[vars->destination0];
         else
-            anchor = g_path_l17_table[vars->destination1];
+            anchor = g_paths_l17[vars->destination1];
         platform_place_on_path_by_timer_pal(obj, anchor, &frame.old);
         if (vars->timer <= 0.0f)
             obj->state = 1;
@@ -118,9 +118,9 @@ void triggered_anchor_mover_update_pal(Moby *obj)
             Moby *source_moby;
             obj->state = 3;
             if (vars->direction == 0)
-                source_moby = (Moby *)((vars->source0 << 8) + (unsigned int)g_moby_l17_pool);
+                source_moby = (Moby *)((vars->source0 << 8) + (unsigned int)(u8 *)g_moby_pool_start_l17);
             else if (vars->direction == 1)
-                source_moby = (Moby *)((vars->source1 << 8) + (unsigned int)g_moby_l17_pool);
+                source_moby = (Moby *)((vars->source1 << 8) + (unsigned int)(u8 *)g_moby_pool_start_l17);
             else
                 break;
             source_moby->command = 0;

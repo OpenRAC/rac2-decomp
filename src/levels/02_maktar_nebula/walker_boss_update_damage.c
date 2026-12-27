@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
@@ -9,7 +10,7 @@
 #include "game/math.h"
 #include "game/render.h"
 
-extern int g_moby_l02_pool[] __attribute__((sda));
+extern int g_moby_pool_start_l02[] __attribute__((sda));
 /* Read-only view: these loads may pass the state stores, as in retail. */
 extern const int D_L02_001B359C_1[] __attribute__((sda));
 extern int g_boss_damage_totals[];
@@ -20,14 +21,6 @@ extern void arena_set_current_boss(void *, void *);
 extern void walker_boss_update_movement_shake(char *);
 extern void twin_muzzle_turret_update(char *);
 
-/* Field-at-use prefix only; the full state allocation is not inferred. */
-typedef struct InitPrefix {
-    u8 reserved00[0x28]; u8 mode, ready; u8 reserved2A[6];
-    float radius; u8 reserved34[0x14]; u8 flag; u8 reserved49; u8 limit;
-    u8 reserved4B[5]; int enabled; float gain, weight, scale, turn;
-    u8 reserved64[0x18]; float rate, maximum, epsilon; int phase;
-    u8 reserved8C[0x98]; float blend; u8 reserved128[0x11]; u8 active;
-} InitPrefix;
 
 /* Sets up a Maktar walker boss on its first frame, then handles damage taken, its health, and hit reactions every frame. */
 void walker_boss_update_damage(Moby *moby) {
@@ -40,23 +33,23 @@ void walker_boss_update_damage(Moby *moby) {
     Moby *hit_source;
     float damage_amount;
     if (moby->state == 0) {
-        InitPrefix *init_vars = (InitPrefix *)vars;
-        init_vars->flag = FloatToInt(15.0f);
-        init_vars->limit = FloatToInt(24.0f);
-        init_vars->active = 1;
-        init_vars->mode = 3;
-        init_vars->blend = 0.5f;
-        init_vars->gain = 1.0f;
-        init_vars->weight = 1.0f;
-        init_vars->scale = 1.0f;
-        init_vars->phase = 2;
-        init_vars->turn = DEG(65);
-        init_vars->maximum = DEG(30);
-        init_vars->epsilon = 0.01f;
-        init_vars->rate = PER_SEC_SQ(50);
-        init_vars->radius = 11.0f;
-        init_vars->ready = 0;
-        init_vars->enabled = 0;
+        BrawlerLegsVars *init_vars = vars;
+        init_vars->info.look_range = FloatToInt(15.0f);
+        init_vars->info.look_height = FloatToInt(24.0f);
+        init_vars->move.run_anim = 1;
+        init_vars->info.weight = 3;
+        init_vars->move.max_anim_speed = 0.5f;
+        init_vars->move.clearance = 1.0f;
+        init_vars->move.max_step_up = 1.0f;
+        init_vars->move.max_step_down = 1.0f;
+        init_vars->move.flags = 2;
+        init_vars->move.max_slope = DEG(65);
+        init_vars->move.walk_angle = DEG(30);
+        init_vars->move.arrive_distance = 0.01f;
+        init_vars->move.gravity = PER_SEC_SQ(50);
+        init_vars->info.aim_height = 11.0f;
+        init_vars->info.unk_09 = 0;
+        *(int *)&init_vars->move.radius = 0;
         owner_moby = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + D_L02_001B359C_1[0]);
         owner_moby->flags |= 6;
         vars->delay = 60;
@@ -64,7 +57,7 @@ void walker_boss_update_damage(Moby *moby) {
         FastMemSet(&vars->part_170, 0, 0x40);
         FastMemSet(&vars->part_1B0, 0, 0x40);
         brawler_switch_off_actor(moby);
-        *(char **)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_l02_pool[0] + 0xB8) = moby;
+        *(char **)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_pool_start_l02[0] + 0xB8) = moby;
         vars->glow_color = 0x40FF00EA;
         vars->glow_color_3 = 0x40FF00EA;
         vars->hit_source = 0;
@@ -77,7 +70,7 @@ void walker_boss_update_damage(Moby *moby) {
     damage_amount = moby_update_aim_target_strength(moby, hit_info);
     if (hit_info && hit_info->source) {
         hit_source = hit_info->source;
-        if (hit_source->oclass == 0xC89 /* moby class 3209 */ || hit_source->oclass == 0xBFE /* moby class 3070 */)
+        if (hit_source->oclass == MOBY_CLASS_HOMING_SHOT_2 || hit_source->oclass == MOBY_CLASS_HOMING_MISSILE)
             damage_amount *= 0.35f;
     }
     if (damage_amount > 0.0f) {
@@ -104,12 +97,12 @@ void walker_boss_update_damage(Moby *moby) {
         }
     }
     moby->hit_slot = MOBY_NO_HIT;
-    *(unsigned char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_l02_pool[0] + 0xA8) = 255;
-    legs_moby = (char *)(g_moby_l02_pool[0] + (((BrawlerLegsVars *)moby->pvars)->body << 8));
+    *(unsigned char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_pool_start_l02[0] + 0xA8) = 255;
+    legs_moby = (char *)(g_moby_pool_start_l02[0] + (((BrawlerLegsVars *)moby->pvars)->body << 8));
     if (legs_moby && (char *)((BrawlerLegsVars *)moby->pvars)->top)
         moby_copy_joint_transform_to_object(legs_moby, (char *)((BrawlerLegsVars *)moby->pvars)->top, 4, 0);
     vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
-    body_part = (void *)vars->aim.moby;
+    body_part = vars->aim.moby;
     *(void **)&vars->body_part = body_part;
     if (moby->state != 3)
         qcopy(vars->target_position, body_part->position);

@@ -8,7 +8,7 @@
    (docs/build/compiler-notes.md, labels in front of the hazard nop). */
 
 
-extern float g_grab_highlight_level __attribute__((sda));
+extern float g_black_fade_l02 __attribute__((sda));
 
 /* Clamps the state's float at 0x3C to 0..1 and stores its complement. */
 void math_store_clamped_complement(Moby *object)
@@ -20,5 +20,5 @@ void math_store_clamped_complement(Moby *object)
         value = 1.0f;
     else if (value < 0.0f)
         value = 0.0f;
-    g_grab_highlight_level = 1.0f - value;
+    g_black_fade_l02 = 1.0f - value;
 }

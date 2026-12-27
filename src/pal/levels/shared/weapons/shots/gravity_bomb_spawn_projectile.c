@@ -4,6 +4,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 
+#include "moby_classes.h"
 #include "pvars/gravity_bomb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -11,7 +12,7 @@
 /* Creates a Gravity Bomb projectile at the given position with the given direction and random spin. */
 char *gravity_bomb_spawn_projectile_pal(int owner, char *position, char *direction)
 {
-    Moby *object = CreateMoby(0xCE4);
+    Moby *object = CreateMoby(MOBY_CLASS_GRAVITY_BOMB_PROJECTILE);
     GravityBombVars *state;
     float first,second;
     unsigned char stamp;

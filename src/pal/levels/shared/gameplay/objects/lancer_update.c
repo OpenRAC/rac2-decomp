@@ -1,3 +1,4 @@
+#include "names.h"
 /* lancer_update_pal, the PAL copy of lancer_update: the same C, with the frame timers
  * (g_lancer_state_short to g_other_weapon_state_int, read whole here, and g_frame_counter) scaled to 50 Hz,
  * the frame constants 10, 9 and 40 at 8, 7 and 33, and the 1/60 step at 1/50.
@@ -5,6 +6,8 @@
  * Built with -g like its template.
  */
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
@@ -36,7 +39,7 @@ extern UsageStat g_progress_statistics[];
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
 extern RumbleWave g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
-extern int g_game_l00_mode;
+extern int g_current_game_mode_l00;
 extern float g_lancer_horizontal_arc;
 extern float g_lancer_range;
 extern float g_lancer_vertical_arc;
@@ -45,9 +48,9 @@ extern int g_lancer_state_short __attribute__((sda));
 extern int g_lancer_state_int __attribute__((sda));
 extern int g_other_weapon_state_short __attribute__((sda));
 extern int g_other_weapon_state_int __attribute__((sda));
-extern float g_camera_l00_position[4];
-extern char *g_area_hit_targets[];
-extern PointLight g_light_table[];
+extern CameraSystem g_camera_l00;
+extern char *g_nearby_mobys_l00[];
+extern PointLight g_point_lights_l00[];
 
 extern void lancer_init_pal(char *);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
@@ -75,7 +78,7 @@ void lancer_update_pal(Moby *moby)
     float previousRange, horizontal, vertical;
     int specialMode = g_hero.items[0].state == HERO_ITEM_RELEASED;
 
-    if (g_game_l00_mode == GAME_MODE_WEAPON_UPGRADE)
+    if (g_current_game_mode_l00 == GAME_MODE_WEAPON_UPGRADE)
         return;
     if (moby->state == 0) {
         moby->state = 2;
@@ -94,7 +97,7 @@ void lancer_update_pal(Moby *moby)
         FastVecAdd(muzzle, muzzle, ((Moby *)moby)->position);
     }
     {
-        float *dst = (float *)state->values_14;
+        float *dst = state->values_14;
         dst[0] = muzzle[0];
         dst[1] = muzzle[1];
         dst[2] = muzzle[2];
@@ -108,17 +111,17 @@ void lancer_update_pal(Moby *moby)
     {
         Moby *locked = state->locked;
         if (locked) {
-            float *component;
+            TargetInfo *component;
             target = locked;
             component = moby_get_target_info(target);
             if (component) {
-                FastVecScale(offset, target->rot_rows[2], component[4]);
+                FastVecScale(offset, target->rot_rows[2], component->aim_height);
                 FastVecAdd(targetPosition, target->position, offset);
             } else {
                 qcopy(targetPosition, target->position);
             }
             if (!locked || locked->state == MOBY_FREE || locked->state == MOBY_DELETED
-                || (component && *component <= 0.0f && !moby_is_in_special_class_range(locked))
+                || (component && component->health <= 0.0f && !moby_is_in_special_class_range(locked))
                 || !locked->in_view || g_hero.item_near_wall) {
                 target = 0;
                 state->target_class = -1;
@@ -130,13 +133,13 @@ void lancer_update_pal(Moby *moby)
         }
     }
     if (!g_hero.item_mode && moby->state == 1 && !g_hero.item_near_wall && state->empty_delay == 0) {
-        char *candidate;
+        Moby *candidate;
         vec_build_spherical_offset(offset, 1.0f, g_hero.held_pose_rot[2], g_hero.held_pose_rot[1]);
         candidate = moby_get_or_find_target(playerPoint, offset, vertical, horizontal, previousRange, DEG(45), DEG(35), 1);
         if (candidate) {
             if (candidate == state->last_target) {
                 if (fast_dec_word_timer(&state->spark_delay)) {
-                    float *component;
+                    TargetInfo *component;
                     target = candidate;
                     state->locked = target;
                     state->target_class = target->oclass;
@@ -144,8 +147,8 @@ void lancer_update_pal(Moby *moby)
                     state->empty_delay = PAL_FRAMES((moby->oclass) == MOBY_CLASS_LANCER ? g_lancer_state_short : g_other_weapon_state_short);
                     component = moby_get_target_info(candidate);
                     if (component) {
-                        *(float *)&state->recoil = component[4];
-                        FastVecScale(direction, state->locked + 0xE0, component[4]);
+                        *(float *)&state->recoil = component->aim_height;
+                        FastVecScale(direction, state->locked + 0xE0, component->aim_height);
                         FastVecAdd(targetPosition, state->locked + 0x10, direction);
                     } else {
                         qcopy(targetPosition, state->locked + 0x10);
@@ -172,7 +175,7 @@ void lancer_update_pal(Moby *moby)
         hud_add_moby_marker(moby, 1.0f, state->cooldown_left > 0.0f && get_ammo(-1) ? 0x600000FF : 0x600FFF0F, 0, 0x26, 0.0f, -1, 90.0f, 4);
     }
     if (state->locked) {
-        float distance = fast_vec_dist(g_camera_l00_position, targetPosition);
+        float distance = fast_vec_dist(g_camera_l00.pos, targetPosition);
         hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.006666667f * 0.65f), 0xFF0FFF0F, targetPosition, 0x26, 0.0f, -1, 90.0f, 4);
     }
     if (state->fire_frames > 0
@@ -202,7 +205,7 @@ void lancer_update_pal(Moby *moby)
                     g_progress_statistics[33].count++;
                 if (PAL_FRAMES(g_frame_counter) > g_progress_statistics[33].last_time)
                     g_progress_statistics[33].last_time = PAL_FRAMES(g_frame_counter);
-                g_progress_statistics[33].level_mask = (g_progress_statistics[33].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+                g_progress_statistics[33].level_mask = (g_progress_statistics[33].level_mask | (1 << g_current_map_index)) | 0x80000000;
                 if (moby->oclass == MOBY_CLASS_LANCER)
                     EmitParticleTrailLayers_pal(moby);
                 else
@@ -226,33 +229,33 @@ void lancer_update_pal(Moby *moby)
                 else
                     SpawnAimedShot_pal(muzzle, moby, target);
                 {
-                    WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
+                    WeaponRow *entry = &g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]];
                     state->cooldown_left = 1.0f / entry->shots_per_second;
                 }
                 count = coll_process_hit(0.5f, muzzle, 0, moby, 0);
                 for (i = 0; i < count; i++) {
-                    float *component;
-                    if (g_area_hit_targets[i] == g_hero.moby)
+                    TargetInfo *component;
+                    if (g_nearby_mobys_l00[i] == g_hero.moby)
                         continue;
-                    component = moby_get_target_info(g_area_hit_targets[i]);
+                    component = moby_get_target_info(g_nearby_mobys_l00[i]);
                     if (!component)
                         continue;
                     *(int *)(damage + 0x14) = 0x10000;
                     *(int *)(damage + 0x20) = 1;
                     *(char **)(damage + 0x10) = moby;
-                    *(float *)(damage + 0x1C) = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]])->damage;
-                    FastVecSub(offset, g_area_hit_targets[i] + 0x10, muzzle);
-                    vec_scale_to_length(offset, offset, (&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]])->shot_speed * PAL_SPEED(PER_SEC(1)));
+                    *(float *)(damage + 0x1C) = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]])->damage;
+                    FastVecSub(offset, g_nearby_mobys_l00[i] + 0x10, muzzle);
+                    vec_scale_to_length(offset, offset, (&g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]])->shot_speed * PAL_SPEED(PER_SEC(1)));
                     qcopy(damage, offset);
                     vec_scale_to_length(damage, damage, 1.0f);
                     *(float *)(damage + 0xC) = HIT_PUSH_MARK;
                     *(short *)(damage + 0x1A) = (moby->oclass);
                     *(u8 *)(damage + 0x18) = 1;
                     *(u8 *)(damage + 0x19) = 1;
-                    QueueMobyImpact(g_area_hit_targets[i], damage);
-                    gravity_get_up_direction(g_area_hit_targets[i] + 0x10, direction, 1);
-                    FastVecScale(direction, direction, component[4]);
-                    FastVecAdd(center, direction, g_area_hit_targets[i] + 0x10);
+                    QueueMobyImpact(g_nearby_mobys_l00[i], damage);
+                    gravity_get_up_direction(g_nearby_mobys_l00[i] + 0x10, direction, 1);
+                    FastVecScale(direction, direction, component->aim_height);
+                    FastVecAdd(center, direction, g_nearby_mobys_l00[i] + 0x10);
                     part_l00_spawn_spark_burst_3_pal(center, 0x19, 1);
                 }
             } else {
@@ -261,7 +264,7 @@ void lancer_update_pal(Moby *moby)
                     g_lancer_fire_held = 0;
                 }
                 {
-                    WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LANCER]];
+                    WeaponRow *entry = &g_weapon_table_l00[g_item_slot_to_record[ITEM_LANCER]];
                     state->cooldown_left = 1.0f / entry->shots_per_second;
                 }
             }
@@ -297,10 +300,10 @@ void lancer_update_pal(Moby *moby)
             offset[0] = 2.0f;
             offset[2] = 2.0f;
             matrix_mul_vec3(offset, offset, g_hero.basis);
-            (state->light + g_light_table)->position[0] = g_hero.motion.pos[0] + offset[0];
-            (state->light + g_light_table)->position[1] = g_hero.motion.pos[1] + offset[1];
-            (state->light + g_light_table)->position[2] = g_hero.motion.pos[2] + offset[2];
-            (state->light + g_light_table)->position[3] = 4.0f;
+            (state->light + g_point_lights_l00)->position[0] = g_hero.motion.pos[0] + offset[0];
+            (state->light + g_point_lights_l00)->position[1] = g_hero.motion.pos[1] + offset[1];
+            (state->light + g_point_lights_l00)->position[2] = g_hero.motion.pos[2] + offset[2];
+            (state->light + g_point_lights_l00)->position[3] = 4.0f;
             {
                 float b;
                 ratio = IntToFloat(state->fire_frames);
@@ -308,13 +311,13 @@ void lancer_update_pal(Moby *moby)
                 ratio /= b;
                 /* Both weapons light the muzzle the same way. */
                 if (moby->oclass == MOBY_CLASS_LANCER) {
-                    (state->light + g_light_table)->red = ratio;
-                    (state->light + g_light_table)->green = ratio * 0.5f;
-                    (state->light + g_light_table)->blue = (state->light + g_light_table)->green;
+                    (state->light + g_point_lights_l00)->red = ratio;
+                    (state->light + g_point_lights_l00)->green = ratio * 0.5f;
+                    (state->light + g_point_lights_l00)->blue = (state->light + g_point_lights_l00)->green;
                 } else {
-                    (state->light + g_light_table)->red = ratio;
-                    (state->light + g_light_table)->green = ratio * 0.5f;
-                    (state->light + g_light_table)->blue = (state->light + g_light_table)->green;
+                    (state->light + g_point_lights_l00)->red = ratio;
+                    (state->light + g_point_lights_l00)->green = ratio * 0.5f;
+                    (state->light + g_point_lights_l00)->blue = (state->light + g_point_lights_l00)->green;
                 }
             }
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby_blocks.h"
 #include "game/moby.h"
@@ -18,24 +19,9 @@ typedef struct GornMobyApplyVars {
 
 /* Small-data unit: the bodies whose state lives at $gp-relative offsets. */
 
-extern int g_challenge_menu_choice __attribute__((sda));
-extern int g_cutscene_l15_started_flag __attribute__((sda));
-extern int g_gorn_enabled_flag __attribute__((sda));
-
-extern unsigned char g_gorn_challenge_vars[];
-
-extern int func_80381310(int a0);
-extern void func_80380770(int a0, void *a1);
-extern void func_80383FB8(void);
-extern void func_803807B0(void);
-
 /* Publishes the level's frame budget: seeds the counters and points the stage at
    the record the factory returned, then runs the three stage hooks. */
-extern int g_challenge_completed_a __attribute__((sda));
-extern int g_challenge_completed_b;
-extern int g_challenge_completed_c;
-extern int g_challenge_completed_d;
-extern u8 g_sound_volume_slots[];
+extern int g_feltzin_challenge_data_l15 __attribute__((sda));
 
 /* Copies the four clamped channel bytes into the render block's colour slots. */
 
@@ -68,8 +54,8 @@ int moby_l15_apply_hit_damage(Moby *obj, int flag)
         }
         *health_ptr = *health_ptr - hit_info->damage;
         class_id = obj->oclass;
-        if (class_id != 0xB73 /* moby class 2931 */) {
-            if (class_id == 0x1211 /* moby class 4625 */) {
+        if (class_id != MOBY_CLASS_JOBA_SLIDING_DOOR_2) {
+            if (class_id == MOBY_CLASS_GORN_SHIP) {
                 snd_play_from_class_bank(5, 0, obj, 0x1211);
             } else {
                 snd_play_from_class_bank(0xD, 0, obj, 0xFBF);
@@ -78,7 +64,7 @@ int moby_l15_apply_hit_damage(Moby *obj, int flag)
         if (*health_ptr <= 0.0f) {
             *health_ptr = 0.0f;
             part_spawn_shockwave_burst(obj->position, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.75f);
-            if (g_challenge_completed_a == 0) {
+            if (g_feltzin_challenge_data_l15 == 0) {
                 space_drop_random_bonus(obj, 1, 0xF);
             } else {
                 space_drop_random_bonus(obj, 0, 0xF);

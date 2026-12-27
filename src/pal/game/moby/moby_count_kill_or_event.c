@@ -5,7 +5,7 @@
 
 extern short g_monsterpedia_entries[64][12];
 extern PlayerStats g_player_stats __attribute__((section(".sdata")));
-extern int g_reward_slot_index;
+extern int g_arena_challenge_index;
 extern unsigned short g_kill_event_counts[][2];
 
 /* Finds the row of g_monsterpedia_entries whose first four ids hold the object's id at +0xAA,
@@ -26,7 +26,7 @@ void moby_count_kill_or_event_pal(Moby *moby, int type)
     }
     if (found == -1) return;
 found_it:
-    if (g_player_stats.enabled && g_reward_slot_index == -1 && g_player_stats.multiplier < 20) {
+    if (g_player_stats.enabled && g_arena_challenge_index == -1 && g_player_stats.multiplier < 20) {
         g_player_stats.count++;
         if (g_player_stats.count * 2 >= g_player_stats.multiplier) {
             level_forward_value(150);

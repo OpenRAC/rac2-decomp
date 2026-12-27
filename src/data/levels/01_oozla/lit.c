@@ -203,7 +203,7 @@ f32 g_bob_base_height DATA_SECTION(D_L01_001AF510) = {
 #include "data_inc/D_L01_001AF510.inc"
 };
 
-f32 g_bob_l01_amplitude DATA_SECTION(D_L01_001AF514) = {
+f32 D_L01_001AF514 DATA_SECTION(D_L01_001AF514) = {
 #include "data_inc/D_L01_001AF514.inc"
 };
 

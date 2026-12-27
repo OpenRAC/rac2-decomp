@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -9,7 +10,7 @@
    with register addresses and keep the instructions around the copy on their own side of it. */
 
 
-extern float g_camera_l02_position[4];
+extern CameraSystem g_camera_l02;
 
 extern char g_joint_flare_offset_a[8] __attribute__((sda));
 
@@ -51,7 +52,7 @@ void chainblade_draw_joint_flares(char *self, int joint, int mirror) {
     FastVecAdd(origin, origin, offsetA);
     transform_vector(offsetB, offsetB, matrix);
     FastVecAdd(origin2, origin2, offsetB);
-    FastVecSub(toCamera, g_camera_l02_position, origin);
+    FastVecSub(toCamera, g_camera_l02.pos, origin);
     vec_scale_to_length(toCamera, toCamera, 1.0f);
     vec_scale_to_length(facing, matrix + 8, -1.0f);
     facingDot = FastVecDot(toCamera, facing);

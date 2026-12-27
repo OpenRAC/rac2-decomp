@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -8,8 +10,8 @@
 
 extern int g_heightmap_data[] __attribute__((sda));
 extern float g_heightmap_height_scale[] __attribute__((sda));
-extern VecQuad g_coll_hit_position NOT_SDA;
-extern float g_camera_eye_state[4] NOT_SDA;
+extern CollisionHit g_collision_hit NOT_SDA;
+extern CameraSystem g_camera NOT_SDA;
 extern float g_ground_impact_height_offset __attribute__((sda));
 extern void *g_particle_drift_target __attribute__((sda));
 
@@ -33,14 +35,14 @@ void part_spawn_ground_impact_effect(float *position)
     vec_copy(start, position);
     if (g_heightmap_data[0]) {
         start[2] = coll_get_heightmap_height(&start) + g_heightmap_height_scale[0];
-        if (start[2] < g_camera_eye_state[2] + 5.0f) {
+        if (start[2] < g_camera.pos[2] + 5.0f) {
             vec_copy(end, start);
             has_line = 1.0f;
             end[2] = end[2] - (g_heightmap_height_scale[0] + g_heightmap_height_scale[0]) - 2.0f;
         }
     } else if ((start[0] > 0.0f) && (start[1] > 0.0f) && (start[0] < MAP_SIZE) && (start[1] < MAP_SIZE)) {
         vec_copy(end, position);
-        end[2] = g_camera_eye_state[2] - 20.0f;
+        end[2] = g_camera.pos[2] - 20.0f;
         has_line = 1.0f;
     }
 
@@ -50,13 +52,13 @@ void part_spawn_ground_impact_effect(float *position)
             if ((material == 0) || (material == 4) || (material == 3)) {
                 float size;
 
-                *(VecQuad *)place = g_coll_hit_position;
+                vec_copy(place, ((u8 *)&g_collision_hit + 0x20));
                 place[2] += g_ground_impact_height_offset;
                 size = math_random_float_range(0.4f, 0.6f);
                 part_spawn_ripple(place, g_particle_drift_target, -1, size, 5250.0f);
             } else {
-                FastVecSub(&from_camera, &g_coll_hit_position, &g_camera_eye_state);
-                part_spawn_ground_splash(&g_coll_hit_position,
+                FastVecSub(&from_camera, &g_collision_hit.point.q, (float (*)[4])g_camera.pos);
+                part_spawn_ground_splash(&g_collision_hit.point.q,
                                 (u8)(int)(vec_length_xy(&from_camera) * PER_SEC(191) + 64.0f), 0);
             }
         }

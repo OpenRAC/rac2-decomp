@@ -1,5 +1,6 @@
 /* clank_zapper_spawn_pal, the PAL copy of clank_zapper_spawn: the same C, where g_clank_zapper_timer is scaled for 50 Hz. */
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
@@ -35,7 +36,7 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
     f32 view_direction[4] __attribute__((aligned(16)));
     Moby *zapper;
     Vars *vars;
-    Link *link;
+    TargetInfo *link;
     int i;
 
     zapper = CreateMoby(MOBY_CLASS_CLANK_ZAPPER);
@@ -54,7 +55,7 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
             link = moby_get_target_info(parent);
             if (link != 0) {
                 gravity_get_up_direction(parent + 4, view_direction, 1);
-                FastVecScale(view_direction, view_direction, link->f10);
+                FastVecScale(view_direction, view_direction, link->aim_height);
                 FastVecAdd(attach_position, attach_position, view_direction);
             }
         }
@@ -69,7 +70,7 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
         if (parent != 0) {
             link = moby_get_target_info(parent);
             if (link != 0)
-                link->flags |= 0x80;
+                *(u16 *)&link->unk_1E |= 0x80;
         }
         zapper->rot[0] = math_random_angle();
         zapper->rot[1] = math_random_angle();

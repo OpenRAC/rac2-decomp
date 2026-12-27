@@ -3,6 +3,7 @@
 #include "pal_frames.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/large_spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -25,7 +26,7 @@ char *large_spark_trail_create_pal(char *origin, char *direction, VecQuad *posit
     int lifetime;
     float lifetime_f;
 
-    object = (char *)CreateMoby(0xD9C);
+    object = (char *)CreateMoby(MOBY_CLASS_LARGE_SPARK_TRAIL);
     if (object != 0) {
         object->update_dist = 0xFF;
         vars = object->pvars;

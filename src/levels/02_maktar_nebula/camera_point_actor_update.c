@@ -5,7 +5,7 @@
 #include "game/moby.h"
 
 /* Keep the destination address as the assembler's absolute-address macro. */
-extern char g_arena_anchor_pos[] __attribute__((sda));
+extern char g_spherical_world_center_l02[] __attribute__((sda));
 extern char *g_actor_shared_state __attribute__((sda));
 extern void actor_collect_matching_indices(char *);
 extern void sway_update_pieces(char *);
@@ -24,7 +24,7 @@ void camera_point_actor_update(Moby *moby) {
         g_hero.motion.gravity_point[2] = 500.0f;
         g_hero.motion.gravity_point[3] = 1.0f;
         source = g_hero.motion.gravity_point;
-        dest = g_arena_anchor_pos;
+        dest = g_spherical_world_center_l02;
         qcopy(dest, source);
         moby->update_dist = 0xFF;
         actor_collect_matching_indices(moby);

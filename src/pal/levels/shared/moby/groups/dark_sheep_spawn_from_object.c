@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/weapon_row.h"
@@ -30,12 +31,12 @@ typedef struct {
     u8 f17;
 } Link;
 
-extern s32 g_hero_action_blocked_flag[] __attribute__((sda));
-extern s32 g_hero_locked_flag[] __attribute__((sda));
+extern s32 g_hollow_world_l00[] __attribute__((sda));
+extern s32 g_spherical_world_l00[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
 
 extern void SetDeathBits_pal(void *, int, int);
-extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
+extern short g_dark_sheep_moby_index_list_l00[] __attribute__((sda));
 
 /* dark_sheep_spawn_from_object_pal, the PAL copy of dark_sheep_spawn_from_object: the timers are scaled for 50 Hz, the flags
    come from self, and a link already in mode 2 is accepted too.
@@ -46,7 +47,7 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
     f32 mtx[16] __attribute__((aligned(16)));
     Moby *new_moby;
     Vars *vars;
-    Link *link;
+    TargetInfo *link;
     WeaponRow *weapon;
     f32 rate;
 
@@ -58,7 +59,7 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
         vars = new_moby->pvars;
         new_moby->anim_speed = math_random_float_range(0.85f, 1.15f);
         qcopy(new_moby->position, self->position);
-        if (g_hero_action_blocked_flag[0] != 0 || g_hero_locked_flag[0] != 0) {
+        if (g_hollow_world_l00[0] != 0 || g_spherical_world_l00[0] != 0) {
             copy_matrix_rotation(mtx, ((float *)self->rot_rows[0]));
             mat_get_euler_angles(mtx, new_moby->rot);
         } else {
@@ -74,7 +75,7 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
         vars->f78 = 0;
         new_moby->state = 4;
         new_moby->collision = ((MobyClass *)new_moby->pclass)->collision;
-        weapon = (WeaponRow *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
+        weapon = (WeaponRow *)&g_weapon_table_l00[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
         if (weapon->level != 0) {
             rate = 4.0f;
@@ -85,12 +86,12 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
             SetDeathBits_pal(self, 0, 3);
         }
         link = moby_get_target_info(self);
-        if ((link != 0 && link->mode == 1) || link->mode == 2) {
-            link->mode = 2;
+        if (((Link *)link != 0 && link->morph == 1) || link->morph == 2) {
+            link->morph = 2;
         } else {
             DeleteMoby(self);
         }
-        AddMobyToIndexList(new_moby, g_dark_sheep_moby_index_list, 31);
+        AddMobyToIndexList(new_moby, g_dark_sheep_moby_index_list_l00, 31);
         refresh_moby_spatial_bounds(new_moby);
     }
     return new_moby;

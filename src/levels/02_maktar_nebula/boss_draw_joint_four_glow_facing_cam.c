@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -15,7 +16,7 @@ extern float g_boss_four_glow_cam_size_a __attribute__((sda));
 extern float g_boss_four_glow_cam_size_b __attribute__((sda));
 extern int g_boss_four_glow_cam_offset __attribute__((sda));
 extern float g_boss_four_glow_cam_threshold __attribute__((sda));
-extern float g_camera_l02_position[4];
+extern CameraSystem g_camera_l02;
 
 
 /* Draws a glow at joint 4 of the boss, brighter when it faces the camera. */
@@ -35,7 +36,7 @@ void boss_draw_joint_four_glow_facing_cam(Moby *moby) {
     moby_transform_joint_point(moby, 4, jointMatrix);
     transform_vector(localOffset, &g_boss_four_glow_cam_offset, jointMatrix);
     FastVecAdd(jointPos, jointPos, localOffset);
-    FastVecSub(toCamera, g_camera_l02_position, jointPos);
+    FastVecSub(toCamera, g_camera_l02.pos, jointPos);
     vec_scale_to_length(toCamera, toCamera, 1.0f);
     vec_copy(axisCopy, jointMatrix);
     alignment = FastVecDot(toCamera, axisCopy);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -10,7 +11,7 @@ typedef struct PathIsVars {
     /* 0x1CA */ s16 unk_1CA;
 } PathIsVars;
 
-extern unsigned int g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 
 /* Reports whether the index still names a reachable entry, or whether the frame moved close enough */
 int path_is_entry_reachable_pal(Moby *object, int index) {
@@ -20,7 +21,7 @@ int path_is_entry_reachable_pal(Moby *object, int index) {
     if (entry == 0 && index != -1) {
         int off = (frame->unk_1CA << 4) + 0x10;
 
-        if (vec_distance_xy(object->position, g_path_l09_table[index] + off) <
+        if (vec_distance_xy(object->position, (unsigned int)((u8 *)g_paths_l09[index] + off)) <
             frame->unk_134)
             entry = 1;
     }

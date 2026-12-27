@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/weapon_row.h"
 #include "structs/ui.h"
 #include "game/ui.h"
@@ -114,7 +115,6 @@ typedef struct { short v[5]; } SelectionEntry;
 typedef struct { char pad[0x48C]; int column, row, selected, state; } SelectionOwner;
 
 extern unsigned char g_item_owned_flags[] __attribute__((section(".sdata")));
-extern int g_selection_grid_cursor[];
 extern int g_selected_item_material __attribute__((sda));
 extern SelectionEntry g_menu_item_table_second[];
 
@@ -161,7 +161,7 @@ void gadget_screen_move_grid(SelectionOwner *owner, int buttons)
         int id = g_menu_item_table_second[owner->column + owner->row * 3].v[3];
         if (id && g_item_owned_flags[id]) {
             snd_play_from_global_bank(4, 0, 0);
-            g_selection_grid_cursor[0] = id;
+            g_menu_system.equipped[0] = id;
             owner->selected = id;
         } else
             snd_play_from_global_bank(5, 0, 0);
@@ -189,15 +189,6 @@ extern float g_centered_rows_alt_y_base[] MACRO_ADDR;
 extern float g_centered_rows_alt_y_step __attribute__((sda));
 
 typedef struct { float x, y, w, h; } ListRect;
-typedef struct {
-    char pad[0x434];
-    ListRect *origin;
-    int unknown438;
-    int selected;
-    int enabled;
-    int count;
-    int showSpecial;
-} ListMenu;
 typedef struct { short pad[4]; short offset; short pad2; void (*call)(char *); } ListVtable;
 typedef struct {
     ListRect *position;
@@ -223,7 +214,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 {
     int mode = g_hud_mode;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     void *copy;
 
     if (mode == active)
@@ -242,9 +233,9 @@ void choice_list_draw(UiChoiceList *rawMenu)
     int color = math_ping_pong_blend_values(0x20FFFEED, 0x70FFFEED, 20, 0, 0);
     int startY, i, spacing, halfHeight, rowCount;
     float half, spacingF;
-    ListMenu *menu = (ListMenu *)rawMenu;
+    UiChoiceList *menu = rawMenu;
 
-    if (menu->enabled) {
+    if (menu->is_enabled) {
         sprite_draw(rawMenu);
         sprite_draw(&rawMenu->border);
         sprite_draw(&rawMenu->frame);
@@ -262,21 +253,21 @@ void choice_list_draw(UiChoiceList *rawMenu)
             ListVtable *vtable;
             int rowColor;
 
-            if (i == 7 && !menu->showSpecial)
+            if (i == 7 && !menu->shows_second_frame)
                 continue;
             rect = (ListRect *)((float *)widget_get_position(&rawMenu->row_back));
-            rect->x = g_centered_rows_rect_x_offset + menu->origin->x;
+            rect->x = g_centered_rows_rect_x_offset + ((ListRect *)menu->position)->x;
             rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)startY;
             rowColor = i == menu->selected ? color : 0x55F0C070;
             *((int *)widget_get_colors(&rawMenu->row_frame)) = rowColor;
             sprite_draw(&rawMenu->row_back);
             rect = (ListRect *)((float *)widget_get_position(&rawMenu->row_frame));
-            rect->x = g_centered_rows_rect_x_offset + menu->origin->x;
+            rect->x = g_centered_rows_rect_x_offset + ((ListRect *)menu->position)->x;
             rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)startY;
             sprite_draw(&rawMenu->row_frame);
             slot = (char *)&((ListSlot *)rawMenu->labels)[i];
             rect = (ListRect *)((float *)widget_get_position(slot));
-            rect->x = g_centered_rows_alt_x_offset + menu->origin->x;
+            rect->x = g_centered_rows_alt_x_offset + ((ListRect *)menu->position)->x;
             rect->y = (g_centered_rows_alt_y_base[0] + (float)i * g_centered_rows_alt_y_step) + (float)startY;
             vtable = *(ListVtable **)((char *)rawMenu + i * 72 + 0x248);
             spacing = vtable->offset;

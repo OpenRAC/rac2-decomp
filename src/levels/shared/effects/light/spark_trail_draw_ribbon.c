@@ -1,6 +1,7 @@
 /* spark_trail_draw_ribbon in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier).
  * UV and colour stores written in the order sched1 needs: ascending UVs, the colour pair high first. */
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -36,16 +37,7 @@ typedef union {
 #define VERTEX(p, i) (&(p).fields.vertex[i])
 #define COLORS(p) ((p).fields.color)
 #define UV(p) ((p).fields.uv)
-extern char g_camera_l00_position[];
-extern float g_large_spark_ribbon_width_a __attribute__((sda));
-extern float g_large_spark_ribbon_width_b __attribute__((sda));
-extern float g_large_spark_ribbon_width_c __attribute__((sda));
-extern float g_large_spark_ribbon_width_d __attribute__((sda));
-extern u32 g_large_spark_ribbon_color_a __attribute__((sda));
-extern u32 g_large_spark_ribbon_color_b __attribute__((sda));
-extern u32 g_large_spark_ribbon_edge_color_a __attribute__((sda));
-extern u32 g_large_spark_ribbon_fade_color __attribute__((sda));
-extern u32 g_large_spark_ribbon_edge_color_b __attribute__((sda));
+extern CameraSystem g_camera_l00;
 
 /* Draw three bands of the emitter's camera-facing ribbon. */
 
@@ -87,7 +79,7 @@ void spark_trail_draw_ribbon(Moby *object) {
     state->unk_30 += 0.1f;
     if (state->unk_30 >= 4.0f) state->unk_30 -= 4.0f;
     position = object->position;
-    FastVecSub(&camera_delta, position, g_camera_l00_position);
+    FastVecSub(&camera_delta, position, g_camera_l00.pos);
     FastVecSub(&segment, state->unk_50, position);
     FastVecScale(&segment, &segment, 0.5f);
     FastVecAdd(&midpoint, position, &segment);

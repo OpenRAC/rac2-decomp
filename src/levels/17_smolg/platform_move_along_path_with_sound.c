@@ -8,7 +8,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-extern char *g_path_l17_table[];
+extern char *g_paths_l17[];
 extern float g_platform_move_speed __attribute__((sda));
 extern float g_platform_deceleration __attribute__((sda));
 extern float g_platform_stop_angle_rate __attribute__((sda));
@@ -19,14 +19,13 @@ extern float g_platform_turn_scale __attribute__((sda));
 extern unsigned char g_platform_l17_sound_flag_2[];
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 /* Same target: p,q,mode in the integer bank; four floats in the FP bank. */
-extern float func_002AAA00_yaw(void *,float,void *,float,float,float,int) __asm__("func_002AAA00");
 
 /* Moves along the selected path, turns smoothly, and manages its movement sound. */
 int platform_move_along_path_with_sound(Moby *object,int pathIndex,int *sound)
 {
     Vec4 target,delta;
     RidePlatformVars *state=object->pvars;
-    char **path=&g_path_l17_table[pathIndex];
+    char **path=&g_paths_l17[pathIndex];
     int complete=0;
     float speedSquared,deceleration,distance,pitch;
     qcopy(&target,*path+16+state->path_point*16);
@@ -47,7 +46,7 @@ int platform_move_along_path_with_sound(Moby *object,int pathIndex,int *sound)
     if(pitch>DEG_PER_SEC(900)) pitch=DEG_PER_SEC(900);
     else if(pitch< -DEG_PER_SEC(900)) pitch= -DEG_PER_SEC(900);
     math_approach_target_with_direction_mode(&object->rot[1], pitch, &state->pitch_velocity, g_platform_stop_angle_rate*DEG_PER_SEC_SQ(1), g_platform_stop_angle_rate*DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
-    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->yaw_speed,g_platform_yaw_rate*DEG_PER_SEC_SQ(1),g_platform_yaw_rate*DEG_PER_SEC_SQ(1),PER_SEC(DEG(720)),0);
+    math_approach_target_with_direction_mode(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->yaw_speed,g_platform_yaw_rate*DEG_PER_SEC_SQ(1),g_platform_yaw_rate*DEG_PER_SEC_SQ(1),PER_SEC(DEG(720)),0);
     math_approach_target_with_direction_mode(object->rot, state->yaw_speed* state->speed_squared*g_platform_turn_scale, &state->roll_velocity, g_platform_turn_rate*DEG_PER_SEC_SQ(1), g_platform_turn_rate*DEG_PER_SEC_SQ(1), PER_SEC(DEG(720)), 0);
     if(!complete) {
         if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)

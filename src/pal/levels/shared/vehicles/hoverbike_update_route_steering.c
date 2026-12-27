@@ -34,7 +34,7 @@ void hoverbike_update_route_steering_pal(Moby *moby,RouteState1006 *s) {
  update_linked_route_selection_pal(moby);
  s->progress=UpdateNearestRoutePoint(moby,s,&s->path_index,&s->point_index,g_current_lap,g_race_bike_mode);
  old=s->route_index;
- d=vec_distance_xy(&s->route_pos[0],moby->position);
+ d=vec_distance_xy(s->route_pos,moby->position);
  if (g_race_bike_mode ? d<20.0f : d<5.0f) {
   s->distance+=(g_race_bike_mode ? 20.0f:5.0f)-d;
   if (s->distance>s->route->points[0][3]*IntToFloat(s->route->count))

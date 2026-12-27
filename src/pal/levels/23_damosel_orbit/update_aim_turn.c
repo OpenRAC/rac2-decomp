@@ -41,7 +41,7 @@ int UpdateAimTurn_pal(Moby *object, char *target) {
     ((float *)&local.zero)[3] = 1.0f;
     state->joint26_part.absolute = 1;
     *(VecQuad *)state->joint26_part.quat.f = local.zero;
-    moby_transform_joint_point(object, 39, (char *)local.matrix);
+    moby_transform_joint_point(object, 39, local.matrix);
     qcopy(&g_mothership_shot_origin, &local.matrix[3]);
     qcopy(&g_mothership_aim_direction, local.matrix);
     if (g_shield_fade_state) return 0;

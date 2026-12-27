@@ -5,7 +5,7 @@
 
 extern void mpeg_send_event_one(int);
 
-extern int r1_func_00128C90(void *);
+extern int mpeg_read_headers_until_picture(void *);
 
 extern int mpeg_stop_decoding(void *);
 
@@ -47,13 +47,13 @@ int mpeg_decode_field(void *mpeg, int field_index, int field_limit)
     wrapper->unk8 = 0;
     decoder->started = 1;
   }
-  status = r1_func_00129690(decoder, 0);
+  status = mpeg_prepare_frame_buffers(decoder, 0);
   if ((status != 0) && (should_decode != 0))
   {
-    r1_func_00129530(decoder);
+    mpeg_decode_picture_data(decoder);
   }
   decoder->second_field = 1;
-  status = r1_func_00128C90(decoder);
+  status = mpeg_read_headers_until_picture(decoder);
   if (status == 0)
   {
     mpeg_stop_decoding(wrapper);
@@ -69,7 +69,7 @@ int mpeg_decode_field(void *mpeg, int field_index, int field_limit)
   {
     return -1;
   }
-  ref = r1_func_00129690(decoder, 1);
+  ref = mpeg_prepare_frame_buffers(decoder, 1);
   has_reference = 0;
   if (ref != 0)
   {
@@ -79,14 +79,14 @@ int mpeg_decode_field(void *mpeg, int field_index, int field_limit)
   if (has_reference != 0)
   {
     if (should_decode != 0) {
-        status = r1_func_00129530(decoder);
+        status = mpeg_decode_picture_data(decoder);
         if (status != 0)
         {
           result = 1;
         }
     }
   }
-  r1_func_00129600(decoder, decoder->frame_count, decoder->held_pictures);
+  mpeg_finish_picture_decode(decoder, decoder->frame_count, decoder->held_pictures);
 
   decoder->second_field = 0;
   wrapper->unk8 = decoder->frame_count - decoder->frame_base;

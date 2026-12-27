@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,8 +17,8 @@ typedef struct ProjectileL05UpdateRedVars {
     /* 0x20 */ void *unk_20;
 } ProjectileL05UpdateRedVars;
 
-extern VecQuad g_projectile_pos_scratch;
-extern unsigned char g_part_tex_l05_by_type[];
+extern CollisionHit g_collision_hit_l05;
+extern unsigned char g_particle_texture_table_l05[];
 extern int coll_test_point(char *, int, float, char *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void moby_explode_damage_nearby_pal(char *);
@@ -45,7 +46,7 @@ void projectile_l05_update_red_pal(Moby *object) {
             contact = 0;
             if (coll_test_point(object->position, 16, 1.0f, state->unk_20)) {
                 contact = 1;
-                *(VecQuad *)object->position = g_projectile_pos_scratch;
+                vec_copy(object->position, ((u8 *)&g_collision_hit_l05 + 0x30));
             }
             if (!contact && !CollLine(&local.previous, object->position, 16, state->unk_20, 0)) goto trail;
 
@@ -58,7 +59,7 @@ trail:
     local.point = local.previous;
     FastVecSub((char *)&local.step, object->position, (char *)&local.previous);
     FastVecScale((char *)&local.step, (char *)&local.step, 0.333f);
-    textures = g_part_tex_l05_by_type;
+    textures = g_particle_texture_table_l05;
     i = 3;
     do {
         FastVecAdd((char *)&local.point, (char *)&local.point, (char *)&local.step);

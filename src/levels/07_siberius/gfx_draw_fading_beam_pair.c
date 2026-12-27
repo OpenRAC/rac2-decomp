@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -14,7 +15,7 @@ typedef struct SiberiusGfxDrawVars {
     /* 0x34 */ f32 unk_34;
 } SiberiusGfxDrawVars;
 
-extern char g_hero_position_block[];
+extern CameraSystem g_camera_l07;
 extern float g_beam_uv_offsets[][2] SDATA(D_L07_001AFF00);
 extern float g_beam_uv_scale_table[][2] __attribute__((sda));
 extern int g_beam_pair_draw_count __attribute__((sda));
@@ -52,7 +53,7 @@ void gfx_draw_fading_beam_pair(Moby *moby)
     qcopy(matrix[3],pos);
     matrix[3][3]=1;
     set_vector_unit_z(matrix[2]);
-    FastVecSub(matrix[1],g_hero_position_block,pos);
+    FastVecSub(matrix[1],(char *)g_camera_l07.pos,pos);
     matrix[1][2]=0;
     vec_scale_to_length(matrix[1],matrix[1],1);
     FastVecCross(matrix[0],matrix[1],matrix[2]);

@@ -1,6 +1,9 @@
+#include "names.h"
 /* small_projectile_update_pal, the PAL copy of small_projectile_update: the same C, where SpawnExplosionEffects
    becomes SpawnExplosionEffects_pal. */
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 #include "pvars/small_projectile.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -17,12 +20,12 @@ extern int moby_get_parent_transformed_point(void *, int, void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int,
                           float, int, int, int, int, int);
 extern void part_spawn_bursts_at_moby(void *);
-extern int g_hit_l00_result NOT_SDA;
+extern CollisionHit g_collision_hit_l00 NOT_SDA;
 extern int g_small_projectile_particle_color __attribute__((sda));
-extern char g_default_vector[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
 /* state 0: advances the object by its data's velocity; a collision deals damage and destroys it unless
-   g_hit_l00_result equals the data's type, otherwise it spawns three trail particles and grows its scale
+   g_hit_result_l00 equals the data's type, otherwise it spawns three trail particles and grows its scale
    factor; state 1: spawns an explosion and deletes the object */
 void small_projectile_update_pal(Moby *object)
 {
@@ -47,8 +50,8 @@ void small_projectile_update_pal(Moby *object)
         make_hit_descriptor(query, data->owner, 1, data, data->damage);
         *(unsigned short *)(query + 0x1a) = (u16)object->oclass;
         if (CollLine(object->position, next, 0, object, query) || coll_test_point(object->position, 0, object, 0.3f)) {
-            if (g_hit_l00_result) {
-                if (g_hit_l00_result != data->owner) {
+            if (g_collision_hit_l00.moby) {
+                if (g_collision_hit_l00.moby != data->owner) {
                     coll_sweep_from_object(data->owner, 0.3f, object->position, 0x10001, data->damage, 0, 0, 1, 0);
                     moby_set_state(object, 1, -1);
                     return;
@@ -91,7 +94,7 @@ void small_projectile_update_pal(Moby *object)
         }
         break;
     case 1:
-        SpawnExplosionEffects_pal(object, g_default_vector, object->position, 0.0f, 0.0f, 10, 0, 16, 0.0f, 0.0f, 9.0f, 1.0f, -1,
+        SpawnExplosionEffects_pal(object, &g_zero_vector_l00, object->position, 0.0f, 0.0f, 10, 0, 16, 0.0f, 0.0f, 9.0f, 1.0f, -1,
                       15.0f, 0, 9, -1, 0, 0x810001);
         DeleteMoby(object);
         return;

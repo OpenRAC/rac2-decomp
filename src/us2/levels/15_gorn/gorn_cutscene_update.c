@@ -8,10 +8,11 @@
 #include "game/text.h"
 #include "game/collision.h"
 /* gorn_cutscene_update_us2, the v2.00 copy of gorn_cutscene_update: the same C, where the first pass
-   also stops the owner's sound and clears its slot id, then deletes g_gorn_path_first_node and
-   g_gorn_path_next_node when their field 0x34 is set. The last stage drops the g_challenge_completed_a count,
+   also stops the owner's sound and clears its slot id, then deletes g_gate_first_l15 and
+   g_gate_second_l15 when their field 0x34 is set. The last stage drops the g_feltzin_challenge_data_l15 count,
    snd_clamp_copy_volumes and MemcardSave, and calls moby_mark_flag_and_append_to_list first instead of last. */
 
+#include "moby_classes.h"
 #include "pvars/gorn_controller.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -20,7 +21,7 @@
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern int g_cutscene_l15_started_flag __attribute__((sda));
+extern int g_mission_initialized_l15 __attribute__((sda));
 extern int g_gorn_cutscene_started_flag __attribute__((sda));
 extern int g_gorn_cutscene_active_flag __attribute__((sda));
 extern int g_gorn_message_counter __attribute__((sda));
@@ -28,12 +29,12 @@ extern float g_cutscene_l15_camera_rotation[4] SDATA(D_L15_001B1540);
 /* Retail takes the camera position's address $gp-relative and reaches its z absolutely. */
 extern float g_cutscene_camera_pos[4] MACRO_ADDR;
 extern float camera_pos[4] SDATA(D_L15_001B1550);
-extern int g_gorn_cutscene_basis_flag NOT_SDA;
-extern u8 *g_gorn_path_first_node __attribute__((sda));
-extern u8 *g_gorn_path_next_node __attribute__((sda));
-extern int g_gorn_challenge_count;
-extern u8 *g_moby_base;
-extern CollisionHit g_hit_l15_result;
+extern int g_player_view_mode_l15 NOT_SDA;
+extern u8 *g_gate_first_l15 __attribute__((sda));
+extern u8 *g_gate_second_l15 __attribute__((sda));
+extern int g_level_frame_count_l15;
+extern Moby *g_moby_pool_start_l15;
+extern CollisionHit g_collision_hit_l15;
 
 extern void gorn_finish_challenge_stage_us2(void *, int);
 
@@ -47,10 +48,10 @@ void gorn_cutscene_update_us2(Moby *moby)
     Vector basis[3];
     GornControllerVars *vars = moby->pvars;
 
-    if (g_cutscene_l15_started_flag == 0) {
+    if (g_mission_initialized_l15 == 0) {
         u8 **list;
         int i, count;
-        Moby *owner_moby = g_moby_base + (vars->linked_moby << 8);
+        Moby *owner_moby = &g_moby_pool_start_l15[vars->linked_moby];
         u8 *owner_data = owner_moby->pvars;
         int voice_id = *(int *)(owner_data + 0x270);
 
@@ -62,8 +63,8 @@ void gorn_cutscene_update_us2(Moby *moby)
         }
         *(int *)(owner_data + 0x270) = -1;
         *(int *)(owner_data + 0x14) = 0;
-        g_gorn_cutscene_basis_flag = 0;
-        g_cutscene_l15_started_flag = 1;
+        g_player_view_mode_l15 = 0;
+        g_mission_initialized_l15 = 1;
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
@@ -74,21 +75,21 @@ void gorn_cutscene_update_us2(Moby *moby)
             if (*(short *)(list[i] + 0xAA) == 0x1211)
                 entry_spawn_list_objects_with_flag(list[i], 1);
         }
-        if (g_gorn_path_first_node != 0 && *(unsigned short *)(g_gorn_path_first_node + 0x34) != 0) {
-            DeleteMoby(g_gorn_path_first_node);
-            g_gorn_path_first_node = 0;
+        if (g_gate_first_l15 != 0 && *(unsigned short *)(g_gate_first_l15 + 0x34) != 0) {
+            DeleteMoby(g_gate_first_l15);
+            g_gate_first_l15 = 0;
         }
-        if (g_gorn_path_next_node != 0 && *(unsigned short *)(g_gorn_path_next_node + 0x34) != 0) {
-            DeleteMoby(g_gorn_path_next_node);
-            g_gorn_path_next_node = 0;
+        if (g_gate_second_l15 != 0 && *(unsigned short *)(g_gate_second_l15 + 0x34) != 0) {
+            DeleteMoby(g_gate_second_l15);
+            g_gate_second_l15 = 0;
         }
     }
-    if (group_count_alive(level_find_object_by_class_id(0x1211)) != 0)
+    if (group_count_alive(level_find_object_by_class_id(MOBY_CLASS_GORN_SHIP)) != 0)
         return;
-    if (g_gorn_challenge_count < 6)
+    if (g_level_frame_count_l15 < 6)
         return;
     if (g_gorn_cutscene_started_flag == 0) {
-        u8 *stage_moby;
+        Moby *stage_moby;
         u8 *pos;
         float dist;
 
@@ -96,27 +97,27 @@ void gorn_cutscene_update_us2(Moby *moby)
             return;
         vars->timer_6C = 60;
         effect_remove_family_mobys();
-        stage_moby = g_moby_base + (vars->linked_moby << 8);
-        pos = stage_moby + 0x10;
+        stage_moby = &g_moby_pool_start_l15[vars->linked_moby];
+        pos = stage_moby->position;
         qcopy(camera_pos, pos);
-        vec_scale_to_length(step, stage_moby + 0xC0, 196.0f);
+        vec_scale_to_length(step, &stage_moby->rot_rows[0][0], 196.0f);
         dist = 25.0f;
         FastVecAdd(ahead, pos, step);
         if (CollLine(pos, ahead, 0, stage_moby, 0) != 0) {
 
-            if ((u8 *)g_hit_l15_result.moby != 0 && *(short *)((u8 *)g_hit_l15_result.moby + 0xAA) == 0x1211)
-                dist = fast_vec_dist(g_hit_l15_result.point.f, pos);
+            if ((u8 *)g_collision_hit_l15.moby != 0 && *(short *)((u8 *)g_collision_hit_l15.moby + 0xAA) == 0x1211)
+                dist = fast_vec_dist(g_collision_hit_l15.point.f, pos);
         }
         if (dist < 16.0f)
             dist = -32.0f;
         else
             dist = dist * 0.5f;
-        vec_scale_to_length(step, stage_moby + 0xC0, dist);
+        vec_scale_to_length(step, &stage_moby->rot_rows[0][0], dist);
         FastVecAdd(camera_pos, camera_pos, step);
         g_cutscene_camera_pos[2] -= 16.0f;
         up.q = 0;
         up.f[2] = 1.0f;
-        qcopy(basis[0], stage_moby + 0xC0);
+        qcopy(basis[0], &stage_moby->rot_rows[0][0]);
         qcopy(basis[2], up.f);
         FastVecCross(basis[1], basis[0], basis[2]);
         basis[0][3] = basis[1][3] = basis[2][3] = 0.0f;
@@ -129,7 +130,7 @@ void gorn_cutscene_update_us2(Moby *moby)
             return;
         vars->timer_6C = 10;
         moby_mark_flag_and_append_to_list(0x10);
-        moby_set_flag_bit(g_moby_base + (vars->unk_28 << 8), 1);
+        moby_set_flag_bit(&g_moby_pool_start_l15[vars->unk_28], 1);
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
         hero_set_state_value_c(1);

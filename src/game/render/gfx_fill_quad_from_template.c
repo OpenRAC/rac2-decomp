@@ -1,20 +1,16 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "structs/gs_packet.h"
 
 extern VecQuad g_gfx_quad_template_table[4];
 
 /* The four 16-byte blocks the record carries and scales. */
-#ifndef RAC2_T_BLOCK_0031A340
-#define RAC2_T_BLOCK_0031A340
 typedef struct {
     float q[4];
 } Block;
-#endif
 
 /* The 240-byte record gfx_draw_facing_glow_quad builds: a scaled matrix, a colour, the
    looked-up handle, the fixed fields and the two computed vectors. */
-#ifndef RAC2_T_LOC_0031A340
-#define RAC2_T_LOC_0031A340
 typedef struct {
     Block b0;
     Block b1;
@@ -61,7 +57,6 @@ typedef struct {
     float e2;
     float e3;
 } Loc;
-#endif
 
 /* Fills the record gfx_draw_facing_glow_quad builds: the four template blocks with their second
    and third components doubled, then the fixed fields. */
@@ -93,5 +88,5 @@ void gfx_fill_quad_from_template(Loc *p)
     p->z100 = 0;
     p->f104 = 1.0f;
     p->f108 = 1.0f;
-    p->v128 = 0x0000FF9000000260LL;
+    p->v128 = GS_TEX1_SMOOTH;
 }

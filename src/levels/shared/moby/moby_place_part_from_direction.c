@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pvars/aranos_projectile_falling.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -12,7 +13,7 @@
 void moby_l00_place_part_from_direction(Moby *owner, char *input)
 {
     Vec4 local[7];
-    char *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
+    Manipulator *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
     qcopy(&local[3], input);
     qcopy(local, &local[3]);
     local[4].q = 0;
@@ -20,7 +21,7 @@ void moby_l00_place_part_from_direction(Moby *owner, char *input)
     FastVecCross(&local[1], local, &local[4]);
     vec_scale_to_length(&local[1], &local[1], 1.0f);
     FastVecCross(&local[2], &local[1], local);
-    mat_transform_via_copy(transform + 0x10, local);
+    mat_transform_via_copy(transform->quat.i, local);
     moby_transform_joint_to_world(owner, 0, &local[5]);
     matrix_mul_vec3(&local[3], input, owner->rot_rows);
     FastVecAdd(&local[6], &local[3], &local[5]);
@@ -30,7 +31,7 @@ void moby_l00_place_part_from_direction(Moby *owner, char *input)
 void moby_l00_place_part_from_direction_2(Moby *owner, char *input)
 {
     Vec4 local[7];
-    char *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
+    Manipulator *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
     qcopy(&local[3], input);
     qcopy(local, &local[3]);
     local[4].q = 0;
@@ -38,7 +39,7 @@ void moby_l00_place_part_from_direction_2(Moby *owner, char *input)
     FastVecCross(&local[1], local, &local[4]);
     vec_scale_to_length(&local[1], &local[1], 1.0f);
     FastVecCross(&local[2], &local[1], local);
-    mat_transform_via_copy(transform + 0x10, local);
+    mat_transform_via_copy(transform->quat.i, local);
     moby_transform_joint_to_world(owner, 0, &local[5]);
     matrix_mul_vec3(&local[3], input, owner->rot_rows);
     FastVecAdd(&local[6], &local[3], &local[5]);
@@ -57,7 +58,7 @@ void moby_fade_colour_by_countdown(Moby *object)
     colour.f[1] = 128.0f;
     colour.f[2] = 128.0f;
     colour.f[3] = 255.0f;
-    fast_dec_word_timer((int *)&pvars->timer_10);
+    fast_dec_word_timer(&pvars->timer_10);
     fraction = IntToFloat(pvars->timer_10);
     fraction /= IntToFloat(30);
     red = FloatToInt((colour.f[0] - 255.0f) * fraction + 255.0f);

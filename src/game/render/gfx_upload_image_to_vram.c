@@ -5,14 +5,14 @@
 /* Family 435a49e62f53b8db - 368 bytes, 2 members.
    Placements: levels/3_endako @0x002FC368, levels/19_grelbin @0x002F8AF8.
 
-   Measured binding.  g_gif_dma_packet_ptr is a four-byte pointer in the resident image
+   Measured binding.  g_dma_packet_cursor_l03 is a four-byte pointer in the resident image
    (0x001B3188 = 1782152).  The retail body reads it with a per-site
    `lui $r,%hi` + `lw $r,%lo($r)` pair and writes it with a single
    `sw $r,%lo($gp)`; all three of the latter sit in a compiler delay slot
    (two in the `b` before the branch target, one in the `jr $ra` slot).
 
    That mix is exactly gas's expansion of the bare-symbol macro form
-   `lw $r,g_gif_dma_packet_ptr` / `sw $r,g_gif_dma_packet_ptr`: absolute `lui`+`%lo` in ordinary
+   `lw $r,g_dma_packet_cursor_l03` / `sw $r,g_dma_packet_cursor_l03`: absolute `lui`+`%lo` in ordinary
    flow, `$gp` (GPREL16) inside a `.set nomacro` region.  cc1 emits that
    macro only for an `sda` symbol, so the declaration carries `sda`.
    Without it cc1 computes the symbol's address once, CSEs it into a base
@@ -20,7 +20,7 @@
    `move` to keep the incoming `$a1` alive across that register - 344
    bytes against the 368 of the reference. */
 
-extern int *g_gif_dma_packet_ptr __attribute__((sda));
+extern int *g_dma_packet_cursor_l03 __attribute__((sda));
 
 extern void g_gfx_gs_image_packet_build(void *, short, short, int, int, int, short, short);
 
@@ -52,13 +52,13 @@ extern int g_screen_offset_x __attribute__((sda));
 extern int g_screen_offset_y __attribute__((sda));
 
 /* Family 9b94f3cd1f5fac83 (372 B, 2 placements).
-   Retail builds a 64-byte packet from the resident cursor global g_gfx_l02_packet_cursor and
+   Retail builds a 64-byte packet from the resident cursor global g_dma_packet_cursor_l02 and
    then advances that global itself, so the closing store addresses the global
    through $gp: the qualified small-data profile is required.
    The four header words are written through the global expression, so each one
-   carries its own reload of g_gfx_l02_packet_cursor before its store. */
+   carries its own reload of g_dma_packet_cursor_l02 before its store. */
 
-extern int *g_gfx_l02_packet_cursor __attribute__((sda));
+extern int *g_dma_packet_cursor_l02 __attribute__((sda));
 
 /* shared native body of family 435a49e62f53b8db (default profile) */
 /* Copies an image into video memory, either straight into the draw list or through a temporary buffer. */
@@ -75,12 +75,12 @@ void gfx_upload_image_to_vram(int source, int vramBase, int format, int widthLog
         bufferWidth = 1;
 
     if (immediate == 0) {
-        *(int *)g_gif_dma_packet_ptr = DMA_CNT(6);
-        *(int *)((char *)g_gif_dma_packet_ptr + 4) = 0;
-        *(int *)((char *)g_gif_dma_packet_ptr + 8) = 0;
-        *(int *)((char *)g_gif_dma_packet_ptr + 0xC) = VIF_DIRECT(6);
-        work = (char *)g_gif_dma_packet_ptr + 0x10;
-        g_gif_dma_packet_ptr = (int *)((char *)g_gif_dma_packet_ptr + 0x70);
+        *(int *)g_dma_packet_cursor_l03 = DMA_CNT(6);
+        *(int *)((char *)g_dma_packet_cursor_l03 + 4) = 0;
+        *(int *)((char *)g_dma_packet_cursor_l03 + 8) = 0;
+        *(int *)((char *)g_dma_packet_cursor_l03 + 0xC) = VIF_DIRECT(6);
+        work = (char *)g_dma_packet_cursor_l03 + 0x10;
+        g_dma_packet_cursor_l03 = (int *)((char *)g_dma_packet_cursor_l03 + 0x70);
     } else {
         work = buf;
     }
@@ -89,11 +89,11 @@ void gfx_upload_image_to_vram(int source, int vramBase, int format, int widthLog
             (short)(1 << widthLog2), (short)(1 << heightLog2));
 
     if (immediate == 0) {
-        *(int *)g_gif_dma_packet_ptr = 0x30000000 | quadCount;
-        *(int *)((char *)g_gif_dma_packet_ptr + 4) = source;
-        *(int *)((char *)g_gif_dma_packet_ptr + 8) = 0;
-        *(int *)((char *)g_gif_dma_packet_ptr + 0xC) = 0x50000000 | quadCount;
-        g_gif_dma_packet_ptr = (int *)((char *)g_gif_dma_packet_ptr + 0x10);
+        *(int *)g_dma_packet_cursor_l03 = 0x30000000 | quadCount;
+        *(int *)((char *)g_dma_packet_cursor_l03 + 4) = source;
+        *(int *)((char *)g_dma_packet_cursor_l03 + 8) = 0;
+        *(int *)((char *)g_dma_packet_cursor_l03 + 0xC) = 0x50000000 | quadCount;
+        g_dma_packet_cursor_l03 = (int *)((char *)g_dma_packet_cursor_l03 + 0x10);
     } else {
         FlushCache(0);
         sceGsExecLoadImage(work, source);
@@ -106,7 +106,7 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
 {
     long long *packet;
 
-    *(int *)((char *)D_L05_001B2C88_5) = DMA_CNT(3);
+    *(int *)(D_L05_001B2C88_5) = DMA_CNT(3);
     *(int *)((char *)D_L05_001B2C88_5 + 4) = 0;
     *(int *)((char *)D_L05_001B2C88_5 + 8) = 0;
     *(int *)((char *)D_L05_001B2C88_5 + 0xC) = VIF_DIRECT(3);
@@ -143,7 +143,7 @@ void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color,
 {
     long long *packet;
 
-    *(int *)((char *)D_L03_001B3188_1) = DMA_CNT(3);
+    *(int *)(D_L03_001B3188_1) = DMA_CNT(3);
     *(int *)((char *)D_L03_001B3188_1 + 4) = 0;
     *(int *)((char *)D_L03_001B3188_1 + 8) = 0;
     *(int *)((char *)D_L03_001B3188_1 + 0xC) = VIF_DIRECT(3);
@@ -180,12 +180,12 @@ void gfx_draw_screen_rect_with_depth(int x0, int y0, int x1, int y1, long long c
 {
     int *packet;
 
-    *(int *)g_gfx_l02_packet_cursor = DMA_CNT(3);
-    *(int *)((char *)g_gfx_l02_packet_cursor + 4) = 0;
-    *(int *)((char *)g_gfx_l02_packet_cursor + 8) = 0;
-    *(int *)((char *)g_gfx_l02_packet_cursor + 0xC) = VIF_DIRECT(3);
-    packet = g_gfx_l02_packet_cursor;
-    g_gfx_l02_packet_cursor = packet + 4;
+    *(int *)g_dma_packet_cursor_l02 = DMA_CNT(3);
+    *(int *)((char *)g_dma_packet_cursor_l02 + 4) = 0;
+    *(int *)((char *)g_dma_packet_cursor_l02 + 8) = 0;
+    *(int *)((char *)g_dma_packet_cursor_l02 + 0xC) = VIF_DIRECT(3);
+    packet = g_dma_packet_cursor_l02;
+    g_dma_packet_cursor_l02 = packet + 4;
     *(long long *)(packet + 4) = 0x4400000000008001LL;
     *(long long *)(packet + 6) = 17424;
     *(long long *)(packet + 8) = 70;
@@ -205,5 +205,5 @@ void gfx_draw_screen_rect_with_depth(int x0, int y0, int x1, int y1, long long c
                                | ((long long)((y1 << 4) + g_screen_offset_y - 16) << 16)
                                | ((long long)depth << 32);
     }
-    g_gfx_l02_packet_cursor = (int *)((char *)g_gfx_l02_packet_cursor + 0x30);
+    g_dma_packet_cursor_l02 = (int *)((char *)g_dma_packet_cursor_l02 + 0x30);
 }

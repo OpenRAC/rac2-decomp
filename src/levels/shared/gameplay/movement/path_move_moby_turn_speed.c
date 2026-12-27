@@ -31,9 +31,9 @@ int path_move_moby_turn_speed(Moby *obj, void *buf, float distance)
     char *pos;
     if (state->current != -1) {
         scale = 1.0f;
-        FastVecSub((char *)toTarget, buf, (char *)(Vec4f *)obj->position);
+        FastVecSub(toTarget, buf, (char *)(Vec4f *)obj->position);
         pos = (char *)(Vec4f *)obj->position;
-        clamp_vector_length((char *)toTarget, (char *)toTarget, state->field78);
+        clamp_vector_length(toTarget, toTarget, state->field78);
         angle = fast_arc_tan(toTarget[0], toTarget[1]);
         if (obj->state < 4) {
             math_approach_target_with_direction_mode(&obj->rot[2], angle, (char *)&state->field104, state->field64, state->field68, state->field6C, 0);
@@ -47,11 +47,11 @@ int path_move_moby_turn_speed(Moby *obj, void *buf, float distance)
             angle = fast_arc_tan(g_hero.motion.pos[0] - x, g_hero.motion.pos[1] - y);
             math_approach_target_with_direction_mode(&obj->rot[2], FastAddRotations(angle, DEG(90)), (char *)&state->field104, state->field64, state->field68, state->field6C, 0);
         }
-        speed = FastVecLength((char *)state->velocity);
+        speed = FastVecLength(state->velocity);
         math_approach_target_with_braking(&speed, distance, state->field70, state->field74, state->field78);
         speed *= scale;
-        vec_scale_to_length((char *)state->velocity, (char *)toTarget, speed);
-        FastVecAdd(pos, pos, (char *)state->velocity);
+        vec_scale_to_length(state->velocity, toTarget, speed);
+        FastVecAdd(pos, pos, state->velocity);
         if (state->current != state->previous) result = 0;
     }
     return result;

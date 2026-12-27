@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/flight_motion.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -9,17 +10,7 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-typedef struct Sub {
-      char pad000[0x104];
-      int unk_104;
-      int unk_108;
-      int pad10C;
-      int mode;
-      int pad114[2];
-      int target_mode;
-      char *target;
-} Sub;
-extern char *g_feltzin_target_mobys MACRO_ADDR;
+extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 extern void *state_get_stored_pointer_value(char *);
 extern void moby_init_state_and_position_pal(char *);
 extern void level_append_object(char *, void *, int, int);
@@ -37,7 +28,7 @@ extern void feltzin_enemy_spawn_exhaust_pal(char *);
 void feltzin_enemy_update_pal(Moby *obj)
 {
     SpaceEnemyVars *state = obj->pvars;
-    Sub *sub;
+    FlightMotion *sub;
     float scratch_vec[4];
     int one, mode;
 
@@ -54,18 +45,18 @@ void feltzin_enemy_update_pal(Moby *obj)
         return;
     }
     sub = moby_get_motion_data(obj);
-    if (!sub->mode)
+    if (!sub->is_active)
         return;
     one = 1;
     follower_l05_update_pal(obj);
     moby_process_collision_hit(obj, 0, 0, 0);
     moby_check_player_in_view_and_range(obj, 1, 32.0f);
-    mode = sub->mode;
+    mode = sub->is_active;
     if (mode == one) {
         if (state->target_index != -1) {
-            sub->target_mode = mode;
-            sub->target = g_feltzin_target_mobys + (state->target_index << 8);
-            if (fast_vec_dist(sub->target + 0x10, obj->position) < 10.0f) {
+            sub->wants_side_offset = mode;
+            sub->target = &g_moby_pool_start_l05[state->target_index];
+            if (fast_vec_dist((char *)sub->target + 0x10, obj->position) < 10.0f) {
                 VoicePoolRow *sound1 = VOICE_ROW(state->sound_2F4);
 
                 if (((char *)sound1->voice.moby != obj || !sound1->voice.state)
@@ -80,11 +71,11 @@ void feltzin_enemy_update_pal(Moby *obj)
             state->joint2_part.quat.f[3] = FastCos(0.78539824f);
             state->joint3_part.quat.f[1] = FastSin(0.78539824f);
             state->joint3_part.quat.f[3] = FastCos(0.78539824f);
-            if (sub->unk_108)
+            if (sub->is_on_screen)
                 moby_spawn_effect_after_guards_pal(obj);
         } else {
             state->joint3_part.quat.f[3] = state->joint2_part.quat.f[3] = 1.0f;
-            if (sub->unk_108 && sub->unk_104)
+            if (sub->is_on_screen && sub->sees_target)
                 moby_spawn_effect_after_guards_pal(obj);
         }
         if (moby_can_take_next_step(obj)) {
@@ -111,12 +102,12 @@ extern void SpawnSpaceProjectile(char *, int, int, int, float, float, float, flo
 void moby_spawn_effect_after_guards_pal(Moby *object)
 {
     SpaceEnemyVars *s1 = object->pvars;
-    char *r;
+    FlightMotion *r;
 
     r = moby_get_motion_data(object);
-    if (r == 0)
+    if ((char *)r == 0)
         return;
-    if (*(int *)(r + 0x120) == 0)
+    if ((int)r->target == 0)
         return;
     if (s1->timer != 0)
         return;

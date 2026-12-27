@@ -2,7 +2,7 @@
 #define GLOBALS_FORMAT_ROOT_H
 #include "common.h"
 
-/* The record of g_format_root: rows selected active cache. */
+/* The record of g_map_overlay_state_l00: rows selected active cache. */
 typedef struct FormatRoot {
     /* 0x000 */ u8 *base;
     /* 0x004 */ s16 *info;

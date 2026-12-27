@@ -15,7 +15,7 @@ void joba_effect_prepare_offsets_pal(Moby *p)
     JobaBeamShotVars *q = p->pvars;
     float v[4];
 
-    vec_scale_to_length((char *)v, q->direction, 1.0f);
+    vec_scale_to_length(v, q->direction, 1.0f);
     math_build_axis_angle_quat(v, v, q->angle);
     FastVecScale(q->beam_start, q, q->progress);
     vec_rotate_by_quaternion(q->beam_start, q->beam_start, v);

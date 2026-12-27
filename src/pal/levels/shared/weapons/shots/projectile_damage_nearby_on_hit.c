@@ -10,7 +10,7 @@
 
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
 extern int StartAttachedEffect_pal(int, int, int);
-extern unsigned int g_area_hit_targets[];
+extern unsigned int g_nearby_mobys_l00[];
 
 /* Damages everything near a projectile hit and starts the weapon's attached effect on each target. */
 void projectile_damage_nearby_on_hit_pal(Moby *moby, HoverbombProjectileVars *direction, char *position)
@@ -31,13 +31,13 @@ void projectile_damage_nearby_on_hit_pal(Moby *moby, HoverbombProjectileVars *di
     damage.strength = 2;
     damage.source_class = (u16)moby->oclass;
     count = coll_process_hit(6.0f, (int)position, 1, (int)g_hero.moby, (int)&damage);
-    if (g_weapon_l00_table[g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].level != 0) {
-        targets = g_area_hit_targets;
+    if (g_weapon_table_l00[g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].level != 0) {
+        targets = g_nearby_mobys_l00;
         for (i = 0; i < count; i++)
-            StartAttachedEffect_pal(g_area_hit_targets[i], 0x46, (int)moby->parent);
+            StartAttachedEffect_pal(g_nearby_mobys_l00[i], 0x46, (int)moby->parent);
     } else {
-        targets = g_area_hit_targets;
+        targets = g_nearby_mobys_l00;
         for (i = 0; i < count; i++)
-            StartAttachedEffect_pal(g_area_hit_targets[i], 0x19, (int)moby->parent);
+            StartAttachedEffect_pal(g_nearby_mobys_l00[i], 0x19, (int)moby->parent);
     }
 }

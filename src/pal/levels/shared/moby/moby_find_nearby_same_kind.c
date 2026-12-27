@@ -1,7 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
-extern int g_frame_l00_counter[] __attribute__((sda));
-extern char *g_moby_l00_list_head[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
+extern char *g_moby_list_head_l00[] __attribute__((sda));
 extern float g_same_kind_min_distance __attribute__((sda));
 extern int pickup_start_fly_if_idle_pal(char *a, char *b);
 
@@ -11,10 +11,10 @@ void moby_find_nearby_same_kind_pal(char *arg)
 {
     char *o;
 
-    if ((g_frame_l00_counter[0] & 1) == 0)
+    if ((g_level_frame_count_l00[0] & 1) == 0)
         return;
 
-    for (o = g_moby_l00_list_head[0]; o != 0; o = *(char **)(o + 0x28)) {
+    for (o = g_moby_list_head_l00[0]; o != 0; o = *(char **)(o + 0x28)) {
         unsigned char state = *(unsigned char *)(o + 0x20);
 
         if (state == 0xFE)

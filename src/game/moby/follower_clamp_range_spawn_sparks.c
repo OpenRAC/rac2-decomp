@@ -8,8 +8,8 @@
 #include "globals/follower_tuning_entry.h"
 
 /* Retail loads this pointer with the assembler's lui/lw macro (lui into the destination). */
-extern FollowerTuningEntry *g_follower_tuning_table[] __attribute__((sda));
-extern int g_moby_motion_state_words[];
+extern FollowerTuningEntry *g_spheres[] __attribute__((sda));
+extern int g_level_challenge_state[];
 /* The three floats come before the last int ($f14 is set before $t2 at every call). */
 extern void *part_spawn_ground_effect(void *, unsigned int, float, float, unsigned int, unsigned int, s32, float *, float, s32);
 extern unsigned int scene_get_state_word(void);
@@ -30,7 +30,7 @@ void follower_clamp_range_spawn_sparks(Moby *owner)
 
     vars = moby_get_motion_data(owner);
     if (vars != 0 && !scene_get_state_word() && follower_get_state(owner) != 2) {
-        tuning = &g_follower_tuning_table[0][g_moby_motion_state_words[0]];
+        tuning = &g_spheres[0][g_level_challenge_state[0]];
         tuneVec = tuning->unk_030;
         FastVecSub(offset, owner->position, tuneVec);
         dist = FastVecLength(offset);

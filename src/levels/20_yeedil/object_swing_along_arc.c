@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_enemy.h"
@@ -6,7 +7,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-/* Built with -mno-split-addresses (config/cflags.txt): retail reaches g_linked_moby_table
+/* Built with -mno-split-addresses (config/cflags.txt): retail reaches g_cuboids_l20
    with an absolute lui/lw pair each time it is read, so it is declared nosda here
    (moby_set_scaled_speed_capped.c reaches it through $gp and declares it sda). */
 
@@ -14,7 +15,7 @@
 
 extern float g_swing_turn_speed __attribute__((sda));
 extern float g_swing_spin_speed __attribute__((sda));
-extern char *g_linked_moby_table __attribute__((nosda));
+extern Cuboid *g_cuboids_l20 __attribute__((nosda));
 
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
@@ -27,7 +28,7 @@ void object_swing_along_arc(Moby *obj) {
     float target;
     float r;
 
-    entry = (char *)((state->home_cuboid << 7) + (unsigned int)g_linked_moby_table);
+    entry = (char *)((state->home_cuboid << 7) + (unsigned int)(u8 *)g_cuboids_l20);
     turn = g_swing_turn_speed * PER_SEC_SQ(1);
     spin = g_swing_spin_speed * PER_SEC(1);
     target = FLD(entry, float, 0x78);
@@ -50,5 +51,5 @@ void object_swing_along_arc(Moby *obj) {
     }
     vec_store_helper(obj->position);
     obj->position[0] = state->turn_speed;
-    transform_vector(obj->position, obj->position, g_linked_moby_table + (state->home_cuboid << 7));
+    transform_vector(obj->position, obj->position, &g_cuboids_l20[state->home_cuboid]);
 }

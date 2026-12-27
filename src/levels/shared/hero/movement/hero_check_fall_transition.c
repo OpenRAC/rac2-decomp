@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "enums/level.h"
 #include "enums/hero_state.h"
 #include "structs/hero.h"
@@ -8,8 +9,8 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 extern int g_current_map_index;
-extern int g_frame_l00_counter;
-extern char g_hero_ground_height[];
+extern int g_level_frame_count_l00;
+extern CollisionHit g_collision_hit_l00;
 
 /* Decide whether the resident should transition after falling or leaving support. */
 int hero_check_fall_transition(void)
@@ -50,15 +51,15 @@ int hero_check_fall_transition(void)
     if (g_current_map_index != LEVEL_TODANO) {
         int motion = g_hero.state.control_mode;
         if (motion != HERO_MODE_SWIM && motion != HERO_MODE_WATER_SURFACE && motion != HERO_MODE_HURT
-                && g_hero.state.current != HERO_STATE_WATER_JUMP && (g_frame_l00_counter & 15) == 0) {
+                && g_hero.state.current != HERO_STATE_WATER_JUMP && (g_level_frame_count_l00 & 15) == 0) {
             float distance = 4.0f;
-            if (g_frame_l00_counter % 0x3F == 0)
+            if (g_level_frame_count_l00 % 0x3F == 0)
                 distance = 16.0f;
             BuildOffsetVectorPair(start, end, 0, distance, 1.3f);
             if (CollLine(start, end, 2, g_hero.moby, 0)) {
                 g_hero.ground_type = GetCollHitMaterial();
                 if (g_hero.ground_type == GROUND_WATER) {
-                    start[2] = *(float *)g_hero_ground_height - 0.01f;
+                    start[2] = g_collision_hit_l00.point.f[2] - 0.01f;
                     if (!CollLine(start, end, 2, g_hero.moby, 0)) {
                         if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.health.hp == 0)
                             hero_l00_set_move_state(HERO_STATE_DROWN, 1);

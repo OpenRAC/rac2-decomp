@@ -8,7 +8,7 @@
 #include "game/audio.h"
 
 /* Update a rising platform and retire it near either endpoint. */
-extern char *g_moby_l06_table __attribute__((nosda));
+extern Moby *g_moby_pool_start_l06 __attribute__((nosda));
 extern float g_oscillation_speed __attribute__((sda));
 
 /* Moves a platform up and down on a sine wave between 4 units below its starting height and that
@@ -32,7 +32,7 @@ void oscillating_height_update(Moby *moby)
     }
     advance = 1;
     if (vars->linked_moby > 0) {
-        parent = g_moby_l06_table + (vars->linked_moby << 8);
+        parent = &g_moby_pool_start_l06[vars->linked_moby];
         if (parent != 0 && *(unsigned char *)(parent->pvars + 0x14) != 0)
             advance = 0;
     }

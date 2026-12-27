@@ -1,25 +1,11 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_frames.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
 
 
-/* The spawner record of part_spawn_sparkle: flag bytes, a colour word, a halfword, a
-   float, two sixteen-byte blocks and the fields after them. */
-typedef struct {
-    u8  field00;
-    u8  field01;
-    u8  field02;
-    u8  field03;
-    u32 field04;
-    u8  field08;
-    u8  field09;
-    u16 field0A;
-    f32 field0C;
-    VecQuad field10;
-    VecQuad field20;
-} L06Record;
 
 /* the second half of the record, at +0x20 */
 typedef struct {
@@ -39,24 +25,24 @@ extern u8 *g_particle_record_byte_ptr;
 /* part_spawn_spinning_effect_record_pal, the PAL copy of part_spawn_spinning_effect_record: the same C, where the
    spin halfword spin_rate is scaled for 50 Hz once before its two uses. */
 void part_spawn_spinning_effect_record_pal(void *start, void *end, u32 spin_rate, f32 size, f32 speed) {
-    L06Record *particle = (L06Record *)(u32)part_alloc(0x53);
+    Particle *particle = (u32)part_alloc(0x53);
     L06RecordTail *tail;
     VecQuad end_copy;
 
-    if ((u32)particle != 0) {
-        particle->field10 = *(VecQuad *)start;
-        tail = (L06RecordTail *)((u8 *)particle + 0x20);
-        particle->field04 = 0x50502010;
-        particle->field09 = (u8)(FloatToInt(2.0f) + 0x40);
-        particle->field03 = 0x48;
-        particle->field01 = 0;
-        particle->field02 = *g_particle_record_byte_ptr;
-        particle->field0C = size * 105000.0f;
-        particle->field08 = (u8)math_random_int_below(0xFF);
+    if (particle != 0) {
+        *(VecQuad *)particle->position = *(VecQuad *)start;
+        tail = (L06RecordTail *)particle->data;
+        particle->color = 0x50502010;
+        particle->draw_range = (u8)(FloatToInt(2.0f) + 0x40);
+        particle->blend = 0x48;
+        particle->shape = 0;
+        particle->texture = *g_particle_record_byte_ptr;
+        particle->size = size * 105000.0f;
+        particle->spin = (u8)math_random_int_below(0xFF);
         spin_rate = PAL_FRAMES(spin_rate);
-        particle->field0A = (u16)spin_rate;
+        particle->timer = (u16)spin_rate;
         end_copy = *(VecQuad *)end;
-        particle->field20 = end_copy;
+        *(VecQuad *)particle->data = end_copy;
         tail->field0C = IntToFloat((s16)spin_rate);
         tail->field10 = 0.5f;
         tail->field14 = size;

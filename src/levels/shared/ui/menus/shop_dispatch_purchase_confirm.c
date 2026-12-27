@@ -7,7 +7,7 @@
 /* -G8 unit: the two registry words this body passes by address are small data (the retail reaches
  * them with `addiu $a0,$gp,0x35A0`), so the function lives here; see config/cflags.txt. */
 
-extern VendorState g_level_vendor_state;
+extern VendorState g_vendor_menu_state_l00;
 
 extern int g_purchase_dialog_selection __attribute__((sda));
 
@@ -27,9 +27,9 @@ void shop_dispatch_purchase_confirm(void)
 {
     int mode;
 
-    if (g_level_vendor_state.buy_step == 0)
+    if (g_vendor_menu_state_l00.buy_step == 0)
         return;
-    mode = g_level_vendor_state.mode;
+    mode = g_vendor_menu_state_l00.mode;
     if (mode == 0)
         VendorPurchaseDialogUpdate(&g_purchase_dialog_selection, &g_purchase_dialog_result);
     else if (mode == 1)
@@ -52,52 +52,52 @@ void table_reset_entries(void)
     } while (i < 64);
 }
 
-extern MenuResetState g_menu_reset_state;
-extern MenuResetRows g_menu_reset_rows[15];
+extern MenuResetState g_level_challenge_state_l00;
+extern MenuResetRows g_ship_items_l00[15];
 extern MenuResetBlocks g_menu_reset_blocks[128];
 extern int g_menu_state_word_a __attribute__((sda));
-extern int g_menu_state_word_b __attribute__((sda));
+extern int g_level_random_object_index __attribute__((sda));
 
 /* Sets the saved menu state back to its start values and clears the 128 menu slots. */
 void menu_reset_state(void) {
     int i;
 
-    g_menu_reset_state.unk_000[7] = 2;
-    g_menu_reset_state.unk_000[6] = 3;
-    g_menu_reset_state.unk_000[8] = 4;
-    g_menu_reset_state.unk_000[0] = -1;
-    g_menu_reset_state.unk_000[10] = 100;
-    g_menu_reset_state.unk_000[14] = -1;
-    g_menu_reset_state.unk_000[31] = 7;
-    g_menu_reset_state.unk_000[1] = 0;
-    g_menu_reset_state.unk_000[4] = 0;
-    g_menu_reset_state.unk_000[2] = 0;
-    g_menu_reset_state.unk_000[5] = 0;
-    g_menu_reset_state.unk_000[3] = 0;
-    g_menu_reset_state.unk_000[30] = 0;
-    g_menu_reset_state.unk_000[9] = 0;
-    g_menu_reset_state.unk_000[11] = 0;
-    g_menu_reset_state.unk_000[13] = 0;
-    g_menu_reset_state.unk_000[15] = 0;
-    g_menu_reset_state.unk_000[18] = 0;
-    g_menu_reset_state.unk_000[19] = 0;
-    g_menu_reset_state.unk_000[20] = 0;
-    g_menu_reset_state.unk_000[21] = 0;
-    g_menu_reset_state.unk_000[28] = 0;
-    g_menu_reset_state.unk_000[23] = 0;
-    g_menu_reset_state.unk_000[25] = 0;
-    g_menu_reset_state.unk_000[24] = 0;
-    g_menu_reset_state.unk_000[26] = 0;
-    g_menu_reset_state.unk_000[22] = 0;
-    g_menu_reset_state.unk_000[27] = 0;
-    g_menu_reset_state.unk_000[32] = 0;
-    g_menu_reset_state.unk_000[33] = 0;
+    g_level_challenge_state_l00.unk_000[7] = 2;
+    g_level_challenge_state_l00.unk_000[6] = 3;
+    g_level_challenge_state_l00.unk_000[8] = 4;
+    g_level_challenge_state_l00.unk_000[0] = -1;
+    g_level_challenge_state_l00.unk_000[10] = 100;
+    g_level_challenge_state_l00.unk_000[14] = -1;
+    g_level_challenge_state_l00.unk_000[31] = 7;
+    g_level_challenge_state_l00.unk_000[1] = 0;
+    g_level_challenge_state_l00.unk_000[4] = 0;
+    g_level_challenge_state_l00.unk_000[2] = 0;
+    g_level_challenge_state_l00.unk_000[5] = 0;
+    g_level_challenge_state_l00.unk_000[3] = 0;
+    g_level_challenge_state_l00.unk_000[30] = 0;
+    g_level_challenge_state_l00.unk_000[9] = 0;
+    g_level_challenge_state_l00.unk_000[11] = 0;
+    g_level_challenge_state_l00.unk_000[13] = 0;
+    g_level_challenge_state_l00.unk_000[15] = 0;
+    g_level_challenge_state_l00.unk_000[18] = 0;
+    g_level_challenge_state_l00.unk_000[19] = 0;
+    g_level_challenge_state_l00.unk_000[20] = 0;
+    g_level_challenge_state_l00.unk_000[21] = 0;
+    g_level_challenge_state_l00.unk_000[28] = 0;
+    g_level_challenge_state_l00.unk_000[23] = 0;
+    g_level_challenge_state_l00.unk_000[25] = 0;
+    g_level_challenge_state_l00.unk_000[24] = 0;
+    g_level_challenge_state_l00.unk_000[26] = 0;
+    g_level_challenge_state_l00.unk_000[22] = 0;
+    g_level_challenge_state_l00.unk_000[27] = 0;
+    g_level_challenge_state_l00.unk_000[32] = 0;
+    g_level_challenge_state_l00.unk_000[33] = 0;
     g_menu_state_word_a = 0;
-    g_menu_state_word_b = 0;
+    g_level_random_object_index = 0;
     for (i = 0; i < 15; i++)
-        g_menu_reset_rows[i].unk_000[5] = g_menu_reset_rows[i].unk_000[3];
-    g_menu_reset_rows[7].unk_000[5] = g_menu_reset_rows[7].unk_000[3];
-    g_menu_reset_rows[13].unk_000[5] = g_menu_reset_rows[13].unk_000[3];
+        g_ship_items_l00[i].unk_000[5] = g_ship_items_l00[i].unk_000[3];
+    g_ship_items_l00[7].unk_000[5] = g_ship_items_l00[7].unk_000[3];
+    g_ship_items_l00[13].unk_000[5] = g_ship_items_l00[13].unk_000[3];
     for (i = 127; i >= 0; i--)
         g_menu_reset_blocks[i].active = 0;
 }

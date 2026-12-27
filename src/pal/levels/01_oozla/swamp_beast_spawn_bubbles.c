@@ -32,7 +32,7 @@ void swamp_beast_spawn_bubbles_pal(Moby *moby)
             vec_add_random_offset(bubble_pos, 0.15f);
             bubble_pos[2] = level_get_water_height_pal();
             value = math_random_float_range(0.3f, 2.5f);
-            part_spawn_ripple((char *)bubble_pos, (int)g_water_l01_height,
+            part_spawn_ripple(bubble_pos, (int)g_water_l01_height,
                           (int)((((u32)math_random_int_below(6) + 0x14) << 24) | 0x5060), value, PAL_SPEED(11000.0f));
             i--;
         }

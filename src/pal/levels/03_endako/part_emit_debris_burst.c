@@ -17,8 +17,8 @@ extern float g_debris_burst_rise_speed __attribute__((sda));
  * The scalar lower bounds use GP loads; these views keep the upper loads absolute. */
 extern float D_L03_001B05F0_1[] MACRO_ADDR, D_L03_001B0600_1[] MACRO_ADDR, D_L03_001B0608_1[] MACRO_ADDR, D_L03_001B0628_1[] MACRO_ADDR, D_L03_001B0620_1[] MACRO_ADDR;
 extern int D_L03_001B0630_1[] MACRO_ADDR, D_L03_001B0638_1[] MACRO_ADDR;
-extern char g_debris_burst_context[];
-extern char *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
+extern char g_particle_texture_table_l03[];
+extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
 extern char *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
 
 /* Emits twelve objects followed by the configured randomized particle burst. */
@@ -27,7 +27,7 @@ void part_emit_debris_burst_pal(Moby *obj)
     float velocity_offset[4], vector[4], particle_vector[4], vertical_velocity[4];
     float angle, radius, size, spin;
     int color, alpha, count;
-    char *spawn;
+    Moby *spawn;
     Particle *particle;
 
     vec_scale_to_length(velocity_offset, obj->rot_rows, -(g_debris_burst_back_speed*(0.020000001f)));
@@ -43,7 +43,7 @@ void part_emit_debris_burst_pal(Moby *obj)
         param_a = math_random_float_range(g_debris_burst_param_a_range, D_L03_001B0600_1[1]);
         param_b = math_random_float_range(g_debris_burst_param_b_range, D_L03_001B0608_1[1]);
         spawn = cam_moby_create_pal(obj, 2, obj->oclass, i, obj->position, obj->rot, vector, 255, param_a, param_b);
-        { char *state = *(char **)(spawn + 0x68);
+        { char *state = spawn->pvars;
         float life = g_debris_burst_life*(0.020000001f);
         *(float *)(state + 0x38) = g_debris_burst_state_value;
         *(float *)(state + 0x3c) = life; }
@@ -52,7 +52,7 @@ void part_emit_debris_burst_pal(Moby *obj)
     }
     { int i;
     for (i = 0;i<g_debris_burst_particle_count;i++) {
-        char *context = g_debris_burst_context;
+        char *context = g_particle_texture_table_l03;
         *(VecQuad *)particle_vector = 0;
         particle_vector[0] = math_random_signed_float_range(0.0f, 0.5f);
         particle_vector[1] = math_random_signed_float_range(0.0f, 1.4f);

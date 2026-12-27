@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -11,7 +12,7 @@
 
 extern int g_active_rider_count;
 extern int g_enemy_spawn_enabled;
-extern char g_camera_l11_position[];
+extern CameraSystem g_camera_l11;
 extern void anim_play_on_self_and_owner(void *, int, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -48,7 +49,7 @@ void saur_beast_update_base_pal(Moby *moby) {
   moby->anim_speed=math_random_float_range(0.5f,1.25f);
   if (d->linked_moby!=-1) moby_set_state(moby,2,-1);
  }
- if(moby->in_view && fast_vec_dist(moby->position,g_camera_l11_position)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
+ if(moby->in_view && fast_vec_dist(moby->position,(char *)g_camera_l11.pos)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
  if(moby->behavior!=3) {
   float height=coll_probe_ground_height_below(moby->position,0,0.5f);
   moby->position[2]-=PAL_SPEED(1.1466668f);
@@ -65,7 +66,7 @@ void saur_beast_update_base_pal(Moby *moby) {
    switch(hit_state) {
    case 1: break;
    case 2: case 3: anim_start_blended_pal(d->target,8,0,2);break;
-   case 4: case 5: anim_start_blended_pal(d->target,9,0,2); *(int *)(*(u8 **)(((u8 *)d->target)+0x68)+0x26c)=0;break;
+   case 4: case 5: anim_start_blended_pal(d->target,9,0,2); *(int *)(*(u8 **)((d->target)+0x68)+0x26c)=0;break;
    }
   }
   saur_beast_flag_id_list(moby);

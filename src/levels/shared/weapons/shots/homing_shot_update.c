@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -15,6 +16,7 @@
    later points those branches at the copy after the bounce block, so at sched2 the bounce
    join and the explosion are one block (retail's mov.s-first join and beqz slot). */
 
+#include "moby_classes.h"
 #include "pvars/homing_shot2.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -38,10 +40,10 @@ typedef struct {
     int pad[3];
 } ShotInfo;
 
-extern CollisionHit g_collision_result;
+extern CollisionHit g_collision_hit_l00;
 extern Vector g_projectile_offset_points[][4];
 extern unsigned short g_homing_moby_index_list[] MACRO_ADDR;
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 /* gfx_add_draw_callback_third in most levels; the callee differs in levels 08, 09, 19 and 30. */
 extern void ref_L00_003ABEC0_00(void *, void *);
 extern void homing_shot_spawn_explosion(char *, void *, char *);
@@ -70,7 +72,7 @@ void homing_l00_shot_update(Moby *object)
     HomingShot2Vars *state;
     Moby *target;
     TargetInfo *info;
-    char *owner;
+    Moby *owner;
     int locked;
     float distance, length, angle;
     unsigned char kind;
@@ -78,7 +80,7 @@ void homing_l00_shot_update(Moby *object)
 
     owner = 0;
     state = object->pvars;
-    target = (void *)state->target;
+    target = state->target;
     qcopy(start, object->position);
     gravity_get_up_direction(object->position, forward, 1);
     if (target != 0) {
@@ -141,9 +143,9 @@ void homing_l00_shot_update(Moby *object)
             if (fast_vec_dist(aim, object->position) <= state->trail_length
                 && CollLine(object->position, aim, 0x12, g_hero.moby, 0) == 0) {
                 locked = 1;
-                qcopy(g_collision_result.point.f, aim);
-                g_collision_result.surface = -1;
-                *(char **)&g_collision_result.moby = target;
+                qcopy(g_collision_hit_l00.point.f, aim);
+                g_collision_hit_l00.surface = -1;
+                *(char **)&g_collision_hit_l00.moby = target;
             }
         }
     } else {
@@ -163,7 +165,7 @@ void homing_l00_shot_update(Moby *object)
     FastVecScale(step, object->rot_rows, state->trail_length);
     FastVecAdd(object->position, object->position, step);
     vec_transform_or_copy(object->position, object->position);
-    if (target != 0 && target->oclass == 0xCEA) {
+    if (target != 0 && target->oclass == MOBY_CLASS_BEAM_LINK_EMITTER) {
         FastVecSub(delta, aim, object->position);
         if (FastVecDot(delta, object->rot_rows) < 0.0f) {
             state->target = 0;
@@ -198,13 +200,13 @@ void homing_l00_shot_update(Moby *object)
     FastVecAdd(offset, object->position, offset);
     if (CollLine(lead, offset, 2, 0, 0) != 0) {
         FastVecScale(lead, forward, 0.25f);
-        FastVecAdd(object->position, g_collision_result.point.f, lead);
+        FastVecAdd(object->position, g_collision_hit_l00.point.f, lead);
     }
     u.shot.owner = object;
     u.shot.count = 1;
     u.shot.flags = 0x830000;
     {
-        WeaponRow *material = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].is_weapon;
+        WeaponRow *material = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].is_weapon;
 
         u.shot.damage = material->damage;
     }
@@ -221,22 +223,22 @@ void homing_l00_shot_update(Moby *object)
     } else if (target != 0) {
         QueueMobyImpact(target, &u.shot);
     }
-    if ((char *)g_collision_result.moby != 0) {
-        if ((char *)g_collision_result.moby != g_hero.moby) {
-            if ((char *)g_collision_result.moby != state->owner) {
+    if ((char *)g_collision_hit_l00.moby != 0) {
+        if ((char *)g_collision_hit_l00.moby != g_hero.moby) {
+            if ((char *)g_collision_hit_l00.moby != state->owner) {
                 object->command = 2;
-                qcopy(object->position, g_collision_result.point.f);
+                qcopy(object->position, g_collision_hit_l00.point.f);
                 owner = object;
-                if (g_weapon_l00_table[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].level != 0) {
-                    StartAttachedEffect((char *)g_collision_result.moby, 0x45, (int)object->parent);
+                if (g_weapon_table_l00[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].level != 0) {
+                    StartAttachedEffect(g_collision_hit_l00.moby, 0x45, (int)object->parent);
                 } else {
-                    StartAttachedEffect((char *)g_collision_result.moby, 0x1B, (int)object->parent);
+                    StartAttachedEffect(g_collision_hit_l00.moby, 0x1B, (int)object->parent);
                 }
             }
         }
-    } else if (g_collision_result.surface > 0) {
+    } else if (g_collision_hit_l00.surface > 0) {
         object->command = 1;
-        qcopy(object->position, g_collision_result.point.f);
+        qcopy(object->position, g_collision_hit_l00.point.f);
     }
 checked:
     if (object->command == 0) {
@@ -248,11 +250,11 @@ checked:
         PlayMobySound(0, 0, object);
         bounce = 1;
         gravity_get_up_direction(object->position, up, 1);
-        if ((char *)g_collision_result.moby != 0 && g_collision_result.surface <= 0) {
-            FastVecSub(normal, g_camera_l00_position, object->position);
+        if ((char *)g_collision_hit_l00.moby != 0 && g_collision_hit_l00.surface <= 0) {
+            FastVecSub(normal, g_camera_l00.pos, object->position);
             vec_scale_to_length(normal, normal, 1.0f);
         } else {
-            vec_scale_to_length(normal, g_collision_result.normal.f, 1.0f);
+            vec_scale_to_length(normal, g_collision_hit_l00.normal.f, 1.0f);
             if (math_fabs(FastVecDot(normal, up)) >= 0.1f) {
                 bounce = 0;
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/hero.h"
 #include "game/collision.h"
 /* hero_try_start_ledge_move (348 bytes, 22 places), in its own unit for the approved qcopy helper.
@@ -11,7 +12,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int g_hero_ledge_move_flag;
+extern CameraSystem g_camera_l00;
 /* Decides which ledge-grab or climb move the hero starts when close to a ledge, if any. */
 int hero_try_start_ledge_move(void)
 {
@@ -19,7 +20,7 @@ int hero_try_start_ledge_move(void)
     Vec4 start, end;
     if (g_hero.state.control_mode == HERO_MODE_SWIM) {
         if (g_hero.water_surface_z + 0.4f < g_hero.motion.pos[2]) {
-            g_hero_ledge_move_flag = 0;
+            g_camera_l00.in_water = 0;
             hero_l00_set_move_state(HERO_STATE_FALL, 1);
             return 1;
         }

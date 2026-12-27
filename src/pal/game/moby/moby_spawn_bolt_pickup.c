@@ -60,7 +60,8 @@ typedef struct BoltSpawnObject {
 /* Allocate the denomination near the camera and initialize its pickup motion. */
 BoltSpawnObject *moby_spawn_bolt_pickup_pal(BoltSpawnObject *source, void *position, void *velocity, u32 flags, int value, int kind)
 {
-    BoltSpawnObject *object, *parent;
+    Moby *object;
+    BoltSpawnObject *parent;
     BoltVars *state;
     Vec4 *orientation;
     Vec4 crossed, difference;
@@ -81,41 +82,41 @@ BoltSpawnObject *moby_spawn_bolt_pickup_pal(BoltSpawnObject *source, void *posit
     case 1000: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_7); scale=g_bolt_pickup_scale_1000; break;
     }
     if (object) {
-    state=object->vars;
+    state=(BoltVars *)object->pvars;
     state->kind=(u8)kind;
-    orientation=object->orientation;
+    orientation=(Vec4 *)object->rot_rows[0];
     parent=source;
     if (parent) while (parent->parent) parent=parent->parent;
     object->parent=parent;
-    object->life=0x14;
+    object->metal_dist=0x14;
     object->flags|=0x100;
-    object->updateDistance=0x40;
-    object->drawDistance=0x40;
-    object->visible=1;
+    object->update_dist=0x40;
+    object->draw_dist=0x40;
+    object->in_view=1;
     object->state=1;
-    object->scale=object->objectClass->scale*scale;
-    euler_rotation_basis(orientation,&object->rotation);
+    object->scale=object->pclass->scale*scale;
+    euler_rotation_basis(orientation,object->rot);
     moby_set_light_color(object,g_bolt_pickup_light_color);
     get_moby_color(object,&red,&green,&blue);
     gfx_pack_render_command_fields((unsigned long long *)object,0,13,0,0);
     set_moby_color(object,red,green,blue);
-    qcopy(&object->position,position);
+    qcopy(object->position,position);
     qcopy(&state->velocity,velocity);
     if (math_random_int_below(2)) state->flags|=1;
     state->angle=math_random_angle();
     state->phase=math_random_angle();
-    state->startZ=object->position.f[2];
+    state->startZ=object->position[2];
     spin=math_random_float_range(0.0f,720.0f)*PAL_SPEED(DEG_PER_SEC(1));
-    FastVecSub(&difference,&source->position,&object->position);
+    FastVecSub(&difference,&source->position,object->position);
     FastVecCross(&crossed,&state->velocity,&difference);
     vec_scale_to_length(&state->spin,&crossed,1.0f);
     math_build_axis_angle_quat(&state->spin,(int)(&state->spin),spin);
     if (flags&2) {
         angle=0.0f;
         if (flags&0x10) angle=math_random_float_range(-30.0f,30.0f)*DEG(1);
-        pickup_start_fly_to_target_pal((char *)object,g_hero.moby,angle,0.0f);
+        pickup_start_fly_to_target_pal(object,g_hero.moby,angle,0.0f);
     }
     refresh_moby_spatial_bounds(object);
     }
-    return object;
+    return (BoltSpawnObject *)object;
 }

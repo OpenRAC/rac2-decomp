@@ -4,15 +4,11 @@
 #include "game/moby.h"
 #include "game/particles.h"
 
-
 extern double g_flash_burst_param_c __attribute__((sda));
 extern double g_flash_burst_param_b __attribute__((sda));
 extern double g_flash_burst_param_a __attribute__((sda));
-extern void func_00364DF8(int, int, void *);
-extern void func_00329F80(void *, int, int);
 
 /* Hand-adapted from hit_trigger_update. */
-extern int g_level_unused_word __attribute__((sda));
 extern int g_oozla_intro_timer;
 extern int ref_L01_00412E00_00 __attribute__((sda));
 /* Counts itself, waits for the player to trigger it and then flashes an effect. */

@@ -14,7 +14,7 @@
 #include "structs/camera.h"
 
 /* The critical-edge profile preserves the shield pointer at both hit-path entries. */
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 
 extern int g_charged_l23_blast_timer __attribute__((sda));
 
@@ -37,7 +37,7 @@ extern void boss_pick_strongest_generator(void);
 
 extern void boss_start_fight_once(void);
 
-extern char *cam_moby_create(void *, int, int, int, void *, void *, void *, float, float, unsigned char);
+extern Moby *cam_moby_create(void *, int, int, int, void *, void *, void *, float, float, unsigned char);
 
 extern void moby_fade_out_update(unsigned char *);
 
@@ -47,7 +47,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
     char tmp[16];
     float vec[4];
     float mtx[16];
-    unsigned char *st = ((Moby *)g_mothership_boss_moby)->pvars;
+    unsigned char *st = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     Impact *hit;
     float total;
     int i;

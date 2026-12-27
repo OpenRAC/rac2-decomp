@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/vector.h"
@@ -25,8 +27,8 @@ extern int g_beam_lifetime_min __attribute__((sda)), g_vendor_beam_lifetime_max 
 extern float g_beam_spark_spread_angle __attribute__((sda)), g_beam_velocity_spread __attribute__((sda)), g_beam_jitter_w __attribute__((sda));
 extern int g_beam_trail_param_a __attribute__((sda)), g_beam_trail_param_b __attribute__((sda));
 extern int g_beam_color_a __attribute__((sda)), g_beam_l16_color_b __attribute__((sda));
-extern char *g_beam_definition_table __attribute__((sda));
-extern CameraPositionData g_camera_l16_position;
+extern Cuboid *g_cuboids_l16 __attribute__((sda));
+extern CameraSystem g_camera_l16;
 
 /* The second particle loop draws this coin and never reads it. The test still has to be there at
    gcse: it splits the block, so the call's &jitter takes the reaching register as in the first loop. */
@@ -114,8 +116,8 @@ void start_vendor_beam_pulse(Moby *object)
             }
         }
     }
-    if (vec_distance_xy((Vec4A *)object->position, g_camera_l16_position.position) >= 4.0f) {
-        char *definition = (char *)(beam->index * 128 + (int)g_beam_definition_table);
+    if (vec_distance_xy((Vec4A *)object->position, g_camera_l16.pos) >= 4.0f) {
+        char *definition = (char *)(beam->index * 128 + (int)g_cuboids_l16);
         beam->rotation[2] = *(float *)(definition + 0x78);
         beam->rotation[1] = *(float *)(definition + 0x74);
         beam->rotation[0] = math_random_angle();

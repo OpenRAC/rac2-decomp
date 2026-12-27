@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -17,10 +18,10 @@ void megaturret_fire_shot_pal(Moby *moby)
 {
     V4_F307808 up_dir, target_pos, shot_velocity, muzzle_pos, target_motion;
     MegaturretVars *vars = moby->pvars;
-    char *target_info;
-    char *target;
+    TargetInfo *target_info;
+    Moby *target;
     float speed;
-    char *weapon_def;
+    WeaponRow *weapon_def;
     char *effect;
 
     moby_transform_joint_to_world(moby, 1, muzzle_pos);
@@ -28,19 +29,19 @@ void megaturret_fire_shot_pal(Moby *moby)
     if (vars->recoil == 0.0f) {
         if (vars->recoil_frames != 0) {
             if ((void *)vars->target != 0) {
-                target_info = moby_get_target_info((void *)vars->target);
-                target = (void *)vars->target;
-                qcopy(target_pos, target + 0x10);
-                if (target_info != 0) {
-                    FastVecScale(target_motion, target + 0xE0, *(float *)(target_info + 0x10));
+                target_info = moby_get_target_info(vars->target);
+                target = vars->target;
+                qcopy(target_pos, target->position);
+                if ((char *)target_info != 0) {
+                    FastVecScale(target_motion, target->rot_rows[2], target_info->aim_height);
                     FastVecAdd(target_pos, target_pos, target_motion);
                 }
                 weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
-                speed = *(float *)(weapon_def + 0x50) * PAL_SPEED(PER_SEC(1));
+                speed = weapon_def->shot_speed * PAL_SPEED(PER_SEC(1));
                 FastVecSub(shot_velocity, target_pos, muzzle_pos);
                 vec_scale_to_length(shot_velocity, shot_velocity, speed);
                 snd_play_from_class_bank(0, 0, moby, 0x1367);
-                effect = shot_moby_create_pal(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, (void *)vars->target);
+                effect = shot_moby_create_pal(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, vars->target);
                 if (effect != 0)
                     *(s32 *)(effect + 0xB8) = vars->damage;
                 vars->d_001aec68 = PAL_FRAMES(g_megaturret_shot_param);

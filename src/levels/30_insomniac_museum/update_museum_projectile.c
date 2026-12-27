@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "pvars/museum_projectile4586.h"
 #include "structs/moby.h"
@@ -12,7 +13,7 @@ extern void DeleteMoby(void *object);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 extern float g_beam_l30_spin_degrees __attribute__((sda));
-extern char *g_hit_l30_result NOT_SDA;
+extern CollisionHit g_collision_hit_l30 NOT_SDA;
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
@@ -40,8 +41,8 @@ void UpdateMuseumProjectile(Moby *moby) {
             if (CollLine(moby->position, pos, 0, moby, &packet) || coll_test_point(moby->position, 0, moby, 0.3f)) {
                 /* Two full copies of the response: cross-jumping merges their tails after reload,
                    and each copy's velocity pointer stays local to its block, in $s0. */
-                if (g_hit_l30_result) {
-                    if (g_hit_l30_result == (void *)vars->owner) goto move; /* An owner hit continues normal movement. */
+                if ((char *)g_collision_hit_l30.moby) {
+                    if ((char *)g_collision_hit_l30.moby == (void *)vars->owner) goto move; /* An owner hit continues normal movement. */
                     qcopy(&velocity, vars);
                     FastVecScale(&velocity, &velocity, 1.5f);
                     velocity.f[2] = 1.0f;

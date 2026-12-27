@@ -6,8 +6,8 @@
 #include "structs/camera.h"
 
 #include "structs/moby.h"
-extern void *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
-extern CameraSystem g_active_camera __attribute__((nosda));
+extern Moby *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
+extern CameraSystem g_camera __attribute__((nosda));
 extern float g_debris_param __attribute__((sda));
 extern void moby_fade_out_update_pal(unsigned char *);
 typedef struct { unsigned char threshold[16];float previous;} DamageThresholds;
@@ -20,7 +20,7 @@ int part_spawn_damage_debris_pal(Moby *obj,DamageThresholds *thresholds,DamageHe
     int flags,unused;
     int any=0;
     float value,angle,speed;
-    void *effect;
+    Moby *effect;
     if(thresholds->previous==0.0f && health->current!=0.0f) {
         int i;
         unsigned char fraction;
@@ -44,14 +44,14 @@ int part_spawn_damage_debris_pal(Moby *obj,DamageThresholds *thresholds,DamageHe
             value/health->maximum*255.0f);
         for(i=0;i<15;i++,bit<<=1) {
             if((obj->parts_left&bit) && fraction<thresholds->threshold[i]) {
-                angle=FastAddRotations(math_random_signed_float_range(90.0f,120.0f)*0.017453294f,g_active_camera.rot[2]);
+                angle=FastAddRotations(math_random_signed_float_range(90.0f,120.0f)*0.017453294f,g_camera.rot[2]);
                 speed=math_random_float_range(2.0f,4.0f)*PAL_SPEED(PER_SEC(1));
                 v[0]=FastCos(angle)*speed;
                 v[1]=FastSin(angle)*speed;
                 v[2]=0;
                 v[2]=math_random_float_range(5.0f,8.0f)*PAL_SPEED(PER_SEC(1));
                 effect=cam_moby_create_pal(obj,1,obj->oclass,i,obj->position,obj->rot,v,255,g_debris_param,15.0f);
-                if(effect) *(void (**)(unsigned char *))((char *)effect+0x64)=moby_fade_out_update_pal;
+                if(effect) effect->update=moby_fade_out_update_pal;
                 obj->parts_left&=~bit;
                 if(!any)snd_play_from_global_bank(7,0,0);
                 any=1;

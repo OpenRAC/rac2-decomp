@@ -7,7 +7,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-extern char *g_moby_l17_pool;
+extern Moby *g_moby_pool_start_l17;
 
 /* Steers toward the linked object and maintains its movement sound. */
 void follower_l17_update(Moby *obj)
@@ -30,10 +30,10 @@ void follower_l17_update(Moby *obj)
     moby_ride_from_poses(&state->ride, velocity, obj->rot, obj->rot);
 
     if (state->linked_moby == -1 ||
-        !moby_get_ride(g_moby_l17_pool + (state->linked_moby << 8))) {
+        !moby_get_ride(&g_moby_pool_start_l17[state->linked_moby])) {
         state->step = state->speed * (1.0f / 60.0f);
     } else {
-        moby_transform_point_and_rotation_by_parent(obj, g_moby_l17_pool + (state->linked_moby << 8),
+        moby_transform_point_and_rotation_by_parent(obj, &g_moby_pool_start_l17[state->linked_moby],
                       obj->position, obj->rot, target, dir);
         target[2] = 0;
         FastVecSub(delta, target, obj->position);

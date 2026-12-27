@@ -8,9 +8,8 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/math.h"
-extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
 extern void DrawAnimatedPrisonQuads(char *);
-extern int g_frame_tick_counter;
+extern int g_level_frame_count_l14;
 extern int D_L14_001B20C8_1 __attribute__((sda));
 extern float g_spark_quad_angles[32], g_spark_quad_progress[32];
 typedef struct {
@@ -102,7 +101,7 @@ void UpdatePrisonPulseEffect(Moby *self)
     case 1:
         if ((void *)g_sound_state.voices[s->sound].moby!=self ||
             !g_sound_state.voices[s->sound].state)
-            s->sound=prisonStartSound(0,4,self);
+            s->sound=PlayMobySound(0,4,self);
         gfx_add_draw_callback_third(DrawAnimatedPrisonQuads,self);
         if(flag_is_third_pending_set(self)) {
             if(D_L14_001B20C8_1<50) s->baseScale=0;
@@ -123,5 +122,5 @@ void UpdatePrisonPulseEffect(Moby *self)
     }
     }
     s->currentScale=s->baseScale+s->pulseScale*
-        FastSin(math_wrap_angle_full_turn((float)g_frame_tick_counter*(2 * PI)/(float)s->pulseFrames));
+        FastSin(math_wrap_angle_full_turn((float)g_level_frame_count_l14*(2 * PI)/(float)s->pulseFrames));
 }

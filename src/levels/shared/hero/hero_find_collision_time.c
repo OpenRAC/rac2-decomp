@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -7,9 +8,8 @@
 #include "game/camera.h"
 #include "game/math.h"
 
-extern char g_hero_l00_velocity[];
 
-extern char g_hero_l00_position[];
+extern CollisionHit g_collision_hit_l00;
 
 /* Solve the forward collision time for each of the resident movement modes. */
 /* Works out how long the hero can keep moving before it hits the ground or a wall, for each way of moving. */
@@ -22,7 +22,7 @@ float hero_find_collision_time(float time, float acceleration, float height)
     case HERO_GRAVITY_WORLD_DOWN: {
         float half;
         if (height < 0.0f) {
-            char *pos = &g_hero.motion;
+            HeroMotion *pos = &g_hero.motion;
             FastVecScale(end, g_hero.motion.velocity, time);
             end[2] -= (time * time + time) * (acceleration * 0.5f);
             FastVecAdd(end, end, pos);
@@ -30,8 +30,8 @@ float hero_find_collision_time(float time, float acceleration, float height)
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0x22, 0, 0)) {
-                if (cam_get_view_space_angle(g_hero_l00_velocity) <= DEG(50))
-                    height = *(float *)(g_hero_l00_velocity - 0x18);
+                if (cam_get_view_space_angle(g_collision_hit_l00.normal.i) <= DEG(50))
+                    height = g_collision_hit_l00.point.f[2];
             }
         }
         if (height > 0.0f) {
@@ -62,7 +62,7 @@ float hero_find_collision_time(float time, float acceleration, float height)
             half = acceleration * -0.5f;
             speed = cam_get_view_space_height(velocity) - half;
             position = cam_get_view_space_height(pos);
-            position -= cam_get_view_space_height(g_hero_l00_position);
+            position -= cam_get_view_space_height(g_collision_hit_l00.point.i);
             if (math_solve_quadratic(&root1a, &root1b, half, speed, position) > 0
                     && root1a > 0.0f)
                 return root1a;
@@ -88,7 +88,7 @@ float hero_find_collision_time(float time, float acceleration, float height)
             half = acceleration * -0.5f;
             speed = cam_get_view_space_height(velocity) - half;
             position = cam_get_view_space_height(pos);
-            position -= cam_get_view_space_height(g_hero_l00_position);
+            position -= cam_get_view_space_height(g_collision_hit_l00.point.i);
             if (math_solve_quadratic(&root2a, &root2b, half, speed, position) > 0
                     && root2a > 0.0f)
                 return root2a;

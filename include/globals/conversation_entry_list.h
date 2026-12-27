@@ -2,7 +2,7 @@
 #define GLOBALS_CONVERSATION_ENTRY_LIST_H
 #include "common.h"
 
-/* The record of g_conversation_entry_list: count and entries loops. */
+/* The record of g_scene_playback_state_l04: count and entries loops. */
 typedef struct ConversationEntryList {
     /* 0x000 */ u8 pad_000[0x44];
     /* 0x044 */ s16 count;

@@ -6,7 +6,7 @@
 #include "structs/moby.h"
 
 extern s32 g_current_map_index MACRO_ADDR;
-extern s32 g_hero_l01_control_mode __attribute__((sda));
+extern s32 g_current_game_mode_l01 __attribute__((sda));
 
 
 /* Updates a TV Screens moby: starts it, then keeps its screen effect running (PAL: 6/5 scaled rates). */
@@ -25,7 +25,7 @@ void tv_l01_l01_screens_update_pal(Moby *moby) {
             break;
         }
         if (vars != 0) {
-            if (g_hero_l01_control_mode == 2) {
+            if (g_current_game_mode_l01 == 2) {
                 math_store_angle_update_result(moby, vars + 0xC, 0x80AABED2, 0x80466464, 0.06632252f);
             } else {
                 math_store_angle_update_result(moby, vars + 0xC, 0x8096AAAA, 0x80466464, 0.04537857f);

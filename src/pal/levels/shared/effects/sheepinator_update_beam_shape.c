@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/collision.h"
@@ -22,9 +23,9 @@ typedef struct { int c[5]; } Colors;
 
 extern Colors g_sheepinator_beam_colors NOT_SDA;
 
-extern CollisionHit g_collision_result;
-extern float g_default_vector;
-extern unsigned char *g_lightning_particle_bytes[];
+extern CollisionHit g_collision_hit_l00;
+extern Vec4 g_zero_vector_l00;
+extern unsigned char *g_part_tex_fading_drift_table_l00[];
 extern signed char g_sheepinator_beam_byte_param;
 
 extern float g_sheepinator_beam_range __attribute__((sda));
@@ -77,7 +78,7 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
     char *disabled[128];
     float axis_a[4], axis_b[4];
     SheepinatorVars *state;
-    char *target_info = 0;
+    TargetInfo *target_info = 0;
     float dist, t = 0.0f, blend, radius, angle, projection, len = 0.0f, scale;
     int n, tries, j = 0, k = 0, kk = 0, q = 0, sign = 0, seg = 0;
     Particle *particle = 0;
@@ -90,8 +91,8 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
     sheepinator_reset_beam(moby);
     g_sheepinator_spin_angle = math_wrap_angle_to_pi(g_sheepinator_spin_angle + g_sheepinator_beam_twist_rate);
     FastVecScale(bend_direction, moby->rot_rows[1], -g_sheepinator_segment_length);
-    if ((void *)state->owner != 0 && (target_info = moby_get_target_info((void *)state->owner)) != 0) {
-        FastVecScale(scratch_a, state->owner->rot_rows[2], *(float *)(target_info + 0x10));
+    if ((void *)state->owner != 0 && (target_info = moby_get_target_info(state->owner)) != 0) {
+        FastVecScale(scratch_a, state->owner->rot_rows[2], target_info->aim_height);
         FastVecAdd(beam_end, state->owner->position, scratch_a);
     } else {
         float x = state->aim_x, y = state->aim_y;
@@ -107,18 +108,18 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
             CollisionHit *col;
             char *hit;
             if (++tries >= 7) break;
-            col = &g_collision_result;
-            if (g_collision_result.moby != 0 && (*(short *)(g_collision_result.moby + 0xAA) == 0xE7D || *(short *)(g_collision_result.moby + 0xAA) == 0xEB0)) {
-                disabled[n++] = g_collision_result.moby;
-                *(int *)(g_collision_result.moby + 0x98) = 0;
+            col = &g_collision_hit_l00;
+            if (g_collision_hit_l00.moby != 0 && (*(short *)(g_collision_hit_l00.moby + 0xAA) == 0xE7D || *(short *)(g_collision_hit_l00.moby + 0xAA) == 0xEB0)) {
+                disabled[n++] = g_collision_hit_l00.moby;
+                *(int *)(g_collision_hit_l00.moby + 0x98) = 0;
                 if (n < 128) {
-                    qcopy(scratch_a, &g_collision_result.point);
+                    qcopy(scratch_a, &g_collision_hit_l00.point);
                     continue;
                 }
             }
             {
                 float axis_c[4];
-                FastVecSub(axis_a, state, &g_collision_result.point);
+                FastVecSub(axis_a, state, &g_collision_hit_l00.point);
                 projection = FastVecDot(g_hero.moby->rot_rows[2], axis_a);
                 FastVecScale(axis_b, g_hero.moby->rot_rows[2], projection);
                 FastVecSub(axis_c, axis_a, axis_b);
@@ -190,19 +191,19 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
     if (sign == 0) sign = sign - 1;
     if (math_random_int_below(2) == 0) {
         qcopy_nc(scratch_a, &g_sheepinator_ribbon_inner_points[11]);
-        particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.1f, scale, 0x7F103FFF, 0, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
+        particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.1f, scale, 0x7F103FFF, 0, sign, &g_zero_vector_l00, 0.003f, 1);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][7];
         sign = -sign;
-        particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.07f, scale * 0.7f, 0x80808080, 1, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
+        particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.07f, scale * 0.7f, 0x80808080, 1, sign, &g_zero_vector_l00, 0.003f, 1);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][7];
     }
     if (math_random_int_below(2) == 0) {
         qcopy_nc(scratch_a, &g_sheepinator_ribbon_outer_points[11]);
-        particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.1f, scale, 0x80FF4F10, 0, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
+        particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.1f, scale, 0x80FF4F10, 0, sign, &g_zero_vector_l00, 0.003f, 1);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][7];
         sign = -sign;
-        particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.07f, scale * 0.7f, 0x80808080, 1, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
+        particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.07f, scale * 0.7f, 0x80808080, 1, sign, &g_zero_vector_l00, 0.003f, 1);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][7];
     }
     FastVecSub(axis_a, &g_sheepinator_beam_points[1], g_sheepinator_beam_points);
     vec_scale_to_length(axis_a, axis_a, g_sheepinator_beam_segment_length * 1.2f);
@@ -220,10 +221,10 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
         math_apply_axis_rotation_to_quat(up, up, side, a);
         count = FloatToInt(dist * 1.2f / (g_sheepinator_beam_segment_length * 1.2f));
         if ((void *)state->owner != 0) count *= 3;
-        particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch_a, count, color, 0, sign, up, (int)(void *)state->owner);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][6];
-        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, scratch_a, count, 0x7F7F7F7F, 1, -sign, up, (int)(void *)state->owner);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][6];
+        particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch_a, count, color, 0, sign, up, (int)state->owner);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
+        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, scratch_a, count, 0x7F7F7F7F, 1, -sign, up, (int)state->owner);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
         }
     }
     if (fast_dec_word_timer(&g_sheepinator_spark_cooldown)) {

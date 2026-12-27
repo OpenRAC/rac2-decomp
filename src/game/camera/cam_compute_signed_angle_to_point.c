@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern int g_camera_follow_state[];
+extern CameraSystem g_camera;
 
 extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
 
@@ -15,7 +15,7 @@ float cam_compute_signed_angle_to_point(Camera *moby, float distance) {
     float offset[4] __attribute__((aligned(16)));
     float to_point[4] __attribute__((aligned(16)));
     float projected[4] __attribute__((aligned(16)));
-    int *camera = g_camera_follow_state;
+    int *camera = (int *)g_camera.follow.pos;
     float along_dot;
     float side_dot;
     float length;

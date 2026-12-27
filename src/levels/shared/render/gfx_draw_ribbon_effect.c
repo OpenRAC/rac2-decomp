@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
@@ -7,6 +8,7 @@
    src/overlays/l10_orxon/platforms_doors_and_bombthrower.c (GPL-3.0). */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/gs_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw2Vars {
@@ -18,8 +20,8 @@ typedef struct GfxDraw2Vars {
     /* 0x34 */ s32 unk_34;
 } GfxDraw2Vars;
 
-extern char *g_moby_l06_table;
-extern char g_hero_l06_position[];
+extern Moby *g_moby_pool_start_l06;
+extern CameraSystem g_camera_l06;
 extern int g_ribbon_l06_blend_a __attribute__((sda)),g_ribbon_l06_blend_b __attribute__((sda)),g_ribbon_l06_blend_c __attribute__((sda)),g_ribbon_l06_blend_d __attribute__((sda));
 extern int g_ribbon_color_start __attribute__((sda)),g_ribbon_color_end __attribute__((sda));
 extern float g_ribbon_uv_table[] SDATA(D_L06_001AF578);
@@ -31,7 +33,7 @@ extern int g_ripple_grid_duration,g_ripple_grid_fade_start;
 /* Draws the flowing ribbon of glowing strips for a ribbon moby. It fades the ribbon out when the player is far away. */
 void gfx_l06_draw_ribbon_effect(Moby *moby) {
     GfxDraw2Vars *data = moby->pvars;
-    char *base = *(char **)((data->unk_0C << 8) + (int)g_moby_l06_table + 0x68);
+    char *base = g_moby_pool_start_l06[data->unk_0C].pvars;
     char scratch[(unsigned int)data->unk_04 * 0x40];
     struct {
         struct {
@@ -54,7 +56,7 @@ void gfx_l06_draw_ribbon_effect(Moby *moby) {
     float *matrix2, *uv1, *uv2;
 
     {
-        float distance = fast_vec_dist(moby->position, g_hero_l06_position);
+        float distance = fast_vec_dist(moby->position, g_camera_l06.pos);
         if (distance > 48.0f) fade = (80.0f - distance) * 0.03125f;
         else fade = 1.0f;
     }
@@ -80,8 +82,8 @@ void gfx_l06_draw_ribbon_effect(Moby *moby) {
         packet_flags |= 0x8000000000ULL;
         ((u64 *)buffers.back.uv)[5] = texture;
         ((u64 *)buffers.front.uv)[5] = texture;
-        ((u64 *)buffers.back.uv)[6] = 0xff9000000260ULL;
-        ((u64 *)buffers.front.uv)[6] = 0xff9000000260ULL;
+        ((u64 *)buffers.back.uv)[6] = GS_TEX1_SMOOTH;
+        ((u64 *)buffers.front.uv)[6] = GS_TEX1_SMOOTH;
         ((u64 *)buffers.back.uv)[4] = 0;
         ((u64 *)buffers.front.uv)[4] = 0;
         ((u64 *)buffers.back.uv)[7] = packet_flags;

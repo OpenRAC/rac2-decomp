@@ -30,8 +30,8 @@ void joba_fighter_walk_dust_pal(Moby *obj, float *target)
     index = FloatToInt(frame);
     next = index + 1;
     t = IntToFloat(index);
-    FastVecScale((char *)offset, obj->rot_rows, g_fighter_dust_scale_curve[index] + (g_fighter_dust_scale_curve[next] - g_fighter_dust_scale_curve[index]) * (frame - t));
-    FastVecAdd(obj->position, (char *)offset, obj->position);
+    FastVecScale(offset, obj->rot_rows, g_fighter_dust_scale_curve[index] + (g_fighter_dust_scale_curve[next] - g_fighter_dust_scale_curve[index]) * (frame - t));
+    FastVecAdd(obj->position, offset, obj->position);
     moby_step_at_own_position_factor_pal(obj, fast_arc_tan(target[0] - obj->position[0], target[1] - obj->position[1]));
     if (index == 5 || index == 15) {
         if (index == 5) {
@@ -39,8 +39,8 @@ void joba_fighter_walk_dust_pal(Moby *obj, float *target)
         } else {
             moby_transform_joint_to_world(obj, 2, origin);
         }
-        FastVecScale((char *)half, obj->rot_rows, 0.5f);
-        FastVecAdd((char *)origin, (char *)origin, (char *)half);
+        FastVecScale(half, obj->rot_rows, 0.5f);
+        FastVecAdd(origin, origin, half);
         origin[2] -= 0.2f;
         lifetime = 50;
         for (i = 9; i >= 0; i--) {

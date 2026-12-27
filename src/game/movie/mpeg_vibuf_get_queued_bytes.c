@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/movie.h"
 
-extern void SignalSema(int);
+extern int SignalSema(int);
 extern int WaitSema(int);
 
 /* mpeg_vibuf_align_pending_bytes : rounds a field to a multiple of 2048 under a semaphore */

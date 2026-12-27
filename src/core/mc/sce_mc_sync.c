@@ -2,69 +2,68 @@
 #include "structs.h"
 
 
-extern s32 r1_func_00118C90(int);
+extern s32 SignalSema(int);
 
-extern int r1_func_0011B6B8(void *);
+extern int sif_rpc_is_handle_valid(void *);
 
-extern int r1_D_00132EAC;
+extern int g_mc_sema;
 
 extern int sceMcSync(int, int *, int *);
 
-extern char r1_D_00159B00[];
+extern char g_mc_rpc_client[];
 
-extern char r1_D_0015B0C0[];
+extern char g_mc_rpc_result[];
 
-extern int r1_D_00132EA8;
+extern int g_mc_result_code;
 
 extern void mc_delay_thread(int);
 
-extern int *r1_D_00159B28;
+extern int *mc_get_info_type_out;
 
-extern int *r1_D_00159B2C;
+extern int *mc_get_info_free_out;
 
-extern int *r1_D_00159B30;
+extern int *mc_get_info_format_out;
 
-extern int r1_D_00159B80;
+extern int g_mc_format_request[];
 
-extern int r1_func_0011B4C8();
+extern int sceSifCallRpc();
 
-extern int r1_func_00118CC0(int);
+extern int PollSema(int);
 
-extern char r1_D_0015A000[];
+extern char mc_rpc_end_data[];
 
-extern void r1_func_0011AD70(void *, int);
+extern void sif_process_cmd_queue_b(void *, int);
 
-extern int r1_D_00159B80_a[] __asm__("r1_D_00159B80");
 
-extern char r1_D_00159BB0[];
+extern char g_mc_get_dir_request[];
 
-extern void *r1_func_00116B00(void *, const void *, int);
+extern void *strncpy(void *, const void *, int);
 
-extern char r1_D_0015B108[];
+extern char dbc_rpc_client[];
 
-extern int r1_D_0015B180;
+extern int g_vibration_packet;
 
-extern void r1_func_0011A6C8();
+extern void printf_to_deci2_console();
 
-extern void r1_func_0011AE20(int);
+extern void sceSifInitRpc(int);
 
-extern int r1_func_0011B2F8(void *, int, int);
+extern int sceSifBindRpc(void *, int, int);
 
-extern char r1_D_0015B130[];
+extern char g_vibration_rpc_client[];
 
-extern char r1_D_001535D8[];
+extern char dbc_rpc_bind_failure_message[];
 
-extern char r1_D_001535F0[];
+extern char dbc_module_version_mismatch_message[];
 
-extern char r1_D_00153618[];
+extern char str_dbc_version_pair_fmt[];
 
-extern char r1_D_00153640[];
+extern char str_dbc_sif_dma_addr_fmt[];
 
-extern int r1_D_0015B600[];
+extern int dbc_port_link_states[];
 
-extern char r1_D_0015B580[];
+extern char dbc_work_area[];
 
-extern void r1_func_001138B8(int) __attribute__((noreturn));
+extern void exit_run_atexit(int) __attribute__((noreturn));
 
  /* exit */
 extern void debug_print_stub(void *, ...);
@@ -79,26 +78,26 @@ extern int dbc_set_dma_buffer(int);
 int sceMcSync(int mode, int *cmd, int *result) {
     int r;
 
-    if (r1_D_00132EA8 == 0) {
+    if (g_mc_result_code == 0) {
         return -1;
     }
-    r = r1_func_0011B6B8(r1_D_00159B00);
+    r = sif_rpc_is_handle_valid(g_mc_rpc_client);
     if (mode == 0 && r != 0) {
-        while (r1_func_0011B6B8(r1_D_00159B00) != 0) {
+        while (sif_rpc_is_handle_valid(g_mc_rpc_client) != 0) {
             mc_delay_thread(0x3C);
         }
         r = 0;
     }
     r = (r == 0);
     if (cmd != 0) {
-        *cmd = r1_D_00132EA8;
+        *cmd = g_mc_result_code;
     }
     if (r != 0) {
-        r1_D_00132EA8 = 0;
+        g_mc_result_code = 0;
         if (result != 0) {
-            *result = *(int *)r1_D_0015B0C0;
+            *result = *(int *)g_mc_rpc_result;
         }
-        r1_func_00118C90(r1_D_00132EAC);
+        SignalSema(g_mc_sema);
     }
     return r;
 }
@@ -107,55 +106,55 @@ int sceMcSync(int mode, int *cmd, int *result) {
 /* Copies the card type, free space and format state out of the reply to the caller's variables. */
 void mc_copy_get_info_reply(int reply_addr) {
     char *reply = (char *)(reply_addr | 0x20000000);
-    if (r1_D_00159B28 != 0) *r1_D_00159B28 = *(int *)(reply + 0x0);
-    if (r1_D_00159B2C != 0) *r1_D_00159B2C = *(int *)(reply + 0x4);
-    if (r1_D_00159B30 != 0) *r1_D_00159B30 = *(int *)(reply + 0x90);
+    if (mc_get_info_type_out != 0) *mc_get_info_type_out = *(int *)(reply + 0x0);
+    if (mc_get_info_free_out != 0) *mc_get_info_free_out = *(int *)(reply + 0x4);
+    if (mc_get_info_format_out != 0) *mc_get_info_format_out = *(int *)(reply + 0x90);
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00124068 */
 /* sceMcGetInfo-style RPC 1 (libmc): asks for the card type, free space
    and format state (each only when its result pointer is given); the
-   reply lands in r1_D_0015A000 and mc_copy_get_info_reply copies it out. */
+   reply lands in mc_rpc_end_data and mc_copy_get_info_reply copies it out. */
 /* Asks the memory card for its type, free space and format state. */
 int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
     int rpc_result;
 
     {
-        char *client = r1_D_00159B00;
+        char *client = g_mc_rpc_client;
         if (*(int *)(client + 0x24) == 0) {
             return -100;
         }
     }
-    if (r1_func_00118CC0(r1_D_00132EAC) < 0) {
+    if (PollSema(g_mc_sema) < 0) {
         return -200;
     }
-    r1_D_00159B80_a[1] = port;
-    r1_D_00159B80_a[2] = slot;
-    r1_D_00159B80_a[7] = (int)r1_D_0015A000;
+    g_mc_format_request[1] = port;
+    g_mc_format_request[2] = slot;
+    g_mc_format_request[7] = (int)mc_rpc_end_data;
     if (type != 0) {
-        r1_D_00159B80_a[5] = 1;
+        g_mc_format_request[5] = 1;
     } else {
-        r1_D_00159B80_a[5] = 0;
+        g_mc_format_request[5] = 0;
     }
     if (free != 0) {
-        r1_D_00159B80_a[4] = 1;
+        g_mc_format_request[4] = 1;
     } else {
-        r1_D_00159B80_a[4] = 0;
+        g_mc_format_request[4] = 0;
     }
     if (format != 0) {
-        r1_D_00159B80_a[3] = 1;
+        g_mc_format_request[3] = 1;
     } else {
-        r1_D_00159B80_a[3] = 0;
+        g_mc_format_request[3] = 0;
     }
-    r1_D_00159B28 = type;
-    r1_D_00159B2C = free;
-    r1_D_00159B30 = format;
-    r1_func_0011AD70(r1_D_0015A000, 0xC0);
-    rpc_result = r1_func_0011B4C8(r1_D_00159B00, 1, 1, r1_D_00159B80_a, 0x30, r1_D_0015B0C0, 4, mc_copy_get_info_reply, r1_D_0015A000);
+    mc_get_info_type_out = type;
+    mc_get_info_free_out = free;
+    mc_get_info_format_out = format;
+    sif_process_cmd_queue_b(mc_rpc_end_data, 0xC0);
+    rpc_result = sceSifCallRpc(g_mc_rpc_client, 1, 1, g_mc_format_request, 0x30, g_mc_rpc_result, 4, mc_copy_get_info_reply, mc_rpc_end_data);
     if (rpc_result == 0) {
-        r1_D_00132EA8 = 1;
+        g_mc_result_code = 1;
     } else {
-        r1_func_00118C90(r1_D_00132EAC);
+        SignalSema(g_mc_sema);
     }
     return rpc_result;
 }
@@ -164,38 +163,38 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
 /* rac1-decomp src/core/001236F0.c: func_00124410 */
 /* sceMcDelete(port, slot, fname): rejects a null/empty fname (SignalSema,
    return -210), else strncpy's it into the shared sifParamFname
-   descriptor's name field (r1_D_00159BB0+0x14), fills in port/slot/flags
+   descriptor's name field (g_mc_get_dir_request+0x14), fills in port/slot/flags
    and force-terminates at the max length, then runs RPC 0xF (delete)
    through cd_base. Nonzero (queued) result SignalSemas and returns the
    handle; 0 records the command and returns 0 -- the same idiom as
    sceMcRead/sceMcRead. */
 /* Deletes a file on a memory card. */
 int sceMcDelete(int port, int slot, char *fname) {
-    char *client = r1_D_00159B00;
+    char *client = g_mc_rpc_client;
     char *request;
     int rpc_result;
 
     if (*(int *)(client + 0x24) == 0) {
         return -100;
     }
-    if (r1_func_00118CC0(r1_D_00132EAC) < 0) {
+    if (PollSema(g_mc_sema) < 0) {
         return -200;
     }
     if (fname == 0 || *fname == 0) {
-        r1_func_00118C90(r1_D_00132EAC);
+        SignalSema(g_mc_sema);
         return -210;
     }
-    r1_func_00116B00(r1_D_00159BB0 + 0x14, fname, 0x3FF);
-    request = r1_D_00159BB0;
+    strncpy(g_mc_get_dir_request + 0x14, fname, 0x3FF);
+    request = g_mc_get_dir_request;
     *(int *)(request + 0x0) = port;
     *(int *)(request + 0x4) = slot;
     request[0x413] = 0;
     *(int *)(request + 0x8) = 0;
-    rpc_result = r1_func_0011B4C8(client, 0xF, 1, request, 0x414, r1_D_0015B0C0, 4, 0, 0);
+    rpc_result = sceSifCallRpc(client, 0xF, 1, request, 0x414, g_mc_rpc_result, 4, 0, 0);
     if (rpc_result == 0) {
-        r1_D_00132EA8 = 0xF;
+        g_mc_result_code = 0xF;
     } else {
-        r1_func_00118C90(r1_D_00132EAC);
+        SignalSema(g_mc_sema);
     }
     return rpc_result;
 }
@@ -204,24 +203,24 @@ int sceMcDelete(int port, int slot, char *fname) {
 /* RPC 0x11, the same shape with two request words. */
 /* Sends a memory card command that takes a port and a slot (probably the unformat command). */
 int sceMcUnformat(int port, int slot) {
-    char *client = r1_D_00159B00;
+    char *client = g_mc_rpc_client;
     int *request;
     int rpc_result;
 
     if (*(int *)(client + 0x24) == 0) {
         return -100;
     }
-    if (r1_func_00118CC0(r1_D_00132EAC) < 0) {
+    if (PollSema(g_mc_sema) < 0) {
         return -200;
     }
-    request = &r1_D_00159B80;
+    request = &g_mc_format_request;
     request[1] = port;
     request[2] = slot;
-    rpc_result = r1_func_0011B4C8(client, 0x11, 1, request, 0x30, r1_D_0015B0C0, 4, 0, 0);
+    rpc_result = sceSifCallRpc(client, 0x11, 1, request, 0x30, g_mc_rpc_result, 4, 0, 0);
     if (rpc_result == 0) {
-        r1_D_00132EA8 = 0x11;
+        g_mc_result_code = 0x11;
     } else {
-        r1_func_00118C90(r1_D_00132EAC);
+        SignalSema(g_mc_sema);
     }
     return rpc_result;
 }
@@ -229,29 +228,29 @@ int sceMcUnformat(int port, int slot) {
 /* rac1-decomp src/core/001236F0.c: func_001245F8 */
 /* Asks the controller server for its version number. */
 int dbc_get_server_version(void) {
-    r1_func_0011B4C8(r1_D_0015B108, 0x80000963, 0, &r1_D_0015B180, 0x400,
-                  &r1_D_0015B180, 0x400, 0, 0);
-    return r1_D_0015B180;
+    sceSifCallRpc(dbc_rpc_client, 0x80000963, 0, &g_vibration_packet, 0x400,
+                  &g_vibration_packet, 0x400, 0, 0);
+    return g_vibration_packet;
 }
 
 /* rac1-decomp src/core/001236F0.c: func_00124650 */
 /* Bind the two IOP servers 0x80000900 and 0x8000091B (retrying with a
    busy wait; exit(-1) if binding fails), check the server version
-   (dbc_get_server_version: major 2), clear the 16-word table r1_D_0015B600 and read
-   the configuration into r1_D_0015B580. Returns 1, or 0 on a version
+   (dbc_get_server_version: major 2), clear the 16-word table dbc_port_link_states and read
+   the configuration into dbc_work_area. Returns 1, or 0 on a version
    mismatch. */
 /* Connects to the controller servers, checks their version and sets up the shared tables. */
 int sceDbcInit(void) {
     int i;
     int version;
 
-    r1_func_0011AE20(0);
+    sceSifInitRpc(0);
     for (;;) {
-        if (r1_func_0011B2F8(r1_D_0015B108, 0x80000900, 0) < 0) {
-            debug_print_stub(r1_D_001535D8);
-            r1_func_001138B8(-1);
+        if (sceSifBindRpc(dbc_rpc_client, 0x80000900, 0) < 0) {
+            debug_print_stub(dbc_rpc_bind_failure_message);
+            exit_run_atexit(-1);
         }
-        if (*(int *)(r1_D_0015B108 + 0x24) != 0) {
+        if (*(int *)(dbc_rpc_client + 0x24) != 0) {
             break;
         }
         i = 0x10000;
@@ -259,11 +258,11 @@ int sceDbcInit(void) {
         }
     }
     for (;;) {
-        if (r1_func_0011B2F8(r1_D_0015B130, 0x8000091B, 0) < 0) {
-            debug_print_stub(r1_D_001535D8);
-            r1_func_001138B8(-1);
+        if (sceSifBindRpc(g_vibration_rpc_client, 0x8000091B, 0) < 0) {
+            debug_print_stub(dbc_rpc_bind_failure_message);
+            exit_run_atexit(-1);
         }
-        if (*(int *)(r1_D_0015B130 + 0x24) != 0) {
+        if (*(int *)(g_vibration_rpc_client + 0x24) != 0) {
             break;
         }
         i = 0x10000;
@@ -272,14 +271,14 @@ int sceDbcInit(void) {
     }
     version = dbc_get_server_version();
     if (version >> 8 != 2) {
-        r1_func_0011A6C8(r1_D_001535F0);
-        r1_func_0011A6C8(r1_D_00153618, 2, 0, version >> 8, version & 0xFF);
+        printf_to_deci2_console(dbc_module_version_mismatch_message);
+        printf_to_deci2_console(str_dbc_version_pair_fmt, 2, 0, version >> 8, version & 0xFF);
         return 0;
     }
     for (i = 15; i >= 0; i--) {
-        r1_D_0015B600[i] = 0;
+        dbc_port_link_states[i] = 0;
     }
-    debug_print_stub(r1_D_00153640, r1_D_0015B580);
-    dbc_set_dma_buffer((int)r1_D_0015B580);
+    debug_print_stub(str_dbc_sif_dma_addr_fmt, dbc_work_area);
+    dbc_set_dma_buffer((int)dbc_work_area);
     return 1;
 }

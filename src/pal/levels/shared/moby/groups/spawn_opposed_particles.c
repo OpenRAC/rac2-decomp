@@ -5,7 +5,7 @@
 #include "structs/vector.h"
 
 extern void *part_spawn_ground_effect(void *, u32, u32, f32, f32, u32, s32, void *, f32, s32);
-extern char g_zero_l02_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
 
 /* Spawn one particle and, when both secondary parameters are set, its opposite. */
 void spawn_opposed_particles_pal(void *position, void *ticks_a, void *color_a, void *ticks_b, void *color_b)
@@ -19,7 +19,7 @@ void spawn_opposed_particles_pal(void *position, void *ticks_a, void *color_a, v
     spin_sign = math_random_int_below(2);
     if (spin_sign == 0)
         spin_sign--;
-    part_spawn_ground_effect(&v, PAL_FRAMES((u32)ticks_a), (u32)color_a, size * 0.3f, size, 0, spin_sign, g_zero_l02_vector, 0.0f, 0);
+    part_spawn_ground_effect(&v, PAL_FRAMES((u32)ticks_a), (u32)color_a, size * 0.3f, size, 0, spin_sign, &g_zero_vector_l02, 0.0f, 0);
     if (ticks_b != 0 && color_b != 0)
-        part_spawn_ground_effect(&v, PAL_FRAMES((u32)ticks_b), (u32)color_b, size * 0.04f, size * 0.4f, 1, -spin_sign, g_zero_l02_vector, 0.0f, 0);
+        part_spawn_ground_effect(&v, PAL_FRAMES((u32)ticks_b), (u32)color_b, size * 0.04f, size * 0.4f, 1, -spin_sign, &g_zero_vector_l02, 0.0f, 0);
 }

@@ -5,19 +5,8 @@
 #include "game/gameplay.h"
 
 #include "structs/moby.h"
-extern f32 g_burst_piece_params_a[] SDATA(D_L12_001B1F50);
-extern f32 g_burst_piece_params_b[] SDATA(D_L12_001B1F58);
-extern f32 g_burst_piece_params_c[] SDATA(D_L12_001B1F60);
-extern s32 g_burst_piece_effect_id __attribute__((sda));
-extern f32 g_burst_offset_x __attribute__((sda));
-extern f32 g_burst_offset_y __attribute__((nosda));
-extern f32 g_burst_offset_z __attribute__((nosda));
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, unsigned char, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern u8 *g_moby_list_start MACRO_ADDR;
-extern s32 g_frame_l12_counter __attribute__((sda));
-extern u8 *g_tracked_object_ptr __attribute__((nosda));
-extern u8 *g_second_tracked_object __attribute__((nosda));
 extern s32 g_explosion_piece_effect __attribute__((sda));
 extern f32 g_explosion_piece_table_c[] SDATA(D_L12_001B2280);
 extern f32 g_explosion_piece_table_b[] SDATA(D_L12_001B2288);

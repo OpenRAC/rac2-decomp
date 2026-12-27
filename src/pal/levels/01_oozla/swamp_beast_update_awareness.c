@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -15,11 +16,9 @@ float level_get_water_height_pal(void);
 
 void swamp_beast_alert_group(u8 *arg0);
 
-extern int g_current_map_index MACRO_ADDR;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern void anim_start_blended_pal(void *,int,int,int);
-extern float g_camera_l01_position[];
-extern int g_oozla_intro_stage MACRO_ADDR;
+extern CameraSystem g_camera_l01;
+extern int g_level_frame_count_l01 MACRO_ADDR;
 extern int weapon_select_aim_target(void *,int,int,int,float,float);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void swamp_beast_release_group_slot(void *);
@@ -34,7 +33,7 @@ void swamp_beast_update_awareness_pal(Moby *moby)
     TargetInfo *detail;
     Moby *target;
     float angle, distance, best;
-    if (moby->in_view && fast_vec_dist(moby->position,g_camera_l01_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position,g_camera_l01.pos) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }
@@ -76,8 +75,8 @@ void swamp_beast_update_awareness_pal(Moby *moby)
         if (moby->position[2] <= level_get_water_height_pal()+0.3f && (moby->behavior >= 2 || math_random_int_below(9) == 0))
             swamp_beast_spawn_bubbles_pal(moby);
     }
-    if (moby->group != MOBY_NO_GROUP && *(int *)state->group_stage != g_oozla_intro_stage) {
-        if (*(int *)state->next_stage == -1 || *(int *)state->group_stage < g_oozla_intro_stage-10) {
+    if (moby->group != MOBY_NO_GROUP && *(int *)state->group_stage != g_level_frame_count_l01) {
+        if (*(int *)state->next_stage == -1 || *(int *)state->group_stage < g_level_frame_count_l01-10) {
             *(int *)state->next_stage = -1;
             *(int *)state->group_leader = -1;
             best = 100000.0f;
@@ -93,7 +92,7 @@ void swamp_beast_update_awareness_pal(Moby *moby)
                 }
                 GetNextMobyInGroup(&iterator,iterator,0,0);
             }
-            *(int *)state->group_stage = g_oozla_intro_stage;
+            *(int *)state->group_stage = g_level_frame_count_l01;
         }
     }
 }

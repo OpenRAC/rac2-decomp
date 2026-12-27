@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/chain_creature.h"
@@ -6,8 +8,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/render.h"
-extern int g_moby_l11_table __attribute__((sda));
-extern char g_camera_l11_position[];
+extern Moby *g_moby_pool_start_l11 __attribute__((sda));
+extern CameraSystem g_camera_l11;
 extern int g_enemy_damage_accum[];
 extern void part_spawn_blast_burst(char *, char *);
 extern void rotor_aim_at_entry(char *, int, int);
@@ -26,7 +28,7 @@ void chain_creature_update_damage(Moby *obj)
     ChainCreatureVars *vars = obj->pvars;
     float v[4], direction[4], velocity[4], random[4], pos[4];
     int i, j, k, consumed;
-    Moby *hit;
+    Impact *hit;
     float damage, scale;
     if (obj->state==0) {
         vars->info.look_range=FloatToInt(15.0f);
@@ -42,34 +44,34 @@ void chain_creature_update_damage(Moby *obj)
         consumed=0;
         for (i=0;i<10;i++) {
             if (!((ChildSlots *)vars)->flags[i]) {
-                hit=moby_get_hit(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[i] << 8))),0x10000,0);
+                hit=moby_get_hit(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[i]],0x10000,0);
                 damage=moby_update_aim_target_strength(obj,hit);
                 if (damage!=0.0f) {
                     g_enemy_damage_accum[vars->info.hit_kind]+=(int)(damage*32.0f);
-                    gfx_start_color_fade(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[i] << 8))),(char *)vars+0x70);
-                    if (hit->scale>3.0f) {
+                    gfx_start_color_fade(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[i]],(char *)vars+0x70);
+                    if (hit->damage>3.0f) {
                         scale=damage*0.125f;
                         if (scale>1.0f) scale=1.0f;
                         else if (scale<0.0f) scale=0.0f;
-                        vec_scale_to_length((char *)v,hit->position,scale*PER_SEC_SQ(1000));
-                        FastVecAdd((char *)vars+0x110+i*16,(char *)vars+0x110+i*16,(char *)v);
+                        vec_scale_to_length(v,hit->push,scale*PER_SEC_SQ(1000));
+                        FastVecAdd((char *)vars+0x110+i*16,(char *)vars+0x110+i*16,v);
                         moby_set_state(obj,5,-1);
                     }
                 }
                 if (vars->links_hit>=4) {
                     vars->damage_taken+=damage;
                     if (!consumed && vars->damage_taken>10.0f) {
-                        char *records=(char *)g_moby_l11_table;
+                        char *records=(char *)g_moby_pool_start_l11;
                         vars->info.health-=vars->damage_taken;
                         vars->links_hit--;
                         vars->damage_taken=0;
                         consumed=1;
-                        part_spawn_blast_burst(obj,records+(((ChildSlots *)((char *)obj->pvars))->children[i]<<8)+0x10);
+                        part_spawn_blast_burst(obj,records+(((ChildSlots *)(obj->pvars))->children[i]<<8)+0x10);
                         rotor_aim_at_entry(obj,i,1);
                         moby_set_state(obj,5,-1);
                     }
                 } else vars->info.health-=damage;
-                *(unsigned char *)((((ChildSlots *)((char *)obj->pvars))->children[i]<<8)+g_moby_l11_table+0xA8)=255;
+                g_moby_pool_start_l11[((ChildSlots *)(obj->pvars))->children[i]].hit_slot=255;
             }
         }
         hit=moby_get_hit(obj,0x10000,0);
@@ -77,12 +79,12 @@ void chain_creature_update_damage(Moby *obj)
         if (damage!=0.0f) {
             gfx_start_color_fade(obj,(char *)vars+0x70);
             g_enemy_damage_accum[vars->info.hit_kind]+=(int)(damage*32.0f);
-            if (hit->scale>3.0f) {
+            if (hit->damage>3.0f) {
                 scale=damage*0.125f;
                 if (scale>1.0f) scale=1.0f;
                 else if (scale<0.0f) scale=0.0f;
-                vec_scale_to_length((char *)direction,hit->position,scale*PER_SEC_SQ(2000));
-                FastVecAdd(obj->position,obj->position,(char *)direction);
+                vec_scale_to_length(direction,hit->push,scale*PER_SEC_SQ(2000));
+                FastVecAdd(obj->position,obj->position,direction);
             }
             if (vars->links_hit>=4) vars->damage_taken+=damage;
             else vars->info.health-=damage;
@@ -93,7 +95,7 @@ void chain_creature_update_damage(Moby *obj)
             moby_set_state(obj,6,2);
     } else {
         obj->hit_slot=MOBY_NO_HIT;
-        for (j=0;j<10;j++) if (!((ChildSlots *)vars)->flags[j]) *(unsigned char *)((((ChildSlots *)((char *)obj->pvars))->children[j]<<8)+g_moby_l11_table+0xA8)=255;
+        for (j=0;j<10;j++) if (!((ChildSlots *)vars)->flags[j]) g_moby_pool_start_l11[((ChildSlots *)(obj->pvars))->children[j]].hit_slot=255;
         vars->damage_taken=0;
     }
     if ((char *)vars->attacker && *(unsigned char *)((char *)vars->attacker+0x20)<2) {
@@ -103,25 +105,25 @@ void chain_creature_update_damage(Moby *obj)
     if (obj->state>=2 && vars->info.morph==2) {
         vars->info.health=0;
         chain_creature_clear_sound_flags(obj);
-        FastVecSub(direction,(float *)g_camera_l11_position,obj->position);
-        vec_scale_to_length((char *)direction,(char *)direction,0.5f);
+        FastVecSub(direction,g_camera_l11.pos,obj->position);
+        vec_scale_to_length(direction,direction,0.5f);
         qcopy(v,vars->points);
         part_spawn_blast_burst(obj,(char *)v);
         vec_random_direction(random,PER_SEC(2),PER_SEC(4));
-        FastVecAdd((char *)velocity,(char *)direction,(char *)random);
+        FastVecAdd(velocity,direction,random);
         for (k=0;k<10;k++) {
             if (!((ChildSlots *)vars)->flags[k]) {
                 qcopy(pos,((char *)vars->points)+k*16);
                 vec_random_direction(random,PER_SEC(10),PER_SEC(20));
-                FastVecAdd((char *)velocity,(char *)direction,(char *)random);
-                part_spawn_masked_debris(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[k] << 8))),3,velocity,3,6,3,6,255);
+                FastVecAdd(velocity,direction,random);
+                part_spawn_masked_debris(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[k]],3,velocity,3,6,3,6,255);
                 part_spawn_blast_burst(obj,(char *)pos);
-                drone_kill_with_effects(((char *)(g_moby_l11_table + (((ChildSlots *)obj->pvars)->children[k] << 8))));
+                drone_kill_with_effects(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[k]]);
             }
         }
     }
     vars->sees_target=weapon_select_aim_target(obj, vars->aim_target, 255, 255, 0, 0);
-    if (obj->in_view && fast_vec_dist(obj->position,g_camera_l11_position)<48.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position,g_camera_l11.pos)<48.0f) {
         moby_update_ground_check(obj);
         obj->shadow_range=45;
     }

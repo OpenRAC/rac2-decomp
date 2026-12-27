@@ -4,9 +4,11 @@
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/pulsing_platform_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/voice.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaSubtitleTriggersUpdateVars {
@@ -17,9 +19,8 @@ typedef struct JobaSubtitleTriggersUpdateVars {
     /* 0x10 */ s32 timer_10;
 } JobaSubtitleTriggersUpdateVars;
 
-extern u8 *g_moby_l11_table;
-extern u8 g_sound_l11_slot_table[];
-extern void *g_group_id_lists[];
+extern Moby *g_moby_pool_start_l11;
+extern void *g_moby_group_lists_l11[];
 extern s32 g_pulsing_platform_trigger_counter __attribute__((sda));
 
 /* Once the linked object is in state 2 and the shared step counter is in phase, moves the object
@@ -30,11 +31,10 @@ extern s32 g_pulsing_platform_trigger_counter __attribute__((sda));
    shared counter, as retail does. */
 void pulsing_platform_trigger_update_pal(u8 *moby) {
     f32 offset[4];
-    u8 *base = g_moby_l11_table;
+    Moby *base = g_moby_pool_start_l11;
     Moby *self = moby;
     PulsingPlatformTriggerVars *vars = self->pvars;
-    Moby *target = base + vars->target_index*256;
-    u8 *sound_slot;
+    Moby *target = (unsigned char *)&base->bsphere[vars->target_index * 64];
     s16 *member_id;
     s16 *group_list;
     Moby *member;
@@ -60,15 +60,13 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
         *(f32 *)&vars->phase += 0.062831864f;
         vars->wave_phase = FastAddRotations(vars->wave_phase,PAL_SPEED(PER_SEC(DEG(180))));
         sound_handle = vars->handle;
-        sound_slot = g_sound_l11_slot_table + sound_handle * 0x70;
-        if (*(u8 **)(sound_slot+0x88) != self || !*(u8 *)(sound_slot+0x74))
+        if (g_sound_state.voices[sound_handle].moby != self || !g_sound_state.voices[sound_handle].state)
             vars->handle = PlayMobySound(0,4,self);
         if (*(f32 *)&vars->phase >= (2 * PI)) {
             if (target->state != 2) {
                 self->state = 1;
                 if (vars->handle != -1) {
-                    u8 *sound = g_sound_l11_slot_table + vars->handle*0x70;
-                    if (*(u8 **)(sound+0x88) == self && *(u8 *)(sound+0x74))
+                    if (g_sound_state.voices[vars->handle].moby == self && g_sound_state.voices[vars->handle].state)
                         snd_stop_voice(vars->handle);
                 }
                 vars->handle = -1;
@@ -87,31 +85,31 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
         if (target->state == 2) {
             if (vars->was_triggered == 0) {
                 vars->was_triggered = 1;
-                if (vars->first_group == 255 || (group_list = g_group_id_lists[vars->first_group]) == 0) {
+                if (vars->first_group == 255 || (group_list = g_moby_group_lists_l11[vars->first_group]) == 0) {
                     self->state = 4;
                     return;
                 }
                 member_id = group_list;
                 do {
-                    member = g_moby_l11_table + ((*member_id & 0x7FFF) << 8);
+                    member = &g_moby_pool_start_l11[*member_id & 0x7FFF];
                     if ((s8)member->state >= 0) {
                         s32 member_class = member->oclass;
                         if (member_class == MOBY_CLASS_JOBA_TRIBESMAN) member->behavior = 1;
-                        else if (member_class == 0xCF6) member->behavior = 1;
+                        else if (member_class == MOBY_CLASS_TRIBE_FIGHTER) member->behavior = 1;
                         else if (member_class == MOBY_CLASS_JOBIAN_SAUR_BEAST) member->behavior = 1;
                     }
                 } while (*member_id++ >= 0);
-                if (vars->second_group == 255 || (group_list = g_group_id_lists[vars->second_group]) == 0) {
+                if (vars->second_group == 255 || (group_list = g_moby_group_lists_l11[vars->second_group]) == 0) {
                     self->state = 4;
                     return;
                 }
                 member_id = group_list;
                 do {
-                    member = g_moby_l11_table + ((*member_id & 0x7FFF) << 8);
+                    member = &g_moby_pool_start_l11[*member_id & 0x7FFF];
                     if ((s8)member->state >= 0) {
                         s32 member_class = member->oclass;
                         if (member_class == MOBY_CLASS_JOBIAN_SAUR_BEAST) member->behavior = 1;
-                        else if (member_class == 0xCF6) member->behavior = 1;
+                        else if (member_class == MOBY_CLASS_TRIBE_FIGHTER) member->behavior = 1;
                         else if (member_class == MOBY_CLASS_JOBA_TRIBESMAN) member->behavior = 1;
                     }
                 } while (*member_id++ >= 0);
@@ -127,9 +125,9 @@ extern s32 subtitle_request_voice_line_pal(s32, s32);
 extern u16 g_level_id_word NOT_SDA;
 extern u16 g_level_flag_word NOT_SDA;
 extern u16 g_arena_flag_word NOT_SDA;
-extern s32 g_arena_progress_level __attribute__((sda));
+extern s32 g_level_frame_count_l11 __attribute__((sda));
 extern u8 g_inventory_have_flags[0x38] __attribute__((sda));
-extern s32 g_arena_l11_active_flag[] __attribute__((sda));
+extern s32 g_arena_active_l11[] __attribute__((sda));
 
 /* Queues Joba subtitles when inventory and cuboid gates permit, with retry timers. */
 void joba_subtitle_triggers_update_pal(Moby *object) {
@@ -147,7 +145,7 @@ void joba_subtitle_triggers_update_pal(Moby *object) {
     if (g_inventory_have_flags[0]) {
         trigger_subtitle_in_cuboid_pal(0x9FF, 0x56, 3, state->unk_04, -1);
     }
-    if (g_arena_l11_active_flag[0] != 0 && g_arena_progress_level >= 3) {
+    if (g_arena_active_l11[0] != 0 && g_level_frame_count_l11 >= 3) {
         g_level_id_word = 0xFFFF;
     }
     if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {

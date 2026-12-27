@@ -7,8 +7,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
-extern CameraSystem g_active_camera;
-extern char g_camera_mode_state[];
+extern CameraSystem g_camera;
 extern void cam_rebuild_look_at_from_hero(void);
 extern void moby_save_vectors(void);
 extern void moby_restore_vectors(void);
@@ -17,7 +16,7 @@ extern void moby_restore_vectors(void);
    (PAL copy of cam_begin_mode_change). */
 void cam_begin_mode_change_pal(char *src_matrix)
 {
-    unsigned char *cam = (unsigned char *)&g_active_camera.blend.phase;
+    unsigned char *cam = (unsigned char *)&g_camera.blend.phase;
     float right[4] __attribute__((aligned(16)));
     float up[4] __attribute__((aligned(16)));
     float forward[4] __attribute__((aligned(16)));
@@ -54,7 +53,7 @@ void cam_begin_mode_change_pal(char *src_matrix)
             moby_restore_vectors();
         }
     }
-    *(short *)g_camera_mode_state = 3;
+    g_camera.blend.phase = 3;
     cam[2] = cam[3];
     if (cam[2] == 0) {
         unsigned char *blend = cam + 0x10;

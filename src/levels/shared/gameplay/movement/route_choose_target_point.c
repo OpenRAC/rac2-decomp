@@ -22,9 +22,9 @@ void route_choose_target_point(Moby *object, void *unused, f32 *output)
     s32 region;
     f32 distance;
     moby_compute_opposite_points(object, first, second);
-    if (route_check_points(vars->pool_index, (u8 *)first, g_hero.motion.pos) != 0) {
+    if (route_check_points(vars->pool_index, first, g_hero.motion.pos) != 0) {
         qcopy(output, first);
-    } else if (route_check_points(vars->pool_index, (u8 *)second, g_hero.motion.pos) != 0) {
+    } else if (route_check_points(vars->pool_index, second, g_hero.motion.pos) != 0) {
         qcopy(output, second);
     } else {
         region = FindRouteNodeIndex(vars->pool_index, first);

@@ -38,7 +38,7 @@ void debris_burst_update_pal(Moby *moby) {
         part_explode_object_into_pieces_pal(moby, colors, &size_b, &size_a, 0xFFFF, 0, -1, 0x10, 0xFFFF, 0xFF, 0);
         moby->collision = moby->pclass->collision;
         moby->parts_left = 0;
-        vec_local_offset_to_world((char *)moby, (char *)world_pos, origin[0], origin[1], origin[2]);
+        vec_local_offset_to_world(moby, world_pos, origin[0], origin[1], origin[2]);
         SpawnExplosion_pal(world_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 7.0f,
                       20.0f, 1, 1, 1, 0);
         vars->delay = 0x11;
@@ -46,7 +46,7 @@ void debris_burst_update_pal(Moby *moby) {
         break;
     case 1:
         if (fast_dec_word_timer(vars) != 0) {
-            vec_local_offset_to_world((char *)moby, (char *)world_pos, origin[0], origin[1], origin[2]);
+            vec_local_offset_to_world(moby, world_pos, origin[0], origin[1], origin[2]);
             SpawnExplosion_pal(world_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0,
                           moby->scale * 3.5f, 20.0f, 0, 0, 0, 0);
             vars->burst_delay = 0x64;

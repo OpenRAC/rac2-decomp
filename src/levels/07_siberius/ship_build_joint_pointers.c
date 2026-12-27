@@ -12,8 +12,8 @@ typedef struct {
     VecQuad rotation;
 } SibRecord128;
 
-extern SibRecord128 *g_shooter_mount_table __attribute__((sda));
-extern u8 *g_joint_record_table __attribute__((sda));
+extern SibRecord128 *g_cuboids_l07 __attribute__((sda));
+extern u8 *g_tie_table_l07 __attribute__((sda));
 extern u8 g_ship_joint_tag;
 
 /* Briefly moves the object to its saved start position to build its attached joint pointers, then puts its real position back. */
@@ -31,7 +31,7 @@ void ship_build_joint_pointers(Moby *moby)
     qcopy(saved, moby->position);
     qcopy(&saved[1], moby->rot);
     index = vars->checkpoint_index;
-    records = g_shooter_mount_table;
+    records = g_cuboids_l07;
     qcopy(moby->position, &records[index].position);
     qcopy(moby->rot, &records[index].rotation);
     euler_rotation_basis(moby->rot_rows, moby->rot);
@@ -43,7 +43,7 @@ void ship_build_joint_pointers(Moby *moby)
     joint_out = cursor + 0x15B0;
     do {
         s16 id = *(s16 *)(cursor + 0x1F8);
-        u8 *table = g_joint_record_table;
+        u8 *table = g_tie_table_l07;
         if (table[(id << 5) + 0x1D] == tag) {
             *(u8 **)(cursor + 0x1F0) = joint_out;
             count++;

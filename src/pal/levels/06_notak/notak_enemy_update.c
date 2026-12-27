@@ -10,12 +10,12 @@
 
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
-extern char g_effect_target_records[], g_hero_l06_position[];
+extern char g_effect_target_records[], g_camera_eye_l06[];
 extern int g_effect_group_counts[] SDATA(g_effect_group_counts);
 extern int g_effect_context_a SDATA(g_effect_context_a);
 extern int g_effect_context_b SDATA(g_effect_context_b);
-extern int g_moby_l06_group_count;
-extern char *g_path_record_table;
+extern int g_moby_group_count_l06;
+extern char *g_areas_l06;
 extern float g_creature_wander_time_a __attribute__((sda));
 extern char g_str_notak_debug_a[];
 extern char g_str_notak_debug_b[];
@@ -43,7 +43,7 @@ void notak_enemy_update_pal(Moby *moby)
     if (moby->state == 0) {
         char *rec;
 
-        if (g_moby_l06_group_count < moby->group) {
+        if (g_moby_group_count_l06 < moby->group) {
             STUB_printf(g_str_notak_debug_a);
             STUB_printf(g_str_notak_debug_b);
             raise_kernel_trap();
@@ -76,23 +76,23 @@ void notak_enemy_update_pal(Moby *moby)
         H(0x1E4) = 150;
         F(0x1D4) = 3.0f;
         F(0x1D0) = g_creature_wander_time_a * PAL_SPEED(PER_SEC(1));
-        rec = g_path_record_table + I(0x210) * 0x30;
+        rec = g_areas_l06 + I(0x210) * 0x30;
         if (*(short *)(rec + 0x30) != 0)
             I(0x13C) = **(int **)(rec + 0x3C);
         F(0x328) = math_random_angle();
         if (I(0x214) != 0) {
             moby->collision = 0;
             moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
-            moby_set_state((char *)moby, 9, 4);
+            moby_set_state(moby, 9, 4);
             if (moby->next_seq != 10)
-                anim_start_blended_pal((char *)moby, 10, 0, 0);
+                anim_start_blended_pal(moby, 10, 0, 0);
         } else {
-            moby_set_state((char *)moby, 1, 0);
+            moby_set_state(moby, 1, 0);
             if (moby->next_seq != 0)
-                anim_start_blended_pal((char *)moby, 0, 0, 0);
+                anim_start_blended_pal(moby, 0, 0, 0);
         }
     }
-    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_hero_l06_position) < 24.0f) {
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_camera_eye_l06) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 0x16;
     }
@@ -118,20 +118,13 @@ void notak_enemy_update_pal(Moby *moby)
 
 void actor_alert_group_and_markers(u8 *arg0);
 
-/* The id-list walks below read g_moby_l06_table as a bare symbol (a second name for the 4-byte
+/* The id-list walks below read g_moby_pool_start_l06 as a bare symbol (a second name for the 4-byte
    `sda` pointer above, declared as a 12-byte array so the assembler keeps its loads absolute),
-   while g_moby_l06_group_count is a plain int: its `.extern` comes last in the file, which leaves a load
+   while g_moby_group_count_l06 is a plain int: its `.extern` comes last in the file, which leaves a load
    in a branch delay slot on $gp and every other load on `lui`/`lw`. */
-extern int g_moby_l06_group_count;
-
-
-typedef struct {
-    int a;
-    int b;
-} L06ColorPair;
+extern int g_moby_group_count_l06;
 
 extern void marker_draw_group(Moby *);
-extern L06ColorPair g_marker_color_pairs[];
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    colour pair and, when its stamp is not the current one, refreshes every live class-0xDB0
    entity of its group (joint 0 position into +0x220, then the stamp) and queues

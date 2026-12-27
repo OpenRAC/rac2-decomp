@@ -11,7 +11,7 @@ extern int g_fade_duration_frames __attribute__((sda));
 extern int g_fade_color_start[] __attribute__((sda)), g_fade_color_end[] __attribute__((sda));
 extern int g_fade_color_start_gp SDATA(D_L18_001B1668), g_fade_color_end_gp SDATA(D_L18_001B1670);
 extern u8 g_fade_alpha_start __attribute__((sda)), g_fade_alpha_end __attribute__((sda));
-extern u8 *g_moby_l18_table;
+extern u8 *g_moby_pool_start_l18;
 extern float g_burst_origin_position[] MACRO_ADDR;
 extern float g_fade_child_value;
 typedef struct {
@@ -36,7 +36,7 @@ typedef struct DamoselObject {
     float angle;
     u8 padf8[8];
 } DamoselObject;
-#define CHILD(n) (s->child[(n)/4]+((DamoselObject *)g_moby_l18_table))
+#define CHILD(n) (s->child[(n)/4]+((DamoselObject *)D_L18_001B281C))
 #define ACTIVE(n) (((u8 *)CHILD(n)->data)[0x14])
 /* Updates a controller (moby class 3924) for two linked child objects: it fades its effect in while either child is active and fades it out again when one stops, with a sound while it changes. */
 void two_child_fade_update(DamoselObject *moby) {

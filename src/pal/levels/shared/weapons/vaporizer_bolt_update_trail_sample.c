@@ -21,9 +21,6 @@ typedef struct {
     short index;
     short id;
 } TrailSource;
-extern float g_trail_time_step __attribute__((sda));
-extern float g_trail_u_scroll_step __attribute__((sda));
-extern float g_trail_rotation_rate __attribute__((sda));
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
 extern int ref_L00_003A9000_00(void *);

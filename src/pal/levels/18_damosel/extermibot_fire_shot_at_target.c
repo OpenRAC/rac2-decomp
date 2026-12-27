@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "structs/particle.h"
 #include "pvars/extermibot.h"
@@ -14,8 +15,8 @@ extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
  * 0.0028000001f (times 36/25) and the two 0.25f become 0.3f. That last edit makes them the same
  * value as the 0.3f before them, so all three share $f20 and z moves to $f21. */
 
-extern u8 g_explosion_effect_desc[] __attribute__((sda));
-extern u8 *g_particle_template_table[];
+extern Vec4 g_zero_vector_l18 __attribute__((sda));
+extern u8 *g_part_tex_ground_effect_l18[];
 extern u8 *fireball_spawn(void *, void *, void *, int, float, float);
 
 /* Fires a shot: spawns two sparkles, then a projectile aimed toward a target point, with a sound. (PAL: 50 Hz values) */
@@ -33,14 +34,14 @@ void extermibot_fire_shot_at_target_pal(Moby *moby)
     vars->cable_frames = 0;
     moby_transform_joint_to_world((s32)vars->child_7C8, 0, pos);
     color_seed = math_random_int_below(255);
-    particle = part_spawn_gravity_fade(pos, g_explosion_effect_desc, 2, 0x808080, color_seed, 127, 16,
+    particle = part_spawn_gravity_fade(pos, &g_zero_vector_l18, 2, 0x808080, color_seed, 127, 16,
                             840000.0f, 840000.0f, 0.0f, 0);
     if (particle)
-        particle->texture = g_particle_template_table[0][0];
-    particle = part_spawn_gravity_fade(pos, g_explosion_effect_desc, 2, 0x608080, (color_seed + 128) % 255,
+        particle->texture = g_part_tex_ground_effect_l18[0][0];
+    particle = part_spawn_gravity_fade(pos, &g_zero_vector_l18, 2, 0x608080, (color_seed + 128) % 255,
                             127, 16, 840000.0f, 840000.0f, 0.0f, 0);
     if (particle)
-        particle->texture = g_particle_template_table[0][0];
+        particle->texture = g_part_tex_ground_effect_l18[0][0];
     FastVecSub(delta, vars->cable_goal, pos);
     vec_scale_to_length(delta, delta, 0.3f);
     FastVecAdd(pos, pos, delta);

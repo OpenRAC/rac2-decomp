@@ -1,9 +1,11 @@
+#include "names.h"
 /*
  * gorn_stage_effects_update_pal, the PAL copy of UpdateGornStageEffects: the same C at 50 Hz (frame counts and
  * rates scaled by 5/6 or 6/5), with a level test on the 0xFA0 objects. Holding 0xFA0 in a local
  * lengthens its pseudo's life, so the first loop pass hoists it ahead of the pointer giv's init.
  */
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -15,7 +17,7 @@
 #include "game/particles.h"
 #include "globals/gorn_stage_state.h"
 
-extern GornStageState g_gorn_stage_state;
+extern ScenePlaybackState g_scene_playback_state_l15;
 extern int g_current_map_index;
 extern float g_effect_row_table[][8];
 extern char g_cutscene_particle_vel_a[16] SDATA(D_L15_001A9420);
@@ -37,8 +39,8 @@ void gorn_stage_effects_update_pal(void)
     float *row;
 
     anim_start_startup_animations();
-    for (i = 0; i < g_gorn_stage_state.count; i++) {
-        Moby *moby = g_gorn_stage_state.objects[i];
+    for (i = 0; i < g_scene_playback_state_l15.count; i++) {
+        Moby *moby = g_scene_playback_state_l15.objects[i];
         if (moby && moby->oclass == 0xE29) {
             moby->flags |= 0x800;
         }
@@ -55,18 +57,18 @@ void gorn_stage_effects_update_pal(void)
             }
         }
     }
-    if (g_current_map_index != LEVEL_GORN || g_gorn_stage_state.busy) {
+    if (g_current_map_index != LEVEL_GORN || g_scene_playback_state_l15.selected) {
         return;
     }
 
-    moby = g_gorn_stage_state.objects[2];
-    if (g_gorn_stage_state.frame == 11) {
+    moby = g_scene_playback_state_l15.objects[2];
+    if (g_scene_playback_state_l15.frame == 11) {
         vec_fast_to_int_helper((*(char * *)((char *)moby + 0x58)) + 0x10, &scratch.effect.b);
         quaternion_to_rotation_basis(&scratch.effect.b, moby->rot_rows[0]);
         moby_compute_local_point(moby, &scratch.effect.a, 4, 3, 5);
         part_spawn_shockwave_burst(&scratch.effect.a, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 1.5f);
     }
-    if ((unsigned)(g_gorn_stage_state.frame - 17) >= 26 && !math_random_int_below(3)) {
+    if ((unsigned)(g_scene_playback_state_l15.frame - 17) >= 26 && !math_random_int_below(3)) {
         sign = 1;
         if (math_random_int_below(2)) {
             sign = -1;
@@ -81,8 +83,8 @@ void gorn_stage_effects_update_pal(void)
         vec_scale_to_length(&scratch.effect.c, &scratch.effect.c, 1.4000001f);
         moby_spawn_shot_effect(moby, &scratch.effect.a, &scratch.effect.c, 0xbe4620, 0x783214, 1, 0, 1, sign);
     }
-    if (g_gorn_stage_state.frame < 117) {
-        Moby *moby = g_gorn_stage_state.objects[3];
+    if (g_scene_playback_state_l15.frame < 117) {
+        Moby *moby = g_scene_playback_state_l15.objects[3];
         float strength = .4f;
         moby_transform_joint_point(moby, 0, scratch.joint);
         /* Only the three rotation rows are needed by the following transforms. */

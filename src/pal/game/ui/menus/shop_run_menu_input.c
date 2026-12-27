@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "game/render.h"
 #include "game/audio.h"
@@ -19,7 +20,7 @@ void shop_run_menu_input_pal(void)
 
 #include "structs/vector.h"
 extern VendorState g_vendor_menu_state;
-extern char g_shop_saved_state[];
+extern CameraSystem g_camera;
 extern ShopPreviewData g_shop_preview_data MACRO_ADDR;
 extern float g_shop_zoom_a __attribute__((sda));
 extern float g_shop_zoom_b __attribute__((sda));
@@ -45,8 +46,8 @@ void shop_close_sub_menu_pal(void)
     gfx_select_packet_buffer_setup();
     PlayMobySound(5, 17, g_vendor_menu_state.moby);
     if (g_vendor_menu_state.is_portable) {
-        qcopy(g_shop_saved_state, &g_vendor_menu_state.camera_rot.q);
-        { VecQuad *dst = (VecQuad *)(g_shop_saved_state + 0x220);
+        qcopy((char *)g_camera.rot, &g_vendor_menu_state.camera_rot.q);
+        { VecQuad *dst = (VecQuad *)g_camera.matrix[0];
           ShopPreviewData *src = &g_shop_preview_data;
           dst[0] = src->unk_000; dst[1] = src->unk_010; dst[2] = src->unk_020; }
     }

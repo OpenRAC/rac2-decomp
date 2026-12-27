@@ -13,7 +13,7 @@ typedef struct {
     s32 field44;
 } BarlowUtilityQueueView;
 
-extern s32 g_game_l04_mode __attribute__((sda));
+extern s32 g_current_game_mode_l04 __attribute__((sda));
 extern s32 req_pop_queue(BarlowUtilityQueueView *, s32 *, s32 *);
 extern void level_init_owner_object(BarlowUtilityQueueView *);
 
@@ -30,7 +30,7 @@ s32 req_launch_queued(BarlowUtilityQueueView *queue) {
         req_pop_queue(queue, request, &request[1]);
         status = 0;
         mode = 1;
-        if ((u32)(g_game_l04_mode - 1) < 2) mode = 2;
+        if ((u32)(g_current_game_mode_l04 - 1) < 2) mode = 2;
         queue->field40 = mode;
         if (request[1] == 0)
             status = game_mode_begin(1, mode, 0, request[0], 0);
@@ -43,8 +43,8 @@ s32 req_launch_queued(BarlowUtilityQueueView *queue) {
 }
 
 
-extern s32 g_frontend_done_flag __attribute__((sda));
-extern s32 g_small_data_value __attribute__((sda));
+extern s32 g_level_is_over __attribute__((sda));
+extern s32 g_last_map_index __attribute__((sda));
 extern s32 g_save_menu_flags;
 extern s32 g_pending_level_id;
 extern void flag_clear_word(void);
@@ -52,8 +52,8 @@ extern void flag_clear_word(void);
 /* Stores a new value in the small data words and, when asked, resets the related state. */
 void data_set_small_value_and_refresh(int newValue, int refresh)
 {
-    g_frontend_done_flag = 1;
-    g_small_data_value = newValue;
+    g_level_is_over = 1;
+    g_last_map_index = newValue;
     if (newValue == -1) {
         if (g_memcard_state.save_requests != 0) {
             g_memcard_state.save_requests = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/tumbling_piece.h"
 #include "pvars/megarocket_cannon.h"
@@ -13,7 +14,7 @@
 
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void SpawnBurstEffects(char *, char *);
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 typedef struct SpawnState {
     short life;
     short timer;
@@ -23,20 +24,11 @@ typedef struct SpawnState {
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
 
-#ifndef RAC2_T_NODE16_F23626AD8
-#define RAC2_T_NODE16_F23626AD8
 typedef struct Node16 Node16;
-#endif
 
-#ifndef RAC2_T_NODE104_F23626AD8
-#define RAC2_T_NODE104_F23626AD8
 typedef struct Node104 Node104;
-#endif
 
-#ifndef RAC2_T_NODE24_F23626AD8
-#define RAC2_T_NODE24_F23626AD8
 typedef struct Node24 Node24;
-#endif
 
 struct Node16 {
     short h0;
@@ -58,8 +50,6 @@ struct Node24 {
     Node104 *p104;
 };
 
-#ifndef RAC2_T_OBJ_F23626AD8
-#define RAC2_T_OBJ_F23626AD8
 typedef struct ObjectView {
     unsigned char pad0[4];
     union {
@@ -73,17 +63,12 @@ typedef struct ObjectView {
     unsigned char pad8[16];
     Node24 *f24;
 } ObjectView;
-#endif
 
 extern void set_moby_color(Node24 *a, unsigned char b, unsigned char c, unsigned char d);
 
 extern void lightning_arcs_update_owned(char *a0);
 
 extern char g_tracked_target_records[];
-
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
 
 /* Creates a glowing flare effect facing the camera at a position, with the given size and colour. It also gives the camera a small shake when the flare is close. */
 char *flare_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
@@ -95,17 +80,17 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
     char *camera;
     float angle;
     if (object != 0) {
-        moby_view = (Moby *)object;
+        moby_view = object;
         state = moby_view->pvars;
         object->update_dist = 0xff;
         object->draw_dist = 0xff;
         object->state = 0;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        camera = g_camera_l00_state.pos;
+        camera = g_camera_l00.pos;
         FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object->position, (char *)up, 1);
+        gravity_get_up_direction(object->position, up, 1);
         qcopy(object->rot_rows, direction);
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
@@ -136,9 +121,9 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object->position, g_camera_l00_state.pos);
+                FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = FastArcSin(FastVecDot(difference, g_camera_l00_state.matrix[0]));
+                angle = FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0]));
                 if ((PI / 2) - angle < DEG(26))
                     state->flags = 1;
                 else
@@ -249,7 +234,8 @@ void tumbling_pieces_update(Moby *moby)
 {
     VecQuad offset_vec[1];
     char hit_event[48];
-    char *link_data, *current_pos, *start_pos;
+    TargetInfo *link_data;
+    char *current_pos, *start_pos;
     TumblingPiece *active_record;
     TumblingPiece *record;
     int i;
@@ -263,7 +249,7 @@ void tumbling_pieces_update(Moby *moby)
             link_data = moby_get_target_info(record->start_moby);
             if (link_data) {
                 gravity_get_up_direction(*(char **)(&record->start_moby) + 0x10, offset_vec, 1);
-                FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
+                FastVecScale(offset_vec, offset_vec, link_data->aim_height);
                 FastVecAdd(offset_vec, offset_vec, *(char **)(&record->start_moby) + 0x10);
                 FastVecAdd(current_pos, offset_vec, current_pos);
             } else qcopy(current_pos, *(char **)(&record->start_moby) + 0x10);
@@ -294,7 +280,7 @@ void tumbling_pieces_update(Moby *moby)
             link_data = moby_get_target_info(record->target);
             if (link_data) {
                 gravity_get_up_direction(*(char **)(&record->target) + 0x10, offset_vec, 1);
-                FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
+                FastVecScale(offset_vec, offset_vec, link_data->aim_height);
                 FastVecAdd(offset_vec, offset_vec, *(char **)(&record->target) + 0x10);
                 FastVecAdd(record->position, offset_vec, record->position);
             } else qcopy(record->position, *(char **)(&record->target) + 0x10);

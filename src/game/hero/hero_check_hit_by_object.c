@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "structs/effect_record.h"
 #include "pvars/falling_chunk.h"
@@ -25,7 +27,7 @@ extern void FastVecSub(float *off, float *v, char *p);
 
 #define RAC2_T_VEC16_FC936841D
 
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 
 extern void F8411efa9_FUN_00328CA8(char *pkt);
 
@@ -55,7 +57,7 @@ extern int math_random_int_below(int a);
 
 extern HealthDrainSlots g_health_l00_drain_slots[];
 
-extern unsigned char *g_hit_result[];
+extern CollisionHit g_collision_hit;
 
 extern char g_str_hero_hit_by_object_debug[];
 
@@ -69,9 +71,8 @@ extern char g_spark_records[];
 
 extern void matrix_mul_vec3(void *, void *, void *);
 
-extern char g_random_direction_table[][16];
+extern char g_trail_sparkle_points_l00[][16];
 
-extern char g_zero_l00_vector[];
 
 extern float math_random_float_range(float, float);
 
@@ -91,7 +92,7 @@ extern float vec_distance_xy(char *p, float *v);
 /* Checks the player and records in the owner whether he can be hurt; if he can, raises his hit counter. */
 void hero_check_hit_by_object(Moby *self)
 {
-    Moby *player = g_hit_result[0];
+    Moby *player = (unsigned char *)g_collision_hit.moby;
     ThrownBurstVars *vars = self->pvars;
     unsigned char *player_vars;
     if (player == 0)
@@ -209,7 +210,7 @@ void gfx_scale_draw_packet_corners(char *packet, float scale)
 }
 
 /* Draws a sprite at a position, facing the camera, with a given color, brightness, size and tilt. */
-void gfx_draw_facing_sprite(char *pos, int color, int alpha, char *texture_id, int blend_mode,
+void gfx_draw_facing_sprite(float *pos, int color, int alpha, char *texture_id, int blend_mode,
                                         char *direction, float size, float roll)
 {
     WorldQuad packet;
@@ -227,7 +228,7 @@ void gfx_draw_facing_sprite(char *pos, int color, int alpha, char *texture_id, i
     packet.colors[0] = color + (alpha << 24);
     packet.clamp = 0LL;
     packet.tex0 = texture_reg;
-    packet.tex1 = 280993940374112LL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.alpha = ((long long)blend_mode << 2) | 0x8000000040LL;
 
     rotation[3] = 0.0f;
@@ -238,9 +239,9 @@ void gfx_draw_facing_sprite(char *pos, int color, int alpha, char *texture_id, i
     F8411efa9_FUN_00283410(matrix, rotation);
     F8411efa9_FUN_00282F20(offset, direction, 0.025f);
 
-    matrix[12] = *(float *)pos + offset[0];
-    matrix[13] = *(float *)(pos + 4) + offset[1];
-    matrix[14] = *(float *)(pos + 8) + offset[2];
+    matrix[12] = pos[0] + offset[0];
+    matrix[13] = pos[1] + offset[1];
+    matrix[14] = pos[2] + offset[2];
     matrix[15] = 1.0f;
 
     F8411efa9_FUN_00328D30(&packet, size);
@@ -249,21 +250,6 @@ void gfx_draw_facing_sprite(char *pos, int color, int alpha, char *texture_id, i
 
 /* gfx_draw_facing_sprite_near_cam follows gfx_draw_facing_sprite_copy below, after the helpers it declares. */
 
-typedef struct {
-    float v[4];
-    float f10;
-    float f14;
-    float f18;
-    int f1C;
-    int f20;
-    int f24;
-    int f28;
-    int pad2C;
-    int f30;
-    int f34;
-    void *owner;
-    int pad3C;
-} F328Tail;
 
 extern EffectRecord g_object_particles[300];
 extern float IntToFloat(int);
@@ -314,10 +300,10 @@ void part_draw_object_particle(char *self)
     int color;
 
     F8411efa9_FUN_00328CA8(&packet);
-    texture_reg = GetEffectTextureDescriptor((char *)0x2E);
+    texture_reg = GetEffectTextureDescriptor(0x2E);
 
     packet.tex0 = texture_reg;
-    packet.tex1 = 280993940374112LL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.alpha = ((long long)*(int *)(self + 0x3C) << 2) | 0x8000000040LL;
     color = *(int *)(self + 0x30) + (*(unsigned char *)(self + 0x38) << 24);
     packet.clamp = 0LL;
@@ -327,10 +313,10 @@ void part_draw_object_particle(char *self)
     packet.colors[0] = color;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)self,
-                            g_active_camera.pos[1] - *(float *)(self + 4));
-    rotation[1] = -fast_arc_tan(vec_distance_xy(self, &g_active_camera.pos[0]),
-                             g_active_camera.pos[2] - *(float *)(self + 8));
+    rotation[2] = fast_arc_tan(g_camera.pos[0] - *(float *)self,
+                            g_camera.pos[1] - *(float *)(self + 4));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(self, g_camera.pos),
+                             g_camera.pos[2] - *(float *)(self + 8));
     rotation[0] = *(float *)(self + 0x24);
 
     euler_to_matrix(matrix, rotation);
@@ -372,15 +358,15 @@ extern char g_str_hero_under_falling_debug[];
 /* Retail reads these two words with the assembler's lui/lw macro (the destination register
    as the address temporary): cc1 emits `lw reg,sym` for an sda symbol, and the assembler,
    with no small-data threshold here, expands it into lui/lw. */
-extern int g_surface_height_tiles[] __attribute__((sda));
-extern int g_surface_box_count[] __attribute__((sda));
+extern int g_ripple_surfaces[] __attribute__((sda));
+extern int g_ripple_surface_count[] __attribute__((sda));
 
 extern int stub_empty_30(void);
 
 /* Checks whether the player is under the falling object and, if so, hurts him or locks on to him. */
 void hero_check_under_falling_object(Moby *self)
 {
-    unsigned char *hero_slot = g_hit_result[0];
+    unsigned char *hero_slot = (unsigned char *)g_collision_hit.moby;
     FallingChunkVars *vars = self->pvars;
     Moby *player;
     unsigned char *player_vars;
@@ -413,7 +399,7 @@ void hero_check_under_falling_object(Moby *self)
                     return;
                 }
                 if (player_vars[0x14] == 0) {
-                    RippleDisturb(g_surface_height_tiles[0], g_surface_box_count[0], 1, self->position[0], self->position[1], 0.5f, -0.03f);
+                    RippleDisturb(g_ripple_surfaces[0], g_ripple_surface_count[0], 1, self->position[0], self->position[1], 0.5f, -0.03f);
                     if (stub_empty_30() == 0) {
                         player->command += 1;
                         if (player->command >= 25) {
@@ -446,13 +432,13 @@ void moby_do_nothing(void)
 void math_init_random_direction_table(void)
 {
     int i;
-    char *entry = (char *)g_random_direction_table;
+    char *entry = (char *)g_trail_sparkle_points_l00;
     for (i = 49; i >= 0; i--) {
         float length = math_random_float_range(0.01f, 7.0f);
         float yaw = math_random_angle();
         float pitch = math_random_float_range(0.0f, PI);
         vec_build_spherical_offset(entry, length, yaw, pitch);
-        FastVecAdd(entry, entry, g_zero_l00_vector);
+        FastVecAdd(entry, entry, g_hero.motion.body_center);
         entry += 16;
     }
 }
@@ -503,33 +489,33 @@ void gfx_scale_draw_packet_corners_copy(char *packet, float scale)
 void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_id, int blend_mode,
                    float size, float roll, float camera_shift)
 {
-    char packet[144];
+    WorldQuad packet;
     float matrix[16];
     float rotation[4];
     float offset[4];
     long long texture_reg;
 
-    gfx_reset_draw_packet_copy(packet);
+    gfx_reset_draw_packet_copy(&packet);
     texture_reg = GetEffectTextureDescriptor(texture_id);
 
-    *(long long *)(packet + 136) = ((long long)blend_mode << 2) | 0x8000000040LL;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 0x4C) = color + (alpha << 24);
-    *(int *)(packet + 0x48) = color + (alpha << 24);
-    *(int *)(packet + 0x44) = color + (alpha << 24);
-    *(int *)(packet + 0x40) = color + (alpha << 24);
-    *(long long *)(packet + 112) = 0LL;
-    *(long long *)(packet + 120) = texture_reg;
+    packet.alpha = ((long long)blend_mode << 2) | 0x8000000040LL;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.colors[3] = color + (alpha << 24);
+    packet.colors[2] = color + (alpha << 24);
+    packet.colors[1] = color + (alpha << 24);
+    packet.colors[0] = color + (alpha << 24);
+    packet.clamp = 0LL;
+    packet.tex0 = texture_reg;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)pos,
-                            g_active_camera.pos[1] - *(float *)(pos + 4));
-    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
-                             g_active_camera.pos[2] - *(float *)(pos + 8));
+    rotation[2] = fast_arc_tan(g_camera.pos[0] - *(float *)pos,
+                            g_camera.pos[1] - *(float *)(pos + 4));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, g_camera.pos),
+                             g_camera.pos[2] - *(float *)(pos + 8));
     rotation[0] = roll;
 
     euler_to_matrix(matrix, rotation);
-    FastVecSub(offset, &g_active_camera.pos[0], pos);
+    FastVecSub(offset, g_camera.pos, pos);
     vec_scale_to_length(offset, offset, camera_shift);
 
     matrix[12] = *(float *)pos + offset[0];
@@ -537,8 +523,8 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
 
-    gfx_scale_draw_packet_corners_copy(packet, size);
-    draw_world_quad(packet, matrix, 0);
+    gfx_scale_draw_packet_corners_copy(&packet, size);
+    draw_world_quad(&packet, matrix, 0);
 }
 
 /* Draws a sprite at a position, nudged toward the camera, with a given color, brightness, size and tilt. */
@@ -555,7 +541,7 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
     texture_reg = GetEffectTextureDescriptor(texture_id);
 
     packet.alpha = ((long long)blend_mode << 2) | 0x8000000040LL;
-    packet.tex1 = 280993940374112LL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.colors[3] = color + (alpha << 24);
     packet.colors[2] = color + (alpha << 24);
     packet.colors[1] = color + (alpha << 24);
@@ -564,14 +550,14 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
     packet.tex0 = texture_reg;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)pos,
-                            g_active_camera.pos[1] - *(float *)(pos + 4));
-    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
-                             g_active_camera.pos[2] - *(float *)(pos + 8));
+    rotation[2] = fast_arc_tan(g_camera.pos[0] - *(float *)pos,
+                            g_camera.pos[1] - *(float *)(pos + 4));
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, g_camera.pos),
+                             g_camera.pos[2] - *(float *)(pos + 8));
     rotation[0] = roll;
 
     euler_to_matrix(matrix, rotation);
-    FastVecSub(offset, &g_active_camera.pos[0], pos);
+    FastVecSub(offset, g_camera.pos, pos);
     vec_scale_to_length(offset, offset, camera_shift);
 
     matrix[12] = *(float *)pos + offset[0];

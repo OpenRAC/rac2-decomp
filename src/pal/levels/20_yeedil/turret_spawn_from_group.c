@@ -3,20 +3,21 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
-extern int g_group_count[] __attribute__((sda));
-extern char *g_group_l20_member_table[] __attribute__((sda));
-extern char *g_group_l20_id_lists[];
+#include "pvars/group_turret.h"
+extern int g_moby_group_count_l20[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l20[] __attribute__((sda));
+extern char *g_moby_group_lists_l20[];
 extern int g_turret_light_color __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
 
 /* Wakes an idle turret from a group of objects, places it at a position facing a direction, and returns it (or null if none is free). */
 char *turret_spawn_from_group_pal(int parent, int group_index, float *position, float *direction) {
-    char *idp = g_group_l20_id_lists[group_index];
+    char *idp = g_moby_group_lists_l20[group_index];
     Moby *found = 0;
 
-    if ((group_index & 0xFF) == 0xFF || g_group_count[0] < group_index || idp == 0) goto end;
+    if ((group_index & 0xFF) == 0xFF || g_moby_group_count_l20[0] < group_index || idp == 0) goto end;
     for (;;) {
-        Moby *moby = g_group_l20_member_table[0] + ((*(u16 *)idp & 0x7FFF) << 8);
+        Moby *moby = &g_moby_pool_start_l20[0][*(u16 *)idp & 0x7FFF];
 
         if (moby == 0) {
             goto end;
@@ -26,18 +27,18 @@ char *turret_spawn_from_group_pal(int parent, int group_index, float *position, 
             goto end;
         }
         idp += 2;
-        if ((group_index & 0xFF) == 0xFF || g_group_count[0] < group_index || idp == 0) goto end;
+        if ((group_index & 0xFF) == 0xFF || g_moby_group_count_l20[0] < group_index || idp == 0) goto end;
         if (*(s16 *)(idp - 2) >= 0) {
             continue;
         }
-        if (idp == g_group_l20_id_lists[group_index]) {
+        if (idp == g_moby_group_lists_l20[group_index]) {
             continue;
         }
         break;
     }
 end:
     if (found != 0) {
-        char *state;
+        GroupTurretVars *state;
         char *pos;
 
         found->flags = (found->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
@@ -52,17 +53,17 @@ end:
         state = found->pvars;
         pos = found->position;
         qcopy(pos, position);
-        qcopy(state + 0x180, position);
-        qcopy(state + 0x170, direction);
+        qcopy(state->position, position);
+        qcopy(state->direction, direction);
         *(int *)&found->parent = parent;
         moby_set_state(found, 2, -1);
-        vec_scale_to_length(state + 0x190, direction, math_random_float_range(20.0f, 30.0f));
-        FastVecAdd(state + 0x190, state + 0x190, pos);
-        *(float *)(state + 0x198) = position[2];
-        *(float *)(state + 0x20) = (float)*(s16 *)(state + 0x24);
+        vec_scale_to_length(state->target, direction, math_random_float_range(20.0f, 30.0f));
+        FastVecAdd(state->target, state->target, pos);
+        state->target[2] = position[2];
+        state->health = (float)state->max_health;
         found->rot[2] = fast_arc_tan(direction[0], direction[1]);
-        *(float *)(state + 0x1A0) = math_random_angle();
-        *(float *)(state + 0x20) = (float)*(s16 *)(state + 0x24);
+        state->angle = math_random_angle();
+        state->health = (float)state->max_health;
     }
     return found;
 }

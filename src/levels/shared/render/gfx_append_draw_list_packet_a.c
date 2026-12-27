@@ -18,30 +18,30 @@ extern u8 g_draw_list_packet_c[];
 /* Adds a small fixed graphics packet to the end of the draw list and moves the list pointer forward. */
 void gfx_append_draw_list_packet_a(void)
 {
-    *(u32 *)ref_L00_0037B6F0_00 = 0x30000003u;
+    *(u32 *)ref_L00_0037B6F0_00 = 0x30000003;
     *(u32 *)(ref_L00_0037B6F0_00 + 4) = (u32)g_draw_list_packet_a;
     *(u32 *)(ref_L00_0037B6F0_00 + 8) = 0;
-    *(u32 *)(ref_L00_0037B6F0_00 + 0xC) = 0x50000003u;
+    *(u32 *)(ref_L00_0037B6F0_00 + 0xC) = 0x50000003;
     ref_L00_0037B6F0_00 += 16;
 }
 
 /* Adds a small fixed graphics packet to the end of the draw list and moves the list pointer forward. */
 void gfx_append_draw_list_packet_b(void)
 {
-    *(u32 *)ref_L00_0037B750_00 = 0x30000003u;
+    *(u32 *)ref_L00_0037B750_00 = 0x30000003;
     *(u32 *)(ref_L00_0037B750_00 + 4) = (u32)g_draw_list_packet_b;
     *(u32 *)(ref_L00_0037B750_00 + 8) = 0;
-    *(u32 *)(ref_L00_0037B750_00 + 0xC) = 0x50000003u;
+    *(u32 *)(ref_L00_0037B750_00 + 0xC) = 0x50000003;
     ref_L00_0037B750_00 += 16;
 }
 
 /* Adds a small fixed graphics packet to the end of the draw list and moves the list pointer forward. */
 void gfx_append_draw_list_packet_c(void)
 {
-    *(u32 *)ref_L00_0037B7B0_00 = 0x30000003u;
+    *(u32 *)ref_L00_0037B7B0_00 = 0x30000003;
     *(u32 *)(ref_L00_0037B7B0_00 + 4) = (u32)g_draw_list_packet_c;
     *(u32 *)(ref_L00_0037B7B0_00 + 8) = 0;
-    *(u32 *)(ref_L00_0037B7B0_00 + 0xC) = 0x50000003u;
+    *(u32 *)(ref_L00_0037B7B0_00 + 0xC) = 0x50000003;
     ref_L00_0037B7B0_00 += 16;
 }
 

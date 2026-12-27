@@ -10,7 +10,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "structs/checkpoint.h"
-extern int g_frame_l00_counter;
+extern int g_level_frame_count_l00;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 extern CheckpointState g_level_l00_state, g_level_l00_checkpoint;
@@ -25,7 +25,7 @@ void checkpoint_trigger_update(Moby *actor) {
     int active;
     float point[4];
     if (actor->update_dist < 0x20) actor->update_dist = 0x20;
-    if (g_frame_l00_counter == 0 && state->camera != -1) cam_reset_entry(state->camera);
+    if (g_level_frame_count_l00 == 0 && state->camera != -1) cam_reset_entry(state->camera);
     {
         int currentFlags = state->current_flags;
         int disabled = currentFlags & 8;

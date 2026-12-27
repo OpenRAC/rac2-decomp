@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/sheep_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -52,7 +53,7 @@ void flying_l00_shot_update(Moby *arg)
     ref_L00_00403D58_00(smoky_spark_effect_update, arg);
 }
 
-extern VecQuad g_hero_l00_position;
+extern CollisionHit g_collision_hit_l00;
 
 /* Removes the object if it leaves the map; if it hits something it snaps to a saved spot, plays a sound and enters its end state. */
 void shot_handle_impact(Moby *arg, void *a1)
@@ -67,7 +68,7 @@ void shot_handle_impact(Moby *arg, void *a1)
     }
     p = ((char *)arg->position);
     if (CollLine(a1, p, 0, arg, 0) != 0) {
-        *(VecQuad *)p = g_hero_l00_position;
+        vec_copy(p, ((u8 *)&g_collision_hit_l00 + 0x20));
         arg->state = 2;
         snd_play_from_class_bank(5, 0, arg, 3705);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "structs/checkpoint.h"
@@ -34,12 +35,7 @@ typedef struct {
     int path128;
     float startHeight;
 } PlatformVars;
-typedef struct {
-    int count;
-    u8 pad04[0xC];
-    Vec4 points[2];
-} PlatformPath;
-extern PlatformPath *g_path_l17_table[];
+extern LevelPath *g_paths_l17[];
 extern int g_platform_l17_sound_flag __attribute__((sda));
 extern float g_platform_stop_angle_rate __attribute__((sda));
 extern float g_platform_turn_rate __attribute__((sda));
@@ -87,14 +83,14 @@ void UpdateRidePlatform(u8 *object)
        one color each. */
     if (g_platform_l17_sound_flag) {
         int i;
-        for (i = 0; i < g_path_l17_table[pvars->entryPaths[0]]->count; i++)
-            effect_create_timed(&g_path_l17_table[pvars->entryPaths[0]]->points[i],
+        for (i = 0; i < g_paths_l17[pvars->entryPaths[0]]->count; i++)
+            effect_create_timed(&g_paths_l17[pvars->entryPaths[0]]->points[i].x,
                               object, 4, 0x800000FF, 0x7F, 2, 0xFF, 0.333f);
-        for (i = 0; i < g_path_l17_table[pvars->middlePaths[0]]->count; i++)
-            effect_create_timed(&g_path_l17_table[pvars->middlePaths[0]]->points[i],
+        for (i = 0; i < g_paths_l17[pvars->middlePaths[0]]->count; i++)
+            effect_create_timed(&g_paths_l17[pvars->middlePaths[0]]->points[i].x,
                               object, 4, 0x8000FF00, 0x7F, 2, 0xFF, 0.333f);
-        for (i = 0; i < g_path_l17_table[pvars->exitPaths[0]]->count; i++)
-            effect_create_timed(&g_path_l17_table[pvars->exitPaths[0]]->points[i],
+        for (i = 0; i < g_paths_l17[pvars->exitPaths[0]]->count; i++)
+            effect_create_timed(&g_paths_l17[pvars->exitPaths[0]]->points[i].x,
                               object, 4, 0x80FF0000, 0x7F, 2, 0xFF, 0.333f);
     }
     qcopy(&oldPosition, moby->position);
@@ -102,15 +98,15 @@ void UpdateRidePlatform(u8 *object)
     switch (moby->state) {
     case 0:
         if (pvars->entryPaths[0] != -1) {
-            PlatformPath *path = g_path_l17_table[pvars->entryPaths[0]];
+            LevelPath *path = g_paths_l17[pvars->entryPaths[0]];
             qcopy(moby->position, path->points);
-            moby->rot[2] = fast_arc_tan(path->points[1].f[0] - moby->position[0],
-                                           path->points[1].f[1] - moby->position[1]);
+            moby->rot[2] = fast_arc_tan(path->points[1].x - moby->position[0],
+                                           path->points[1].y - moby->position[1]);
         } else if (pvars->middlePaths[0] != -1) {
-            PlatformPath *path = g_path_l17_table[pvars->middlePaths[0]];
+            LevelPath *path = g_paths_l17[pvars->middlePaths[0]];
             qcopy(moby->position, path->points);
-            moby->rot[2] = fast_arc_tan(path->points[1].f[0] - moby->position[0],
-                                           path->points[1].f[1] - moby->position[1]);
+            moby->rot[2] = fast_arc_tan(path->points[1].x - moby->position[0],
+                                           path->points[1].y - moby->position[1]);
         }
         moby->draw_dist = 0;
         moby->update_dist = 0xFF;
@@ -189,7 +185,7 @@ void UpdateRidePlatform(u8 *object)
             fast_vec_dist(moby->position, g_hero.motion.pos) > 15.0f) {
             moby->state = 7;
             pvars->point = 1;
-        } else if (exitRow->paths[moby->command] == -1 && g_hero.ground_moby != (char *)object)
+        } else if (exitRow->paths[moby->command] == -1 && g_hero.ground_moby != object)
             moby->state = 1;
         goto updateSound;
     case 8:
@@ -204,7 +200,7 @@ void UpdateRidePlatform(u8 *object)
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 pvars->progress = 0;
                 moby->state = 9;
-                pvars->point = g_path_l17_table[pvars->middlePaths[moby->command]]->count - 2;
+                pvars->point = g_paths_l17[pvars->middlePaths[moby->command]]->count - 2;
             }
         }
 updateSound:

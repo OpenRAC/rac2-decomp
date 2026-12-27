@@ -1,17 +1,21 @@
 #include "common.h"
+#include "structs/path.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/text.h"
 #include "game/animation.h"
 #include "vector_math.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 typedef struct TodanoPartnerBlock { float x[12]; } TodanoPartnerBlock;
-extern Impact g_impact_l12_queue[];
-extern u8 g_hero_prev_position[];
+extern Impact g_impact_queue_l12[];
+extern CameraSystem g_camera_l12;
 extern void guard_init_state_with_partner_pal(u8 *);
 extern void enemy_apply_stored_values_helper(u8 *);
 extern void path_hand_state_to_nearest_pal(u8 *);
@@ -21,16 +25,6 @@ extern int part_spawn_damage_debris_pal(u8 *, void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern int weapon_select_aim_target(u8 *, int, int, int, float, float);
-extern u8 g_hero_l12_state_records[];
-extern s32 g_moby_list_start __attribute__((sda));
-extern s32 D_L12_001B2E9C_2;
-extern u16 *g_moby_l12_group_lists[];
-extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_item_owned_flags[] __attribute__((sda));
-extern u8 g_cheats MACRO_ADDR;
-extern u32 g_object_state_flags_f;
-extern u8 g_requirement_queue[];
-extern s32 *g_path_zone_table[];
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 
 /* Handles the guard being hurt (PAL). When it is hit or dies, it hands its helper objects over to its partner object and resets itself. */
@@ -40,10 +34,10 @@ void guard_handle_hit_handover_pal(Moby *moby) {
     if (!moby->behavior) guard_init_state_with_partner_pal(moby);
     if (moby->hit_slot == MOBY_NO_HIT) {
         Moby *partner=vars->torso;
-        if (partner && partner->oclass==0x114B && partner->state!=MOBY_FREE && partner->state!=MOBY_DELETED) {
+        if (partner && partner->oclass==MOBY_CLASS_TROOPER_TORSO && partner->state!=MOBY_FREE && partner->state!=MOBY_DELETED) {
             int index;
             if (partner->hit_slot!=255) {
-                Impact *slots=g_impact_l12_queue;
+                Impact *slots=g_impact_queue_l12;
                 index=partner->hit_slot;
                 if (slots[index].target==partner) {
                     moby->hit_slot=index;
@@ -97,10 +91,10 @@ void guard_handle_hit_handover_pal(Moby *moby) {
                     vars->is_blind=1;
                     if(moby->behavior!=9) moby_set_state(moby,13,8);
                 }
-                { u8 *partner=vars->torso;
-                if(!(*(u16 *)(partner+0x7C)&0x10)) *(u16 *)(partner+0x7C)|=0x100; }
-                { u8 *partner=vars->torso;
-                if(!(*(u16 *)(partner+0x7C)&0x20)) *(u16 *)(partner+0x7C)|=0x200; }
+                { Moby *partner=vars->torso;
+                if(!(partner->parts_left&0x10)) partner->parts_left|=0x100; }
+                { Moby *partner=vars->torso;
+                if(!(partner->parts_left&0x20)) partner->parts_left|=0x200; }
                 for(i=0;i<2;i++) {
                     block_ptr=((u8 *)vars->arms)+i*4;
                     other=*(u8 **)block_ptr;
@@ -112,7 +106,7 @@ void guard_handle_hit_handover_pal(Moby *moby) {
             }
         }
     }
-    if(moby->in_view && fast_vec_dist(moby->position,g_hero_prev_position)<24.0f) {
+    if(moby->in_view && fast_vec_dist(moby->position,g_camera_l12.pos)<24.0f) {
         moby_update_ground_check(moby); moby->shadow_range=22;
     }
     weapon_select_aim_target(moby,vars->area,0,0,0,0);
@@ -125,8 +119,8 @@ extern void guard_spray_flame_sprites_pal(u8 *);
 /* Aims the guard's partner object and its two hand objects at the target, and shakes them randomly when the guard is stunned (PAL). */
 void guard_aim_partner_hands_pal(Moby *moby) {
     TrooperVars *vars=moby->pvars; float vec[4]; int i;
-    u8 *partner=vars->torso;
-    if(partner && *(short *)(partner+0xAA)==0x114B && partner[0x20]!=254 && partner[0x20]!=253) {
+    Moby *partner=vars->torso;
+    if(partner && partner->oclass==0x114B && partner->state!=254 && partner->state!=253) {
         moby_copy_color(moby,partner);
         moby_transform_joint_to_world(moby,0,vars->torso->position);
         math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8,&vars->torso_turn_velocity,0,vars->torso_yaw,vars->move.turn_accel,vars->move.turn_braking,vars->move.max_turn_speed);

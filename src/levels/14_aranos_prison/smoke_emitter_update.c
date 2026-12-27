@@ -13,7 +13,7 @@
    rotation floats among the integer arguments: the EE ABI keeps each register bank's order. */
 extern void *part_spawn_spinning_particle(void *position, void *velocity, int color, int value, float life, int size,
                                int extra, float rotation, int texture, int flags, int weight);
-extern char g_identity_l14_matrix[] __attribute__((sda));
+extern Vec4 g_zero_vector_l14 __attribute__((sda));
 
 /* The state block of a particle emitter. */
 typedef struct {
@@ -107,8 +107,8 @@ void smoke_emitter_update(Moby *self)
                 char *src = self->position;
 
                 qcopy(&pos, src);
-                qcopy(&vel, g_identity_l14_matrix);
-                qcopy(&tmp, g_identity_l14_matrix);
+                qcopy(&vel, &g_zero_vector_l14);
+                qcopy(&tmp, &g_zero_vector_l14);
                 tmp.f[0] += 1.1f;
                 matrix_mul_vec3(&tmp, &tmp, self->rot_rows);
                 FastVecAdd(&pos, &pos, &tmp);
@@ -158,8 +158,8 @@ void smoke_emitter_update(Moby *self)
                 float life;
 
                 qcopy(&pos, self->position);
-                qcopy(&vel, g_identity_l14_matrix);
-                qcopy(&tmp, g_identity_l14_matrix);
+                qcopy(&vel, &g_zero_vector_l14);
+                qcopy(&tmp, &g_zero_vector_l14);
                 tmp.f[0] += 1.1f;
                 matrix_mul_vec3(&tmp, &tmp, self->rot_rows);
                 FastVecAdd(&pos, &pos, &tmp);

@@ -111,7 +111,7 @@ void thermanator_l24_update(Moby *moby)
             } else {
                 part_spawn_flying_chunk_a((int)moby, pvars->position, velocity);
             }
-            snd_play_from_class_bank(1, 0, (char *)moby, 0xFB0);
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (pvars->reverse) {
                 pvars->countdown = 14;
             } else {
@@ -135,7 +135,7 @@ void thermanator_l24_update(Moby *moby)
             } else {
                 part_spawn_flying_chunk_a((int)moby, pvars->position, jittered_velocity);
             }
-            snd_play_from_class_bank(1, 0, (char *)moby, 0xFB0);
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (pvars->reverse) {
                 pvars->countdown = 14;
             } else {

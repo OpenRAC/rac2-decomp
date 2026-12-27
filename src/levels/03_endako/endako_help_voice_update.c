@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
 #include "structs/usage_stat.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -28,16 +30,16 @@ typedef union {
 extern Flags g_game_flag_table;
 extern UsageStat g_progress_statistics[];
 extern UsageStat g_subtitle_history[];
-extern HelpVoiceState g_help_voice_state;
-extern u8 g_str_clank_scene_key[];
-extern u8 *g_linked_effect_records[] __attribute__((sda));
-extern u8 *g_moby_record_base[] __attribute__((sda));
-extern u16 *g_entity_id_lists[];
-extern int g_object_group_count __attribute__((sda));
+extern HelpVoiceState g_subtitle_state_l03;
+extern RequestQueue g_request_queue_l03;
+extern Cuboid *g_cuboids_l03[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l03[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l03[];
+extern int g_moby_group_count_l03 __attribute__((sda));
 extern int g_help_voice_draw_flag __attribute__((sda));
 extern u32 g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index;
-extern int g_frame_l03_counter __attribute__((nosda));
+extern int g_level_frame_count_l03 __attribute__((nosda));
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern u8 g_help_voice_suppress_flags[] __attribute__((sda));
 extern void game_set_stored_value_pair(void *,void *);
@@ -50,7 +52,7 @@ void endako_help_voice_update(Moby *moby) {
     HelpVoiceVars *vars = moby->pvars;
     int moby_state = moby->state;
     u16 *id_cursor;
-    u8 *record;
+    Moby *record;
     union { float f[4]; unsigned int q __attribute__((mode(TI))); } point;
     switch (moby_state) {
     case 0:
@@ -58,17 +60,17 @@ void endako_help_voice_update(Moby *moby) {
         vars->unk_74 = 0;
         if (g_player_bolts.map_data_set) {
             if (!g_game_flag_table.bytes[0xD]) {
-                u8 *reset_point;
+                Cuboid *reset_point;
                 state_set_flag_one();
-                reset_point = g_linked_effect_records[0] + vars->reset_cuboid*0x80;
-                hero_reset_position_and_direction(reset_point+0x30,reset_point+0x70,0,1);
+                reset_point = &g_cuboids_l03[0][vars->reset_cuboid];
+                hero_reset_position_and_direction(reset_point->position,reset_point->rotation,0,1);
                 moby_handle_request_slot_state(13);
             }
             if (g_player_bolts.map_data_set) {
-                for(id_cursor=g_entity_id_lists[vars->condition_list];
-                    (vars->condition_list&255)!=255 && vars->condition_list<=g_object_group_count && id_cursor &&
-                    ((id_cursor != 0 && (short)id_cursor[-1]>=0) || id_cursor==g_entity_id_lists[vars->condition_list]); id_cursor++) {
-                    record = g_moby_record_base[0] + ((*id_cursor&0x7fff)<<8);
+                for(id_cursor=g_moby_group_lists_l03[vars->condition_list];
+                    (vars->condition_list&255)!=255 && vars->condition_list<=g_moby_group_count_l03 && id_cursor &&
+                    ((id_cursor != 0 && (short)id_cursor[-1]>=0) || id_cursor==g_moby_group_lists_l03[vars->condition_list]); id_cursor++) {
+                    record = &g_moby_pool_start_l03[0][*id_cursor&0x7fff];
                     if(!record) break;
                     DeleteMoby(record);
                 }
@@ -79,8 +81,8 @@ void endako_help_voice_update(Moby *moby) {
     case 1:
         if (!g_game_flag_table.bytes[0xD] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_6C))
             g_game_flag_table.bytes[0xD] = moby_state;
-        if (!g_game_flag_table.bytes[9] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_4C) && req_push_queue(g_str_clank_scene_key,0x34)) {
-            req_launch_queued(g_str_clank_scene_key);
+        if (!g_game_flag_table.bytes[9] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_4C) && req_push_queue(&g_request_queue_l03,0x34)) {
+            req_launch_queued(&g_request_queue_l03);
             g_game_flag_table.bytes[9]=1;
             game_set_stored_value_pair(endako_boss_start_area_objects,moby);
         }
@@ -92,12 +94,12 @@ void endako_help_voice_update(Moby *moby) {
         } else if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_0C)) {
             if(g_subtitle_history[34].count!=65535) {
                 g_subtitle_history[34].count=65535;
-                if (g_help_voice_state.active || g_help_voice_state.key!=-1) {
-                    if (g_help_voice_state.type==0x22) subtitle_begin_close();
+                if (g_subtitle_state_l03.active || g_subtitle_state_l03.key!=-1) {
+                    if (g_subtitle_state_l03.type==0x22) subtitle_begin_close();
                 }
             }
         }
-        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_10) && !g_help_voice_state.active && g_help_voice_state.key==-1) {
+        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_10) && !g_subtitle_state_l03.active && g_subtitle_state_l03.key==-1) {
             u32 now = g_frame_counter[0], prev = g_subtitle_history[35].last_time;
             if (now - prev > 120) {
                 subtitle_request_voice_line(0x9CC,0x23);
@@ -108,7 +110,7 @@ void endako_help_voice_update(Moby *moby) {
         } else if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_14)) {
             if(g_subtitle_history[35].count!=65535) {
                 g_subtitle_history[35].count=65535;
-                if(g_help_voice_state.active || g_help_voice_state.key!=-1) subtitle_begin_close();
+                if(g_subtitle_state_l03.active || g_subtitle_state_l03.key!=-1) subtitle_begin_close();
             }
         }
         if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_18)) {
@@ -116,7 +118,7 @@ void endako_help_voice_update(Moby *moby) {
         } else if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_1C)) {
             g_game_flag_table.bytes[0xA2]=1;
             g_subtitle_history[36].count=65535;
-            if(g_help_voice_state.active || g_help_voice_state.key!=-1) subtitle_begin_close();
+            if(g_subtitle_state_l03.active || g_subtitle_state_l03.key!=-1) subtitle_begin_close();
         }
         if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_64) && !g_subtitle_history[123].count) {
             g_game_flag_table.bytes[0xA2]=1;
@@ -150,7 +152,7 @@ void endako_help_voice_update(Moby *moby) {
                 if (!seen) subtitle_request_voice_line(0x9C9,0x20);
             }
         }
-        if(!g_player_bolts.keep_progress_restart_count && g_frame_l03_counter>0 && !(g_frame_l03_counter&0x7F) && !g_help_voice_suppress_flags[0] && !level_count_active_entries()) {
+        if(!g_player_bolts.keep_progress_restart_count && g_level_frame_count_l03>0 && !(g_level_frame_count_l03&0x7F) && !g_help_voice_suppress_flags[0] && !level_count_active_entries()) {
             u32 count = g_subtitle_history[138].count;
             if (count < 3) {
                 if (!count && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_78)) subtitle_request_voice_line(0xA33,0x8A);

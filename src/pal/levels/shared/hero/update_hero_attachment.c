@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -7,50 +8,6 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct {
-    unsigned char pad0[128];
-    Vec4 pos;
-    Vec4 rot;
-    unsigned char pada0[96];
-    Vec4 f100;
-    unsigned char pad110[64];
-    Vec4 f150;
-    Vec4 f160;
-    unsigned char pad170[52];
-    float f1a4;
-    unsigned char pad1a8[110];
-    short f216;
-    unsigned char pad218[14];
-    short f226;
-    unsigned char pad228[276];
-    int ground_platform;
-    unsigned char pad340[14];
-    short platform_timer;
-    Vec4 f350;
-    Vec4 f360;
-    Vec4 f370;
-    unsigned char pad380[16];
-    Vec4 platform_delta;
-    int platform;
-    int platform_flags;
-    unsigned char pad3a8[424];
-    Vec4 ledge_offset;
-    unsigned char pad560[20];
-    float ledge_angle;
-    unsigned char pad578[16];
-    int ledge_platform;
-    unsigned char pad58c[7428];
-    int f2290;
-    int state;
-    unsigned char pad2298[4];
-    int state2;
-    unsigned char pad22a0[21];
-    unsigned char f22b5;
-} Hero4140;
-typedef struct {
-    unsigned char pad0[60];
-    int flags;
-} PlatformObject;
 
 /* Carry the hero with the supporting platform, including ledge anchors,
  * rotation and the displacement retained while the hero leaves the platform.
@@ -65,7 +22,7 @@ void UpdateHeroAttachment_pal(void)
     int mode = 0;
     float blend = 0.0f;
     float old_yaw = g_hero.motion.rot[2];
-    PlatformObject *object;
+    MobyRide *object;
 
     if (g_hero.air_frames == 0) {
         if ((int)g_hero.ground_moby) {
@@ -165,7 +122,7 @@ void UpdateHeroAttachment_pal(void)
             rate *= PAL_ACCEL(PER_SEC_SQ(1));
             ApproachValue(&height, 0.0f, blend * PAL_ACCEL(PER_SEC_SQ(25)));
             ApproachValue(&length, 0.0f, rate * blend);
-            vec_set_length_xy((char *)delta, (int)g_hero.attached_moby_move, length);
+            vec_set_length_xy(delta, (int)g_hero.attached_moby_move, length);
             delta[2] = height;
         } else if ((int)g_hero.platform_moby) {
             moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, g_hero.motion.pos,

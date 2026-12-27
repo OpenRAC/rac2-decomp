@@ -16,7 +16,7 @@ extern int g_radial_menu_page_index;
 extern int **g_radial_menu_pages;
 extern int g_radial_default_choices[] __attribute__((sda));
 extern unsigned char g_weapon_wheel_enabled;
-extern int g_weapon_wheel_state, g_weapon_wheel_open_frame, g_frame_counter_3;
+extern int g_weapon_wheel_state, g_weapon_wheel_open_frame, g_play_frame_count;
 extern int g_weapon_wheel_selected __attribute__((sda));
 typedef struct { char pad[0x64]; int handle; char pad68[4]; int timer; unsigned char fade[4]; int selected, state, timeout; } Selector;
 
@@ -98,6 +98,6 @@ reset_selection:
         g_weapon_wheel_state = selector->state;
         hud_close_element_by_key(selector->handle);
         selector->timer = -6;
-        g_weapon_wheel_open_frame = g_frame_counter_3;
+        g_weapon_wheel_open_frame = g_play_frame_count;
     }
 }

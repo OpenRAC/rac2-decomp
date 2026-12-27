@@ -1,11 +1,13 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 
 
 extern void STUB_printf(const char *, ...);
 extern const char g_str_l06_debug_message[];
-extern char *g_path_list[];
-extern float g_aim_direction[];
+extern LevelPath *g_paths_l06[];
+extern CameraSystem g_camera_l06;
 extern unsigned char *effect_create_timed(void *, void *, int, int, float, unsigned char, short, unsigned char);
 
 /* Walks along a stored path and puts a marker at each point, or the point number as digits. */
@@ -14,7 +16,7 @@ void DrawPath(void *data, int path, int owner, int flags, int stride, float scal
     float previous[4] __attribute__((aligned(16)));
     float point[4] __attribute__((aligned(16)));
     float advance[4] __attribute__((aligned(16)));
-    char *polygon;
+    LevelPath *polygon;
     int timer;
     int index;
     int one;
@@ -23,20 +25,20 @@ void DrawPath(void *data, int path, int owner, int flags, int stride, float scal
         STUB_printf(g_str_l06_debug_message);
         return;
     }
-    polygon = g_path_list[path];
+    polygon = g_paths_l06[path];
     timer = (flags & 0x40) ? -1 : 2;
-    qcopy(previous, polygon + 0x10);
+    qcopy(previous, polygon->points);
     index = 0;
-    if (index < *(int *)polygon) {
+    if (index < polygon->count) {
         /* The dead null test (polygon was already read above) keeps the outer
          * loop unrotated at jump1; delete_null_pointer_checks removes it before
          * loop.c, which then hoists only timer << 16, as retail's loop shows.
          * Allowed by owner ruling (2026-11-09). */
-        while (index < (polygon ? *(int *)polygon : 0)) {
+        while (index < (polygon ? polygon->count : 0)) {
             /* cse reuses this 1 for the case-1 compare, kept in $s1 across the call. */
             one = 1;
-            vec_scale_to_length(advance, g_aim_direction, scale * 1.2f);
-            qcopy(point, polygon + (index * 16 + 0x10));
+            vec_scale_to_length(advance, g_camera_l06.matrix[2], scale * 1.2f);
+            qcopy(point, &polygon->points[index]);
             switch (flags & 7) {
             case 1:
                 effect_create_timed(point, data, 0, owner, scale, 0x7F, timer, 0xFF);
@@ -56,7 +58,7 @@ void DrawPath(void *data, int path, int owner, int flags, int stride, float scal
                 }
                 break;
             }
-            qcopy(previous, polygon + (index * 16 + 0x10));
+            qcopy(previous, &polygon->points[index]);
             index += stride;
         }
     }

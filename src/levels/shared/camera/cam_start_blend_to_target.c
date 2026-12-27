@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pvars/spinning_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -7,8 +8,8 @@
 #include "game/animation.h"
 
 typedef struct { VecQuad rotation[3], inverse[4], axes[3], point, angles; } AimWorkspace;
-extern char *g_moby_instance_table[] __attribute__((sda));
-extern char g_camera_l16_position[];
+extern Moby *g_moby_pool_start_l16[] __attribute__((sda));
+extern CameraSystem g_camera_l16;
 extern VecQuad g_cam_blend_start_rotation[] __attribute__((sda));
 extern VecQuad g_cam_blend_end_rotation[] __attribute__((sda));
 extern VecQuad g_cam_blend_start_offset[] __attribute__((sda));
@@ -21,11 +22,11 @@ void cam_start_blend_to_target(Moby *object)
     SpinningObjectVars *state=object->pvars;
     char *camera;
     char *cameraPosition;
-    char *target;
+    Moby *target;
     if (state->linked_moby==-1) return;
-    camera=g_camera_l16_position;
+    camera=(char *)g_camera_l16.pos;
     cameraPosition=camera+0x10;
-    target=g_moby_instance_table[0]+state->linked_moby*0x100;
+    target=&g_moby_pool_start_l16[0][state->linked_moby];
     SetCamera5Pose(camera,cameraPosition,1,0,0);
     state->grow=0; state->grow_speed=0;
     euler_rotation_basis(local.rotation,state->rotation);
@@ -33,8 +34,8 @@ void cam_start_blend_to_target(Moby *object)
     mat_build_rotation_from_angles(g_cam_blend_start_rotation,(float *)cameraPosition);
     FastVecSub(g_cam_blend_start_offset,camera,state->last_position);
     matrix_mul_vec3(g_cam_blend_start_offset,g_cam_blend_start_offset,local.inverse);
-    vec_scale_to_length(&local.point,target+0xe0,3.0f);
-    FastVecAdd(&local.point,&local.point,target+0x10);
+    vec_scale_to_length(&local.point,target->rot_rows[2],3.0f);
+    FastVecAdd(&local.point,&local.point,target->position);
     FastVecSub(local.axes,&local.point,object->position);
     vec_scale_to_length(local.axes,local.axes,1.0f);
     qcopy(&local.axes[2],&local.rotation[2]);

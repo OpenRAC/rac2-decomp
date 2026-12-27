@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pal_units.h"
 #include "vector_math.h"
 
-
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct {
@@ -32,12 +33,8 @@ typedef struct {
 } MobyView;
 extern void *SpawnJointFollowParticle(void *, float, int, int, int);
 extern void refresh_moby_spatial_bounds(void *);
-extern f32 g_saved_hold_float;
-extern u8 g_font_print_data[];
-extern u8 g_screen_update_index;
-extern u8 *g_moby_array __attribute__((sda));
-extern u8 *g_moby_array_end __attribute__((sda));
-extern u8 *g_moby_array __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern void refresh_moby_spatial_bounds();
 
 /* Spawns a bolt effect moby at a position flying in a direction for a number of frames, with two glowing particles following it. */
@@ -45,7 +42,7 @@ MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int l
 {
     float p[4] __attribute__((aligned(16)));
     float d[4] __attribute__((aligned(16)));
-    MobyView *moby;
+    Moby *moby;
     Bolt *state;
     int n;
     float *pp = p;
@@ -53,32 +50,32 @@ MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int l
 
     vec_copy(p, pos);
     vec_copy(d, dir);
-    moby = CreateMoby(0x4EA /* moby class 1258 */);
+    moby = CreateMoby(MOBY_CLASS_TURRET_SHOT);
     if (moby) {
-        state = moby->state;
+        state = moby->pvars;
         state->owner = owner;
-        moby->fF0 = 0;
+        *(int *)moby->rot = 0;
         moby->scale *= 4.0f;
-        moby->b30 = 0xFF;
-        moby->h32 = 0xFF;
-        moby->b31 = 1;
-        moby->fF4 = -fast_arc_tan(vec_length_xy(dd), dd[2]);
-        moby->fF8 = fast_arc_tan(d[0], dd[1]);
-        qcopy(moby->pos, pp);
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
+        moby->rot[1] = -fast_arc_tan(vec_length_xy(dd), dd[2]);
+        moby->rot[2] = fast_arc_tan(d[0], dd[1]);
+        qcopy(moby->position, pp);
         qcopy(state->dir, dd);
         state->f10 = math_random_float_range(-PAL_SPEED(PER_SEC(DEG(90))), PAL_SPEED(PER_SEC(DEG(90))));
         state->f14 = 0;
         state->h1C = life;
         state->h1E = life;
-        state->f20 = fast_vec_dist(moby->pos, g_hero.motion.pos);
+        state->f20 = fast_vec_dist(moby->position, g_hero.motion.pos);
         state->f24 = 0;
         state->f28 = 0;
         n = life * 5 / 4;
-        moby->h34 |= 0x200;
-        moby->b23 = 0x40;
+        moby->flags |= 0x200;
+        moby->alpha = 0x40;
         SpawnJointFollowParticle(moby, 400000.0f, 0x2F7F4F4F, n, -1);
         SpawnJointFollowParticle(moby, 160000.0f, 0x4F7F7F7F, n, -1);
         refresh_moby_spatial_bounds(moby);
     }
-    return moby;
+    return (MobyView *)moby;
 }

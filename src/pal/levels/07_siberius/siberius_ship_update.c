@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -6,6 +7,7 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 #include "vector_math.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 
 #include "structs/music.h"
@@ -47,15 +49,13 @@ extern float math_approach_target_with_direction_mode(void *, void *, float, flo
 extern void load_scene_chunk_pal(int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern int g_ship_update_pending_flag __attribute__((sda));
-extern int g_cutscene_l07_active_flag NOT_SDA;
+extern LevelChunks g_level_chunks_l07 NOT_SDA;
 extern int g_ship_update_done_flag;
 extern u8 g_moby_update_inhibit_flag;
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[][16];
-extern float g_ship_fade_amount;
-extern int g_ship_hit_flag NOT_SDA;
-extern CameraSystem g_camera_l07_state;
-extern float g_hero_position_block[4];
+extern float g_black_fade_l07;
+extern CameraSystem g_camera_l07;
 extern float g_ship_fade_seconds_param __attribute__((sda));
 extern float g_ship_approach_minutes_param __attribute__((sda));
 extern float g_ship_roll_approach_rate __attribute__((sda));
@@ -67,7 +67,7 @@ extern struct {
     s16 f0;
     s16 f2;
     int f4;
-} g_ship_state_2;
+} D_L07_001B2024;
 
 /* Main update for the Siberius ship objects (moby classes 4569 to 4573): starts them, runs the ride along the path, and plays the final crash sequence (PAL: 50 Hz timings). */
 void siberius_ship_update_pal(Moby *moby)
@@ -87,7 +87,7 @@ void siberius_ship_update_pal(Moby *moby)
         path_compute_centers_and_radii(moby);
         vars->f1AC = -1;
         if (vars->f90 == -1) {
-            if (moby->oclass == 0x11D9)
+            if (moby->oclass == MOBY_CLASS_SIBERIUS_SHIP)
                 moby_set_state(moby, 3, -1);
             else
                 moby_set_state(moby, 4, -1);
@@ -103,7 +103,7 @@ void siberius_ship_update_pal(Moby *moby)
             g_ship_update_pending_flag = 0;
             ship_start_second_phase_pal(vars->f100, vars->fD0);
         }
-        if (g_cutscene_l07_active_flag) {
+        if (g_level_chunks_l07.current) {
             moby_set_state(moby, 1, -1);
             vars->f16CC = PlayMobySound(2, 4, moby);
             vars->f16C8 = 6.0f;
@@ -131,7 +131,7 @@ void siberius_ship_update_pal(Moby *moby)
                           PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), 0);
             if (vars->f110 <= -1.0f) {
                 timer_start_countdown(1, 8.0f);
-                if (g_ship_fade_amount >= 1.0f) {
+                if (g_black_fade_l07 >= 1.0f) {
                     position.q = 0;
                     rotation.q = 0;
                     position.f[0] = 191.58f;
@@ -148,10 +148,10 @@ void siberius_ship_update_pal(Moby *moby)
         }
         break;
     case 5:
-        if (vars->f16B8 >= 1.0f && g_ship_fade_amount >= 1.0f) {
+        if (vars->f16B8 >= 1.0f && g_black_fade_l07 >= 1.0f) {
             if (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track >= 6000)
                 break;
-            g_ship_hit_flag = 0;
+            g_camera_l07.follow.black_fade_hold = 0;
             snd_resume_music_stream();
         }
         position.q = *(VecQuad *)moby->position;
@@ -163,7 +163,7 @@ void siberius_ship_update_pal(Moby *moby)
             moby->rot[2] = math_lerp_float(g_ship_roll_lerp_start, 0.0f, vars->f16B8);
             moby->rot[0] = math_lerp_float(0.7853975f, 0.0f, vars->f16B8);
             moby->position[2] = 213.0f - vars->f16B8 * 3.0f;
-        } else if ((fade_amount = g_ship_fade_amount) == 0.0f) {
+        } else if ((fade_amount = g_black_fade_l07) == 0.0f) {
             matrix_mul_vec3(&offset, g_ship_local_offset_vecs, ((float *)moby->rot_rows[0]));
             vars->f16B4 += moby->rot[0] * PAL_ACCEL(DEG_PER_SEC_SQ(15)) + PAL_ACCEL(DEG_PER_SEC_SQ(15));
             moby->rot[0] += vars->f16B4;
@@ -175,9 +175,9 @@ void siberius_ship_update_pal(Moby *moby)
                 else
                     vars->f16B4 *= -0.333f;
                 if (!vars->f16BC) {
-                    g_camera_l07_state.shake[0].frames_max = 0;
-                    g_camera_l07_state.shake[2].frames = 75;
-                    g_camera_l07_state.shake[2].amplitude = 0.02f;
+                    g_camera_l07.shake[0].frames_max = 0;
+                    g_camera_l07.shake[2].frames = 75;
+                    g_camera_l07.shake[2].amplitude = 0.02f;
                     vars->f16BC = 1;
                 }
             }
@@ -190,12 +190,12 @@ void siberius_ship_update_pal(Moby *moby)
             break;
         }
 
-        g_ship_state_2.f4 = 1;
+        g_weapon_wheel_slot_seven_l07.f4 = 1;
         ApproachValue(&vars->f16B0, 1.0f, g_ship_roll_approach_rate * PAL_ACCEL(PER_SEC_SQ(1)));
         camera_shift = vars->f11C + vars->f16B0;
         if (camera_shift > 0.0f)
             camera_shift = 0.0f;
-        offset.q = *(VecQuad *)g_hero_position_block;
+        offset.q = *(VecQuad *)g_camera_l07.pos;
         offset.f[0] += camera_shift;
         offset.f[2] += g_ship_velocity_z_param * PAL_SPEED(PER_SEC(1));
         object_copy_vector_to_selected(&offset);
@@ -203,8 +203,8 @@ void siberius_ship_update_pal(Moby *moby)
         qzero_nc(&aim_rotation);
         aim_position.q = *(VecQuad *)moby->position;
         aim_position.f[2] += 6.0f;
-        aim_rotation.f[2] = fast_arc_tan(moby->position[0] - g_camera_l07_state.pos[0], moby->position[1] - g_camera_l07_state.pos[1]);
-        aim_rotation.f[1] = fast_arc_tan(vec_distance_xy(&aim_position, g_camera_l07_state.pos), g_camera_l07_state.pos[2] - aim_position.f[2]);
+        aim_rotation.f[2] = fast_arc_tan(moby->position[0] - g_camera_l07.pos[0], moby->position[1] - g_camera_l07.pos[1]);
+        aim_rotation.f[1] = fast_arc_tan(vec_distance_xy(&aim_position, g_camera_l07.pos), g_camera_l07.pos[2] - aim_position.f[2]);
         aim_rotation.f[0] = g_ship_angular_speed_deg * DEG(1);
         cam_set_state_rotation(&aim_rotation);
 

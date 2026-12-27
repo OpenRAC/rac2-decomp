@@ -12,8 +12,8 @@ extern int g_player_bolts __attribute__((sda));
 extern char g_str_menu_value_format[7];
 extern char g_str_number_plain_format[3];
 extern int sprintf(char *, char *, ...);
-extern VendorState g_level_vendor_state;
-extern float g_menu_slide_scale __attribute__((sda));
+extern VendorState g_vendor_menu_state_l00;
+extern float g_pal_aspect_scale_l00 __attribute__((sda));
 
 /* Layouts measured from the selected-item panel. */
 typedef struct { unsigned int word[4]; } PanelColors;
@@ -21,7 +21,7 @@ extern PanelColors g_menu_panel_colors;
 extern int g_menu_call_state_words[] __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
-/* The top counter's mode word and scale: the shared g_hud_coord_active is another variable in some levels. */
+/* The top counter's mode word and scale: the shared g_hud_mode_l00 is another variable in some levels. */
 extern int ref_US2_L00_00378C38_00 __attribute__((sda));
 extern float ref_US2_L00_00378C38_01 __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
@@ -36,26 +36,26 @@ extern void shop_mark_bought_special_items_owned(void);
 void shop_draw_selected_item_info_panel_us2(void) {
     PanelColors colors;
     char text[256];
-    char *model = (char *)&g_level_vendor_state;
-    int index = *(int *)(model + 0x80);
+    VendorState *model = &g_vendor_menu_state_l00;
+    int index = model->selected;
     float y;
     int icon;
     colors = g_menu_panel_colors;
     g_menu_call_state_words[1] = 0;
-    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, (int)(g_menu_slide_scale * 51.0f + 0.5f),
-                  192, (int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
-    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_menu_slide_scale * 51.0f + 0.5f),
-                  -192, (int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
-    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, (int)(g_menu_slide_scale * 243.0f + 0.5f),
-                  192, -(int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
-    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_menu_slide_scale * 243.0f + 0.5f),
-                  -192, -(int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
-    text_draw_right_aligned_medium(270, (int)(g_menu_slide_scale * 218.0f + 0.5f), 0x80F0F0F0ULL,
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, (int)(g_pal_aspect_scale_l00 * 51.0f + 0.5f),
+                  192, (int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_pal_aspect_scale_l00 * 51.0f + 0.5f),
+                  -192, (int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, (int)(g_pal_aspect_scale_l00 * 243.0f + 0.5f),
+                  192, -(int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_pal_aspect_scale_l00 * 243.0f + 0.5f),
+                  -192, -(int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    text_draw_right_aligned_medium(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL,
                   (unsigned char *)GetLocalizedString(0x3022), -1);
-    text_format_number_with_separators(text, g_level_vendor_state.rows.ship_parts[index].price);
-    text_draw_medium(270, (int)(g_menu_slide_scale * 218.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
-    text_draw_centered_medium(g_screen_width >> 1, (int)(g_menu_slide_scale * 277.0f + 0.5f), 0x80F0F0F0ULL,
-                  g_level_vendor_state.rows.ship_parts[index].name, -1);
+    text_format_number_with_separators(text, g_vendor_menu_state_l00.rows.ship_parts[index].price);
+    text_draw_medium(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL, text, -1);
+    text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale_l00 * 277.0f + 0.5f), 0x80F0F0F0ULL,
+                  g_vendor_menu_state_l00.rows.ship_parts[index].name, -1);
     colors.word[3] = 0x60F0F0B0;
     colors.word[2] = 0x60F0F0B0;
     colors.word[1] = 0x60F0F0B0;
@@ -66,9 +66,9 @@ void shop_draw_selected_item_info_panel_us2(void) {
                   (unsigned char *)text, -1);
     icon = GetIconFrame(0xEAA2, 3);
     hud_draw_sprite_gradient(icon, 458,
-                  g_is_pal_video ? (int)(g_menu_slide_scale * 15.0f + 0.5f) - 3 : (int)(g_menu_slide_scale * 15.0f + 0.5f),
+                  g_is_pal_video ? (int)(g_pal_aspect_scale_l00 * 15.0f + 0.5f) - 3 : (int)(g_pal_aspect_scale_l00 * 15.0f + 0.5f),
                   32,
-                  g_is_pal_video ? (int)(g_menu_slide_scale * 32.0f + 0.5f) - 2 : (int)(g_menu_slide_scale * 32.0f + 0.5f),
+                  g_is_pal_video ? (int)(g_pal_aspect_scale_l00 * 32.0f + 0.5f) - 2 : (int)(g_pal_aspect_scale_l00 * 32.0f + 0.5f),
                   colors.word);
 }
 
@@ -77,39 +77,39 @@ extern void text_draw_shrunk_to_width_us2(int, int, unsigned long long, unsigned
 /* shop_draw_selected_item_purchase_panel_us2, the v2.00 copy of DrawSelectedItemPurchasePanel: the same panel, with its prompts drawn
  * through text_draw_shrunk_to_width_us2 at scale 0.7 and moved up when g_is_pal_video is set. */
 void shop_draw_selected_item_purchase_panel_us2(void) {
-    VendorState *model = (VendorState *)&g_level_vendor_state;
+    VendorState *model = &g_vendor_menu_state_l00;
     int index = model->selected;
     int mode;
     int y;
     if (model->buy_step != 0) {
         if (model->rows.ship_parts[index].price <= g_bolt_count) {
-            text_draw_shrunk_to_width_us2(444, (int)(g_menu_slide_scale * 190.0f + 0.5f), 0x80F0F0F0ULL,
+            text_draw_shrunk_to_width_us2(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
                               (unsigned char *)GetLocalizedString(0x31C7), -1, 82, 0.7f);
-            text_draw_shrunk_to_width_us2(444, (int)(g_menu_slide_scale * 214.0f + 0.5f), 0x80F0F0F0ULL,
+            text_draw_shrunk_to_width_us2(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
                               (unsigned char *)GetLocalizedString(0x31C4), -1, 82, 0.7f);
         } else {
             int top;
             mode = g_is_pal_video;
-            y = (int)(g_menu_slide_scale * 214.0f + 0.5f);
+            y = (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f);
             top = mode ? y - 11 : y;
             text_draw_shrunk_to_width_us2(444, top, 0x80F0F0F0ULL,
                               (unsigned char *)GetLocalizedString(0x31B0), -1, 82, 0.7f);
         }
     } else {
-        text_draw_shrunk_to_width_us2(444, (int)(g_menu_slide_scale * 190.0f + 0.5f), 0x80F0F0F0ULL,
+        text_draw_shrunk_to_width_us2(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
                           (unsigned char *)GetLocalizedString(0x31B1), -1, 82, 0.7f);
-        text_draw_shrunk_to_width_us2(444, (int)(g_menu_slide_scale * 214.0f + 0.5f), 0x80F0F0F0ULL,
+        text_draw_shrunk_to_width_us2(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
                           (unsigned char *)GetLocalizedString(0x2BE5), -1, 82, 0.7f);
     }
     {
         int icon = GetIconFrame(0xEAA8, 1);
         mode = g_is_pal_video;
-        y = (int)(g_menu_slide_scale * 64.0f + 0.5f);
-        hud_draw_sprite(icon, 402, mode ? y - 3 : y, 89, (int)(g_menu_slide_scale * 115.0f + 0.5f), 64);
+        y = (int)(g_pal_aspect_scale_l00 * 64.0f + 0.5f);
+        hud_draw_sprite(icon, 402, mode ? y - 3 : y, 89, (int)(g_pal_aspect_scale_l00 * 115.0f + 0.5f), 64);
     }
-    text_draw_centered_medium(445, (int)(g_menu_slide_scale * 130.0f + 0.5f), 0x80F0F0F0ULL,
+    text_draw_centered_medium(445, (int)(g_pal_aspect_scale_l00 * 130.0f + 0.5f), 0x80F0F0F0ULL,
                   (unsigned char *)GetLocalizedString(0x30A8), -1);
-    text_draw_centered_medium(445, (int)(g_menu_slide_scale * 148.0f + 0.5f), 0x80F0F0F0ULL,
+    text_draw_centered_medium(445, (int)(g_pal_aspect_scale_l00 * 148.0f + 0.5f), 0x80F0F0F0ULL,
                   (unsigned char *)GetLocalizedString(0x30A9), -1);
 }
 
@@ -119,50 +119,50 @@ void shop_draw_vendor_purchase_panel_us2(void) {
     /* This 24-byte workspace becomes the four-color array after drawing text. */
     union { FontWindow layout; unsigned int colors[4]; } seed;
     char text[256];
-    VendorState *model = (VendorState *)&g_level_vendor_state;
+    VendorState *model = &g_vendor_menu_state_l00;
     int index;
     int message;
     unsigned short unit_price;
     if (model->buy_step == 0) return;
     memset(&seed.layout, 0, 24);
     seed.layout.top = 120;
-    seed.layout.bottom = (short)(g_menu_slide_scale * 200.0f + 0.5f);
+    seed.layout.bottom = (short)(g_pal_aspect_scale_l00 * 200.0f + 0.5f);
     seed.layout.left = 160;
     seed.layout.right = 352;
     seed.layout.x = 256;
-    seed.layout.y = (short)(g_menu_slide_scale * 160.0f + 0.5f);
+    seed.layout.y = (short)(g_pal_aspect_scale_l00 * 160.0f + 0.5f);
     seed.layout.text_width = 184;
-    seed.layout.text_height = (short)(g_menu_slide_scale * 72.0f + 0.5f);
+    seed.layout.text_height = (short)(g_pal_aspect_scale_l00 * 72.0f + 0.5f);
     seed.layout.line_height = 16;
     seed.layout.flags = 3;
     copy = seed.layout;
     index = model->selected;
     if (model->rows.items[index].is_ammo == 1) {
         int selected_id = model->rows.items[index].item;
-        unit_price = g_weapon_l00_table[g_item_slot_to_record[selected_id]].round_price;
+        unit_price = g_weapon_table_l00[g_item_slot_to_record[selected_id]].round_price;
         if ((int)unit_price <= g_player_bolts) {
             copy.flags = 1;
-            copy.y = (short)((float)(copy.top + 12) * g_menu_slide_scale + 0.5f);
+            copy.y = (short)((float)(copy.top + 12) * g_pal_aspect_scale_l00 + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B3), -1);
             sprintf(text, g_str_menu_value_format, g_menu_call_number);
-            copy.y = (short)((float)(copy.top + 40) * g_menu_slide_scale + 0.5f);
-            text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)text, -1);
+            copy.y = (short)((float)(copy.top + 40) * g_pal_aspect_scale_l00 + 0.5f);
+            text_draw_window_medium(&copy, 0x80F0F0F0ULL, text, -1);
             sprintf(text, g_str_number_plain_format, (unsigned int)g_menu_call_number *
-                g_weapon_l00_table[g_item_slot_to_record[model->rows.items[model->selected].item]].round_price);
-            text_draw_right_aligned_medium(256, (int)(g_menu_slide_scale * 180.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
+                g_weapon_table_l00[g_item_slot_to_record[model->rows.items[model->selected].item]].round_price);
+            text_draw_right_aligned_medium(256, (int)(g_pal_aspect_scale_l00 * 180.0f + 0.5f), 0x80F0F0F0ULL, text, -1);
             seed.colors[0] = 0x60F0F0B0;
             seed.colors[1] = 0x60F0F0B0;
             seed.colors[2] = 0x60F0F0B0;
             seed.colors[3] = 0x60F0F0B0;
-            hud_draw_sprite_gradient(GetIconFrame(0x7567, 0), 260, (int)(g_menu_slide_scale * 180.0f + 0.5f),
-                          16, (int)(g_menu_slide_scale * 16.0f + 0.5f), seed.colors);
+            hud_draw_sprite_gradient(GetIconFrame(0x7567, 0), 260, (int)(g_pal_aspect_scale_l00 * 180.0f + 0.5f),
+                          16, (int)(g_pal_aspect_scale_l00 * 16.0f + 0.5f), seed.colors);
             return;
         }
         message = 0x31B4;
     } else {
         if (g_player_bolts >= GetSelectedShopItemPrice()) {
             copy.flags = 1;
-            copy.y = (short)((float)(copy.top + 6) * g_menu_slide_scale + 0.5f);
+            copy.y = (short)((float)(copy.top + 6) * g_pal_aspect_scale_l00 + 0.5f);
             message = 0x31B5;
         } else goto no_money;
     }
@@ -176,13 +176,13 @@ no_money:
 void shop_draw_purchase_affordability_prompt_us2(void) {
     FontWindow copy;
     FontWindow layout;
-    VendorState *model = (VendorState *)&g_level_vendor_state;
+    VendorState *model = &g_vendor_menu_state_l00;
     int top;
     float scale;
     if (model->buy_step == 0) return;
     memset(&layout, 0, sizeof(layout));
     top = 314;
-    scale = g_menu_slide_scale;
+    scale = g_pal_aspect_scale_l00;
     layout.top = (short)(scale * 120.0f + 0.5f);
     layout.bottom = (short)(scale * top + 0.5f);
     layout.left = top;

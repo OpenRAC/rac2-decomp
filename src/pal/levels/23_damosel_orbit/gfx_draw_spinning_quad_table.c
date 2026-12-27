@@ -10,7 +10,7 @@
 #include "structs/world_quad.h"
 typedef struct { s16 a; s16 b; } Pair;
 typedef struct { float angle; s32 fix; } Vars;
-extern u8 *g_mothership_boss_moby MACRO_ADDR;
+extern Moby *g_mothership_boss_moby MACRO_ADDR;
 extern s32 g_spinning_quad_turn_speed MACRO_ADDR;
 extern float g_mothership_scale_factor MACRO_ADDR;
 extern s32 g_spinning_quad_period MACRO_ADDR;
@@ -65,22 +65,22 @@ void gfx_draw_spinning_quad_table_pal(Moby *moby) {
         alpha |= (u64)g_quad_alpha_d << 6;
         quad.alpha = alpha | ((u64)payload->fix << 32);
         quad.tex0 = GetEffectTextureDescriptor(g_quad_effect_texture);
-        quad.tex1 = 0xFF9000000260ULL;
+        quad.tex1 = GS_TEX1_SMOOTH;
         quad.clamp = GS_CLAMP_REPEAT;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
         qcopy(matrix, moby->rot_rows);
         qcopy(matrix + 4, moby->rot_rows[1]);
         qcopy(matrix + 8, moby->rot_rows[2]);
-        qcopy_nc(matrix, g_mothership_boss_moby + 0xC0);
-        qcopy_nc(matrix + 4, g_mothership_boss_moby + 0xD0);
-        qcopy_nc(matrix + 8, g_mothership_boss_moby + 0xE0);
-        qcopy_nc(center, g_mothership_boss_moby + 0x10);
+        qcopy_nc(matrix, g_mothership_boss_moby->rot_rows[0]);
+        qcopy_nc(matrix + 4, g_mothership_boss_moby->rot_rows[1]);
+        qcopy_nc(matrix + 8, g_mothership_boss_moby->rot_rows[2]);
+        qcopy_nc(center, g_mothership_boss_moby->position);
         *(VecQuad *)temp_vec = 0;
         temp_vec[3] = 1.0f;
         temp_vec[2] = g_quad_l23_depth;
         vec_copy(offset, temp_vec);
-        multiply_vectors_xyz(offset, offset, g_mothership_boss_moby + 0xE0);
-        FastVecAdd(center, g_mothership_boss_moby + 0x10, offset);
+        multiply_vectors_xyz(offset, offset, g_mothership_boss_moby->rot_rows[2]);
+        FastVecAdd(center, g_mothership_boss_moby->position, offset);
         qzero_nc(temp_vec);
         temp_vec[2] = payload->angle;
         euler_rotation_basis(spin_matrix, temp_vec);

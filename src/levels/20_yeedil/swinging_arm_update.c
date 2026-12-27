@@ -9,7 +9,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-extern char *g_group_l20_member_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l20 __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern void moby_destroy_with_explosion(char *);
@@ -20,12 +20,12 @@ void swinging_l20_arm_update(Moby *moby) {
     Vec4 up_offset, side_offset;
     unsigned int arm_state;
     SwingingArmVars *state = moby->pvars;
-    Moby *linked = g_group_l20_member_table + (state->linked_index << 8);
+    Moby *linked = &g_moby_pool_start_l20[state->linked_index];
 
     arm_state = moby->state;
     switch (arm_state) {
     case 0:
-        if (state->tank_index>=0) state->tank=(char *)(g_group_l20_member_table+(state->tank_index<<8));
+        if (state->tank_index>=0) state->tank=&g_moby_pool_start_l20[state->tank_index];
         else state->tank=0;
         moby_set_state(moby, 1, -1); break;
     case 1:

@@ -41,14 +41,14 @@ void part_update_moving_fade_out_pal(u8 *part)
     u8 *part_ptr = part;
     u8 *data = part + 0x20;
 
-    if (fast_dec_word_timer((char *)data) != 0) {
-        part_kill((char *)part_ptr);
+    if (fast_dec_word_timer(data) != 0) {
+        part_kill(part_ptr);
         return;
     }
     {
         u8 *pos = part_ptr + 0x10;
 
-        vec_transform_or_copy((char *)pos, (char *)pos);
+        vec_transform_or_copy(pos, pos);
     }
     *(f32 *)(part_ptr + 0xC) = *(f32 *)(part_ptr + 0xC) + *(f32 *)(data + 4);
     if (*(s32 *)data < 5) {

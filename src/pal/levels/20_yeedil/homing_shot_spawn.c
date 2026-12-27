@@ -7,6 +7,7 @@
  * range constants are scaled by 6/5 and the rate takes the 50 Hz scale. */
 /* Creates the child, copies both full vectors and initializes its motion.
  * Returns the created object or null; the fifth integer slot and float input are preserved. */
+#include "moby_classes.h"
 #include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -24,9 +25,9 @@ char *homing_l20_shot_spawn_pal(char *template, char *position, char *direction,
     VecQuad buf;
     float r;
 
-    homing_shot = CreateMoby(0x12F7);
+    homing_shot = CreateMoby(MOBY_CLASS_HOMING_SHOT_5);
     if (homing_shot != 0) {
-        moby_init_child_from_parent((u8 *)homing_shot, (u8 *)template);
+        moby_init_child_from_parent(homing_shot, template);
         dst = homing_shot->position;
         qcopy(dst, position);
         homing_shot->scale =

@@ -8,7 +8,6 @@
    optional second line. Rows are reread through the list base each time; the
    check-box globals are macro-addressed. */
 typedef struct { short fields[12]; } MenuTextRectangle;
-extern char *g_active_menu_object;
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR, g_language MACRO_ADDR;
 extern void SetupGifPaging(int);
@@ -23,7 +22,7 @@ int menu_list_draw(MenuList *menu)
     short *row;
     int height = 12, texture = 1, lineHeight, spacing, top;
     int count, index, selected, enabled, text;
-    int active = *(char **)(g_active_menu_object + 0xE8) == menu;
+    int active = *(char **)((char *)g_menu_system.current + 0xE8) == menu;
     char *font = g_font_glyphs_small;
     unsigned long textureWord;
     int colour;
@@ -50,9 +49,9 @@ int menu_list_draw(MenuList *menu)
     for (index = 0; (*(short **)(&menu->items))[index * 6]; index++) {
         selected = active && menu->selected == index;
         enabled = (*(short **)(&menu->items))[index * 6 + 1] != 0;
-        if (menu->flags & 2) colour = (int)0x80F0F0F0u;
-        else if (selected) colour = enabled ? (int)0x8020FFFFu : (int)0x80006060u;
-        else colour = enabled ? (int)0x80F0F0F0u : (int)0x80303030u;
+        if (menu->flags & 2) colour = (int)0x80F0F0F0;
+        else if (selected) colour = enabled ? (int)0x8020FFFF : (int)0x80006060;
+        else colour = enabled ? (int)0x80F0F0F0 : (int)0x80303030;
         if (!(menu->flags & 0x10000) && selected && rectangle.fields[5] < 4)
             menu->scroll -= 4;
         text = GetLocalizedString((*(short **)(&menu->items))[index * 6]);

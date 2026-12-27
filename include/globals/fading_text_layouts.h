@@ -2,7 +2,7 @@
 #define GLOBALS_FADING_TEXT_LAYOUTS_H
 #include "common.h"
 
-/* One entry of g_fading_text_layouts: UIFadeEntry layouts. */
+/* One entry of g_fading_text_layouts_l00: UIFadeEntry layouts. */
 typedef struct FadingTextLayouts {
     /* 0x000 */ s32 key;
     /* 0x004 */ s32 base;

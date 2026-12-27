@@ -20,11 +20,11 @@ extern void gravity_get_up_direction(u8 *input, float *output, u64 mode);
 
 extern int D_L00_001A8FF0_3 __attribute__((sda));
 
-extern int g_hero_action_blocked_flag __attribute__((sda));
+extern int g_hollow_world_l00 __attribute__((sda));
 
-extern char g_camera_offset_vector[] __attribute__((sda));
+extern char g_spherical_world_center_l00[] __attribute__((sda));
 
-extern char g_gravity_center_point[] __attribute__((sda));
+extern char g_origin_vector_l00[] __attribute__((sda));
 
 
 extern void quaternion_to_rotation_basis(void *, void *);
@@ -60,7 +60,7 @@ void gravity_offset_position(void *position, float *result, float *base, float d
     } else {
         gravity_get_up_direction(position, gravityDir, 0);
         ((void (*)(float f, void *a, void *b))vec_scale_to_length)(distance, gravityDir, gravityDir);
-        FastVecAdd((char *)result, (char *)base, (char *)gravityDir);
+        FastVecAdd(result, base, gravityDir);
     }
 }
 
@@ -76,10 +76,10 @@ float gravity_get_center_distance(char *position)
 {
     float height;
 
-    if (g_hero_action_blocked_flag == 0) {
-        height = fast_vec_dist(position, g_camera_offset_vector);
+    if (g_hollow_world_l00 == 0) {
+        height = fast_vec_dist(position, g_spherical_world_center_l00);
     } else {
-        height = 100.0f - fast_vec_dist(position, g_gravity_center_point);
+        height = 100.0f - fast_vec_dist(position, g_origin_vector_l00);
     }
     return height;
 }
@@ -302,7 +302,7 @@ int moby_pick_random_matching(Moby *owner, int kind, int *outIndex,
     matches = 0;
     count = owner->pclass->seq_count;
     if (count != 0) {
-        int *slot = (int *)((int)((u8 *)owner->pclass) + 72);
+        int *slot = (int *)((int)(owner->pclass) + 72);
         u8 *info;
         remaining = count;
         do {
@@ -333,7 +333,7 @@ found:
 second:
     pick = F9a90bcc4_FUN_002A77E0(matches);
     for (i = 0; i < owner->pclass->seq_count; i++) {
-        char *table = (char *)((int)((u8 *)owner->pclass) + 72);
+        char *table = (char *)((int)(owner->pclass) + 72);
         char *slotEntry = *(char **)(table + i * 4);
         entry = *(u8 **)(slotEntry + 0x14);
         if (entry == 0 || *entry != kind)

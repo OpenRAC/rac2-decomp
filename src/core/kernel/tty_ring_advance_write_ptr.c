@@ -23,19 +23,19 @@ typedef struct {
     struct TtyRing *queue;  /* tty_ring_init's input ring */
 } TtyHandlerState;
 
-extern int r1_func_0011A690(const char *, ...);
+extern void printf_formatted(const char *, ...);
 
-extern int r1_func_001197C0_r(int, char *, unsigned short) __asm__("r1_func_001197C0");
+extern int deci2_read_data(int, char *, unsigned short);
 
-extern int r1_func_001197F8_r(int, char *, unsigned short) __asm__("r1_func_001197F8");
+extern int deci2_write_data(int, char *, unsigned short);
 
-extern char r1_D_00152810[];
+extern char tty_packet_size_error_message[];
 
-extern char r1_D_00152838[];
+extern char tty_receive_error_message[];
 
-extern char r1_D_00152850[];
+extern char tty_send_error_format[];
 
-extern char r1_D_00152868[];
+extern char tty_pending_send_bytes_error_format[];
 
 extern void tty_handle_deci2_event();
 
@@ -59,14 +59,13 @@ struct Mmio {
     u8 data[0xF4]; /* payload window, addressed at block + 0xC */
 };
 
-extern struct TtyState r1_D_00154B50_19AA8 __asm__("r1_D_00154B50");
+extern struct TtyState tty_info;
 
-extern u8 r1_D_00154B80[];
+extern u8 tty_send_packet[];
 
-extern s32 r1_func_00119768(s32, s32);
+extern s32 deci2_send_data(s32, s32);
 
-
-extern void r1_func_00119798(s32);
+extern void deci2_poll_channel(s32);
 
 struct TtyInitState {
     s32 unk0;
@@ -77,8 +76,6 @@ struct TtyInitState {
     s32 unk14;
     s32 unk18;
 };
-
-extern struct TtyInitState r1_D_00154B50;
 
 /* Moves the ring buffer write position forward by one and wraps it at the end. */
 /* rac1-decomp src/core/kernel/tty_queue.c: tty_queue_write_advance() */
@@ -103,15 +100,15 @@ void tty_handle_deci2_event(int event, int param, TtyHandlerState *state) {
     case 2:
         if (param != 0) {
             if ((unsigned int)(state->rlen + param) > 0x140) {
-                r1_func_0011A690(r1_D_00152810);
+                printf_formatted(tty_packet_size_error_message);
             }
             {
                 int offset = state->rlen;
 
-                count = r1_func_001197C0_r(state->sock, state->rbuf + offset, param);
+                count = deci2_read_data(state->sock, state->rbuf + offset, param);
             }
             if (count < 0) {
-                r1_func_0011A690(r1_D_00152838);
+                printf_formatted(tty_receive_error_message);
             }
             state->rlen += count;
         } else {
@@ -119,16 +116,16 @@ void tty_handle_deci2_event(int event, int param, TtyHandlerState *state) {
 
             for (count = 0xC; count < header->len; count++) {
                 *state->queue->wp = state->rbuf[count];
-                tty_ring_advance_write_ptr((char *)state->queue);
+                tty_ring_advance_write_ptr(state->queue);
             }
             state->rlen = 0;
         }
         break;
     case 3: {
-        int written = r1_func_001197F8_r(state->sock, state->wbuf, state->wlen);
+        int written = deci2_write_data(state->sock, state->wbuf, state->wlen);
 
         if (written < 0) {
-            r1_func_0011A690(r1_D_00152850, written);
+            printf_formatted(tty_send_error_format, written);
             state->busy = 0;
         } else {
             state->wbuf += written;
@@ -138,7 +135,7 @@ void tty_handle_deci2_event(int event, int param, TtyHandlerState *state) {
     }
     case 4:
         if (state->wlen != 0) {
-            r1_func_0011A690(r1_D_00152868, state->wlen);
+            printf_formatted(tty_pending_send_bytes_error_format, state->wlen);
         }
         state->busy = 0;
         break;
@@ -160,11 +157,11 @@ s32 tty_write_text(s8 *text, s32 text_len) {
     remaining = text_len;
     window_bytes = 0;
     src = text;
-    if (r1_D_00154B50_19AA8.unkC == 0) {
-        r1_func_0011D960();
-        r1_D_00154B50_19AA8.unkC = 1;
-        mmio = (struct Mmio *)((u32)r1_D_00154B80 | 0x20000000);
-        r1_D_00154B50_19AA8.unk10 = (s32)mmio;
+    if (tty_info.unkC == 0) {
+        DIntr();
+        tty_info.unkC = 1;
+        mmio = (struct Mmio *)((u32)tty_send_packet | 0x20000000);
+        tty_info.unk10 = (s32)mmio;
         dst = mmio->data;
         do {
             remaining = remaining - 1;
@@ -185,19 +182,19 @@ s32 tty_write_text(s8 *text, s32 text_len) {
             dst = dst + 1;
             written_count = written_count + 1;
         } while (window_bytes < 0x100);
-        r1_D_00154B50_19AA8.unk4 = window_bytes + 0xC;
-        mmio->unk0 = r1_D_00154B50_19AA8.unk4;
-        if (r1_func_00119768(r1_D_00154B50_19AA8.unk0, mmio->unk7) < 0) {
-            *(s32 *)&r1_D_00154B50_19AA8.unkC = 0;
-            r1_func_0011D9A8();
+        tty_info.unk4 = window_bytes + 0xC;
+        mmio->unk0 = tty_info.unk4;
+        if (deci2_send_data(tty_info.unk0, mmio->unk7) < 0) {
+            *(s32 *)&tty_info.unkC = 0;
+            EIntr();
             return -1;
         }
-        if (r1_D_00154B50_19AA8.unkC != 0) {
+        if (tty_info.unkC != 0) {
             do {
-                r1_func_00119798(r1_D_00154B50_19AA8.unk0);
-            } while (r1_D_00154B50_19AA8.unkC != 0);
+                deci2_poll_channel(tty_info.unk0);
+            } while (tty_info.unkC != 0);
         }
-        r1_func_0011D9A8();
+        EIntr();
         return written_count;
     }
     return -1;

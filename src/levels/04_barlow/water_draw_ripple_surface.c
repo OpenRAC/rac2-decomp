@@ -25,7 +25,7 @@ extern float g_water_ripple_segment_count __attribute__((sda));
 extern float g_water_wave_height __attribute__((sda));
 extern float g_water_time_scale __attribute__((sda));
 extern WaveRates g_water_wave_rates __attribute__((nosda));
-extern int g_game_tick_counter MACRO_ADDR;
+extern int g_level_frame_count_l04 MACRO_ADDR;
 /* Draws the rippling water surface around the object, with waves that move up and down and a texture that scrolls. */
 void water_draw_ripple_surface(Moby *moby)
 {
@@ -35,7 +35,7 @@ void water_draw_ripple_surface(Moby *moby)
     int colour;
     int group, i, uv_group, uv_i, draw_group;
 
-    time = (IntToFloat(g_game_tick_counter) * (1.0f/60.0f)) * g_water_time_scale;
+    time = (IntToFloat(g_level_frame_count_l04) * (1.0f/60.0f)) * g_water_time_scale;
     VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(g_water_effect_texture));
     VU1_addGSregister(GS_REG_ALPHA, ((u64)g_water_gs_register_value<<32)|0x44);
     VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -12,8 +13,8 @@
 
 extern int g_active_yeti_count __attribute__((sda));
 extern int g_max_active_yetis __attribute__((sda));
-extern char *g_moby_l19_array __attribute__((sda));
-extern void *g_group_ptr_table[];
+extern Moby *g_moby_pool_start_l19 __attribute__((sda));
+extern void *g_moby_group_lists_l19[];
 extern int yeti_init_stats_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void SetDeathBits_pal(void *,int,int);
@@ -46,7 +47,7 @@ typedef struct { char pad[0x34]; u16 flags; } GrelbinObjectFlags;
 void yeti_update_pal(char *obj)
 {
     char *data;
-    char *entity;
+    Moby *entity;
     float vec[4] __attribute__((aligned(16)));
     float distance, angle;
     int ai_mode, path_result;
@@ -59,14 +60,14 @@ void yeti_update_pal(char *obj)
     case 0:
         if(I(data,0x278)==1 && I(data,0x26C)==0 && g_active_yeti_count<g_max_active_yetis) {
             if(I(data,0x264)==-1) {
-                if(I(data,0x250)==255 || !g_group_ptr_table[I(data,0x250)]) {
+                if(I(data,0x250)==255 || !g_moby_group_lists_l19[I(data,0x250)]) {
                     HIDE(); moby_set_state(obj,10,2); if(B(obj,0x43)!=0) anim_start_blended_pal(obj,0,0,8); g_active_yeti_count++;
                 } else if(!moby_count_group_not_in_state(I(data,0x250),-1)) {
                     HIDE(); moby_set_state(obj,10,2); if(B(obj,0x43)!=0) anim_start_blended_pal(obj,0,0,8); g_active_yeti_count++;
                 }
             } else {
-                entity=g_moby_l19_array+(I(data,0x264)<<8);
-                if(!entity || B(entity,0x20)==254 || B(entity,0x20)==253) {
+                entity=&g_moby_pool_start_l19[I(data,0x264)];
+                if(!entity || B((char *)entity,0x20)==254 || B((char *)entity,0x20)==253) {
                     HIDE(); moby_set_state(obj,10,2); if(B(obj,0x43)!=0) anim_start_blended_pal(obj,0,0,8); g_active_yeti_count++;
                 }
             }
@@ -128,7 +129,7 @@ void yeti_update_pal(char *obj)
         break;
     case 10:
         entity=(char *)((YetiVars *)data)->aim.moby;
-        moby_start_effect_from_entry(obj,fast_arc_tan((*(float *)(entity+0x10))-(*(float *)(obj+0x10)),(*(float *)(entity+0x14))-(*(float *)(obj+0x14))));
+        moby_start_effect_from_entry(obj,fast_arc_tan((entity->position[0])-(*(float *)(obj+0x10)),(entity->position[1])-(*(float *)(obj+0x14))));
         if(math_is_value_within_step_pal(obj,23.0f)) {
             if(B(obj,0x43)!=7) anim_start_blended_pal(obj,7,1,2);
             if(math_random_int_below(2)) {if(B(obj,0x43)!=6) anim_start_blended_pal(obj,6,0,2);}
@@ -138,7 +139,7 @@ void yeti_update_pal(char *obj)
         break;
     case 11:
         entity=(char *)((YetiVars *)data)->aim.moby;
-        moby_start_effect_from_entry(obj,fast_arc_tan((*(float *)(entity+0x10))-(*(float *)(obj+0x10)),(*(float *)(entity+0x14))-(*(float *)(obj+0x14))));
+        moby_start_effect_from_entry(obj,fast_arc_tan((entity->position[0])-(*(float *)(obj+0x10)),(entity->position[1])-(*(float *)(obj+0x14))));
         if(B(obj,0x60)&2) { if(B(obj,0x43)!=3) anim_start_blended_pal(obj,3,0,8);moby_set_state(obj,14,-1); }
         break;
     case 14:

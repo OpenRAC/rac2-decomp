@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/particles.h"
 
 #include "structs/hero.h"
-extern int g_game_time __attribute__((sda));
-extern char g_active_camera[];
+extern int g_level_frame_count __attribute__((sda));
+extern CameraSystem g_camera;
 
 /* Floating dust: slows, sways with the camera, is pushed away from the hero when close, and
    fades in and out by its remaining life. */
@@ -25,18 +26,18 @@ void part_update_floating_dust_pal(char *p)
       base = hero - 128;
       if (*(float *)(base + 0x170) != 0) {
         qcopy(origin, hero);
-        FastVecSub((char *)v, position, (char *)origin);
+        FastVecSub(v, position, origin);
         a = math_random_float_range(0.1f, 2.0f);
-        vec_scale_to_length((char *)v, (char *)v, *(float *)(base + 0x170) * 0.2f + a * PAL_SPEED(PER_SEC(1)) * 0.15f);
+        vec_scale_to_length(v, v, *(float *)(base + 0x170) * 0.2f + a * PAL_SPEED(PER_SEC(1)) * 0.15f);
         *(unsigned char *)(p + 8) += (int)(*(short *)(d + 0x16) * *(float *)(base + 0x170) * 0.5f);
-        FastVecAdd(position, position, (char *)v);
+        FastVecAdd(position, position, v);
     }
     }
-    if (g_game_time % 10 == 0) {
+    if (g_level_frame_count % 10 == 0) {
         *(float *)(d + 0x1C) = FastAddRotations(*(float *)(d + 0x1C), 1.0f);
         a = FastSin(*(float *)(d + 0x1C));
-        vec_scale_to_length((char *)v, g_active_camera, a * 0.0075f);
-        FastVecAdd(d, d, (char *)v);
+        vec_scale_to_length(v, &g_camera, a * 0.0075f);
+        FastVecAdd(d, d, v);
     }
     if (*(short *)(d + 0x14) >= 160) {
         if (*(short *)(p + 0xA) < *(short *)(d + 0x14)) {

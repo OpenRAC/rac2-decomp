@@ -32,7 +32,7 @@ typedef struct {
     Moby *objects[0];
 } ScenePrefix;
 
-extern ScenePrefix g_scene_object_list;
+extern ScenePrefix g_scene_playback_state_l06;
 extern int g_current_map_index MACRO_ADDR;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
@@ -47,8 +47,8 @@ void notak_update_scene_effects_us2(void)
 
     anim_start_startup_animations();
 
-    for (i = 0; i < g_scene_object_list.count; i++) {
-        Moby *obj = ((ScenePrefix *)((int *)&g_scene_object_list + i))->objects[0];
+    for (i = 0; i < g_scene_playback_state_l06.count; i++) {
+        Moby *obj = ((ScenePrefix *)((int *)&g_scene_playback_state_l06 + i))->objects[0];
 
         if (obj && obj->oclass == 0xE29)
             obj->flags |= 0x800;
@@ -62,10 +62,10 @@ void notak_update_scene_effects_us2(void)
         }
     }
 
-    if (g_current_map_index != LEVEL_NOTAK || g_scene_object_list.active)
+    if (g_current_map_index != LEVEL_NOTAK || g_scene_playback_state_l06.active)
         return;
 
-    ship = g_scene_object_list.objects[2];
+    ship = g_scene_playback_state_l06.objects[2];
     if (ship->oclass != 0xE29)
         return;
 

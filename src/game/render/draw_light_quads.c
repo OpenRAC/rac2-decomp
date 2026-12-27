@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "structs/gs_packet.h"
 /* Adapted from RAC1 draw_light_quads (src/game/draw.c). */
 typedef float FVec4[4] __attribute__((aligned(16)));
 typedef struct { FVec4 v; } FRow;
@@ -20,9 +21,9 @@ void DrawLightQuads(void) {
     int j;
 
     gs_packet[1] = GetEffectTextureDescriptor(0);
-    gs_packet[2] = 0xFF9000000260;
+    gs_packet[2] = GS_TEX1_SMOOTH;
     gs_packet[0] = 5;
-    gs_packet[3] = 0x8000000044;
+    gs_packet[3] = GS_BLEND_MIX | GS_BLEND_FIXED(128);
     for (j = 0; j < 4; j++) {
         uv[j][0] = ((FRow *)&g_quad_uv_rows)[j].v[2];
         uv[j][1] = ((FRow *)&g_quad_uv_rows)[j].v[3];

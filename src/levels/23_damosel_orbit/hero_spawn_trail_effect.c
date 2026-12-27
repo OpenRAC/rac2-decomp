@@ -18,7 +18,7 @@ typedef struct Edge {
     s16 d;
 } Edge;
 
-extern u8 *g_mothership_boss_moby MACRO_ADDR;
+extern Moby *g_mothership_boss_moby MACRO_ADDR;
 
 extern float g_mothership_scale_factor MACRO_ADDR;
 
@@ -96,15 +96,15 @@ void hero_spawn_trail_effect(Moby *moby) {
     s32 blast_cooling_down;
     float *rot;
     s32 edge;
-    u8 *boss;
+    Moby *boss;
 
     if (g_mothership_boss_moby != 0) {
         g_star_quad_scale = g_mothership_scale_factor * g_trail_speed_scale;
         if (g_effect_sound_handle_b != -1) {
             gfx_free_point_light(g_effect_sound_handle_b);
         }
-        FastVecScale(light_position, g_mothership_boss_moby + 0xE0, 5.0f);
-        FastVecAdd(light_position, light_position, g_mothership_boss_moby + 0x10);
+        FastVecScale(light_position, g_mothership_boss_moby->rot_rows[2], 5.0f);
+        FastVecAdd(light_position, light_position, g_mothership_boss_moby->position);
         light_red = math_random_float_range(0.0f, 1.3f) + 1.3f;
         light_green = math_random_float_range(0.0f, 1.3f) + 1.3f;
         light_blue = math_random_float_range(0.0f, 1.35f) + 1.6f;
@@ -122,12 +122,12 @@ void hero_spawn_trail_effect(Moby *moby) {
         }
         pvars = moby->pvars;
         boss = g_mothership_boss_moby;
-        qcopy_nc(m, boss + 0xC0);
-        qcopy_nc(m + 4, boss + 0xD0);
-        qcopy_nc(m + 8, boss + 0xE0);
+        qcopy_nc(m, boss->rot_rows[0]);
+        qcopy_nc(m + 4, boss->rot_rows[1]);
+        qcopy_nc(m + 8, boss->rot_rows[2]);
         qzero_nc(m + 12);
         scale_matrix_rows(m, m, g_trail_matrix_param);
-        qcopy(m + 12, g_mothership_boss_moby + 0x10);
+        qcopy(m + 12, g_mothership_boss_moby->position);
         m[15] = 1.0f;
         rot = m;
         qzero_nc(angles);

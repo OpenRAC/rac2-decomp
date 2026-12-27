@@ -46,6 +46,6 @@ void tetrabomb_gun_init(Moby *object) {
                 slot += 4;
             } while (count != 0);
         }
-        object->state = 1U;
+        object->state = 1;
     }
 }

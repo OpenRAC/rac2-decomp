@@ -27,7 +27,7 @@ void DrawDoubleLayerQuadMesh(Moby *object) {
     int j;
     packet.tex0 = GetEffectTextureDescriptor(g_effect_l26_texture_id);
     packet.tex1 = 0;
-    packet.tex1 |= 0xFF9000000260ULL;
+    packet.tex1 |= GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_REPEAT;
     packet.clamp |= (unsigned long long)(long long)g_effect_packet_flags;
     packet.clamp |= (unsigned long long)(long long)g_effect_packet_shift_values[0] << 2;

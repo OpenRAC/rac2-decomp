@@ -1,5 +1,6 @@
 /* DrawRotatingObjectGroupEffects_pal, the PAL copy of DrawRotatingObjectGroupEffects: the same C. */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,9 +10,9 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "structs/world_quad.h"
-extern int g_frame_l02_counter;
-extern char *g_moby_l02_pool;
-extern unsigned short *g_entity_group_lists[];
+extern int g_level_frame_count_l02;
+extern Moby *g_moby_pool_start_l02;
+extern unsigned short *g_moby_group_lists_l02[];
 extern int g_quad_packet_texture_ids[] __attribute__((sda)), g_quad_packet_colors[] __attribute__((sda));
 extern int g_quad_packet_texture_ids_gp SDATA(D_L02_001B0A68), g_quad_packet_colors_gp SDATA(D_L02_001B0A98);
 extern float g_quad_packet_uv_pairs[][2] SDATA(D_L02_001B0A78);
@@ -23,7 +24,7 @@ extern unsigned int g_quad_packet_color_pair[] SDATA(D_L02_001B0B38);
 extern float g_quad_packet_extent_step __attribute__((sda));
 extern float g_quad_packet_uv_table[][2] MACRO_ADDR;
 extern float g_quad_packet_uv_table_gp[][2] SDATA(D_L02_001B0B48);
-extern char g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 
 /* Draws the actor's object group as rotating quads, then a mirrored quad and three effects per
  * visible object. Each bound of the first vertex loop is built in two steps beside its test:
@@ -51,15 +52,15 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
     probe[0] = 30.0f;
     probe[3] = 1.0f;
     *(VecQuad *)point = 0;
-    frame = IntToFloat(g_frame_l02_counter % 500);
+    frame = IntToFloat(g_level_frame_count_l02 % 500);
     point[0] = (frame * PER_SEC_SQ(6) + frame * PER_SEC_SQ(6)) * PI - PI;
     vec_copy(angles, point);
     euler_to_matrix(rotation, angles);
-    entry = g_entity_group_lists[moby->group];
+    entry = g_moby_group_lists_l02[moby->group];
     while (count < 32) {
         Moby *object;
         id = *entry;
-        object = g_moby_l02_pool + (id & 0x7FFF) * 0x100;
+        object = &g_moby_pool_start_l02[id & 0x7FFF];
         visible[count] = (object->parts_left >> 15) ^ 1;
         moby_transform_joint_point(object, 0, matrices[count]);
         transform_vector(point, probe, matrices[count]);
@@ -107,7 +108,7 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
         int vertex;
         float *geometry;
         if (!visible[object_index]) continue;
-        FastVecSub(point, g_camera_l02_position, matrices[object_index] + 12);
+        FastVecSub(point, g_camera_l02.pos, matrices[object_index] + 12);
         FastVecCross(normal, matrices[object_index], point);
         normal[3] = 1.0f;
         qcopy(identity + 12, matrices[object_index] + 12);

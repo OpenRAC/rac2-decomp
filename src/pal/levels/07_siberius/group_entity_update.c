@@ -43,8 +43,8 @@ void group_entity_update_pal(Moby *moby)
     case 1:
         if (flag_set_first_pending(moby) && moby->next_seq) anim_start_blended_pal(moby,0,0,17);
         if (vars->platform) {
-            matrix_mul_vec3(vec,vars->goal_offset,((char *)vars->platform)+0xC0);
-            FastVecAdd(vec,vec,((char *)vars->platform)+0x10);
+            matrix_mul_vec3(vec,vars->goal_offset,(vars->platform)+0xC0);
+            FastVecAdd(vec,vec,(vars->platform)+0x10);
         } else qcopy(vec,vars->goal_offset);
         entity_move_to_tracked_height_pal(moby,vec,0,1);
         break;

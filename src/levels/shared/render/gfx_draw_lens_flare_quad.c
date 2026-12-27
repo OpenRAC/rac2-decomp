@@ -7,7 +7,7 @@
 
 /* gfx_draw_billboard_quad_with_uv (src/game/render/gfx_draw_billboard_quad_with_uv.c) with an explicit facing direction: the same quad
    packet, basis and UV handling, so this unit uses the same -frac2-qcopy profile. */
-extern float g_quad_l18_corner_table[4][4];
+extern float g_billboard_corners_l18[4][4];
 
 /* Draws a quad facing DIRECTION at POSITION, then redraws it textured, with the caller's four
    UV pairs or, without them, the projected corners pushed apart by SPREAD; UVs clamp to [0, 1]. */
@@ -28,7 +28,7 @@ void gfx_draw_lens_flare_quad(Vec4 *position, Vec4 *direction, s32 opacity, floa
     FastVecAdd(&basis[3], &basis[3], &offset);
     for (i = 3; i >= 0; i--) {
         int index = 3 - i;
-        FastVecScale(packet.corners[index], g_quad_l18_corner_table[index], size);
+        FastVecScale(packet.corners[index], g_billboard_corners_l18[index], size);
         transform_vector(packet.corners[index], packet.corners[index], basis);
     }
     gfx_init_quad_packet_state(&packet, 60, 5, 128);
@@ -61,7 +61,7 @@ void gfx_draw_lens_flare_quad(Vec4 *position, Vec4 *direction, s32 opacity, floa
         }
     } else {
         for (i = 0; i < 4; i++) {
-            gfx_world_to_screen_unit((s32)packet.corners[i], &packet.uv[i][0], &packet.uv[i][1]);
+            gfx_world_to_screen_unit((s32)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (i >> 1)
                 packet.uv[i][0] -= spread;
             else

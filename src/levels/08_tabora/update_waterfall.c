@@ -9,7 +9,7 @@
 
 #define FIELD(base, T, offset) (((struct { u8 pad[offset]; T value; } *)(base))->value)
 
-extern char g_sound_state[], g_hero_position_vec[];
+extern char g_sound_state[], g_camera_eye_l08[];
 extern s16 g_waterfall_vars_short __attribute__((sda));
 extern s16 g_waterfall_frozen2_piece_param __attribute__((sda));
 extern s16 g_waterfall_frozen_piece_param __attribute__((sda));
@@ -150,7 +150,7 @@ void UpdateWaterfall(Moby *moby) {
                     vec_scale_to_length(offset, moby->rot_rows[1], math_random_float_range(g_waterfall_offset_d0_low, g_waterfall_offset_d0_high));
                     FastVecAdd(position, position, offset);
                 } else {
-                    FastVecSub(position, g_hero_position_vec, moby->position);
+                    FastVecSub(position, g_camera_eye_l08, moby->position);
                     vec_scale_to_length(position, position, 1);
                     position[2] = 0;
                     invert_rotation_matrix(inverseBasis, moby->rot_rows);

@@ -28,7 +28,7 @@ void armed_enemy_drop_held_and_reset_us2(Moby *self, int flag1, int flag2) {
         AttachManipulator(self, 3, &state->joint3_part);
         state->joint3_part.scale.f[0] = state->joint3_part.scale.f[1] = state->joint3_part.scale.f[2] = 0.0001f;
         state->joint3_part.scale_on = 1;
-        vec_random_direction((char *)vec, PER_SEC(1), PER_SEC(3));
+        vec_random_direction(vec, PER_SEC(1), PER_SEC(3));
         part_spawn_masked_debris(self, 0x20, (char *)vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     self->collision = 0;

@@ -7,14 +7,7 @@
 #include "pvars/destructible_machine.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct NotakObjectRingVars {
-    /* 0x00 */ u8 pad_00[0x120];
-    /* 0x120 */ f32 unk_120;
-    /* 0x124 */ f32 unk_124;
-    /* 0x128 */ f32 unk_128;
-} NotakObjectRingVars;
 
-extern u8 *g_group_l06_id_lists[];
 extern float g_ring_spin_speed_x __attribute__((sda));
 extern float g_ring_spin_speed_y;
 extern float g_ring_spin_speed_z;
@@ -36,17 +29,17 @@ void object_ring_spin_update_pal(Moby *moby)
     float one = 1.0f;
     int i;
 
-    *(float *)((char *)((u8 *)vars) + 0x120) = FastAddRotations(vars->unk_120[0], g_ring_spin_speed_x * step);
-    *(float *)((char *)((u8 *)vars) + 0x124) = FastAddRotations(vars->unk_120[1], g_ring_spin_speed_y * step);
+    *(float *)((char *)(vars) + 0x120) = FastAddRotations(vars->unk_120[0], g_ring_spin_speed_x * step);
+    *(float *)((char *)(vars) + 0x124) = FastAddRotations(vars->unk_120[1], g_ring_spin_speed_y * step);
     vars->unk_120[2] = FastAddRotations(vars->unk_120[2], g_ring_spin_speed_z * step);
-    euler_rotation_basis(axes, &vars->unk_120[0]);
+    euler_rotation_basis(axes, vars->unk_120);
     for (i = 7; i >= 0; i--) {
         matrix_mul_vec3(v0, point_ptr, axes);
         point_ptr += 0x10;
-        FastVecScale((char *)v0, (char *)v0, 3.0f);
-        FastVecScale((char *)v1, (char *)v0, PER_SEC(200));
-        FastVecAdd((char *)v0, (char *)v0, center);
-        FastVecAdd((char *)v1, (char *)v1, center);
+        FastVecScale(v0, v0, 3.0f);
+        FastVecScale(v1, v0, PER_SEC(200));
+        FastVecAdd(v0, v0, center);
+        FastVecAdd(v1, v1, center);
         v0[3] = one;
         v1[3] = 2.0f;
         moby_init_between_points(*(u8 **)obj_ptr, v0, v1);

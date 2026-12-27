@@ -14,7 +14,7 @@ extern u8 g_game_flag_table[];
 extern char *g_joba_menu_challenge_table[2] __attribute__((sda));
 
 
-extern WeaponRow g_weapon_l11_table[];
+extern WeaponRow g_weapon_table_l11[];
 
 extern s32 arena_get_challenge_flag_index(s32);
 extern void arena_reset_encounter(char *);
@@ -39,7 +39,7 @@ void joba_menu_select_next(Moby *moby) {
             if (i >= 0xB && flag_is_byte_set() == 0)
                 continue;
             if (i == 8) {
-                record = (WeaponRow *)&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                record = (WeaponRow *)&g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (record->level == 0)
                     continue;
             }

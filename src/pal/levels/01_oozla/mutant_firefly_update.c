@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "pvars/mutant_firefly.h"
@@ -19,8 +20,8 @@
 
 extern s32 g_firefly_random_min __attribute__((sda));
 extern s32 g_firefly_random_max __attribute__((sda));
-extern s32 g_hero_l01_control_mode __attribute__((sda));
-extern u8 *g_hit_l01_result[];
+extern s32 g_current_game_mode_l01 __attribute__((sda));
+extern CollisionHit g_collision_hit_l01;
 
 extern s32 fast_dec_word_timer(void *);
 extern void SetDeathBits_pal(u8 *, s32, s32);
@@ -151,7 +152,7 @@ void mutant_firefly_update_pal(Moby *moby)
         data->height_speed -= 0.00392f;
         moby->position[2] += 0.3f;
         if (coll_test_point(moby_pos, 0, moby, 0.3f) != 0 &&
-            (g_hit_l01_result[0] == 0 || *(s16 *)(g_hit_l01_result[0] + 0xAA) != 0x945)) {
+            ((u8 *)g_collision_hit_l01.moby == 0 || *(s16 *)((u8 *)g_collision_hit_l01.moby + 0xAA) != 0x945)) {
             if (moby->next_seq != 3) {
                 anim_start_blended_pal(moby, 3, 0, 3);
             }
@@ -283,7 +284,7 @@ void mutant_firefly_update_pal(Moby *moby)
         data->aim_target = data->far_record;
         if (data->aim.found == 0 || g_hero.state.current == HERO_STATE_RIDE ||
             g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE ||
-            g_hero_l01_control_mode == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
+            g_current_game_mode_l01 == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             data->aim.found = 0;
             if (data->unk_238 == 0) {
                 data->range = 0;
@@ -368,7 +369,7 @@ void mutant_firefly_update_pal(Moby *moby)
         is_near = coll_test_point_against_shapes(moby->position, data->shape_index, data->shape_b, data->shape_c, -1) != 0;
         if (data->aim.found == 0 || g_hero.state.current == HERO_STATE_RIDE ||
             g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE ||
-            !is_near || g_hero_l01_control_mode == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
+            !is_near || g_current_game_mode_l01 == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             if (data->unk_238 != 0) {
                 moby_release_attack_slot(moby);
                 data->wing_delay = 0;

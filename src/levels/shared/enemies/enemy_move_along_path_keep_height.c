@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
@@ -6,7 +7,7 @@
 #include "game/moby.h"
 
 
-extern char *g_path_zone_table[];
+extern LevelPath *g_paths_l12[];
 extern float g_enemy_height_limit SDATA(D_L12_001B0B14);
 extern float g_robot_guard_climb_speed SDATA(D_L12_001B0A54);
 extern char g_str_debug_ground_height[];
@@ -20,7 +21,7 @@ void enemy_move_along_path_keep_height(Moby *object)
 {
     RobotGuardVars *state = object->pvars;
     float oldHeight = object->position[2];
-    char *path = g_path_zone_table[state->path];
+    LevelPath *path = g_paths_l12[state->path];
     int flags;
     float ground;
     float probeRadius;
@@ -28,7 +29,7 @@ void enemy_move_along_path_keep_height(Moby *object)
     char *position;
 
     state->move.velocity[2] = 0;
-    flags = moby_l01_turn_toward_target(object, path + ((state->path_point << 4) + 0x10));
+    flags = moby_l01_turn_toward_target(object, &path->points[state->path_point]);
     if (object->behavior == ROBOT_GUARD_GOES_TO_POINT) {
         Moby *target = state->target;
         float angle = fast_arc_tan(target->position[0] - object->position[0],
@@ -50,7 +51,7 @@ void enemy_move_along_path_keep_height(Moby *object)
             STUB_printf(sink, heightDifference, object->uid);
         }
     }
-    targetHeight = *(float *)(path + (state->path_point << 4) + 0x18);
+    targetHeight = path->points[state->path_point].z;
     if (object->position[2] < targetHeight) {
         targetHeight -= object->position[2];
         if (targetHeight > 0.8f) {
@@ -59,7 +60,7 @@ void enemy_move_along_path_keep_height(Moby *object)
                 object->position[2] = ground;
         }
     }
-    targetHeight = *(float *)(path + (state->path_point << 4) + 0x18);
+    targetHeight = path->points[state->path_point].z;
     if (object->position[2] > targetHeight) {
         targetHeight -= object->position[2];
         if (targetHeight < -0.8f) {

@@ -6,37 +6,21 @@
 #include "game/math.h"
 #include "pvars/pop_target.h"
 
-extern int g_hero_vehicle_mode;
+extern int g_current_game_mode_l20;
 extern float g_pop_target_param_a __attribute__((sda));
 extern float g_pop_target_param_b __attribute__((sda));
-extern int g_frame_l20_counter;
+extern int g_level_frame_count_l20;
 extern void moby_reset_to_idle(char *);
 extern void moby_vanish_with_effect(char *);
 extern void path_follow_pop_on_touch(char *);
 extern void pushable_moby_update_pal(void *, void *, float, float, float, int);
-typedef struct {
-    char pad0[0x20];
-    float x20;
-    u16 x24;
-    char pad26[0x50 - 0x26];
-    char x50[0x20];
-    u32 x70;
-    char pad74[0x84 - 0x74];
-    float x84;
-    float x88;
-    char pad8C[0xA0 - 0x8C];
-    int xA0;
-    char padA4[0xA8 - 0xA4];
-    int xA8;
-    u32 xAC;
-} State;
 
 /* Update handler for moby class 4819: it sets itself up, waits quietly, and pops with an effect when the player targets it or comes close. */
 void pop_target_update_pal(Moby *moby) {
     PopTargetVars *state = moby->pvars;
     int mode;
 
-    if (g_hero_vehicle_mode == 2 && moby->state != 1) {
+    if (g_current_game_mode_l20 == 2 && moby->state != 1) {
         moby_reset_to_idle(moby);
     }
     mode = moby->state;
@@ -58,7 +42,7 @@ void pop_target_update_pal(Moby *moby) {
     if (g_hero.lock_moby == moby) {
         state->has_popped = 1;
     }
-    if (((g_frame_l20_counter & 0xF) == (((int)moby >> 8) & 0xF)
+    if (((g_level_frame_count_l20 & 0xF) == (((int)moby >> 8) & 0xF)
          && 5.0f < math_fabs(moby->position[2]
                                  - coll_probe_ground_height_below(moby->position, 0, 0.5f)))
         || (state->has_popped != 0 && fast_dec_word_timer(&state->unk_A8) != 0)) {

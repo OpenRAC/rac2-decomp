@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
@@ -17,7 +18,7 @@ typedef struct DobboTargetMarkerVars {
 } DobboTargetMarkerVars;
 
 typedef char PacketExtent[sizeof(WorldQuad) == 0x90 ? 1 : -1];
-extern float g_camera_l09_position[];
+extern CameraSystem g_camera_l09;
 /* This consumer reads four complete rows; the external owner extent stays open. */
 extern float g_quad_corner_table_alt_gp[][4] SDATA(D_L09_001B1240);
 
@@ -34,12 +35,12 @@ void target_marker_draw(Moby *object)
     position[2] += 0.01f;
     position[3] = 1.0f;
     packet.tex0 = GetEffectTextureDescriptor(11);
-    packet.tex1 = 0xFF9000000260ULL;
-    packet.alpha = 0x8000000048ULL;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.clamp = GS_CLAMP_REPEAT;
     VU1_addGSregister(GS_REG_FBA, 0);
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
-    FastVecSub(direction, g_camera_l09_position, position);
+    FastVecSub(direction, g_camera_l09.pos, position);
     distance = FastVecLength(direction);
     if (distance > 0.0f) {
         radius = state->radius;

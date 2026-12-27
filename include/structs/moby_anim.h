@@ -6,7 +6,7 @@
 struct MobyClass;
 
 /* A second animation that plays on some joints of a moby, over its own one (allocate_moby_animation_slot). There are
-   six of them, in g_moby_animation_slots. A moby has them in a list that starts at Moby.anim_slots. */
+   six of them, in g_moby_animation_slots_l03. A moby has them in a list that starts at Moby.anim_slots. */
 typedef struct MobyAnimSlot {
     s16 joints;               /* 0x00 which joints: a row of the class's joint lists */
     s16 joint_count; /* 0x02 rows of `pose`, 48 bytes each */

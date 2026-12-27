@@ -1,15 +1,17 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern float g_projectile_spawn_scale __attribute__((sda));
-extern int g_spark_particle_texture_a __attribute__((sda)), g_spark_particle_texture_b __attribute__((sda));
-extern char g_particle_spawn_template[] __attribute__((sda)) NOT_SDA;
+extern int g_sign_sparkle_color_a_l30 __attribute__((sda)), g_sign_sparkle_color_b_l30 __attribute__((sda));
+extern Vec4 g_zero_vector_l30 __attribute__((sda)) NOT_SDA;
 /* Spawns a museum projectile with a given velocity, points it along its flight direction and adds a trail of particles. */
 char *museum_projectile_spawn(Moby *owner, float *velocity, void *position, int type, float scale) {
-    Moby *moby = CreateMoby(0x11EA /* moby class 4586 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_MUSEUM_PROJECTILE);
     char *vars;
     float angle, size;
     if (moby) {
@@ -37,8 +39,8 @@ char *museum_projectile_spawn(Moby *owner, float *velocity, void *position, int 
         moby->flags |= MOBY_OWN_MATRIX;
         *(int *)(vars + 0x24) = 0;
         size = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(moby->position, 15, size * 0.3f, size, g_spark_particle_texture_a, 0, 10, g_particle_spawn_template, 0.0f, 0);
-        part_spawn_ground_effect(moby->position, 15, size * 0.04f, size * 0.4f, g_spark_particle_texture_b, 1, -10, g_particle_spawn_template, 0.0f, 0);
+        part_spawn_ground_effect(moby->position, 15, size * 0.3f, size, g_sign_sparkle_color_a_l30, 0, 10, &g_zero_vector_l30, 0.0f, 0);
+        part_spawn_ground_effect(moby->position, 15, size * 0.04f, size * 0.4f, g_sign_sparkle_color_b_l30, 1, -10, &g_zero_vector_l30, 0.0f, 0);
     }
     return moby;
 }

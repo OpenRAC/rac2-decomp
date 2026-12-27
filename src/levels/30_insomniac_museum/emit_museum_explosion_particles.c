@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -14,15 +15,15 @@ typedef struct {
 extern float g_burst_size_scale __attribute__((sda));
 extern float g_burst_l30_speed_scale __attribute__((sda));
 extern int g_burst_particle_texture __attribute__((sda));
-extern char g_particle_spawn_template[] __attribute__((sda)) NOT_SDA;
-extern unsigned char *g_particle_l30_texture_table[];
-extern unsigned char *g_particle_sprite_table[];
-extern struct { char pad[0x140]; float position[4]; } g_camera_l30_state;
+extern Vec4 g_zero_vector_l30 __attribute__((sda)) NOT_SDA;
+extern unsigned char *g_particle_texture_table_l30[];
+extern unsigned char *g_part_tex_flash_puffs_table_l30[];
+extern struct { char pad[0x140]; float position[4]; } g_camera_l30;
 extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
 extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
 extern char *part_spawn_trail_2(void *, void *, int, float);
 extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns all the particles of a museum explosion: flash, sparks, smoke, debris and a shock ring. */
 void EmitMuseumExplosionParticles(Moby *moby) {
@@ -35,33 +36,33 @@ void EmitMuseumExplosionParticles(Moby *moby) {
     {
         float burstSize, burstSpeed;
         int i;
-        char *particle;
+        Particle *particle;
         burstSize = g_burst_size_scale * state->scale * 210000.0f;
         burstSpeed = g_burst_l30_speed_scale * state->scale * 210000.0f;
-        particle = part_spawn_gravity_fade(moby->position, g_particle_spawn_template, g_burst_particle_texture, state->color | 0x7F000000, 0, 100, 0, burstSize, burstSpeed, 0.0f, 0);
-        if (particle) particle[2] = g_particle_sprite_table[0][0];
-        particle = part_spawn_gravity_fade(moby->position, g_particle_spawn_template, g_burst_particle_texture, state->color, 0, 100, 0, burstSize, burstSpeed, 0.0f, 0);
-        if (particle) particle[2] = g_particle_sprite_table[0][0];
+        particle = part_spawn_gravity_fade(moby->position, &g_zero_vector_l30, g_burst_particle_texture, state->color | 0x7F000000, 0, 100, 0, burstSize, burstSpeed, 0.0f, 0);
+        if (particle) particle->texture = g_part_tex_flash_puffs_table_l30[0][0];
+        particle = part_spawn_gravity_fade(moby->position, &g_zero_vector_l30, g_burst_particle_texture, state->color, 0, 100, 0, burstSize, burstSpeed, 0.0f, 0);
+        if (particle) particle->texture = g_part_tex_flash_puffs_table_l30[0][0];
         {
             int alpha = 0x7F000000;
             for (i = 1; i >= 0; i--) {
-                particle = part_spawn_gravity_fade(moby->position, g_particle_spawn_template, g_burst_particle_texture, state->color | alpha, 0, 127, 0, burstSize, burstSpeed, 0.0f, 0);
-                if (particle) particle[2] = g_particle_l30_texture_table[0x170/4][5];
+                particle = part_spawn_gravity_fade(moby->position, &g_zero_vector_l30, g_burst_particle_texture, state->color | alpha, 0, 127, 0, burstSize, burstSpeed, 0.0f, 0);
+                if (particle) particle->texture = g_particle_texture_table_l30[0x170/4][5];
             }
         }
         {
             int alpha = 0x7F000000;
             for (i = 1; i >= 0; i--) {
-                particle = part_spawn_gravity_fade(moby->position, g_particle_spawn_template, g_burst_particle_texture, state->color | alpha, 0, 127, 0, burstSize, burstSpeed, 0.0f, 0);
-                if (particle) particle[2] = g_particle_l30_texture_table[0x170/4][6];
+                particle = part_spawn_gravity_fade(moby->position, &g_zero_vector_l30, g_burst_particle_texture, state->color | alpha, 0, 127, 0, burstSize, burstSpeed, 0.0f, 0);
+                if (particle) particle->texture = g_particle_texture_table_l30[0x170/4][6];
             }
         }
     }
     for (i = 0; i < state->count0; i++) {
         float angle, direction, size, speed;
         int n, life;
-        char *particle;
-        angle = fast_arc_tan(g_camera_l30_state.position[0] - moby->position[0], g_camera_l30_state.position[1] - moby->position[1]);
+        Particle *particle;
+        angle = fast_arc_tan(g_camera_l30.position[0] - moby->position[0], g_camera_l30.position[1] - moby->position[1]);
         n = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
         particle_pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f)*state->scale;
@@ -78,13 +79,13 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         part_spawn_fading_drift(particle_pos,velocity,life,state->color,n,127,127,size*210000.0f,state->scale*2100.0f,0.004055556f,1);
         n *= 2;
         particle = part_spawn_fading_drift(particle_pos,velocity,life,state->color&0xFFFFFF,-n,48,48,size*1260000.0f,state->scale*4200.0f,0.004055556f,0);
-        if (particle) particle[2] = g_particle_l30_texture_table[0xD4/4][0];
+        if (particle) particle->texture = g_particle_texture_table_l30[0xD4/4][0];
     }
     for (i = 0; i < state->count1; i++) {
         float angle, direction, size, speed;
         int n, life;
         char *particle;
-        angle = fast_arc_tan(g_camera_l30_state.position[0] - moby->position[0], g_camera_l30_state.position[1] - moby->position[1]);
+        angle = fast_arc_tan(g_camera_l30.position[0] - moby->position[0], g_camera_l30.position[1] - moby->position[1]);
         n = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
         particle_pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f)*state->scale;
@@ -104,7 +105,7 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         float angle, direction, size, speed;
         int n, life;
         char *particle;
-        angle = fast_arc_tan(g_camera_l30_state.position[0] - moby->position[0], g_camera_l30_state.position[1] - moby->position[1]);
+        angle = fast_arc_tan(g_camera_l30.position[0] - moby->position[0], g_camera_l30.position[1] - moby->position[1]);
         n = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
         particle_pos[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f)*state->scale;
@@ -122,7 +123,7 @@ void EmitMuseumExplosionParticles(Moby *moby) {
     }
     for (i = 0; i < state->count4; i++) {
         float x, y;
-        char *particle;
+        Particle *particle;
         FastVecScale(particle_pos,moby->rot_rows,math_random_float_range(15.0f,20.0f)*state->scale*(1.0f/60.0f));
         x = math_random_signed_float_range(DEG_PER_SEC(900),DEG(80));
         y = math_random_signed_float_range(DEG_PER_SEC(900),DEG(80));
@@ -131,7 +132,7 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         math_build_axis_angle_quat(temp,moby->rot_rows,y);
         vec_rotate_by_quaternion(velocity,velocity,temp);
         particle = part_spawn_trail_2(moby->position,velocity,math_random_int_range(20,35),0.004055556f);
-        if (particle) *(int *)(particle+0xC) = *(int *)(particle+4) = state->color|0x7F000000;
+        if (particle) *(int *)&particle->size = particle->color = state->color|0x7F000000;
     }
     if (state->count5) {
         *(VecQuad *)velocity = 0;
@@ -139,12 +140,12 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         vec_copy(particle_pos, velocity);
         part_spawn_shockwave_ring(moby, moby->position, particle_pos, 16, (unsigned char)state->color, (unsigned char)(state->color>>8), (unsigned char)(state->color>>16), 45, state->scale*3.5f);
     }
-    SpawnExplosionEffects(moby,g_particle_spawn_template,moby->position,0.0f,0.0f,0,0,0,0.0f,0.0f,9.0f,0.0f,-1,state->scale*20.0f,0,0,-1,0,0x810001);
+    SpawnExplosionEffects(moby,&g_zero_vector_l30,moby->position,0.0f,0.0f,0,0,0,0.0f,0.0f,9.0f,0.0f,-1,state->scale*20.0f,0,0,-1,0,0x810001);
     sign = 1;
-    angle = fast_arc_tan(g_camera_l30_state.position[0] - moby->position[0], g_camera_l30_state.position[1] - moby->position[1]);
+    angle = fast_arc_tan(g_camera_l30.position[0] - moby->position[0], g_camera_l30.position[1] - moby->position[1]);
     for (i = 0; i < state->count3; i++) {
         float size, x, y;
-        char *particle;
+        Particle *particle;
         particle_pos[0] = moby->position[0] + math_random_signed_float_range(0.0f,1.0f)*state->scale;
         sign = -sign;
         particle_pos[1] = moby->position[1] + math_random_signed_float_range(0.0f,1.0f)*state->scale;
@@ -155,13 +156,13 @@ void EmitMuseumExplosionParticles(Moby *moby) {
         vec_build_spherical_offset(velocity,size,FastAddRotations(angle,y),x);
         particle = SpawnSpinningSparkParticle(particle_pos,0.0f,1.0f,1.01f,sign,velocity,state->scale*315000.0f,state->color|0x7F0000,0);
         if (particle) {
-            char *sub = particle + 0x20;
-            *(short *)(particle+0xA) = math_random_int_range(40,70);
-            particle[9] = FloatToInt(4.0f)+64;
+            char *sub = particle->data;
+            particle->timer = math_random_int_range(40,70);
+            particle->draw_range = FloatToInt(4.0f)+64;
             *(int *)(sub+4) = 3;
             *(float *)(sub+0x1C) = IntToFloat(math_random_int_range(1,10));
             sub[0xA] = 64;
-            sub[0xB] = particle[10];
+            sub[0xB] = *(char *)&particle->timer;
         }
     }
 }

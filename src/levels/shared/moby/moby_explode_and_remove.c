@@ -10,7 +10,7 @@
 extern void mat_get_euler_angles(void *source, void *angles);
 
 
-extern int g_tether_lock_active __attribute__((sda));
+extern int g_spherical_world_l02 __attribute__((sda));
 extern unsigned char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void vec_transform_and_set_height(char *, void *, void *, void *, float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
@@ -36,7 +36,7 @@ void moby_l02_explode_and_remove(Moby *object)
     FastVecSub(&impulse, origin, g_hero.motion.pos);
     vec_transform_and_set_height(object, &impulse, &impulse, 0, 0.0f);
     vec_scale_to_length(&impulse, &impulse, PER_SEC(6));
-    if (g_tether_lock_active)
+    if (g_spherical_world_l02)
         colour = math_random_int_below(255);
     else
         colour = 255;

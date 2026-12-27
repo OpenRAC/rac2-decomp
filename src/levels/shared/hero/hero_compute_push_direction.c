@@ -3,7 +3,6 @@
 #include "structs/vector.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-typedef int V4 __attribute__((mode(TI)));
 
 
 /* Works out the direction the hero is pushed in from an angle and the hero speed, and saves it. */
@@ -22,9 +21,9 @@ void hero_compute_push_direction(float angle)
         direction[1] = FastSin(0.0f) * length;
         direction[2] = 0.0f;
         transform_vector(direction, direction, &g_hero);
-        *(V4 *)&result = *(V4 *)direction;
+        vec_copy(&result, direction);
     } else {
         vec_build_spherical_offset(&result, length, useAngle, g_hero.ground_pitch);
     }
-    *(V4 *)g_hero.motion.velocity = *(V4 *)&result;
+    vec_copy(g_hero.motion.velocity, &result);
 }

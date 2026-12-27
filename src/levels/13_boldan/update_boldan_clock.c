@@ -7,7 +7,7 @@
 #include "pvars/boldan_clock.h"
 extern int sceCdReadClock(void *);
 extern void clock_to_local_time(u8 *);
-extern Moby *g_object_table_base NOT_SDA;
+extern Moby *g_moby_pool_start_l13 NOT_SDA;
 extern u8 *g_object_table_base_gp SDATA(D_L13_001B291C);
 /* Initialize the clock from the console RTC, then advance its hands and hourly sound.
  * The GP view and ordinary view refer to the same moby-array pointer.
@@ -64,7 +64,7 @@ void UpdateBoldanClock(Moby *moby) {
         if(hour_value>12.0f) hour_value-=12.0f;
         hour12=FloatToInt(hour_value);
         if(hour12==0 || hour12==2 || hour12==4 || hour12==6 || hour12==8 || hour12==10 || hour12==12) {
-            Moby *a=&g_object_table_base[vars->even_hour_moby];
+            Moby *a=&g_moby_pool_start_l13[vars->even_hour_moby];
             int collision;
 
             a->flags=(a->flags&0xFFBE)|0x1000;
@@ -72,7 +72,7 @@ void UpdateBoldanClock(Moby *moby) {
             a->flags&=0xFFFD;
             a->collision=collision;
         } else {
-            Moby *a=&g_object_table_base[vars->even_hour_moby];
+            Moby *a=&g_moby_pool_start_l13[vars->even_hour_moby];
             a->collision=0; a->flags=(a->flags&0xEFFF)|0x43;
         }
         if(hour==3) {

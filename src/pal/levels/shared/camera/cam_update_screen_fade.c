@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/view_params.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -16,16 +17,16 @@ extern int g_screen_fade_timer __attribute__((sda));
 extern int g_screen_fade_duration __attribute__((sda));
 extern float g_screen_l00_fade_scale __attribute__((sda));
 
-extern unsigned char g_fog_color_r[] MACRO_ADDR;
-extern unsigned char g_fog_color_g[] MACRO_ADDR;
-extern unsigned char g_fog_color_b[] MACRO_ADDR;
+extern unsigned char g_fog_color_red_l00[] MACRO_ADDR;
+extern unsigned char g_fog_color_green_l00[] MACRO_ADDR;
+extern unsigned char g_fog_color_blue_l00[] MACRO_ADDR;
 extern float g_screen_l00_fade_scale_2[] MACRO_ADDR;
-extern float g_fog_near[] MACRO_ADDR;
-extern float g_fog_far[] MACRO_ADDR;
-extern float g_fog_near_intensity[] MACRO_ADDR;
-extern float g_fog_far_intensity[] MACRO_ADDR;
+extern float g_fog_near_l00[] MACRO_ADDR;
+extern float g_fog_far_l00[] MACRO_ADDR;
+extern float g_fog_near_intensity_l00[] MACRO_ADDR;
+extern float g_fog_far_intensity_l00[] MACRO_ADDR;
 
-extern HudFloatParams g_hud_float_params;
+extern ViewParams g_view_params_l00;
 
 /* Fades the fog colour and distances toward white while the screen fade timer runs (PAL: 50 Hz duration). */
 void cam_update_screen_fade_pal(void)
@@ -37,16 +38,16 @@ void cam_update_screen_fade_pal(void)
     }
     fast_dec_word_timer(&g_screen_fade_timer);
     ratio = IntToFloat(g_screen_fade_timer) / IntToFloat(PAL_FRAMES(g_screen_fade_duration));
-    g_hud_float_params.fog_color_r =
-        FloatToInt(IntToFloat(g_fog_color_r[0]) + (255.0f - IntToFloat(g_fog_color_r[0])) * ratio);
-    g_hud_float_params.fog_color_g =
-        FloatToInt(IntToFloat(g_fog_color_g[0]) + (255.0f - IntToFloat(g_fog_color_g[0])) * ratio);
-    g_hud_float_params.fog_color_b =
-        FloatToInt(IntToFloat(g_fog_color_b[0]) + (255.0f - IntToFloat(g_fog_color_b[0])) * ratio);
-    g_hud_float_params.fog_near = g_fog_near[0] + -g_fog_near[0] * ratio;
-    g_hud_float_params.fog_far =
-        g_fog_far[0] + (g_screen_l00_fade_scale_2[0] * (g_screen_l00_fade_scale * 1024.0f) - g_fog_far[0]) * ratio;
-    g_hud_float_params.fog_near_intensity = g_fog_near_intensity[0] + (255.0f - g_fog_near_intensity[0]) * ratio;
-    g_hud_float_params.fog_far_intensity = g_fog_far_intensity[0] + (100.0f - g_fog_far_intensity[0]) * ratio;
+    g_view_params_l00.fog_r =
+        FloatToInt(IntToFloat(g_fog_color_red_l00[0]) + (255.0f - IntToFloat(g_fog_color_red_l00[0])) * ratio);
+    g_view_params_l00.fog_g =
+        FloatToInt(IntToFloat(g_fog_color_green_l00[0]) + (255.0f - IntToFloat(g_fog_color_green_l00[0])) * ratio);
+    g_view_params_l00.fog_b =
+        FloatToInt(IntToFloat(g_fog_color_blue_l00[0]) + (255.0f - IntToFloat(g_fog_color_blue_l00[0])) * ratio);
+    g_view_params_l00.fog_near = g_fog_near_l00[0] + -g_fog_near_l00[0] * ratio;
+    g_view_params_l00.fog_far =
+        g_fog_far_l00[0] + (g_screen_l00_fade_scale_2[0] * (g_screen_l00_fade_scale * 1024.0f) - g_fog_far_l00[0]) * ratio;
+    g_view_params_l00.fog_near_value = g_fog_near_intensity_l00[0] + (255.0f - g_fog_near_intensity_l00[0]) * ratio;
+    g_view_params_l00.fog_far_value = g_fog_far_intensity_l00[0] + (100.0f - g_fog_far_intensity_l00[0]) * ratio;
     UpdateViewContext();
 }

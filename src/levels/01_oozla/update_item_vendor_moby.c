@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "enums/cheat.h"
@@ -21,10 +23,10 @@ extern u8 g_removal_trigger_flag[] MACRO_ADDR;
 extern u8 g_cheats[] MACRO_ADDR;
 extern PlayerBolts g_player_bolts MACRO_ADDR;
 extern u8 g_level_flag_byte;
-extern WeaponRow g_weapon_l01_table[];
-extern u8 g_cutscene_vars[];
-extern u8 *g_swamp_patrol_positions[] MACRO_ADDR;
-extern s32 g_hero_l01_control_mode MACRO_ADDR;
+extern WeaponRow g_weapon_table_l01[];
+extern RequestQueue g_request_queue_l01;
+extern Cuboid *g_cuboids_l01[] MACRO_ADDR;
+extern s32 g_current_game_mode_l01 MACRO_ADDR;
 
 /* The word at 0x001B22A8 follows the halfwords this level reads at 0x001B22A0/2/4. Retail keeps
    its store out of every delay slot: only a symbol-plus-offset operand does that, because the
@@ -32,7 +34,7 @@ extern s32 g_hero_l01_control_mode MACRO_ADDR;
 extern struct {
     s16 f0, f2, f4, pad6;
     s32 busy;
-} g_cutscene_trigger_state MACRO_ADDR;
+} D_L01_001B22A0 MACRO_ADDR;
 
 extern void cutscene_scale_joint_of_class(void *, s32, s32, f32);
 
@@ -54,7 +56,7 @@ void UpdateItemVendorMoby(Moby *moby)
     f32 delta[4] __attribute__((aligned(16)));
     u8 *state = moby->pvars;
     Moby *child;
-    u8 *record;
+    Cuboid *record;
     f32 turnRate, angle, yaw, pitch;
     s32 active;
     u64 flag;
@@ -66,7 +68,7 @@ void UpdateItemVendorMoby(Moby *moby)
             goto remove_self;
         flag = g_level_flag_byte;
         if (flag >> 7) {
-            if (g_player_bolts.bolts < (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price)
+            if (g_player_bolts.bolts < (&g_weapon_table_l01[g_item_slot_to_record[0x2E]])->price)
                 moby_set_state(moby, 3, -1);
             else
                 moby_set_state(moby, 4, -1);
@@ -85,78 +87,78 @@ void UpdateItemVendorMoby(Moby *moby)
         }
         break;
     case 1:
-        if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x120)) && req_push_queue(g_cutscene_vars, 0x27)) {
+        if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x120)) && req_push_queue(&g_request_queue_l01, 0x27)) {
             level_apply_index_for_key(moby);
-            req_launch_queued(g_cutscene_vars);
+            req_launch_queued(&g_request_queue_l01);
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        g_cutscene_trigger_state.busy = 1;
-        if (g_hero_l01_control_mode == 2) {
+        g_weapon_wheel_slot_six_l01.busy = 1;
+        if (g_current_game_mode_l01 == 2) {
             moby->in_view = 0;
             moby->flags |= 1;
-            if (g_hero_l01_control_mode == 2) {
+            if (g_current_game_mode_l01 == 2) {
                 *(u16 *)(STATE_CHILD + 0x34) |= 1;
                 STATE_CHILD[0x31] = 0;
             }
         }
         if (!game_is_either_mode_two()) {
-            g_cutscene_trigger_state.busy = 0;
-            record = g_swamp_patrol_positions[0] + (*(s32 *)(state + 0x120) << 7);
-            hero_reset_position_and_direction(record + 0x30, record + 0x70, 0, 1);
+            g_weapon_wheel_slot_six_l01.busy = 0;
+            record = &g_cuboids_l01[0][*(s32 *)(state + 0x120)];
+            hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
             *(u16 *)(STATE_CHILD + 0x34) &= 0xFFFE;
             STATE_CHILD[0x31] = 1;
-            if (g_player_bolts.bolts < (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price)
+            if (g_player_bolts.bolts < (&g_weapon_table_l01[g_item_slot_to_record[0x2E]])->price)
                 moby_set_state(moby, 3, -1);
             else
                 moby_set_state(moby, 4, -1);
         }
         break;
     case 3:
-        if ((&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price < g_player_bolts.bolts) {
+        if ((&g_weapon_table_l01[g_item_slot_to_record[0x2E]])->price < g_player_bolts.bolts) {
             moby_set_state(moby, 4, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27AE, (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price, -1);
+            text_print_localized_formatted(0x27AE, (&g_weapon_table_l01[g_item_slot_to_record[0x2E]])->price, -1);
             level_apply_index_for_key(moby);
         }
         break;
     case 4:
-        if (g_player_bolts.bolts < (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price) {
+        if (g_player_bolts.bolts < (&g_weapon_table_l01[g_item_slot_to_record[0x2E]])->price) {
             module_call_table_handler(180);
             moby_set_state(moby, 3, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27AC, (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price, -1);
+            text_print_localized_formatted(0x27AC, (&g_weapon_table_l01[g_item_slot_to_record[0x2E]])->price, -1);
             level_apply_index_for_key(moby);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_cutscene_vars, 40)) {
-                req_launch_queued(g_cutscene_vars);
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l01, 40)) {
+                req_launch_queued(&g_request_queue_l01);
                 moby_set_state(moby, 5, -1);
             }
         }
         break;
     case 5:
-        g_cutscene_trigger_state.busy = 1;
-        if (g_hero_l01_control_mode == 2) {
+        g_weapon_wheel_slot_six_l01.busy = 1;
+        if (g_current_game_mode_l01 == 2) {
             moby->in_view = 0;
             moby->flags |= 1;
-            if (g_hero_l01_control_mode == 2) {
+            if (g_current_game_mode_l01 == 2) {
                 *(u16 *)(STATE_CHILD + 0x34) |= 1;
                 STATE_CHILD[0x31] = 0;
             }
         }
         if (!game_is_either_mode_two()) {
-            g_cutscene_trigger_state.busy = 0;
+            g_weapon_wheel_slot_six_l01.busy = 0;
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
             *(u16 *)(STATE_CHILD + 0x34) &= 0xFFFE;
             STATE_CHILD[0x31] = 1;
             moby_set_byte_on_group(moby->group, 1);
             if (!g_removal_trigger_flag[0]) {
-                g_player_bolts.bolts = g_player_bolts.bolts - (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price;
+                g_player_bolts.bolts = g_player_bolts.bolts - (&g_weapon_table_l01[g_item_slot_to_record[0x2E]])->price;
                 module_call_table_handler(180);
                 help_unlock_entry(46);
                 moby_handle_request_slot_state(46);

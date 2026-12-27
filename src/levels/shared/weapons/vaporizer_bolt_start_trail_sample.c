@@ -25,7 +25,7 @@ typedef struct {
     short id;           /* 0x1A */
 } Source;
 
-extern int g_hero_locked_flag MACRO_ADDR;
+extern int g_spherical_world_l00 MACRO_ADDR;
 extern short g_vaporizer_trail_sample_count __attribute__((sda));
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
@@ -47,7 +47,7 @@ void vaporizer_bolt_start_trail_sample(Moby *self)
     dir.q = 0;
     dir.f[2] = 1.0f;
     dir.f[3] = 1.0f;
-    if (g_hero_locked_flag) gravity_get_up_direction(self->position, &dir, 1);
+    if (g_spherical_world_l00) gravity_get_up_direction(self->position, &dir, 1);
     FastVecCross(&tmp, &m, &dir);
     vec_scale_to_length(&tmp, &tmp, 1.0f);
     FastVecCross(&slots[source->index].d, &tmp, &m);

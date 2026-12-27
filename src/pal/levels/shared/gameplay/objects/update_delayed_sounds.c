@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/moby.h"
@@ -42,49 +43,36 @@ void UpdateDelayedSounds_pal(void)
 }
 
 
-extern int g_hero_ledge_move_flag;
+extern CameraSystem g_camera_l00;
 extern void cancel_hero_item_animation_pal(void);
 extern s32 hero_l00_set_move_state_pal(int a0, int a1);
 extern void anim_start_object_at_frame(int a0, int a1);
 extern void tracked_moby_set_state_pal(int a0, int a1);
 extern void global_object_start_pal(void *a, int b);
 extern void level_apply_nearest_env_preset(void *p);
-typedef struct {
-    u8 pad000[0x34E];
-    short h34E;
-    u8 pad350[0x3A0 - 0x350];
-    int i3A0;
-    int flags3A4;
-    u8 pad3a8[0x2290 - 0x3A8];
-    char *object;
-    u8 pad2294[0x229C - 0x2294];
-    int i229C;
-    u8 pad22a0[0x24EF - 0x22A0];
-    u8 b24EF;
-} ResidentState_9D60;
 
 /* Reset the hero position and direction, the resident movement state and the related level objects. */
 void hero_reset_position_and_direction_pal(void *position, void *direction, int sound, int refresh)
 {
-    ResidentState_9D60 *res;
+    Hero *res;
     char *hero = &g_hero.motion;
 
     qcopy(hero, position);
-    res = (ResidentState_9D60 *)(hero - 0x80);
-    qcopy(res->object + 0x10, position);
+    res = (Hero *)(hero - 0x80);
+    qcopy(((char *)res->moby) + 0x10, position);
     qcopy(hero + 0x10, direction);
 
     euler_to_matrix(res, hero + 0x10);
-    euler_rotation_basis(res->object + 0xC0, hero + 0x10);
+    euler_rotation_basis(((char *)res->moby) + 0xC0, hero + 0x10);
     hero_reset_speeds_and_vectors();
     moby_trail_end(hero + 0x1860);
     moby_trail_end(hero + 0x19B0);
 
-    res->flags3A4 &= ~1;
-    res->flags3A4 &= ~2;
-    res->h34E = 1;
-    res->i3A0 = 0;
-    res->b24EF = 0;
+    res->attach_flags &= ~1;
+    res->attach_flags &= ~2;
+    res->air_frames = 1;
+    res->platform_moby = 0;
+    res->hover_active = 0;
 
     cancel_hero_item_animation_pal();
     attachment_reset_all();
@@ -92,12 +80,12 @@ void hero_reset_position_and_direction_pal(void *position, void *direction, int 
     if (sound != -1)
         hero_l00_set_move_state_pal(sound, 2);
 
-    anim_start_object_at_frame(*(u8 *)(res->object + 0x43), *(u8 *)(res->object + 0x41));
+    anim_start_object_at_frame(*(u8 *)(((char *)res->moby) + 0x43), *(u8 *)(((char *)res->moby) + 0x41));
 
-    if (res->i229C == 0x11)
-        g_hero_ledge_move_flag = 1;
+    if (res->state.control_mode == 0x11)
+        g_camera_l00.in_water = 1;
     else
-        g_hero_ledge_move_flag = 0;
+        g_camera_l00.in_water = 0;
 
     hero_l00_update_ground_contact();
 

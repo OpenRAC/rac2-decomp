@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -39,21 +40,21 @@ void level_l00_clear_counter_list_2(void) {
     g_counter_list_count_b = 0;
 }
 
-extern int g_input_block_flag;
+extern int g_notice_owner_l00;
 extern int D_L00_001A8FB4_1 __attribute__((sda));
-extern int g_hit_streak_state;
+extern int g_notice_style_l00;
 extern int g_hit_streak_hud_slot;
 extern int D_L00_001B2084_1 __attribute__((sda));
 extern void level_l00_call_module_handler_9(void);
 
 /* If the value matches the current one, resets that state and releases the resource, returning 1. */
 int level_release_matching_resource(int value) {
-    if (g_input_block_flag != value)
+    if (g_notice_owner_l00 != value)
         return 0;
     if (g_hit_streak_hud_slot == -1)
         return 0;
 
-    g_hit_streak_state = 0;
+    g_notice_style_l00 = 0;
     D_L00_001A8FB4_1 = 0;
     level_l00_call_module_handler_9();
     hud_close_element_by_key(D_L00_001B2084_1);
@@ -61,7 +62,7 @@ int level_release_matching_resource(int value) {
     return 1;
 }
 
-extern unsigned char *g_collision_cylinder_table;
+extern Cuboid *g_cylinders;
 
 
 /* A box of the level (level_cuboids), or a place with a direction. */
@@ -83,7 +84,7 @@ int coll_point_inside_record_volume(void *pos, int number) {
     if (number < 0) {
         return 0;
     }
-    shape = g_collision_cylinder_table + number * sizeof(LevelCuboid);
+    shape = (u8 *)g_cylinders + number * sizeof(LevelCuboid);
     FastVecSub(&offset, pos, &shape->pos);
     offset.w = 0;
     matrix_mul_vec3(&in_shape, &offset, shape->inverse);
@@ -96,8 +97,8 @@ int coll_point_inside_record_volume(void *pos, int number) {
 }
 
 extern void moby_transform_joint_point(void *, int, void *);
-extern char *g_moby_array_base;
-extern char *g_tie_matrix_table;
+extern Moby *g_moby_pool_start_l00;
+extern char *g_tie_matrix_table_l00;
 extern char *g_shrub_matrix_table;
 typedef struct {
     char transform[48];
@@ -108,7 +109,7 @@ typedef struct {
     unsigned char end, joint, type, copy_matrix, period, phase;
 } AttachedTransformEntry;
 extern void refresh_moby_spatial_bounds(void *);
-extern int g_frame_l00_counter __attribute__((sda));
+extern int g_level_frame_count_l00 __attribute__((sda));
 extern char *g_shrub_table;
 extern char *g_shrub_l00_class_table[];
 /* Moves linked objects, lights and similar items to follow an object using a list of attachment entries. */
@@ -134,12 +135,12 @@ void moby_update_attached_transforms(Moby *parent, AttachedTransformEntry *entri
         switch (entries[i].type) {
         case 0:
             matrix_mul_vec3(temp, entries[i].position, matrix);
-            FastVecAdd(g_moby_array_base + entries[i].index * 256 + 0x10, matrix + 48, temp);
-            if (entries[i].offset) FastVecAdd(g_moby_array_base + entries[i].index * 256 + 0x10, g_moby_array_base + entries[i].index * 256 + 0x10, (char *)entries[i].offset + 0x10);
+            FastVecAdd(g_moby_pool_start_l00[entries[i].index].position, matrix + 48, temp);
+            if (entries[i].offset) FastVecAdd(g_moby_pool_start_l00[entries[i].index].position, g_moby_pool_start_l00[entries[i].index].position, (char *)entries[i].offset + 0x10);
             break;
         case 1:
             matrix_mul_vec3(temp, entries[i].position, matrix);
-            vec_copy_helper_b(g_tie_matrix_table + entries[i].index * 64 + 0x30, matrix + 48, temp);
+            vec_copy_helper_b(g_tie_matrix_table_l00 + entries[i].index * 64 + 0x30, matrix + 48, temp);
             break;
         case 2:
             matrix_mul_vec3(temp, entries[i].position, matrix);
@@ -148,23 +149,23 @@ void moby_update_attached_transforms(Moby *parent, AttachedTransformEntry *entri
         }
         switch (entries[i].type) {
         case 0: {
-            char *item;
-            item = g_moby_array_base + entries[i].index * 256;
-            if (!*(int *)(item + 0x24)) euler_rotation_basis(item + 0xC0, item + 0xF0);
-            multiply_matrix3x3(item + 0xC0, matrix, &entries[i]);
+            Moby *item;
+            item = &g_moby_pool_start_l00[entries[i].index];
+            if (!(int)item->pclass) euler_rotation_basis(item->rot_rows[0], item->rot);
+            multiply_matrix3x3(item->rot_rows[0], matrix, &entries[i]);
             if (entries[i].offset) {
                 euler_rotation_basis(temp + 16, entries[i].offset);
-                multiply_matrix3x3(item + 0xC0, item + 0xC0, temp + 16);
+                multiply_matrix3x3(item->rot_rows[0], item->rot_rows[0], temp + 16);
             }
-            if (!*(int *)(item + 0x24)) {
-                copy_matrix_rotation(rotation, item + 0xC0);
-                mat_get_euler_angles(rotation, item + 0xF0);
+            if (!(int)item->pclass) {
+                copy_matrix_rotation(rotation, item->rot_rows[0]);
+                mat_get_euler_angles(rotation, item->rot);
             }
             break;
         }
         case 1: {
             char *item;
-            item = g_tie_matrix_table + entries[i].index * 64;
+            item = g_tie_matrix_table_l00 + entries[i].index * 64;
             multiply_matrix3x3(item, matrix, &entries[i]);
             if (entries[i].offset) {
                 euler_rotation_basis(temp + 16, entries[i].offset);
@@ -179,7 +180,7 @@ void moby_update_attached_transforms(Moby *parent, AttachedTransformEntry *entri
         switch (entries[i].type) {
         case 0: {
             typedef struct { char p[0x24]; int f; char q[256-0x28]; } M;
-            if (((M *)g_moby_array_base)[entries[i].index].f) refresh_moby_spatial_bounds(&((M *)g_moby_array_base)[entries[i].index]);
+            if (((M *)g_moby_pool_start_l00)[entries[i].index].f) refresh_moby_spatial_bounds(&((M *)g_moby_pool_start_l00)[entries[i].index]);
             break;
         }
         case 1:
@@ -188,7 +189,7 @@ void moby_update_attached_transforms(Moby *parent, AttachedTransformEntry *entri
             /* A period of 0 is always active and 255 never; otherwise the tie is active on one
                frame out of each period. */
             else if (entries[i].period != 255) {
-                if (g_frame_l00_counter % entries[i].period == entries[i].phase) active = 1;
+                if (g_level_frame_count_l00 % entries[i].period == entries[i].phase) active = 1;
             }
             gfx_setup_scale_record(entries[i].index, active);
             break;

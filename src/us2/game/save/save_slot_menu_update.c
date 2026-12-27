@@ -12,7 +12,6 @@
 /* save_slot_menu_update_us2, the USA v2.00 copy of save_slot_menu_update, at -G32 like v1.01's unit. The same C, where the
    word g_map_state_flag becomes the accessors pending_request_get_us2/68 (one extra saved register), the back test also
    needs g_menu_panel_flag clear, the field offset is 0x3CEA0 and the delay 0x2C92. */
-typedef struct { char p00[0x14]; char *owner; int value; char p1c[0xC4]; char *screen; int fe4; char pe8[0x4C]; int fallback; int busy; int delay; char p140[0x24]; int ready; } MenuRoot;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
 
 extern PadState g_pad_state;
@@ -96,7 +95,7 @@ int save_slot_menu_update_us2(SaveMenu *menu)
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)(s32)g_menu_system.current, 0);
         else {
-            int value = ((int)g_menu_system.current->back);
+            MenuPage *value = ((int)g_menu_system.current->back);
             int status;
             if (value != 0)
                 g_menu_system.next = value;
@@ -132,7 +131,7 @@ done:
             snd_play_from_global_bank(4, 0, 0);
             if (g_memcard_state.card[0].slots[menu->cursor].level != -1) {
                 g_menu_system.question = 0;
-                g_menu_system.next = (int)&g_page_save_question;
+                g_menu_system.next = &g_page_save_question;
                 g_save_menu_cursor[0] = menu->cursor;
             } else
                 menu->stage = 1;

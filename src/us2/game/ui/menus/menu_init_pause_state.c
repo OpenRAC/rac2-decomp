@@ -21,27 +21,6 @@ extern int mode_get_global_value_a_us2(void);
 extern void ConfigureMenuChoiceList_us2(void);
 extern void menu_update_unlock_entries_us2(void);
 
-typedef struct {
-    int f0, pad4, f8;
-    char padC[0x10];
-    int f1C, f20;
-    char pad24[0xB7];
-    char byteDB;
-    char padDC[0xC];
-    int fE8;
-    char padEC[0x18];
-    unsigned int f104;
-    int f108;
-    char pad10C[0x14];
-    int f120;
-    char pad124[0x20];
-    int f144, f148, f14C, f150;
-    char pad154[0x6C];
-    int f1C0, f1C4, f1C8;
-    char pad1CC[0x28];
-    int f1F4;
-} State;
-
 /* Sets up the pause menu state when the menu opens, including its screen links and starting values (USA v2.00). */
 void menu_init_pause_state_us2(int mode)
 {

@@ -9,15 +9,15 @@
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-extern u16 *g_moby_l12_group_lists[];
+extern u16 *g_moby_group_lists_l12[];
 
-extern u8 *D_L12_001B2E9C_base[3] __asm__("D_L12_001B2E9C") __attribute__((sda));
+extern u8 *g_moby_pool_start_l12[3] __attribute__((sda));
 
-extern s32 g_moby_l12_group_count;
+extern s32 g_moby_group_count_l12;
 
-extern u16 D_L12_001B1840_h __asm__("D_L12_001B1840") __attribute__((sda));
+extern u16 g_guard_cooldown_max __attribute__((sda));
 
-extern u8 *g_path_zone_table[];
+extern u8 *g_paths_l12[];
 
 /* Hands the object's path state to the nearest eligible entity of its group. */
 void path_hand_state_to_nearest(Moby *moby)
@@ -32,14 +32,14 @@ void path_hand_state_to_nearest(Moby *moby)
     f32 distance;
 
     if (state->woken_path != -1) {
-        vec_copy(origin, g_path_zone_table[state->woken_path] + 0x10);
+        vec_copy(origin, g_paths_l12[state->woken_path] + 0x10);
         bestEntity = 0;
         bestDistance = 100000.0f;
-        for (entry = g_moby_l12_group_lists[moby->group];
-             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_l12_group_count && entry != 0 &&
-             ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_l12_group_lists[moby->group]);
+        for (entry = g_moby_group_lists_l12[moby->group];
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l12 && entry != 0 &&
+             ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l12[moby->group]);
              entry++) {
-            entity = D_L12_001B2E9C_base[0] + ((*entry & 0x7FFF) << 8);
+            entity = g_moby_pool_start_l12[0] + ((*entry & 0x7FFF) << 8);
             if (entity == 0)
                 break;
             entityState = entity->pvars;
@@ -61,7 +61,7 @@ void path_hand_state_to_nearest(Moby *moby)
             target->woken_path = state->woken_path;
             target->sleep_area = state->sleep_area;
             target->awake_area = state->awake_area;
-            target->alert_timer = D_L12_001B1840_h;
+            target->alert_timer = g_guard_cooldown_max;
             target->path = state->woken_path;
             target->was_woken = 1;
             target->wake_flags = 2;

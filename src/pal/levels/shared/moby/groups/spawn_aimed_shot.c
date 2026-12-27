@@ -7,6 +7,7 @@
 #include "game/save.h"
 
 
+#include "moby_classes.h"
 #include "pvars/lancer.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -46,7 +47,7 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
     float speed;
     int count, owner_index, owner_kind;
 
-    object = CreateMoby(0xC89);
+    object = CreateMoby(MOBY_CLASS_HOMING_SHOT_2);
     if (object) {
         ((unsigned char *)object)[0x30] = 255;
         object->flags = MOBY_OWN_MATRIX;
@@ -55,7 +56,7 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
         object->parent = owner;
         object->state = 0;
         state = object->pvars;
-        speed = (&g_weapon_l00_table[((unsigned char *)g_projectile_weapon_info)[0x16]])->shot_speed * PAL_SPEED(PER_SEC(1));
+        speed = (&g_weapon_table_l00[((unsigned char *)g_projectile_weapon_info)[0x16]])->shot_speed * PAL_SPEED(PER_SEC(1));
         if (g_hero.item_near_wall == 1) {
             vec_scale_to_length(state->velocity, owner->rot_rows[1], -speed);
             *(VecQuad *)object->position = *origin;

@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/movie.h"
 #include "structs/mpeg.h"
 #include "structs.h"
 #include "game/gameplay.h"
 
-extern long r1_func_0012AC80(int arg0, int arg1);
+extern long mpeg_make_stream_id(int arg0, int arg1);
 
 typedef struct {
     long key;
@@ -16,12 +17,12 @@ typedef struct {
 
 typedef struct { char pad[8]; long extra; } Tbl16;
 
-extern Tbl16 r1_D_00132FD8[];
+extern Tbl16 mpeg_stream_type_keys[];
 
 
-extern int r1_func_0012AB60(void *arg0, int arg1);
+extern int mpeg_get_bits_from_stream(void *arg0, int arg1);
 
-extern void r1_func_0012ABB0(void *arg0);
+extern int mpeg_get_bit_from_stream(void *arg0);
 
 extern int mpeg_skip_system_header();
 
@@ -29,11 +30,11 @@ typedef struct TypeEntry {
     u64 id;
     u64 type;
 } TypeEntry;
-extern TypeEntry r1_D_00132FD8_12AC80[] __asm__("r1_D_00132FD8");
+extern TypeEntry mpeg_stream_type_keys_12AC80[] __asm__("D_00137F78");
 
 /* rac1-decomp src/core/0012AC80.c: func_0012EAA0 */
 /* _type2id (libmpeg): for a type below 10, the 64-bit stream key
-   r1_D_00132FD8[type].id with value shifted into the field its mask selects
+   mpeg_stream_type_keys[type].id with value shifted into the field its mask selects
    (0, 24 or 32 bits up); 0 for any other type.
    Adapted from Lombyte's project (GPL-3.0): src/sdk/library/type2id.c, _type2id. */
 long mpeg_make_stream_id(int id, int value) {
@@ -41,7 +42,7 @@ long mpeg_make_stream_id(int id, int value) {
     s32 shift = 0;
 
     if ((u32)id < 10) {
-        switch (r1_D_00132FD8_12AC80[id].type) {
+        switch (mpeg_stream_type_keys_12AC80[id].type) {
         case 0xFFFFFFFFFF:
             shift = 0;
             break;
@@ -52,7 +53,7 @@ long mpeg_make_stream_id(int id, int value) {
             shift = 32;
             break;
         }
-        result = r1_D_00132FD8_12AC80[id].id | ((u64)value << shift);
+        result = mpeg_stream_type_keys_12AC80[id].id | ((u64)value << shift);
     }
     return result;
 }
@@ -81,11 +82,8 @@ typedef struct {
     PesHdr pes;
 } PssHdr;
 typedef s32 (*sceMpegCallback)(void *mp, sceMpegCbData *cbstr, void *data);
-extern void r1_func_0012AA70(SysBit *bs, u8 *start, u8 *bufstart, s32 bufsize);
-extern s32 r1_func_0012AAA8_2AD10(SysBit *bs, s32 n) __asm__("r1_func_0012AAA8");
-extern u8 *r1_func_0012AC50(SysBit *bs, s32 pos);
-extern s32 r1_func_0012B100_2AD10(SysBit *bs, PackHdr *pack) __asm__("r1_func_0012B100");
-extern s32 r1_func_0012B2C0_2AD10(MpegDecoder *sys, SysBit *bs, PesHdr *pes) __asm__("r1_func_0012B2C0");
+extern void mpeg_init_bit_stream(SysBit *bs, u8 *start, u8 *bufstart, s32 bufsize);
+extern unsigned int mpeg_get_bit_stream_byte_pointer(SysBit *bs, s32 pos);
 
 /* rac1-decomp src/core/0012AC80.c: func_0012EB28 */
 /* Adapted from Lombyte's project (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/sdk/dma/sce_mpeg_demux_pss_ring.c, sceMpegDemuxPssRing. */
@@ -109,7 +107,7 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
     h = &hdr;
     sys = mp->sys;
     tbl = sys->str_callbacks;
-    r1_func_0012AA70(&bs, start, bufstart, bufsize);
+    mpeg_init_bit_stream(&bs, start, bufstart, bufsize);
     ret = 0;
     i = 0;
     b = &bs;
@@ -126,12 +124,12 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
         } while (i < sys->str_callback_count);
     }
     for (;;) {
-        if (r1_func_0012AAA8_2AD10(b, 32) == MPEG_PACK_START_CODE) {
-            r1_func_0012B100_2AD10(b, &h->pack);
+        if (mpeg_peek_top_bits64(b, 32) == MPEG_PACK_START_CODE) {
+            mpeg_read_pack_header(b, &h->pack);
         }
-        while (r1_func_0012AAA8_2AD10(b, 24) == 1 && r1_func_0012AAA8_2AD10(b, 32) != MPEG_PACK_START_CODE &&
-               r1_func_0012AAA8_2AD10(b, 32) != MPEG_END_CODE && b->pos < size * 8 && cont) {
-            r1_func_0012B2C0_2AD10(sys, b, &h->pes);
+        while (mpeg_peek_top_bits64(b, 24) == 1 && mpeg_peek_top_bits64(b, 32) != MPEG_PACK_START_CODE &&
+               mpeg_peek_top_bits64(b, 32) != MPEG_END_CODE && b->pos < size * 8 && cont) {
+            mpeg_read_pes_packet_header(sys, b, &h->pes);
             if (b->pos > size * 8) {
                 continue;
             }
@@ -139,8 +137,8 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
                 if (tbl[i].key == (h->pes.id & tbl[i].mask)) {
                     headerpos = h->pes.header;
                     cb.type = 6;
-                    cb.header = r1_func_0012AC50(b, headerpos);
-                    cb.data = r1_func_0012AC50(b, h->pes.data);
+                    cb.header = mpeg_get_bit_stream_byte_pointer(b, headerpos);
+                    cb.data = mpeg_get_bit_stream_byte_pointer(b, h->pes.data);
                     cb.len = h->pes.datalen;
                     cb.pts = h->pes.pts;
                     cb.dts = h->pes.dts;
@@ -151,8 +149,8 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
             if (i == sys->str_callback_count && cbfunc != 0) {
                 headerpos = h->pes.header;
                 cb.type = 6;
-                cb.header = r1_func_0012AC50(b, headerpos);
-                cb.data = r1_func_0012AC50(b, h->pes.data);
+                cb.header = mpeg_get_bit_stream_byte_pointer(b, headerpos);
+                cb.data = mpeg_get_bit_stream_byte_pointer(b, h->pes.data);
                 cb.len = h->pes.datalen;
                 cb.pts = h->pes.pts;
                 cb.dts = h->pes.dts;
@@ -162,7 +160,7 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
                 ret = b->pos >> 3;
             }
         }
-        if (b->pos > size * 8 || r1_func_0012AAA8_2AD10(b, 32) != MPEG_PACK_START_CODE) {
+        if (b->pos > size * 8 || mpeg_peek_top_bits64(b, 32) != MPEG_PACK_START_CODE) {
             break;
         }
     }
@@ -171,7 +169,7 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
 
 /* rac1-decomp src/core/0012AC80.c: func_0012B008 */
 /*
- * sceMpegAddStrCallback (libmpeg.a:pack.o): key = r1_func_0012AC80(arg1,
+ * sceMpegAddStrCallback (libmpeg.a:pack.o): key = mpeg_make_stream_id(arg1,
  * arg2) (a 64-bit stream/type key); linear-search the object's callback
  * table (handlers[7] reused as {table pointer, count} -- raw offsets,
  * not the Handler struct, per this file's warning about that array
@@ -179,15 +177,15 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u8 *start, int size, u8 *bufstart, int bufs
  * none found). Whether found or not (index lands on the match, or one
  * past the end), if there's room (< 0x40 entries), overwrite the slot
  * with the new key/data/callback and the type's extra 8 bytes from
- * r1_D_00132FD8[arg1], and bump the stored count unconditionally. Returns
+ * mpeg_stream_type_keys[arg1], and bump the stored count unconditionally. Returns
  * the previous callback.
  */
 /* Registers a handler for one kind of movie stream and returns the previous handler. */
-int sceMpegAddStrCallback(void *mpeg, int stream_type, int stream_index, int callback, int user_data) {
+int sceMpegAddStrCallback(VideoDec *mpeg, int stream_type, int stream_index, int callback, int user_data) {
     int old = 0;
-    char *sys = *(char **)((char *)mpeg + 0x40);
+    char *sys = *(char **)((u8 *)mpeg + 0x40);
     StrCbEnt *handlers = *(StrCbEnt **)(sys + 0x44);
-    long key = r1_func_0012AC80(stream_type, stream_index);
+    long key = mpeg_make_stream_id(stream_type, stream_index);
     int handler_count = *(int *)(sys + 0x48);
     int i;
 
@@ -202,7 +200,7 @@ int sceMpegAddStrCallback(void *mpeg, int stream_type, int stream_index, int cal
         handlers[i].key = key;
         handlers[i].data = user_data;
         handlers[i].cb = callback;
-        handlers[i].extra = r1_D_00132FD8[stream_type].extra;
+        handlers[i].extra = mpeg_stream_type_keys[stream_type].extra;
     }
     return old;
 }
@@ -210,8 +208,8 @@ int sceMpegAddStrCallback(void *mpeg, int stream_type, int stream_index, int cal
 /* rac1-decomp src/core/0012AC80.c: func_0012B100 */
 /*
  * _pack_header (libmpeg.a:pack.o): ISO/IEC 11172-1 2.4.3.3 pack_header().
- * r1_func_0012AB60 is nextBit ("get n bits"), r1_func_0012ABB0 a marker-bit
- * skip, r1_func_0012AAA8 a 32-bit peek (nextStartCode-style). Reads the pack
+ * mpeg_get_bits_from_stream is nextBit ("get n bits"), mpeg_get_bit_from_stream a marker-bit
+ * skip, mpeg_peek_top_bits64 a 32-bit peek (nextStartCode-style). Reads the pack
  * start code's fixed fields (34 then 3, marker, 15, marker, 15, marker,
  * 9, marker), discarding the SCR/mux_rate pieces except for three: the
  * low bit of the first 3-bit group goes to +0x8, and the three groups
@@ -220,7 +218,7 @@ int sceMpegAddStrCallback(void *mpeg, int stream_type, int stream_index, int cal
  * then skipped. Peeks the next 32 bits; a system_header_start_code
  * (0x1BB) sets +0xC and hands off into mpeg_skip_system_header (system_header
  * parsing -- called prototype-less here since retail's call site passes
- * it a second, unused argument, the same K&R situation as r1_func_00129F40
+ * it a second, unused argument, the same K&R situation as mpeg_output_field_pair
  * elsewhere in this file), otherwise clears +0xC. Always returns 1.
  */
 /* Reads a movie stream pack header and stores the timing values. Returns 1. */
@@ -229,25 +227,25 @@ int mpeg_read_pack_header(void *stream, void *header) {
     unsigned int time_high, time_mid, time_low, stuffing;
     unsigned int i;
 
-    r1_func_0012AB60(stream, 0x22);
-    time_high = r1_func_0012AB60(stream, 3);
-    r1_func_0012ABB0(stream);
-    time_mid = r1_func_0012AB60(stream, 0xF);
-    r1_func_0012ABB0(stream);
-    time_low = r1_func_0012AB60(stream, 0xF);
-    r1_func_0012ABB0(stream);
-    *(int *)(hdr + 0x0) = r1_func_0012AB60(stream, 9);
-    r1_func_0012AB60(stream, 0x1E);
-    stuffing = r1_func_0012AB60(stream, 3);
+    mpeg_get_bits_from_stream(stream, 0x22);
+    time_high = mpeg_get_bits_from_stream(stream, 3);
+    mpeg_get_bit_from_stream(stream);
+    time_mid = mpeg_get_bits_from_stream(stream, 0xF);
+    mpeg_get_bit_from_stream(stream);
+    time_low = mpeg_get_bits_from_stream(stream, 0xF);
+    mpeg_get_bit_from_stream(stream);
+    *(int *)(hdr + 0x0) = mpeg_get_bits_from_stream(stream, 9);
+    mpeg_get_bits_from_stream(stream, 0x1E);
+    stuffing = mpeg_get_bits_from_stream(stream, 3);
 
     *(unsigned int *)(hdr + 0x8) = (time_high >> 2) & 1;
     *(unsigned int *)(hdr + 0x4) = (time_high << 30) | (time_mid << 15) | time_low;
 
     for (i = 0; i < stuffing; i++) {
-        r1_func_0012AB60(stream, 8);
+        mpeg_get_bits_from_stream(stream, 8);
     }
 
-    if (r1_func_0012AAA8(stream, 0x20) == MPEG_SYSTEM_HEADER_START_CODE) {
+    if (mpeg_peek_top_bits64(stream, 0x20) == MPEG_SYSTEM_HEADER_START_CODE) {
         *(int *)(hdr + 0xC) = 1;
         mpeg_skip_system_header(stream, hdr);
     } else {

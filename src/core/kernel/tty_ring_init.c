@@ -2,8 +2,8 @@
 #include "structs.h"
 
 /*
- * Close but not exact, same open-question category as r1_func_001160D8/
- * r1_func_00115578 (scratch-register/scheduling choice) but manifesting as
+ * Close but not exact, same open-question category as rand/
+ * _Bfree (scratch-register/scheduling choice) but manifesting as
  * store reordering instead: retail schedules `self->field8 = ...;
  * self->field4 = 0;` before the branch and puts `self->fieldC = ...` in
  * the delay slot; this compiler schedules fieldC and field8 before the
@@ -11,28 +11,28 @@
  * source-order independent -- tried every permutation of the 3
  * assignments, all four produced the identical instruction sequence, so
  * this is the scheduler's own choice, not something this source
- * controls. Logic (r1_D_00154A40's first field = arg0, then fields at
+ * controls. Logic (InitBlockData's first field = arg0, then fields at
  * 0x4/0x8/0xC of the pointed-to struct get 0/self+0x10/self+0x10, return
  * self) is fully understood and correct either way.
  *
- * extern void *r1_D_00154A40;
+ * extern void *InitBlockData;
  *
  * void *tty_ring_init(void *arg0) {
- *     char *self = (char *)&r1_D_00154A40;
- *     r1_D_00154A40 = arg0;
+ *     char *self = (char *)&InitBlockData;
+ *     InitBlockData = arg0;
  *     *(void **)(self + 0x8) = self + 0x10;
  *     *(int *)(self + 0x4) = 0;
  *     *(void **)(self + 0xC) = self + 0x10;
  *     return self;
  * }
  */
-extern void *r1_D_00154A40 NOT_SDA;
+extern void *InitBlockData NOT_SDA;
 
 /* rac1-decomp src/core/00119868.c: func_00119868 */
 /* Sets up an empty character ring buffer and returns it. */
 void *tty_ring_init(void *ring_size) {
-    char *self = (char *)&r1_D_00154A40;
-    r1_D_00154A40 = ring_size;
+    char *self = (char *)&InitBlockData;
+    InitBlockData = ring_size;
     *(int *)(self + 0x4) = 0;
     *(void **)(self + 0xC) = self + 0x10;
     *(void **)(self + 0x8) = self + 0x10;

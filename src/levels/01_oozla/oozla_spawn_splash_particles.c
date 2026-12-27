@@ -14,7 +14,7 @@ void OozlaSpawnSplashParticles(Moby *object)
     int i, j, type, lifetime;
     int scale = 2;
 
-    qcopy(center, (((char *)object->position)));
+    qcopy(center, ((object->position)));
     center[2] = g_ground_probe_height = coll_probe_ground_height_below(object->position, 0, 0.5f);
     moby_spawn_scaled_effect(center, 4.5f);
     for (i = 4; i >= 0; --i) {

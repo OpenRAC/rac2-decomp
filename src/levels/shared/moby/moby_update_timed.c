@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
@@ -138,7 +139,7 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
         obj->anim_speed = default_anim_speed;
     }
     anim_speed = obj->anim_speed;
-    *(float *)(((char *)(void *)pvars->child) + 0x48) = anim_speed;
+    *(float *)(((char *)pvars->child) + 0x48) = anim_speed;
     if (flags & 2) {
         child = (void *)pvars->child;
         if (child != 0) {
@@ -155,7 +156,6 @@ typedef struct Hero3B50 {
 } Hero3B50;
 
 /* In .data, so that -G8 keeps the split lui/lw the entry block allocates around. */
-extern Hero3B50 *g_hero_moby __attribute__((section(".data")));
 extern int g_pickup_slot_table[3][60];
 /* The target object: the same $gp slot in both levels, under a name each level binds itself. */
 extern int g_pickup_spawn_source_moby __attribute__((sda));
@@ -170,7 +170,7 @@ void SpawnRandomKindAt(char *pos, int arg) {
     int *row;
 
     kind_count = 3;
-    if (g_hero_moby->state == 6 || ((Hero3B50 *)g_pickup_spawn_source_moby)->state == 4) kind_count = 2;
+    if (((Hero3B50 *)g_hero.moby)->state == 6 || ((Hero3B50 *)g_pickup_spawn_source_moby)->state == 4) kind_count = 2;
     switch (math_random_int_below(kind_count)) {
     case 0:
         kind = 1;

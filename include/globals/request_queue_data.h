@@ -2,7 +2,7 @@
 #define GLOBALS_REQUEST_QUEUE_DATA_H
 #include "common.h"
 
-/* The record of g_request_l16_queue: req push queue. */
+/* The record of g_request_queue_l16: req push queue. */
 typedef struct RequestQueueData {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 unk_030;

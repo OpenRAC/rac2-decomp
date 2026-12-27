@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -40,7 +43,7 @@ typedef struct {
 #define SPARK_LIFE 60 /* frames */
 #define SPARK_GRAVITY 0.002f
 
-extern char g_camera_l04_position[];
+extern CameraSystem g_camera_l04;
 extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size, unsigned int color, int turn, int spin_speed, void *velocity, float gravity, int carry);
 
 /* Throws count pairs of sparks up and towards the camera, a green one and a smaller white one that spins the other
@@ -53,7 +56,7 @@ void part_l04_spawn_paired_sparks(float *position, int count)
     int side;
     Particle *particle;
 
-    FastVecSub(to_camera, g_camera_l04_position, position);
+    FastVecSub(to_camera, g_camera_l04.pos, position);
     vec_scale_to_length(offset, to_camera, 0.3f);
     to_camera[2] = 0;
     axis[0] = 0;
@@ -259,7 +262,7 @@ int moby_count_slot_objects_find_free(Moby *moby, SpawnerVars *vars_arg)
     for (i = 0; i < SPAWNER_SLOTS; i++) {
         Moby *child = vars->slots[i];
 
-        if ((child != 0) && (child->oclass == 0xB66 /* moby class 2918 */) && (child->state != MOBY_FREE)
+        if ((child != 0) && (child->oclass == MOBY_CLASS_FLOCK_SECOND_MEMBER) && (child->state != MOBY_FREE)
             && (child->state != MOBY_DELETED)) {
             vars->child_count = vars->child_count + 1;
         } else {
@@ -271,15 +274,7 @@ int moby_count_slot_objects_find_free(Moby *moby, SpawnerVars *vars_arg)
 
 /* ---- The glow rings ---- */
 
-typedef struct {
-    u8 unk_00[0x14];
-    /* 0x14 */ GlowRings rings;
-} GlowRingVars;
 
-typedef struct {
-    u8 unk_00[0x10];
-    /* 0x10 */ GlowRings rings;
-} GlowRingVariantVars;
 
 /* Sets up the four rings of a moby, each turned at random. Their pulses start a quarter of a period apart. */
 void glow_l04_ring_init(Moby *moby)
@@ -381,11 +376,11 @@ enum ProjectileHit {
 #define COS_45 0.707f
 #define BOUNCE_SPEED PER_SEC(2) /* 2 units a second */
 
-/* Returns how many mobys it hit; they are in g_special_moby_list. */
+/* Returns how many mobys it hit; they are in g_nearby_mobys_l04. */
 extern int coll_process_hit(void *position, float radius, int flags, void *ignored, void *hit);
 /* Also writes the sum to a. */
-extern Collision g_probe_hit;
-extern CollisionHit g_spark_origin_quad; /* g_probe_hit.hit. KEPT: retail reads it by a name of its own. */
+extern Collision g_collision_hit_l04;
+extern CollisionHit g_coll_hit_position_l04; /* g_collision_hit_l04.hit. KEPT: retail reads it by a name of its own. */
 
 /* Moves a projectile one frame on and looks for what it hits: first with a line, then with a ball along the way. A
    moby stops it. The level stops it too, unless it only grazes a surface: then its direction bends and sparks fly.
@@ -450,43 +445,43 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
     }
 
     if (has_hit) {
-        if (g_probe_hit.moby) {
-            if (g_probe_hit.moby != vars->ignored) {
+        if (g_collision_hit_l04.moby) {
+            if (g_collision_hit_l04.moby != vars->ignored) {
                 projectile->command = PROJECTILE_HIT_MOBY;
-                hit_moby = g_probe_hit.moby;
-                if (hit_moby->oclass == 0xA1F /* moby class 2591 */) {
+                hit_moby = g_collision_hit_l04.moby;
+                if (hit_moby->oclass == MOBY_CLASS_PATH_FOLLOWER) {
                     qcopy(current, projectile->position);
                 } else {
                     qcopy(current, hit_moby->position);
                 }
-                FastVecSub(hit_edge, &g_spark_origin_quad.edge_end, &g_spark_origin_quad.edge_start);
+                FastVecSub(hit_edge, &g_coll_hit_position_l04.edge_end, &g_coll_hit_position_l04.edge_start);
                 vec_scale_to_length(hit_edge, hit_edge, 1);
                 result = projectile;
-                reflect_vector(bounce, direction, &g_spark_origin_quad.normal);
+                reflect_vector(bounce, direction, &g_coll_hit_position_l04.normal);
                 vec_scale_to_length(bounce, bounce, BOUNCE_SPEED);
-                vec_scale_to_length(hit_normal, &g_spark_origin_quad.normal, 1);
+                vec_scale_to_length(hit_normal, &g_coll_hit_position_l04.normal, 1);
             }
-        } else if (g_probe_hit.count > 0) {
+        } else if (g_collision_hit_l04.count > 0) {
             vec_copy(forward, direction);
-            sceVu0Normalize(&g_probe_hit.hit.normal, &g_probe_hit.hit.normal);
+            sceVu0Normalize(&g_collision_hit_l04.hit.normal, &g_collision_hit_l04.hit.normal);
             sceVu0Normalize(forward, forward);
-            dot = FastVecDot(forward, &g_probe_hit.hit.normal);
+            dot = FastVecDot(forward, &g_collision_hit_l04.hit.normal);
             if ((dot > 0) && (dot < COS_45)) {
-                FastVecScale(&g_probe_hit.hit.normal, &g_probe_hit.hit.normal, dot);
-                FastVecAdd(direction, direction, &g_probe_hit.hit.normal);
+                FastVecScale(&g_collision_hit_l04.hit.normal, &g_collision_hit_l04.hit.normal, dot);
+                FastVecAdd(direction, direction, &g_collision_hit_l04.hit.normal);
                 add_vectors(target, current, direction);
                 projectile->rot[2] = fast_arc_tan(direction[0], direction[1]);
                 projectile->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
-                *(VecQuad *)hit_point = (VecQuad)g_probe_hit.hit.point.q;
+                *(VecQuad *)hit_point = (VecQuad)g_collision_hit_l04.hit.point.q;
                 part_l04_spawn_burst(hit_point, direction, 4, 0);
             } else {
                 projectile->command = PROJECTILE_HIT_LEVEL;
-                qcopy(current, &g_spark_origin_quad.point);
-                FastVecSub(hit_edge, &g_spark_origin_quad.edge_end, &g_spark_origin_quad.edge_start);
+                qcopy(current, &g_coll_hit_position_l04.point);
+                FastVecSub(hit_edge, &g_coll_hit_position_l04.edge_end, &g_coll_hit_position_l04.edge_start);
                 vec_scale_to_length(hit_edge, hit_edge, 1);
-                reflect_vector(bounce, direction, &g_spark_origin_quad.normal);
+                reflect_vector(bounce, direction, &g_coll_hit_position_l04.normal);
                 vec_scale_to_length(bounce, bounce, BOUNCE_SPEED);
-                vec_scale_to_length(hit_normal, &g_spark_origin_quad.normal, 1);
+                vec_scale_to_length(hit_normal, &g_coll_hit_position_l04.normal, 1);
             }
         }
     }
@@ -533,7 +528,7 @@ Moby *homing_rocket_spawn(Moby *owner, float *position, Moby *target, float aim_
                           float facing_yaw, float facing_pitch)
 {
     float origin[4], vectors[4][4], start[4];
-    Moby *rocket = CreateMoby(0xABD /* moby class 2749 */);
+    Moby *rocket = CreateMoby(MOBY_CLASS_HOMING_ROCKET);
     RocketVars *vars;
 
     if (rocket != 0) {
@@ -604,7 +599,7 @@ typedef struct {
 #define RAY_COUNT 5 /* on each side */
 #define BLAST_HIT_FLAGS 0x230000
 
-extern Moby *g_special_moby_list[]; /* what coll_process_hit found */
+extern Moby *g_nearby_mobys_l04[]; /* what coll_process_hit found */
 
 /* Hits the mobys near the outer edge of a blast, in a cone ahead of it, and throws sparks where the edge of the cone
    meets the level. */
@@ -626,22 +621,22 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
     }
     count = coll_process_hit(moby->position, radius, 16, vars->owner, 0);
     for (index = 0; index < count; index++) {
-        if (g_special_moby_list[index] == vars->owner) {
+        if (g_nearby_mobys_l04[index] == vars->owner) {
             continue;
         }
         if (vars->age > 0) {
-            angle = fast_arc_tan(g_special_moby_list[index]->position[0] - moby->position[0],
-                                      g_special_moby_list[index]->position[1] - moby->position[1]);
+            angle = fast_arc_tan(g_nearby_mobys_l04[index]->position[0] - moby->position[0],
+                                      g_nearby_mobys_l04[index]->position[1] - moby->position[1]);
             if (FastDiffRots(angle, moby->rot[2]) > ANGLE_42_5) {
                 continue;
             }
-            angle = fast_arc_tan(vec_distance_xy(moby->position, g_special_moby_list[index]->position),
-                                      g_special_moby_list[index]->position[2] - moby->position[2]);
+            angle = fast_arc_tan(vec_distance_xy(moby->position, g_nearby_mobys_l04[index]->position),
+                                      g_nearby_mobys_l04[index]->position[2] - moby->position[2]);
             if (FastDiffRots(angle, -moby->rot[1]) > ANGLE_30) {
                 continue;
             }
         }
-        if (fast_vec_dist(moby->position, g_special_moby_list[index]->position) > radius * 0.75f) {
+        if (fast_vec_dist(moby->position, g_nearby_mobys_l04[index]->position) > radius * 0.75f) {
             HitInfo blast;
 
             blast.source = vars->owner;
@@ -651,13 +646,13 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
             blast.source_class = moby->oclass;
             blast.damage = 1.0f;
             blast.has_push = BLAST_HIT_FLAGS;
-            angle = fast_arc_tan(g_special_moby_list[index]->position[0] - moby->position[0],
-                                      g_special_moby_list[index]->position[1] - moby->position[1]);
+            angle = fast_arc_tan(g_nearby_mobys_l04[index]->position[0] - moby->position[0],
+                                      g_nearby_mobys_l04[index]->position[1] - moby->position[1]);
             blast.push.f[0] = FastCos(angle);
             blast.push.f[1] = FastSin(angle);
             blast.push.f[2] = 1.0f;
             blast.push.f[3] = HIT_PUSH_MARK;
-            QueueMobyImpact(g_special_moby_list[index], &blast);
+            QueueMobyImpact(g_nearby_mobys_l04[index], &blast);
             PlayMobySound(sound, sound_flags, vars->owner);
         }
     }
@@ -676,7 +671,7 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
                 add_vectors(ray[2], ray[1], moby->position);
                 if (CollLine(ray[0], ray[1], ray_flags, vars->owner, ray_hit)) {
                     vec_build_spherical_offset(ray[2], PER_SEC(20), moby->rot[2], -moby->rot[1]);
-                    part_l04_spawn_burst(&g_spark_origin_quad, ray[2], spark_count, spark_kind);
+                    part_l04_spawn_burst(&g_coll_hit_position_l04, ray[2], spark_count, spark_kind);
                 }
             }
         }
@@ -856,7 +851,7 @@ void racer_update_boost_pad_contact(Moby *racer, RacerVars *vars)
     GetFirstMobyInGroup(&pad, vars->pad_group, 0, 0);
     while (pad) {
         oclass = pad->oclass;
-        if ((oclass == 0x474 /* moby class 1140 */) || (oclass == 0xCEF /* moby class 3311 */)) {
+        if ((oclass == MOBY_CLASS_HOVERBOARD_BOOST_PAD) || (oclass == MOBY_CLASS_CHILD_MOBY_STREAM)) {
             FastVecSub(&delta, pad->position, racer->position);
             distance_squared = FastVecDot(&delta, &delta);
             if (!(PAD_RANGE_SQUARED < distance_squared)) {
@@ -888,8 +883,8 @@ void racer_update_boost_pad_contact(Moby *racer, RacerVars *vars)
     }
 }
 
-extern Route *g_route_path_table[];
-extern Route *g_race_route_table[];
+extern LevelPath *g_paths_l04[];
+extern LevelPath *g_paths_alt2[];
 /* Finds the place at a distance along a route whose keys are step apart. */
 extern void anim_sample_key_track(float distance, float step, void *route, void *key, void *fraction, void *out);
 
@@ -916,9 +911,9 @@ void racer_reset_for_race(Moby *racer)
     vars->unk_160 = 0;
     vars->unk_24C = 0;
     if (vars->routes[0] == -1) {
-        vars->current_route = g_route_path_table[vars->route];
+        vars->current_route = (Route *)g_paths_l04[vars->route];
     } else {
-        vars->current_route = g_route_path_table[vars->routes[0]];
+        vars->current_route = (Route *)g_paths_l04[vars->routes[0]];
     }
     vars->route_distance = 5.0f;
     vars->unk_1F8 = 1.0f;
@@ -990,7 +985,7 @@ void racer_compute_route_lengths(Moby *racer)
         slot = vars->routes;
         for (i = 5; i >= 0; i--, slot++) {
             if (*slot != -1) {
-                route = g_race_route_table[*slot];
+                route = (Route *)g_paths_alt2[*slot];
                 ROUTE_STEP(route) = fast_vec_dist(route->keys[0], route->keys[1]);
             }
         }
@@ -1003,13 +998,13 @@ void racer_compute_route_lengths(Moby *racer)
         slot = vars->more_routes;
         for (i = 3; i >= 0; i--, slot++) {
             if (*slot != none) {
-                route = g_race_route_table[*slot];
+                route = (Route *)g_paths_alt2[*slot];
                 ROUTE_STEP(route) = fast_vec_dist(route->keys[0], route->keys[1]);
             }
         }
     }
     if (vars->last_route != -1) {
-        route = g_race_route_table[vars->last_route];
+        route = (Route *)g_paths_alt2[vars->last_route];
         ROUTE_STEP(route) = fast_vec_dist(route->keys[0], route->keys[1]);
     }
 }

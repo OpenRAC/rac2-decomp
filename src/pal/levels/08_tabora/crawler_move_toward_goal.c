@@ -1,4 +1,9 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/vector.h"
@@ -12,13 +17,8 @@
 #include "structs/moby.h"
 
 #include "structs/hero.h"
-extern u8 g_hero_position_vec[];
 
-extern f32 g_ground_height_result;
 extern int moby_turn_toward_target_and_step_pal(u8 *, void *, float);
-extern u8 g_inventory_have_flags[] __attribute__((sda));
-extern u8 g_request_l08_queue[];
-extern u8 *g_collision_box_table[] __attribute__((sda));
 
 /* Walks the Spitting Dune Crawler toward its goal at the given speed and turn rate, switches its wobble now and then, and sets its animation speed from how fast it moves (PAL: 50 Hz timings). */
 int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float damping,
@@ -56,9 +56,6 @@ int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float d
     return result;
 }
 
-extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
-extern s32 g_glider_flag_table[] __attribute__((sda));
-
 /* the countdown runs while the entry is flagged, then the timer field saturates */
 /* Counts down the crawler's timers and ages it by one frame (PAL: 50 Hz timings). */
 void crawler_tick_timers_pal(Moby *moby)
@@ -78,7 +75,7 @@ void crawler_tick_timers_pal(Moby *moby)
         if (fast_dec_word_timer(&state->chase_frames)) state->far_range = 3;
     }
     age = moby->state_time;
-    if (age <= 0xFFFDu) moby->state_time = age + 1;
+    if (age <= 0xFFFD) moby->state_time = age + 1;
     if (moby->state == 8) {
         if (moby->behavior == 0) fast_dec_word_timer(&state->alert_frames);
     }
@@ -96,7 +93,8 @@ void crawler_spawn_spit_effect_pal(char *object)
 {
     float origin[4], end[4], start[4], step[4], matrix[12], point[4];
     float velocity[4], accel[4], position[4];
-    char *state = *(char **)(object + 0x68), *particle;
+    char *state = *(char **)(object + 0x68);
+    Particle *particle;
     float heading, angle;
     int trail_a, trail_b, trail_c;
     coll_test_hit_at_bone(object,1,1,0,1,0,0.5f,(float)*(u8 *)(state+0x34),1.0f);
@@ -145,7 +143,7 @@ void crawler_spawn_spit_effect_pal(char *object)
         trail_b=FloatToInt((math_random_float_range(12,14.400001f)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
         trail_c=FloatToInt((math_random_float_range(200,PER_SEC(14400))*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
         particle=part_spawn_trail(position,velocity,accel,0x40101080,0x10101080,trail_a,trail_b,trail_c,-1);
-        if(particle && (rand()&1)) particle[3]=0x48;
+        if(particle && (rand()&1)) particle->blend=0x48;
     }
     }
     velocity[3]=0.05f; accel[3]=0.07f;
@@ -168,7 +166,7 @@ void crawler_spawn_spit_effect_pal(char *object)
         trail_b=FloatToInt((math_random_float_range(20,24)*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
         trail_c=FloatToInt((math_random_float_range(200,PER_SEC(14400))*5.0f+2.0f)*PAL_TO_USA_SPEED(PER_SEC(12)));
         particle=part_spawn_trail(position,velocity,accel,0x801010FF,0x801010FF,trail_a,trail_b,trail_c,-1);
-        if(particle && (rand()&1)) particle[3]=0x48;
+        if(particle && (rand()&1)) particle->blend=0x48;
     }
     }
 }

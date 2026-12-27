@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "game/render.h"
 #include "game/animation.h"
@@ -94,7 +95,7 @@ void rotor_reaim_random_spin(Moby *obj)
 
 extern float g_rotor_aim_motion_speed __attribute__((sda));
 
-extern int g_moby_l11_table;
+extern Moby *g_moby_pool_start_l11;
 
 extern char *arena_get_center_point(char *object);
 
@@ -110,8 +111,8 @@ void rotor_aim_at_entry(Moby *obj, int index, int flag)
 {
     ChainCreatureVars *state = obj->pvars;
     char *base1;
-    char *base2;
-    char *base3;
+    Moby *base2;
+    Moby *base3;
     int offset = index * 4;
     char *entry;
     float aim_vec[3];
@@ -121,7 +122,7 @@ void rotor_aim_at_entry(Moby *obj, int index, int flag)
 
     entry = arena_get_center_point(obj->parent);
 
-    base1 = g_moby_l11_table;
+    base1 = g_moby_pool_start_l11;
     FastVecSub(aim_vec, entry, ((char *)(base1 + (*(int *)(obj->pvars + offset + 0x330) << 8))) + 0x10);
     random_value = math_random_int_below(10) + 15;
     vec_scale_to_length(aim_vec, aim_vec, (float)random_value * (1.0f / 60.0f));
@@ -135,14 +136,13 @@ void rotor_aim_at_entry(Moby *obj, int index, int flag)
     if (falloff < 0.0f)
         falloff = 0.0f;
 
-    base2 = g_moby_l11_table;
-    InitializeRandomizedObjectMotion(((char *)(base2 + (*(int *)(obj->pvars + offset + 0x330) << 8))), aim_vec, g_rotor_aim_motion_speed * (1.0f / 3600.0f), falloff);
+    base2 = g_moby_pool_start_l11;
+    InitializeRandomizedObjectMotion(((char *)&base2->bsphere[(*(int *)(obj->pvars + offset + 0x330)) * 64]), aim_vec, g_rotor_aim_motion_speed * (1.0f / 3600.0f), falloff);
 
-    base3 = g_moby_l11_table;
+    base3 = g_moby_pool_start_l11;
     /* The record's field at 0xB8 takes the object's own handle. */
-    *(int *)((char *)((*(int *)(obj->pvars + offset + 0x330) << 8) + (int)base3)
-            + 0xB8) = (int)obj->parent;
-    record = (int)((char *)(base3 + (*(int *)(obj->pvars + offset + 0x330) << 8)));
+    *(int *)((u8 *)base3 + 0xB8 + (*(int *)(obj->pvars + offset + 0x330)) * 256) = (int)obj->parent;
+    record = (int)&base3->bsphere[(*(int *)(obj->pvars + offset + 0x330)) * 64];
     state->attacker = record;
     if (flag != 0)
         arena_set_boss_owner(obj->parent, record);
@@ -163,7 +163,7 @@ typedef struct {
     VecQuad corner;
 } EffectQuadFrame;
 
-extern char g_camera_l11_position[];
+extern CameraSystem g_camera_l11;
 extern int g_joba_beam_first_stage_registers __attribute__((sda));
 extern int g_joba_beam_first_stage_color __attribute__((sda));
 /* The two uv columns: macro-addressed tables, so each base is one la. */
@@ -182,14 +182,14 @@ void joba_draw_beam_first_stage(Moby *obj, void *q)
     quad_frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
     FastVecSub(quad_frame.c, vars, &vars->blocks.reaction);
-    FastVecSub(quad_frame.a, vars, g_camera_l11_position);
-    FastVecSub(quad_frame.b, &vars->blocks.reaction, g_camera_l11_position);
+    FastVecSub(quad_frame.a, vars, g_camera_l11.pos);
+    FastVecSub(quad_frame.b, &vars->blocks.reaction, g_camera_l11.pos);
     FastVecCross(quad_frame.a, quad_frame.a, quad_frame.c);
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.1f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
     vec_scale_to_length(quad_frame.b, quad_frame.b, 0.1f);
     quad_frame.quad.tex0 = GetEffectTextureDescriptor(7);
-    quad_frame.quad.tex1 = 0x0000ff9000000260UL;
+    quad_frame.quad.tex1 = GS_TEX1_SMOOTH;
     quad_frame.quad.alpha = ((unsigned long)g_joba_beam_first_stage_registers << 32) | 0x48;
     quad_frame.quad.clamp = GS_CLAMP_REPEAT;
     quad_frame.quad.colors[0] = quad_frame.quad.colors[1] = quad_frame.quad.colors[2] = quad_frame.quad.colors[3] = g_joba_beam_first_stage_color;
@@ -222,14 +222,14 @@ void joba_draw_beam_second_stage(Moby *obj, void *q)
     quad_frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
     FastVecSub(quad_frame.c, vars, &vars->blocks.reaction);
-    FastVecSub(quad_frame.a, vars, g_camera_l11_position);
-    FastVecSub(quad_frame.b, &vars->blocks.reaction, g_camera_l11_position);
+    FastVecSub(quad_frame.a, vars, g_camera_l11.pos);
+    FastVecSub(quad_frame.b, &vars->blocks.reaction, g_camera_l11.pos);
     FastVecCross(quad_frame.a, quad_frame.a, quad_frame.c);
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.05f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
     vec_scale_to_length(quad_frame.b, quad_frame.b, 0.05f);
     quad_frame.quad.tex0 = GetEffectTextureDescriptor(0x13);
-    quad_frame.quad.tex1 = 0x0000ff9000000260UL;
+    quad_frame.quad.tex1 = GS_TEX1_SMOOTH;
     quad_frame.quad.alpha = ((unsigned long)g_joba_beam_second_stage_registers << 32) | 0x48;
     quad_frame.quad.clamp = GS_CLAMP_REPEAT;
     quad_frame.quad.colors[0] = quad_frame.quad.colors[1] = quad_frame.quad.colors[2] = quad_frame.quad.colors[3] = g_joba_beam_second_stage_color;
@@ -247,8 +247,8 @@ void joba_draw_beam_second_stage(Moby *obj, void *q)
     *(VecQuad *)quad_frame.quad.corners[3] = quad_frame.corner;
     draw_world_quad(&quad_frame.quad, 0, 0);
     quad_frame.quad.tex0 = GetEffectTextureDescriptor(0x10);
-    quad_frame.quad.tex1 = 0x0000ff9000000260UL;
-    quad_frame.quad.alpha = 0x8000000048UL;
+    quad_frame.quad.tex1 = GS_TEX1_SMOOTH;
+    quad_frame.quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     quad_frame.quad.clamp = GS_CLAMP_REPEAT;
     draw_world_quad(&quad_frame.quad, 0, 0);
 }

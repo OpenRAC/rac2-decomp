@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_units.h"
 #include "pvars/rising_platform3826.h"
 #include "pvars/rising_platform_sound.h"
@@ -11,19 +12,10 @@
 #include "game/gameplay.h"
 
 extern s32 func_2AF870(u8 *);
-extern f32 g_hero_l13_height_limit __attribute__((sda));
-extern u32 g_object_table_base[] __attribute__((sda));
+extern u32 g_moby_pool_start_l13[] __attribute__((sda));
 extern u8 g_str_rising_platform_sound[];
-extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 *g_moby_slot_table __attribute__((sda));
-extern u8 *D_L13_001B291C_2;
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_str_linked_door_msg_a[];
-extern u8 g_str_linked_door_msg_b[];
-extern u16 *g_door_list_table[];
-extern s32 g_level_l13_progress_stage __attribute__((sda));
-extern u8 g_game_flag_table[];
 extern s32 func_2AF870(u8 *);
 extern u8 g_str_rising_platform_sound[];
 
@@ -37,7 +29,7 @@ void rising_l13_platform_update_pal(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 state_value = *((u8 *)g_object_table_base[0] + (vars->trigger_index << 8) + 0x20);
+        u8 state_value = *((u8 *)g_moby_pool_start_l13[0] + (vars->trigger_index << 8) + 0x20);
         if (state_value == 2) {
             PlayMobySound(0, 0, moby);
             moby->state = state_value;
@@ -62,7 +54,7 @@ void rising_platform_sound_update_pal(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 state_value = *((u8 *)g_object_table_base[0] + (vars->trigger_index << 8) + 0x20);
+        u8 state_value = *((u8 *)g_moby_pool_start_l13[0] + (vars->trigger_index << 8) + 0x20);
         if (state_value == 2) {
             moby->state = state_value;
             STUB_printf(g_str_rising_platform_sound);

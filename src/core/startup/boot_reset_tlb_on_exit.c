@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs.h"
 
-extern void r1_func_0011D4A0(void);
+extern int boot_setup_tlb_for_mem_size(void);
 
 /* rac1-decomp src/core/0011DD68.c: func_0011DD98 */
-/* Tail call: retail is `j r1_func_0011D4A0` + nop, with no frame at all.
+/* Tail call: retail is `j boot_setup_tlb_for_mem_size` + nop, with no frame at all.
    2.9-ee emits it natively for a void function that ends in a call. */
 /* Calls the system reset step used when the program exits. */
 void boot_reset_tlb_on_exit(void) {
-    r1_func_0011D4A0();
+    boot_setup_tlb_for_mem_size();
 }

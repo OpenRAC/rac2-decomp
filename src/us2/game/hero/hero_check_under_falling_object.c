@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -8,17 +9,17 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 
-extern unsigned char *g_hit_result[];
+extern CollisionHit g_collision_hit;
 extern void STUB_printf(const char *, ...);
 extern char g_str_hero_under_falling_debug[];
-extern int g_surface_height_tiles[] __attribute__((sda));
-extern int g_surface_box_count[] __attribute__((sda));
+extern int g_ripple_surfaces[] __attribute__((sda));
+extern int g_ripple_surface_count[] __attribute__((sda));
 extern int stub_empty_30(void);
 
 /* Checks whether a falling object is above a surface-grid object and records on it whether it landed, sinking or was over water (v2.00 copy). */
 void hero_check_under_falling_object_us2(Moby *moby)
 {
-    unsigned char *target = g_hit_result[0];
+    unsigned char *target = (unsigned char *)g_collision_hit.moby;
     FallingChunkVars *state = moby->pvars;
     Moby *object;
     unsigned char *object_vars;
@@ -51,7 +52,7 @@ void hero_check_under_falling_object_us2(Moby *moby)
                     return;
                 }
                 if (object_vars[0x14] == 0) {
-                    RippleDisturb(g_surface_height_tiles[0], g_surface_box_count[0], 1, moby->position[0], moby->position[1], 0.5f, -0.03f);
+                    RippleDisturb(g_ripple_surfaces[0], g_ripple_surface_count[0], 1, moby->position[0], moby->position[1], 0.5f, -0.03f);
                     if (stub_empty_30() == 0) {
                         object->command += 1;
                         if (object->command >= 25) {

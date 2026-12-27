@@ -19,30 +19,19 @@ extern void hud_init_us2(void *, void *, void *);
 extern void *icon_get_frame(void *);
 extern void text_panel_init_us2(void *, void *);
 
-typedef struct {
-    char records[0x798];
-    void *f798;
-    char pad79C[4];
-    char f7A0[0x15b0];
-    char f1D30[0x3C];
-    char f1D6C[0x250];
-    char f1FBC[0x250];
-    int f220C;
-    int f2210;
-} RecordSet;
 
 /* Sets up the records screen: looks up two table entries, initialises the 20 record rows and the ammo/bolt HUD,
    the title label and two text panels. (USA v2.00) */
 void hud_parts_init_us2(UiHudParts *object, UiState *font, UiPool *pool)
 {
-    RecordSet *set = object;
+    UiHudParts *set = object;
     char *record = (char *)0x8710;
-    char *end = set->records + 0x750;
+    char *end = (char *)&set->extra_bar.base.position;
     void *colour;
 
-    set->f220C = image_table_find((int)g_ui + (int)record, 0x57);
-    set->f2210 = image_table_find((int)g_ui + (int)record, 0x58);
-    record = set->records;
+    set->corner_image = image_table_find((int)g_ui + (int)record, 0x57);
+    set->edge_image = image_table_find((int)g_ui + (int)record, 0x58);
+    record = (char *)set;
     do {
         bar_init(record, 0x20, 1, g_records_widget_data_a, pool);
         bar_set_height(record, 5);
@@ -54,8 +43,8 @@ void hud_parts_init_us2(UiHudParts *object, UiState *font, UiPool *pool)
         bar_set_unk_38(record, 1);
         record += 0x48;
     } while (record < end);
-    record = set->f1D30;
-    hud_init_us2(set->f7A0, font, pool);
+    record = (char *)&set->icon.base.position;
+    hud_init_us2(&set->hud.ammo_panel.base.position, font, pool);
     icon_init(record, g_records_widget_data_b, pool);
     colour = widget_get_colors(record);
     *(float *)colour = 2155905152.0f;
@@ -63,7 +52,7 @@ void hud_parts_init_us2(UiHudParts *object, UiState *font, UiPool *pool)
     *(float *)colour = 60008.0f;
     colour = icon_get_frame(record);
     *(int *)((char *)colour + 4) = 0;
-    set->f798 = pool;
-    text_panel_init_us2(set->f1D6C, pool);
-    text_panel_init_us2(set->f1FBC, pool);
+    set->pool = pool;
+    text_panel_init_us2(&set->help_box.position, pool);
+    text_panel_init_us2(&set->message_box.position, pool);
 }

@@ -53,7 +53,7 @@ int weapon_wheel_draw_us2(char *menu)
     if(selected>=0 && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0)) && !g_notice_owner) {
         int item_id=g_weapon_menu_slots[selected], value;
         float opacity;
-        record=(WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item_id]].is_weapon;
+        record=(WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item_id]].is_weapon;
         opacity=menu_fade*selection_fade;
 
         if(record->is_weapon && record->round_price) {
@@ -68,7 +68,7 @@ int weapon_wheel_draw_us2(char *menu)
         }
         scratch=FastTweenColor(0x00f0f0f0,0x80f0f0f0,opacity);
         split=0;
-        text=GetLocalizedString(g_weapon_l00_table[g_item_slot_to_record[(*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0x18))]].tier_text);
+        text=GetLocalizedString(g_weapon_table_l00[g_item_slot_to_record[(*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0x18))]].tier_text);
         if(text && strlen(text)) {
             unsigned int color=scratch;
             scratch=strlen(text);
@@ -86,7 +86,7 @@ int weapon_wheel_draw_us2(char *menu)
                 }
             }
             text_y=y+100;
-            if(g_weapon_l00_table[g_item_slot_to_record[g_weapon_menu_slots[selected]]].round_price) text_y=y+75;
+            if(g_weapon_table_l00[g_item_slot_to_record[g_weapon_menu_slots[selected]]].round_price) text_y=y+75;
             else { int splitY=y+85; text_y=split ? splitY : text_y; }
             if(split) {
                 text_draw_centered_small(x+105,text_y,color,text,split);

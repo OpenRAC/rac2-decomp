@@ -13,7 +13,7 @@ typedef struct L05Glyph L05Glyph;
 extern int FontPrintWrapped(int, int, int, int, unsigned long long, unsigned char *, int,
                              unsigned long long, L05Glyph *);
 
-extern L05Glyph g_font_glyph_table[];
+extern L05Glyph g_font_glyphs_medium_l05[];
 
 /* Word-wrapped text in a box with a fresh texture and the shared font; returns the height used. */
 int text_print_wrapped_default(int x, int y, int width, int height, unsigned long long color,
@@ -21,15 +21,15 @@ int text_print_wrapped_default(int x, int y, int width, int height, unsigned lon
 {
     int step = GetEffectTextureDescriptor(2);
 
-    return FontPrintWrapped(x, y, width, height, color, text, count, step, g_font_glyph_table);
+    return FontPrintWrapped(x, y, width, height, color, text, count, step, g_font_glyphs_medium_l05);
 }
 
-extern int g_level_pair_store[];
+extern int g_subtitle_state_l05[];
 
 /* Stores the pair and steps the second half of the counter. */
 /* Stores a pair of numbers in a shared block, adding one to the second. */
 void level_store_pair_with_increment(int first, int second) {
-    int *pair = g_level_pair_store;
+    int *pair = g_subtitle_state_l05;
     pair[0x11] = second + 1;
     pair[0x10] = first;
 }
@@ -163,36 +163,36 @@ int *level_get_object_list(void) {
     return g_level_object_list;
 }
 
-extern int g_feltzin_challenge_state[];
+extern int g_level_challenge_state_l05[];
 
 /* Stores a value in the shared player state. */
 void hero_set_state_value_a(int value) {
-    g_feltzin_challenge_state[13] = value;
+    g_level_challenge_state_l05[13] = value;
 }
 
 /* Stores a value in the shared player state. */
 void hero_set_state_value_b(int value) {
-    g_feltzin_challenge_state[15] = value;
+    g_level_challenge_state_l05[15] = value;
 }
 
 /* Returns a value from the shared player state. */
 int hero_get_state_value_b(void) {
-    return g_feltzin_challenge_state[15];
+    return g_level_challenge_state_l05[15];
 }
 
 /* Stores a value in the shared player state. */
 void hero_set_state_value_c(int value) {
-    g_feltzin_challenge_state[18] = value;
+    g_level_challenge_state_l05[18] = value;
 }
 
 /* Returns a value from the shared player state. */
 int hero_get_state_value_c(void) {
-    return g_feltzin_challenge_state[18];
+    return g_level_challenge_state_l05[18];
 }
 
 /* Clears a field in each of 128 records of the shared state. */
 void level_clear_object_records(void) {
-    char *base = (char *)g_feltzin_challenge_state + 0xC0;
+    char *base = (char *)g_level_challenge_state_l05 + 0xC0;
     int *entry = (int *)(base + 0x3FD0);
     int i = 0x7F;
     do {
@@ -202,7 +202,7 @@ void level_clear_object_records(void) {
     } while (i >= 0);
 }
 
-extern ShipItem g_ship_items_space[];
+extern ShipItem g_ship_items_alt[];
 
 /* Takes a step off the stored value, never below zero. */
 void slot_subtract_value_clamped(int index, int step)
@@ -211,9 +211,9 @@ void slot_subtract_value_clamped(int index, int step)
 
     if (slot < 0)
         slot = ship_item_get_owned_level(index);
-    g_ship_items_space[slot].ammo -= step;
-    if (g_ship_items_space[slot].ammo <= 0)
-        g_ship_items_space[slot].ammo = 0;
+    g_ship_items_alt[slot].ammo -= step;
+    if (g_ship_items_alt[slot].ammo <= 0)
+        g_ship_items_alt[slot].ammo = 0;
 }
 
 /* Adds a step to the stored value, never above the stored limit. */
@@ -223,16 +223,16 @@ void slot_add_value_clamped(int index, int step)
 
     if (slot < 0)
         slot = ship_item_get_owned_level(index);
-    g_ship_items_space[slot].ammo += step;
-    if (g_ship_items_space[slot].max_ammo < g_ship_items_space[slot].ammo)
-        g_ship_items_space[slot].ammo = g_ship_items_space[slot].max_ammo;
+    g_ship_items_alt[slot].ammo += step;
+    if (g_ship_items_alt[slot].max_ammo < g_ship_items_alt[slot].ammo)
+        g_ship_items_alt[slot].ammo = g_ship_items_alt[slot].max_ammo;
 }
 
 /* Add an argument to the stored value and clamp it into [8, 15]. */
 /* Adds to the stored value and keeps it between 8 and 15. */
 void hero_add_clamped_stat(float amount)
 {
-    float *values = (float *)g_feltzin_challenge_state;
+    float *values = (float *)g_level_challenge_state_l05;
     float total = values[12] + amount;
     float limit = 15.0f;
 
@@ -248,10 +248,10 @@ void hero_add_clamped_stat(float amount)
 
 /* Returns the stored value that is kept between 8 and 15. */
 float hero_get_clamped_stat(void) {
-    return ((float *)g_feltzin_challenge_state)[12];
+    return ((float *)g_level_challenge_state_l05)[12];
 }
 
-extern char *moby_get_motion_data(char *);
+extern FlightMotion *moby_get_motion_data(char *);
 
 extern void moby_release_motion_slot(char *);
 
@@ -268,6 +268,6 @@ void moby_reset_action_state(Moby *moby)
     moby->update_dist = 0;
     moby->collision = 0;
     *(int *)(state + 0x110) = 0;
-    if (g_feltzin_challenge_state[4] != 0)
-        g_feltzin_challenge_state[4] = g_feltzin_challenge_state[4] - 1;
+    if (g_level_challenge_state_l05[4] != 0)
+        g_level_challenge_state_l05[4] = g_level_challenge_state_l05[4] - 1;
 }

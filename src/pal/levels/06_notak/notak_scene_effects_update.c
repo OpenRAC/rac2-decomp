@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "enums/level.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
@@ -19,14 +20,8 @@ typedef struct {
     unsigned char frame;
 } ParticleTail;
 
-typedef struct {
-    unsigned char before_active[0x30]; int active;
-    unsigned char before_count[0x10]; short count;
-    unsigned char before_objects[0x146];
-    Moby *objects[0];
-} ScenePrefix;
 
-extern ScenePrefix g_scene_object_list;
+extern ScenePlaybackState g_scene_playback_state_l06;
 extern int g_current_map_index MACRO_ADDR;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
@@ -43,8 +38,8 @@ void notak_scene_effects_update_pal(void)
 
     anim_start_startup_animations();
 
-    for (i = 0; i < g_scene_object_list.count; i++) {
-        Moby *obj = g_scene_object_list.objects[i];
+    for (i = 0; i < g_scene_playback_state_l06.count; i++) {
+        Moby *obj = (Moby *)g_scene_playback_state_l06.objects[i];
 
         if (obj && obj->oclass == 0xE29)
             obj->flags |= 0x800;
@@ -58,10 +53,10 @@ void notak_scene_effects_update_pal(void)
         }
     }
 
-    if (g_current_map_index != LEVEL_NOTAK || g_scene_object_list.active)
+    if (g_current_map_index != LEVEL_NOTAK || g_scene_playback_state_l06.selected)
         return;
 
-    ship = g_scene_object_list.objects[2];
+    ship = (Moby *)g_scene_playback_state_l06.objects[2];
     if (ship->oclass != 0xE29)
         return;
 

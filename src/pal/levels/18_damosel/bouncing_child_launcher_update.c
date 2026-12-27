@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,7 +14,7 @@ extern float moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *), gfx_update_color_fade_pal(void *, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
-extern u8 g_explosion_effect_desc[] __attribute__((sda));
+extern Vec4 g_zero_vector_l18 __attribute__((sda));
 extern float g_turret_velocity_z_max __attribute__((sda));
 extern float g_turret_turn_x_max_deg __attribute__((sda));
 extern float g_turret_turn_y_max_deg __attribute__((sda));
@@ -59,7 +60,7 @@ void bouncing_child_launcher_update_pal(Moby *obj) {
         gfx_start_color_fade_pal(obj, vars->transform);
         if (vars->health <= 0.0f) {
             SpawnExplosion_pal(obj->position, 1, 25, 20, 20, 20, 45, 1, 1.0f, 20.0f, 1, 1, 0, 0);
-            part_spawn_masked_debris_pal(obj, 0x3a, g_explosion_effect_desc, 3, 6, 3, 6, 255);
+            part_spawn_masked_debris_pal(obj, 0x3a, &g_zero_vector_l18, 3, 6, 3, 6, 255);
             PlayMobySound(1, 0, obj);
             DeleteMoby(obj);
             return;

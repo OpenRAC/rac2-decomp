@@ -3,9 +3,10 @@
 #include "game/audio.h"
 #include "game/hero.h"
 #include "game/text.h"
+#include "moby_classes.h"
 
 extern int g_mission_initialized __attribute__((sda));
-extern int g_mission_progress_flag __attribute__((section(".data")));
+extern int g_player_view_mode_l10 __attribute__((section(".data")));
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, void *);
 extern void hrugis_finish_mission_reward(void *, int);
@@ -18,7 +19,7 @@ void mission_third_update(void *object)
     int i, count;
 
     if (!g_mission_initialized) {
-        g_mission_progress_flag = 0;
+        g_player_view_mode_l10 = 0;
         g_mission_initialized = 1;
         music_Unpause();
         entry_init_all_registered();
@@ -32,6 +33,6 @@ void mission_third_update(void *object)
         cloud_destroy_leftover_objects();
         cloud_spawn_objects(0x32, (void *)0xC);
     }
-    if (!list_count_ready_objects(level_find_object_by_class_id(0xF8E /* moby class 3982 */)))
+    if (!list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_MISSION_TARGET_SHIP)))
         hrugis_finish_mission_reward(object, 2);
 }

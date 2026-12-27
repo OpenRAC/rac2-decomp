@@ -8,8 +8,6 @@
 #include "pvars/combat_actor.h"
 #include "structs/moby.h"
 
-extern u8 g_actor_match_key;
-
 /* Sets the actor up: re-registers its sub-objects and arms its effects. */
 void actor_revive_pal(Moby *moby, int wave_threshold) {
     CombatActorVars *state = moby->pvars;
@@ -17,7 +15,7 @@ void actor_revive_pal(Moby *moby, int wave_threshold) {
 
     state->info.health = (float)state->info.max_health;
     state->reaction.flags = 0;
-    moby_set_controller_speed_limits((u8 *)moby, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
+    moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
                   PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
     moby_set_state(moby, 3, 0);
     moby->collision = moby->pclass->collision;
@@ -51,7 +49,6 @@ void actor_revive_pal(Moby *moby, int wave_threshold) {
     }
 }
 
-extern void actor_tear_down(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 extern void part_spawn_masked_debris_pal(char *, int, char *, float, float, float, float, int);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/request_queue.h"
+#include "structs/level_chunks.h"
 #include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "game/gameplay.h"
@@ -24,19 +26,19 @@ extern CheckpointState g_level_l08_checkpoint;
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-extern Moby *g_moby_array;
+extern Moby *g_moby_pool_start_l08;
 extern u8 g_game_flag_table[], D_00139568_1[];
 extern ScenePlayedBits g_scene_played_bits;
-extern LevelFloors g_level_l08_floors;
-extern WeaponRow g_weapon_l08_table[];
+extern LevelChunks g_level_chunks_l08;
+extern WeaponRow g_weapon_table_l08[];
 extern u8 g_moby_group_flags[], g_moby_nibble_table[], g_level_progress_flags[];
-extern u8 g_moby_state_flags[] MACRO_ADDR;
+extern u8 g_mission_flags_l08[] MACRO_ADDR;
 extern int g_current_map_index, g_tabora_seen_mask NOT_SDA;
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern int g_tabora_progress_mode NOT_SDA, g_cutscene_l08_active_flag, g_tabora_progress_flag;
-extern float g_tabora_float_param __attribute__((sda));
+extern int g_tabora_progress_mode NOT_SDA, g_current_game_mode_l08, g_mode_change_flag_l08;
+extern float g_black_fade_l08 __attribute__((sda));
 extern float g_tabora_ground_height NOT_SDA;
-extern char g_request_l08_queue[];
+extern RequestQueue g_request_queue_l08;
 extern char g_str_tabora_debug[], g_str_tabora_progress_first[], g_str_tabora_progress_second[], g_str_tabora_progress_third[], g_str_tabora_progress_fourth[], g_str_tabora_progress_fifth[], g_str_tabora_progress_sixth[], g_str_tabora_progress_seventh[], g_str_tabora_progress_mode[], g_str_tabora_progress_eighth[], g_str_tabora_progress_ninth[], g_str_tabora_progress_tenth[], g_str_tabora_progress_eleventh[], g_str_tabora_progress_twelfth[];
 extern void STUB_printf(char *, ...);
 extern void gfx_run_screen_update_steps(int);
@@ -47,14 +49,14 @@ extern void lens_flare_init(void *);
 extern void moby_set_far_target_point(void *);
 extern void gfx_l08_draw_lens_flare(void *);
 extern int g_voice_line_trigger_flag NOT_SDA;
-extern float g_hud_l08_scale;
+extern float g_hud_scale_l08;
 
 static __inline__ int TaboraStageComplete(void)
 {
     int threshold;
     if (flag_is_byte_set()) threshold = 4;
     else threshold = 1;
-    if (g_weapon_l08_table[D_00139568_1[0xA]].level >= threshold) return 1;
+    if (g_weapon_table_l08[D_00139568_1[0xA]].level >= threshold) return 1;
     return 0;
 }
 
@@ -71,8 +73,8 @@ void tabora_progress_update_us2(Moby *moby)
         moby->update_dist=255;
         moby->state_time=0;
         if (!g_game_flag_table[0x1C]) state_set_flag_one();
-        if (state->second_index!=-1 && g_hero.motion.pos[2] < g_level_l08_floors.height) {
-            child=(g_moby_array+state->second_index);
+        if (state->second_index!=-1 && g_hero.motion.pos[2] < g_level_chunks_l08.plane_points[0][2]) {
+            child=(g_moby_pool_start_l08+state->second_index);
             if (child->state || (g_moby_group_flags[child->mission+(g_current_map_index<<4)]&128) ||
                 g_level_l08_checkpoint.mobys.gone[child->uid])
                 goto relocate_child;
@@ -86,10 +88,10 @@ relocate_child:
         }
         if (TaboraStageComplete()) {
             if (state->extra_index!=-1) {
-                DeleteMoby((g_moby_array+state->extra_index));
+                DeleteMoby((g_moby_pool_start_l08+state->extra_index));
                 state->extra_index=-1;
             }
-            if (g_hero.motion.pos[2] < g_level_l08_floors.height) {
+            if (g_hero.motion.pos[2] < g_level_chunks_l08.plane_points[0][2]) {
                 mode=0;
                 STUB_printf(g_str_tabora_progress_first);
                 g_tabora_progress_mode=0;
@@ -105,9 +107,9 @@ relocate_child:
         } else if (!(g_scene_played_bits.flags[0]&0x80000) || !(g_scene_played_bits.flags[1]&0x100000)) {
             mode=1;
             STUB_printf(g_str_tabora_progress_third);
-            if (req_push_queue(g_request_l08_queue,0x53)) {
-                req_push_queue(g_request_l08_queue,0x54);
-                req_launch_queued(g_request_l08_queue);
+            if (req_push_queue(&g_request_queue_l08,0x53)) {
+                req_push_queue(&g_request_queue_l08,0x54);
+                req_launch_queued(&g_request_queue_l08);
                 game_set_slowdown_factor();
                 state_set_flag_one();
                 moby_set_state(moby,1,-1);
@@ -126,18 +128,18 @@ relocate_child:
             moby->state_time=6;
         }
         if (g_item_owned_flags[ITEM_GLIDER] && state->replacement_index!=-1 &&
-            (g_moby_array+state->replacement_index)->state!=MOBY_FREE &&
-            (g_moby_array+state->replacement_index)->state!=MOBY_DELETED &&
+            (g_moby_pool_start_l08+state->replacement_index)->state!=MOBY_FREE &&
+            (g_moby_pool_start_l08+state->replacement_index)->state!=MOBY_DELETED &&
             state->bolt_index!=-1 &&
-            (g_moby_array+state->bolt_index)->state!=MOBY_FREE &&
-            (g_moby_array+state->bolt_index)->state!=MOBY_DELETED) {
+            (g_moby_pool_start_l08+state->bolt_index)->state!=MOBY_FREE &&
+            (g_moby_pool_start_l08+state->bolt_index)->state!=MOBY_DELETED) {
             STUB_printf(g_str_tabora_progress_sixth);
-            if (!g_level_progress_flags[*(int *)g_moby_array[state->bolt_index].pvars+(g_current_map_index<<2)]) {
+            if (!g_level_progress_flags[*(int *)g_moby_pool_start_l08[state->bolt_index].pvars+(g_current_map_index<<2)]) {
                 mode=1;
                 g_tabora_progress_mode=mode;
                 STUB_printf(g_str_tabora_progress_seventh);
                 {
-                    Moby *replacement = g_moby_array + state->replacement_index;
+                    Moby *replacement = g_moby_pool_start_l08 + state->replacement_index;
                     hero_reset_position_and_direction(replacement->position,replacement->rot,0,1);
                 }
                 state_set_flag_one();
@@ -157,13 +159,13 @@ relocate_child:
     case 1:
         if (!game_is_either_mode_two() && moby->state_time>=6) {
             g_game_flag_table[0x19]=1;
-            if (req_push_queue(g_request_l08_queue,0x55)) {
-                req_launch_queued(g_request_l08_queue);
+            if (req_push_queue(&g_request_queue_l08,0x55)) {
+                req_launch_queued(&g_request_queue_l08);
                 g_tabora_progress_mode=0;
                 STUB_printf(g_str_tabora_progress_eighth);
                 game_set_slowdown_factor();
-                g_tabora_progress_flag=1;
-                g_tabora_float_param=1.2f;
+                g_mode_change_flag_l08=1;
+                g_black_fade_l08=1.2f;
                 moby_disable_object_list_flags();
                 load_scene_chunk(0,0);
                 moby_set_state(moby,2,-1);
@@ -180,16 +182,16 @@ relocate_child:
         break;
     case 3:
         if (coll_point_inside_region(g_hero.motion.pos,state->cuboid)) {
-            if (req_push_queue(g_request_l08_queue,0x56)) {
-                req_launch_queued(g_request_l08_queue);
+            if (req_push_queue(&g_request_queue_l08,0x56)) {
+                req_launch_queued(&g_request_queue_l08);
                 STUB_printf(g_str_tabora_progress_tenth);
                 moby_set_state(moby,4,-1);
             }
         }
         break;
     case 4:
-        if (g_cutscene_l08_active_flag==2 && state->extra_index!=-1) {
-            DeleteMoby((g_moby_array+state->extra_index));
+        if (g_current_game_mode_l08==2 && state->extra_index!=-1) {
+            DeleteMoby((g_moby_pool_start_l08+state->extra_index));
             state->extra_index=-1;
         }
         if (!game_is_either_mode_two() && moby->state_time>=6) {
@@ -199,12 +201,12 @@ relocate_child:
             help_show_message_for_id(10);
             moby_replace_tracked(moby);
             if (state->first_index!=-1) {
-                child=g_moby_array + state->first_index;
+                child=g_moby_pool_start_l08 + state->first_index;
                 STUB_printf(g_str_tabora_progress_eleventh);
                 g_level_l08_state.mobys.gone[child->uid]=child->mission+2;
                 {
                     int id = child->mission;
-                    if (id == 255 || (!(g_moby_state_flags[(u8)id] & 128) &&
+                    if (id == 255 || (!(g_mission_flags_l08[(u8)id] & 128) &&
                         (g_moby_group_flags[(u8)id + (g_current_map_index << 4)] & 128)))
                         g_level_l08_checkpoint.mobys.gone[child->uid]=id+2;
                 }
@@ -225,10 +227,10 @@ relocate_child:
         if (g_voice_line_trigger_flag>=0) subtitle_request_voice_line(0xA40,0x97);
         {
             float scale = -65.0f;
-            level_store_pair_with_increment((int)(g_hud_l08_scale * scale + 0.5f), 2);
+            level_store_pair_with_increment((int)(g_hud_scale_l08 * scale + 0.5f), 2);
         }
     }
-    if (g_level_l08_floors.floor==1) {
+    if (g_level_chunks_l08.current==1) {
         g_tabora_ground_height=level_get_height_map_ground(moby);
         gfx_add_draw_callback_first(gfx_l08_draw_lens_flare,moby);
     }

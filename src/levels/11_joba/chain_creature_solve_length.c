@@ -45,8 +45,8 @@ void chain_creature_solve_length(Moby *object)
             previous = (float *)state->segments[1];
             for (i = 0; i < 12; i++) {
                 float length;
-                if (object->state >= 3 && current[2] < arena_get_center_point(((void *)object->parent))[2]) {
-                    current[2] = arena_get_center_point(((void *)object->parent))[2];
+                if (object->state >= 3 && current[2] < arena_get_center_point((object->parent))[2]) {
+                    current[2] = arena_get_center_point((object->parent))[2];
                     previous[2] = current[2];
                 }
                 next = current + 4;
@@ -66,8 +66,8 @@ void chain_creature_solve_length(Moby *object)
             previous = (float *)state->segments[13];
             for (i = 11; i >= 0; i--) {
                 float length;
-                if (object->state >= 3 && current[2] < arena_get_center_point(((void *)object->parent))[2]) {
-                    current[2] = arena_get_center_point(((void *)object->parent))[2];
+                if (object->state >= 3 && current[2] < arena_get_center_point((object->parent))[2]) {
+                    current[2] = arena_get_center_point((object->parent))[2];
                     previous[2] = current[2];
                 }
                 next = current - 4;

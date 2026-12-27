@@ -13,7 +13,7 @@
  * 0.016666668f becomes 0.020000001f, the three int cooldown settings are scaled by 5/6 and the
  * two aim channel values by 1.44f, and the projectile spawner is the PAL function. */
 extern void *projectile_l09_spawn_pal(void *,void *,void *,int,int,float,float,float,float);
-extern int g_frame_l09_counter MACRO_ADDR;
+extern int g_level_frame_count_l09 MACRO_ADDR;
 extern int g_frame_l09_counter_gp SDATA(D_L09_001B2388);
 extern float g_enemy_sway_speed __attribute__((sda));
 extern float g_enemy_sway_random_max __attribute__((sda));
@@ -89,7 +89,7 @@ void enemy_face_hero_sway_pal(Moby *object)
         state->joint1_turn.goal[1] = FastSin(math_wrap_angle_to_pi(
             IntToFloat(g_frame_l09_counter_gp) * PER_SEC(1))) * DEG_PER_SEC(900);
         state->joint0_turn.goal[2] = FastSin(math_wrap_angle_to_pi(
-            IntToFloat(g_frame_l09_counter) * 0.014285714f)) * DEG(20);
+            IntToFloat(g_level_frame_count_l09) * 0.014285714f)) * DEG(20);
     }
     blend *= 1.44f;
     joint_turn_update(object, &state->joint0_turn, 0, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit * 1.44f);

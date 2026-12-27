@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "game/camera.h"
 #include "game/moby.h"
@@ -17,11 +18,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-
-extern f32 g_unused_float_param __attribute__((sda));
-
-extern u8 *g_moby_l07_array __attribute__((sda));
-
+extern Moby *g_moby_pool_start_l07 __attribute__((sda));
 
 extern f32 g_boss_cam_distance __attribute__((sda));
 
@@ -36,7 +33,6 @@ extern f32 g_beam_fade_in_rate __attribute__((sda));
 extern f32 g_beam_fade_out_rate __attribute__((sda));
 
 extern f32 g_beam_spin_rate __attribute__((sda));
-
 
 extern void beam_get_end_points(void *a, void *b, void *c);
 
@@ -88,25 +84,17 @@ void beam_update(Moby *moby)
 
 /* The object up to its flag word, its state pointer and its counter. */
 
-/* The state record up to its two group words. */
-typedef struct {
-    u8 pad00[0xCC];
-    s32 groupCC;
-    s32 groupD0;
-} SibGroups;
-
 extern f32 g_hero_reset_offset_z;
 
 extern u8 g_hero_l07_reset_position __attribute__((sda));
 
-extern u16 **g_group_l07_id_lists;
+extern u16 **g_instance_groups_l07;
 
-extern u8 *g_joint_record_table;
+extern u8 *g_tie_table_l07;
 
-extern u8 *g_matrix_l07_record_table;
+extern u8 *g_tie_matrix_table_l07;
 
-extern s32 g_ship_phase_state;
-
+extern s32 g_occlusion_mode_l07;
 
 /* Switches the object to its second phase. */
 void boss_enter_second_phase(Moby *moby)
@@ -125,26 +113,26 @@ void boss_enter_second_phase(Moby *moby)
     hero_reset_position_and_direction(&g_hero_l07_reset_position, offset_copy, 0, 1);
     moby->flags |= 2;
     moby->collision = 0;
-    for (id_list = g_group_l07_id_lists[state->mode];
-         id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_group_l07_id_lists[state->mode]) &&
-         (entry = g_joint_record_table + ((*id_list & 0x7FFF) << 5)) != 0;
+    for (id_list = g_instance_groups_l07[state->mode];
+         id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_instance_groups_l07[state->mode]) &&
+         (entry = g_tie_table_l07 + ((*id_list & 0x7FFF) << 5)) != 0;
          id_list++) {
         entry[0x1E] &= 0xFB;
     }
-    for (id_list = g_group_l07_id_lists[state->tie_group];
-         id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_group_l07_id_lists[state->tie_group]) &&
-         (entry = g_joint_record_table + ((*id_list & 0x7FFF) << 5)) != 0;
+    for (id_list = g_instance_groups_l07[state->tie_group];
+         id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_instance_groups_l07[state->tie_group]) &&
+         (entry = g_tie_table_l07 + ((*id_list & 0x7FFF) << 5)) != 0;
          id_list++) {
         entry[0x1E] |= 4;
     }
-    for (id_list_b = g_group_l07_id_lists[state->tie_group];
-         id_list_b != 0 && ((s16)id_list_b[-1] >= 0 || id_list_b == g_group_l07_id_lists[state->tie_group]) &&
-         (entry = g_matrix_l07_record_table + ((*id_list_b & 0x7FFF) << 6)) != 0;
+    for (id_list_b = g_instance_groups_l07[state->tie_group];
+         id_list_b != 0 && ((s16)id_list_b[-1] >= 0 || id_list_b == g_instance_groups_l07[state->tie_group]) &&
+         (entry = g_tie_matrix_table_l07 + ((*id_list_b & 0x7FFF) << 6)) != 0;
          id_list_b++) {
         *(f32 *)(entry + 0x38) -= 100.0f;
         gfx_setup_scale_record(*id_list_b & 0x7FFF, 1);
     }
-    g_ship_phase_state = 2;
+    g_occlusion_mode_l07 = 2;
 }
 
 /* Seeds the two shared field defaults, then fills the 0x450 record once. */
@@ -185,9 +173,9 @@ extern f32 g_aim_yaw_turn_accel __attribute__((sda));
 
 extern f32 g_aim_yaw_max_turn_speed __attribute__((sda));
 
-extern u8 *g_world_info __attribute__((nosda));
+extern CameraSystem g_camera_l07 __attribute__((nosda));
 
-extern u8 *g_snowfall_target_moby MACRO_ADDR;
+extern u8 *g_turret_target_moby_l07 MACRO_ADDR;
 
 extern u8 g_aim_yaw_init_flag;
 
@@ -198,7 +186,7 @@ void moby_steer_aim_yaw(Moby *moby)
     u8 *owner;
     SiberiusShipVars *vars;
     u8 *record;
-    u8 *world_info;
+    Camera *world_info;
     u8 *target_obj;
     f32 *dir_xy;
     f32 aim_angle;
@@ -208,16 +196,16 @@ void moby_steer_aim_yaw(Moby *moby)
     f32 turn_accel;
     f32 pi;
 
-    world_info = g_world_info;
-    if (*(s16 *)(world_info + 0x86) != 0) {
+    world_info = g_camera_l07.current;
+    if (world_info->id != 0) {
         return;
     }
-    target_obj = g_snowfall_target_moby;
+    target_obj = g_turret_target_moby_l07;
     if (target_obj == 0) {
         return;
     }
     pi = PI;
-    owner = *(u8 **)(world_info + 0x70);
+    owner = world_info->state_buf;
     vars = moby->pvars;
     dir_xy = (f32 *)(owner + 0x160);
     target_yaw = FastAddRotations(*(f32 *)(target_obj + 0xF8), pi);
@@ -234,7 +222,7 @@ void moby_steer_aim_yaw(Moby *moby)
     *(f32 *)(record + 0x14) = -vars->aim_turn;
 }
 
-extern u32 g_frame_l07_counter MACRO_ADDR;
+extern u32 g_level_frame_count_l07 MACRO_ADDR;
 
 typedef struct { u8 pad[0xA8]; s32 ids[4]; } Rec;
 
@@ -250,7 +238,7 @@ void swingshot_nodes_update_attached(Moby *moby)
         Moby *part;
         if (id == -1)
             continue;
-        part = g_moby_l07_array + (id << 8);
+        part = &g_moby_pool_start_l07[id];
         coll_apply_push_to_object(part, moby, (u8 *)vars + 0x120 + i * 0x10, (u8 *)vars + 0x160 + i * 0x10, part->position, part->rot);
         refresh_moby_spatial_bounds(part);
         if (part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
@@ -260,9 +248,9 @@ void swingshot_nodes_update_attached(Moby *moby)
                 continue;
             }
         }
-        if ((g_frame_l07_counter & 7) == frame_slot && part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
+        if ((g_level_frame_count_l07 & 7) == frame_slot && part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
             if (g_hero.state.control_mode != HERO_MODE_GRAPPLE) {
-                if (g_snowfall_target_moby == moby)
+                if (g_turret_target_moby_l07 == moby)
                     part->flags &= ~MOBY_IS_TARGET;
                 else
                     part->flags |= MOBY_IS_TARGET;
@@ -272,8 +260,7 @@ void swingshot_nodes_update_attached(Moby *moby)
 }
 
 extern f32 g_bomb_scale __attribute__((sda));
-extern char g_hero_position_block[];
-extern u8 *g_hit_object_list[];
+extern u8 *g_nearby_mobys_l07[];
 extern int coll_process_hit(void *, float, int, char *, void *);
 extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 extern void homing_bomb_tick_fuse(u8 *a);
@@ -285,7 +272,7 @@ void homing_bomb_update(Moby *moby)
     HomingBombVars *vars;
     u8 *hit_cursor;
     char *pos;
-    char *tuning_base;
+    CameraSystem *tuning_base;
     f32 dir[4];
     s32 hit_count, remaining;
 
@@ -297,9 +284,9 @@ void homing_bomb_update(Moby *moby)
         moby->scale = moby->pclass->scale * g_bomb_scale;
         homing_bomb_move_to_target(moby, g_hero.motion.pos);
         part_spawn_falling_puff(moby);
-        hit_count = coll_process_hit(moby->position, 0.333f, 0, (char *)moby, 0);
+        hit_count = coll_process_hit(moby->position, 0.333f, 0, moby, 0);
         if (hit_count > 0) {
-            hit_cursor = (u8 *)g_hit_object_list;
+            hit_cursor = g_nearby_mobys_l07;
             for (remaining = hit_count; remaining != 0; remaining--, hit_cursor += 4) {
                 u8 *other = *(u8 **)hit_cursor;
                 if (other == moby)
@@ -310,19 +297,19 @@ void homing_bomb_update(Moby *moby)
         }
         break;
     case 3:
-        snd_play_from_class_bank(6, 0, (char *)moby, 0xE5F);
+        snd_play_from_class_bank(6, 0, moby, 0xE5F);
         pos = moby->position;
         coll_sweep_from_object((char *)moby, pos, 6.0f, 0x10000, 5.0f, 1.0f, 0, 1, 0);
         coll_sweep_from_object((char *)moby, pos, 4.0f, 1, (f32)vars->info.damage, 1.0f, 0, 1, 0);
-        FastVecSub(dir, g_hero_position_block, pos);
+        FastVecSub(dir, g_camera_l07.pos, pos);
         vec_scale_to_length(dir, dir, 1.0f);
-        part_spawn_blast_effect_moby((char *)moby, pos, (char *)dir, 0.0f);
-        tuning_base = g_hero_position_block - 0x140;
-        *(f32 *)(tuning_base + 0x180) = 0.1f;
-        *(s32 *)(tuning_base + 0x188) = 0x5A;
-        *(f32 *)(tuning_base + 0x160) = 0.2f;
-        *(s32 *)(tuning_base + 0x168) = 0x3C;
-        *(s32 *)(tuning_base + 0x16C) = 0;
+        part_spawn_blast_effect_moby(moby, pos, dir, 0.0f);
+        tuning_base = &g_camera_l07;
+        tuning_base->shake[2].amplitude = 0.1f;
+        tuning_base->shake[2].frames = 0x5A;
+        tuning_base->shake[0].amplitude = 0.2f;
+        tuning_base->shake[0].frames = 0x3C;
+        tuning_base->shake[0].frames_max = 0;
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);

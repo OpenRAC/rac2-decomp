@@ -6,7 +6,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 extern float g_object_anim_sparks_table[];
 
 /* Moves the object along its animation toward a target point and turns it to face that point. On two key frames it also sprays a burst of sparks. */

@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "game/moby.h"
@@ -11,11 +14,11 @@
 extern void group_alert_peers_type_b(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern void enemy_destroy_child_cleanup_b(void *);
-extern float g_coll_ground_height NOT_SDA;
+extern CollisionHit g_collision_hit NOT_SDA;
 extern int g_moby_group_count MACRO_ADDR;
-extern char *g_moby_pool_start MACRO_ADDR;
-extern char *g_vec_record_table MACRO_ADDR;
-extern char g_camera_eye_state[];
+extern Moby *g_moby_pool_start MACRO_ADDR;
+extern char *g_cuboids MACRO_ADDR;
+extern CameraSystem g_camera;
 extern unsigned short *g_moby_group_lists[];
 /* Sets up the object on its first frame, then every frame handles being hit, alerting group members and falling out of the world. Returns 1 when the object has been removed or finished. */
 int group_enemy_init_update(Moby *self)
@@ -54,7 +57,7 @@ int group_enemy_init_update(Moby *self)
         moby_transform_joint_to_world(self,3,vars->drop_position);
         vars->drop_position[2]+=20.0f;
         moby_transform_joint_to_world(self,3,vars->body_position);
-        if(CollLine(vars->body_position,vars->drop_position,0,self,0)) vars->drop_position[2]=g_coll_ground_height;
+        if(CollLine(vars->body_position,vars->drop_position,0,self,0)) vars->drop_position[2]=g_collision_hit.point.f[2];
         if(!vars->starts_high && vars->drop_point==-1) {
             self->position[2]=coll_probe_ground_height_below(self->position,0,0.5f);
             moby_set_state(self,ROBOT_STANDS,ROBOT_IS_CALM);
@@ -79,12 +82,12 @@ int group_enemy_init_update(Moby *self)
         }
         if(vars->drop_point!=-1) {
             moby_set_state(self,ROBOT_STROLLS,ROBOT_IS_CALM);
-            qcopy(vars->drop_position,g_vec_record_table+(vars->drop_point<<7)+0x30);
+            qcopy(vars->drop_position,g_cuboids+(vars->drop_point<<7)+0x30);
             self->update_dist=128;
         }
         enemy_spawn_child_parts(self,vars->blades,0,2);
     }
-    if(self->in_view && fast_vec_dist(self->position,g_camera_eye_state)<24.0f) {
+    if(self->in_view && fast_vec_dist(self->position,(char *)g_camera.pos)<24.0f) {
         moby_update_ground_check(self); self->shadow_range=22;
     }
     changed=0; if(vars->info.morph==2) changed=1;
@@ -97,11 +100,11 @@ int group_enemy_init_update(Moby *self)
         if((result==4 || result==5 || changed) && self->group<=g_moby_group_count && moby_count_group_not_in_state(self->group,-1)>=2) {
             list=g_moby_group_lists[self->group];
             for (;;) {
-                peer_obj=g_moby_pool_start+((*list&0x7FFF)<<8);
-                if (peer_obj->oclass==0xB0A) {
+                peer_obj=&g_moby_pool_start[*list&0x7FFF];
+                if (peer_obj->oclass==MOBY_CLASS_FLYING_ENEMY) {
                     peer_vars=peer_obj->pvars;
                     if (!peer_vars->may_fight) { peer_vars->may_fight=1; break; }
-                } else if (peer_obj->oclass==0xB0B) {
+                } else if (peer_obj->oclass==MOBY_CLASS_ROBOT) {
                     peer_vars=peer_obj->pvars;
                     if (!peer_vars->may_fight) { peer_vars->may_fight=1; goto done1; }
                 }
@@ -116,11 +119,11 @@ int group_enemy_init_update(Moby *self)
         if(moby_count_group_not_in_state(self->group,-1)>=2) {
             list=g_moby_group_lists[self->group];
             for (;;) {
-                peer_obj=g_moby_pool_start+((*list&0x7FFF)<<8);
-                if (peer_obj->oclass==0xB0A) {
+                peer_obj=&g_moby_pool_start[*list&0x7FFF];
+                if (peer_obj->oclass==MOBY_CLASS_FLYING_ENEMY) {
                     peer_vars=peer_obj->pvars;
                     if (!peer_vars->may_fight) { peer_vars->may_fight=1; break; }
-                } else if (peer_obj->oclass==0xB0B) {
+                } else if (peer_obj->oclass==MOBY_CLASS_ROBOT) {
                     peer_vars=peer_obj->pvars;
                     if (!peer_vars->may_fight) { peer_vars->may_fight=1; goto done2; }
                 }

@@ -6,9 +6,9 @@
 #include "game/math.h"
 
 
-extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[3] __attribute__((sda));
 
-extern u32 g_entity_group_lists[];
+extern u32 g_moby_group_lists_l02[];
 
 
 extern f32 g_arena_tally_sum_weight __attribute__((sda));
@@ -43,7 +43,7 @@ void arena_update_enemy_tally(Moby *actor) {
     u16 *group_ids;
 
     if (state->crowd_list != 0xFF) {
-        group_ids = (u16 *)g_entity_group_lists[state->crowd_list];
+        group_ids = (u16 *)g_moby_group_lists_l02[state->crowd_list];
         if (group_ids != 0) {
             u16 *idCursor = group_ids;
             Moby *entity;
@@ -53,7 +53,7 @@ void arena_update_enemy_tally(Moby *actor) {
             f32 health;
 
             do {
-                entity = (char *)g_moby_l02_pool[0] + ((*idCursor & 0x7FFF) << 8);
+                entity = (char *)g_moby_pool_start_l02[0] + ((*idCursor & 0x7FFF) << 8);
                 if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED &&
                     entity->state != 1) {
                     kind = entity->oclass;

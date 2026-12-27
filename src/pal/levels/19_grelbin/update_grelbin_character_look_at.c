@@ -19,13 +19,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int g_frame_l19_counter[] __attribute__((sda));
-extern int g_glow_state_flags[4] __attribute__((sda));
-extern int g_game_l19_mode __attribute__((sda));
-extern u8 *g_moby_l19_array __attribute__((sda));
+extern int g_level_frame_count_l19[] __attribute__((sda));
+extern int g_weapon_wheel_slot_seven_l19[4] __attribute__((sda));
+extern int g_current_game_mode_l19 __attribute__((sda));
+extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 extern u32 g_glow_class_flags;
-extern RequestQueue g_request_l19_queue;
+extern RequestQueue g_request_queue_l19;
 extern void mystic_glow_all(void);
 extern void anim_start_blended_pal(u8 *,int,int,int);
 
@@ -39,13 +39,13 @@ void UpdateGrelbinCharacterLookAt_pal(Moby *moby)
     float blend;
 
     mystic_glow_all();
-    if (g_frame_l19_counter[0] == 5) text_sum_subtitle_lengths();
+    if (g_level_frame_count_l19[0] == 5) text_sum_subtitle_lengths();
     switch (moby->state) {
     case 0:
         text_sum_subtitle_lengths();
         if (g_glow_class_flags & 0x4000000) {
             if (vars->linked_moby != -1)
-                DeleteMoby(g_moby_l19_array + vars->linked_moby*0x100);
+                DeleteMoby(&g_moby_pool_start_l19[vars->linked_moby]);
             vars->linked_moby = -1;
             DeleteMoby(moby);
             return;
@@ -55,25 +55,25 @@ void UpdateGrelbinCharacterLookAt_pal(Moby *moby)
             return;
         }
         moby_set_state(moby,1,-1);
-        moby_reset_vars_defaults((char *)moby);
+        moby_reset_vars_defaults(moby);
         break;
     case 1:
         if (hero_is_reachable_for_count(moby,10,2.5f)) {
             level_apply_index_for_key(moby);
-            if (req_push_queue((u8 *)&g_request_l19_queue,0x98)) {
-                req_launch_queued(&g_request_l19_queue);
+            if (req_push_queue((u8 *)&g_request_queue_l19,0x98)) {
+                req_launch_queued(&g_request_queue_l19);
                 moby_set_state(moby,2,-1);
             }
         }
         break;
     case 2:
-        g_glow_state_flags[1] = 1;
-        if (g_game_l19_mode == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_seven_l19[1] = 1;
+        if (g_current_game_mode_l19 == GAME_MODE_CUTSCENE) {
             moby->in_view=0;
             moby->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
-            g_glow_state_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l19[1] = 0;
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
             DeleteMoby(moby);

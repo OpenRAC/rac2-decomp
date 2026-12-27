@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "structs/gs_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawScrollingQuadMeshVars {
@@ -50,7 +51,7 @@ void DrawScrollingQuadMesh(Moby *moby) {
     s32 *color_base;
     u64 mode;
     packet.texture = GetEffectTextureDescriptor(g_help_effect_texture_id);
-    packet.tag = 0xFF9000000260ULL;
+    packet.tag = GS_TEX1_SMOOTH;
     mode = (u64)g_help_effect_mode_a | ((u64)g_help_effect_mode_b << 2);
     mode |= (u64)g_help_effect_mode_c << 4;
     mode |= (u64)g_help_effect_mode_d << 6;

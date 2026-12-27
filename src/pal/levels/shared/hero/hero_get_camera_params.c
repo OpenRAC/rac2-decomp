@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -28,7 +29,7 @@ int hero_get_camera_params_pal(float *height_out, float *pitch_out, float *yaw_o
     return 0;
 }
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 /* Eases the camera height behind the hero and copies the hero camera data into the level camera block. */
 void hero_update_camera_block_pal(void) {
@@ -44,7 +45,7 @@ void hero_update_camera_block_pal(void) {
         float height = g_hero.sink_surface_z + 0.75f;
         if (g_hero.view_pos[2] < height) g_hero.view_pos[2] = height;
     }
-    camera = g_camera_l00_position;
+    camera = (char *)g_camera_l00.pos;
     qcopy(camera, g_hero.view_pos);
     qcopy(camera + 0x230, g_hero.view_dir);
     FastVecCross(camera + 0x240, camera + 0x230, ((char *)&g_hero + 0x14D0) - 0x14B0);

@@ -10,11 +10,6 @@
 /* hud_init_pal (6,048 bytes): PAL copy of hud_init (src/game/ui/display/hud_init.c). */
 #include "structs/ui_pal.h"
 
-typedef union {
-    s32 i;
-    f32 f;
-} HudBits;
-
 extern char g_hud_ammo_bolt_widget_data_a[];
 extern char g_hud_ammo_bolt_widget_data_b[];
 extern char g_hud_ammo_bolt_widget_data_c[];

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -7,11 +9,11 @@
 #include "game/hero.h"
 #include "globals/tutorial_probe_context.h"
 
-extern int g_game_l00_mode __attribute__((sda));
+extern int g_current_game_mode_l00 __attribute__((sda));
 extern void SpawnHeroItemMobies_pal(void);
 extern void update_hero_item_mobys_pal(char *);
 extern void level_fade_glow_colors_pal(void);
-extern TutorialProbeContext g_tutorial_probe_context;
+extern ScenePlaybackState g_scene_playback_state_l00;
 
 /* Set bit 0x800 on list objects of either supported kind, dispatch the level
    updates, then clear bit 0 on the six resident object slots. */
@@ -21,15 +23,15 @@ void level_update_glow_objects_pal(char *arg0)
     Moby *node;
     unsigned short v;
 
-    if (g_game_l00_mode != GAME_MODE_CUTSCENE && g_game_l00_mode != GAME_MODE_SPACE)
+    if (g_current_game_mode_l00 != GAME_MODE_CUTSCENE && g_current_game_mode_l00 != GAME_MODE_SPACE)
         return;
 
     if (g_hero.items[2].moby == 0)
         SpawnHeroItemMobies_pal();
 
-    for (i = 0; i < g_tutorial_probe_context.count; i++) {
-        node = g_tutorial_probe_context.objects[i];
-        if (node != 0 && (node->oclass == 0x50A ||
+    for (i = 0; i < g_scene_playback_state_l00.count; i++) {
+        node = (void *)g_scene_playback_state_l00.objects[i];
+        if (node != 0 && (node->oclass == MOBY_CLASS_PILOTS_HELMET ||
                           node->oclass == 0xD54)) {
             v = node->flags;
             node->flags = v | 0x800;
@@ -84,7 +86,7 @@ void level_spawn_glow_object_pal(char *arg0) {
 
     g_hero.items[2].item_id = ITEM_MEGACORP_HELMET;
     if ((int)g_hero.items[2].moby == 0) {
-        node = CreateMoby(0x50A);
+        node = CreateMoby(MOBY_CLASS_PILOTS_HELMET);
         if (node != 0) {
             node->draw_dist = 0x20;
             node->flags =

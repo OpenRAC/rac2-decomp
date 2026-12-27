@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -34,14 +35,14 @@ typedef struct {
     u8 payload[1];
 } DispatchContext;
 typedef unsigned long DispatchFlags;
-extern u8 *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
+extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
 extern void moby_fade_out_update(void *);
 extern char *part_l13_spawn_flash_pal(void *, int, int, int, int, int, int, int, float, int, int);
 extern void SetDeathBits_pal(void *, int, int);
 extern int math_is_value_within_step_pal(void *, float);
 extern u8 *snivelak_spawn_spark_projectile_pal(void *, void *, void *, int, float);
 extern int path_check_entry_for_moby_pal(char *, int);
-extern float g_particle_template[] __attribute__((sda));
+extern Vec4 g_zero_vector_l16 __attribute__((sda));
 /* Partial view of the shared effect controls: retail forms this base once. */
 extern struct {
     u8 pad000[0x160];
@@ -52,7 +53,7 @@ extern struct {
     float damping;
     u8 pad184[4];
     int lifetime;
-} g_camera_l16_state;
+} D_L16_001B99C0;
 
 /* Updates the object's activation states, death debris and timed aiming sequence. */
 void snivelak_activation_and_debris_update_pal(Moby *moby)
@@ -97,7 +98,7 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
                 vec_random_direction(velocity, 0.16000001f, 0.24000001f);
                 velocity[2] = math_fabs(velocity[2]);
                 velocity[2] *= 1.5f;
-                FastVecAdd(velocity, velocity, g_particle_template);
+                FastVecAdd(velocity, velocity, &g_zero_vector_l16);
                 child = cam_moby_create_pal(moby, 1, moby->oclass, i,
                     moby->position, moby->rot, velocity, 255, 30.0f, 15.0f);
                 child->update = moby_fade_out_update;
@@ -107,17 +108,17 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
             child->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             moby_copy_hero_light(child);
             part_l13_spawn_flash_pal(moby->position, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
-            g_camera_l16_state.lifetime = 75;
-            g_camera_l16_state.strength = 0.2f;
-            g_camera_l16_state.duration = 50;
-            g_camera_l16_state.damping = 0.1f;
-            g_camera_l16_state.timer = 0;
+            g_camera_l16.lifetime = 75;
+            g_camera_l16.strength = 0.2f;
+            g_camera_l16.duration = 50;
+            g_camera_l16.damping = 0.1f;
+            g_camera_l16.timer = 0;
             velocity[0] = math_random_signed_float_range(0.5f, 4.0f) * 0.020000001f;
             velocity[1] = math_random_signed_float_range(0.0f, 4.0f) * 0.020000001f;
             velocity[2] = math_random_float_range(7.0f, 9.0f) * 0.020000001f;
             velocity[2] = math_fabs(velocity[2]);
             velocity[2] *= 3.0f;
-            FastVecAdd(velocity, velocity, g_particle_template);
+            FastVecAdd(velocity, velocity, &g_zero_vector_l16);
             child = cam_moby_create_pal(moby, 3, 0xecb, 0, moby->position,
                 moby->rot, velocity, 255, 180.0f, 25.0f);
             moby_copy_hero_light(child);
@@ -143,7 +144,7 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
         break;
     case 3:
         if (math_is_value_within_step_pal(moby, 1.0f)) {
-            moby_transform_joint_to_world((char *)moby, 2, (char *)velocity);
+            moby_transform_joint_to_world(moby, 2, velocity);
             FastVecSub(aim, state->unk_1F0, velocity);
             vec_scale_to_length(aim, aim, 0.50000006f);
             snivelak_spawn_spark_projectile_pal(moby, aim, velocity, 0, 2.0f);

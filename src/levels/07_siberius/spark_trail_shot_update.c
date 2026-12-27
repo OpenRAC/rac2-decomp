@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -12,7 +13,7 @@
 #include "game/collision.h"
 
 extern void UpdateCollisionRing(u8 *);
-extern u8 g_hit_position[];
+extern CollisionHit g_collision_hit_l07;
 extern f32 g_trail_axis_turn_rate __attribute__((sda)), g_trail_growth_rate __attribute__((sda));
 extern f32 g_trail_growth_limit __attribute__((sda)), g_trail_fade_rate __attribute__((sda));
 extern f32 g_trail_jitter_step __attribute__((sda));
@@ -78,7 +79,7 @@ void spark_trail_shot_update(Moby *object)
                          life, 500.0f, 1.0f, 0.0f, 1.0f);
         }
         if (CollLine(&previous, object->position, 2, object, 0)) {
-            qcopy(object->position, g_hit_position);
+            qcopy(object->position, g_collision_hit_l07.point.i);
             moby_set_state(object, 1, -1);
         } else {
             unsigned int timer = object->state_time;

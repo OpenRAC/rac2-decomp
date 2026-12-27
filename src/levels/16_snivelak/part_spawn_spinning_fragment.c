@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/fragment_shockwave.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,7 +11,7 @@
 
 /* Creates a spinning fragment and initializes its lifetime and velocity. */
 char *part_spawn_spinning_fragment(s32 owner, char *position, char *velocity, s32 kind, f32 speed, f32 life) {
-    Moby *obj = CreateMoby(0x12BE);
+    Moby *obj = CreateMoby(MOBY_CLASS_FRAGMENT_SHOCKWAVE);
     FragmentShockwaveVars *st;
     if (obj) {
         moby_init_child_from_parent(obj, owner);

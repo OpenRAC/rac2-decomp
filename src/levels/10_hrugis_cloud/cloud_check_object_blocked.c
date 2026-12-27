@@ -7,15 +7,13 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-
 extern void *cloud_spawn_object(void *a0);
 
-extern void *g_level_global_pointer __attribute__((sda));
-
+extern void *g_selected_item_material_l10 __attribute__((sda));
 
 /* Checks a cloud object against a world test and returns true when it is blocked. */
 int cloud_check_object_blocked(int object) {
-    return moby_get_hit(object, (char *)0x230000, 0) != 0;
+    return moby_get_hit(object, 0x230000, 0) != 0;
 }
 
 /* Spawns the given number of cloud objects. */
@@ -33,11 +31,8 @@ void cloud_spawn_objects(int count, void *arg) {
 
 /* Returns the pointer kept in a level global. */
 void *level_get_global_pointer(void) {
-    return g_level_global_pointer;
+    return g_selected_item_material_l10;
 }
-
-extern char *g_cloud_object_list;
-
 
 /* Two-state update of a cloud body with a kind-0x11CD partner. State 0 sets the body up
    (size 512, alpha 0xFF/0x1FF, scale from its class), spawns the partner the same way and

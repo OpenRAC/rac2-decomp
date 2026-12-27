@@ -11,17 +11,7 @@
 
 extern s32 coll_process_hit(s32, f32, s32, s32, s32);
 
-
-extern unsigned int g_area_hit_targets[];
-
-
-#ifndef RAC2_T_TRAIL_3A9798
-#define RAC2_T_TRAIL_3A9798
-#endif
-
-#ifndef RAC2_T_ENTRY262570
-#define RAC2_T_ENTRY262570
-#endif
+extern unsigned int g_nearby_mobys_l00[];
 
 /* Hurts everything near a projectile when it blows up, and plays the hit sound for each thing hit. */
 void projectile_damage_nearby_on_hit(Moby *moby, HoverbombProjectileVars *vars, char *position)
@@ -42,13 +32,13 @@ void projectile_damage_nearby_on_hit(Moby *moby, HoverbombProjectileVars *vars, 
     s.strength = 2;
     s.source_class = (u16)moby->oclass;
     count = coll_process_hit((int)position, 6.0f, 1, (int)g_hero.moby, (int)&s);
-    if (g_weapon_l00_table[g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].level != 0) {
-        p = g_area_hit_targets;
+    if (g_weapon_table_l00[g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].level != 0) {
+        p = g_nearby_mobys_l00;
         for (i = 0; i < count; i++)
-            StartAttachedEffect(g_area_hit_targets[i], 0x46, (int)moby->parent);
+            StartAttachedEffect(g_nearby_mobys_l00[i], 0x46, (int)moby->parent);
     } else {
-        p = g_area_hit_targets;
+        p = g_nearby_mobys_l00;
         for (i = 0; i < count; i++)
-            StartAttachedEffect(g_area_hit_targets[i], 0x19, (int)moby->parent);
+            StartAttachedEffect(g_nearby_mobys_l00[i], 0x19, (int)moby->parent);
     }
 }

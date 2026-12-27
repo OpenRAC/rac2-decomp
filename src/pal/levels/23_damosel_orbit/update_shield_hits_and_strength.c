@@ -10,7 +10,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 extern int g_charged_l23_blast_timer __attribute__((sda));
 extern VecQuad g_boss_effect_position;
 extern float g_boss_gun_vec_scale_a __attribute__((sda));
@@ -21,7 +21,7 @@ extern CameraSystem g_camera_l23_state;
 extern void boss_pick_strongest_generator(void);
 extern void boss_start_fight_once_pal(void);
 extern void gfx_start_color_fade_pal(void *, void *);
-extern char *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, float, float, unsigned char);
+extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, float, float, unsigned char);
 extern void moby_fade_out_update_pal(unsigned char *);
 extern void part_l23_spawn_hit_sparks_pal(char *);
 extern void cancel_hero_item_animation_pal(void);
@@ -35,7 +35,7 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
     char effect_pos[16];
     float spawn_vel[4];
     float joint_matrix[16];
-    unsigned char *boss_state = *(unsigned char **)(g_mothership_boss_moby + 0x68);
+    unsigned char *boss_state = g_mothership_boss_moby->pvars;
     Impact *shot;
     float total;
     int i;

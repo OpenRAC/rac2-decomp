@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern char *g_path_l17_table[];
+extern LevelPath *g_paths_l17[];
 extern float g_platform_move_speed __attribute__((sda));
 typedef struct {
     char pad[0x90];
@@ -21,9 +22,9 @@ typedef struct {
    that slot's start point, turns to face along it and switches to its moving state (PAL: 50 Hz
    timings). */
 void ride_platform_select_entry_pal(Moby *self) {
-    Moby *moby = (Moby *)self;
+    Moby *moby = self;
     SelectData *data = moby->pvars;
-    char *target;
+    LevelPath *target;
     int i;
     for (i = 0; i < 5; i++) {
         if ((data->triggers[i] != -1 || data->current == i) &&
@@ -32,14 +33,14 @@ void ride_platform_select_entry_pal(Moby *self) {
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
             moby->collision = moby->pclass->collision;
             if (data->targets[i] != -1) {
-                target = g_path_l17_table[data->targets[i]];
-                qcopy(self->position, target + 0x10);
-                self->rot[2] = fast_arc_tan(*(float *)(target + 0x20) - self->position[0], *(float *)(target + 0x24) - self->position[1]);
+                target = g_paths_l17[data->targets[i]];
+                qcopy(self->position, target->points);
+                self->rot[2] = fast_arc_tan(target->points[1].x - self->position[0], target->points[1].y - self->position[1]);
             } else if (data->fallback[i] != -1) {
-                if (vec_distance_xy(self->position, g_path_l17_table[data->fallback[i]] + 0x10) > 2.0f) {
-                    target = g_path_l17_table[data->fallback[i]];
-                    qcopy(self->position, target + 0x10);
-                    self->rot[2] = fast_arc_tan(*(float *)(target + 0x20) - self->position[0], *(float *)(target + 0x24) - self->position[1]);
+                if (vec_distance_xy(self->position, g_paths_l17[data->fallback[i]]->points) > 2.0f) {
+                    target = g_paths_l17[data->fallback[i]];
+                    qcopy(self->position, target->points);
+                    self->rot[2] = fast_arc_tan(target->points[1].x - self->position[0], target->points[1].y - self->position[1]);
                 }
             }
             moby->command = i;

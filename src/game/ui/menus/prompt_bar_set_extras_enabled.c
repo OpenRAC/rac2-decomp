@@ -3,21 +3,15 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 
-
 extern void F624a0727_FUN_00336A78(char *target);
 
-#ifndef RAC2_T_ENTRY_F624A0727
-#define RAC2_T_ENTRY_F624A0727
 typedef struct { char pad[8]; short n; void (*fn)(char *); } ENTRY;
-#endif
-
 
 extern void *F8b17817c_FUN_003361A8(char *block);
 
 extern char *F8b17817c_FUN_00336968(char *block);
 
 extern void *F8b17817c_FUN_003366D0(char *block);
-
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Turns the extra labels of the button prompt bar on or off. */
@@ -102,7 +96,6 @@ void prompt_bar_set_texts(UiPromptBar *object, unsigned int textA, unsigned int 
 /* Sets the spacing value used when the button prompt icons are placed. */
 void prompt_bar_set_spacing(UiPromptBar *bar, f32 spacing) { bar->spacing = spacing; }
 
-
 /* Cleans up all pictures and texts of the map screen and gives the screen back. */
 char *map_screen_construct(UiMapScreen *object)
 {
@@ -124,7 +117,6 @@ char *map_screen_construct(UiMapScreen *object)
     F8b17817c_FUN_003366D0(&object->arrow);
     return object;
 }
-
 
 /* Cleans up the button prompt bar inside this menu and gives the menu back. */
 char *progressive_scan_screen_construct(UiToggleScreen *object)

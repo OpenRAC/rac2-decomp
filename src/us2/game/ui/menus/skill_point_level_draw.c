@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "game/text.h"
 #include "game/gameplay.h"
-extern s8 *g_active_menu_object;
 extern s8 g_menu_source_entries[];
 extern void SetupGifPaging(s32);
 
@@ -10,7 +10,7 @@ s32 skill_point_level_draw_us2(s8 *menu) {
     s8 *page;
     s32 item_index;
 
-    page = (*(s8 **)((s8 *)g_active_menu_object + 0xE8));
+    page = (*(s8 **)((s8 *)(s8 *)g_menu_system.current + 0xE8));
     item_index = (*(s32 *)((s8 *)((*(s8 **)((s8 *)page + 0x34)) + (*(s32 *)((s8 *)page + 0x40)) * 12) + 4));
     SetupGifPaging(0);
     if (item_index == -1) {

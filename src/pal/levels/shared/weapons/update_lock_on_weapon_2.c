@@ -1,9 +1,12 @@
+#include "names.h"
 /* update_lock_on_weapon_l03_pal, the PAL copy of UpdateLockOnWeapon: the same C, where rename-macro hero_l03_set_move_state becomes hero_l03_set_move_state_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; rename weapon_spawn_muzzle_burst becomes weapon_spawn_muzzle_burst_pal; rename SpawnAimedProjectile becomes aimed_projectile_spawn_pal; rename cancel_hero_item_animation becomes cancel_hero_item_animation_pal; rename hero_l00_set_move_state becomes hero_l03_set_move_state_pal. */
 /* update_lock_on_weapon_l03_pal (UpdateLockOnWeapon): gathers the mobys in a cone ahead of the weapon, marks
  * each one, fires a shot at the target with a cooldown from the weapon table and sets a muzzle
  * light. It needs its own unit for -frac2-zero-ti-por and -frac2-hazard-labels.
  */
 #include "common.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "structs/collision.h"
 #include "structs/point_light.h"
@@ -39,18 +42,18 @@ typedef struct {
 
 typedef float Vec[4] __attribute__((aligned(16)));
 
-extern int g_game_l00_mode;
+extern int g_current_game_mode_l00;
 extern int g_charge_weapon_fire_held;
 extern ChargeAimConfig g_charge_aim_config;
-extern float g_camera_l00_position[];
-extern Moby *g_area_hit_targets[];
-extern CollisionHit g_collision_result;
-extern PointLight g_light_table[];
+extern CameraSystem g_camera_l00;
+extern Moby *g_nearby_mobys_l00[];
+extern CollisionHit g_collision_hit_l00;
+extern PointLight g_point_lights_l00[];
 extern u8 g_lock_on_weapon_rumble_waves[];
-extern u8 g_default_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
 
 extern int hero_l03_set_move_state_pal(int, int);
-extern char *SelectBestTargetInCone(void *, void *, float, float, void *, void *, int, int, float, float, float, int, void *);
+extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, void *, int, int, float, float, float, int, void *);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
 extern void start_equipped_item_animation_pal(void);
 extern int coll_process_hit(float, void *, int, void *, void *);
@@ -126,7 +129,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             if (info != 0)
                 height = info->aim_height;
             if ((s32)g_hero.lock_target == 0) {
-                float distance = fast_vec_dist(g_camera_l00_position, &mobys[i]->position) * 0.006666667f;
+                float distance = fast_vec_dist(g_camera_l00.pos, &mobys[i]->position) * 0.006666667f;
 
                 FastVecScale(&aim, &mobys[i]->rot_rows[2], height);
                 FastVecAdd(&aim, &mobys[i]->position, &aim);
@@ -136,7 +139,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
         } while (i < count);
     }
     target = 0;
-    if (g_game_l00_mode == GAME_MODE_PLAY && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 &&
+    if (g_current_game_mode_l00 == GAME_MODE_PLAY && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 &&
         (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 0x13 && ready != 0) {
         if ((s32)g_hero.lock_target != 0)
             g_hero.aim_target = g_hero.lock_target;
@@ -155,13 +158,13 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             hits = coll_process_hit(1.0f, start, 1, g_hero.moby, 0);
             if (hits != 0) {
                 for (j = 0; j < hits; j++) {
-                    Moby *hit = g_area_hit_targets[j];
-                    float *hp = (float *)moby_get_target_info(hit);
+                    Moby *hit = g_nearby_mobys_l00[j];
+                    TargetInfo *hp = moby_get_target_info(hit);
 
                     if (hit->in_view != 0 && hit->draw_dist > 0 && hit != 0 && hit->state != MOBY_FREE && hit->state != MOBY_DELETED &&
-                        hit->oclass != 0xC87 /* moby class 3207 */ && hit->oclass != 0xECC /* moby class 3788 */ && hp != 0 &&
-                        (*hp > 0.0f || moby_is_in_special_class_range(hit) != 0) && (hit->pclass == 0 || hit->pclass->type != 5)) {
-                        target = g_collision_result.moby;
+                        hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != 0xECC /* moby class 3788 */ && hp != 0 &&
+                        (hp->health > 0.0f || moby_is_in_special_class_range(hit) != 0) && (hit->pclass == 0 || hit->pclass->type != 5)) {
+                        target = g_collision_hit_l00.moby;
                         vars->target = target;
                         break;
                     }
@@ -195,9 +198,9 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
                 strength = info->aim_height;
         fire:
             if (g_hero.aim_target != 0)
-                shot = aimed_projectile_spawn_pal(moby, muzzle, g_hero.aim_target, g_default_vector, strength, 2.0f, 5.0f, 0.6f);
+                shot = aimed_projectile_spawn_pal(moby, muzzle, g_hero.aim_target, &g_zero_vector_l00, strength, 2.0f, 5.0f, 0.6f);
             else
-                shot = aimed_projectile_spawn_pal(moby, muzzle, target, g_default_vector, strength, 2.0f, 5.0f, 0.6f);
+                shot = aimed_projectile_spawn_pal(moby, muzzle, target, &g_zero_vector_l00, strength, 2.0f, 5.0f, 0.6f);
             if (shot != 0)
                 shot->parent = moby;
             weapon_spend_ammo(-1, 1);
@@ -214,7 +217,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             }
         }
         {
-            WeaponRow *weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_RYNO_II]].is_weapon;
+            WeaponRow *weapon = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_RYNO_II]].is_weapon;
 
             vars->cooldown = 1.0f / weapon->shots_per_second;
         }
@@ -272,7 +275,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
         if (vars->light == -1) {
             vars->light = part_l00_alloc_effect_slot_2(spot, 8.0f, 0.0f, red, green, blue);
         } else {
-            PointLight *light = &g_light_table[vars->light];
+            PointLight *light = &g_point_lights_l00[vars->light];
 
             qcopy(&light->position, spot);
             light->radius = 8.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "units.h"
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
@@ -25,11 +26,10 @@ typedef struct L12Settings {
 } L12Settings;
 
 /* Level data. */
-extern s32 g_moby_list_start __attribute__((sda));
-extern s32 g_hero_l12_lock_flag __attribute__((sda));
-extern u8 g_path_shooter_state[];
-extern u8 g_path_zone_table[];
-extern s16 *g_moby_l12_group_lists[];
+extern s32 g_moby_pool_start_l12 __attribute__((sda));
+extern s32 g_spherical_world_l12 __attribute__((sda));
+extern u8 g_paths_l12[];
+extern s16 *g_moby_group_lists_l12[];
 
 
 extern void trigger_apply_settings_to_object();
@@ -38,7 +38,7 @@ extern void trigger_apply_settings_to_object();
 /* Picks which path point the enemy should walk to next: the one it is on, the nearest one, or the nearest one it can see. */
 void enemy_choose_nearest_visible_path_point(Moby *moby) {
     RobotGuardVars *state = moby->pvars;
-    u8 *path = *(u8 **)(g_path_zone_table + (state->path << 2));
+    u8 *path = *(u8 **)(g_paths_l12 + (state->path << 2));
     s32 i;
     s32 bestIdx;
     f32 best;
@@ -101,7 +101,7 @@ void group_try_claim_attack_slot(Moby *moby) {
     s32 ownerIndex = *vars->attacker_slot;
 
     if (ownerIndex != -1) {
-        s32 mobyBase = g_moby_list_start;
+        s32 mobyBase = g_moby_pool_start_l12;
         Moby *owner = (Moby *)((u32)mobyBase + (ownerIndex << 8));
 
         if (owner != 0) {
@@ -117,7 +117,7 @@ void group_try_claim_attack_slot(Moby *moby) {
     }
     moby_set_state(self, 0xF, 5);
     {
-        s32 selfIndex = ((s32)self - g_moby_list_start) >> 8;
+        s32 selfIndex = ((s32)self - g_moby_pool_start_l12) >> 8;
 
         vars->attack_turn_timer = 0x12C;
         *vars->attacker_slot = selfIndex;
@@ -128,13 +128,13 @@ void group_try_claim_attack_slot(Moby *moby) {
 void group_release_attack_slot(Moby *moby) {
     s32 *slot = ((RobotGuardVars *)moby->pvars)->attacker_slot;
 
-    if (*slot == (((s32)moby - g_moby_list_start) >> 8))
+    if (*slot == (((s32)moby - g_moby_pool_start_l12) >> 8))
         *slot = -1;
 }
 
 /* Turns two of the object's flags on or off, and sets its colour/direction bytes, from the settings given by a trigger. */
 void trigger_apply_settings_to_object(int index, L12Settings *settings, int enable) {
-    Moby *obj = (u8 *)(g_moby_list_start + (index << 8));
+    Moby *obj = (u8 *)(g_moby_pool_start_l12 + (index << 8));
 
     if (!obj)
         return;
@@ -186,7 +186,7 @@ void trigger_apply_settings_to_object(int index, L12Settings *settings, int enab
 /* Applies a trigger's settings to every object in one group list. */
 /* rac1-decomp src/overlays/shared/trigger_switches_and_hoverboard.c: apply_spatial_trigger_to_moby_list() */
 void trigger_apply_settings_to_group(Moby *trigger_moby, SpatialTriggerVars *trigger, int group, int inside) {
-    u16 *entry = g_moby_l12_group_lists[group];
+    u16 *entry = g_moby_group_lists_l12[group];
     if (entry != 0) {
         do {
             trigger_apply_settings_to_object(GROUP_MOBY(*entry), trigger, inside);
@@ -209,12 +209,12 @@ void enemy_tick_timers_age(Moby *moby) {
 
 /* Adds one to a counter on every Space Tourist in the group. */
 void tourist_increment_counters(s32 groupId) {
-    s16 *ids = g_moby_l12_group_lists[groupId];
+    s16 *ids = g_moby_group_lists_l12[groupId];
     s32 mobyBase;
 
     if (ids == 0)
         return;
-    mobyBase = g_moby_list_start;
+    mobyBase = g_moby_pool_start_l12;
     do {
         u32 offset = (*(u16 *)ids & 0x7FFF) << 8;
 
@@ -248,11 +248,11 @@ void hopping_enemy_alert_group(Moby *moby) {
 
     if (moby->group == 0xFF)
         return;
-    idList = g_moby_l12_group_lists[moby->group];
+    idList = g_moby_group_lists_l12[moby->group];
     if (idList == 0)
         return;
     ids = idList;
-    mobyBase = g_moby_list_start;
+    mobyBase = g_moby_pool_start_l12;
     do {
         u32 offset = (*(u16 *)ids & 0x7FFF) << 8;
 
@@ -281,7 +281,7 @@ void hopping_enemy_play_death_blast(Moby *obj) {
     FastVecSub(dir, obj->position, g_hero.motion.pos);
     vec_transform_and_set_height(obj, dir, dir, 0, 0.0f);
     vec_scale_to_length(dir, dir, PER_SEC(6));
-    color = g_hero_l12_lock_flag ? math_random_int_below(0xFF) : 0xFF;
+    color = g_spherical_world_l12 ? math_random_int_below(0xFF) : 0xFF;
     part_spawn_masked_debris(obj, color & 0x1F, dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     DeleteMoby(obj);
 }

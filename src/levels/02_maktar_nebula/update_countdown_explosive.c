@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/countdown_explosive.h"
@@ -12,11 +14,10 @@
 #include "game/moby.h"
 #include "structs/camera.h"
 
-extern int g_arena_l02_active_flag NOT_SDA;
-extern char *g_hit_l02_result NOT_SDA;
-extern CameraSystem g_camera_l02_state;
+extern LevelChunks g_level_chunks_l02 NOT_SDA;
+extern CollisionHit g_collision_hit_l02 NOT_SDA;
+extern CameraSystem g_camera_l02;
 extern u16 g_moby_link_id NOT_SDA;
-extern Vec4 g_camera_l02_position;
 extern int g_actor_stop_flag __attribute__((sda));
 /* One table: [0] is a bare small symbol ($gp), [1] and [2] are symbol + offset: two-word tied absolute loads. */
 extern int g_platform_pulse_colors[] __attribute__((sda));
@@ -32,7 +33,7 @@ void UpdateCountdownExplosive(Moby *self) {
     CountdownExplosiveVars *state;
     float shake, radius;
     int timer, hits, i, old;
-    if (g_arena_l02_active_flag) return;
+    if (g_level_chunks_l02.current) return;
     state = self->pvars;
     switch (((u8 *)self)[0x20]) {
     case 0:
@@ -40,25 +41,25 @@ void UpdateCountdownExplosive(Moby *self) {
         state->talk_distance = 2.75f; state->radius = 0.333f;
         state->unk_70 |= 6; ((u8 *)self)[0x20] = 1;
         *(float *)((char *)self + 0x18) = coll_probe_ground_height_below((self->position), 0, 0.5f) + 0.7f;
-        if (g_hit_l02_result) state->fuse_time = 14.5f;
+        if ((char *)g_collision_hit_l02.moby) state->fuse_time = 14.5f;
         else state->fuse_time = 10.0f;
         qcopy(state->target_position,self->position);
         break;
     case 1:
         pushable_moby_update(self, (char *)state + 0x50, 0.5f, 0.5f, 0.1f, -1);
-        if (g_actor_stop_flag) { g_actor_stop_flag = 0; moby_set_state((u8 *)self, 5, -1); break; }
+        if (g_actor_stop_flag) { g_actor_stop_flag = 0; moby_set_state(self, 5, -1); break; }
         if (g_hero.lock_moby != self) break;
-        g_moby_link_id = 0xFFFF; moby_set_state((u8 *)self, 2, -1);
+        g_moby_link_id = 0xFFFF; moby_set_state(self, 2, -1);
         state->timer = FloatToInt(state->unk_C0 * 60.0f);
         break;
     case 2:
-        if (flag_set_first_pending((u8 *)self)) state->is_lit = 0;
+        if (flag_set_first_pending(self)) state->is_lit = 0;
         pushable_moby_update(self, (char *)state + 0x50, 0.5f, 0.5f, 0.1f, -1);
         if (state->cuboid_index != -1 && g_hero.lock_moby == self) grab_target_update_highlight(self);
         timer = state->timer;
         if (timer % 60 == 10 || (timer < 120 && timer % 30 == 10)) snd_play_from_class_bank(1, 0, self, 0x1F9);
-        if (fast_dec_word_timer((int *)&state->timer)) { moby_set_state((u8 *)self, 5, -1); break; }
-        if (flag_is_third_pending_set((u8 *)self)) moby_set_state((u8 *)self, 3, -1);
+        if (fast_dec_word_timer((int *)&state->timer)) { moby_set_state(self, 5, -1); break; }
+        if (flag_is_third_pending_set(self)) moby_set_state(self, 3, -1);
         break;
     case 4:
         FastVecAdd(self->position, self->position, state->velocity);
@@ -69,26 +70,26 @@ void UpdateCountdownExplosive(Moby *self) {
             point.f[2] += (float)i; ++i;
             if (coll_test_point(&point, 0, self, state->radius)) hits = 1;
         } while (i < 1);
-        if (hits || self->position[2] < state->target_position[2] - 1.0f) moby_set_state((u8 *)self, 5, -1);
+        if (hits || self->position[2] < state->target_position[2] - 1.0f) moby_set_state(self, 5, -1);
         if (self->position[0] < 2 || self->position[0] > 1021 || self->position[1] < 2 ||
             self->position[1] > 1021 || self->position[2] < 2 || self->position[2] > 1021)
-            moby_set_state((u8 *)self, 6, -1);
+            moby_set_state(self, 6, -1);
         break;
     case 5:
-        if (flag_set_first_pending((u8 *)self)) {
+        if (flag_set_first_pending(self)) {
             SpawnExplosion(self->position, g_explosion_scale, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, 20.0f);
             ((u8 *)self)[0x31] = 0; self->flags = (self->flags | 1) & 0xEFFF;
             PlayMobySound(1, 0, self);
-            shake = (24.0f - fast_vec_dist(&g_camera_l02_position, self->position)) * 0.0062500006f;
+            shake = (24.0f - fast_vec_dist((Vec4 *)g_camera_l02.pos, self->position)) * 0.0062500006f;
             if (shake > 0.15f) shake = 0.15f; else if (shake < 0) shake = 0;
             if (shake != 0) {
-                g_camera_l02_state.shake[2].frames = 90;
-                g_camera_l02_state.shake[0].frames_max = 0;
-                g_camera_l02_state.shake[2].amplitude = shake;
+                g_camera_l02.shake[2].frames = 90;
+                g_camera_l02.shake[0].frames_max = 0;
+                g_camera_l02.shake[2].amplitude = shake;
             }
         }
         coll_sweep_from_object(self, (float *)((self->position)), (float)self->state_time * 0.5f, 0x830000, 5.0f, 1.0f, 0, 1, 0);
-        if (g_hit_l02_result && *(short *)(g_hit_l02_result + 0xAA) == 0xC82 /* moby class 3202 */) math_step_int_toward_target((int *)&state->frames, 0, 4);
+        if ((char *)g_collision_hit_l02.moby && *(short *)((char *)g_collision_hit_l02.moby + 0xAA) == 0xC82 /* moby class 3202 */) math_step_int_toward_target((int *)&state->frames, 0, 4);
         if (self->state_time < 11) break;
         old = state->frames; state->frames = old + 1;
         if (old + 1 >= 8) {
@@ -97,7 +98,7 @@ void UpdateCountdownExplosive(Moby *self) {
             if (radius > 1) state->radius = 1;
         } else state->radius = 0.333f;
         coll_sweep_from_object(self, (float *)((self->position)), 6.0f, 0x830000, 10.0f, 1.0f, 0, 1, 0);
-        moby_set_state((u8 *)self, 6, -1); break;
+        moby_set_state(self, 6, -1); break;
     case 6:
         qcopy(&point,state->target_position); point.f[2] += 0.7f;
         if (!coll_test_point(&point, 5, self, 0.75f)) platform_respawn_timed(self);

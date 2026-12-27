@@ -1,11 +1,12 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
 
 
-extern u8 *g_moby_l11_table __attribute__((sda));
-extern u8 *g_group_id_lists[];
+extern Moby *g_moby_pool_start_l11 __attribute__((sda));
+extern u8 *g_moby_group_lists_l11[];
 
 /* Walks the state's class list: the count and the sum of the records of the eight
    known classes go to the state's 0x140 and 0x144 words, the level's default to 0x148. */
@@ -14,7 +15,7 @@ void arena_count_fighters(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 index = state->crowd_list;
     u16 *cursor;
-    u8 *base;
+    Moby *base;
     Hero *list;
 
     state->active = 0;
@@ -22,21 +23,21 @@ void arena_count_fighters(Moby *obj) {
     if (index == 0xFF) {
         return;
     }
-    list = g_group_id_lists[index];
+    list = g_moby_group_lists_l11[index];
     if (list == 0) {
         return;
     }
     cursor = (u16 *)list;
-    base = g_moby_l11_table;
+    base = g_moby_pool_start_l11;
     do {
         u16 value = *cursor;
-        Moby *record = base + ((value & 0x7FFF) << 8);
+        Moby *record = (unsigned char *)&base->bsphere[((value & 0x7FFF)) * 64];
 
         if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED && record->state != 1) {
             s16 id = record->oclass;
 
-            if (id == 0xD98 /* Joba security robot */ || id == 0xDCF /* Joba smasher robot */ || id == 0xDF4 /* moby class 3572 */ || id == 0xDF7 /* moby class 3575 */ ||
-                id == 0xDF9 /* Joba fighter */ || id == 0xD37 /* moby class 3383 */ || id == 0xD4A /* moby class 3402 */ || id == MOBY_CLASS_ARACHNOID) {
+            if (id == MOBY_CLASS_SECURITY_ROBOT /* Joba security robot */ || id == MOBY_CLASS_SMASHER_ROBOT /* Joba smasher robot */ || id == MOBY_CLASS_FLAMETHROWER_ROBOT || id == MOBY_CLASS_DRONE ||
+                id == MOBY_CLASS_JOBA_COMBAT_ACTOR /* Joba fighter */ || id == MOBY_CLASS_FLYING_ENEMY_2 || id == MOBY_CLASS_ROTOR_GROUP_STATE || id == MOBY_CLASS_ARACHNOID) {
                 state->active += 1;
                 state->round_energy += *(f32 *)((u32)record->pvars + 0x20);
             }
@@ -57,20 +58,20 @@ s32 arena_activate_fighter_of_class(Moby *obj, s32 id, s32 flag) {
     s32 index = state->crowd_list;
     u16 *cursor;
     Moby *record;
-    u8 *base;
+    Moby *base;
     u8 *list;
 
     if (index == 0xFF) {
         return 0;
     }
-    list = g_group_id_lists[index];
+    list = g_moby_group_lists_l11[index];
     if (list == 0) {
         return 0;
     }
     cursor = (u16 *)list;
-    base = g_moby_l11_table;
+    base = g_moby_pool_start_l11;
     do {
-        record = base + ((*cursor & 0x7FFF) << 8);
+        record = (unsigned char *)&base->bsphere[((*cursor & 0x7FFF)) * 64];
 
         if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED &&
             record->oclass == id && record->state == 1) {

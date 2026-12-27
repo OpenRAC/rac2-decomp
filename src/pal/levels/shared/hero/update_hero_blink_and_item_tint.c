@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "game/gameplay.h"
@@ -32,13 +33,13 @@ void UpdateHeroBlinkAndItemTint_pal(void)
 
     if (g_hero.items[0].item_id >= 0) {
         unsigned char index = g_item_slot_to_record[g_hero.items[0].item_id];
-        char *record = (char *)&g_weapon_l00_table[index].is_weapon;
+        char *record = (char *)&g_weapon_table_l00[index].is_weapon;
 
         if (*(u8 *)(record + 4) != 0) {
-            int state = (int)g_hero.items[0].moby;
+            Moby *state = g_hero.items[0].moby;
 
-            if (state != 0)
-                hero_empty_hook(state, g_hero.moby);
+            if ((int)state != 0)
+                hero_empty_hook((int)state, g_hero.moby);
         }
     }
 }

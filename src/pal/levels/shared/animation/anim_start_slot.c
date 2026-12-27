@@ -5,20 +5,8 @@
 #include "pvars/space_ship.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct AnimStartSlotVars {
-    /* 0x00 */ u8 pad_00[0x4E0];
-    /* 0x4E0 */ s32 unk_4E0;
-    /* 0x4E4 */ s32 unk_4E4;
-    /* 0x4E8 */ s32 slot;
-} AnimStartSlotVars;
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct AnimStartVars {
-    /* 0x00 */ u8 pad_00[0x4E0];
-    /* 0x4E0 */ s32 unk_4E0;
-    /* 0x4E4 */ s32 unk_4E4;
-    /* 0x4E8 */ s32 slot;
-} AnimStartVars;
 
 extern u8 g_music_stream_state[];
 
@@ -38,8 +26,6 @@ void anim_start_slot_pal(Moby *moby, int slot) {
     vars->unk_4E4 = 1500;
     vars->unk_4E0 |= bit;
 }
-
-extern void anim_start_free_slot_in_range(u8 *a0, int a1, int a2);
 
 /* Arm one animation slot in the range [a1, a2]: a random slot of the range is
  * tried first and the next one after it, wrapping around, until a free slot

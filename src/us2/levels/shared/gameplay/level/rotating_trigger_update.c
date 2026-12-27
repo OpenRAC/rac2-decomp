@@ -14,7 +14,7 @@ extern CheckpointState g_level_l18_checkpoint;
 
 typedef struct { float v[4]; } TriggerPoint __attribute__((aligned(16)));
 typedef u8 TriggerActor[0x100];
-extern TriggerActor *g_moby_l18_table __attribute__((sda));
+extern TriggerActor *g_moby_pool_start_l18 __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
 
@@ -64,7 +64,7 @@ void rotating_trigger_update_us2(Moby *object)
 activate:
             object->state = 1;
             object->command = 1;
-            if (state->target_index != -1) moby_set_flag_bit(g_moby_l18_table[state->target_index], 1);
+            if (state->target_index != -1) moby_set_flag_bit(g_moby_pool_start_l18[state->target_index], 1);
             if (state->holds_hero) hero_detach_from_object(0);
             if (state->group_id != -1) {
                 if (state->enabled) moby_set_group_enabled(state->group_id, state->enabled);
@@ -74,7 +74,7 @@ activate:
                 if ((char)g_hero.vehicle_mode) {
                     u8 saved = (char)g_hero.vehicle_mode;
                     Moby *hero = g_hero.own_moby;
-                    u8 *previous = g_hero.moby;
+                    Moby *previous = g_hero.moby;
                     g_hero.vehicle_mode = HERO_AS_RATCHET;
                     g_hero.moby = hero;
                     level_capture_checkpoint_state(hero->position, hero->rot);
@@ -86,7 +86,7 @@ activate:
         value = FloatToInt((FastSin(state->spin) * 4.0f - 3.0f) * 128.0f);
         if (value > 128) value = 128;
         else if (value < 32) value = 32;
-        { u32 color = ((u32)value << 8) | 0x80000000U;
+        { u32 color = ((u32)value << 8) | 0x80000000;
         object->glow_color = (((u32)value << 16) | color) | value; }
     } else {
         if (!state->is_first_frame) {

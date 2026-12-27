@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "structs/world_quad.h"
@@ -28,22 +29,20 @@
 
 extern LightTemplate g_particle_packet_template;
 extern BigExplosionTableA g_big_explosion_table_a, g_big_explosion_table_b;
-extern char g_camera_l00_position[], g_area_hit_targets[];
-extern CameraSystem g_camera_l00_state;
+extern char g_camera_eye_l00[], g_nearby_mobys_l00[];
+extern CameraSystem g_camera_l00;
 extern int coll_process_hit(char *, float, int, char *, int);
 extern char *part_spawn_spinning_debris(char *, char *, int, int, int);
 extern int gfx_swap_packed_color_channels(int, int);
 extern char *part_spawn_firework_spark(char *, char *, int, int, float, int, int, float, int, int);
 extern char *part_create_explosion(char *, char *, char *, int, int, int, int, int, float);
 /* Returns the weapon table record that belongs to item 12. */
-static inline WeaponRow *V1306Current(void) { return (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
+static inline WeaponRow *V1306Current(void) { return (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 
 extern void *part_spawn_bubble(char *object, char *local, float amount, float base);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
-#ifndef RAC2_T_WORKER_F9E2CD219
-#define RAC2_T_WORKER_F9E2CD219
 typedef struct {
     unsigned char pad00[76];
     short field4C;
@@ -52,11 +51,6 @@ typedef struct {
     float field54;
     float field58;
 } Worker;
-#endif
-
-#ifndef RAC2_T_OWNER_F9E2CD219
-#define RAC2_T_OWNER_F9E2CD219
-#endif
 
 extern void moby_l00_place_part_from_direction(void *owner, void *out);
 
@@ -86,7 +80,7 @@ void stub_l00_nop_3(void)
 }
 
 /* Level object-update walk: one pass over the object list the game exposes at
- * g_moby_l00_list_head, with a per-class dispatch. */
+ * g_moby_list_head_l00, with a per-class dispatch. */
 /* Runs the level's per-frame update: goes through every object and updates a few special kinds, then runs the shared effect updates. */
 
 /* The empty method this call reaches sits in a different copy in each level
@@ -96,7 +90,7 @@ extern unsigned int ref_L00_0036F480_00(void);
 
 extern u8 *build_resident_visibility_list(void);
 
-extern u8 *g_moby_l00_list_head __attribute__((sda));
+extern u8 *g_moby_list_head_l00 __attribute__((sda));
 
 extern void UpdateObjectPreviewSequence(void);
 
@@ -131,7 +125,7 @@ void update_weapon_upgrade_frame(void)
         return;
     game_reset_frame_counters();
     UpdateSoundVoices();
-    g_moby_l00_list_head = head = build_resident_visibility_list();
+    g_moby_list_head_l00 = head = build_resident_visibility_list();
     object = (Moby *)head;
     if (object != 0) {
         while (object != 0) {
@@ -144,7 +138,7 @@ void update_weapon_upgrade_frame(void)
                 } else if (class_id == MOBY_CLASS_SYNTHENOID || class_id == MOBY_CLASS_KILONOID
                            || class_id == 0x259 /* moby class 601 */
                            || class_id == MOBY_CLASS_SHIELD_CHARGER || class_id == MOBY_CLASS_TESLA_BARRIER) {
-                    MobyAnimAdvance((char *)object);
+                    MobyAnimAdvance(object);
                     refresh_moby_spatial_bounds(object);
                 }
             }
@@ -343,14 +337,14 @@ void gfx_l00_init_default_block(WorldQuad *block)
     block->corners[3][2] = 2.0f;
     block->corners[0][1] = -2.0f;
     block->corners[2][1] = 2.0f;
-    *(int *)((char *)block) = 0;
+    *(int *)(block) = 0;
     *(int *)((char *)block + 0x10) = 0;
     *(int *)((char *)block + 0x20) = 0;
     *(int *)((char *)block + 0x30) = 0;
     block->corners[0][3] = 1.0f;
     block->corners[1][3] = 1.0f;
     block->corners[2][3] = 1.0f;
-    block->tex1 = 0x0000FF9000000260LL;
+    block->tex1 = GS_TEX1_SMOOTH;
     block->corners[1][1] = -2.0f;
     block->corners[3][1] = 2.0f;
     block->corners[3][3] = 1.0f;
@@ -470,20 +464,20 @@ void gfx_l00_init_default_block_2(WorldQuad *block)
     block->corners[3][2] = 2.0f;
     block->corners[0][1] = -2.0f;
     block->corners[2][1] = 2.0f;
-    *(int *)((char *)block) = 0;
+    *(int *)(block) = 0;
     *(int *)((char *)block + 0x10) = 0;
     *(int *)((char *)block + 0x20) = 0;
     *(int *)((char *)block + 0x30) = 0;
     block->corners[0][3] = 1.0f;
     block->corners[1][3] = 1.0f;
     block->corners[2][3] = 1.0f;
-    block->tex1 = 0x0000FF9000000260LL;
+    block->tex1 = GS_TEX1_SMOOTH;
     block->corners[1][1] = -2.0f;
     block->corners[3][1] = 2.0f;
     block->corners[3][3] = 1.0f;
 }
 
-extern void *g_hit_l00_result;
+extern CollisionHit g_collision_hit_l00;
 
 extern void *ref_L00_0038B848_00(void *arg);
 
@@ -492,8 +486,8 @@ int record_is_current_byte_one(void)
 {
     int result = 0;
     unsigned char *record = 0;
-    if (g_hit_l00_result) {
-        record = (unsigned char *)ref_L00_0038B848_00(g_hit_l00_result);
+    if ((void *)g_collision_hit_l00.moby) {
+        record = (unsigned char *)ref_L00_0038B848_00((void *)g_collision_hit_l00.moby);
     }
     if (record) {
         result = (record[9] == 1);
@@ -501,14 +495,12 @@ int record_is_current_byte_one(void)
     return result;
 }
 
-extern void *g_hit_l00_result;
-
 extern void *ref_L00_0038B848_00(void *arg);
 
 /* Returns 1 if the current record has bit 2 set in its flags, otherwise 0. */
 int record_is_current_flag_set(void)
 {
-    unsigned short *record = (unsigned short *)ref_L00_0038B848_00(g_hit_l00_result);
+    unsigned short *record = (unsigned short *)ref_L00_0038B848_00((void *)g_collision_hit_l00.moby);
     if (record) {
         if (record[15] & 2) {
             return 1;
@@ -537,7 +529,7 @@ extern int moby_is_ammo(char *object);
 
 extern int pickup_check_stock_increase(char *value);
 
-/* Walk the level's node list from g_moby_l00_list_head: each node's own measure is
+/* Walk the level's node list from g_moby_list_head_l00: each node's own measure is
  * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind
  * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
@@ -555,7 +547,7 @@ void moby_trigger_nearby_response(Moby *object)
     limit = 2.7f;
     if (g_hero_override_flag != 0)
         limit = 10.0f;
-    node = (Node *)g_moby_l00_list_head;
+    node = (Node *)g_moby_list_head_l00;
     if (node == 0)
         return;
     step = DEG(1);
@@ -569,7 +561,7 @@ void moby_trigger_nearby_response(Moby *object)
             value = fast_vec_dist((char *)node + 0x10, object->position);
             if (value < limit) {
                 value = math_random_float_range(-30.0f, 30.0f);
-                result = pickup_start_fly_to_target((char *)node, (int)g_hero.moby, value * step, 0.0f);
+                result = pickup_start_fly_to_target(node, (int)g_hero.moby, value * step, 0.0f);
             } else {
                 node = node->next;
                 goto next;
@@ -638,7 +630,7 @@ void turning_fading_moby_update(char *object)
         moby_fade_colour_by_countdown(moby);
         break;
     case 1:
-        vec_transform_or_copy((char *)moby->position, (char *)moby->position);
+        vec_transform_or_copy(moby->position, moby->position);
         shop_trigger_current_state_effect(vars, vars);
         weapon_update_hit_sweep(moby);
         break;
@@ -659,11 +651,11 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     child = object->pvars;
     scale = IntToFloat((V1306Current()->level != 0)) + 1.0f;
     FastVecScale(direction, direction, scale);
-    FastVecSub((char *)&delta, g_camera_l00_position, object->position);
+    FastVecSub((char *)&delta, g_camera_l00.pos, object->position);
     length = FastVecLength((char *)&delta);
     i = coll_process_hit(object->position, scale * 0.5f, 16, object, 0);
     vector.q = *(VecQuad *)object->position;
-    moby_queue_knockback_for_nodes(object, (char *)&vector, g_area_hit_targets, i, 0, 0x830000, 2, 1,
+    moby_queue_knockback_for_nodes(object, (char *)&vector, g_nearby_mobys_l00, i, 0, 0x830000, 2, 1,
         V1306Current()->damage, 1.0f, 1.0f);
     object->state = 1;
     for (counter = 0; counter < 10; counter++) {
@@ -747,11 +739,11 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     object->command = 0;
     if ((V1306Current()->level != 0)) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
-    { CameraSystem *camera = &g_camera_l00_state;
+    { CameraSystem *camera = (CameraSystem *)&g_camera_l00;
     if (length < 20.0f) camera->shake[0].amplitude = 0.4f - length * 0.0175f;
     else camera->shake[0].amplitude = 0.050000012f;
     }
-    g_camera_l00_state.shake[0].frames=25;
-    g_camera_l00_state.shake[0].frames_max=0;
+    g_camera_l00.shake[0].frames=25;
+    g_camera_l00.shake[0].frames_max=0;
     moby_spawn_template_effect(&packet,object->position,0,0);
 }

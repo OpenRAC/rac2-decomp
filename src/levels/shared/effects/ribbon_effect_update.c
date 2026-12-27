@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/voice.h"
@@ -19,7 +20,7 @@ typedef struct {
 extern Sequence g_ribbon_sequence;
 extern int g_current_map_index;
 extern float g_ribbon_duration __attribute__((sda));
-extern char g_hero_l06_position[];
+extern CameraSystem g_camera_l06;
 extern void STUB_printf(char *, ...);
 extern void gfx_l06_draw_ribbon_effect(void);
 typedef struct {
@@ -87,7 +88,7 @@ void ribbon_effect_update(Moby *obj) {
         vec_copy(sphere, obj->position);
         sphere[2] += half_height;
         sphere[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
-        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {
+        if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f) {
             if ((float)fast_bsphere_check(sphere, 80.0f) >= 0.0f)
                 gfx_add_draw_callback_third(gfx_l06_draw_ribbon_effect, obj);
         }
@@ -111,7 +112,7 @@ void ribbon_effect_update(Moby *obj) {
         buffer.q = *(VecQuad *)obj->position;
         buffer.f[2] += half_height;
         buffer.f[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
-        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f &&
+        if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f &&
             (float)fast_bsphere_check(&buffer, 80.0f) >= 0.0f)
             gfx_add_draw_callback_third(gfx_l06_draw_ribbon_effect, obj);
         break;
@@ -168,7 +169,7 @@ void ribbon_effect_update_variant(Moby *obj) {
         vec_copy(sphere, obj->position);
         sphere[2] += half_height;
         sphere[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
-        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {
+        if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f) {
             if ((float)fast_bsphere_check(sphere, 80.0f) >= 0.0f)
                 gfx_add_draw_callback_third(gfx_draw_ripple_grid, obj);
         }
@@ -192,7 +193,7 @@ void ribbon_effect_update_variant(Moby *obj) {
         buffer.q = *(VecQuad *)obj->position;
         buffer.f[2] += half_height;
         buffer.f[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
-        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f &&
+        if (fast_vec_dist(obj->position, g_camera_l06.pos) < 80.0f &&
             (float)fast_bsphere_check(&buffer, 80.0f) >= 0.0f)
             gfx_add_draw_callback_third(gfx_draw_ripple_grid, obj);
         break;

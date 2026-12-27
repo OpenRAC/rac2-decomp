@@ -8,7 +8,7 @@
 
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern void target_marker_draw(void *);
-extern unsigned char *g_impact_l09_moby_table[];
+extern unsigned char *g_nearby_mobys_l09[];
 
 /* Unit of its own for -fno-gcse: with gcse, cprop carries the copy's destination into the
    ray call's argument and keeps it in a saved register (548 bytes).
@@ -34,7 +34,7 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
         float pitch;
         float angle;
 
-        moby_transform_joint_point((char *)moby, 1, vars->axis_x);
+        moby_transform_joint_point(moby, 1, vars->axis_x);
         done = 1;
         target_point = ((unsigned char *)vars->point);
         FastVecSub(vec, (float *)target_point, vars->aim_target);
@@ -58,11 +58,11 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
         count = coll_process_hit(hit_point, vars->hit_radius * 0.9f, 0, 0, 0);
         if (count > 0) {
             for (i = 0; i < count; i++) {
-                if (g_impact_l09_moby_table[i] != 0) {
-                    if (((Moby *)g_impact_l09_moby_table[i])->oclass == MOBY_CLASS_DECOY ||
-                        ((Moby *)g_impact_l09_moby_table[i])->oclass == 0x76C /* moby class 1900 */ ||
-                        ((Moby *)g_impact_l09_moby_table[i])->oclass == MOBY_CLASS_DARK_SHEEP) {
-                        hit = g_impact_l09_moby_table[i];
+                if (g_nearby_mobys_l09[i] != 0) {
+                    if (((Moby *)g_nearby_mobys_l09[i])->oclass == MOBY_CLASS_DECOY ||
+                        ((Moby *)g_nearby_mobys_l09[i])->oclass == 0x76C /* moby class 1900 */ ||
+                        ((Moby *)g_nearby_mobys_l09[i])->oclass == MOBY_CLASS_DARK_SHEEP) {
+                        hit = g_nearby_mobys_l09[i];
                         vars->target = hit;
                         vars->target_class = hit->oclass;
                     }

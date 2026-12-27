@@ -2,6 +2,7 @@
  * 0x2F3A/0x2F3B become 0x2DD0/0x2DD1, case 5 also tests *(int *)g_hero.health.hp, and two callees take v2.00's
  * names. */
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -25,8 +26,8 @@ typedef struct {
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
-extern int g_hero_l16_block_flag MACRO_ADDR;
-extern u8 *g_moby_instance_table __attribute__((sda));
+extern int g_spherical_world_l16 MACRO_ADDR;
+extern Moby *g_moby_pool_start_l16 __attribute__((sda));
 extern float g_moby_l16_push_scale __attribute__((sda));
 extern float g_moby_pulse_speed_a __attribute__((sda));
 extern u32 g_moby_pulse_colors[] MACRO_ADDR;
@@ -34,11 +35,10 @@ extern u32 colorFirst[] SDATA(D_L16_001B02C0);
 extern float g_moby_pulse_speed_b MACRO_ADDR;
 
 extern char g_str_moby_format[];
-extern int g_frame_l16_counter MACRO_ADDR;
+extern int g_level_frame_count_l16 MACRO_ADDR;
 extern int g_last_frame_counter MACRO_ADDR;
-extern CameraSystem g_camera_l16_state;
-extern ParticleTemplate g_particle_template MACRO_ADDR;
-extern CameraPositionData g_camera_l16_position;
+extern CameraSystem g_camera_l16;
+extern Vec4 g_zero_vector_l16 MACRO_ADDR;
 extern float moby_get_linked_float(const u8 *);
 extern void part_spawn_spark_side(void *);
 extern int coll_sweep_from_object(u8 *,void *,int,int,int,int,float,float,float);
@@ -76,8 +76,8 @@ void rotating_group_update_us2(Moby *object)
         break;
     }
     case 1:
-        if (!g_hero_l16_block_flag) break;
-        amount=moby_get_linked_float(g_moby_instance_table+(state->table_index<<8));
+        if (!g_spherical_world_l16) break;
+        amount=moby_get_linked_float(&g_moby_pool_start_l16[state->table_index]);
         if (amount!=0.0f || state->amount!=0.0f) {
             part_spawn_spark_side(object);
             vec_scale_to_length(point,object->rot_rows[2],g_moby_l16_push_scale*amount*(object->scale/ object->pclass->scale));
@@ -86,7 +86,7 @@ void rotating_group_update_us2(Moby *object)
         }
         if (amount!=state->amount && amount!=1.0f && amount!=0.0f) {
             VoicePoolRow *playing_sound = VOICE_ROW(state->sound);
-            if ((u8 *)playing_sound->voice.moby!=object || !playing_sound->voice.state) state->sound=PlayMobySound(2,4,(char *)object);
+            if ((u8 *)playing_sound->voice.moby!=object || !playing_sound->voice.state) state->sound=PlayMobySound(2,4,object);
         } else {
             int sound=state->sound;
             if (sound!=-1) {
@@ -97,13 +97,13 @@ void rotating_group_update_us2(Moby *object)
         }
         if (amount==1.0f && state->amount!=1.0f) subtitle_request_voice_line_us2(0x9EC,67);
         state->amount=amount;
-        if (g_last_frame_counter!=g_frame_l16_counter) {
-            g_last_frame_counter=g_frame_l16_counter;
+        if (g_last_frame_counter!=g_level_frame_count_l16) {
+            g_last_frame_counter=g_level_frame_count_l16;
             gfx_add_draw_callback_first(DrawRotatingGroupInstances,object);
         }
         if (amount>=1.0f) {
             if (moby_get_hit(object,0x10000,0)) {
-                PlayMobySound(0,0,(char *)object);
+                PlayMobySound(0,0,object);
                 object->hit_slot=MOBY_NO_HIT;
                 moby_set_state(object,2,-1);
                 g_state_update_id=65535;
@@ -119,20 +119,20 @@ void rotating_group_update_us2(Moby *object)
             vec_scale_to_length(step,object->rot_rows[2],5.0f);
             FastVecAdd(point,point,object->position);
             coll_sweep_from_object(object,point,0x10000,0,1,0,6.0f,3.0f,1.0f);
-            PlayMobySound(1,0,(char *)object);
+            PlayMobySound(1,0,object);
             for (i=0;i<2;i++) {
-                FastVecSub(normal,g_camera_l16_position.position,point);
+                FastVecSub(normal,g_camera_l16.pos,point);
                 vec_scale_to_length(normal,normal,1.0f);
                 part_spawn_blast_effect_moby(object,point,normal,0.0f);
                 FastVecAdd(point,point,step);
             }
-            g_camera_l16_state.shake[2].amplitude=0.1f;
-            g_camera_l16_state.shake[2].frames=90;
-            g_camera_l16_state.shake[0].amplitude=0.2f;
-            g_camera_l16_state.shake[0].frames=60;
-            g_camera_l16_state.shake[0].frames_max=0;
+            g_camera_l16.shake[2].amplitude=0.1f;
+            g_camera_l16.shake[2].frames=90;
+            g_camera_l16.shake[0].amplitude=0.2f;
+            g_camera_l16.shake[0].frames=60;
+            g_camera_l16.shake[0].frames_max=0;
             mat_get_euler_angles(object->rot_rows,object->rot);
-            part_spawn_masked_debris((char *)object,0xFFF,(float *)&g_particle_template,255,2.0f,4.0f,10.0f,20.0f);
+            part_spawn_masked_debris(object,0xFFF,(float *)&g_zero_vector_l16,255,2.0f,4.0f,10.0f,20.0f);
             state->counter=0;
             state->timer=180;
             state->flags=0;
@@ -153,7 +153,7 @@ void rotating_group_update_us2(Moby *object)
                 moby_set_state(object,5,-1);
             }
         } else {
-            if (object->state_time%20==10) PlayMobySound(3,0,(char *)object);
+            if (object->state_time%20==10) PlayMobySound(3,0,object);
         }
         break;
     case 4:

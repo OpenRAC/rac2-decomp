@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
@@ -11,13 +13,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
-extern f32 g_effect_spawner_seconds __attribute__((sda));
-extern s32 g_hit_burst_piece_param __attribute__((sda));
-extern s32 g_hit_burst_piece_table_c __attribute__((sda));
-extern s32 g_hit_burst_piece_table_b __attribute__((sda));
-extern s32 g_hit_burst_piece_table_a __attribute__((sda));
-extern char *g_moby_l17_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l17 __attribute__((sda));
 typedef struct {
     s32 i00;
     f32 f04;
@@ -103,7 +99,7 @@ typedef struct {
 } L17Vars;
 extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
-extern u8 g_tether_origin_pos[];
+extern CameraSystem g_camera_l17;
 extern char g_str_returned_null[];
 extern void MoveCtl_Init(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -111,10 +107,6 @@ extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void moby_l17_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 extern void STUB_printf(void *, ...);
-extern s32 g_current_map_index MACRO_ADDR;
-extern u8 g_moby_nibble_table[];
-extern u8 g_moby_group_flags[];
-extern u8 *g_path_l17_table[];
 
 /* Sets the state record up on the first update (the tuning block in field order), then
    handles damage and keeps a target, falling back to *(u8 * *)g_hero.moby when the record has none. */
@@ -134,7 +126,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
         obj->scale = radius;
         qzero_nc(obj->rot);
         if (vars->i428 != -1) {
-            obj->position[2] = *(float *)((u8 *)((u8 *)g_moby_l17_pool + vars->i428 * 256) + 0x18) + 1.4f;
+            obj->position[2] = g_moby_pool_start_l17[vars->i428].position[2] + 1.4f;
             obj->flags |= 0x41;
             obj->collision = 0;
         }
@@ -188,7 +180,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
             anim_start_blended_pal(obj, 0, 0, 0);
         vars->i450 = vars->i428;
     }
-    if (obj->in_view && fast_vec_dist(obj->position, g_tether_origin_pos) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_camera_l17.pos) < 24.0f) {
         moby_update_ground_check(obj);
         obj->shadow_range = 22;
     }

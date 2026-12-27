@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -6,15 +8,16 @@
 #include "game/collision.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/smasher_robot.h"
 #include "structs/impact.h"
 extern void enemy_attach_turn_child_parts_pal(char *, char *, s32, void *, float);
 extern s32 moby_apply_damage_to_object_pal(char *, char *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, char *);
-extern char g_camera_l11_position[];
-extern char g_identity_l11_matrix[] __attribute__((sda));
-extern s32 g_enemy_ai_frozen;
+extern CameraSystem g_camera_l11;
+extern Vec4 g_zero_vector_l11 __attribute__((sda));
+extern s32 g_hollow_world_alt;
 extern void smasher_robot_deactivate_pal(char *);
 extern void smasher_robot_update_pairing(char *);
 
@@ -58,21 +61,21 @@ void smasher_robot_update_aim_and_init_pal(Moby *object)
         state->alert_kind = 0;
         smasher_robot_deactivate_pal(object);
     }
-    if (state->can_turn == 0 && object->state != 11 && !g_enemy_ai_frozen) {
+    if (state->can_turn == 0 && object->state != 11 && !g_hollow_world_alt) {
         object->flags |= MOBY_HAS_SHADOW;
-        if (object->in_view && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
+        if (object->in_view && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 22;
         }
     } else object->flags &= ~MOBY_HAS_SHADOW;
     angle = FastAddRotations(state->angle, state->turn_degrees * DEG(1));
     state->angle = angle;
-    enemy_attach_turn_child_parts_pal(object, state->child_parts, 1, g_identity_l11_matrix, angle);
+    enemy_attach_turn_child_parts_pal(object, state->child_parts, 1, &g_zero_vector_l11, angle);
     group_sync_counter(object, &state->group_glow_time);
     if (object->state >= 3) {
         hit = moby_get_hit(object, 0x10000, 1);
         if (hit && (other = *(char **)(&hit->source)) && !object->in_view) {
-            if (other->oclass == 0xA03 || other->oclass == 0xB89)
+            if (other->oclass == MOBY_CLASS_SND_EMITTER || other->oclass == MOBY_CLASS_BEAM_HAZARD)
                 *(int *)(&hit->damage) = 0;
         }
         if (moby_apply_damage_to_object_pal(object, &state->reaction.fade.timer, 0) == 5) {

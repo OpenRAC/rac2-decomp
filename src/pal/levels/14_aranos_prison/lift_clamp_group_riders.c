@@ -6,9 +6,9 @@
 #include "structs/moby.h"
 
 extern void entity_apply_corrected_pos(char *e, void *v);
-extern unsigned short *g_group_entity_lists[];
-extern unsigned char *g_moby_l14_pool __attribute__((sda));
-extern int g_group_link_limit __attribute__((sda));
+extern unsigned short *g_moby_group_lists_l14[];
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
+extern int g_moby_group_count_l14 __attribute__((sda));
 
 /* For every entity of the owner's group (state word 0x68), other than the two states 0xFE and
    0xFD, that entity_is_flag_set accepts: takes its offset from the owner in the owner's frame;
@@ -23,16 +23,16 @@ void lift_clamp_group_riders_pal(Moby *self) {
     int clamped;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
-    for (p = g_group_entity_lists[state->group_list];
-         (state->group_list & 0xFF) != 0xFF && state->group_list <= g_group_link_limit &&
-         p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_group_entity_lists[state->group_list]);
+    for (p = g_moby_group_lists_l14[state->group_list];
+         (state->group_list & 0xFF) != 0xFF && state->group_list <= g_moby_group_count_l14 &&
+         p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_moby_group_lists_l14[state->group_list]);
          p++) {
-        e = g_moby_l14_pool + ((*p & 0x7FFF) << 8);
+        e = &g_moby_pool_start_l14[*p & 0x7FFF];
         if (e == 0)
             break;
         if (e->state != MOBY_FREE) {
             if (e->state != MOBY_DELETED) {
-                if (entity_is_flag_set((char *)e) != 0) {
+                if (entity_is_flag_set(e) != 0) {
                     FastVecSub(off, e->position, self->position);
                     clamped = 0;
                     vec_transform_by_object_or_given(self, off, off, mtx);

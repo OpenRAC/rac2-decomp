@@ -5,16 +5,9 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/gs_packet.h"
+#include "structs/world_quad.h"
 
-typedef struct {
-    VecQuad pos[4];
-    int color[4];
-    TexCoord uv[4];
-    u64 tag;
-    u64 tex;
-    u64 regs;
-    u64 mode;
-} Packet;
 
 extern int g_rotor_texture_a __attribute__((sda));
 extern int g_rotor_texture_b __attribute__((sda));
@@ -36,7 +29,7 @@ extern VecQuad g_rotor_quad_corners[] SDATA(D_L03_001B0120);
 /* Draws the spinning rotor obj as stacked flat rings, using its spin, wobble and fade values. */
 void rotor_draw(Moby *obj)
 {
-    Packet quad;
+    WorldQuad quad;
     float rotation[12];
     float world_matrix[16];
     float angle[4];
@@ -50,109 +43,109 @@ void rotor_draw(Moby *obj)
     world_matrix[15] = 1.0f;
     blend = FastSin(state[1]) * 0.5f + 0.5f;
     intensity = FastSin(state[4]) * 0.5f + 0.5f;
-    quad.tex = GetEffectTextureDescriptor(g_rotor_texture_a);
-    quad.mode = ((u64)g_rotor_blend_mode_a << 2) |
+    quad.tex0 = GetEffectTextureDescriptor(g_rotor_texture_a);
+    quad.alpha = ((u64)g_rotor_blend_mode_a << 2) |
         ((u64)g_rotor_blend_mode_b << 6) | ((u64)0x8000 << 24);
-    quad.regs = 0x0000FF9000000260ULL;
-    quad.tag = 0;
+    quad.tex1 = GS_TEX1_SMOOTH;
+    quad.clamp = 0;
     {
         int i, color, side;
         for (i = 0; i < 4; i++) {
             side = i & 1;
-            quad.uv[i].u = g_rotor_uv_u_a[i*2];
-            quad.uv[i].v = g_rotor_uv_v_a[i*2];
+            quad.uv[i][0] = g_rotor_uv_u_a[i*2];
+            quad.uv[i][1] = g_rotor_uv_v_a[i*2];
             color = FastTweenColor(g_rotor_color_table_a[side], g_rotor_color_table_a[side+2], blend);
-            quad.color[i] = color;
-            quad.color[i] = FastTweenColor(color & 0xFFFFFF, color, state[5]);
-            qcopy(&quad.pos[i], &g_rotor_quad_corners[side]);
+            quad.colors[i] = color;
+            quad.colors[i] = FastTweenColor(color & 0xFFFFFF, color, state[5]);
+            qcopy(quad.corners[i], &g_rotor_quad_corners[side]);
         }
     }
     *(VecQuad *)angle = 0;
     angle[0] = 0.19634955f;
     euler_rotation_basis(rotation, angle);
-    matrix_mul_vec3(&quad.pos[2], &quad.pos[2], rotation);
-    matrix_mul_vec3(&quad.pos[3], &quad.pos[3], rotation);
+    matrix_mul_vec3(quad.corners[2], quad.corners[2], rotation);
+    matrix_mul_vec3(quad.corners[3], quad.corners[3], rotation);
     multiply_matrix3x3(rotation, rotation, rotation);
     {
         int i, j;
         for (i = 0; (float)i < 32.0f; i++) {
             j = (i & 1) ? 2 : 0;
-            matrix_mul_vec3(&quad.pos[j], &quad.pos[j], rotation);
-            matrix_mul_vec3(&quad.pos[j+1], &quad.pos[j+1], rotation);
+            matrix_mul_vec3(quad.corners[j], quad.corners[j], rotation);
+            matrix_mul_vec3(quad.corners[j+1], quad.corners[j+1], rotation);
             draw_world_quad(&quad, world_matrix, 1);
         }
     }
-    quad.tex = GetEffectTextureDescriptor(g_rotor_texture_b);
+    quad.tex0 = GetEffectTextureDescriptor(g_rotor_texture_b);
     angle[0] = 0.5235988f;
     euler_rotation_basis(rotation, angle);
     {
         int i, color, side;
         for (i = 0; i < 4; i++) {
             side = i & 1;
-            quad.uv[i].u = g_rotor_uv_u_b[i*2];
-            quad.uv[i].v = g_rotor_uv_v_b[i*2];
+            quad.uv[i][0] = g_rotor_uv_u_b[i*2];
+            quad.uv[i][1] = g_rotor_uv_v_b[i*2];
             color = FastTweenColor(g_rotor_color_table_b[side], g_rotor_color_table_b[side+2], intensity);
-            quad.color[i] = color;
-            quad.color[i] = FastTweenColor(color & 0xFFFFFF, color, state[5]);
-            qcopy(&quad.pos[i], g_rotor_quad_corners);
-            if (side) ((float *)&quad.pos[i])[2] -= intensity * 0.1f + 0.5f;
-            matrix_mul_vec3(&quad.pos[i], &quad.pos[i], rotation);
+            quad.colors[i] = color;
+            quad.colors[i] = FastTweenColor(color & 0xFFFFFF, color, state[5]);
+            qcopy(quad.corners[i], g_rotor_quad_corners);
+            if (side) ((float *)quad.corners[i])[2] -= intensity * 0.1f + 0.5f;
+            matrix_mul_vec3(quad.corners[i], quad.corners[i], rotation);
         }
     }
     angle[0] = -0.06544985f;
     euler_rotation_basis(rotation, angle);
-    matrix_mul_vec3(&quad.pos[2], &quad.pos[2], rotation);
-    matrix_mul_vec3(&quad.pos[3], &quad.pos[3], rotation);
+    matrix_mul_vec3(quad.corners[2], quad.corners[2], rotation);
+    matrix_mul_vec3(quad.corners[3], quad.corners[3], rotation);
     multiply_matrix3x3(rotation, rotation, rotation);
     {
         int i, j;
         for (i = 0; i < 16; i++) {
             j = (i & 1) ? 2 : 0;
-            matrix_mul_vec3(&quad.pos[j], &quad.pos[j], rotation);
-            matrix_mul_vec3(&quad.pos[j+1], &quad.pos[j+1], rotation);
+            matrix_mul_vec3(quad.corners[j], quad.corners[j], rotation);
+            matrix_mul_vec3(quad.corners[j+1], quad.corners[j+1], rotation);
             draw_world_quad(&quad, world_matrix, 1);
         }
     }
     {
         int i;
         for (i = 0; i < 4; i++)
-            ((float *)&quad.pos[i])[2] = -((float *)&quad.pos[i])[2];
+            ((float *)quad.corners[i])[2] = -((float *)quad.corners[i])[2];
     }
     {
         int i, j;
         for (i = 0; i < 16; i++) {
             j = (i & 1) ? 0 : 2;
-            matrix_mul_vec3(&quad.pos[j], &quad.pos[j], rotation);
-            matrix_mul_vec3(&quad.pos[j+1], &quad.pos[j+1], rotation);
+            matrix_mul_vec3(quad.corners[j], quad.corners[j], rotation);
+            matrix_mul_vec3(quad.corners[j+1], quad.corners[j+1], rotation);
             draw_world_quad(&quad, world_matrix, 1);
         }
     }
-    quad.tex = GetEffectTextureDescriptor(g_rotor_texture_c);
+    quad.tex0 = GetEffectTextureDescriptor(g_rotor_texture_c);
     angle[0] = state[2];
     euler_rotation_basis(rotation, angle);
     {
         int i, color;
         for (i = 0; i < 4; i++) {
-            quad.uv[i].u = g_rotor_uv_u_c[i*2];
-            quad.uv[i].v = g_rotor_uv_v_c[i*2];
+            quad.uv[i][0] = g_rotor_uv_u_c[i*2];
+            quad.uv[i][1] = g_rotor_uv_v_c[i*2];
             color = g_rotor_color_table_c[i];
-            quad.color[i] = FastTweenColor(color & 0xFFFFFF, color, state[5]);
-            qcopy(&quad.pos[i], g_rotor_quad_corners);
-            ((float *)&quad.pos[i])[2] = g_rotor_quad_depths[i&1];
-            matrix_mul_vec3(&quad.pos[i], &quad.pos[i], rotation);
+            quad.colors[i] = FastTweenColor(color & 0xFFFFFF, color, state[5]);
+            qcopy(quad.corners[i], g_rotor_quad_corners);
+            ((float *)quad.corners[i])[2] = g_rotor_quad_depths[i&1];
+            matrix_mul_vec3(quad.corners[i], quad.corners[i], rotation);
         }
     }
     angle[0] = 0.15707964f;
     euler_rotation_basis(rotation, angle);
-    matrix_mul_vec3(&quad.pos[2], &quad.pos[2], rotation);
-    matrix_mul_vec3(&quad.pos[3], &quad.pos[3], rotation);
+    matrix_mul_vec3(quad.corners[2], quad.corners[2], rotation);
+    matrix_mul_vec3(quad.corners[3], quad.corners[3], rotation);
     multiply_matrix3x3(rotation, rotation, rotation);
     {
         int i, j;
         for (i = 0; i < 20; i++) {
             j = (i & 1) ? 2 : 0;
-            matrix_mul_vec3(&quad.pos[j], &quad.pos[j], rotation);
-            matrix_mul_vec3(&quad.pos[j+1], &quad.pos[j+1], rotation);
+            matrix_mul_vec3(quad.corners[j], quad.corners[j], rotation);
+            matrix_mul_vec3(quad.corners[j+1], quad.corners[j+1], rotation);
             draw_world_quad(&quad, world_matrix, 1);
         }
     }
@@ -161,22 +154,22 @@ void rotor_draw(Moby *obj)
     {
         int i;
         for (i = 0; i < 4; i++) {
-            qcopy(&quad.pos[i], g_rotor_quad_corners);
-            ((float *)&quad.pos[i])[2] = g_rotor_quad_depths[(i&1)+2];
-            matrix_mul_vec3(&quad.pos[i], &quad.pos[i], rotation);
+            qcopy(quad.corners[i], g_rotor_quad_corners);
+            ((float *)quad.corners[i])[2] = g_rotor_quad_depths[(i&1)+2];
+            matrix_mul_vec3(quad.corners[i], quad.corners[i], rotation);
         }
     }
     angle[0] = 0.15707964f;
     euler_rotation_basis(rotation, angle);
-    matrix_mul_vec3(&quad.pos[2], &quad.pos[2], rotation);
-    matrix_mul_vec3(&quad.pos[3], &quad.pos[3], rotation);
+    matrix_mul_vec3(quad.corners[2], quad.corners[2], rotation);
+    matrix_mul_vec3(quad.corners[3], quad.corners[3], rotation);
     multiply_matrix3x3(rotation, rotation, rotation);
     {
         int i, j;
         for (i = 0; i < 20; i++) {
             j = (i & 1) ? 2 : 0;
-            matrix_mul_vec3(&quad.pos[j], &quad.pos[j], rotation);
-            matrix_mul_vec3(&quad.pos[j+1], &quad.pos[j+1], rotation);
+            matrix_mul_vec3(quad.corners[j], quad.corners[j], rotation);
+            matrix_mul_vec3(quad.corners[j+1], quad.corners[j+1], rotation);
             draw_world_quad(&quad, world_matrix, 1);
         }
     }

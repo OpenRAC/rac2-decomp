@@ -8,11 +8,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern int g_hero_locked_flag __attribute__((sda));
+extern int g_spherical_world_l00 __attribute__((sda));
 extern float g_aim_offset_table[] SDATA(D_L00_001A7F48);
 extern float g_aim_turn_table[] SDATA(D_L00_001A7F58);
-extern char g_hero_l00_position[];
-extern CollisionHit g_collision_result;
+extern CollisionHit g_collision_hit_l00;
 extern char g_quad_copy_buffer[];
 extern void get_moby_light_direction(void *, void *);
 extern float math_fmin(float, float);
@@ -36,7 +35,7 @@ void UpdateHeroMobyProbedHeightBounds(void)
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT)
         return;
     (((Moby *)g_hero.moby))->flags |= 0x400;
-    if (g_hero_locked_flag || ((((Moby *)g_hero.moby)->rot_rows[2][2]) < 0.99f && g_hero.state.control_mode != HERO_MODE_SWIM)) {
+    if (g_spherical_world_l00 || ((((Moby *)g_hero.moby)->rot_rows[2][2]) < 0.99f && g_hero.state.control_mode != HERO_MODE_SWIM)) {
         (((Moby *)g_hero.moby))->shadow_light = 255;
         /* Locked to a surface or not upright: a single ray along the moby's up axis; the
            vertical center comes from the hit and the radius from the moby's scale. */
@@ -44,7 +43,7 @@ void UpdateHeroMobyProbedHeightBounds(void)
         FastVecScale(ray_start, (((Moby *)g_hero.moby))->rot_rows[2], -16.0f);
         FastVecAdd(ray_start, direction, ray_start);
         if (CollLine(direction, ray_start, 34, 0, 0)) {
-            FastVecSub(ray_end, g_hero_l00_position, (((Moby *)g_hero.moby))->position);
+            FastVecSub(ray_end, g_collision_hit_l00.point.i, (((Moby *)g_hero.moby))->position);
             (((Moby *)g_hero.moby)->height_min) = FastVecDot(ray_end, (((Moby *)g_hero.moby))->rot_rows[2]);
             (((Moby *)g_hero.moby)->height_max) = (((Moby *)g_hero.moby)->bsphere[3]) * 0.00024414062f;
         } else {
@@ -114,8 +113,8 @@ void UpdateHeroMobyProbedHeightBounds(void)
             vec_scale_to_length(probeEnd, direction, distance);
             FastVecAdd(probeEnd, probeStart, probeEnd);
             if (CollLine(probeStart, probeEnd, 34, 0, 0)) {
-                lowest = math_fmin(lowest, g_collision_result.point.f[2]);
-                highest = math_max_float(highest, g_collision_result.point.f[2]);
+                lowest = math_fmin(lowest, g_collision_hit_l00.point.f[2]);
+                highest = math_max_float(highest, g_collision_hit_l00.point.f[2]);
             }
         }
         (((Moby *)g_hero.moby)->height_min) = (lowest + highest) * 0.5f - (((Moby *)g_hero.moby)->position[2]);

@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "pvars/yeedil_particle_emitter.h"
 #include "structs/moby.h"
@@ -13,8 +16,8 @@
 #include "game/save.h"
 #include "globals/yeedil_state_prefix.h"
 
-extern YeedilStatePrefix g_yeedil_state_prefix;
-extern int g_hero_vehicle_mode[] __attribute__((sda));
+extern ScenePlaybackState g_scene_playback_state_l20;
+extern int g_current_game_mode_l20[] __attribute__((sda));
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Updates a spark-spraying effect (moby class 3882) during a Yeedil scene. At a set moment it fires a burst, then it keeps
@@ -30,14 +33,14 @@ void spark_l20_burst_update(Moby *object)
         object->state = 1;
         break;
     case 1:
-        if (g_hero_vehicle_mode[0] != 2)
+        if (g_current_game_mode_l20[0] != 2)
             break;
-        if (g_yeedil_state_prefix.mode != 7)
+        if (g_scene_playback_state_l20.selected != 7)
             break;
-        if (g_yeedil_state_prefix.state == 157)
-            SpawnExplosion(g_yeedil_state_prefix.second + 0x10, 1.5f, 1, 40, 20, 30, 40, 50, 1, 1, 1, 0, 0, 20.0f);
-        if ((unsigned int)(g_yeedil_state_prefix.state - 171) < 149) {
-            moby_transform_joint_to_world(g_yeedil_state_prefix.first, 0, position);
+        if (g_scene_playback_state_l20.frame == 157)
+            SpawnExplosion(g_scene_playback_state_l20.objects[2] + 0x10, 1.5f, 1, 40, 20, 30, 40, 50, 1, 1, 1, 0, 0, 20.0f);
+        if ((unsigned int)(g_scene_playback_state_l20.frame - 171) < 149) {
+            moby_transform_joint_to_world(g_scene_playback_state_l20.objects[0], 0, position);
             position[2] += 0.03f;
             speed = math_random_float_range(0.028333336f, PER_SEC(3));
             heading = math_random_angle();
@@ -50,9 +53,9 @@ void spark_l20_burst_update(Moby *object)
     }
 }
 
-extern unsigned char g_class_index_table[];
+extern unsigned char g_moby_class_slots_l20[];
 
-extern void *g_class_info_table[];
+extern void *g_moby_classes_l20[];
 
 /* Turns a moby into another class: copies the new class settings (animation, size, collision) from the class tables. */
 void moby_change_class_from_tables(Moby *moby, int class_id)
@@ -63,10 +66,10 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
     int extra_value;
 
     moby->oclass = (short)class_id;
-    moby->class_slot = g_class_index_table[(short)class_id];
-    moby->pclass = g_class_info_table[moby->class_slot];
+    moby->class_slot = g_moby_class_slots_l20[(short)class_id];
+    moby->pclass = g_moby_classes_l20[moby->class_slot];
     update_moby_animation_state(moby);
-    type_data = (unsigned char *)moby->pclass;
+    type_data = moby->pclass;
     moby->lod_dist = type_data->lod_dist;
     moby->scale = type_data->scale;
     moby->collision = type_data->collision;
@@ -77,7 +80,7 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
             moby->flags |= 0x10;
             moby->glow_color = type_data->glow_color;
         }
-        type_data2 = (unsigned char *)moby->pclass;
+        type_data2 = moby->pclass;
         if (type_data2->has_shadow) {
             moby->shadow_range = 0x18;
             moby->flags |= 0x400;
@@ -103,22 +106,22 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
    and 0x0036AF58, both `lw $a0,-0x4800($gp)` -> 0x001AA7F0), so it belongs
    in the -G8 unit once the row is split. */
 
-extern int g_cutscene_table[];
+extern MenuSystem g_menu_system_l20;
 
-extern int g_cutscene_l20_started_flag __attribute__((sda));
+extern int g_menu_panel_flag_l20 __attribute__((sda));
 
-extern int g_cutscene_scene_word;
+extern int g_page_save_at_end_l20;
 
 /* Sets up a Yeedil scene: runs the common setup, stores a scene table and starts the scene. */
 void cutscene_start_scene(void)
 {
-    int *base;
+    MenuSystem *base;
 
     level_clear_first_table_entry();
-    base = g_cutscene_table;
-    *(int *)(base + 0x40) = (int)&g_cutscene_scene_word;
-    *(int *)(base + 0x41) = 0xB;
-    g_cutscene_l20_started_flag = 1;
+    base = &g_menu_system_l20;
+    *(int *)&base->return_page = &g_page_save_at_end_l20;
+    base->return_kind = 0xB;
+    g_menu_panel_flag_l20 = 1;
     game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 0xB, 0, 0);
 }
 
@@ -130,7 +133,7 @@ char *glow_effect_create(Moby *owner, void *position, int param1, int param2)
     int zero_addr;
     Moby *owner_ref;
 
-    effect = CreateMoby(0x12C2 /* moby class 4802 */);
+    effect = CreateMoby(MOBY_CLASS_YEEDIL_PARTICLE_EMITTER);
     if (effect) {
         effect->parent = owner;
         effect->update_dist = 0xFF;

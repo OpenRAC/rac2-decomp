@@ -7,7 +7,7 @@
 
 extern unsigned char g_hero_input_enabled __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern int g_hero_special_flag __attribute__((sda));
+extern int g_arena_active_l03 __attribute__((sda));
 
 /* Reads the hero's button action this frame and switches the hero to the matching state (jump, glide, swing and so on). */
 void hero_handle_action_input(void)
@@ -41,7 +41,7 @@ void hero_handle_action_input(void)
         } else if (g_hero.on_burning_ground && active) {
             if (g_hero.state.current == HERO_STATE_BURN_JUMP && !g_hero.past_jump_apex) return;
             if (g_hero.health.hp) hero_l03_set_move_state(HERO_STATE_BURN_JUMP, 1);
-            else if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_hero_special_flag) hero_l03_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
+            else if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l03) hero_l03_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
             else if (*(int *)(((char *)g_hero.moby->pclass) + 0x1f0))
                 hero_l03_set_move_state(HERO_STATE_BURN_DEATH, 1);
             else hero_l03_set_move_state(HERO_STATE_DYING, 1);

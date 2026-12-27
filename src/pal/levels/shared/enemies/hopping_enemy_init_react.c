@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -7,10 +8,10 @@
 #include "structs/moby.h"
 #include "pvars/hopping_enemy.h"
 extern int g_robot_kill_counter[3] __attribute__((sda));
-extern int g_hero_l12_lock_flag __attribute__((sda));
-extern char *g_hopping_enemy_vertex_table[3] __attribute__((sda));
-extern char g_hopping_enemy_target_pos[16] __attribute__((sda));
-extern char g_hero_prev_position[];
+extern int g_spherical_world_l12 __attribute__((sda));
+extern char *g_areas_l12[3] __attribute__((sda));
+extern char g_spherical_world_center_l12[16] __attribute__((sda));
+extern CameraSystem g_camera_l12;
 extern float g_hopping_enemy_hop_rate __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
@@ -24,18 +25,18 @@ void hopping_enemy_init_react_pal(Moby *obj) {
 
     if (!obj->state) {
         if (g_robot_kill_counter[0] == 2 && obj->position[2] > 400.0f) {
-            if (!g_hero_l12_lock_flag) return;
+            if (!g_spherical_world_l12) return;
             coll_get_ground_distance_below(obj->position,obj,obj->position);
             vars->on_sphere=1;
             obj->ray_collision=3;
             obj->flags|=0x100;
-            vars->reaction.min_height=fast_vec_dist(obj->position,g_hopping_enemy_target_pos)-1.5f;
+            vars->reaction.min_height=fast_vec_dist(obj->position,g_spherical_world_center_l12)-1.5f;
         } else {
             obj->ray_collision=12;
             vars->reaction.min_height=obj->position[2]-1.0f;
         }
         if (vars->area==-1) { DeleteMoby(obj); return; }
-        { char *v=g_hopping_enemy_vertex_table[0]+vars->area*0x30;
+        { char *v=g_areas_l12[0]+vars->area*0x30;
         if (*(short *)((u8 *)v + 0x30)) {
             vars->area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x3C));
             vars->move.area_path=vars->area_path;
@@ -47,7 +48,7 @@ void hopping_enemy_init_react_pal(Moby *obj) {
         vars->reaction.state=11; vars->reaction.behavior=3;
         vars->reaction.radius=0.2f; vars->reaction.height=0.2f; vars->reaction.bounce=0.4f;
         if(vars->area!=-1) {
-            char *v=g_hopping_enemy_vertex_table[0]+(vars->area*0x30+0x20);
+            char *v=g_areas_l12[0]+(vars->area*0x30+0x20);
             if(v && *(short *)((u8 *)v + 0x10)>0) vars->reaction.area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x1C));
         }
         vars->info.weight=3;
@@ -74,7 +75,7 @@ void hopping_enemy_init_react_pal(Moby *obj) {
         }
         qcopy(vars->home,obj->position);
     }
-    if(obj->in_view && fast_vec_dist(obj->position,g_hero_prev_position)<24.0f) {
+    if(obj->in_view && fast_vec_dist(obj->position,(char *)g_camera_l12.pos)<24.0f) {
         moby_update_ground_check(obj); obj->shadow_range=22;
     }
     result=moby_apply_damage_to_object_pal(obj,&vars->reaction,0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
@@ -14,7 +15,7 @@ extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,
 void hit_l00_flash_update_pal(Moby *object) {
     float minimum[4],maximum[4],size[4];
     FlashVars *state=object->pvars;
-    Moby *hit;
+    Impact *hit;
     switch(object->state) {
     case 0: moby_set_state(object,1,-1);break;
     case 1:
@@ -22,8 +23,8 @@ void hit_l00_flash_update_pal(Moby *object) {
         if(hit && !state->unbreakable) {
             *(VecQuad *)size=0;
             size[0]=3.5f;size[1]=3.5f;
-            hit->position[2]=1.0f;
-            FastVecScale(minimum,hit->position,math_random_float_range(4.0f,8.0f));
+            hit->push[2]=1.0f;
+            FastVecScale(minimum,hit->push,math_random_float_range(4.0f,8.0f));
             qcopy(maximum,minimum);
             FastVecSub(minimum,minimum,size);
             FastVecAdd(maximum,maximum,size);

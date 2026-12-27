@@ -32,8 +32,8 @@
 #define g_tether_l24_score_scale          D_L24_001AF05C
 #define g_aim_angle_limit_degrees         D_L24_001AFC00
 #define g_aim_l24_max_distance            D_L24_001AFC04
-#define g_menu_stream_chunk_keys          D_L24_001B1B70
-#define g_menu_stream_chunk_flags         D_L24_001B1B74
+#define g_menu_chunk_table_l24            D_L24_001B1B70
+#define g_menu_chunk_flags_l24            D_L24_001B1B74
 #define g_ripple_l24_disturb_x            D_L24_001B1F30
 #define g_ripple_l24_disturb_y            D_L24_001B1F38
 #define g_tether_l24_spark_timer          D_L24_001B2040
@@ -42,10 +42,10 @@
 #define g_tether_l24_segment_timer_resets D_L24_001B2058
 #define g_tether_l24_segment_offsets      D_L24_001B2060
 #define g_wave_l24_channels               D_L24_001B8500
-#define g_hero_object_ref                 D_L24_001B8580
+#define g_camera_l24                      D_L24_001B8580
 #define g_tether_l24_origin_vec           D_L24_001B86C0
-#define g_data_bank_context               D_L24_001BC3C0
-#define g_level_l24_word_a                D_L24_001BE840
+#define g_scene_playback_state_l24        D_L24_001BC3C0
+#define g_menu_saved_state_l24            D_L24_001BE840
 #define g_level_l24_word_b                D_L24_001BE888
 #define g_level_l24_word_c                D_L24_001BE894
 #define g_bounce_collision                D_L24_001BEB00
@@ -63,7 +63,7 @@
 #define g_tether_l24_heights              D_L24_00239660
 #define g_tether_l24_hit_headers          D_L24_002396A0
 #define g_tether_l24_hit_nodes            D_L24_002396B0
-#define g_attachment_records              D_L24_0025B710
+#define g_hero_joint_eases_l24            D_L24_0025B710
 #define g_weapon_l24_table                D_L24_00261E70
 #define g_menu_entry_payload              D_L24_002868E0
 #define g_data_bank_object                D_L24_0028AAC0

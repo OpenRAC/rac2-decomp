@@ -10,7 +10,7 @@
    address, hence its incomplete-array declaration. */
 
 extern void vec_spherical_to_vector(char *, char *, char *);
-extern int g_hero_locked_flag[] MACRO_ADDR;
+extern int g_spherical_world_l00[] MACRO_ADDR;
 extern float g_cam_step_scale_a __attribute__((sda));
 extern float g_cam_step_scale_b __attribute__((sda));
 extern float g_cam_step_rotation_degrees __attribute__((sda));
@@ -32,10 +32,10 @@ void cam_step_toward_goal(char *object)
     char rotation[16] __attribute__((aligned(16)));
     char matrix[64] __attribute__((aligned(16)));
     OrbitCameraState *state = *(char **)(object + 0x70);
-    char *focus = &state->origin;
+    OrbitCameraOrigin *focus = &state->origin;
 
     *(float *)(object + 0x50) = math_step_spring_damper_stored(state, *(float *)(object + 0x50),
-        FastAddRotations(*(float *)(focus + 0x18), state->goal[0]),
+        FastAddRotations(focus->rot[2], state->goal[0]),
         state->stiffness[0], state->damping[0], state->max_speed[0]);
     *(float *)(object + 0x54) = math_step_spring_damper_stored(&state->vel[1], *(float *)(object + 0x54),
         state->goal[1], state->stiffness[1], state->damping[1],
@@ -53,23 +53,23 @@ void cam_step_toward_goal(char *object)
         state->origin.pos[0] = math_step_spring_damper_clamped(state->origin_vel, state->origin.pos[0],
             state->origin_goal[0], state->origin_stiffness, state->origin_damping,
             state->origin_max_speed);
-        *(float *)(focus + 4) = math_step_spring_damper_clamped(&state->origin_vel[1], *(float *)(focus + 4),
+        focus->pos[1] = math_step_spring_damper_clamped(&state->origin_vel[1], focus->pos[1],
             state->origin_goal[1], state->origin_stiffness, state->origin_damping,
             state->origin_max_speed);
-        *(float *)(focus + 8) = math_step_spring_damper_clamped(&state->origin_vel[2], *(float *)(focus + 8),
+        focus->pos[2] = math_step_spring_damper_clamped(&state->origin_vel[2], focus->pos[2],
             state->origin_goal[2], state->origin_stiffness, state->origin_damping,
             state->origin_max_speed);
     } else {
         qcopy_nc(focus, state->origin_goal);
     }
-    if (g_hero_locked_flag[0] && *(char **)(focus + 0x44)) {
+    if (g_spherical_world_l00[0] && *(char **)((u8 *)focus + 0x44)) {
         char *owner;
 
-        FastVecScale(scaled0, *(char **)(focus + 0x44) + 0xE0, g_cam_step_scale_a);
-        FastVecAdd(object + 0x30, *(char **)(focus + 0x44) + 0x10, scaled0);
-        FastVecScale(scaled1, *(char **)(focus + 0x44) + 0xC0, g_cam_step_scale_b);
+        FastVecScale(scaled0, *(char **)((u8 *)focus + 0x44) + 0xE0, g_cam_step_scale_a);
+        FastVecAdd(object + 0x30, *(char **)((u8 *)focus + 0x44) + 0x10, scaled0);
+        FastVecScale(scaled1, *(char **)((u8 *)focus + 0x44) + 0xC0, g_cam_step_scale_b);
         FastVecAdd(object + 0x30, object + 0x30, scaled1);
-        owner = *(char **)(focus + 0x44);
+        owner = *(char **)((u8 *)focus + 0x44);
         qcopy(object, owner + 0xC0);
         qcopy(object + 0x10, owner + 0xD0);
         qcopy(object + 0x20, owner + 0xE0);

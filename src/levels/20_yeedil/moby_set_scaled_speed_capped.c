@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "pvars/collectable.h"
@@ -29,7 +30,7 @@ typedef struct YeedilMobySet2Vars {
 /* 0x1AEFF0 + 0x39F0 : this symbol is written through $gp (gas emits the
  * gp-relative form because the store sits in the bc1f delay slot), so the
  * file has to be compiled with -G8 and the symbol marked sda. */
-extern float g_hero_timer_trigger_a __attribute__((sda));
+extern float g_black_fade_l20 __attribute__((sda));
 
 /* 0x1AEFF0 + 0x39F0 again, under a second name: gcc must not see the two
  * stores as one dead store, and gas expands this one to lui $at / swc1. */
@@ -40,7 +41,7 @@ void moby_set_scaled_speed_capped(Moby *moby) {
     YeedilMobySet2Vars *state = moby->pvars;
     float scaledSpeed = state->scaled_speed * 1.2f;
 
-    g_hero_timer_trigger_a = scaledSpeed;
+    g_black_fade_l20 = scaledSpeed;
     if (scaledSpeed > 1.0f) {
         D_L20_001B29E0_1 = 1.0f;
     }
@@ -57,10 +58,10 @@ extern void trooper_aim_at_target(char *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecSub(char *, void *, char *);
 
-extern int g_hero_vehicle_mode;
+extern int g_current_game_mode_l20;
 extern int g_level_l20_progress_stage __attribute__((nosda));
-extern int g_frame_l20_counter;
-extern void *g_camera_l20_position[];
+extern int g_level_frame_count_l20;
+extern CameraSystem g_camera_l20;
 extern float g_yeedil_enemy_speed __attribute__((sda));
 extern float g_yeedil_enemy_scale __attribute__((sda));
 
@@ -74,7 +75,7 @@ void yeedil_enemy_update(Moby *moby)
 
     state = moby->pvars;
     object_life_timer_update(moby);
-    if (g_hero_vehicle_mode == 2 && g_level_l20_progress_stage >= 5) {
+    if (g_current_game_mode_l20 == 2 && g_level_l20_progress_stage >= 5) {
         DeleteMoby(moby);
         return;
     }
@@ -88,7 +89,7 @@ void yeedil_enemy_update(Moby *moby)
     case 3:
         if (flag_set_first_pending(moby) != 0 && moby->next_seq != 1)
             anim_start_blended(moby, 1, 0, 0xF);
-        if ((g_frame_l20_counter & 0xF) == (((int)moby >> 8) & 0xF)) {
+        if ((g_level_frame_count_l20 & 0xF) == (((int)moby >> 8) & 0xF)) {
             moby_transform_joint_to_world(moby, 2, bufA);
             moby_transform_joint_point(moby, 2, bufB);
             vec_scale_to_length(bufC, bufB, g_yeedil_enemy_speed * PER_SEC(1));
@@ -105,7 +106,7 @@ void yeedil_enemy_update(Moby *moby)
             moby_set_state(moby, 2, -1);
         break;
     case 5:
-        FastVecSub(bufA, g_camera_l20_position, moby->position);
+        FastVecSub(bufA, (void * *)g_camera_l20.pos, moby->position);
         vec_scale_to_length(bufA, bufA, 1.0f);
         part_spawn_blast_effect_moby(moby, moby->position, bufA, 0.0f);
         SetDeathBits(moby, 0, 3);
@@ -119,31 +120,31 @@ void yeedil_enemy_update(Moby *moby)
     trooper_aim_at_target(moby);
 }
 
-extern char *g_group_l20_id_lists[];
+extern char *g_moby_group_lists_l20[];
 
-extern int g_group_count;
+extern int g_moby_group_count_l20;
 
-extern char *g_group_l20_member_table;
+extern Moby *g_moby_pool_start_l20;
 
-extern char *g_linked_moby_table __attribute__((sda));
+extern char *g_cuboids_l20 __attribute__((sda));
 
 /* Wakes every object of a group that is waiting in state 1 and starts it moving, and can store a new amount for it. */
 void group_activate_waiting_members(int group, float amount) {
-    char *idList = g_group_l20_id_lists[group];
+    char *idList = g_moby_group_lists_l20[group];
     int groupByte = group & 0xFF;
     float amountCopy = amount;
 
     if (groupByte == 0xFF) {
         return;
     }
-    if (g_group_count < group) {
+    if (g_moby_group_count_l20 < group) {
         return;
     }
     if (idList == 0) {
         return;
     }
     for (;;) {
-        Moby *member = (char *)g_group_l20_member_table + ((*(u16 *)idList & 0x7FFF) << 8);
+        Moby *member = &g_moby_pool_start_l20[*(u16 *)idList & 0x7FFF];
 
         if (member == 0) {
             return;
@@ -159,18 +160,18 @@ void group_activate_waiting_members(int group, float amount) {
             if (0.0f < amountCopy) {
                 char *memberVars = member->pvars;
 
-                *(f32 *)((char *)g_linked_moby_table + 0x38 + (*(int *)(memberVars + 0x84) << 7)) = amountCopy;
+                *(f32 *)((char *)g_cuboids_l20 + 0x38 + (*(int *)(memberVars + 0x84) << 7)) = amountCopy;
             }
         }
         idList += 2;
-        if ((group & 0xFF) == 0xFF || g_group_count < group) return;
+        if ((group & 0xFF) == 0xFF || g_moby_group_count_l20 < group) return;
         if (idList == 0) {
             return;
         }
         if (*(s16 *)(idList - 2) >= 0) {
             continue;
         }
-        if (idList == g_group_l20_id_lists[group]) {
+        if (idList == g_moby_group_lists_l20[group]) {
             continue;
         }
         break;
@@ -235,7 +236,7 @@ void electric_orb_update(Moby *moby) {
    and set in the level's D_0019B2E8 row. */
 
 extern u8 g_moby_group_flags[] __attribute__((nosda));
-extern u8 g_collectable_group_flags[] __attribute__((nosda));
+extern u8 g_mission_flags_l20[] __attribute__((nosda));
 extern s32 g_current_map_index __attribute__((sda));
 
 /* Once its conditions are met, marks this collectable as picked up in the level save tables and then removes it or moves it to its next state. */
@@ -271,7 +272,7 @@ void collectable_update(Moby *moby) {
             goto record;
         }
         group = moby->mission;
-        if (!(g_collectable_group_flags[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
+        if (!(g_mission_flags_l20[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
         record:
             g_level_l20_checkpoint.mobys.gone[moby->uid] = moby->mission + 2;
         }

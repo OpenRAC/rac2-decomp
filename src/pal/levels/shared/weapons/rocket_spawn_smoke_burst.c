@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 
-extern float g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern void *part_spawn_cloud_pal(float *out, float *in, int a2, int a3, unsigned int a4, int a5,
                            float f1, float f2, float f3, float f4, float f5);
 
@@ -24,7 +25,7 @@ void rocket_spawn_smoke_burst_pal(float *pos)
     int n;
     int id;
 
-    FastVecSub(to_camera, g_camera_l00_position, pos);
+    FastVecSub(to_camera, g_camera_l00.pos, pos);
     view_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
     n = 19;
     do {

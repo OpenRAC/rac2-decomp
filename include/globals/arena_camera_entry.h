@@ -2,7 +2,7 @@
 #define GLOBALS_ARENA_CAMERA_ENTRY_H
 #include "common.h"
 
-/* One entry of g_arena_camera_table: entries 128 bytes. */
+/* One entry of g_cuboids_l11: entries 128 bytes. */
 typedef struct ArenaCameraEntry {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ f32 position[4];

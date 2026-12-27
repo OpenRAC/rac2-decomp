@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "moby_classes.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/impact.h"
@@ -18,7 +19,7 @@ extern float moby_update_aim_target_strength_pal(void *,void *);
 extern int part_spawn_damage_debris_pal(void *,void *,void *);
 extern char *g_moby_pool_start;
 typedef struct { int frame; } DamageClock;
-extern DamageClock g_game_time;
+extern DamageClock g_level_frame_count;
 extern int D_001B1688_1;
 extern void vec_transform_and_scale(void *,void *,void *,int,float);
 extern int moby_start_hit_reaction_pal(void *,void *,void *,int);
@@ -34,8 +35,8 @@ int moby_apply_damage_to_object_pal(Moby *object,HitReaction *state,int special)
     int result=0,timeout;
     int kind;
     if (!(object->flags&MOBY_HAS_BLOCKS)) return 0;
-    health=*(char **)((u8 *)((char *)object->pvars));
-    callback=*(char **)((u8 *)((char *)object->pvars) + 0x1c);
+    health=*(char **)((u8 *)(object->pvars));
+    callback=*(char **)((u8 *)(object->pvars) + 0x1c);
     if (!state || !health) return 0;
     gfx_update_color_fade_pal(object,state);
     original=0.0f;
@@ -57,13 +58,13 @@ int moby_apply_damage_to_object_pal(Moby *object,HitReaction *state,int special)
     kind=health->hit_kind;
     if (damage*(&g_weapon_table[g_item_slot_to_record[kind]])->shots_per_second>=health->max_health*state->small_hit) timeout=90;
     else timeout=300;
-    if (!state->ignores_small && subtract_integer_with_clamp(g_game_time.frame-state->last_time)>PAL_FRAMES(timeout)) {
+    if (!state->ignores_small && subtract_integer_with_clamp(g_level_frame_count.frame-state->last_time)>PAL_FRAMES(timeout)) {
         if (damage<health->max_health*state->small_hit) damage=health->max_health*state->small_hit;
     }
     if (health->health<=0.0f) result=4;
     else if (damage>=health->max_health*state->big_hit) result=3;
     else if (damage>=health->max_health*state->small_hit) result=2;
-    else if (damage!=0.0f && !state->ignores_small && hit && hit->source && hit->source->oclass==0x47) result=2;
+    else if (damage!=0.0f && !state->ignores_small && hit && hit->source && hit->source->oclass==MOBY_CLASS_WRENCH) result=2;
     else if (original!=0.0f) result=1;
     if (special && (unsigned)(result-1)<=2) result=6;
     if (result>=2 && hit && health->hit_kind==10) {

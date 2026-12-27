@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -7,20 +9,6 @@
 #include "pvars/hrugis_cloud_boss.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-extern u8 g_view_origin_vec[];
-extern f32 func_00335320(void);
-extern u8 *func_0037B670();
-extern f32 func_00309138(f32 f12);
-extern f32 func_00309120(f32 f12);
-extern u8 *g_unused_pointer_table[];
-extern u8 *g_moby_pool_base;
-extern u8 g_group_state_buffer[];
-extern u8 g_effect_l10_record_table[];
-extern u8 g_mission_state[];
-extern u8 *g_spot_record_table __attribute__((sda));
-extern f32 func_00309B38(f32 f12, f32 f13);
-extern u8 func_L10_00423780(void);
 
 /* Raises the boss sway speeds in state 1 and lowers them in state 2, within limits (PAL copy of hrugis_update_sway_speed). */
 void hrugis_update_sway_speed_pal(Moby *moby) {

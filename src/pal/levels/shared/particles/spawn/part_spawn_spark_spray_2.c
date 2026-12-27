@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern void *part_spawn_cloud_pal(float *, float *, int, int, unsigned int, int,
                           float, float, float, float, float);
 
-/* Fifteen times over: take the angle of the constant vector at g_camera_l00_position and the point,
+/* Fifteen times over: take the angle of the constant vector at g_camera_eye_l00 and the point,
    build a direction from a random step and a random magnitude, jitter the point by a random
    small amount on each axis and hand the result to the spawn helper with 210000.0f, 500.0f,
    1.0f, 0.0f and 0.0f; the original game role is unknown. */
@@ -23,7 +24,7 @@ void part_l00_spawn_spark_spray_2_pal(float *pos)
     int id;
     int i;
 
-    FastVecSub((char *)to_camera, g_camera_l00_position, (char *)pos);
+    FastVecSub(to_camera, g_camera_l00.pos, pos);
     base_angle = fast_arc_tan(to_camera[0], to_camera[1]);
 
     for (i = 14; i >= 0; i--) {

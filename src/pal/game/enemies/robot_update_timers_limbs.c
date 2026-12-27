@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "game/animation.h"
 #include "game/math.h"
@@ -12,7 +13,7 @@ extern void value_set_and_smooth_pal(char *, char *, int, int, float);
 void robot_update_timers_limbs_pal(Moby *object)
 {
     HoveringRobotVars *data = object->pvars;
-    char *first;
+    JointTurn *first;
     gfx_update_color_fade_pal(object, &data->fade);
     first = &data->left_turn;
     FastDecTimer(&data->alert_timer);

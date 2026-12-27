@@ -10,7 +10,7 @@
 
 extern int g_current_map_index;
 extern void slot_add_value_clamped(int, int);
-extern int g_glow_ring_target_moby __attribute__((sda));
+extern Moby *g_glow_ring_target_moby __attribute__((sda));
 extern void glow_l05_ring_draw_3(char *);
 
 /* Flies the pickup toward the player; on arrival adds 10 to value slot 1 and plays a sound. */
@@ -20,23 +20,23 @@ void glow_pickup_collect_slot1_us2(Moby *object)
     float scale;
 
     if (g_glow_ring_target_moby != 0) {
-        scale = fast_vec_dist((void *)(g_glow_ring_target_moby + 0x10), object->position);
+        scale = fast_vec_dist((void *)g_glow_ring_target_moby->position, object->position);
 
         if (g_current_map_index == LEVEL_YEEDIL) {
-            vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, g_glow_ring_target_moby->position, state + 0x40,
                          PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (scale < 60.0f) {
-            float *class_data = object->pclass;
-            float scaled = class_data[9] * PER_SEC_SQ(80) * scale;
+            MobyClass *class_data = object->pclass;
+            float scaled = class_data->scale * PER_SEC_SQ(80) * scale;
 
             object->scale = scaled;
             {
-                float cap = class_data[9] * 0.3f;
+                float cap = class_data->scale * 0.3f;
 
                 if (scaled < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, g_glow_ring_target_moby->position, state + 0x40,
                          PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (scale < 0.5f) {

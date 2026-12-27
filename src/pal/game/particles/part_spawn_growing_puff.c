@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -30,21 +31,21 @@ extern u8 *g_part_tex_growing_puff_table[];
 /* Spawns a growing puff of smoke that starts small and grows to the given size over the given frames. */
 void part_spawn_growing_puff_pal(void *pos, void *dir, u32 color, s32 flags, s32 frames, f32 size) {
     Puff *p;
-    Effect *e;
+    Particle *e;
     f32 len;
     f32 d;
 
     e = part_alloc(0x16);
     if (e != 0) {
-        p = &e->p;
+        p = (Puff *)e->data;
         e->color = color;
-        e->f9 = FloatToInt(4.0f) + 0x70;
-        e->f1 = 0;
-        e->f3 = 0x44;
+        e->draw_range = FloatToInt(4.0f) + 0x70;
+        e->shape = 0;
+        e->blend = 0x44;
         e->size = size * 0.2f;
-        e->f8 = rand();
-        e->f2 = *g_part_tex_growing_puff_table[0];
-        e->frames = frames;
+        e->spin = rand();
+        e->texture = *g_part_tex_growing_puff_table[0];
+        e->timer = frames;
         p->frames = frames;
         len = IntToFloat(frames);
         d = size - e->size;
@@ -52,7 +53,7 @@ void part_spawn_growing_puff_pal(void *pos, void *dir, u32 color, s32 flags, s32
         p->flags = flags;
         p->fade = d / len;
         qcopy(p, dir);
-        qcopy(e->pos, pos);
+        qcopy(e->position, pos);
         p->decay = 0.00049600005f;
     }
 }

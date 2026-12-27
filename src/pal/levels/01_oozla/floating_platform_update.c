@@ -20,13 +20,13 @@ typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height_pal(void);
 extern void STUB_printf(const char *, ...);
 extern void platform_sink_when_hit_pal(void *);
-extern u8 *g_moby_l01_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l01 __attribute__((sda));
 typedef struct {
     u8 pad_00[0x30];
     Vec position;
     u8 pad_40[0x40];
 } AnchorRecord;
-extern AnchorRecord *g_swamp_patrol_positions;
+extern AnchorRecord *g_cuboids_l01;
 extern char g_str_swing_debug_format[];
 extern float g_swing_object_scale __attribute__((sda));
 extern float g_swing_tilt_accel __attribute__((sda));
@@ -83,7 +83,7 @@ void floating_platform_update_pal(Moby *moby)
                 DeleteMoby(moby);
                 return;
             }
-            vars->attached=g_moby_l01_table+(vars->unk_C0<<8);
+            vars->attached=&g_moby_pool_start_l01[vars->unk_C0];
             qcopy(vars->rotation_b,moby->rot);
             qzero((u8 *)vars+0xA0);
             qcopy(vars->unk_B0,moby->position);
@@ -95,10 +95,10 @@ void floating_platform_update_pal(Moby *moby)
         u8 *linked_vars,*attached;
         attached=vars->attached;
         linked_vars=*(u8 **)(attached+0x68);
-        qcopy(anchor,g_swamp_patrol_positions[*(int *)(linked_vars+0x2CC)].position);
+        qcopy(anchor,g_cuboids_l01[*(int *)(linked_vars+0x2CC)].position);
         anchor[2]=moby->position[2];
-        vec_scale_to_length(target,((u8 *)vars->attached)+0xC0,5.0f);
-        FastVecAdd(target,target,((u8 *)vars->attached)+0x10);
+        vec_scale_to_length(target,(vars->attached)+0xC0,5.0f);
+        FastVecAdd(target,target,(vars->attached)+0x10);
         if(g_hero.air_frames==0 && g_hero.ground_moby==moby) {
             float dot_x,dot_y,tilt_y,tilt_x,scale;
             FastVecSub(delta,g_hero.motion.pos,moby->position);
@@ -130,7 +130,7 @@ void floating_platform_update_pal(Moby *moby)
                     else if(falloff<0.0f) falloff=0.0f;
                     vec_scale_to_length(delta,delta,dist*falloff);
                     clamp_vector_length(delta,delta,g_swing_pull_time_b*(0.020000001f));
-                    anchor_distance=vec_distance_xy(((u8 *)vars->attached)+0x10,anchor);
+                    anchor_distance=vec_distance_xy((vars->attached)+0x10,anchor);
                     FastVecSub(prev_rot,moby->position,anchor);
                     pull_dir=FastVecLength(prev_rot)-anchor_distance;
                     pull_dir=pull_dir/math_fabs(pull_dir);
@@ -148,7 +148,7 @@ void floating_platform_update_pal(Moby *moby)
         clamp_vector_length(delta,delta,g_swing_pull_time_a*(0.020000001f));
         field_d4=(float *)((u8 *)vars+0xD4);
         FastVecAdd(moby->position,moby->position,delta);
-        limit=vec_distance_xy(moby->position,((u8 *)vars->attached)+0x10);
+        limit=vec_distance_xy(moby->position,(vars->attached)+0x10);
         secondary=vec_distance_xy(moby->position,target);
         limit=limit<secondary?limit:secondary;
         cursor=0;
@@ -158,7 +158,7 @@ void floating_platform_update_pal(Moby *moby)
             FastVecSub(delta,moby->position,cursor+0x10);
             dist=FastVecLength(delta);
             if(dist<g_swing_outer_push_radius) {
-                dist_b=vec_distance_xy(cursor+0x10,((u8 *)vars->attached)+0x10);
+                dist_b=vec_distance_xy(cursor+0x10,(vars->attached)+0x10);
                 secondary=vec_distance_xy(moby->position,target);
                 dist_b=dist_b<secondary?dist_b:secondary;
                 dist=g_swing_outer_push_radius-dist;

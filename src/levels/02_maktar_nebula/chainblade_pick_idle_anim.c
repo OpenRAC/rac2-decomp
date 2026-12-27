@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/player_stats.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/chainblade.h"
@@ -8,7 +9,7 @@
 
 /* Timed state step; the -g line labels give the pre-division nop. */
 
-extern int g_player_stats MACRO_ADDR;
+extern PlayerStats g_player_stats MACRO_ADDR;
 
 /* Picks a random idle animation for the current phase, avoiding the one already playing, and records the state. */
 void chainblade_pick_idle_anim(Moby *self, int previous) {
@@ -19,7 +20,7 @@ void chainblade_pick_idle_anim(Moby *self, int previous) {
     float choice;
     if (phase == 1) {
         fraction = ((float)state->info.max_health - state->info.health) / (float)state->info.max_health;
-        elapsed = (float)((g_player_stats - g_hero.health.hp) / g_player_stats);
+        elapsed = (float)((*(int *)g_player_stats.unk_000 - g_hero.health.hp) / *(int *)g_player_stats.unk_000);
         choice = elapsed - fraction + math_random_float_range(-0.2f, 0.2f);
         {
             if (previous != phase && (choice < 0.0f || previous == -1)) {

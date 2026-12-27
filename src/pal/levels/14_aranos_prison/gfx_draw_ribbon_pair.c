@@ -38,7 +38,7 @@ extern float g_ribbon_fade_start __attribute__((sda));
 extern float g_ribbon_fade_end __attribute__((sda));
 extern float g_ribbon_end_scale __attribute__((sda));
 extern float g_ribbon_fade_rate __attribute__((sda));
-extern char g_ribbon_buffers[][0x280];
+extern char g_ribbon_row_table_l14[][0x280];
 extern void DrawPrisonScrollingRibbonWithHalo(char *, char *, int, int, int, float, float, float);
 
 /* Draws the two scrolling ribbons (a core and a pair) of the effect, scrolling the texture (PAL: 1.2x speed for 50 Hz). */
@@ -48,33 +48,25 @@ void gfx_draw_ribbon_pair_pal(Moby *moby) {
     g_ribbon_l14_uv_scroll -= ((g_ribbon_scroll_speed) * 1.2f);
     if (g_ribbon_l14_uv_scroll <= -8.0f)
         g_ribbon_l14_uv_scroll += 8.0f;
-    DrawPrisonScrollingRibbonWithHalo(moby, g_ribbon_buffers[vars->unk_38],
+    DrawPrisonScrollingRibbonWithHalo(moby, g_ribbon_row_table_l14[vars->unk_38],
         g_ribbon_l14_draw_param_a, g_ribbon_l14_draw_param_b, vars->unk_2C - 2,
         vars->core_width, vars->halo_width, g_ribbon_end_scale);
-    DrawPrisonScrollingRibbonWithHalo(moby, g_ribbon_buffers[vars->unk_38] + 0x140,
+    DrawPrisonScrollingRibbonWithHalo(moby, g_ribbon_row_table_l14[vars->unk_38] + 0x140,
         g_ribbon_pair_color_a, g_ribbon_pair_color_b, vars->unk_2C,
         g_ribbon_fade_start, g_ribbon_fade_end, g_ribbon_fade_rate);
 }
 
-
 /* Steps the owner's state block, then blends the two colours its state asks for. */
 /* The id-list walks below (moby_activate_group_entities, group_marker_update_pulse, group_marker_draw) read
-   g_moby_l14_pool as a bare symbol, while the `sda` int above reaches the same word through $gp.
+   g_moby_pool_start_l14 as a bare symbol, while the `sda` int above reaches the same word through $gp.
    The assembler takes the last `.extern` size it has seen: the second name's 12 bytes (bare
    `lui`/`lw`) must come after the 4 bytes of the int's, so these functions follow
-   pulsing_tint_update. g_group_link_limit is a plain int: its `.extern` comes last in the file, which
+   pulsing_tint_update. g_moby_group_count_l14 is a plain int: its `.extern` comes last in the file, which
    leaves a load in a branch delay slot on $gp and every other load on `lui`/`lw`. */
 /* Sets the flag bit (+0xBE, 4) of every entity in the id list the state's group word names,
    unless the word is -1. */
 
-
-typedef struct {
-    int a;
-    int b;
-} L14ColorPair;
-
 extern void group_marker_draw(Moby *);
-extern L14ColorPair g_group_marker_colors[];
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    first colour pair and, when its stamp is not the current one, refreshes every live class-0x112B
    entity of its group (joint 0 position into +0x220, then the stamp) and queues

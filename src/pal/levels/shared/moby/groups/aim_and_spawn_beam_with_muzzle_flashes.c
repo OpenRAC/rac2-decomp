@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -12,8 +13,8 @@
 #include "enums/item_id.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
-extern int g_active_tether_object;
-extern char *g_collision_result[];
+extern int g_turret_target_moby_l00;
+extern CollisionHit g_collision_hit_l00;
 extern int gfx_add_point_light(void *, float, float, unsigned int);
 extern char *vaporizer_bolt_spawn_pal(void *, void *, int, int);
 extern void ApplyAreaHitOrEmitParticles_pal(char *, void *);
@@ -27,15 +28,15 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
     VaporizerVars *state = moby->pvars;
 
     char *beam;
-    float speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * PAL_SPEED(PER_SEC(1));
+    float speed = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * PAL_SPEED(PER_SEC(1));
     int mode;
     char *model;
     char *collision;
     if (g_hero.item_near_wall == 1) {
-        moby_transform_joint_to_world(moby, 0, (char *)origin);
+        moby_transform_joint_to_world(moby, 0, origin);
         vec_scale_to_length(velocity, moby->rot_rows[1], -speed);
     } else {
-        moby_transform_joint_to_world(moby, 0, (char *)origin);
+        moby_transform_joint_to_world(moby, 0, origin);
         vec_scale_to_length(velocity, g_hero.facing, speed);
     }
     state->muzzle_light = gfx_add_point_light(origin, 10.0f, 0.0f, 0xFF0000FF);
@@ -43,15 +44,15 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
     mode = 0;
     if (g_hero.item_mode) {
         mode = 1;
-        math_compute_aim_direction((char *)velocity, (char *)origin, speed, 128.0f, DEG(20));
+        math_compute_aim_direction(velocity, origin, speed, 128.0f, DEG(20));
     } else if (g_hero.aim_target) {
-        vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, speed);
+        vec_compute_object_to_target(g_hero.aim_target, origin, velocity, speed);
     }
-    if (g_active_tether_object) {
-        char *target = (void *)state->target;
+    if (g_turret_target_moby_l00) {
+        Moby *target = state->target;
         if ((target && g_hero.item_mode) || (g_hero.aim_target && !g_hero.item_mode)) {
             if (target)
-                qcopy(targetPosition, (target + 0x10));
+                qcopy(targetPosition, ((char *)target->position));
             else
                 /* lq ignores the low four address bits: this reads the quadword holding +0xBF8. */
                 qcopy(targetPosition, &g_hero.aim_target);
@@ -66,8 +67,8 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
     FastVecScale(delta, moby->rot_rows, 0.275f);
     FastVecAdd(targetPosition, targetPosition, delta);
     if (coll_process_hit(targetPosition, 1, g_hero.moby, 0, 1.0f) &&
-        (((collision = g_collision_result[6]) && (model = *(char **)(collision + 0x24)) && *(short *)(model + 0x46) == 5) ||
-         moby_is_in_special_class_range(g_collision_result[6]))) {
+        (((collision = (char *)g_collision_hit_l00.moby) && (model = *(char **)(collision + 0x24)) && *(short *)(model + 0x46) == 5) ||
+         moby_is_in_special_class_range((char *)g_collision_hit_l00.moby))) {
         ApplyAreaHitOrEmitParticles_pal(moby, targetPosition);
     } else {
         beam = vaporizer_bolt_spawn_pal(origin, velocity, state->weapon_slot, mode);

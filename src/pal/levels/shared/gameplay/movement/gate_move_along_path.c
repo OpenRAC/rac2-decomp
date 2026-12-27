@@ -16,7 +16,7 @@ typedef struct Gate2Vars {
     /* 0x18 */ void *unk_18;
 } Gate2Vars;
 
-extern char *g_moby_l02_pool;
+extern Moby *g_moby_pool_start_l02;
 
 /* Moves a gate along its path points toward the next point. Returns 0 while moving, 1 or 2 when
    it reaches the last point, and 3 when its controller is already finished. */
@@ -24,21 +24,21 @@ int gate_move_along_path_pal(Moby *object) {
     float delta[4];
     Gate2Vars *state = object->pvars;
     char *controller = state->unk_08;
-    Moby *other = g_moby_l02_pool + (*(int *)state << 8);
+    Moby *other = &g_moby_pool_start_l02[*(int *)state];
     if (*(int *)(controller + 4) == 0) {
         if (state->unk_14 == *((int *)state->unk_18) - 1) {
             if (*(int *)(controller + 0x14)) {
                 *(int *)(controller + 4) = 1;
-                *(int *)(((char *)state->unk_08) + 8) = 20;
+                *(int *)((state->unk_08) + 8) = 20;
                 object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                 other->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                 {
-                    char *linked = *(char **)(((char *)state->unk_08) + 0x1C);
+                    char *linked = *(char **)((state->unk_08) + 0x1C);
                     qcopy(linked + 0xF0, other->rot);
                     euler_rotation_basis(linked + 0xC0, linked + 0xF0);
                 }
                 {
-                    char *linked2 = *(char **)(((char *)state->unk_08) + 0x1C);
+                    char *linked2 = *(char **)((state->unk_08) + 0x1C);
                     *(unsigned short *)(linked2 + 0x34) &= 0xFFBE;
                 }
                 snd_play_from_class_bank(3, 0, object, 0x896);
@@ -52,10 +52,10 @@ int gate_move_along_path_pal(Moby *object) {
         else
             state->unk_10 += (0.03333f / state->unk_10) * PAL_SPEED(0.00008333333f);
 
-        FastVecSub(delta, (float *)(((char *)state->unk_18) + ((state->unk_14 << 4) + 0x20)), object->position);
+        FastVecSub(delta, (float *)((state->unk_18) + ((state->unk_14 << 4) + 0x20)), object->position);
         vec_scale_to_length(delta, delta, state->unk_10);
         FastVecAdd(object->position, object->position, delta);
-        if (vec_distance_xy(object->position, ((char *)state->unk_18) + ((state->unk_14 << 4) + 0x20)) <= state->unk_10 * 0.88f)
+        if (vec_distance_xy(object->position, (state->unk_18) + ((state->unk_14 << 4) + 0x20)) <= state->unk_10 * 0.88f)
             ++state->unk_14;
     } else return 3;
     return 0;

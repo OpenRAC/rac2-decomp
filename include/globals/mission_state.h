@@ -2,7 +2,7 @@
 #define GLOBALS_MISSION_STATE_H
 #include "common.h"
 
-/* The record of g_mission_state: MissionState fields. */
+/* The record of g_level_challenge_state_l10: MissionState fields. */
 typedef struct MissionState {
     /* 0x000 */ s32 idx;
     /* 0x004 */ u8 pad_004[0xC];

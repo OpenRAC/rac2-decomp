@@ -27,9 +27,9 @@ typedef struct LiftL14ProjectionUpdateVars {
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders_pal(char *);
 extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
-extern Cuboid *g_platform_projection_table __attribute__((sda));
+extern Cuboid *g_cuboids_l14 __attribute__((sda));
 extern Cuboid *g_platform_projection_table_gp SDATA(D_L14_001B268C);
-extern char g_identity_l14_matrix[] __attribute__((sda));
+extern Vec4 g_zero_vector_l14 __attribute__((sda));
 
 /* Move between the initial height and the projection-table height, updating
  * the collision displacement and keeping the movement sound active. */
@@ -73,7 +73,7 @@ void lift_l14_projection_update_pal(Moby *self) {
                         active = 1;
                 }
             } else {
-                if (math_fabs(g_hero.motion.pos[2] - g_platform_projection_table[state->cuboid_index].position[2]) < 1.0f) {
+                if (math_fabs(g_hero.motion.pos[2] - g_cuboids_l14[state->cuboid_index].position[2]) < 1.0f) {
                     if (vec_distance_xy((&g_hero.motion), self->position) < 24.0f)
                         active = 1;
                 }
@@ -105,7 +105,7 @@ void lift_l14_projection_update_pal(Moby *self) {
             gfx_draw_moby_edge_lines(self, 0);
             {
                 char *collision = (char *)state + 0x20;
-                moby_ride_from_poses(collision, g_identity_l14_matrix, self->rot, self->rot);
+                moby_ride_from_poses(collision, &g_zero_vector_l14, self->rot, self->rot);
             }
         } else {
             math_step_value_toward_target(&self->position[2], &state->unk_74, target, 0.00080000004f, speed, 0.20000002f);

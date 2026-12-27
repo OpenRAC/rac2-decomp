@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 
 #include "structs/hero.h"
 extern float g_hero_linked_object_values __attribute__((sda));
-extern char g_hero_linked_object_params[];
+extern CameraSystem g_camera_l00;
 extern int g_control_mode_option;
 extern float g_cam_rotation_param;
-extern int g_hero_locked_flag;
+extern int g_spherical_world_l00;
 extern void TranslateObjectAndView_pal(char *, float *);
 extern void cam_follow_update_pal(char *);
 extern void cam_follow_update_collision(char *);
@@ -24,14 +25,14 @@ void hero_refresh_linked_object_pal(char *object)
     char local[16];
     char *hero = g_hero.motion.platform_carry;
     char *self = object;
-    char *parameters = g_hero_linked_object_params;
+    char *parameters = (char *)((u8 *)&g_camera_l00 + 0x3C0);
     float value = (&g_hero_linked_object_values)[g_control_mode_option];
     float first;
 
     g_cam_rotation_param = value;
     FastVecAdd(local, hero, parameters);
     first = *(float *)(hero + 0xC);
-    if (g_hero_locked_flag != 0) {
+    if (g_spherical_world_l00 != 0) {
         first = 0.0f;
     }
     *(float *)(local + 0xC) = FastAddRotations(first, *(float *)(parameters + 0xC));

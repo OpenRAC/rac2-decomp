@@ -40,7 +40,7 @@ void path_mover_reset(Moby *moby, int mode) {
     state->health = (float)state->unk_24;
     state->unk_256 = 0;
     state->unk_88 = 0;
-    moby_set_controller_speed_limits((u8 *)moby, PER_SEC_SQ(16), PER_SEC(8),
+    moby_set_controller_speed_limits(moby, PER_SEC_SQ(16), PER_SEC(8),
                   DEG_PER_SEC(4), PER_SEC(DEG(360)));
     moby_set_state(moby, 3, 0);
     moby->collision = moby->pclass->collision;

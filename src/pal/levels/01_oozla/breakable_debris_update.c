@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
@@ -11,7 +13,6 @@ extern CheckpointState g_level_l01_checkpoint;
    anim_start_blended_pal. */
 #include "pvars/breakable_debris.h"
 #include "structs/moby.h"
-#include "structs/vector.h"
 
 extern void *breakable_spawn_copy(void *, void *);
 extern void SetDeathBits_pal(void *, int, int);
@@ -20,7 +21,7 @@ extern char *debris_l01_spawn_piece_pal(char *, int, void *, void *, int, int, v
 
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
-extern float g_zero_l01_vector[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l01 MACRO_ADDR;
 
 void breakable_l01_debris_update_pal(Moby *moby)
 {
@@ -30,7 +31,7 @@ void breakable_l01_debris_update_pal(Moby *moby)
     float dimensions[4] __attribute__((aligned(16)));
     BreakableDebrisVars *state=moby->pvars;
     Moby *piece;
-    Moby *hit;
+    Impact *hit;
     float step,scale,t,size;
     int i,j,nibble,index;
     float distance;
@@ -64,7 +65,7 @@ initial_path:
     }
     else {
     hit=moby_get_hit(moby,0x4010000,0);
-    if(hit && hit->scale>0.0f) {
+    if(hit && hit->damage>0.0f) {
         size=moby->scale/ moby->pclass->scale;
         scale=size;
         qcopy(position,moby->rot);
@@ -75,7 +76,7 @@ initial_path:
             moby_transform_joint_to_world(moby,i,delta);
             position[2]=math_random_angle();
             for(j=2;j>=0;j--) {
-                piece=debris_l01_spawn_piece_pal(moby,0xA28,delta,position,0,1,g_zero_l01_vector,g_zero_l01_vector,rotation,0.0f);
+                piece=debris_l01_spawn_piece_pal(moby,0xA28,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,rotation,0.0f);
                 piece->scale*=scale;
                 position[2]=FastAddRotations(position[2],DEG(120));
             }
@@ -86,7 +87,7 @@ initial_path:
         moby_transform_joint_to_world(moby,4,delta);
         qcopy(position,moby->rot);
         for(j=2;j>=0;j--) {
-            piece=debris_l01_spawn_piece_pal(moby,0xA27,delta,position,0,1,g_zero_l01_vector,g_zero_l01_vector,dimensions,0.0f);
+            piece=debris_l01_spawn_piece_pal(moby,0xA27,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,dimensions,0.0f);
             piece->scale*=size;
             position[2]=FastAddRotations(position[2],DEG(120));
         }

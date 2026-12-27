@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
@@ -34,7 +35,7 @@ extern float g_energy_sheet_uv_table[][2] SDATA(D_L02_001B0D68);
 extern float g_energy_sheet_uv_second[][2] __attribute__((sda));
 extern unsigned int g_energy_sheet_colors __attribute__((sda));
 extern unsigned int g_energy_sheet_tints[] __attribute__((sda));
-extern char *g_matrix_l02_record_table;
+extern Cuboid *g_cuboids_l02;
 
 /* Draws a glowing energy sheet made of thin slices, with its colors blending
    between two tints. */
@@ -59,7 +60,7 @@ void gfx_draw_energy_sheet(Moby *actor) {
     calculated.weights[0] = FastSin(state->unk_14) * 0.5f + 0.5f;
     calculated.weights[1] = FastSin(FastAddRotations(state->unk_14, PI)) * 0.5f + 0.5f;
     blend = calculated;
-    count = FloatToInt(FastVecLength(g_matrix_l02_record_table + state->unk_08 * 0x80 + 0x10));
+    count = FloatToInt(FastVecLength(g_cuboids_l02[state->unk_08].axes[1]));
     *(VecQuad *)normal = 0;
     normal[3] = 1.0f;
     step = 2.0f / (float)count;
@@ -83,8 +84,8 @@ void gfx_draw_energy_sheet(Moby *actor) {
         if (i >= 2) *(float *)(vertex + 0x90) = -1.0f; else *(float *)(vertex + 0x90) = 1.0f;
         *(float *)(vertex + 0x94) = (i & 1) ? -1.0f : step + -1.0f;
     }
-    copy_matrix_rotation(matrix, g_matrix_l02_record_table + state->unk_08 * 0x80);
-    qcopy(matrix + 12, g_matrix_l02_record_table + state->unk_08 * 0x80 + 0x30);
+    copy_matrix_rotation(matrix, &g_cuboids_l02[state->unk_08]);
+    qcopy(matrix + 12, g_cuboids_l02[state->unk_08].position);
     for (slice = 0; slice < count; slice++) {
         draw_world_quad(packet, matrix, 0);
         draw_world_quad(packet + 1, matrix, 0);

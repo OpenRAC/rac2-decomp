@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/collision.h"
@@ -22,12 +23,12 @@ typedef struct { int c[5]; } Colors;
 
 extern Colors g_lightning_beam_colors NOT_SDA;
 
-extern CollisionHit g_collision_result;
-extern float g_default_vector;
-extern unsigned char *g_lightning_particle_bytes[];
+extern CollisionHit g_collision_hit_l00;
+extern Vec4 g_zero_vector_l00;
+extern unsigned char *g_part_tex_fading_drift_table_l00[];
 extern signed char g_lightning_spark_alpha;
 
-extern float g_aim_target_range __attribute__((sda));
+extern float g_aim_target_max_distance __attribute__((sda));
 extern float g_lightning_beam_step __attribute__((sda));
 extern float g_lightning_beam_angle_step __attribute__((sda));
 extern float g_lightning_beam_segment_angle __attribute__((sda));
@@ -76,7 +77,7 @@ void lightning_l00_beam_update_pal(Moby *moby)
     char *disabled[128];
     float tmp_a[4], tmp_b[4];
     SheepinatorGunVars *beam_state;
-    char *target_info = 0;
+    TargetInfo *target_info = 0;
     float dist, t = 0.0f, w, r, ang, f, len = 0.0f, scale;
     int n, tries, j = 0, k = 0, kk = 0, q = 0, sign = 0, seg = 0;
     Particle *particle = 0;
@@ -89,16 +90,16 @@ void lightning_l00_beam_update_pal(Moby *moby)
     ResetBeamChainAndPulseState(moby);
     g_lightning_spin_angle = math_wrap_angle_to_pi(g_lightning_spin_angle + g_lightning_beam_angle_step);
     vec_scale_to_length(pull_dir, moby->rot_rows[1], -g_lightning_l00_segment_length_2);
-    if ((void *)beam_state->owner != 0 && (target_info = moby_get_target_info((void *)beam_state->owner)) != 0) {
-        FastVecScale(work_vec, beam_state->owner->rot_rows[2], *(float *)(target_info + 0x10));
+    if ((void *)beam_state->owner != 0 && (target_info = moby_get_target_info(beam_state->owner)) != 0) {
+        FastVecScale(work_vec, beam_state->owner->rot_rows[2], target_info->aim_height);
         FastVecAdd(beam_end, beam_state->owner->position, work_vec);
     } else {
         float x = beam_state->aim_x, y = beam_state->aim_y;
-        vec_build_spherical_offset(beam_end, g_aim_target_range, x, y);
+        vec_build_spherical_offset(beam_end, g_aim_target_max_distance, x, y);
         FastVecAdd(beam_end, beam_end, beam_state);
     }
     n = 0;
-    dist = g_aim_target_range;
+    dist = g_aim_target_max_distance;
     tries = 0;
     if ((void *)beam_state->owner == 0) {
         qcopy(work_vec, beam_state);
@@ -106,18 +107,18 @@ void lightning_l00_beam_update_pal(Moby *moby)
             CollisionHit *col;
             char *hit;
             if (++tries >= 7) break;
-            col = &g_collision_result;
-            if (g_collision_result.moby != 0 && (*(short *)(g_collision_result.moby + 0xAA) == 0xE7D || *(short *)(g_collision_result.moby + 0xAA) == 0xEB0)) {
-                disabled[n++] = g_collision_result.moby;
-                *(int *)(g_collision_result.moby + 0x98) = 0;
+            col = &g_collision_hit_l00;
+            if (g_collision_hit_l00.moby != 0 && (*(short *)(g_collision_hit_l00.moby + 0xAA) == 0xE7D || *(short *)(g_collision_hit_l00.moby + 0xAA) == 0xEB0)) {
+                disabled[n++] = g_collision_hit_l00.moby;
+                *(int *)(g_collision_hit_l00.moby + 0x98) = 0;
                 if (n < 128) {
-                    qcopy(work_vec, &g_collision_result.point);
+                    qcopy(work_vec, &g_collision_hit_l00.point);
                     continue;
                 }
             }
             {
                 float tmp_c[4];
-                FastVecSub(tmp_a, beam_state, &g_collision_result.point);
+                FastVecSub(tmp_a, beam_state, &g_collision_hit_l00.point);
                 f = FastVecDot(g_hero.moby->rot_rows[2], tmp_a);
                 FastVecScale(tmp_b, g_hero.moby->rot_rows[2], f);
                 FastVecSub(tmp_c, tmp_a, tmp_b);
@@ -189,19 +190,19 @@ void lightning_l00_beam_update_pal(Moby *moby)
     if (sign == 0) sign = sign - 1;
     if (math_random_int_below(2) == 0) {
         qcopy_nc(work_vec, &g_lightning_ribbon_inner_points[11]);
-        particle = part_spawn_ground_effect(work_vec, 0x19, scale * 0.1f, scale, 0x7F10107F, 0, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
+        particle = part_spawn_ground_effect(work_vec, 0x19, scale * 0.1f, scale, 0x7F10107F, 0, sign, &g_zero_vector_l00, 0.003f, 1);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][7];
         sign = -sign;
-        particle = part_spawn_ground_effect(work_vec, 0x19, scale * 0.07f, scale * 0.7f, 0x7F7F7F7F, 1, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
+        particle = part_spawn_ground_effect(work_vec, 0x19, scale * 0.07f, scale * 0.7f, 0x7F7F7F7F, 1, sign, &g_zero_vector_l00, 0.003f, 1);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][7];
     }
     if (math_random_int_below(2) == 0) {
         qcopy_nc(work_vec, &g_lightning_ribbon_outer_points[11]);
-        particle = part_spawn_ground_effect(work_vec, 0x19, scale * 0.1f, scale, 0x7F104FFF, 0, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
+        particle = part_spawn_ground_effect(work_vec, 0x19, scale * 0.1f, scale, 0x7F104FFF, 0, sign, &g_zero_vector_l00, 0.003f, 1);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][7];
         sign = -sign;
-        particle = part_spawn_ground_effect(work_vec, 0x19, scale * 0.07f, scale * 0.7f, 0x7F7F7F7F, 1, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
+        particle = part_spawn_ground_effect(work_vec, 0x19, scale * 0.07f, scale * 0.7f, 0x7F7F7F7F, 1, sign, &g_zero_vector_l00, 0.003f, 1);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][7];
     }
     FastVecSub(tmp_a, &g_lightning_beam_points[1], g_lightning_beam_points);
     vec_scale_to_length(tmp_a, tmp_a, g_lightning_l00_segment_length * 1.2f);
@@ -219,10 +220,10 @@ void lightning_l00_beam_update_pal(Moby *moby)
         math_apply_axis_rotation_to_quat(up, up, side, a);
         count = FloatToInt(dist * 1.2f / (g_lightning_l00_segment_length * 1.2f));
         if ((void *)beam_state->owner != 0) count *= 3;
-        particle = part_spawn_owned_particle(scale * 0.1f, scale, work_vec, count, color, 0, sign, up, (int)(void *)beam_state->owner);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][6];
-        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, work_vec, count, 0x7F7F7F7F, 1, -sign, up, (int)(void *)beam_state->owner);
-        if (particle) particle->texture = g_lightning_particle_bytes[0][6];
+        particle = part_spawn_owned_particle(scale * 0.1f, scale, work_vec, count, color, 0, sign, up, (int)beam_state->owner);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
+        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, work_vec, count, 0x7F7F7F7F, 1, -sign, up, (int)beam_state->owner);
+        if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
         }
     }
     if (fast_dec_word_timer(&g_lightning_spark_cooldown)) {
@@ -252,10 +253,10 @@ void lightning_l00_beam_update_pal(Moby *moby)
                 if (g_lightning_spark_timers[kk] < g_lightning_spark_fade_time) g_lightning_spark_alphas[kk] -= g_lightning_spark_fade_rate;
                 step = g_lightning_step_speed * PAL_SPEED(PER_SEC(1));
                 g_lightning_spark_ages[kk] += step;
-                u = g_lightning_spark_ages[kk] / g_aim_target_range;
+                u = g_lightning_spark_ages[kk] / g_aim_target_max_distance;
                 if (u > 1.0f) u = 1.0f;
                 g_lightning_spark_sizes[kk] = g_lightning_spark_size_start + (g_lightning_spark_size_end - g_lightning_spark_size_start) * u;
-                if (g_lightning_spark_ages[kk] >= g_aim_target_range) {
+                if (g_lightning_spark_ages[kk] >= g_aim_target_max_distance) {
                     FastVecScale(tmp_b, &g_lightning_spark_directions[kk], step);
                     FastVecAdd(&g_lightning_spark_positions[kk], &g_lightning_spark_positions[kk], tmp_b);
                 } else {

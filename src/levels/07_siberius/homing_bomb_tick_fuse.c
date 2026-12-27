@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "pvars/homing_bomb.h"
 extern f32 g_bomb_scale __attribute__((sda));
-typedef struct { u8 pad[0x20]; f32 angle; u8 pad24[12]; u32 flags; } SpinnerState;
 /* Starts the homing bomb on its first update. After that it counts its fuse angle down and switches to state 3 when it runs out. */
 void homing_bomb_tick_fuse(Moby *moby)
 {
@@ -21,8 +21,8 @@ void homing_bomb_tick_fuse(Moby *moby)
         return;
     }
     {
-        s32 id = moby_get_hit(moby, 0x10000, 0);
-        f32 angle = moby_update_aim_target_strength(moby, id);
+        Impact *id = moby_get_hit(moby, 0x10000, 0);
+        f32 angle = moby_update_aim_target_strength(moby, (s32)id);
         ApproachValue(&vars->info.health, 0.0f, angle);
     }
     if (vars->info.health <= 0.0f)

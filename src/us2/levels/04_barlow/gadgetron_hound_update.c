@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -8,13 +9,14 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "pvars/gadgetron_hound.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
-extern int g_barlow_state_flags[];
+extern LevelChunks g_level_chunks_l04;
 extern int g_current_map_index __attribute__((sda));
-extern char *g_moby_l04_pool[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l04[] __attribute__((sda));
 extern float g_hound_chase_range __attribute__((sda)), g_hound_move_speed __attribute__((sda));
 extern void barlow_enemy_update_common(char *);
 extern void SetDeathBits_us2(void *,int,int);
@@ -29,28 +31,28 @@ extern void enemy_turn_toward_hero(u8 *);
 void gadgetron_hound_update_us2(Moby *moby)
 {
     GadgetronHoundVars *vars;
-    u8 *other;
+    Moby *other;
     union { VecQuad q; float f[4]; } movement, position;
     unsigned int flags;
     int kind, choice, state;
     float delay;
-    if (g_barlow_state_flags[0]) return;
+    if (g_level_chunks_l04.current) return;
     vars=moby->pvars;
     barlow_enemy_update_common(moby);
     kind=(u8)moby->behavior;
     switch(kind) {
     case 0:
-        if(vars->linked_moby==-1 || vars->linked_moby_2==-1 || (other=(u8 *)g_moby_l04_pool[0]+vars->linked_moby_2*256)==moby ||
-            !other || other[0x20]==254 || other[0x20]==253) {
+        if(vars->linked_moby==-1 || vars->linked_moby_2==-1 || (other=&g_moby_pool_start_l04[0][vars->linked_moby_2])==moby ||
+            !other || other->state==254 || other->state==253) {
             fast_dec_word_timer((int *)(&vars->timer_31C));
             if(vars->aim.found==1) {
                 if(vars->linked_moby!=-1) {
-                    Moby *pool=(Moby *)g_moby_l04_pool[0];
+                    Moby *pool=(Moby *)g_moby_pool_start_l04[0];
                     moby->flags&=0xffbe;
                     moby->collision=moby->pclass->collision;
-                    if(pool[vars->linked_moby].oclass==0x929) {
+                    if(pool[vars->linked_moby].oclass==MOBY_CLASS_FALLING_OBJECT) {
                         moby_set_state(moby,7,3); anim_start_immediate(moby,7,0);
-                        moby->rot[2]=*(float *)((u8 *)(g_moby_l04_pool[0]+vars->linked_moby*256) + 0xf8);
+                        moby->rot[2]=g_moby_pool_start_l04[0][vars->linked_moby].rot[2];
                         vars->linked_moby=-1;
                         break;
                     }

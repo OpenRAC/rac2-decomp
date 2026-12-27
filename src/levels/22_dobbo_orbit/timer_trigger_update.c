@@ -37,7 +37,7 @@ void timer_trigger_update(Moby *moby) {
 
     vars = moby->pvars;
     if (moby->state == 0) {
-        moby->state = 1U;
+        moby->state = 1;
         moby->update_dist = 0xFF;
         vars->unk_00 = 0x708;
     }

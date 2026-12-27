@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -6,10 +8,8 @@
 #include "game/camera.h"
 #include "game/math.h"
 
-extern char g_hero_l01_state_block[];
-extern char g_ground_normal[];
 
-extern char g_coll_line_hit_point[];
+extern CollisionHit g_collision_hit_l01;
 
 /* Solve the forward collision time for each of the resident movement modes. */
 float hero_solve_fall_collision_time(float time, float acceleration, float height)
@@ -17,7 +17,7 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
     float end[4], direction[4], curve[4], start[4];
     float root0a, root0b, root1a, root1b, root2a, root2b;
     float speed, position;
-    char *state = g_hero_l01_state_block;
+    char *state = (char *)&g_hero;
     switch (*(unsigned char *)(state + 0x22C3)) {
     case 0: {
         float half;
@@ -30,16 +30,16 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0x322, 0, 0)) {
-                if (cam_get_view_space_angle(g_ground_normal) <= DEG(50))
-                    height = *(float *)(g_ground_normal - 0x18);
+                if (cam_get_view_space_angle((char *)g_collision_hit_l01.normal.i) <= DEG(50))
+                    height = g_collision_hit_l01.point.f[2];
             }
         }
         if (height > 0.0f) {
-            char *root = g_hero_l01_state_block;
+            Hero *root = &g_hero;
             half = acceleration * -0.5f;
             if (math_solve_quadratic(&root0a, &root0b, half,
-                    *(float *)(root + 0xF8) - half,
-                    *(float *)(root + 0x88) - height) > 0
+                    root->motion.velocity[2] - half,
+                    root->motion.pos[2] - height) > 0
                     && root0a > 0.0f)
                 return root0a;
         }
@@ -63,7 +63,7 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
             half = acceleration * -0.5f;
             speed = cam_get_view_space_height(velocity) - half;
             position = cam_get_view_space_height(pos);
-            position -= cam_get_view_space_height(g_coll_line_hit_point);
+            position -= cam_get_view_space_height((char *)g_collision_hit_l01.point.i);
             if (math_solve_quadratic(&root1a, &root1b, half, speed, position) > 0
                     && root1a > 0.0f)
                 return root1a;
@@ -89,7 +89,7 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
             half = acceleration * -0.5f;
             speed = cam_get_view_space_height(velocity) - half;
             position = cam_get_view_space_height(pos);
-            position -= cam_get_view_space_height(g_coll_line_hit_point);
+            position -= cam_get_view_space_height((char *)g_collision_hit_l01.point.i);
             if (math_solve_quadratic(&root2a, &root2b, half, speed, position) > 0
                     && root2a > 0.0f)
                 return root2a;

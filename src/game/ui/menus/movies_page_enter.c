@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/ui.h"
 
 extern UiState *g_ui;
 extern int g_extras_second_entry_earned __attribute__((sda));
-extern int g_menu_unlock_flags[];
 extern int g_extras_entries_unlocked[4] __attribute__((sda));
 extern int g_extras_third_entry_earned __attribute__((sda));
 extern volatile unsigned char g_extras_unlocked_flag;
@@ -12,7 +12,7 @@ extern volatile unsigned char g_extras_unlocked_flag;
 int movies_page_enter(void)
 {
     if (g_ui != 0) {
-        g_menu_unlock_flags[0] = 1;
+        g_menu_system.opened_as = 1;
         if (g_extras_second_entry_earned != 0)
             g_extras_entries_unlocked[1] = 1;
         if (g_extras_third_entry_earned != 0)

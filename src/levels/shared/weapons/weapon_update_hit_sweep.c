@@ -8,7 +8,7 @@
 #include "game/math.h"
 
 
-extern char g_area_hit_targets[];
+extern char g_nearby_mobys_l00[];
 extern int coll_process_hit(void *, float, int, void *, int);
 
 
@@ -17,7 +17,7 @@ void weapon_update_hit_sweep(Moby *object)
 {
     VecQuad local;
     unsigned char *globals=g_item_slot_to_record;
-    unsigned char *table=(unsigned char *)&g_weapon_l00_table[0].is_weapon;
+    unsigned char *table=(unsigned char *)&g_weapon_table_l00[0].is_weapon;
     float limit, amount;
     int effect;
     object->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
@@ -26,7 +26,7 @@ void weapon_update_hit_sweep(Moby *object)
     amount=math_lerp_float(0.5f,limit,amount*PER_SEC(4));
     effect=coll_process_hit(object->position, amount, 0x10, object, 0);
     local=*(VecQuad *)object->position;
-    moby_queue_knockback_for_nodes(object,&local,g_area_hit_targets,effect,0,0x830000,2,1,*(float *)(table+globals[12]*0xE0+0x70),1.0f,1.0f);
+    moby_queue_knockback_for_nodes(object,&local,g_nearby_mobys_l00,effect,0,0x830000,2,1,*(float *)(table+globals[12]*0xE0+0x70),1.0f,1.0f);
     object->command++;
     if(object->command>15) DeleteMoby(object);
 }

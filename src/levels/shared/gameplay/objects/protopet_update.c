@@ -3,7 +3,7 @@
 #include "structs/moby.h"
 
 extern int g_level_l18_mode_word;
-extern int g_game_l18_mode;
+extern int g_current_game_mode_l18;
 extern void protopet_init(void *);
 extern void protopet_check_hit_target(void *);
 extern void protopet_run_state_machine(void *);
@@ -17,7 +17,7 @@ void protopet_update(char *moby)
     unsigned char stateId;
 
     if (g_level_l18_mode_word == 0x13) {
-        if (g_game_l18_mode == GAME_MODE_CUTSCENE) {
+        if (g_current_game_mode_l18 == GAME_MODE_CUTSCENE) {
             mobyAlias->collision = 0;
             mobyAlias->flags = (mobyAlias->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         } else {

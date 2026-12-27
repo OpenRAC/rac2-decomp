@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "moby_classes.h"
 #include "pvars/projectile3.h"
 #include "structs/moby.h"
 
@@ -14,15 +15,15 @@ extern void ref_L02_004012A0_05(void *, void *, void *, float);
 /* The kind at +0xAA decides the work: the second kind reports itself and leaves, every
    other kind turns the object's own basis, scales it and hands it on. */
 void moby_update_effect_by_class_pal(Moby *moby) {
-    char *moby_ref = moby;
+    Moby *moby_ref = moby;
     Projectile3Vars *vars = moby->pvars;
     float scaled_vec[4];
     short kind = moby->oclass;
 
     switch (kind) {
-    case 0xB1B:
+    case MOBY_CLASS_PROJECTILE:
         break;
-    case 0xB5A:
+    case MOBY_CLASS_PROJECTILE_2:
         ref_L02_004012A0_01(moby->position, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 0.3f, 20.0f);
         return;
     }

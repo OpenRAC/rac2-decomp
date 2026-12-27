@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "game/moby.h"
 
 
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 typedef struct SpawnObject SpawnObject;
 typedef struct { u8 unknown00[0x24]; float scale; } BlueprintPrefix;
@@ -33,20 +35,20 @@ extern float g_attached_effect_scale __attribute__((sda));
 /* Creates an effect object that follows the owner and starts at the given position. */
 SpawnObject *effect_create_attached(u8 *owner, VecQuad *position)
 {
-    SpawnObject *object = CreateMoby(0xD55 /* moby class 3413 */);
+    Moby *object = CreateMoby(MOBY_CLASS_RAMPING_FLYER);
     if (object != 0) {
         AttachedState *state;
-        object->enabled = 1;
-        object->intensity = 255;
-        object->colour = 255;
-        object->mode = 0;
-        object->scale = object->blueprint->scale * g_attached_effect_scale;
-        state = object->state;
+        object->in_view = 1;
+        object->update_dist = 255;
+        object->draw_dist = 255;
+        object->state = 0;
+        object->scale = ((BlueprintPrefix *)object->pclass)->scale * g_attached_effect_scale;
+        state = object->pvars;
         state->owner = owner;
         qcopy(&state->position, position);
-        qcopy(&object->position, position);
+        qcopy(object->position, position);
         state->timer = 0;
         refresh_moby_spatial_bounds(object);
     }
-    return object;
+    return (SpawnObject *)object;
 }

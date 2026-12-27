@@ -36,7 +36,7 @@ typedef struct PrisonLightState {
     int sound;           /* 0x8 */
 } PrisonLightState;
 
-extern int g_frame_tick_counter;
+extern int g_level_frame_count_l14;
 extern int g_searchlight_period SDATA(D_L14_001B17C0);
 extern float g_searchlight_level_scale SDATA(D_L14_001B17C4);
 extern float g_searchlight_level_offset SDATA(D_L14_001B17C8);
@@ -74,7 +74,7 @@ void searchlight_update_us2(PrisonLight *moby)
             state->sound = PlayMobySound(0, 4, moby);
         break;
     case 2:
-        ticks = g_frame_tick_counter;
+        ticks = g_level_frame_count_l14;
         period = g_searchlight_period;
         angle = IntToFloat(ticks % period);
         denominator = IntToFloat(period);
@@ -82,7 +82,7 @@ void searchlight_update_us2(PrisonLight *moby)
         angle /= denominator;
         angle = FastSin(angle - PI);
         ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * PER_SEC(1));
-        gfx_add_draw_callback_first((void *)searchlight_draw_glow, moby);
+        gfx_add_draw_callback_first(searchlight_draw_glow, moby);
         counter = moby->frames;
         previous = counter++;
         moby->frames = counter;
@@ -102,7 +102,7 @@ void searchlight_update_us2(PrisonLight *moby)
         }
         break;
     case 3:
-        gfx_add_draw_callback_first((void *)searchlight_draw_glow, moby);
+        gfx_add_draw_callback_first(searchlight_draw_glow, moby);
         ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * PER_SEC(1));
         if (state->level == 0.0f)
             DeleteMoby(moby);

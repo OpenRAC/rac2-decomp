@@ -28,9 +28,9 @@ typedef struct {
     char pad24[0xC];
 } HitInfo;
 
-extern char g_active_camera[];
-extern short g_explosion_moby_index_list[] __attribute__((sda));
-extern int g_turret_target_moby;
+extern CameraSystem g_camera;
+extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
+extern Moby *g_turret_target_moby;
 extern char *g_nearby_mobys[];
 extern float g_explode_hurt_distance_a __attribute__((sda));
 extern float g_explode_hurt_distance_b __attribute__((sda));
@@ -47,7 +47,7 @@ static inline int func_00333048_kind(int index)
 }
 
 /* moby_explode_and_hurt_nearby_pal: thirty sparks around the moby, fifty particles pushed away from the
-   point at g_active_camera+0x140, a ring effect, then a hit on every moby in range. The ring prototype is
+   point at g_camera+0x140, a ring effect, then a hit on every moby in range. The ring prototype is
    interleaved as (pointer, float, float, ints...): the EE passes the two floats in $f12/$f13
    either way, and this order gives retail's argument scheduling. */
 void moby_explode_and_hurt_nearby_pal(Moby *object)
@@ -76,7 +76,7 @@ void moby_explode_and_hurt_nearby_pal(Moby *object)
         vec_build_spherical_offset(direction, distance, yaw, math_random_angle());
         part_spawn_growing_puff_pal(spark, direction, 0x4F20507F, 0x102F, math_random_int_range(25, 47), 150000.0f);
     }
-    camera = g_active_camera;
+    camera = (char *)&g_camera;
     for (j = 0; j < 50; j++) {
         angle = fast_arc_tan(camera->pos[0] - object->position[0],
                               camera->pos[1] - object->position[1]);
@@ -92,7 +92,7 @@ void moby_explode_and_hurt_nearby_pal(Moby *object)
         spark[2] = distance * PAL_SPEED(PER_SEC(1));
         part_spawn_floating_dust_pal(direction, spark, 0x10b);
     }
-    RemoveMobyFromIndexList(object, g_explosion_moby_index_list);
+    RemoveMobyFromIndexList(object, g_dark_sheep_moby_index_list);
     part_spawn_explosion_pal(object->position, 1.0f, 20.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, g_turret_target_moby);
     count = coll_process_hit(object->position, 0, object, 0, 3.0f);
     if (count > 0) {

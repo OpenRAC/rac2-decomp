@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "game/moby.h"
@@ -15,9 +16,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern u8 g_request_l04_queue[];
-extern int g_game_l04_mode;
-extern int g_cutscene_flags[] __attribute__((sda));
+extern RequestQueue g_request_queue_l04;
+extern int g_current_game_mode_l04;
+extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
 extern u8 g_cheats;
 extern u32 g_object_state_flags_a __attribute__((nosda));
 extern u8 g_level_event_flag_3;
@@ -51,20 +52,20 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
     case 1:
     if (hero_is_reachable_for_count(moby, 10, 4.0f)) {
         level_apply_index_for_key((int)moby);
-        if (req_push_queue(g_request_l04_queue, 0x37)) {
-            req_launch_queued(g_request_l04_queue);
+        if (req_push_queue(&g_request_queue_l04, 0x37)) {
+            req_launch_queued(&g_request_queue_l04);
             moby_set_state(moby, 2, -1);
         }
     }
     break;
     case 2:
-    g_cutscene_flags[1] = 1;
-    if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
+    g_weapon_wheel_slot_seven_l04[1] = 1;
+    if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
         moby->in_view = 0;
         moby->flags |= MOBY_HIDDEN;
     }
     if (!game_is_either_mode_two()) {
-        g_cutscene_flags[1] = 0;
+        g_weapon_wheel_slot_seven_l04[1] = 0;
         moby->in_view = 1;
         moby->flags &= ~MOBY_HIDDEN;
         level_set_flag();
@@ -74,23 +75,23 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
     case 3:
     if (g_bike_variant_flag && hero_is_reachable_for_count(moby, 10, 2.5f)) {
         level_apply_index_for_key((int)moby);
-        if (req_push_queue(g_request_l04_queue, 0x39)) {
-            req_push_queue(g_request_l04_queue, 5);
-            req_push_queue(g_request_l04_queue, 0x3A);
-            req_launch_queued(g_request_l04_queue);
+        if (req_push_queue(&g_request_queue_l04, 0x39)) {
+            req_push_queue(&g_request_queue_l04, 5);
+            req_push_queue(&g_request_queue_l04, 0x3A);
+            req_launch_queued(&g_request_queue_l04);
             game_set_slowdown_factor();
             moby_set_state(moby, 4, -1);
         }
     }
     break;
     case 4:
-    g_cutscene_flags[1] = 1;
-    if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
+    g_weapon_wheel_slot_seven_l04[1] = 1;
+    if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
         moby->in_view = 0;
         moby->flags |= MOBY_HIDDEN;
     }
     if (!game_is_either_mode_two()) {
-        g_cutscene_flags[1] = 0;
+        g_weapon_wheel_slot_seven_l04[1] = 0;
         moby->in_view = 1;
         moby->flags &= ~MOBY_HIDDEN;
         moby_mark_flag_and_append_to_list(5);

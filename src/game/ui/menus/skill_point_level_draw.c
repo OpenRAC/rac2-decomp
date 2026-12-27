@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 /* SPDX-License-Identifier: MIT
@@ -25,7 +26,6 @@
  * SOFTWARE.
  */
 
-extern s8 *g_active_menu_object;
 extern s8 g_menu_source_entries[];
 extern void SetupGifPaging(s32);
 
@@ -34,7 +34,7 @@ s32 skill_point_level_draw(s8 *menu) {
     s8 *screen;
     s32 entry_index;
 
-    screen = (*(s8 **)((s8 *)g_active_menu_object + 0xE8));
+    screen = (*(s8 **)((s8 *)(s8 *)g_menu_system.current + 0xE8));
     entry_index = (*(s32 *)((s8 *)((*(s8 **)((s8 *)screen + 0x34)) + (*(s32 *)((s8 *)screen + 0x40)) * 12) + 4));
     SetupGifPaging(0);
     if (entry_index == -1) {

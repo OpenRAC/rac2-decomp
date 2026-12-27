@@ -1,5 +1,8 @@
 /* trigger_area_effect_update_pal, the PAL copy of trigger_area_effect_update: the same C, where rename cam_alloc_override_slot becomes cam_alloc_override_slot_pal. */
 #include "common.h"
+#include "globals/cam_override_slots.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -33,10 +36,10 @@ typedef struct TriggerData {
 } TriggerData;
 
 extern char g_hero_position[];
-extern RefL01003d427000 *g_swamp_patrol_positions[] __attribute__((sda));
+extern RefL01003d427000 *g_cuboids_l01[] __attribute__((sda));
 extern RefL01003d427000 *ref_L01_003D4270_00 __attribute__((sda));
-extern char *g_path_l01_table[];
-extern char g_camera_l01_position[];
+extern LevelPath *g_paths_l01[];
+extern CameraSystem g_camera_l01;
 
 extern Pool *cam_alloc_override_slot_pal(int);
 extern int ship_get_docking_state(void);
@@ -69,61 +72,61 @@ void trigger_area_effect_update_pal(Moby *moby)
             cam_end_override(vars->pool);
             vars->pool = 0;
         } else if (!vars->pool && active && !clear && vars->target == -1) {
-            Pool *created;
+            CamOverrideSlots *created;
 
             created = cam_alloc_override_slot_pal(vars->b33);
             vars->pool = created;
             if (!created)
                 return;
-            created->f0 = vars->f18;
-            created->fc = vars->f1c == -1.0f ? vars->f1c : vars->f1c * DEG(1);
-            created->f4 = vars->f20;
-            created->f8 = vars->f24;
+            created->unk_000 = vars->f18;
+            created->unk_00C = vars->f1c == -1.0f ? vars->f1c : vars->f1c * DEG(1);
+            created->unk_004 = vars->f20;
+            created->unk_008 = vars->f24;
             if (!vars->b45)
-                created->f14 = vars->f28;
+                created->unk_014 = vars->f28;
             else
-                created->f14 = -1.0f;
-            created->f10 = vars->f2c == -1.0f ? vars->f2c : vars->f2c * DEG(1);
-            created->s1a = vars->b30;
-            created->b1e = vars->b31;
-            created->b1f = vars->b32;
-            created->b18 = vars->b46;
+                created->unk_014 = -1.0f;
+            created->unk_010 = vars->f2c == -1.0f ? vars->f2c : vars->f2c * DEG(1);
+            created->unk_01A = vars->b30;
+            created->unk_01E = vars->b31;
+            created->unk_01F = vars->b32;
+            created->unk_018 = vars->b46;
             if (vars->f40 != -1)
-                created->f34 = vars->f40;
+                created->unk_034 = vars->f40;
             if (vars->anchor != -1) {
                 if (vars->b49)
-                    created->pos = ref_L01_003D4270_00[vars->anchor].pos;
+                    *(VecQuad *)((u8 *)created + 0x20) = ref_L01_003D4270_00[vars->anchor].pos;
                 else {
-                    FastVecSub(pos, &g_swamp_patrol_positions[0][vars->anchor].centre, g_hero_position);
-                    created->pos = *(VecQuad *)pos;
+                    FastVecSub(pos, &g_cuboids_l01[0][vars->anchor].centre, g_hero_position);
+                    *(VecQuad *)((u8 *)created + 0x20) = *(VecQuad *)pos;
                 }
             }
         } else if (active && !vars->state && vars->target != -1) {
-            char *camera = g_path_l01_table[vars->target];
+            LevelPath *camera = g_paths_l01[vars->target];
 
             vec_copy((pos), (g_hero_position));
             pos[2] += 1.25f;
-            rot[2] = fast_arc_tan(pos[0] - *(float *)((u8 *)camera + 0x10), pos[1] - *(float *)((u8 *)camera + 0x14));
-            rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - *(float *)((u8 *)camera + 0x18));
+            rot[2] = fast_arc_tan(pos[0] - camera->points[0].x, pos[1] - camera->points[0].y);
+            rot[1] = -fast_arc_tan(vec_distance_xy(camera->points, pos), pos[2] - camera->points[0].z);
             rot[0] = 0;
-            SetCamera5Pose(g_camera_l01_position, g_camera_l01_position + 0x10, 3, 100, 0);
-            object_copy_vector_to_selected(camera + 0x10);
+            SetCamera5Pose(g_camera_l01.pos, g_camera_l01.rot, 3, 100, 0);
+            object_copy_vector_to_selected(camera->points);
             cam_set_state_rotation(rot);
             vars->state = 1;
         } else if (active && vars->state) {
-            char *camera;
+            LevelPath *camera;
 
             if (vars->state == 1 && (ship_get_docking_state() & 1)) {
                 vars->state = 2;
                 SetCamera5Mode(1, 0);
             }
-            camera = g_path_l01_table[vars->target];
+            camera = g_paths_l01[vars->target];
             vec_copy((pos), (g_hero_position));
             pos[2] += 1.25f;
-            rot[2] = fast_arc_tan(pos[0] - *(float *)((u8 *)camera + 0x10), pos[1] - *(float *)((u8 *)camera + 0x14));
-            rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - *(float *)((u8 *)camera + 0x18));
+            rot[2] = fast_arc_tan(pos[0] - camera->points[0].x, pos[1] - camera->points[0].y);
+            rot[1] = -fast_arc_tan(vec_distance_xy(camera->points, pos), pos[2] - camera->points[0].z);
             rot[0] = 0;
-            object_copy_vector_to_selected(camera + 0x10);
+            object_copy_vector_to_selected(camera->points);
             cam_set_state_rotation(rot);
         } else if (!active && vars->state) {
             cam_set_mode_state(1);
@@ -133,7 +136,7 @@ void trigger_area_effect_update_pal(Moby *moby)
             if (vars->b49)
                 slot->pos = ref_L01_003D4270_00[vars->anchor].pos;
             else {
-                FastVecSub(pos, &g_swamp_patrol_positions[0][vars->anchor].centre, g_hero_position);
+                FastVecSub(pos, &g_cuboids_l01[0][vars->anchor].centre, g_hero_position);
                 slot->pos = *(VecQuad *)pos;
             }
         }

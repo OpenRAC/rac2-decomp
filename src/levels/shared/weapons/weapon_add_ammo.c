@@ -13,7 +13,7 @@ int weapon_add_ammo(int slot_index, int amount)
     int new_total = *slot_ptr + amount;
 
     *slot_ptr = new_total;
-    entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[idx]].is_weapon;
+    entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[idx]].is_weapon;
     if (entry->max_ammo != 0) {
         int overflow = new_total - entry->max_ammo;
         if (overflow <= 0) return 0;

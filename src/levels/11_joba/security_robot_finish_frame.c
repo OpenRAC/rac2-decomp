@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/world_quad.h"
 #include "pvars/joba_turret_enemy.h"
 #include "pvars/shot.h"
@@ -44,7 +46,7 @@ typedef struct JobaSmasherRobotVars {
 } JobaSmasherRobotVars;
 
 extern void *part_spawn_ground_effect(void *, unsigned int, float, float, int, unsigned int, int, char *, float, int);
-extern char g_identity_l11_matrix[] __attribute__((sda));
+extern Vec4 g_zero_vector_l11 __attribute__((sda));
 
 
 extern void arena_add_waiting_fighter(s32 a0, int a1);
@@ -98,13 +100,13 @@ s32 security_robot_is_holding_item_attacking(Moby *object)
     return result;
 }
 
-/* The id lists: halfwords whose low 15 bits index the 256-byte records of g_moby_l11_table, the
+/* The id lists: halfwords whose low 15 bits index the 256-byte records of g_moby_pool_start_l11, the
    last one with its sign bit set; a walk stops when the object's group byte (+0x21) is 0xFF or
-   above the limit at g_tribe_group_limit. The records' base is read bare (`lui`/`lw` in one register:
+   above the limit at g_moby_group_count_l11. The records' base is read bare (`lui`/`lw` in one register:
    `sda` in this -G0 unit), the limit is a $gp word. */
-extern u16 *g_group_id_lists[];
-extern u8 *g_moby_l11_table __attribute__((sda));
-extern s32 g_tribe_group_limit[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11 __attribute__((sda));
+extern s32 g_moby_group_count_l11[] __attribute__((sda));
 extern s32 arena_consume_waiting_fighter(u8 *, s32);
 /* Runs what the id in its second argument names on the object and returns a value the caller
    keeps; the arguments are read in this order (object, id, two floats, two ints). */
@@ -140,13 +142,13 @@ void security_robot_update_pairing(Moby *self)
         if (state->alert_kind == 1) {
             state->shots_left =
                 weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
-            state->partner = (void *)state->aim.moby;
+            state->partner = state->aim.moby;
             return;
         } else if (arena_consume_waiting_fighter(self->parent, self->oclass)) {
             state->alert_kind = 1;
             state->shots_left =
                 weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
-            state->partner = (void *)state->aim.moby;
+            state->partner = state->aim.moby;
             return;
         }
         if (state->alert_kind == 2 && state->partner != 0) {
@@ -173,16 +175,16 @@ void security_robot_update_pairing(Moby *self)
         }
         best = 0;
         best_distance = 1000.0f;
-        for (id_ptr = g_group_id_lists[self->group];
-             (group = self->group) != 0xFF && group <= g_tribe_group_limit[0] && id_ptr != 0 &&
-             ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_group_id_lists[group]);
+        for (id_ptr = g_moby_group_lists_l11[self->group];
+             (group = self->group) != 0xFF && group <= g_moby_group_count_l11[0] && id_ptr != 0 &&
+             ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_moby_group_lists_l11[group]);
              id_ptr++) {
-            entry = g_moby_l11_table + ((*id_ptr & 0x7FFF) << 8);
+            entry = &g_moby_pool_start_l11[*id_ptr & 0x7FFF];
             if (entry == 0)
                 break;
             if (entry->state != MOBY_FREE) {
                 if (entry->state != MOBY_DELETED) {
-                    if (entry != self && entry->state >= 3 && entry->oclass == 0xD98 /* moby class 3480 */ &&
+                    if (entry != self && entry->state >= 3 && entry->oclass == MOBY_CLASS_SECURITY_ROBOT &&
                         *(s16 *)(entry->pvars + 0x366) == 0) {
                         if (vec_distance_xy(self->position, entry->position) < best_distance) {
                             best = entry;
@@ -221,7 +223,7 @@ void security_robot_damage_along_arm_swing(Moby *object)
         moby_transform_joint_to_world(object, 0, start);
         moby_transform_joint_to_world(object, 1, end);
         coll_project_point_on_segment(closest, start, end,
-                         ((char *)state->partner) + 0x10);
+                         (state->partner) + 0x10);
         FastVecSub(remaining, closest, end);
         FastVecSub(span, start, end);
         fraction = FastVecLength(remaining);
@@ -243,12 +245,12 @@ void security_robot_damage_along_arm_swing(Moby *object)
 void security_robot_spawn_held_item(Moby *object)
 {
     SecurityRobotVars *state = object->pvars;
-    s32 child = (s32)(long)CreateMoby(0x9D8 /* moby class 2520 */);
+    Moby *child = (long)CreateMoby(0x9D8 /* moby class 2520 */);
 
-    state->child = child;
-    if (child == 0)
+    state->child = (s32)child;
+    if ((s32)child == 0)
         return;
-    *(u8 *)((char *)(long)child + 0x30) = object->update_dist;
+    child->update_dist = object->update_dist;
     *(u16 *)((char *)(long)state->child + 0x32) = (u16)object->draw_dist;
     *(u8 *)((char *)(long)state->child + 0x31) = 1;
     *(u64 *)((char *)(long)state->child + 0x38) = object->light;
@@ -350,7 +352,7 @@ extern void part_spawn_masked_debris(char *a0, int a1, void *a2, float f12, floa
 void security_robot_kill(Moby *object, int skip_fade, int reset_now)
 {
     SecurityRobotVars *state = object->pvars;
-    char *rig;
+    Manipulator *rig;
     VecQuad burst_dir;
     float tiny;
 
@@ -373,13 +375,13 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
         state->part_2B0.scale.f[1] = tiny;
         state->part_2B0.scale.f[0] = tiny;
         vec_random_direction((char *)&burst_dir, 1.0f / 60.0f, PER_SEC(3));
-        part_spawn_masked_debris(object, 0x20, (char *)&burst_dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+        part_spawn_masked_debris(object, 0x20, &burst_dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     object->collision = 0;
     if (skip_fade == 0)
         moby_set_anim_type_three(object, 0, -1);
     if (reset_now == 0)
-        part_queue_moby_for_glow(object, 0, (char *)security_robot_deactivate);
+        part_queue_moby_for_glow(object, 0, security_robot_deactivate);
     else
         security_robot_deactivate(object);
 }
@@ -414,7 +416,7 @@ void smasher_robot_update_pairing(Moby *object) {
             weapon_select_aim_target(object, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->target_moby = (s32)state->aim.moby;
     } else {
-        if (arena_consume_waiting_fighter((int)object->parent, object->oclass) == 0)
+        if (arena_consume_waiting_fighter((int)object->parent, object->oclass) == MOBY_CLASS_RATCHET)
             goto done;
         state->alert_kind = 1;
         state->hits_left =
@@ -530,7 +532,7 @@ void smasher_robot_start_turn_around(Moby *object)
 /* Spawns a small flying bit from the robot with the given speed, spin and position. */
 char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, float life_scale)
 {
-    Moby *projectile = CreateMoby(0xDD9 /* moby class 3545 */);
+    Moby *projectile = CreateMoby(MOBY_CLASS_SHOT_2);
 
     if (projectile != 0) {
         ShotVars *vars;
@@ -556,8 +558,8 @@ char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, floa
         projectile->flags |= 0x200;
         size = math_random_float_range(2.0f, 4.0f);
         projectile->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-        part_spawn_ground_effect(projectile->position, 4, size * 0.3f, size, 0x801060E0, 0, 10, g_identity_l11_matrix, 0.0f, 0);
-        part_spawn_ground_effect(projectile->position, 4, size * 0.04f, size * 0.4f, -1, 1, -10, g_identity_l11_matrix, 0.0f, 0);
+        part_spawn_ground_effect(projectile->position, 4, size * 0.3f, size, 0x801060E0, 0, 10, &g_zero_vector_l11, 0.0f, 0);
+        part_spawn_ground_effect(projectile->position, 4, size * 0.04f, size * 0.4f, -1, 1, -10, &g_zero_vector_l11, 0.0f, 0);
     }
     return projectile;
 }

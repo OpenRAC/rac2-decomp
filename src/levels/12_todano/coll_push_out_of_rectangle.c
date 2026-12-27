@@ -6,7 +6,7 @@
 #include "game/moby.h"
 extern int coll_process_hit(void *, float, int, void *, int);
 extern void *func_001153D4(void *,void *,unsigned int);
-extern u8 *g_impact_l12_moby_list[];
+extern u8 *g_nearby_mobys_l12[];
 
 /* Tests nearby objects against a rectangle in the object's local frame. */
 void coll_push_out_of_rectangle(Moby *object,Linked3840Vars *dimensions) {
@@ -20,7 +20,7 @@ void coll_push_out_of_rectangle(Moby *object,Linked3840Vars *dimensions) {
     count=coll_process_hit(searchPosition, radius, 16, object, 0);
     if(count) {
         u8 *list[count];
-        func_001153D4(list,g_impact_l12_moby_list,count*sizeof(void *));
+        func_001153D4(list,g_nearby_mobys_l12,count*sizeof(void *));
         for(i=0;i<count;i++) {
             u8 *candidate=list[i];
             if(candidate && candidate[0x20]!=254 && candidate[0x20]!=253) {
@@ -36,7 +36,7 @@ void coll_push_out_of_rectangle(Moby *object,Linked3840Vars *dimensions) {
                     int hits=coll_process_hit(contactPosition, 0.7f, 16, object, 0);
                     int j;
                     for(j=0;j<hits;j++) {
-                        if(g_impact_l12_moby_list[j]==candidate) moby_queue_hit_default_push(candidate,object,0x10001,contactPosition,1.0f);
+                        if(g_nearby_mobys_l12[j]==candidate) moby_queue_hit_default_push(candidate,object,0x10001,contactPosition,1.0f);
                     }
                 }
             }

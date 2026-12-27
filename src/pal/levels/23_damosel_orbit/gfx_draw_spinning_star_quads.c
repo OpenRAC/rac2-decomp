@@ -120,7 +120,7 @@ void gfx_draw_spinning_star_quads_pal(Moby *moby) {
         alpha_reg |= (s64)vars->alpha << 32;
         pkt.alpha = alpha_reg;
         texture = GetEffectTextureDescriptor(g_star_effect_texture);
-        pkt.tex1 = 0xFF9000000260LL;
+        pkt.tex1 = GS_TEX1_SMOOTH;
         pkt.tex0 = texture;
         pkt.clamp = GS_CLAMP_REPEAT;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);

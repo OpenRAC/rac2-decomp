@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "pvars/wave_line.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,7 +20,7 @@ extern void wave_line_reset_effect_pal(char *moby);
 /* Creates a lightning arc object for an owner and gives it one of four reusable sets of points (PAL: 50 Hz timer). */
 char *lightning_arc_spawn_pal(char *owner)
 {
-    Moby *moby = CreateMoby(0x1195);
+    Moby *moby = CreateMoby(MOBY_CLASS_WAVE_LINE);
     WaveLineVars *vars;
     int arc_flags;
     int counter;

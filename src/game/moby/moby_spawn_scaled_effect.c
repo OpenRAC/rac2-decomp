@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -7,7 +9,7 @@
 /* moby_spawn_scaled_effect in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy). */
 
 
-extern void *CreateMoby(int id);
+extern Moby *CreateMoby(int id);
 extern void moby_copy_hero_light(void *object);
 extern void refresh_moby_spatial_bounds(void *object);
 
@@ -25,7 +27,7 @@ typedef struct {
 /* Creates an effect object at the given spot, scaled by the given amount, with a random value set on it. */
 void *moby_spawn_scaled_effect(VecQuad *data, float scale)
 {
-    Object *object = (Object *)CreateMoby(0x307 /* moby class 775 */);
+    Object *object = (Object *)CreateMoby(MOBY_CLASS_BURST);
 
     if (object != 0) {
         moby_copy_hero_light(object);

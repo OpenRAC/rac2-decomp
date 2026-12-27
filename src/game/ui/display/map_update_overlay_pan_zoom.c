@@ -20,51 +20,51 @@ extern int g_map_pan_origin_y __attribute__((sda));
 int map_update_overlay_pan_zoom(void)
 {
     PadState *padState;
-    char *mapState;
+    MapOverlayState *mapState;
     float *zoom;
     int *panX;
     int *panY;
 
     map_empty_stub();
     map_refresh_ready_flag();
-    padState = (char *)&g_pad_state;
+    padState = &g_pad_state;
     if (padState->pressed_unmasked & (PAD_TRIANGLE | PAD_SELECT | PAD_R3)) {
         snd_play_from_global_bank(0x13, 0, 0);
         return 1;
     }
-    mapState = (char *)&g_map_overlay_state;
-    if (*(int *)(mapState + 0x24) == 0)
+    mapState = &g_map_overlay_state;
+    if (*(int *)((u8 *)mapState + 0x24) == 0)
         return 0;
-    if (*(int *)(mapState + 0x234) < 0)
+    if (mapState->loaded < 0)
         return 0;
-    zoom = (float *)(mapState + 0xB4);
-    zoom[*(int *)(mapState + 0x234)] *= 1.0f - padState->analog_unmasked[1] * 0.02f;
-    if (zoom[*(int *)(mapState + 0x234)] > 4.0f)
-        zoom[*(int *)(mapState + 0x234)] = 4.0f;
-    if (zoom[*(int *)(mapState + 0x234)] < 0.65f)
-        zoom[*(int *)(mapState + 0x234)] = 0.65f;
-    panX = (int *)(mapState + 0x108);
-    panY = (int *)(mapState + 0x15C);
+    zoom = (float *)((u8 *)mapState + 0xB4);
+    zoom[mapState->loaded] *= 1.0f - padState->analog_unmasked[1] * 0.02f;
+    if (zoom[mapState->loaded] > 4.0f)
+        zoom[mapState->loaded] = 4.0f;
+    if (zoom[mapState->loaded] < 0.65f)
+        zoom[mapState->loaded] = 0.65f;
+    panX = mapState->cached_x;
+    panY = mapState->cached_y;
     {
-        float scale = 3000000.0f / zoom[*(int *)(mapState + 0x234)];
-        panX[*(int *)(mapState + 0x234)] += (int)(padState->analog_unmasked[2] * scale);
-        panY[*(int *)(mapState + 0x234)] += (int)(padState->analog_unmasked[3] * scale);
+        float scale = 3000000.0f / zoom[mapState->loaded];
+        panX[mapState->loaded] += (int)(padState->analog_unmasked[2] * scale);
+        panY[mapState->loaded] += (int)(padState->analog_unmasked[3] * scale);
     }
     {
-        float curZoom = zoom[*(int *)(mapState + 0x234)];
+        float curZoom = zoom[mapState->loaded];
         int minX = (int)((float)(0x1000 - g_map_pan_origin_x * 16) / curZoom) << 15;
         int minY = (int)((float)(0xD00 - g_map_pan_origin_y * 16) / curZoom) << 15;
         int maxX = 0x10000000 - minX;
         int maxY = 0x10000000 - minY;
 
-        if (panX[*(int *)(mapState + 0x234)] < minX)
-            panX[*(int *)(mapState + 0x234)] = minX;
-        if (panX[*(int *)(mapState + 0x234)] > maxX)
-            panX[*(int *)(mapState + 0x234)] = maxX;
-        if (panY[*(int *)(mapState + 0x234)] < minY)
-            panY[*(int *)(mapState + 0x234)] = minY;
-        if (panY[*(int *)(mapState + 0x234)] > maxY)
-            panY[*(int *)(mapState + 0x234)] = maxY;
+        if (panX[mapState->loaded] < minX)
+            panX[mapState->loaded] = minX;
+        if (panX[mapState->loaded] > maxX)
+            panX[mapState->loaded] = maxX;
+        if (panY[mapState->loaded] < minY)
+            panY[mapState->loaded] = minY;
+        if (panY[mapState->loaded] > maxY)
+            panY[mapState->loaded] = maxY;
     }
     return 0;
 }

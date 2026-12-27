@@ -36,7 +36,7 @@ void EmitHeroTimedEffects(void) {
         alpha = FloatToInt(fade * 240.0f);
         if (alpha > 160) alpha = 160;
         if (alpha < 32) alpha = 32;
-        color = ((unsigned int)alpha << 24) | 0xC0F0U;
+        color = ((unsigned int)alpha << 24) | 0xC0F0;
         for (index = 56; index >= 0; --index) {
             firstLife = FloatToInt(math_random_float_range(4200.0f, 7350.0f) * 0.001f);
             secondLife = FloatToInt(math_random_float_range(21000.0f, 31500.002f) * 0.001f);

@@ -16,12 +16,11 @@ typedef struct AimFindTargetVars {
     /* 0x10 */ void *unk_10;
 } AimFindTargetVars;
 
-extern int g_hero_l08_input_blocked;
-extern int g_hero_action_blocked __attribute__((sda));
-extern float g_aim_cone_half_angle __attribute__((sda)),g_aim_l08_max_distance __attribute__((sda));
-extern char *g_target_l08_list[];
-extern Vec4 g_collision_l08_hit_point;
-extern CollisionHit g_collision_l08_result;
+extern int g_spherical_world_l08;
+extern int g_hollow_world_l08 __attribute__((sda));
+extern float g_aim_cone_half_angle __attribute__((sda)),g_aim_target_max_distance_l08 __attribute__((sda));
+extern Moby *g_target_list_l08[];
+extern CollisionHit g_collision_hit_l08;
 
 /* Picks which nearby object the hero's weapon should lock on to, and the angles to aim at it,
    skipping hidden targets and anything blocked from view. */
@@ -30,22 +29,22 @@ char *aim_find_target_pal(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
     AimFindTargetVars *vars=moby->pvars;
-    char *selected;
+    Moby *selected;
     Moby *candidate;
     TargetInfo *info;
     Moby *hit;
     Vec4 *pos; int disabled_count,index,accepted,visible,tries,i;
-    float best=g_aim_l08_max_distance,heading,elevation,delta,distance,dot,length,angle,radius;
+    float best=g_aim_target_max_distance_l08,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;
     FastVecScale(&frame.offset,g_hero.moby->rot_rows[2],0.5f);
     selected=0;
     FastVecAdd(&frame.player,g_hero.moby->position,&frame.offset);
     if(CollLine(&frame.player,start,6,g_hero.moby,0)) {
-        qcopy(start,&g_collision_l08_hit_point);
+        qcopy(start,g_collision_hit_l08.point.i);
         return 0;
     }
     disabled_count=0; index=0;
-    for (; (candidate=g_target_l08_list[index])!=0; ++index) {
+    for (; (candidate=g_target_list_l08[index])!=0; ++index) {
         if(candidate->state==MOBY_FREE) continue;
         if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; qcopy(t,candidate->position); }
@@ -59,7 +58,7 @@ char *aim_find_target_pal(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
         elevation=fast_arc_tan(vec_distance_xy(start,&frame.target),frame.target.f[2]-start->f[2]);
         delta=FastDiffRots(*yaw,heading);
         distance=fast_vec_dist(start,&frame.target);
-        if(g_hero_l08_input_blocked || g_hero.magnet_mode || g_hero_action_blocked) {
+        if(g_spherical_world_l08 || g_hero.magnet_mode || g_hollow_world_l08) {
             if(distance<2.5f) {
             FastVecSub(&frame.ray,candidate->position,g_hero.moby->position);
             dot=FastVecDot(&frame.ray,g_hero.moby->rot_rows[2]);
@@ -79,7 +78,7 @@ char *aim_find_target_pal(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
-        if((distance>best && candidate!=vars->unk_10) || distance>g_aim_l08_max_distance) continue;
+        if((distance>best && candidate!=vars->unk_10) || distance>g_aim_target_max_distance_l08) continue;
         vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero.ground_pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
@@ -94,21 +93,21 @@ char *aim_find_target_pal(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,moby,0)) {
                 if(++tries>6) break;
-                hit=g_collision_l08_result.moby;
+                hit=g_collision_hit_l08.moby;
                 if(hit) {
                     if(hit->oclass==MOBY_CLASS_SHEEP || hit->oclass==MOBY_CLASS_DARK_SHEEP) {
                         frame.disabled[disabled_count++]=hit; hit->collision=0;
                         if(disabled_count>127) break;
-                        qcopy(&frame.ray,&g_collision_l08_result.point);
+                        qcopy(&frame.ray,g_collision_hit_l08.point.i);
                         continue;
                     }
                     if(hit==candidate) break;
                 }
                 visible=0; break;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==vars->unk_10) return selected; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==vars->unk_10) return (char *)selected; }
         }
     }
     for(i=0;i<disabled_count;++i) { Moby *disabled_obj=frame.disabled[i]; *(int *)((char *)disabled_obj + 0x98)=disabled_obj->pclass->collision; }
-    return selected;
+    return (char *)selected;
 }

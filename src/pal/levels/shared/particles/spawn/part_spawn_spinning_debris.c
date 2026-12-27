@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/particles.h"
 
+#include "moby_classes.h"
 #include "structs/vector.h"
 typedef struct {
     char pad00[0x10];
@@ -24,29 +26,29 @@ typedef struct {
    spin on all three axes, a 30..300 frame timer and its effect handle. */
 MobyView *part_l00_spawn_spinning_debris_pal(VecQuad *position, VecQuad *state_vector)
 {
-    MobyView *moby;
+    Moby *moby;
     char *vars;
     float lo;
     float hi;
 
-    moby = CreateMoby(0x79);
+    moby = CreateMoby(MOBY_CLASS_BOMB);
     if (moby != 0) {
-        moby->alpha = 0xFF;
-        moby->timer = 0x1FF;
-        moby->visible = 1;
-        vars = moby->vars;
-        moby->state20 = 0;
-        qcopy(&moby->position, position);
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0x1FF;
+        moby->in_view = 1;
+        vars = moby->pvars;
+        moby->state = 0;
+        qcopy(moby->position, position);
         *(VecQuad *)vars = *state_vector;
         lo = -PI;
         hi = PI;
         *(int *)(vars + 0x14) = 0;
         *(int *)(vars + 0x10) = 0x19;
         *(int *)(vars + 0x18) = 0xFA;
-        moby->spin[0] = math_random_float_range(lo, hi);
-        moby->spin[1] = math_random_float_range(lo, hi);
-        moby->spin[2] = math_random_float_range(lo, hi);
-        moby->spin_time = 0;
+        moby->rot[0] = math_random_float_range(lo, hi);
+        moby->rot[1] = math_random_float_range(lo, hi);
+        moby->rot[2] = math_random_float_range(lo, hi);
+        *(int *)&moby->rot[3] = 0;
         refresh_moby_spatial_bounds(moby);
         *(int *)(vars + 0x1C) = part_alloc_effect_slot(moby, 0, 1.0f, 1.0f, 1.0f);
     }

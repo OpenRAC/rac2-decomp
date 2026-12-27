@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "structs/impact.h"
@@ -57,7 +58,7 @@ extern float g_searchlight_effect_y __attribute__((sda));
 void part_update_slot_triggered_record(Moby *self)
 {
     LiftSceneVars *vars = self->pvars;
-    int *cuboid_id = (int *)vars->cuboids;
+    int *cuboid_id = vars->cuboids;
     int i;
 
     for (i = 0; i < 4; i++, cuboid_id++) {
@@ -101,7 +102,7 @@ typedef struct PrisonLightState {
 } PrisonLightState;
 
 extern char g_searchlight_handler_data_a[], g_searchlight_handler_data_b[];
-extern int g_frame_tick_counter;
+extern int g_level_frame_count_l14;
 extern int g_searchlight_period SDATA(D_L14_001B17C0);
 extern float g_searchlight_level_scale SDATA(D_L14_001B17C4);
 extern float g_searchlight_level_offset SDATA(D_L14_001B17C8);
@@ -139,7 +140,7 @@ void searchlight_update(PrisonLight *object)
             state->sound = PlayMobySound(0, 4, object);
         break;
     case 2:
-        ticks = g_frame_tick_counter;
+        ticks = g_level_frame_count_l14;
         period = g_searchlight_period;
         angle = IntToFloat(ticks % period);
         denominator = IntToFloat(period);
@@ -147,7 +148,7 @@ void searchlight_update(PrisonLight *object)
         angle /= denominator;
         angle = FastSin(angle - PI);
         ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * PER_SEC(1));
-        gfx_add_draw_callback_first((void *)searchlight_draw_glow, object);
+        gfx_add_draw_callback_first(searchlight_draw_glow, object);
         counter = object->frames;
         previous = counter++;
         object->frames = counter;
@@ -167,7 +168,7 @@ void searchlight_update(PrisonLight *object)
         }
         break;
     case 3:
-        gfx_add_draw_callback_first((void *)searchlight_draw_glow, object);
+        gfx_add_draw_callback_first(searchlight_draw_glow, object);
         ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * PER_SEC(1));
         if (state->level == 0.0f)
             DeleteMoby(object);
@@ -184,14 +185,14 @@ void protopet_holder_update(char *moby)
 {
     Moby *self = moby;
     AranosPrisonGuardVars *vars;
-    char *child_model;
+    Moby *child_model;
     Impact *child;
 
     vars = self->pvars;
     child = (char *)moby_get_hit(moby, 0x10000, 1);
     if (child != 0) {
         child_model = child->source;
-        if (child_model != 0 && *(short *)(child_model + 0xAA) == MOBY_CLASS_PROTOPET) {
+        if ((char *)child_model != 0 && child_model->oclass == MOBY_CLASS_PROTOPET) {
             if (self->in_view == 0)
                 child->damage = 0.0f;
             else
@@ -219,7 +220,7 @@ extern float g_ribbon_fade_start __attribute__((sda));
 extern float g_ribbon_fade_end __attribute__((sda));
 extern float g_ribbon_end_scale __attribute__((sda));
 extern float g_ribbon_fade_rate __attribute__((sda));
-extern char g_ribbon_buffers[][0x280];
+extern char g_ribbon_row_table_l14[][0x280];
 extern void DrawPrisonScrollingRibbonWithHalo(char *, char *, int, int, int, float, float, float);
 
 /* Draws the two glowing ribbons of the moby, scrolling the texture a little each frame. */
@@ -229,15 +230,15 @@ void gfx_draw_ribbon_pair(Moby *object) {
     g_ribbon_l14_uv_scroll -= g_ribbon_scroll_speed;
     if (g_ribbon_l14_uv_scroll <= -8.0f)
         g_ribbon_l14_uv_scroll += 8.0f;
-    DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_buffers[state->unk_38],
+    DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_row_table_l14[state->unk_38],
         g_ribbon_l14_draw_param_a, g_ribbon_l14_draw_param_b, state->unk_2C - 2,
         state->core_width, state->halo_width, g_ribbon_end_scale);
-    DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_buffers[state->unk_38] + 0x140,
+    DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_row_table_l14[state->unk_38] + 0x140,
         g_ribbon_pair_color_a, g_ribbon_pair_color_b, state->unk_2C,
         g_ribbon_fade_start, g_ribbon_fade_end, g_ribbon_fade_rate);
 }
 
-extern int g_moby_l14_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 
 /* Pulses the moby's tint, gray while idle and amber once triggered. When the hero is on it in
    state 0 (probably standing on it), it sets a flag on the linked moby, if any, and switches to
@@ -256,7 +257,7 @@ void pulsing_tint_update(Moby *self)
         if (hero_is_current_selected_id(self) != 0) {
             moby_index = vars->moby_index;
             if (moby_index != -1) {
-                moby_set_flag_bit(g_moby_l14_pool + (moby_index << 8), 1);
+                moby_set_flag_bit(&g_moby_pool_start_l14[moby_index], 1);
             }
             moby_set_state(self, 1, -1);
         }
@@ -276,13 +277,13 @@ void pulsing_tint_update(Moby *self)
 }
 
 /* The id-list walks below (moby_activate_group_entities, group_marker_update_pulse, group_marker_draw) read
-   g_moby_l14_pool as a bare symbol, while the `sda` int above reaches the same word through $gp.
+   g_moby_pool_start_l14 as a bare symbol, while the `sda` int above reaches the same word through $gp.
    The assembler takes the last `.extern` size it has seen: the second name's 12 bytes (bare
    `lui`/`lw`) must come after the 4 bytes of the int's, so these functions follow
-   pulsing_tint_update. g_group_link_limit is a plain int: its `.extern` comes last in the file, which
+   pulsing_tint_update. g_moby_group_count_l14 is a plain int: its `.extern` comes last in the file, which
    leaves a load in a branch delay slot on $gp and every other load on `lui`/`lw`. */
-extern unsigned short *g_group_entity_lists[];
-extern int g_group_link_limit;
+extern unsigned short *g_moby_group_lists_l14[];
+extern int g_moby_group_count_l14;
 extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));
 
 /* Sets the flag bit (+0xBE, 4) of every entity in the id list the state's group word names,
@@ -294,9 +295,9 @@ void moby_activate_group_entities(Moby *self)
     unsigned char *entity;
 
     if (vars != 0 && vars->group_list != -1) {
-        for (id_entry = g_group_entity_lists[vars->group_list];
-             (vars->group_list & 0xFF) != 0xFF && vars->group_list <= g_group_link_limit &&
-             id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->group_list]);
+        for (id_entry = g_moby_group_lists_l14[vars->group_list];
+             (vars->group_list & 0xFF) != 0xFF && vars->group_list <= g_moby_group_count_l14 &&
+             id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[vars->group_list]);
              id_entry++) {
             entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
             if (entity == 0)
@@ -347,28 +348,28 @@ void group_marker_update_pulse(Moby *self)
     blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
     self->glow_color = FastTweenColor(colors.a, colors.b, blend);
-    if (vars->stamp != g_frame_tick_counter) {
-        for (id_entry = g_group_entity_lists[self->group];
-             self->group != 0xFF && self->group <= g_group_link_limit && id_entry != 0 &&
-             ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[self->group]);
+    if (vars->stamp != g_level_frame_count_l14) {
+        for (id_entry = g_moby_group_lists_l14[self->group];
+             self->group != 0xFF && self->group <= g_moby_group_count_l14 && id_entry != 0 &&
+             ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[self->group]);
              id_entry++) {
             member = (Moby *)(D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8));
             if (member == 0)
                 break;
             if (member->in_view != 0) {
-                if (member->oclass == 0x112B /* moby class 4395 */) {
+                if (member->oclass == MOBY_CLASS_GUARD_2) {
                     /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one */
                     if (member->state != MOBY_FREE) {
                         if (member->state != MOBY_DELETED) {
                             member_vars = member->pvars;
                             moby_transform_joint_point(member, 0, &member_vars->joint_position);
-                            member_vars->joint_frame = g_frame_tick_counter;
+                            member_vars->joint_frame = g_level_frame_count_l14;
                         }
                     }
                 }
             }
         }
-        gfx_add_draw_callback_first((void *)group_marker_draw, self);
+        gfx_add_draw_callback_first(group_marker_draw, self);
     }
 }
 
@@ -391,17 +392,17 @@ void group_marker_draw(Moby *self)
 
     if (self->group == 0xFF)
         return;
-    list = g_group_entity_lists[self->group];
+    list = g_moby_group_lists_l14[self->group];
     if (list == 0)
         return;
-    for (id_entry = list; self->group != 0xFF && self->group <= g_group_link_limit && id_entry != 0 &&
-                ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[self->group]);
+    for (id_entry = list; self->group != 0xFF && self->group <= g_moby_group_count_l14 && id_entry != 0 &&
+                ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[self->group]);
          id_entry++) {
         member = (Moby *)(D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8));
         if (member == 0)
             break;
         if (member->in_view != 0) {
-            if (member->oclass == 0x112B /* moby class 4395 */) {
+            if (member->oclass == MOBY_CLASS_GUARD_2) {
                 if (member->state != MOBY_FREE) {
                     if (member->state != MOBY_DELETED) {
                         member_vars = member->pvars;

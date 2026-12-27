@@ -9,20 +9,14 @@
 
 extern float g_quad_random_min __attribute__((sda));
 extern float g_quad_random_max __attribute__((sda));
-extern int g_water_wave_state_id;
-extern float g_water_wave_position[4] __attribute__((aligned(16), sda));
-extern int g_frame_l12_counter[] __attribute__((sda));
+extern int g_height_plane_active_l12;
+extern float g_height_plane_l12[4] __attribute__((aligned(16), sda));
+extern int g_level_frame_count_l12[] __attribute__((sda));
 
 /* 294 vertices, in strips of 21. */
 extern float g_barrier_vertex_table[][4];
-typedef struct {
-    short vertex;
-    short uv;
-    short pad;
-} L12Corner;
 
 /* 223 quads. */
-extern L12Corner g_barrier_corner_table[][4];
 
 /* The 144-byte packet gfx_init_quad_packet_state starts and draw_world_quad submits. */
 
@@ -60,12 +54,12 @@ void UpdateWaveMesh_pal(Moby *object)
         if (coll_point_inside_region(g_hero.motion.pos, data->cuboid))
             return;
         gfx_add_draw_callback_first(DrawScrollingTwoPassQuadMesh, object);
-        g_water_wave_state_id = 1;
-        qcopy(g_water_wave_position, g_hero.motion.pos);
-        g_water_wave_position[3] = 48.0f;
+        g_height_plane_active_l12 = 1;
+        qcopy(g_height_plane_l12, g_hero.motion.pos);
+        g_height_plane_l12[3] = 48.0f;
         g_hero.dive_lockout = 5;
-        angle = (float)(g_frame_l12_counter[0] % 360) * 0.017444445f - 3.14f;
-        g_water_wave_position[2] = FastSin(angle) * 0.25f + 59.5f;
+        angle = (float)(g_level_frame_count_l12[0] % 360) * 0.017444445f - 3.14f;
+        g_height_plane_l12[2] = FastSin(angle) * 0.25f + 59.5f;
         data->offset += (data->step * 1.2f);
         if (data->offset >= 8.0f)
             data->offset -= 8.0f;

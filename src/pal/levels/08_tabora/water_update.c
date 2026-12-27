@@ -3,6 +3,7 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 
+#include "moby_classes.h"
 #include "pvars/water.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -45,7 +46,7 @@ void water_update_pal(Moby *object)
     WaterVars *state;
     int count;
 
-    if (player != 0 && player->oclass == 0x45 &&
+    if (player != 0 && player->oclass == MOBY_CLASS_FIGHTER_JET &&
         player->state != MOBY_FREE && player->state != MOBY_DELETED &&
         g_hero.state.current == HERO_STATE_RIDE)
         return;

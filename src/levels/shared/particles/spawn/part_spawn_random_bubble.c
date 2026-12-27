@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -46,15 +48,6 @@ typedef struct {
     int values[4];
 } SparkColors;
 
-/* Its own data. */
-typedef struct {
-    /* 0x00 */ f32 velocity[4];
-    /* 0x10 */ f32 spin[2]; /* radians a frame, for the first two angles */
-    /* 0x18 */ s16 timer; /* in frames */
-    /* 0x1A */ s16 life; /* what the timer started with (assumed) */
-    /* 0x1C */ f32 scale;
-    /* 0x20 */ s32 sheds_half; /* not 0: it sheds sparks in half of the frames */
-} DriftingSparkVars;
 
 /* Moby.unk_BC of a drifting spark: the other bits say how the colours are swapped. */
 #define SPARK_SHEDS 1
@@ -139,21 +132,21 @@ typedef struct {
     /* 0x4C */ s32 table_entry; /* passed to effect_slot_free */
 } Tether;
 
-extern int g_lighting_saved_flag __attribute__((section(".sdata")));
-extern float g_fog_near __attribute__((section(".sdata")));
-extern float g_fog_far __attribute__((section(".sdata")));
-extern float g_fog_near_intensity __attribute__((section(".sdata")));
-extern float g_fog_far_intensity __attribute__((section(".sdata")));
-extern u8 g_fog_color_r __attribute__((section(".sdata")));
-extern u8 g_fog_color_g __attribute__((section(".sdata")));
-extern u8 g_fog_color_b __attribute__((section(".sdata")));
-extern float g_light_far_param __attribute__((section(".sdata")));
-extern float g_light_falloff_param __attribute__((section(".sdata")));
-extern int g_light_scale_first __attribute__((section(".sdata")));
-extern int g_light_distance_param __attribute__((section(".sdata")));
-extern int g_light_scale_second __attribute__((section(".sdata")));
+extern int g_underwater_l00 __attribute__((section(".sdata")));
+extern float g_fog_near_l00 __attribute__((section(".sdata")));
+extern float g_fog_far_l00 __attribute__((section(".sdata")));
+extern float g_fog_near_intensity_l00 __attribute__((section(".sdata")));
+extern float g_fog_far_intensity_l00 __attribute__((section(".sdata")));
+extern u8 g_fog_color_red_l00 __attribute__((section(".sdata")));
+extern u8 g_fog_color_green_l00 __attribute__((section(".sdata")));
+extern u8 g_fog_color_blue_l00 __attribute__((section(".sdata")));
+extern float g_tfrag_draw_distance __attribute__((section(".sdata")));
+extern float g_shrub_draw_distance __attribute__((section(".sdata")));
+extern int g_moby_draw_distance_l00 __attribute__((section(".sdata")));
+extern int g_particle_draw_distance_l00 __attribute__((section(".sdata")));
+extern int g_tie_draw_distance_l00 __attribute__((section(".sdata")));
 extern int D_18C0A0; /* 0x2280 in the hero's record; its meaning is not known */
-extern int g_hero_ledge_move_flag;
+extern CameraSystem g_camera_l00;
 extern void cam_pick_state_from_hero_turn(int value);
 extern void level_restore_lighting(Moby *moby, int mode);
 extern void level_clear_second_table_entry(void);
@@ -161,7 +154,7 @@ extern void level_clear_second_table_entry(void);
 /* Creates the hidden holder of a tether (moby class 167) for an owner. Returns it, or 0. */
 Moby *tether_create_holder(void *owner)
 {
-    Moby *moby = CreateMoby(0xA7 /* moby class 167 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_THRUSTER_PACK_FLAME);
     HolderVars *vars;
 
     if (moby != 0) {
@@ -182,32 +175,32 @@ Moby *tether_create_holder(void *owner)
 void visibomb_start_view(Moby *moby)
 {
     HolderVars *saved = moby->pvars;
-    float saved_near = g_fog_near;
-    float saved_far = g_fog_far;
-    float saved_near_intensity = g_fog_near_intensity;
-    float saved_far_intensity = g_fog_far_intensity;
+    float saved_near = g_fog_near_l00;
+    float saved_far = g_fog_far_l00;
+    float saved_near_intensity = g_fog_near_intensity_l00;
+    float saved_far_intensity = g_fog_far_intensity_l00;
 
-    g_lighting_saved_flag = 1;
+    g_underwater_l00 = 1;
     saved->fog_near = saved_near;
     saved->fog_far = saved_far;
     saved->fog_near_intensity = saved_near_intensity;
     saved->fog_far_intensity = saved_far_intensity;
-    saved->fog_color_r = g_fog_color_r;
-    saved->fog_color_g = g_fog_color_g;
-    saved->fog_color_b = g_fog_color_b;
-    g_fog_color_r = 64;
-    g_fog_color_g = 96;
-    g_fog_color_b = 64;
-    g_fog_near = 0.0f;
-    g_fog_far = 131072.0f; /* 128 * 1024 */
-    g_fog_near_intensity = 255.0f;
-    g_light_far_param = 147456.0f; /* 144 * 1024 */
-    g_light_falloff_param = 144.0f;
-    g_light_scale_second = 144;
-    g_light_scale_first = 144;
-    g_light_distance_param = 0x50000;
-    g_fog_far_intensity = 0.0f;
-    SetBackgroundColor(g_fog_color_r, g_fog_color_g, g_fog_color_b);
+    saved->fog_color_r = g_fog_color_red_l00;
+    saved->fog_color_g = g_fog_color_green_l00;
+    saved->fog_color_b = g_fog_color_blue_l00;
+    g_fog_color_red_l00 = 64;
+    g_fog_color_green_l00 = 96;
+    g_fog_color_blue_l00 = 64;
+    g_fog_near_l00 = 0.0f;
+    g_fog_far_l00 = 131072.0f; /* 128 * 1024 */
+    g_fog_near_intensity_l00 = 255.0f;
+    g_tfrag_draw_distance = 147456.0f; /* 144 * 1024 */
+    g_shrub_draw_distance = 144.0f;
+    g_tie_draw_distance_l00 = 144;
+    g_moby_draw_distance_l00 = 144;
+    g_particle_draw_distance_l00 = 0x50000;
+    g_fog_far_intensity_l00 = 0.0f;
+    SetBackgroundColor(g_fog_color_red_l00, g_fog_color_green_l00, g_fog_color_blue_l00);
 }
 
 /* Ends a tether: the hero and the camera are free again, the old lighting comes back and the moby is deleted. */
@@ -229,7 +222,7 @@ void tether_release(Moby *moby_arg, Tether *tether_arg)
     level_clear_second_table_entry();
     effect_slot_free(tether->table_entry);
     DeleteMoby(moby);
-    g_hero_ledge_move_flag = 0;
+    g_camera_l00.in_water = 0;
 }
 
 #define FIN_PHASE_ONE 0x1000
@@ -285,7 +278,7 @@ void tether_fin_piece_update(Moby *moby)
 Moby *tether_create_fin_piece(Moby *owner_arg)
 {
     Moby *owner = owner_arg;
-    Moby *moby = CreateMoby(0xB3 /* moby class 179 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_TRAILING_FLAME);
 
     if (moby != 0) {
         TetherFinPieceVars *vars = moby->pvars;

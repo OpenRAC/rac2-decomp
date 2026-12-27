@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
@@ -72,7 +73,6 @@ extern unsigned char g_item_enabled_flags[] __attribute__((sda));
 extern StreamListEntry g_stream_list_entries[] SDATA(D_001AAB48);
 extern StreamListEntry g_stream_list_entries_2[];
 extern LanguageOffsets g_language_offsets;
-extern short g_sequence_active_flag;
 extern int g_stream_sector_base_alt;
 extern int g_stream_sector_base;
 /* Starts reading entry index into buffer (at its end when the entry is to be unpacked in
@@ -98,7 +98,7 @@ static inline int startRead(MenuStream *stream, int index, int buffer)
 /* Reads entry index into buffer slot when the disc is free, then moves to the next state. */
 static inline void loadEntry(MenuStream *stream, int index, int slot)
 {
-    if (g_sequence_active_flag != 0 || stream->entries[index].count == 0)
+    if (g_music_state.read_state != 0 || stream->entries[index].count == 0)
         return;
     if (startRead(stream, index, stream->buffer[slot])) {
         menu_stream_chunk_set_latch(stream->buffer[slot]);
@@ -188,10 +188,10 @@ int UpdateMenuResourceStream_pal(MenuStream *stream)
     case 1:
     case 3:
     case 5:
-        if (g_sequence_active_flag == 0) {
+        if (g_music_state.read_state == 0) {
             if (stream->flags & 0x20) {
                 /* State 3 has read into the second buffer. */
-                int *slot = &stream->buffer[0];
+                int *slot = stream->buffer;
                 int second = stream->state == 3;
 
                 slot += second;

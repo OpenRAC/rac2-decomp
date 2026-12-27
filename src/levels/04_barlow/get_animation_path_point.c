@@ -1,7 +1,8 @@
 #include "common.h"
+#include "structs/path.h"
 
-struct BarlowAnimation { int frames; u8 unused[24]; f32 dustartn; };
-extern struct BarlowAnimation *g_route_path_table[];
+typedef struct BarlowAnimation { int frames; u8 unused[24]; f32 dustartn; } BarlowAnimation;
+extern LevelPath *g_paths_l04[];
 extern u8 g_str_path_debug[];
 extern void STUB_printf(const char *, ...);
 extern void FastVecScale(void *, void *, f32);
@@ -49,10 +50,10 @@ void GetAnimationPathPoint(int *outX, int *outY, int animation, int frame, int *
     f32 (*vectors)[4], *lengths, *starts;
     int count, path = -1, segment;
     f32 progress, start;
-    struct BarlowAnimation *timing;
+    LevelPath *timing;
     if (animation == -1 && frame >= 0 && frame <= 151) {
-        timing = g_route_path_table[*(int *)(data + 0x1A8)];
-        start = (timing->dustartn * (f32)(frame - 0)) / (timing->dustartn * 151.0f);
+        timing = (BarlowAnimation *)g_paths_l04[*(int *)(data + 0x1A8)];
+        start = (timing->points[0].w * (f32)(frame - 0)) / (timing->points[0].w * 151.0f);
         if (start > 1.0f)
             start = 1.0f;
         progress = start * g_barlow_path_total_a;
@@ -63,8 +64,8 @@ void GetAnimationPathPoint(int *outX, int *outY, int animation, int frame, int *
         count = 7;
         path = 1;
     } else if (animation == -1 && frame >= 151 && frame <= 174) {
-        timing = g_route_path_table[*(int *)(data + 0x1A8)];
-        start = (timing->dustartn * (f32)(frame - 151)) / (timing->dustartn * 23.0f);
+        timing = (BarlowAnimation *)g_paths_l04[*(int *)(data + 0x1A8)];
+        start = (timing->points[0].w * (f32)(frame - 151)) / (timing->points[0].w * 23.0f);
         if (start > 1.0f)
             start = 1.0f;
         progress = start * g_barlow_path_total_b;
@@ -75,8 +76,8 @@ void GetAnimationPathPoint(int *outX, int *outY, int animation, int frame, int *
         count = 3;
         path = 2;
     } else if (animation == -1 && frame >= 174 && frame <= 312) {
-        timing = g_route_path_table[*(int *)(data + 0x1A8)];
-        start = (timing->dustartn * (f32)(frame - 174)) / (timing->dustartn * 138.0f);
+        timing = (BarlowAnimation *)g_paths_l04[*(int *)(data + 0x1A8)];
+        start = (timing->points[0].w * (f32)(frame - 174)) / (timing->points[0].w * 138.0f);
         if (start > 1.0f)
             start = 1.0f;
         progress = start * g_barlow_path_total_c;
@@ -87,8 +88,8 @@ void GetAnimationPathPoint(int *outX, int *outY, int animation, int frame, int *
         count = 11;
         path = 3;
     } else if (animation == -1 && frame >= 312 && frame <= 500) {
-        timing = g_route_path_table[*(int *)(data + 0x1A8)];
-        start = (timing->dustartn * (f32)(frame - 312)) / (timing->dustartn * 186.0f);
+        timing = (BarlowAnimation *)g_paths_l04[*(int *)(data + 0x1A8)];
+        start = (timing->points[0].w * (f32)(frame - 312)) / (timing->points[0].w * 186.0f);
         if (start > 1.0f)
             start = 1.0f;
         progress = start * g_barlow_path_total_d;
@@ -99,8 +100,8 @@ void GetAnimationPathPoint(int *outX, int *outY, int animation, int frame, int *
         count = 6;
         path = 4;
     } else if (animation == 0) {
-        timing = g_route_path_table[*(int *)(data + 0x1AC)];
-        start = (timing->dustartn * (f32)frame) / (timing->dustartn * (f32)timing->frames);
+        timing = (BarlowAnimation *)g_paths_l04[*(int *)(data + 0x1AC)];
+        start = (timing->points[0].w * (f32)frame) / (timing->points[0].w * (f32)timing->count);
         if (start > 1.0f)
             start = 1.0f;
         progress = start * g_barlow_path_total_e;
@@ -111,8 +112,8 @@ void GetAnimationPathPoint(int *outX, int *outY, int animation, int frame, int *
         count = 9;
         path = 5;
     } else if (animation == 2) {
-        timing = g_route_path_table[*(int *)(data + 0x1B4)];
-        start = (timing->dustartn * (f32)frame) / (timing->dustartn * (f32)timing->frames);
+        timing = (BarlowAnimation *)g_paths_l04[*(int *)(data + 0x1B4)];
+        start = (timing->points[0].w * (f32)frame) / (timing->points[0].w * (f32)timing->count);
         if (start > 1.0f)
             start = 1.0f;
         progress = start * g_barlow_path_total_f;
@@ -123,8 +124,8 @@ void GetAnimationPathPoint(int *outX, int *outY, int animation, int frame, int *
         count = 3;
         path = 6;
     } else if (animation == 1) {
-        timing = g_route_path_table[*(int *)(data + 0x1B0)];
-        start = (timing->dustartn * (f32)frame) / (timing->dustartn * (f32)timing->frames);
+        timing = (BarlowAnimation *)g_paths_l04[*(int *)(data + 0x1B0)];
+        start = (timing->points[0].w * (f32)frame) / (timing->points[0].w * (f32)timing->count);
         if (start > 1.0f)
             start = 1.0f;
         progress = start * g_barlow_path_total_g;
@@ -181,6 +182,6 @@ void GetAnimationPathPoint(int *outX, int *outY, int animation, int frame, int *
     point[2] = 0.0f;
     FastVecScale(movement, vectors[segment], progress - start);
     FastVecAdd(point, point, movement);
-    *outX = (int)point[0];
-    *outY = (int)point[1];
+    *outX = point[0];
+    *outY = point[1];
 }

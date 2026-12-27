@@ -3,13 +3,12 @@
 
 #include "structs/moby.h"
 #include "structs/camera.h"
-extern char *g_follow_camera_object;
-extern char *g_follow_camera_object;
+extern CameraSystem g_camera_l00;
 
 /* Stores one float and two scaled by an arcsecond-sized constant into the block at +32. */
 void follow_camera_set_view_offset_pal(float value, float low, float high)
 {
-    Camera *camera = g_follow_camera_object;
+    Camera *camera = (char *)g_camera_l00.current;
 
     if (camera->id == 0) {
         FollowCameraState *vars = camera->state_buf;

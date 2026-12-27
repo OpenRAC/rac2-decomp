@@ -27,7 +27,7 @@ void feltzin_target_spawn_random_pal(u8 *moby) {
     moby_transform_joint_point(moby, joint, joint_point);
     qcopy(target->position, joint_world);
     qcopy(target->rot_rows, joint_point);
-    FastVecCross(target->rot_rows[1], target->rot_rows, (u8 *)vecs);
+    FastVecCross(target->rot_rows[1], target->rot_rows, vecs);
     vec_scale_to_length(target->rot_rows[1], target->rot_rows[1], 1.0f);
     FastVecCross(target->rot_rows[2], target->rot_rows[1], target->rot_rows);
     follower_start_random_push_pal(target);

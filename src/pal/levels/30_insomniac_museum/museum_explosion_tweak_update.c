@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/pad.h"
 #include "units.h"
 #include "vector_math.h"
@@ -9,7 +10,6 @@
 
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
-extern char g_hero_position[];
 extern char g_str_tweak_toggle_label[];
 extern char g_str_tweak_value_label_a[];
 extern char g_str_tweak_value_label_b[];
@@ -37,7 +37,7 @@ void museum_explosion_tweak_update_pal(char *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (*(int *)(state + 0x3C) != -1 && IsPointInCuboid(g_hero_position, *(int *)(state + 0x3C))) {
+        if (*(int *)(state + 0x3C) != -1 && IsPointInCuboid((char *)g_hero.motion.pos, *(int *)(state + 0x3C))) {
             ForceClaimNotice(1, 0x1338, 1);
             buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
             buttons &= 3;
@@ -89,7 +89,7 @@ extern struct Player153 {
     int shake_duration, shake_timer;
     char pad4[0x200];
     float forward[4];
-} g_camera_l30_state;
+} D_L30_001B9C80;
 typedef struct {
     short life, initial_life, duration;
     short pad;
@@ -111,7 +111,7 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
         obj->state = 0;
         qcopy(obj->position, pos);
         obj->position[3] = 1.0f;
-        FastVecSub(direction, g_camera_l30_state.position, obj->position);
+        FastVecSub(direction, g_camera_l30.position, obj->position);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(obj->position, normal, 1);
         qcopy(obj->rot_rows, direction);
@@ -137,15 +137,15 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->duration = 8;
             state->strength = 0.125f;
-            if (fast_vec_dist(pos, g_camera_l30_state.position) < 48.0f && shake) {
-                g_camera_l30_state.shake_timer = 0;
-                g_camera_l30_state.shake_duration = 33;
-                g_camera_l30_state.shake_strength = 0.075f;
+            if (fast_vec_dist(pos, g_camera_l30.position) < 48.0f && shake) {
+                g_camera_l30.shake_timer = 0;
+                g_camera_l30.shake_duration = 33;
+                g_camera_l30.shake_strength = 0.075f;
             }
             if (state->sound) {
-                FastVecSub(toward_player, obj->position, g_camera_l30_state.position);
+                FastVecSub(toward_player, obj->position, g_camera_l30.position);
                 vec_scale_to_length(toward_player, toward_player, 1.0f);
-                if ((PI / 2) - FastArcSin(FastVecDot(toward_player, g_camera_l30_state.forward)) < DEG(26))
+                if ((PI / 2) - FastArcSin(FastVecDot(toward_player, g_camera_l30.forward)) < DEG(26))
                     state->sound = 1;
                 else
                     state->sound = 0;

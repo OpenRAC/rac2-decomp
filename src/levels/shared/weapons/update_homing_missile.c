@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/vector.h"
 #include "structs/particle.h"
 #include "pvars/homing_missile.h"
 #include "structs/weapon_row.h"
@@ -30,11 +32,11 @@ extern void part_l00_spawn_spark_burst_3(void *, int, int);
 extern void part_spawn_small_spark_spray(void *);
 /* gfx_add_draw_callback_third in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern void ref_L00_003E2510_00(void *, void *);
-extern CollisionHit g_collision_result;
-extern char g_default_vector[] __attribute__((sda));
-extern unsigned char *g_effect_param_pointer_b;
-extern unsigned char *g_effect_param_pointer_a;
-extern int g_frame_l00_counter __attribute__((sda));
+extern CollisionHit g_collision_hit_l00;
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
+extern unsigned char *g_part_tex_ground_effect_l00;
+extern unsigned char *g_part_tex_drifting_l00;
+extern int g_level_frame_count_l00 __attribute__((sda));
 extern char glowing_trail_update[];
 
 /* Per-frame update of the homing missile. It steers toward its target, flies forward, damages what it hits, leaves a smoke trail, then explodes and removes itself. */
@@ -45,7 +47,7 @@ void UpdateHomingMissile(Moby *missile)
     float particle[4];
     HomingMissileVars *vars = missile->pvars;
     Moby *target;
-    char *info;
+    TargetInfo *info;
     Particle *effect;
     float *tracking_delta;
     float length, speed, scale;
@@ -58,7 +60,7 @@ void UpdateHomingMissile(Moby *missile)
     }
     gravity_get_up_direction(missile->position, scratch, 1);
     qcopy(previous, missile->position);
-    target = (void *)vars->target;
+    target = vars->target;
     if (target) {
         if (target->state == MOBY_FREE) goto clear_target;
         if (target->state == MOBY_DELETED || moby_is_health_empty(target)) goto clear_target;
@@ -66,9 +68,9 @@ void UpdateHomingMissile(Moby *missile)
             { float *t = delta;
             FastVecSub(t, vars->target->position, missile->position);
             tracking_delta = t;
-            info = moby_get_target_info((void *)vars->target);
+            info = moby_get_target_info(vars->target);
             if (info) {
-                FastVecScale((char *)temp, (char *)scratch, *(float *)(info + 0x10));
+                FastVecScale(temp, scratch, info->aim_height);
                 FastVecAdd(tracking_delta, tracking_delta, temp);
                 length = FastVecLength(tracking_delta);
             } else {
@@ -78,7 +80,7 @@ void UpdateHomingMissile(Moby *missile)
             if (length == 0.0f) goto clear_target;
             {
                 speed = vars->velocity[3];
-                FastVecScale(vars->velocity, (char *)tracking_delta, speed / length);
+                FastVecScale(vars->velocity, tracking_delta, speed / length);
                 vars->velocity[3] = speed;
             }
         }
@@ -98,7 +100,7 @@ target_done:
         moby_update_pulsating_scale(missile);
         *(char **)(damage_info + 0x10) = missile;
         *(int *)(damage_info + 0x14) = 0x10000;
-        *(float *)(damage_info + 0x1C) = (&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_LANCER]])->damage;
+        *(float *)(damage_info + 0x1C) = (&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_LANCER]])->damage;
         *(int *)(damage_info + 0x20) = 1;
         qcopy(damage_info, vars->velocity);
         vec_scale_to_length(damage_info, damage_info, 1.0f);
@@ -107,10 +109,10 @@ target_done:
         damage_info[0x18] = 1;
         damage_info[0x19] = 1;
         if (CollLine(previous, missile->position, 0, g_hero.moby, damage_info)) {
-            if (!(char *)g_collision_result.moby) part_l00_spawn_spark_burst_3(g_collision_result.point.f, 15, 0);
-            else if (*(int *)((char *)g_collision_result.moby + 0x98)) {
-                part_l00_spawn_spark_burst_3(g_collision_result.point.f, 10, 1);
-                weapon_start_health_drain((char *)g_collision_result.moby, 0x1E, (int)missile->parent);
+            if (!g_collision_hit_l00.moby) part_l00_spawn_spark_burst_3(g_collision_hit_l00.point.f, 15, 0);
+            else if (*(int *)((char *)g_collision_hit_l00.moby + 0x98)) {
+                part_l00_spawn_spark_burst_3(g_collision_hit_l00.point.f, 10, 1);
+                weapon_start_health_drain(g_collision_hit_l00.moby, 0x1E, (int)missile->parent);
             }
             PlayMobySound(0, 0, missile);
             missile->state = 1;
@@ -125,10 +127,10 @@ target_done:
             vars->timer = 6;
         }
         random_value = math_random_int_below(255);
-        effect = part_spawn_gravity_fade(missile->position, g_default_vector, 2, 0x202080, random_value, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
-        if (effect) effect->texture = *g_effect_param_pointer_b;
-        effect = part_spawn_gravity_fade(missile->position, g_default_vector, 2, 0x202080, (random_value + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
-        if (effect) effect->texture = *g_effect_param_pointer_b;
+        effect = part_spawn_gravity_fade(missile->position, &g_zero_vector_l00, 2, 0x202080, random_value, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
+        if (effect) effect->texture = *g_part_tex_ground_effect_l00;
+        effect = part_spawn_gravity_fade(missile->position, &g_zero_vector_l00, 2, 0x202080, (random_value + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
+        if (effect) effect->texture = *g_part_tex_ground_effect_l00;
         random_value = (int)delta;
         FastVecSub((void *)random_value, missile->position, previous);
         FastVecScale((char *)random_value, (char *)random_value, 0.2f);
@@ -140,12 +142,12 @@ target_done:
             particle[0] = temp[0] + math_random_signed_float_range(0.0f, 0.1f);
             particle[1] = temp[1] + math_random_signed_float_range(0.0f, 0.1f);
             particle[2] = temp[2] + math_random_signed_float_range(0.0f, 0.1f);
-            part_spawn_gravity_fade(particle, g_default_vector, 15, 0x808080, random_value, 32, 0, scale * 210000.0f, scale * 42000.0f, 0.0f, 1);
+            part_spawn_gravity_fade(particle, &g_zero_vector_l00, 15, 0x808080, random_value, 32, 0, scale * 210000.0f, scale * 42000.0f, 0.0f, 1);
             FastVecAdd(temp, temp, tracking_delta);
         }
-        if (g_frame_l00_counter % 10 == 0) {
-            effect = part_spawn_gravity_fade(missile->position, g_default_vector, 30, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
-            if (effect) effect->texture = *g_effect_param_pointer_a;
+        if (g_level_frame_count_l00 % 10 == 0) {
+            effect = part_spawn_gravity_fade(missile->position, &g_zero_vector_l00, 30, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
+            if (effect) effect->texture = *g_part_tex_drifting_l00;
         }
         ref_L00_003E2510_00(glowing_trail_update, missile);
         break;

@@ -104,7 +104,7 @@ int shooter_init_pal(Moby *moby)
     moby_apply_pending_speed_limits_pal(moby);
     moby_release_shared_resource(moby);
     switch(moby->oclass) {
-    case 0xec0: vars->part_kind=0; vars->blocks.parts=0; break;
+    case MOBY_CLASS_RECEIVER_BOT_2: vars->part_kind=0; vars->blocks.parts=0; break;
     case 0xed4:
     case MOBY_CLASS_RECEIVER_BOT: vars->part_kind=2; break;
     }

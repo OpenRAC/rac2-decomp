@@ -13,12 +13,9 @@
 
 #include "structs/moby.h"
 #include "pvars/backdrop.h"
+#include "structs/gs_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct DrawScrollingGridLayersVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-} DrawScrollingGridLayersVars;
 
 typedef struct { Vec4A vertex[4]; unsigned int color[4]; float uv[4][2]; long long tag[4]; Vec4A matrix[4]; } GornPacket;
 typedef struct { short position,uv,color; } GornCorner;
@@ -38,10 +35,10 @@ void DrawScrollingGridLayers(Moby *object,int preview)
     unsigned int color;
     state=object->pvars;
     packet.tag[1]=GetEffectTextureDescriptor(72);
-    packet.tag[2]=0xFF9000000260LL;
-    packet.tag[3]=0x8000000044LL;
+    packet.tag[2]=GS_TEX1_SMOOTH;
+    packet.tag[3]=GS_BLEND_MIX | GS_BLEND_FIXED(128);
     packet.tag[0]=0;
-    qcopy(&packet.matrix[0], object->rot_rows);
+    qcopy(packet.matrix, object->rot_rows);
     qcopy(&packet.matrix[1], object->rot_rows[1]);
     qcopy(&packet.matrix[2], object->rot_rows[2]);
     packet.matrix[3].x=object->position[0];

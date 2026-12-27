@@ -6,13 +6,6 @@
 #include "game/math.h"
 
 extern float g_sway_amplitude_decay_rate __attribute__((sda));
-extern u8 g_camera_l22_position[];
-extern f32 g_linked_toggle_near_b __attribute__((sda));
-extern f32 g_linked_toggle_far_b __attribute__((sda));
-extern f32 g_linked_toggle_near_a __attribute__((sda));
-extern f32 g_linked_toggle_far_a __attribute__((sda));
-extern u8 *g_toggle_link_table_b;
-extern u8 *g_toggle_link_table_a;
 
 /* Scales the controller of the object: when the controller is idle its position is copied to
  * the object, otherwise the controller's values are scaled and written back.

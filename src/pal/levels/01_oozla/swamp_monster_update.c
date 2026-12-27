@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -21,11 +22,11 @@
    adds in.  Two addressing forms of the 0x1B255C and 0x1B264C pointers: the _sda names are the
    $gp form.  -frac2-hazard-labels gives the forward branch onto the 17.0f compare its hazard nop
    target (docs/build/compiler-notes.md, Labels on hazard nops). */
+#include "moby_classes.h"
 #include "pvars/swamp_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef union { u8 b[0x800]; s8 c[0x800]; s16 h[0x400]; u16 uh[0x400]; s32 i[0x200]; u32 u[0x200]; f32 f[0x200]; void *p[0x200]; } UView;
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
 extern void swamp_monster_update_hit_reaction(void);
 extern void swamp_monster_init_pal(void *);
@@ -39,7 +40,7 @@ extern void swamp_monster_hold_hero_pal(void *);
 extern u8 *moby_spawn_thrown_object(void *, void *, void *, float);
 extern void *SpawnGoldBolt_pal(void *, int, int, int);
 extern void update_camera_pose_trigger_pal(void *);
-#define NULL ((void *)0)
+#define NULL (0)
 extern void SetDeathBits_pal(void *, int, int);
 extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
 extern s32 math_is_value_within_step_pal(u8 *, f32);
@@ -84,8 +85,8 @@ extern f32 g_swamp_monster_shot_gravity __attribute__((sda));
 extern u8 *D_L01_001B255C_sda __attribute__((sda));
 extern u8 *D_L01_001B264C_sda __attribute__((sda));
 extern u8 g_moby_group_flags[] NOT_SDA;
-extern u8 *g_moby_l01_table;
-extern u8 *g_swamp_patrol_positions;
+extern Moby *g_moby_pool_start_l01;
+extern Cuboid *g_cuboids_l01;
 
 /* Updates one swamp monster each frame: runs its state machine (idle, attack, grab, throw, retreat) with the 50 Hz timings (PAL). */
 void swamp_monster_update_pal(Moby *moby) {
@@ -103,7 +104,7 @@ void swamp_monster_update_pal(Moby *moby) {
     f32 angle_plus;
     f32 grab_anim_frame;
     f32 unused_float;
-    u8 *region_row;
+    Cuboid *region_row;
     s32 hit_flags;
     s32 row_offset;
     u8 *region_table;
@@ -153,11 +154,11 @@ void swamp_monster_update_pal(Moby *moby) {
     u8 *unused_ptr2;
     Moby *linked_moby;
 
-    vars = ((u8 *)moby->pvars);
+    vars = (moby->pvars);
     swamp_monster_update_hit_reaction();
     moby_state = moby->behavior;
-    switch (moby_state) {                              /* switch 1 */
-    case 0:                                         /* switch 1 */
+    switch (moby_state) {
+    case 0:
         if ((moby->mission != 0xFF) && (g_moby_group_flags[moby->mission + (g_current_map_index * 0x10)] & 0x80)) {
             linked_moby_id = vars->linked_moby_id;
             if (linked_moby_id != -1) {
@@ -169,30 +170,30 @@ void swamp_monster_update_pal(Moby *moby) {
         swamp_monster_init_pal(moby);
     default:
         break;
-    case 1:                                         /* switch 1 */
+    case 1:
         if (vars->aim.found == 1) {
-            if (((u8 *)vars->camera) == NULL) {
+            if ((vars->camera) == NULL) {
                 script_queue_keyed_request(vars->request_key_310, vars->request_318);
-                ((u8 *)vars->camera) = cam_alloc_override_slot_pal(5);
+                (vars->camera) = cam_alloc_override_slot_pal(5);
             }
             moby_set_state(moby, 0, 2);
         }
         break;
-    case 2:                                         /* switch 1 */
+    case 2:
         distance_to_hero = swamp_monster_move_around_arena_pal(moby);
         if (distance_to_hero == -1000.0f) {
-            idle_sound_handle = ((u8 *)vars->camera);
+            idle_sound_handle = (vars->camera);
             if (idle_sound_handle != NULL) {
                 cam_end_override(idle_sound_handle);
-                ((u8 *)vars->camera) = NULL;
+                (vars->camera) = NULL;
             }
             moby_set_state(moby, 0, 1);
             moby_set_animation_and_speed(moby, 0, 0, 0xA);
         } else {
-            target_moby = ((u8 *)(void *)vars->aim.moby);
+            target_moby = ((u8 *)vars->aim.moby);
             turn_to_hero = FastDiffRots(moby->rot[2], fast_arc_tan(target_moby->position[0] - moby->position[0], target_moby->position[1] - moby->position[1]));
-            switch (moby->command) {                    /* switch 2 */
-            case 0:                                 /* switch 2 */
+            switch (moby->command) {
+            case 0:
                 if ((distance_to_hero <= g_swamp_monster_range_near) && (turn_to_hero < (g_swamp_monster_aim_angle_near * DEG(1))) && (vars->near_attack_delay == 0)) {
                     can_attack = 1;
                     swamp_monster_start_claw_attack_pal(moby);
@@ -203,28 +204,28 @@ void swamp_monster_update_pal(Moby *moby) {
                 if (can_attack != 0) {
                     moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_limit_move_b * PAL_SPEED(PER_SEC(1)), g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
                     vars->near_distance = (f32) g_swamp_monster_range_near;
-                    moby->command = 1U;
+                    moby->command = 1;
                 }
                 if (vars->info.health < (2.0f * IntToFloat((s32) vars->info.max_health) * PER_SEC(20))) {
                     vars->unk_2E0 = 1;
-                    vars->attack_stage = 5U;
+                    vars->attack_stage = 5;
                     vars->anim_index = 0xE;
                     vars->reaction.small_anim = 0x13;
                     vars->reaction.big_anim = 0x13;
                     moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_limit_move_c * PAL_SPEED(PER_SEC(1)), g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
                     vars->near_distance = (f32) g_swamp_monster_range_a;
-                    moby->command = 3U;
+                    moby->command = 3;
                     moby_set_animation_and_speed(moby, 0x10, 0, 0xD);
                     moby_set_state(moby, 0, 5);
                 }
-            default:                                /* switch 2 */
+            default:
                 break;
-            case 1:                                 /* switch 2 */
-            case 2:                                 /* switch 2 */
+            case 1:
+            case 2:
                 attack_stage2 = moby->command;
                 extra_blend = 0;
                 switch (attack_stage2) {                /* switch 3; irregular */
-                case 1:                             /* switch 3 */
+                case 1:
                     if ((distance_to_hero <= g_swamp_monster_range_near) && (turn_to_hero < (g_swamp_monster_aim_angle_near * DEG(1)))) {
                         if ((math_random_int_below(g_swamp_monster_attack_odds_a - 1) == 0) && (vars->near_attack_delay == 0)) {
                             swamp_monster_start_claw_attack_pal(moby);
@@ -242,12 +243,12 @@ block_36:
                         } else {
 block_43:
                             if (g_swamp_monster_far_range < distance_to_hero) {
-                                vars->attack_stage = 4U;
+                                vars->attack_stage = 4;
                                 vars->anim_index = 0x16;
                                 vars->unk_2E0 = 0;
                                 moby_set_controller_speed_limits(moby, g_swamp_monster_alt_limit_speed * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_alt_limit_move * PAL_SPEED(PER_SEC(1)), g_swamp_monster_alt_limit_angular * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_alt_limit_turn * PAL_SPEED(DEG_PER_SEC(1)));
                                 vars->near_distance = (f32) g_swamp_monster_range_near;
-                                moby->command = 2U;
+                                moby->command = 2;
                                 vars->reaction.small_anim = 0xF;
                                 vars->reaction.big_anim = 0xF;
                                 moby_set_animation_and_speed(moby, 3, 0, 0xD);
@@ -256,16 +257,16 @@ block_43:
                         }
                     }
                     break;
-                case 2:                             /* switch 3 */
+                case 2:
                     extra_blend = 0x3C;
                     moby->collision = 0;
                     if ((distance_to_hero <= g_swamp_monster_range_near) && ((anim_now = moby->seq, (anim_now == 0x16)) || (anim_now == 0))) {
                         vars->unk_2E0 = 1;
-                        vars->attack_stage = 1U;
+                        vars->attack_stage = 1;
                         vars->anim_index = 0;
                         moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_limit_move_b * PAL_SPEED(PER_SEC(1)), g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
                         vars->near_distance = (f32) g_swamp_monster_range_near;
-                        moby->command = 1U;
+                        moby->command = 1;
                         vars->reaction.small_anim = 0x13;
                         vars->reaction.big_anim = 0x13;
                         moby->collision = (s32) moby->pclass->collision;
@@ -276,42 +277,42 @@ block_43:
                 }
                 if (vars->info.health < (2.0f * IntToFloat((s32) vars->info.max_health) * PER_SEC(20))) {
                     vars->unk_2E0 = 1;
-                    vars->attack_stage = 5U;
+                    vars->attack_stage = 5;
                     vars->anim_index = 0xE;
                     vars->reaction.small_anim = 0x13;
                     vars->reaction.big_anim = 0x13;
                     moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_limit_move_c * PAL_SPEED(PER_SEC(1)), g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
                     vars->near_distance = (f32) g_swamp_monster_range_a;
-                    moby->command = 3U;
+                    moby->command = 3;
                     moby_set_animation_and_speed(moby, 0x10, 0, extra_blend + 0xD);
                     moby_set_state(moby, 0, 5);
                 }
                 break;
-            case 3:                                 /* switch 2 */
-            case 4:                                 /* switch 2 */
-            case 5:                                 /* switch 2 */
-            case 6:                                 /* switch 2 */
+            case 3:
+            case 4:
+            case 5:
+            case 6:
                 attack_stage = moby->command;
                 switch (attack_stage) {                  /* switch 4; irregular */
-                case 3:                             /* switch 4 */
+                case 3:
                     if ((distance_to_hero <= g_swamp_monster_range_a) && (turn_to_hero < (g_swamp_monster_aim_angle_a * DEG(1))) && (vars->attack_delay == 0)) {
                         moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_limit_move_d * PAL_SPEED(PER_SEC(1)), g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
                         vars->near_distance = (f32) g_swamp_monster_range_c;
-                        moby->command = 4U;
+                        moby->command = 4;
                         vars->camera_delay = (u8) g_swamp_monster_vars_byte;
                         vars->reaction.small_anim = 0x13;
                         vars->unk_2E0 = 1;
                         vars->reaction.big_anim = 0x13;
-                        vars->attack_stage = 1U;
+                        vars->attack_stage = 1;
                         vars->anim_index = 0;
                         swamp_monster_start_grab_attack_pal(moby);
                     }
                     break;
-                case 4:                             /* switch 4 */
+                case 4:
                     if ((g_swamp_monster_range_near < distance_to_hero) && (distance_to_hero <= g_swamp_monster_range_c) && (turn_to_hero < (g_swamp_monster_aim_angle_b * DEG(1))) && (vars->near_attack_delay == 0)) {
                         if (fast_dec_byte_timer(&vars->camera_delay) != 0) {
                             moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_alt_limit_move * PAL_SPEED(PER_SEC(1)), g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
-                            moby->command = 5U;
+                            moby->command = 5;
                             vars->unk_2E0 = 0;
                             vars->near_distance = (f32) g_swamp_monster_range_near;
                             vars->attack_stage = attack_stage;
@@ -326,7 +327,7 @@ block_43:
                         swamp_monster_start_claw_attack_pal(moby);
                     }
                     break;
-                case 5:                             /* switch 4 */
+                case 5:
                     moby->collision = 0;
                     if (distance_to_hero <= g_swamp_monster_range_near) {
                         anim_now2 = moby->seq;
@@ -337,20 +338,20 @@ block_43:
                         } else {
 block_72:
                             vars->unk_2E0 = 1;
-                            vars->attack_stage = 1U;
+                            vars->attack_stage = 1;
                             vars->reaction.small_anim = 0x13;
                             vars->reaction.big_anim = 0x13;
                             vars->anim_index = 0;
                             moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_limit_move_b * PAL_SPEED(PER_SEC(1)), g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
                             vars->near_distance = (f32) g_swamp_monster_range_c;
-                            moby->command = 6U;
+                            moby->command = 6;
                             moby->collision = (s32) moby->pclass->collision;
                             moby_set_animation_and_speed(moby, 0x16, 0, 0x14);
                             moby_set_state(moby, 0, 5);
                         }
                     }
                     break;
-                case 6:                             /* switch 4 */
+                case 6:
                     moby->collision = (s32) moby->pclass->collision;
                     if ((distance_to_hero <= g_swamp_monster_range_c) && (turn_to_hero < (g_swamp_monster_aim_angle_near * DEG(1))) && (math_random_int_below(g_swamp_monster_attack_odds_a - 1) == 0) && (vars->near_attack_delay == 0)) {
                         if ((g_swamp_monster_range_near < distance_to_hero) && (rand() & 1)) {
@@ -362,35 +363,35 @@ block_72:
                     break;
                 }
                 attack_stage_now = moby->command;
-                if ((attack_stage_now != 5) && (attack_stage_now < 7U) && (g_swamp_monster_far_range < distance_to_hero)) {
+                if ((attack_stage_now != 5) && (attack_stage_now < 7) && (g_swamp_monster_far_range < distance_to_hero)) {
                     moby_set_controller_speed_limits(moby, g_swamp_monster_alt_limit_speed * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_alt_limit_move * PAL_SPEED(PER_SEC(1)), g_swamp_monster_alt_limit_angular * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_alt_limit_turn * PAL_SPEED(DEG_PER_SEC(1)));
-                    moby->command = 5U;
+                    moby->command = 5;
                     vars->unk_2E0 = 0;
                     vars->near_distance = (f32) g_swamp_monster_range_near;
                     vars->reaction.small_anim = 0xF;
                     vars->reaction.big_anim = 0xF;
-                    vars->attack_stage = 4U;
+                    vars->attack_stage = 4;
                     vars->anim_index = 0x16;
                 }
                 if (vars->info.health < (IntToFloat((s32) vars->info.max_health) * PER_SEC(20))) {
                     vars->unk_2E0 = 1;
                     vars->near_distance = (f32) g_swamp_monster_range_a;
-                    vars->attack_stage = 5U;
+                    vars->attack_stage = 5;
                     vars->anim_index = 0xE;
                     vars->reaction.small_anim = 0x13;
                     vars->reaction.big_anim = 0x13;
                     moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_limit_move_e * PAL_SPEED(PER_SEC(1)), g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
-                    moby->command = 7U;
+                    moby->command = 7;
                     moby_set_animation_and_speed(moby, 0x10, 0, 0xD);
                     moby_set_state(moby, 0, 5);
                 }
                 break;
-            case 7:                                 /* switch 2 */
+            case 7:
                 if ((distance_to_hero <= g_swamp_monster_range_a) && (turn_to_hero < (g_swamp_monster_aim_angle_a * DEG(1))) && (vars->attack_delay == 0)) {
                     vars->near_distance = (f32) g_swamp_monster_range_near;
-                    moby->command = 9U;
+                    moby->command = 9;
                     vars->unk_2E0 = 1;
-                    vars->attack_stage = 1U;
+                    vars->attack_stage = 1;
                     vars->anim_index = 0;
                     vars->reaction.small_anim = 0x13;
                     vars->reaction.big_anim = 0x13;
@@ -398,7 +399,7 @@ block_72:
                     swamp_monster_start_grab_attack_pal(moby);
                 }
                 break;
-            case 8:                                 /* switch 2 */
+            case 8:
                 moby->collision = 0;
                 if (distance_to_hero <= g_swamp_monster_range_near) {
                     anim_now3 = moby->seq;
@@ -409,20 +410,20 @@ block_72:
                     } else {
 block_95:
                         vars->unk_2E0 = 1;
-                        vars->attack_stage = 1U;
+                        vars->attack_stage = 1;
                         vars->reaction.small_anim = 0x13;
                         vars->reaction.big_anim = 0x13;
                         vars->anim_index = 0;
                         moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_limit_move_b * PAL_SPEED(PER_SEC(1)), g_swamp_monster_limit_angular_a * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_limit_turn_a * PAL_SPEED(DEG_PER_SEC(1)));
                         vars->near_distance = (f32) g_swamp_monster_range_near;
-                        moby->command = 9U;
+                        moby->command = 9;
                         moby->collision = (s32) moby->pclass->collision;
                         moby_set_animation_and_speed(moby, 0x16, 0, 0x14);
                         moby_set_state(moby, 0, 5);
                     }
                 }
                 break;
-            case 9:                                 /* switch 2 */
+            case 9:
                 moby->collision = (s32) moby->pclass->collision;
                 if ((distance_to_hero <= g_swamp_monster_range_near) && (turn_to_hero < (g_swamp_monster_aim_angle_near * DEG(1)))) {
                     if ((math_random_int_below(g_swamp_monster_attack_odds_a - 1) == 0) && (vars->near_attack_delay == 0)) {
@@ -445,12 +446,12 @@ block_105:
                     } else {
 block_112:
                         if (g_swamp_monster_far_range < distance_to_hero) {
-                            vars->attack_stage = 4U;
+                            vars->attack_stage = 4;
                             vars->anim_index = 0x16;
                             vars->unk_2E0 = 0;
                             moby_set_controller_speed_limits(moby, g_swamp_monster_alt_limit_speed * PAL_ACCEL(PER_SEC_SQ(1)), g_swamp_monster_alt_limit_move * PAL_SPEED(PER_SEC(1)), g_swamp_monster_alt_limit_angular * PAL_ACCEL(DEG_PER_SEC_SQ(1)), g_swamp_monster_alt_limit_turn * PAL_SPEED(DEG_PER_SEC(1)));
                             vars->near_distance = (f32) g_swamp_monster_range_near;
-                            moby->command = 8U;
+                            moby->command = 8;
                             vars->reaction.small_anim = 0xF;
                             vars->reaction.big_anim = 0xF;
                             moby_set_animation_and_speed(moby, 3, 0, 0xD);
@@ -466,10 +467,10 @@ block_112:
             }
         }
         break;
-    case 3:                                         /* switch 1 */
+    case 3:
         anim_frame = moby_get_anim_value(moby);
         switch (moby->state) {                        /* switch 5; irregular */
-        case 1:                                     /* switch 5 */
+        case 1:
             moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
             if ((anim_frame > 44.0f) && (anim_frame < 68.0f)) {
                 grab_anim = moby->seq;
@@ -494,7 +495,7 @@ block_112:
                 }
             }
             break;
-        case 2:                                     /* switch 5 */
+        case 2:
             moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
             if (math_is_value_within_step_pal((u8 *) moby, 16.0f) != 0) {
                 moby_transform_joint_to_world(moby, 0xA, scratch);
@@ -504,13 +505,13 @@ block_112:
                 moby_spawn_thrown_object(scratch, (scratch + 4), moby, (f32) vars->info.damage);
             }
             break;
-        case 3:                                     /* switch 5 */
+        case 3:
             if ((anim_frame > 34.0f) && (anim_frame < 41.0f)) {
                 hit_flags = (rand() & 1) | 8;
                 coll_test_hit_at_bone(moby, 2.2f, (f32) vars->info.damage, hit_flags, 1, 1.0f, 0, 1, 0);
             }
             break;
-        case 4:                                     /* switch 5 */
+        case 4:
             moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
             if (vars->has_grabbed == 0) {
                 if (anim_frame > 12.0f) {
@@ -518,7 +519,7 @@ block_112:
                         moby_transform_joint_to_world(moby, 0xC, scratch);
                         scratch[2] -= 2.4f;
                         if ((fast_vec_dist(scratch, g_hero.motion.pos) < g_swamp_monster_hero_close_range) && (g_hero.state.current != HERO_STATE_STAND_STILL)) {
-                            vars->has_grabbed = 1U;
+                            vars->has_grabbed = 1;
                         }
                     } else {
                         goto block_149;
@@ -557,9 +558,9 @@ block_149:
             }
         }
         break;
-    case 4:                                         /* switch 1 */
+    case 4:
         grab_anim_frame = moby_get_anim_value(moby);
-        arena_row = (u8 *)((vars->patrol_index << 7) + (s32)g_swamp_patrol_positions);
+        arena_row = (u8 *)((vars->patrol_index << 7) + (s32)g_cuboids_l01);
         angle_to_arena = fast_arc_tan(*(f32 *)(arena_row + 0x30) - moby->position[0], *(f32 *)(arena_row + 0x34) - moby->position[1]);
         angle_plus = FastAddRotations(angle_to_arena, DEG(90));
         angle_minus = fast_subtract_rotations(angle_to_arena, DEG(90));
@@ -579,7 +580,7 @@ block_149:
                     g_hero.camera_id = HERO_CAMERA_FOLLOW;
                     g_hero.state.control_mode = HERO_MODE_NO_CONTROL;
                     g_hero.hide_hero = 0;
-                    vars->has_grabbed = 0U;
+                    vars->has_grabbed = 0;
                 } else {
                     g_hero.hide_hero = 1;
                     swamp_monster_hold_hero_pal(moby);
@@ -619,14 +620,14 @@ block_149:
             }
         }
         break;
-    case 5:                                         /* switch 1 */
+    case 5:
         if (moby->anim_flags & 2) {
             moby_set_state(moby, 0, 2);
             moby_set_animation_and_speed(moby, (s32) vars->attack_stage, 0, 0x14);
             moby->hit_slot = 0xFF;
         }
         break;
-    case 6:                                         /* switch 1 */
+    case 6:
         hit_result = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
         if (hit_result & 1) {
             moby_set_state(moby, 0, 7);
@@ -635,21 +636,21 @@ block_149:
             moby_set_state(moby, 0, 2);
         }
         break;
-    case 7:                                         /* switch 1 */
+    case 7:
         moby->anim_speed = 0;
         moby->flags = (u16) (moby->flags | 0x41);
-        sound_handle = ((u8 *)vars->camera);
+        sound_handle = (vars->camera);
         if (sound_handle != NULL) {
             cam_end_override(sound_handle);
-            ((u8 *)vars->camera) = NULL;
+            (vars->camera) = NULL;
         }
-        moby_position = ((u8 *)moby->position);
+        moby_position = (moby->position);
         new_held_moby = SpawnGoldBolt_pal(moby_position, 1, -1, -1);
-        ((u8 *)vars->grab_camera) = new_held_moby;
+        (vars->grab_camera) = new_held_moby;
         if (new_held_moby != NULL) {
             SetHeroMoveState_pal(0x6F, 1);
-            throw_velocity = ((u8 *)vars->target);
-            held_moby_ptr = ((u8 *)vars->grab_camera);
+            throw_velocity = (vars->target);
+            held_moby_ptr = (vars->grab_camera);
             held_moby_ptr->position[2] = (f32) (held_moby_ptr->position[2] - 0.5f);
             FastVecSub(throw_velocity, moby_position, g_hero.motion.pos);
             vars->target[2] = (f32) (vars->target[2] + 1.0f);
@@ -658,12 +659,12 @@ block_149:
             moby_set_state(moby, 0, 8);
         }
         break;
-    case 8:                                         /* switch 1 */
+    case 8:
         held_link_id = vars->held_link_id;
         pull_progress = vars->target[3] - PAL_SPEED(0.00625f);
         vars->target[3] = pull_progress;
         if (held_link_id != -1) {
-            region_id = (*(s32 *)((u8 *)((*(u8 **)((u8 *)((held_link_id << 8) + (s32)g_moby_l01_table) + 0x68))) + 0x28));
+            region_id = (*(s32 *)((u8 *)((g_moby_pool_start_l01[held_link_id].pvars)) + 0x28));
             region_table = D_L01_001B264C_sda;
             if (region_id != -1) {
                 row_offset = region_id << 7;
@@ -672,33 +673,33 @@ block_149:
                 qcopy(g_hero.motion.rot, (u8 *)row_pointer + 0x70);
             }
         }
-        if ((u8) *(u8 *)(((u8 *)vars->grab_camera) + 0x20) < 2U) {
+        if ((u8) *(u8 *)((vars->grab_camera) + 0x20) < 2) {
             held_link_id2 = vars->held_link_id;
             if (held_link_id2 != -1) {
                 linked_moby = (u8 *)((held_link_id2 << 8) + (s32)D_L01_001B255C_sda);
                 if (linked_moby->command != 0) {
-                    linked_moby->command = 0U;
-                    update_camera_pose_trigger_pal(g_moby_l01_table + (vars->held_link_id << 8));
+                    linked_moby->command = 0;
+                    update_camera_pose_trigger_pal(&g_moby_pool_start_l01[vars->held_link_id]);
                 }
             }
-            throw_velocity_ptr = ((u8 *)vars->target);
-            held_position = ((u8 *)vars->grab_camera) + 0x10;
+            throw_velocity_ptr = (vars->target);
+            held_position = (vars->grab_camera) + 0x10;
             vec_scale_to_length(held_position, throw_velocity_ptr, pull_progress * FastVecLength(throw_velocity_ptr));
 
-            *(f32 *)((((u8 *)vars->grab_camera)) + 0x18) = (f32) (*(f32 *)((((u8 *)vars->grab_camera)) + 0x18) + (FastSin(pull_progress * 3.1415927f) * 4.0f));
-            effect_position = ((u8 *)vars->grab_camera) + 0x10;
+            *(f32 *)(((vars->grab_camera)) + 0x18) = (f32) (*(f32 *)(((vars->grab_camera)) + 0x18) + (FastSin(pull_progress * 3.1415927f) * 4.0f));
+            effect_position = (vars->grab_camera) + 0x10;
             FastVecAdd(effect_position, effect_position, g_hero.motion.pos);
-            held_vars = *(u8 **)(((u8 *)vars->grab_camera) + 0x68);
+            held_vars = *(u8 **)((vars->grab_camera) + 0x68);
             held_velocity = held_vars + 0x10;
             FastVecSub(held_velocity, moby->position, g_hero.motion.pos);
             vec_scale_to_length(held_velocity, held_velocity, 2.5f);
             *(f32 *)(held_vars + 0x1C) = FastAddRotations(fast_arc_tan(*(f32 *)(held_vars + 0x10), *(f32 *)(held_vars + 0x14)), 3.1415927f);
             FastVecAdd(held_velocity, held_velocity, g_hero.motion.pos);
-            refresh_moby_spatial_bounds(((u8 *)vars->grab_camera));
+            refresh_moby_spatial_bounds((vars->grab_camera));
             vars->target[3] = pull_progress;
         }
-        held_moby = ((u8 *)vars->grab_camera);
-        if ((held_moby == NULL) || (held_moby->oclass != 0x1250) || (held_state = held_moby->state, (held_state == 0xFE)) || (held_state == 0xFD)) {
+        held_moby = (vars->grab_camera);
+        if ((held_moby == NULL) || (held_moby->oclass != MOBY_CLASS_GOLD_BOLT) || (held_state = held_moby->state, (held_state == 0xFE)) || (held_state == 0xFD)) {
             SetDeathBits_pal(moby, 0, 3);
 
             if (moby->mission != 0xFF) {
@@ -707,8 +708,8 @@ block_149:
             if (vars->home_cuboid != -1) {
                 FadeToBlack(0xd);
                 load_scene_chunk_pal(0, 0);
-                region_row = g_swamp_patrol_positions + (vars->home_cuboid << 7);
-                hero_reset_position_and_direction_pal(region_row + 0x30, region_row + 0x70, 0, 1);
+                region_row = &g_cuboids_l01[vars->home_cuboid];
+                hero_reset_position_and_direction_pal(region_row->position, region_row->rotation, 0, 1);
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             }
             linked_moby_id2 = vars->linked_moby_id;

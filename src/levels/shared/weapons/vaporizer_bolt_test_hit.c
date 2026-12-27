@@ -11,7 +11,7 @@
 #include "game/hero.h"
 #include "game/collision.h"
 extern unsigned char g_beam_weapon_index;
-extern CollisionHit g_collision_result;
+extern CollisionHit g_collision_hit_l00;
 /* Partial view of the measured result fields, not an assertion of whole-object size. */
 extern void ApplyAreaHitOrEmitParticles(char *,char *);
 /* Checks whether the bolt hit anything during its last step. If so it applies the hit effect
@@ -19,7 +19,7 @@ extern void ApplyAreaHitOrEmitParticles(char *,char *);
 int vaporizer_bolt_test_hit(Moby *object,char *source)
 {
     unsigned int settingsIndex = g_beam_weapon_index;
-    WeaponRow *settings = (WeaponRow *)&g_weapon_l00_table[settingsIndex].is_weapon;
+    WeaponRow *settings = (WeaponRow *)&g_weapon_table_l00[settingsIndex].is_weapon;
     HitInfo request;
     VecQuad position;
     VaporizerBoltVars *state = object->pvars;
@@ -36,14 +36,14 @@ int vaporizer_bolt_test_hit(Moby *object,char *source)
     if (state->mode == 1) qcopy(&position,state->last_position);
     else qcopy(&position,object->position);
     if (CollLine(source,&position,0,g_hero.moby,&request) != 0) {
-        char *hitPosition = g_collision_result.point.i;
+        char *hitPosition = g_collision_hit_l00.point.i;
         CollisionHit *result;
         ApplyAreaHitOrEmitParticles(object,hitPosition);
         result = (CollisionHit *)(hitPosition - 0x20);
         if ((char *)result->moby == 0) return 1;
         if (level_has_pending_inner_flag((char *)result->moby) != 0) return 1;
         if ((char *)result->moby != 0)
-            weapon_start_health_drain((char *)result->moby,0x42,(int)object->parent);
+            weapon_start_health_drain(result->moby,0x42,(int)object->parent);
     }
     return 0;
 }

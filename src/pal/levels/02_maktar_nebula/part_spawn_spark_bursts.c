@@ -17,7 +17,7 @@ extern u32 g_spark_burst_c_word1;
 extern u32 g_spark_burst_a_color __attribute__((sda));
 extern u32 g_spark_burst_b_color;
 extern u32 g_spark_burst_c_color;
-extern s32 g_frame_l02_counter;
+extern s32 g_level_frame_count_l02;
 
 
 /* part_spawn_spark_bursts_pal, the PAL copy of part_spawn_spark_bursts: the same C, where 1/60 becomes 1/50
@@ -41,7 +41,7 @@ void part_spawn_spark_bursts_pal(char *moby, char *base_velocity) {
         kick[2] = -(speed * PAL_SPEED(PER_SEC(1)));
         vec_copy(velocity, kick);
         FastVecAdd(velocity, velocity, base_velocity);
-        if (g_frame_l02_counter & 1) {
+        if (g_level_frame_count_l02 & 1) {
             part_spawn_scaling(position, velocity_ptr, g_spark_burst_a_word0, g_spark_burst_a_word1, PAL_FRAMES(math_random_int_range(0x12, 0x16)), g_spark_burst_a_color, -10, 1);
         } else {
             part_spawn_scaling(position, velocity_ptr, g_spark_burst_b_word0, g_spark_burst_b_word1, PAL_FRAMES(math_random_int_range(0x14, 0x18)), g_spark_burst_b_color, -10, 1);

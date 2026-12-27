@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
@@ -36,9 +37,9 @@ void moby_turn_toward_move_direction_pal(Moby *object) {
                         g_turn_move_speed * PAL_SPEED(PER_SEC(1)),
                         g_turn_move_accel * PAL_ACCEL(PER_SEC_SQ(1)));
     ref_L03_003C4240_02((void *)state->route, object->position, &state->route_start);
-    target = (unsigned char *)state->move.wall_moby;
+    target = state->move.wall_moby;
     if (target != 0) {
-        if (target->oclass == MOBY_CLASS_BRIDGEBOT || target->oclass == 0x93C /* moby class 2364 */ ||
+        if (target->oclass == MOBY_CLASS_BRIDGEBOT || target->oclass == MOBY_CLASS_BOT ||
             target->oclass == MOBY_CLASS_GADGEBOT)
             ref_L03_003C4240_03((unsigned char *)state->move.wall_moby, object->position);
     }
@@ -52,13 +53,13 @@ void moby_push_toward_target_pal(Moby *object, void *target)
 {
     float delta[4];
     BotVars *state;
-    u8 *attachment;
+    MobyRide *attachment;
     if (object->state != 4 && object->state != 2)
         return;
     state = object->pvars;
     if ((void *)state->move.ground_moby != 0) {
-        attachment = (u8 *)moby_get_ride((void *)state->move.ground_moby);
-        if (attachment != 0 && 0.002f < math_fabs(*(float *)(attachment + 0x18)))
+        attachment = (u8 *)moby_get_ride(state->move.ground_moby);
+        if ((unsigned char *)attachment != 0 && 0.002f < math_fabs(attachment->step[2]))
             return;
     }
     FastVecSub(delta, object->position, target);

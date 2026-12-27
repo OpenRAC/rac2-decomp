@@ -274,13 +274,13 @@ int find_nearest_path_point(const Path *path, const Vec4 *point, Vec4 *out, int 
     return 1;
 }
 
-extern void *r1_D_0012F86C NOT_SDA; /* linker name; what it holds is not known */
+extern void *level_libc_state NOT_SDA; /* linker name; what it holds is not known */
 
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
 /* Returns a stored global pointer. */
 int level_get_stored_global_pointer(void)
 {
-    return (int)r1_D_0012F86C;
+    return (int)level_libc_state;
 }
 
 /* ---- Pause menu ---- */
@@ -326,7 +326,7 @@ typedef struct {
 #define MENU_LIST 0x3E1D8
 #define MENU_LIST_PAGE 0x3EDB8
 
-extern PauseMenu g_pause_input_state;
+extern PauseMenu g_menu_system_l00;
 extern int g_level_reset_value;
 extern int D_L00_001A904C_3 __attribute__((sda)); /* linker name; the address of the module, 0: not loaded (assumed) */
 
@@ -510,12 +510,12 @@ int pad_l00_update_input_callback(void)
     int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -539,12 +539,12 @@ int pad_update_input_callback_with_request(void)
     int pressed = pad->pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -593,12 +593,12 @@ int pad_l00_update_input_callback_2(void)
     int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -630,12 +630,12 @@ int pad_l00_update_input_callback_3(void)
     int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -667,12 +667,12 @@ int pad_l00_update_input_callback_4(void)
     int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -704,12 +704,12 @@ int pad_l00_update_input_callback_5(void)
     int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -750,12 +750,12 @@ int pad_l00_update_input_callback_6(void)
     int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -788,12 +788,12 @@ int input_l00_callback_send_request(void)
     int pressed = pad->pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -890,12 +890,12 @@ int input_l00_callback_send_request_2(void)
     int pressed = pad->pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -1019,15 +1019,15 @@ void mem_clear_work_areas(void)
     FastMemSet(g_work_area_clear_buffer, 0, 0x40);
 }
 
-extern Moby *g_moby_array_base __attribute__((sda));
-extern Moby *g_moby_array_end_sentinel __attribute__((sda));
+extern Moby *g_moby_pool_start_l00 __attribute__((sda));
+extern Moby *g_moby_pool_end_l00 __attribute__((sda));
 
 /* Finds the moby with an id. Returns 0 when there is none. */
 Moby *record_find_by_id(int unused, int id)
 {
     Moby *moby;
 
-    for (moby = g_moby_array_base; moby != g_moby_array_end_sentinel; moby++) {
+    for (moby = g_moby_pool_start_l00; moby != g_moby_pool_end_l00; moby++) {
         if (moby->uid == id) {
             return moby;
         }

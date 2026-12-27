@@ -17,20 +17,20 @@ typedef struct {
     s16 owner;
 } Object;
 
-extern Entry *g_cam_settings_table MACRO_ADDR;
-extern CamRouteEntry *g_cam_route_table __attribute__((sda));
+extern Entry *g_camera_defs_l13 MACRO_ADDR;
+extern CamRouteEntry *g_rails_l13 __attribute__((sda));
 
 /* Switches the object to state 3 unless the player owns it and meets its condition. */
 void moby_switch_state_unless_owned(Object *obj) {
     s32 k;
-    s32 *data = g_cam_settings_table[obj->index].data;
+    s32 *data = g_camera_defs_l13[obj->index].data;
 
     if (g_hero.camera_id == obj->owner) {
         k = data[0x24 / 4];
         if (k < 0) {
             return;
         }
-        if ((s32)g_hero.rail_spline == g_cam_route_table[k].path) {
+        if ((s32)g_hero.rail_spline == g_rails_l13[k].path) {
             if (g_hero.rail_off_frames == 0) {
                 return;
             }

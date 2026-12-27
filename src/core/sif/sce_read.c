@@ -8,26 +8,12 @@
 
      /* DeleteSema */
 
-typedef signed int s32_1B4C8;
-
-extern int r1_D_0012FDA4;
-
-extern char r1_D_00157E80[];
-
-extern int r1_D_0012FD94;
-
 struct SifFileSlot {
     s32 fd;
     s32 flags;
     s32 reserved8;
     s32 reservedC;
 };
-
-extern R1D00156980 r1_D_00156980;
-
-extern char r1_D_001575C0[];
-
-extern char r1_D_00158080[];
 
 struct SemaphoreParameters2 {
     s32 count;
@@ -38,7 +24,7 @@ struct SemaphoreParameters2 {
     u32 option;
 };
 
-extern volatile s32 r1_D_0012FD10[];
+extern volatile s32 fio_async_semas[];
 
 struct SifClient {
     u8 pad[0x28];
@@ -55,27 +41,22 @@ struct FsReadRequest {
     s32 slot;
 };
 
-extern struct FsReadRequest r1_D_00156980_1C5C0 __asm__("r1_D_00156980");
+extern struct FsReadRequest fs_rpc_send_buffer;
 
-extern s32 r1_D_0012FD94_1C5C0[] __asm__("r1_D_0012FD94");
+extern s32 FsResetState[];
 
-extern s32 r1_D_0012FDA4_1C5C0[] __asm__("r1_D_0012FDA4");
+extern s32 fio_async_table_sema[];
 
-extern u8 r1_D_001575C0_1C5C0[] __asm__("r1_D_001575C0");
+extern u8 fio_rpc_result[];
 
-extern struct SifFileSlot r1_D_00157E80_1C5C0[] __asm__("r1_D_00157E80");
+extern struct SifFileSlot fio_iob[];
 
-extern struct SifClient r1_D_00158080_1C5C0 __asm__("r1_D_00158080");
+extern struct SifClient fio_rpc_client;
 
-extern struct SifFileSlot *r1_func_0011B7F8_1C5C0(s32 fd) __asm__("func_0011D950");
 
-extern s32 r1_func_0011BC40_1C5C0(s32) __asm__("func_0011DD98");
 
-extern s32 r1_func_0011BC70_1C5C0(void) __asm__("func_0011DDC8");
 
-extern s32 r1_func_00118C70_1C5C0(struct SemaphoreParameters2 *) __asm__("r1_func_00118C70");
 
-extern s32 r1_func_00118C80_1C5C0(s32) __asm__("r1_func_00118C80");
 
 /* rac1-decomp src/core/00119D88.c: func_0011C5C0 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/sdk/library/sceRead.c, sceRead. */
@@ -92,32 +73,32 @@ s32 sceRead(s32 fd, void *buffer, s32 length)
     volatile s32 *async_slot;
     s32 rpc_result;
 
-    request = &r1_D_00156980_1C5C0;
-    file_slot = r1_func_0011B7F8_1C5C0(fd);
-    r1_func_0011BC40_1C5C0(2);
-    if (r1_D_0012FD94_1C5C0[0] == 0) {
-        r1_func_0011BC70_1C5C0();
+    request = &fs_rpc_send_buffer;
+    file_slot = iop_file_get_slot(fd);
+    iop_file_lock(2);
+    if (FsResetState[0] == 0) {
+        iop_file_unlock();
         return -1;
     }
     if (file_slot == 0 || (flags = file_slot->flags) == 0) {
-        r1_func_0011BC70_1C5C0();
+        iop_file_unlock();
         return -9;
     }
     request->fd = file_slot->fd;
     semaphore_parameters.max_count = 1;
-    request->slot = file_slot - r1_D_00157E80_1C5C0;
+    request->slot = file_slot - fio_iob;
     request->buffer = buffer;
     request->length = length;
     semaphore_parameters.init_count = 0;
     semaphore_parameters.option = 0;
-    completion_semaphore = r1_func_00118C70_1C5C0(&semaphore_parameters);
+    completion_semaphore = CreateSema(&semaphore_parameters);
     request->result = &result;
     request->result_size = 4;
-    r1_D_00156980_1C5C0.completion_semaphore = completion_semaphore;
+    fs_rpc_send_buffer.completion_semaphore = completion_semaphore;
     if ((s16)flags & 0x8000) {
-        r1_func_00118CB0(r1_D_0012FDA4_1C5C0[0]);
+        WaitSema(fio_async_table_sema[0]);
         for (async_index = 0; async_index < 32; async_index++) {
-            volatile s32 *async_semaphores = r1_D_0012FD10;
+            volatile s32 *async_semaphores = fio_async_semas;
 
             async_slot = async_semaphores + async_index;
             if (*async_slot == -1) {
@@ -126,29 +107,29 @@ s32 sceRead(s32 fd, void *buffer, s32 length)
                 break;
             }
         }
-        r1_func_00118C90(r1_D_0012FDA4_1C5C0[0]);
+        SignalSema(fio_async_table_sema[0]);
     }
     if (!(flags & 0x20000000)) {
-        r1_func_0011AD70(buffer, length);
+        sif_process_cmd_queue_b(buffer, length);
     }
-    r1_func_0011AD70(request, 0x20);
-    if (r1_func_0011B4C8(&r1_D_00158080_1C5C0, 2, 0, &r1_D_00156980_1C5C0, 0x20, r1_D_001575C0_1C5C0, 4, 0, 0) < 0) {
-        r1_func_00118C80_1C5C0(completion_semaphore);
-        r1_func_0011BC70_1C5C0();
+    sif_process_cmd_queue_b(request, 0x20);
+    if (sceSifCallRpc(&fio_rpc_client, 2, 0, &fs_rpc_send_buffer, 0x20, fio_rpc_result, 4, 0, 0) < 0) {
+        DeleteSema(completion_semaphore);
+        iop_file_unlock();
         return -11;
     }
-    rpc_result = *(s32 *)((u32)r1_D_001575C0_1C5C0 | 0x20000000);
-    r1_func_0011BC70_1C5C0();
+    rpc_result = *(s32 *)((u32)fio_rpc_result | 0x20000000);
+    iop_file_unlock();
     if (rpc_result == 0) {
-        r1_func_00118C80_1C5C0(completion_semaphore);
+        DeleteSema(completion_semaphore);
         return -11;
     }
     if (flags & 0x8000) {
-        r1_func_00118C80_1C5C0(completion_semaphore);
+        DeleteSema(completion_semaphore);
         return 0;
     }
-    r1_func_00118CB0(completion_semaphore);
-    r1_func_00118C80_1C5C0(completion_semaphore);
+    WaitSema(completion_semaphore);
+    DeleteSema(completion_semaphore);
     return result;
 }
 
@@ -156,7 +137,6 @@ extern int g_iop_remote_cmd_state;
 extern char g_iop_remote_rpc_client[];
 extern int g_iop_remote_rpc_result[];
 extern int g_iop_remote_rpc_args[];
-extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 
 /* Sends a three-value command to the RPC server and returns its answer, or 0 if the server is not bound. */
 int iop_remote_cmd_send3(int first, int second, int third) {
@@ -174,7 +154,6 @@ extern int g_iop_remote_cmd_state;
 extern char g_iop_remote_rpc_client[];
 extern int g_iop_remote_rpc_result[];
 extern int g_iop_remote_rpc_args[];
-extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 
 /* Sends a one-value command to the RPC server and returns its answer, or 0 if the server is not bound. */
 int iop_remote_cmd_send1(int value) {

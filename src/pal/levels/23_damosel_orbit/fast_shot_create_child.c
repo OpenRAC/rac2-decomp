@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/fast_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -14,7 +15,7 @@ extern void *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float,
 
 /* Creates a child shot of the parent moving along its direction, with a ground effect trail. (PAL) */
 u8 *fast_shot_create_child_pal(Moby *parent, VecQuad *dir_vec, VecQuad *start_pos, s32 hit_state, float shot_damage) {
-    Moby *child = CreateMoby(0x1237);
+    Moby *child = CreateMoby(MOBY_CLASS_FAST_SHOT);
     FastShotVars *payload;
     float rotation_random;
     float particle_random;

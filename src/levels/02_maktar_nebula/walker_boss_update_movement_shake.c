@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
@@ -9,10 +10,10 @@
 #include "structs/camera.h"
 
 /* walker_boss_update_movement_shake: state handler of a Maktar walker: ten-state switch, footstep and
- * impact camera shakes (g_camera_l02_state), beam pursuit. */
-extern int g_moby_l02_pool;
+ * impact camera shakes (g_camera_l02), beam pursuit. */
+extern int g_moby_pool_start_l02;
 extern int g_brawler_target_position __attribute__((sda));
-extern CameraSystem g_camera_l02_state;
+extern CameraSystem g_camera_l02;
 extern int arena_get_state_word(void *);
 extern float *arena_get_camera_point(void *);
 extern void turret_spawn_beam_hits(char *);
@@ -27,8 +28,8 @@ void walker_boss_update_movement_shake(Moby *moby) {
     float distance = vec_distance_xy(moby->position, targetPos);
     float heading = fast_arc_tan(targetPos[0] - moby->position[0], targetPos[1] - moby->position[1]);
     float animFrame = moby_get_anim_value(moby);
-    BrawlerLegsVars *legsMoby = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_l02_pool);
-    int savedValue = legsMoby->move.body_turns[0];
+    BrawlerLegsVars *legsMoby = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_pool_start_l02);
+    JointTurn *savedValue = legsMoby->move.body_turns[0];
     unsigned int walkMode;
     float pursuitSpeed;
     legsMoby->move.body_turns[0] = 0;
@@ -48,9 +49,9 @@ void walker_boss_update_movement_shake(Moby *moby) {
         moby_l01_turn_toward_target(moby, arena_get_camera_point(moby->parent));
     if ((animFrame > 0.0f && animFrame < 2.0f) || (animFrame > 15.0f && animFrame < 17.0f) ||
         (animFrame > 30.0f && animFrame < 32.0f) || (animFrame > 45.0f && animFrame < 47.0f)) {
-        g_camera_l02_state.shake[0].amplitude = 0.05f;
-        g_camera_l02_state.shake[0].frames = 15;
-        g_camera_l02_state.shake[0].frames_max = 0;
+        g_camera_l02.shake[0].amplitude = 0.05f;
+        g_camera_l02.shake[0].frames = 15;
+        g_camera_l02.shake[0].frames_max = 0;
     }
     break;
     case 2:
@@ -70,9 +71,9 @@ void walker_boss_update_movement_shake(Moby *moby) {
         FastVecAdd(moby->position, moby->position, moveDelta);
     }
     if ((animFrame > 0.0f && animFrame < 2.0f) || (animFrame > 29.0f && animFrame < 31.0f)) {
-        g_camera_l02_state.shake[0].amplitude = 0.1f;
-        g_camera_l02_state.shake[0].frames = 15;
-        g_camera_l02_state.shake[0].frames_max = 0;
+        g_camera_l02.shake[0].amplitude = 0.1f;
+        g_camera_l02.shake[0].frames = 15;
+        g_camera_l02.shake[0].frames_max = 0;
     }
     break;
     case 3:
@@ -85,16 +86,16 @@ void walker_boss_update_movement_shake(Moby *moby) {
     break;
     case 5:
     if (animFrame > 3.0f && animFrame < 5.0f) {
-        g_camera_l02_state.shake[0].amplitude = 0.4f;
-        g_camera_l02_state.shake[0].frames = 25;
-        g_camera_l02_state.shake[0].frames_max = 0;
+        g_camera_l02.shake[0].amplitude = 0.4f;
+        g_camera_l02.shake[0].frames = 25;
+        g_camera_l02.shake[0].frames_max = 0;
     }
     break;
     case 6:
     if (animFrame > 20.0f && animFrame < 22.0f) {
-        g_camera_l02_state.shake[0].amplitude = 0.2f;
-        g_camera_l02_state.shake[0].frames = 25;
-        g_camera_l02_state.shake[0].frames_max = 0;
+        g_camera_l02.shake[0].amplitude = 0.2f;
+        g_camera_l02.shake[0].frames = 25;
+        g_camera_l02.shake[0].frames_max = 0;
     }
     break;
     case 7:
@@ -109,22 +110,22 @@ void walker_boss_update_movement_shake(Moby *moby) {
                 ApproachValue(moby->position, targetPos[0], pursuitSpeed);
                 ApproachValue(&moby->position[1], targetPos[1], pursuitSpeed);
             } else {
-                ApproachValue(moby->position, arena_get_camera_point(((void *)moby->parent))[0], PER_SEC(20));
-                ApproachValue(&moby->position[1], arena_get_camera_point(((void *)moby->parent))[1], PER_SEC(20));
+                ApproachValue(moby->position, arena_get_camera_point((moby->parent))[0], PER_SEC(20));
+                ApproachValue(&moby->position[1], arena_get_camera_point((moby->parent))[1], PER_SEC(20));
             }
         }
     }
     break;
     case 8:
     if (animFrame > 30.0f && animFrame < 32.0f) {
-        g_camera_l02_state.shake[0].amplitude = 0.2f;
-        g_camera_l02_state.shake[0].frames = 25;
-        g_camera_l02_state.shake[0].frames_max = 0;
+        g_camera_l02.shake[0].amplitude = 0.2f;
+        g_camera_l02.shake[0].frames = 25;
+        g_camera_l02.shake[0].frames_max = 0;
     }
     case 9:
         break;
     }
-    if (moby->position[2] < arena_get_camera_point(((void *)moby->parent))[2])
-        moby->position[2] = arena_get_camera_point(((void *)moby->parent))[2];
-    *(int *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_l02_pool + 0x98) = savedValue;
+    if (moby->position[2] < arena_get_camera_point((moby->parent))[2])
+        moby->position[2] = arena_get_camera_point((moby->parent))[2];
+    *(int *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_pool_start_l02 + 0x98) = (int)savedValue;
 }

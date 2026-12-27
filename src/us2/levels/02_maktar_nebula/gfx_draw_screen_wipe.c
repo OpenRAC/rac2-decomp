@@ -43,7 +43,7 @@ void gfx_draw_screen_wipe_us2(Moby *moby) {
     s32 h;
     s32 n;
     s32 m;
-    short *screen;
+    ScreenAdjustOffsets *screen;
 
     state->unk_124 -= g_screen_wipe_height_step;
     if (state->unk_124 < 0)
@@ -63,8 +63,8 @@ void gfx_draw_screen_wipe_us2(Moby *moby) {
     for (i = 0; i < g_screen_wipe_band_count; i++)
         AppendScreenRectPacket(0, 0, g_screen_adjust_offsets.width, g_screen_adjust_offsets.height, color, 0);
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
-    screen = (short *)&g_screen_adjust_offsets;
-    AppendScreenRectPacket(0, 0, screen[0xA8], state->unk_124, g_screen_wipe_fill_color, 0);
+    screen = &g_screen_adjust_offsets;
+    AppendScreenRectPacket(0, 0, screen->width, state->unk_124, g_screen_wipe_fill_color, 0);
     id = tex_get_effect_descriptor_us2(0x10);
     color = g_screen_wipe_band_color_end;
     {
@@ -75,9 +75,9 @@ void gfx_draw_screen_wipe_us2(Moby *moby) {
     }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
     h = state->unk_124;
-    n = screen[0xA9] - h;
+    n = screen->height - h;
     if (g_screen_wipe_max_band_height < n)
         n = g_screen_wipe_max_band_height;
     m = g_screen_wipe_margin;
-    DrawTexturedQuad(-m, h - (n >> 1), screen[0xA8] + m * 2, n, 0, 0, 0x20, 0x20, color, id);
+    DrawTexturedQuad(-m, h - (n >> 1), screen->width + m * 2, n, 0, 0, 0x20, 0x20, color, id);
 }

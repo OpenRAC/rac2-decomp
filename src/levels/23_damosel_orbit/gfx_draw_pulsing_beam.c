@@ -31,7 +31,7 @@ extern float g_beam_level_noise_min __attribute__((sda));
 extern float g_beam_level_noise_max __attribute__((sda));
 extern int g_beam_l23_color __attribute__((sda));
 
-extern char g_camera_l23_position[];
+extern char g_camera_eye_l23[];
 
 
 /* Makes the beam strength swing up and down, then draws a glowing beam strip between the enemy and its helper object. */
@@ -77,13 +77,13 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     width = g_beam_width;
     qcopy(start_ptr, moby->position);
     moby_pos = moby->position;
-    FastVecSub(&end_point, ((char *)vars->unk_2A0) + 0x10, moby_pos);
+    FastVecSub(&end_point, (vars->unk_2A0) + 0x10, moby_pos);
     FastVecScale(&end_point, &end_point, g_beam_end_scale);
     FastVecAdd(&end_point, &end_point, start_ptr);
     moby_forward = moby->rot_rows[2];
     forward_ptr = &forward;
     qcopy(forward_ptr, moby_forward);
-    FastVecSub(&to_camera, start_ptr, g_camera_l23_position);
+    FastVecSub(&to_camera, start_ptr, g_camera_eye_l23);
     FastVecCross(&sideways, forward_ptr, &to_camera);
     vec_scale_to_length(&sideways, &sideways, width);
     vec_scale_to_length(&pull_back, &to_camera, -g_beam_pull_back);
@@ -97,7 +97,7 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     color = g_beam_l23_color;
     *(int *)(packet + 0x4C) = color;
     *(u64 *)(packet + 0x78) = tex_bits;
-    *(unsigned long long *)(packet + 0x80) = 0xFF9000000260ULL;
+    *(unsigned long long *)(packet + 0x80) = GS_TEX1_SMOOTH;
     *(u64 *)(packet + 0x70) = 0;
     *(int *)(packet + 0x48) = color;
     *(int *)(packet + 0x44) = color;

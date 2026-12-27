@@ -11,23 +11,23 @@ void level_forward_value_b_pal(int value) {
 }
 
 typedef int BatchA_A08_s32;
-extern BatchA_A08_s32 g_bolt_counter_base[] __attribute__((sda));
+extern UiState *g_ui_l00[] __attribute__((sda));
 
 /* A08-sda-offset-40 freshly exact-verified under family reservation */
 void level_store_value_pair_pal(BatchA_A08_s32 first, BatchA_A08_s32 second) {
-    BatchA_A08_s32 base = g_bolt_counter_base[0];
+    UiState *base = g_ui_l00[0];
     BatchA_A08_s32 *values;
-    if (base == 0) return;
-    values = (BatchA_A08_s32 *)(base + 0x38000);
+    if ((BatchA_A08_s32)base == 0) return;
+    values = &base->hud.hud.meter.experience.width;
     values[0x7AA0/4] = first;
     values[0x7AA4/4] = second;
 }
 
 /* Returns 1 if either of the two stored level values is non-zero. */
 int level_has_value_pair_pal(void) {
-    int base = g_bolt_counter_base[0];
+    UiState *base = g_ui_l00[0];
     if (base != 0) {
-        int *state = (int *)(base + 0x38000);
+        int *state = &base->hud.hud.meter.experience.width;
         if (state[0x7AA0 / 4] != 0 || state[0x7AA4 / 4] != 0)
             return 1;
     }

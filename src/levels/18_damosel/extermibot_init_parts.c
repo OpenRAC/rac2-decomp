@@ -44,10 +44,10 @@ void extermibot_init_parts(Moby *moby) {
 
     s->target_7C0 = CreateMoby(MOBY_CLASS_EXTERMIBOT_TORSO);
     if ((void *)s->target_7C0 != 0) {
-        (((u8 *)(void *)s->target_7C0))[0x30] = moby->update_dist;
+        (((u8 *)s->target_7C0))[0x30] = moby->update_dist;
         s->target_7C0->draw_dist = (unsigned short)moby->draw_dist;
         s->target_7C0->light = moby->light;
-        refresh_moby_spatial_bounds((void *)s->target_7C0);
+        refresh_moby_spatial_bounds(s->target_7C0);
         s->target_7C0->collision = 0;
         moby_transform_joint_to_world((int)moby, 0, pos);
         qcopy_nc(s->target_7C0->position, pos);
@@ -68,10 +68,10 @@ void extermibot_init_parts(Moby *moby) {
         if (s->cable_state) s->child_7C8 = CreateMoby(0xF0D /* moby class 3853 */);
         else s->child_7C8 = CreateMoby(0xF0E /* moby class 3854 */);
         if ((void *)s->child_7C8 != 0) {
-            (((u8 *)(void *)s->child_7C8))[0x30] = moby->update_dist;
+            (((u8 *)s->child_7C8))[0x30] = moby->update_dist;
             s->child_7C8->draw_dist = (unsigned short)moby->draw_dist;
             s->child_7C8->light = moby->light;
-            refresh_moby_spatial_bounds((void *)s->child_7C8);
+            refresh_moby_spatial_bounds(s->child_7C8);
             s->child_7C8->collision = 0;
 
             /* Random starting angles, turn rates and sizes for the two lightning arcs of the beam. */
@@ -114,19 +114,19 @@ spawned:
         moby_set_state(moby, 1, 0);
         moby->collision = 0;
         moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
-        if ((void *)s->target_7C0) {
+        if (s->target_7C0) {
             s->target_7C0->flags |= 0x41;
             s->target_7C0->flags &= 0xEFFF;
             s->target_7C0->collision = 0;
             s->target_7C0->flags |= 2;
         }
-        if ((void *)s->child_7C4) {
+        if (s->child_7C4) {
             s->child_7C4->flags |= 0x41;
             s->child_7C4->flags &= 0xEFFF;
             s->child_7C4->collision = 0;
             s->child_7C4->flags |= 2;
         }
-        if ((void *)s->child_7C8) {
+        if (s->child_7C8) {
             s->child_7C8->flags |= 0x41;
             s->child_7C8->flags &= 0xEFFF;
             s->child_7C8->collision = 0;
@@ -138,10 +138,10 @@ spawned:
         s->barrel_scale = 1.5f;
     }
     moby->scale = moby->pclass->scale * s->barrel_scale;
-    if ((void *)s->target_7C0)
-        s->target_7C0->scale = *(float *)(*(u8 **)(((u8 *)(void *)s->target_7C0) + 0x24) + 0x24) * s->barrel_scale;
-    if ((void *)s->child_7C8)
-        s->child_7C8->scale = *(float *)(*(u8 **)(((u8 *)(void *)s->child_7C8) + 0x24) + 0x24) * s->barrel_scale;
-    if ((void *)s->child_7C4)
-        s->child_7C4->scale = *(float *)(*(u8 **)(((u8 *)(void *)s->child_7C4) + 0x24) + 0x24) * s->barrel_scale;
+    if (s->target_7C0)
+        s->target_7C0->scale = *(float *)(*(u8 **)(((u8 *)s->target_7C0) + 0x24) + 0x24) * s->barrel_scale;
+    if (s->child_7C8)
+        s->child_7C8->scale = *(float *)(*(u8 **)(((u8 *)s->child_7C8) + 0x24) + 0x24) * s->barrel_scale;
+    if (s->child_7C4)
+        s->child_7C4->scale = *(float *)(*(u8 **)(((u8 *)s->child_7C4) + 0x24) + 0x24) * s->barrel_scale;
 }

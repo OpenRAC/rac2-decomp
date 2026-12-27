@@ -1,39 +1,40 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "game/camera.h"
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 
 /* Moves the camera to a new place and turning, then starts a blend or hold that lasts the given time. */
 void SetCamera5Pose(VecQuad *position, VecQuad *rotation, int mode, int duration, int flags) {
     VecQuad pos, rot, oldpos, oldrot;
-    char *camera = cam_find_record(5);
+    Camera *camera = cam_find_record(5);
     char *state, *transition, *statepos, *staterot;
     qcopy(&pos, position);
     qcopy(&rot, rotation);
-    qcopy(&oldpos, g_camera_eye_state);
-    qcopy(&oldrot, g_camera_eye_state + 0x10);
+    qcopy(&oldpos, g_camera.pos);
+    qcopy(&oldrot, g_camera.rot);
     cam_switch_active(camera);
-    state = *(char **)(camera + 0x70);
-    camera[0x7D] = 1;
+    state = camera->state_buf;
+    camera->handoff_state = 1;
     transition = state + 0xE0;
     statepos = state + 0x80;
-    qcopy(camera + 0x30, &pos);
-    qcopy(g_camera_eye_state, &pos);
-    qcopy(camera + 0x40, &rot);
+    qcopy((char *)camera->pos, &pos);
+    qcopy((char *)g_camera.pos, &pos);
+    qcopy((char *)camera->type_data, &rot);
     qcopy(statepos, &pos);
     staterot = state + 0x90;
     qcopy(staterot, &rot);
     *(int *)(transition + 0x40) = flags;
-    camera[0x88] = mode;
+    camera->mode = mode;
     switch (mode) {
     case 3:
         *(float *)(transition + 0x44) = 1.0f;
         *(int *)(transition + 0x48) = 0;
-        qcopy(camera + 0x30, &oldpos);
-        qcopy(camera + 0x40, &oldrot);
+        qcopy((char *)camera->pos, &oldpos);
+        qcopy((char *)camera->type_data, &oldrot);
         qcopy(state + 0x110, g_hero.motion.pos);
         cam_compute_direction_angles(state + 0xFC, &oldpos, g_hero.motion.pos);
         /* fall through */

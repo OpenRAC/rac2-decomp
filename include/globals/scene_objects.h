@@ -2,7 +2,7 @@
 #define GLOBALS_SCENE_OBJECTS_H
 #include "common.h"
 
-/* The record of g_scene_objects: Scene05 count objects. */
+/* The record of g_scene_playback_state_l05: Scene05 count objects. */
 typedef struct SceneObjects {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 mode;

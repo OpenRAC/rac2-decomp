@@ -6,10 +6,10 @@ extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern Vec4 g_effect_color_table __attribute__((sda));
-extern unsigned char *g_particle_color_ptr_b;
-extern unsigned char *g_particle_color_ptr_a;
-extern int g_frame_l20_counter[] __attribute__((sda));
+extern Vec4 g_zero_vector_l20 __attribute__((sda));
+extern unsigned char *g_part_tex_ground_effect_l20;
+extern unsigned char *g_part_tex_drifting_l20;
+extern int g_level_frame_count_l20[] __attribute__((sda));
 
 /* Throws glowing particles around the object and a few small ones along a line toward its target. (PAL version) */
 void EmitJitteredParticleTrail_pal(Moby *object) {
@@ -19,15 +19,15 @@ void EmitJitteredParticleTrail_pal(Moby *object) {
     int shade = math_random_int_below(255);
     int count;
     float size;
-    particle = part_spawn_gravity_fade(object->position, &g_effect_color_table, 2, 0x202080, shade, 64, 16,
+    particle = part_spawn_gravity_fade(object->position, &g_zero_vector_l20, 2, 0x202080, shade, 64, 16,
                             420000.0f, 420000.0f, 0.0f, 0);
     if (particle) {
-        particle->texture = *g_particle_color_ptr_b;
+        particle->texture = *g_part_tex_ground_effect_l20;
     }
-    particle = part_spawn_gravity_fade(object->position, &g_effect_color_table, 2, 0x202080, (shade + 128) % 255, 64, 16,
+    particle = part_spawn_gravity_fade(object->position, &g_zero_vector_l20, 2, 0x202080, (shade + 128) % 255, 64, 16,
                             420000.0f, 420000.0f, 0.0f, 0);
     if (particle) {
-        particle->texture = *g_particle_color_ptr_b;
+        particle->texture = *g_part_tex_ground_effect_l20;
     }
     FastVecSub(&delta, object->position, state);
     FastVecScale(&delta, &delta, 0.1f);
@@ -40,15 +40,15 @@ void EmitJitteredParticleTrail_pal(Moby *object) {
         jitter.f[0] = position.f[0] + math_random_signed_float_range(0.0f, 0.05f);
         jitter.f[1] = position.f[1] + math_random_signed_float_range(0.0f, 0.05f);
         jitter.f[2] = position.f[2] + math_random_signed_float_range(0.0f, 0.05f);
-        part_spawn_gravity_fade(&jitter, &g_effect_color_table, 12, 0x808080, shade, 32, 0,
+        part_spawn_gravity_fade(&jitter, &g_zero_vector_l20, 12, 0x808080, shade, 32, 0,
                       size * 210000.0f, size * 42000.0f, 0.0f, 0);
         FastVecAdd(&position, &position, &delta);
     } while (count >= 0);
-    if (g_frame_l20_counter[0] % 10 == 0) {
-        particle = part_spawn_gravity_fade(object->position, &g_effect_color_table, 25, 0x202080, 0, 32, 0,
+    if (g_level_frame_count_l20[0] % 10 == 0) {
+        particle = part_spawn_gravity_fade(object->position, &g_zero_vector_l20, 25, 0x202080, 0, 32, 0,
                                 2100.0f, 420000.0f, 0.0f, 0);
         if (particle) {
-            particle->texture = *g_particle_color_ptr_a;
+            particle->texture = *g_part_tex_drifting_l20;
         }
     }
 }

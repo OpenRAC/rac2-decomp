@@ -8,9 +8,9 @@
 
 typedef struct { float f[4]; } __attribute__((aligned(16))) V;
 extern DL00001b8c801 D_L00_001B8C80_1;
-extern char *g_camera_def_table;
+extern char *g_camera_defs_l00;
 extern int g_effects_volume[] __attribute__((sda));
-extern int g_hero_height_zone_active __attribute__((sda));
+extern int g_spherical_world_alt __attribute__((sda));
 extern float g_cam_aligned_speed_min __attribute__((sda));
 extern float g_zoom_fov_value_a __attribute__((sda));
 extern float g_zoom_fov_value_b __attribute__((sda));
@@ -36,7 +36,7 @@ void cam_aligned_update_from_input(Camera *camera) {
     V d;
     FirstPersonCameraState *state;
     float stick, turn, speed;
-    char *params = *(char **)(g_camera_def_table + camera->def_index * 0x20 + 0x1C);
+    char *params = *(char **)(g_camera_defs_l00 + camera->def_index * 0x20 + 0x1C);
     state = camera->state_buf;
     cam_build_aim_from_hero(camera);
     vec_scale_to_length(&up, g_hero.moby->rot_rows[2], 1.0f);
@@ -50,7 +50,7 @@ void cam_aligned_update_from_input(Camera *camera) {
     speed = g_cam_aligned_speed_min + (g_zoom_fov_value_a - g_cam_aligned_speed_min) * turn;
     state->yaw_input = turn = math_step_spring_damper_clamped(state->yaw_input, stick, g_zoom_fov_value_b, g_zoom_fov_value_c, g_zoom_fov_value_d, &state->yaw_vel);
     if (turn != 0.0f) math_apply_axis_rotation_to_quat(camera, camera, &up, speed * turn);
-    if (g_hero.motion.platform_carry[3] != 0.0f && g_hero.magnet_mode == 0 && g_hero_height_zone_active == 0)
+    if (g_hero.motion.platform_carry[3] != 0.0f && g_hero.magnet_mode == 0 && g_spherical_world_alt == 0)
         math_apply_axis_rotation_to_quat(camera, camera, &up, g_hero.motion.platform_carry[3]);
     stick = -g_pad_state.analog[3];
     if (stick == 0.0f) stick = -g_pad_state.analog[1];

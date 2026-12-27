@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/mini_nuke_projectile.h"
 #include "game/moby.h"
 #include "game/particles.h"
 
@@ -11,7 +12,7 @@
 char *mini_nuke_projectile_spawn(int shooter, VecQuad *position, VecQuad *velocity)
 {
     Moby *moby;
-    char *vars;
+    MiniNukeProjectileVars *vars;
     float spinSpeed;
     float lo;
     float hi;
@@ -30,12 +31,12 @@ char *mini_nuke_projectile_spawn(int shooter, VecQuad *position, VecQuad *veloci
         lo = PER_SEC(DEG(180));
         hi = PER_SEC(DEG(360));
         spinSpeed = math_random_float_range(lo, hi);
-        *(float *)(vars + 0x10) = spinSpeed;
+        vars->spin_10 = spinSpeed;
         spinSpeed = math_random_float_range(lo, hi);
-        *(float *)(vars + 0x14) = spinSpeed;
-        *(int *)(vars + 0x30) = shooter;
-        *(int *)(vars + 0x18) = 0;
-        *(int *)(vars + 0x34) = part_alloc_effect_slot(moby, 0, 1.0f, 1.0f, 1.0f);
+        vars->spin_14 = spinSpeed;
+        vars->shooter = shooter;
+        vars->unk_18 = 0;
+        vars->effect_slot = part_alloc_effect_slot(moby, 0, 1.0f, 1.0f, 1.0f);
         refresh_moby_spatial_bounds(moby);
     }
     return moby;

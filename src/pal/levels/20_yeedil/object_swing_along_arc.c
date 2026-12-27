@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -13,7 +14,7 @@
 
 extern float g_swing_turn_speed __attribute__((sda));
 extern float g_swing_spin_speed __attribute__((sda));
-extern char *g_linked_moby_table __attribute__((nosda));
+extern Cuboid *g_cuboids_l20 __attribute__((nosda));
 
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
 
@@ -26,7 +27,7 @@ void object_swing_along_arc_pal(Moby *obj) {
     float target;
     float angle_diff;
 
-    entry = (char *)((state->home_cuboid << 7) + (unsigned int)g_linked_moby_table);
+    entry = (char *)((state->home_cuboid << 7) + (unsigned int)(u8 *)g_cuboids_l20);
     turn = g_swing_turn_speed * PAL_ACCEL(PER_SEC_SQ(1));
     spin = g_swing_spin_speed * PAL_SPEED(PER_SEC(1));
     target = FLD(entry, float, 0x78);
@@ -50,5 +51,5 @@ void object_swing_along_arc_pal(Moby *obj) {
     }
     vec_store_helper((u8 *)obj + 0x10);
     obj->position[0] = state->turn_speed;
-    transform_vector((u8 *)obj + 0x10, (u8 *)obj + 0x10, g_linked_moby_table + (state->home_cuboid << 7));
+    transform_vector((u8 *)obj + 0x10, (u8 *)obj + 0x10, &g_cuboids_l20[state->home_cuboid]);
 }

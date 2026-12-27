@@ -8,7 +8,6 @@
 
 extern PoolEffectSlots g_pool_effect_slots[3];
 extern char g_emitter_origin[] MACRO_ADDR;
-extern int g_slot_play_counters[] MACRO_ADDR;
 
 /* Fills the first free effect slot for owner: random angles, speeds and amplitudes, a timer
  * of duration frames, and the object's position as the start (offset when it has a record). */

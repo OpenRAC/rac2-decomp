@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 /* moby_spawn_shot_effect_pal, the PAL copy of moby_spawn_shot_effect: the same C, where expr 0.016666668f becomes 0.020000001f. */
+#include "moby_classes.h"
 #include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,7 +17,7 @@ extern float g_shot_effect_end __attribute__((sda));
 /* Creates a flying shot effect (class 4090) with its speed, lifetime and colors (PAL: 50 Hz speed). */
 char *moby_spawn_shot_effect_pal(char *owner, void *pos, void *dir, int color1, int color2, int orient, int kind, int value, float scale)
 {
-    Moby *moby = CreateMoby(0xFFA);
+    Moby *moby = CreateMoby(MOBY_CLASS_FELTZIN_PROJECTILE);
     float up[4];
     FeltzinProjectileVars *state;
     float speed;

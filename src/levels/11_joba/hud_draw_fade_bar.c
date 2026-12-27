@@ -33,7 +33,7 @@ void hud_draw_fade_bar(Moby *moby) {
     s32 barY;
     s32 barHeight;
     s32 margin;
-    short *screen;
+    ScreenAdjustOffsets *screen;
 
     color = g_fade_bar_color_a;
     state->bar_y -= g_fade_bar_height_step;
@@ -51,8 +51,8 @@ void hud_draw_fade_bar(Moby *moby) {
     for (i = 0; i < g_fade_bar_count; i++)
         AppendScreenRectPacket(0, 0, g_screen_adjust_offsets.width, g_screen_adjust_offsets.height, color, 0);
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
-    screen = (short *)&g_screen_adjust_offsets;
-    AppendScreenRectPacket(0, 0, screen[0xA8], (s16)state->bar_y, g_fade_bar_packet_arg, 0);
+    screen = &g_screen_adjust_offsets;
+    AppendScreenRectPacket(0, 0, screen->width, (s16)state->bar_y, g_fade_bar_packet_arg, 0);
     texId = GetEffectTextureDescriptor(0x10);
     color = g_fade_bar_color_b;
     {
@@ -63,9 +63,9 @@ void hud_draw_fade_bar(Moby *moby) {
     }
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
     barY = (s16)state->bar_y;
-    barHeight = screen[0xA9] - barY;
+    barHeight = screen->height - barY;
     if (g_fade_bar_max_height < barHeight)
         barHeight = g_fade_bar_max_height;
     margin = g_fade_bar_margin;
-    DrawTexturedQuad(-margin, barY - (barHeight >> 1), screen[0xA8] + margin * 2, barHeight, 0, 0, 0x20, 0x20, color, texId);
+    DrawTexturedQuad(-margin, barY - (barHeight >> 1), screen->width + margin * 2, barHeight, 0, 0, 0x20, 0x20, color, texId);
 }

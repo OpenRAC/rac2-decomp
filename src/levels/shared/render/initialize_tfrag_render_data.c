@@ -3,8 +3,8 @@
 /* Adapted from RAC1 src/game/loaders.c, initialize_tfrag_render_data. */
 
 extern int g_tfrag_count __attribute__((section(".sdata")));
-extern float g_tfrag_scale __attribute__((section(".sdata")));
-extern float g_tfrag_scale_params[];
+extern float g_tfrag_scale_l00 __attribute__((section(".sdata")));
+extern float g_tfrag_scale_params_l00[];
 extern int g_tfrag_header_word __attribute__((nosda));
 extern unsigned char *g_tfrag_render_data __attribute__((section(".sdata")));
 extern int g_vram_clut_third __attribute__((section(".sdata")));
@@ -41,11 +41,11 @@ void initialize_tfrag_render_data(TfragRenderHeader *hdr, char *textures) {
 
     g_tfrag_count = hdr->x4;
     scale = *(float *)((char *)hdr + 8);
-    g_tfrag_scale = scale;
+    g_tfrag_scale_l00 = scale;
     g_tfrag_header_word = *(int *)((char *)hdr + 0xC);
-    g_tfrag_scale_params[0] = scale * 6.0f;
-    g_tfrag_scale_params[1] = scale * 4.0f;
-    g_tfrag_scale_params[2] = scale + scale;
+    g_tfrag_scale_params_l00[0] = scale * 6.0f;
+    g_tfrag_scale_params_l00[1] = scale * 4.0f;
+    g_tfrag_scale_params_l00[2] = scale + scale;
     SetTfragDists();
     base = (char *)hdr + *(int *)hdr;
     g_tfrag_render_data = base;

@@ -17,7 +17,7 @@
 
 /* The table pointer, read with retail's absolute macro load at each use
    (docs/build/compiler-notes.md, incomplete sda array read as element 0). */
-extern SwampPatrolPositions *g_swamp_patrol_positions[] __attribute__((sda));
+extern SwampPatrolPositions *g_cuboids_l01[] __attribute__((sda));
 extern float g_swamp_monster_arena_turn_angle __attribute__((sda));
 
 /* Moves the Swamp Monster II around the arena centre towards its target, and returns its distance to the target. */
@@ -29,12 +29,12 @@ float swamp_monster_move_around_arena(Moby *moby)
     if (vars->aim.found == 1) {
         distance = vec_distance_xy(moby->position, vars->aim.moby->position);
         angle = fast_arc_tan(
-            moby->position[0] - g_swamp_patrol_positions[0][vars->patrol_index].position[0],
-            moby->position[1] - g_swamp_patrol_positions[0][vars->patrol_index].position[1]);
+            moby->position[0] - g_cuboids_l01[0][vars->patrol_index].position[0],
+            moby->position[1] - g_cuboids_l01[0][vars->patrol_index].position[1]);
         delta = fast_subtract_rotations(
             fast_arc_tan(
-                vars->aim.moby->position[0] - g_swamp_patrol_positions[0][vars->patrol_index].position[0],
-                vars->aim.moby->position[1] - g_swamp_patrol_positions[0][vars->patrol_index].position[1]),
+                vars->aim.moby->position[0] - g_cuboids_l01[0][vars->patrol_index].position[0],
+                vars->aim.moby->position[1] - g_cuboids_l01[0][vars->patrol_index].position[1]),
             angle);
         magnitude = math_fabs(delta);
         if (distance > vars->near_distance) {
@@ -45,7 +45,7 @@ float swamp_monster_move_around_arena(Moby *moby)
             } else {
                 delta = delta / magnitude;
                 delta = delta * DEG(5);
-                qcopy(vars->target, g_swamp_patrol_positions[0][vars->patrol_index].position);
+                qcopy(vars->target, g_cuboids_l01[0][vars->patrol_index].position);
                 vars->target[0] += FastCos(FastAddRotations(angle, delta)) * 38.0f;
                 vars->target[1] += FastSin(FastAddRotations(angle, delta)) * 38.0f;
             }

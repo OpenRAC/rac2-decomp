@@ -13,7 +13,7 @@ extern float D_L02_001B2020_1[8] __attribute__((sda));
 extern float g_breakable_piece_size_min __attribute__((sda));
 extern float D_L02_001B2040_1[4] __attribute__((sda));
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
-extern char *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, float, float, int);
+extern Moby *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, float, float, int);
 extern void part_spawn_glow_fade_effects_pal(char *, char *, float, int, int, char *, float, int, int, float, float);
 extern void part_throw_spark_burst_pal(u8 *, float, float);
 

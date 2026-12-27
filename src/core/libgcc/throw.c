@@ -84,7 +84,7 @@ label:
 
   /* Now go!  */
 
-  __builtin_eh_return ((void *)eh,
+  __builtin_eh_return (eh,
 		       udata->cfa - my_udata->cfa,
 		       handler);
 

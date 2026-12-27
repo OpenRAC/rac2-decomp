@@ -47,7 +47,7 @@ void text_format_numbers_in_string_pal(char *out, char *src, int *nums)
                 arg_index = read[1] - '0';
                 read += 3;
             }
-            text_format_number_separators((char *)number_text, values[arg_index], g_pal_region_mode);
+            text_format_number_separators(number_text, values[arg_index], g_pal_region_mode);
             len = 0;
             if (*number_text != 0) {
                 while (number_text[len] != 0 && len < 32) {

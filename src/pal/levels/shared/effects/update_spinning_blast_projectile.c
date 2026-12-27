@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -18,7 +19,7 @@ extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void part_spawn_two_flare_effects(void *);
-extern char g_hit_l12_result[];
+extern CollisionHit g_collision_hit_l12;
 extern float g_spin_rotation_degrees __attribute__((sda));
 
 /* Updates a spinning blast projectile: it flies, checks for hits, damages what it touches and blows up after 240 frames or on impact. */
@@ -38,8 +39,8 @@ void UpdateSpinningBlastProjectile_pal(Moby *object)
             make_hit_descriptor((char *)&local.move, (int)object, 3, state->damage, (Quad16 *)state);
             local.move.source_class = (u16)object->oclass;
             if (CollLine(object->position, &local.next, 0, object, &local.move) != 0 || coll_test_point(object->position, 0, object, 0.3f) != 0) {
-                if (*(char **)g_hit_l12_result != 0) {
-                    if (*(char **)g_hit_l12_result != state->owner) {
+                if ((char *)g_collision_hit_l12.moby != 0) {
+                    if ((char *)g_collision_hit_l12.moby != state->owner) {
                         qcopy(&local.direction, state);
                         FastVecScale(&local.direction, &local.direction, 1.5f);
                         ((float *)&local.direction)[2] = 1.0f;

@@ -4,21 +4,21 @@
 #include "structs/weapon_row.h"
 #include "structs/vendor.h"
 
-extern VendorState g_level_vendor_state;
+extern VendorState g_vendor_menu_state_l00;
 #define MODEL ((u8 *)&D_L00_0022F7C0)
 extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
-extern WeaponRow g_weapon_l00_table[];
+extern WeaponRow g_weapon_table_l00[];
 extern int g_player_bolts;
 extern int g_is_pal_video;
-extern float g_menu_slide_scale;
+extern float g_pal_aspect_scale_l00;
 #define SELECTED (MODEL + D_L00_0022F7C0.selected * 24)
 #define KIND (*(int *)(SELECTED+0x144))
-#define ENTRY (&g_weapon_l00_table[g_item_slot_to_record[*(int *)(SELECTED+0x140)]])
+#define ENTRY (&D_L00_00262570[g_item_slot_to_record[*(int *)(SELECTED+0x140)]])
 #define CAPPED (g_item_ammo_counts[*(int *)(SELECTED+0x140)] >= ENTRY->max_ammo)
 #define AFFORDABLE (g_player_bolts >= ENTRY->round_price)
 #define DRAW(X, ID) { \
-    int baseRow = (int)(g_menu_slide_scale * 164.0f + 0.5f); \
+    int baseRow = (int)(D_L00_001B25E0 * 164.0f + 0.5f); \
     int row = baseRow - 1; \
     if (!g_is_pal_video) row = baseRow; \
     text_draw_centered_medium((X), row, 0x80f0f0f0UL, (u8 *)GetLocalizedString((ID)), -1); \
@@ -27,7 +27,7 @@ extern float g_menu_slide_scale;
 /* Draws the buy and back prompts, showing buy only when the player can afford it and is not at the cap. */
 void shop_draw_purchase_action_prompts_us2(void)
 {
-    if (g_level_vendor_state.buy_step) {
+    if (g_vendor_menu_state_l00.buy_step) {
         if (KIND == 1 && CAPPED) {
             DRAW(420, 0x31B0);
         } else if (KIND == 1) {
@@ -55,8 +55,8 @@ void shop_draw_purchase_action_prompts_us2(void)
     } else {
         int stride = 24;
         u8 *kindBase = MODEL + 0x144;
-        if ((*(int *)(kindBase + g_level_vendor_state.selected * stride) == 0 && g_player_bolts >= GetSelectedShopItemPrice()) ||
-            (*(int *)(kindBase + g_level_vendor_state.selected * stride) == 1 && !CAPPED && AFFORDABLE)) {
+        if ((*(int *)(kindBase + g_vendor_menu_state_l00.selected * stride) == 0 && g_player_bolts >= GetSelectedShopItemPrice()) ||
+            (*(int *)(kindBase + g_vendor_menu_state_l00.selected * stride) == 1 && !CAPPED && AFFORDABLE)) {
             DRAW(80, 0x31B1);
         }
         DRAW(420, 0x2BE5);

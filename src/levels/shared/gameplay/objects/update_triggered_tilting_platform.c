@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -14,13 +16,13 @@ extern CheckpointState g_level_l19_checkpoint;
 extern void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a,
     void *rotation_b);
 extern float math_move_angle_toward_target(float angle, float target, float factor);
-extern u8 *g_moby_l19_array __attribute__((sda));
-extern u8 *g_linked_object_table;
+extern Moby *g_moby_pool_start_l19 __attribute__((sda));
+extern Cuboid *g_cuboids_l19;
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern u8 g_moby_group_flags[], g_moby_nibble_table[];
 #define D_L19_0021EE94 D_L19_0021EA30.mobys.gone
-extern int g_hero_l19_attached_flag NOT_SDA;
+extern CameraSystem g_camera_l19 NOT_SDA;
 extern float g_platform_sound_gain __attribute__((sda));
 extern float g_platform_vec_a_x __attribute__((sda));
 extern float g_platform_vec_a_y __attribute__((sda));
@@ -74,7 +76,7 @@ void UpdateTriggeredTiltingPlatform(PlatformActor *actor)
 {
     PlatformState *state = actor->vars;
     Vec4 old_position, old_rotation, temp, origin, point, camera_out;
-    u8 *saved_player;
+    Moby *saved_player;
     unsigned int saved_mode;
     unsigned int id;
     int index;
@@ -110,8 +112,8 @@ void UpdateTriggeredTiltingPlatform(PlatformActor *actor)
 active:
         if (actor->gateId != 0xff && state->gate)
             ADVANCE_GATE();
-        qcopy_nc(&actor->position, g_linked_object_table + state->destination * 0x80 + 0x30);
-        qcopy_nc(&actor->rotation, g_linked_object_table + state->destination * 0x80 + 0x70);
+        qcopy_nc(&actor->position, g_cuboids_l19[state->destination].position);
+        qcopy_nc(&actor->rotation, g_cuboids_l19[state->destination].rotation);
         moby_set_state(actor, 4, -1);
         goto initialized;
 inactive_actor:
@@ -125,10 +127,10 @@ initialized:
         break;
     case 1:
         if (actor->triggered || flag_is_third_pending_set(actor) || state->trigger == -1 ||
-                (g_moby_l19_array[state->trigger * 0x100 + 0x20] == 0xfe) ||
-                (g_moby_l19_array[state->trigger * 0x100 + 0x20] == 0xfd)) {
+                (g_moby_pool_start_l19[state->trigger].state == 0xfe) ||
+                (g_moby_pool_start_l19[state->trigger].state == 0xfd)) {
             if (state->linkedActor != -1)
-                g_moby_l19_array[state->linkedActor * 0x100 + 0xbc] = 1;
+                g_moby_pool_start_l19[state->linkedActor].command = 1;
             if (actor->gateId != 0xff && state->gate) {
                 ADVANCE_GATE();
                 if (state->notify) moby_mark_table_entry_flagged(actor->gateId);
@@ -137,7 +139,7 @@ initialized:
         }
         if (!state->noExplosion && moby_get_hit(actor, 0x40000, 0)) {
             if (state->linkedActor != -1)
-                g_moby_l19_array[state->linkedActor * 0x100 + 0xbc] = 1;
+                g_moby_pool_start_l19[state->linkedActor].command = 1;
             FastVecAdd(&temp, &actor->right, &actor->up);
             vec_scale_to_length(&temp, &temp, 1.0f / 12.0f);
             FastVecAdd(&origin, &actor->position, &actor->up);
@@ -164,15 +166,15 @@ initialized:
         if (progress > 1.0f)
             state->progress = 1.0f;
         blend = (1.0f - FastCos(state->progress * PI)) * 0.5f;
-        FastVecSub(&temp, g_linked_object_table + state->destination * 0x80 + 0x30, &state->startPosition);
+        FastVecSub(&temp, g_cuboids_l19[state->destination].position, &state->startPosition);
         FastVecScale(&temp, &temp, blend);
         old_z = actor->position.f[2];
         FastVecAdd(&actor->position, &state->startPosition, &temp);
         state->height = actor->position.f[2];
         actor->position.f[2] = old_z;
-        actor->rotation.f[2] = math_move_angle_toward_target(state->startRotation.f[2], *(float *)((u8 *)(g_linked_object_table + state->destination * 0x80) + 0x78), blend);
-        actor->rotation.f[1] = math_move_angle_toward_target(state->startRotation.f[1], *(float *)((u8 *)(g_linked_object_table + state->destination * 0x80) + 0x74), blend);
-        actor->rotation.f[0] = math_move_angle_toward_target(state->startRotation.f[0], *(float *)((u8 *)(g_linked_object_table + state->destination * 0x80) + 0x70), blend);
+        actor->rotation.f[2] = math_move_angle_toward_target(state->startRotation.f[2], g_cuboids_l19[state->destination].rotation[2], blend);
+        actor->rotation.f[1] = math_move_angle_toward_target(state->startRotation.f[1], g_cuboids_l19[state->destination].rotation[1], blend);
+        actor->rotation.f[0] = math_move_angle_toward_target(state->startRotation.f[0], g_cuboids_l19[state->destination].rotation[0], blend);
         if (state->progress >= 1.0f) {
             moby_set_state(actor, 3, -1);
             goto finish_transition;
@@ -180,9 +182,9 @@ initialized:
         break;
     case 3:
 finish_transition:
-        if (state->linkedActor == -1 || !g_moby_l19_array[state->linkedActor * 0x100 + 0xbc]) {
+        if (state->linkedActor == -1 || !g_moby_pool_start_l19[state->linkedActor].command) {
             if (state->playerOnly) {
-                g_hero_l19_attached_flag = 0;
+                g_camera_l19.in_water = 0;
                 hero_detach_from_object(0);
             }
             if (state->notify) {
@@ -211,7 +213,7 @@ finish_transition:
     state->velocity = (state->velocity + (height - actor->position.f[2]) * 0.005f) * 0.98f;
     actor->position.f[2] += state->velocity;
     if (actor->state) {
-        if ((!g_hero.air_frames && g_hero.ground_moby == (u8 *)actor) || (g_hero.ledge_found && g_hero.ledge_moby == (u8 *)actor)) {
+        if ((!g_hero.air_frames && g_hero.ground_moby == actor) || (g_hero.ledge_found && g_hero.ledge_moby == actor)) {
             if (!state->carryingPlayer)
                 state->velocity -= 1.0f / 60.0f;
             state->carryingPlayer = 1;

@@ -151,11 +151,11 @@ typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_sound_screen_text_pair;
 extern char g_str_sound_screen_format[];
 extern void bar_draw(void *);
-extern char g_str_toggle_menu_format[];
+extern char g_str_menu_option_format_l00[];
 extern void prompt_bar_draw_us2(void *);
 extern int sprintf(char *, const char *, ...);
-extern SolTextPair g_toggle_menu_text_pair;
-extern char g_str_toggle_menu_format[];
+extern SolTextPair g_on_off_text_ids_l00;
+extern char g_str_menu_option_format_l00[];
 extern void prompt_bar_draw_us2(void *);
 extern int sprintf(char *, const char *, ...);
 
@@ -181,7 +181,7 @@ void sound_screen_draw_us2(UiSoundScreen *object)
     text_draw_right_aligned_medium(0x100, 0xBE, color, buffer, -1);
     bar_draw(&object->second_bar);
     color = object->selected == 2 ? (int)0x80D0D0D0 : 0x70808080;
-    format2 = g_str_toggle_menu_format;
+    format2 = g_str_menu_option_format_l00;
     last = GetLocalizedString(0x2DA7);
     second = GetLocalizedString(pair.ids[*(int *)0x1A7BA0 != 0]);
     sprintf(buffer, format2, last, second);
@@ -233,8 +233,8 @@ void subtitles_screen_draw_us2(UiToggleScreen *object)
     int color;
     prompt_bar_draw_us2(&object->prompts);
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
-    pair = g_toggle_menu_text_pair;
-    format = g_str_toggle_menu_format;
+    pair = g_on_off_text_ids_l00;
+    format = g_str_menu_option_format_l00;
     first = GetLocalizedString(0x2C2F);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x1A7B9E != 0]);
     sprintf(buffer, format, first, second);

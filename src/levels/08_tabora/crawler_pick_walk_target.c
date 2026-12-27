@@ -7,7 +7,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 extern char *g_path_segment_list;
-extern char *g_moby_array[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l08[] __attribute__((sda));
 
 /* Picks the next point the Spitting Dune Crawler wants to walk to, following its path or wandering around the hero. */
 void crawler_pick_walk_target(Moby *object)
@@ -29,7 +29,7 @@ void crawler_pick_walk_target(Moby *object)
                 {
                     float y = FastSin(math_random_float_range(-PI, PI)) * 3.0f;
                     int handle = state->handle;
-                    char *entry = g_moby_array[0];
+                    char *entry = g_moby_pool_start_l08[0];
                     state->point[2] = 0;
                     state->point[1] = y;
                     FastVecAdd(target, target, entry + (handle << 8) + 0x10);

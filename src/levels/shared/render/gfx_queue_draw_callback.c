@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -77,9 +79,9 @@ extern void *SpawnJointFollowParticle(void *, float, int, int, int);
 extern void refresh_moby_spatial_bounds(void *);
 
 
-extern f32 g_saved_hold_float;
+extern f32 g_fov_tangent_l08;
 
-extern int r1_D_0015F564_002F2D10 MACRO_ADDR;
+extern int fourth_draw_callback_count MACRO_ADDR;
 
  /* GetEffectTex(int, int) */
 
@@ -91,9 +93,9 @@ extern int r1_D_0015F564_002F2D10 MACRO_ADDR;
  */
 typedef void (*DrawCallback_r002F2D10)(void *);
 
-extern DrawCallback_r002F2D10 r1_D_0018DC40_002F2D10[];
+extern DrawCallback_r002F2D10 fourth_draw_callback_funcs[];
 
-extern void *r1_D_0018DD40_002F2D10[];
+extern void *fourth_draw_callback_args[];
 
 /* Functions that draw something in this frame, in four lists for four moments of it. */
 typedef void (*DrawCallback)(void *);
@@ -102,18 +104,18 @@ typedef void (*DrawCallback)(void *);
 /* Adds a drawing callback and its argument to a list of up to 64 pending draw jobs. */
 /* rac1-decomp src/game/render/draw.c: AddDrawCallback() */
 void gfx_queue_draw_callback(DrawCallback fn, void *arg) {
-    int count = r1_D_0015F564_002F2D10;
+    int count = fourth_draw_callback_count;
     if (count < DRAW_CALLBACKS) {
-        r1_D_0018DC40_002F2D10[count] = fn;
-        r1_D_0018DD40_002F2D10[count] = arg;
-        r1_D_0015F564_002F2D10 = count + 1;
+        fourth_draw_callback_funcs[count] = fn;
+        fourth_draw_callback_args[count] = arg;
+        fourth_draw_callback_count = count + 1;
     }
 }
 
 extern int text_measure_width_first_font(u8 *, int, float);
 extern u64 GetEffectTextureDescriptor(int);
 extern void FontPrintScaled(float, float, u64, u8 *, int, float, u64, u8 *);
-extern u8 g_font_print_data[];
+extern u8 g_font_glyphs_small_l08[];
 
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
  * the text is drawn with font texture 1. FontPrintScaled is declared with its
@@ -126,26 +128,26 @@ void DrawCenteredScaledText(int x, int y, u64 color, u8 *text, int length, float
     fx = x - (text_measure_width_first_font(text, length, scale) >> 1);
     fy = y;
     texture = GetEffectTextureDescriptor(1);
-    FontPrintScaled(fx, fy, color, text, length, scale, texture, g_font_print_data);
+    FontPrintScaled(fx, fy, color, text, length, scale, texture, g_font_glyphs_small_l08);
 }
 
 /* Sets the saved float to 0.62 and runs the update that uses it. */
 void hero_set_saved_float_and_update(void) {
-    g_saved_hold_float = 0.62f;
+    g_fov_tangent_l08 = 0.62f;
     UpdateViewContext();
 }
 
 extern void gfx_send_gs_register_packet();
 extern void load_copy_header_relocate_pointers();
 extern u8 g_screen_update_index;
-extern s32 g_screen_update_headers[];
-extern s32 g_screen_update_param;
+extern s32 g_moby_classes_l08[];
+extern s32 g_load_base_pointer_l08;
 
 /* Runs three screen-related update steps in a row for the same value. */
 void gfx_run_screen_update_steps(s32 value) {
     LoadPackSingleTexture(value);
     gfx_send_gs_register_packet(value);
-    load_copy_header_relocate_pointers(g_screen_update_headers[g_screen_update_index], g_screen_update_param);
+    load_copy_header_relocate_pointers(g_moby_classes_l08[g_screen_update_index], g_load_base_pointer_l08);
 }
 
 /* Raises a number to a whole-number power (at least 1). */
@@ -161,16 +163,16 @@ f32 IntegerPower(s32 power, f32 base) {
     return result;
 }
 
-extern u8 *g_moby_array __attribute__((sda));
-extern u8 *g_moby_array_end __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
+extern Moby *g_moby_pool_end_l08 __attribute__((sda));
 
 /* Counts the 0x100-byte records between the two pointers whose halfword at +0xAA equals A0
    and whose byte at +0x20 is neither 0xFE nor 0xFD. */
 s32 moby_count_of_class(s32 classId) {
-    u8 *moby = g_moby_array;
+    u8 *moby = g_moby_pool_start_l08;
     s32 count = 0;
 
-    for (; moby < g_moby_array_end; moby += 0x100) {
+    for (; moby < g_moby_pool_end_l08; moby += 0x100) {
         if (moby != 0 && ((Moby *)moby)->oclass == classId) {
             if (((Moby *)moby)->state != MOBY_FREE) {
                 if (((Moby *)moby)->state != MOBY_DELETED)
@@ -217,27 +219,27 @@ void moby_set_visibility_flags(void *moby_arg, s32 hide_mode, s32 active_mode, s
     }
 }
 
-extern u8 *g_moby_array __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern void moby_set_visibility_flags(void *, s32, s32, s32);
 
 /* Changes the flags of the object with the given index in the object list; does nothing for -1. */
 void moby_set_flags_by_index(s32 index, s32 hide_mode, s32 active_mode, s32 collision_mode) {
     if (index == -1)
         return;
-    moby_set_visibility_flags(g_moby_array + (index << 8), hide_mode, active_mode, collision_mode);
+    moby_set_visibility_flags(&g_moby_pool_start_l08[index], hide_mode, active_mode, collision_mode);
 }
 
 /* Runs moby_set_flags_by_index on every object named by entry a0 of the 0x1FB660 table: a u16
    list whose low 15 bits select the object and whose high bit ends the walk. The list
    pointer is read under two names (the guard keeps the fresh load, the walk needs a
    callee-saved register across the call). */
-extern u32 g_moby_l08_group_lists[];
+extern u32 g_moby_group_lists_l08[];
 
 /* Passes the three mode values to moby_set_flags_by_index for every moby in one of the level's
    group lists. A list holds 16-bit entries: the low 15 bits are the moby index and a set high
    bit marks the last one. A null list is skipped. */
 void moby_set_group_flags(s32 group_index, s32 hide_mode, s32 active_mode, s32 collision_mode) {
-    u16 *list = (u16 *)g_moby_l08_group_lists[group_index];
+    u16 *list = (u16 *)g_moby_group_lists_l08[group_index];
 
     if (list != 0) {
         u16 *entry = list;
@@ -264,7 +266,7 @@ void vec_resolve_direction(u8 *input, f32 *out_angle, f32 *out_scale_a, f32 *out
     *out_scale_b = *out_scale_b * vec[2];
 }
 
-extern char *moby_get_target_info(void *);
+extern TargetInfo *moby_get_target_info(void *);
 typedef struct LaunchState {
     float direction[4];
     char gap10[8];
@@ -284,7 +286,7 @@ typedef struct LaunchState {
 /* Sets up a launched object: places it on a circle around its owner, starts its timer and plays the launch animation. */
 void moby_init_launched_object(Moby *moby, LaunchState *launch, int animation, int flags, int frames, float angle)
 {
-    int effect;
+    TargetInfo *effect;
     int active;
     launch->direction[0] = FastCos(angle) * launch->radius;
     launch->direction[1] = FastSin(angle) * launch->radius;
@@ -301,7 +303,7 @@ void moby_init_launched_object(Moby *moby, LaunchState *launch, int animation, i
         launch->active = active;
     }
     effect = moby_get_target_info(moby);
-    if (effect && *(float *)effect == 0.0f) {
+    if (effect && effect->health == 0.0f) {
         launch->flags |= 0x20;
         moby->collision = 0;
     }
@@ -434,7 +436,7 @@ void thrown_l08_projectile_update(Moby *moby) {
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd(&frame.velocity, &frame.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
@@ -493,7 +495,7 @@ void bouncing_l08_projectile_update(Moby *moby) {
                 if (((int)model->update) != g_bouncing_l08_ignored_update_func || model->oclass == 0x336) {
                     moby->command = 1;
                     {
-                        void *source = &g_bouncing_l08_coll_result.point;
+                        Vec4 *source = &g_bouncing_l08_coll_result.point;
                         void *dest = moby->position;
                         qcopy(dest, source);
                     }
@@ -513,7 +515,7 @@ void bouncing_l08_projectile_update(Moby *moby) {
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd(&frame.velocity, &frame.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
@@ -532,7 +534,7 @@ MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifet
 {
     float pos_copy[4] __attribute__((aligned(16)));
     float dir_copy[4] __attribute__((aligned(16)));
-    MobyView *moby;
+    Moby *moby;
     Bolt *pvars;
     int trail_lifetime;
     float *pos_ptr = pos_copy;
@@ -540,34 +542,34 @@ MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifet
 
     vec_copy(pos_copy, pos);
     vec_copy(dir_copy, dir);
-    moby = CreateMoby(0x4EA /* moby class 1258 */);
+    moby = CreateMoby(MOBY_CLASS_TURRET_SHOT);
     if (moby) {
         pvars = moby->pvars;
         pvars->owner = owner;
-        moby->rot_x = 0;
+        *(int *)moby->rot = 0;
         moby->scale *= 4.0f;
-        moby->b30 = 0xFF;
-        moby->h32 = 0xFF;
-        moby->b31 = 1;
-        moby->rot_y = -fast_arc_tan(vec_length_xy(dir_ptr), dir_ptr[2]);
-        moby->rot_z = fast_arc_tan(dir_copy[0], dir_ptr[1]);
-        qcopy(moby->pos, pos_ptr);
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
+        moby->rot[1] = -fast_arc_tan(vec_length_xy(dir_ptr), dir_ptr[2]);
+        moby->rot[2] = fast_arc_tan(dir_copy[0], dir_ptr[1]);
+        qcopy(moby->position, pos_ptr);
         qcopy(pvars->velocity, dir_ptr);
         pvars->f10 = math_random_float_range(-PER_SEC(DEG(90)), PER_SEC(DEG(90)));
         pvars->f14 = 0;
         pvars->frames_left = lifetime;
         pvars->lifetime_frames = lifetime;
-        pvars->hero_distance = fast_vec_dist(moby->pos, g_hero.motion.pos);
+        pvars->hero_distance = fast_vec_dist(moby->position, g_hero.motion.pos);
         pvars->was_approaching = 0;
         pvars->flyby_sound_played = 0;
         trail_lifetime = lifetime * 5 / 4;
         moby->flags |= 0x200;
-        moby->b23 = 0x40;
+        moby->alpha = 0x40;
         SpawnJointFollowParticle(moby, 400000.0f, 0x2F7F4F4F, trail_lifetime, -1);
         SpawnJointFollowParticle(moby, 160000.0f, 0x4F7F7F7F, trail_lifetime, -1);
         refresh_moby_spatial_bounds(moby);
     }
-    return moby;
+    return (MobyView *)moby;
 }
 
 extern Vec4 g_bolt_effect_bounds_center, g_bolt_effect_hit_point, g_bolt_effect_hit_normal;
@@ -581,7 +583,7 @@ void bolt_effect_update(Moby *moby) {
     Bolt *state = moby->pvars;
     float distance = fast_vec_dist(moby->position, g_hero.motion.pos);
     qcopy(&frame.old, moby->position);
-    FastVecAdd(moby->position, moby->position, (char *)state);
+    FastVecAdd(moby->position, moby->position, state);
     if (!state->flyby_sound_played && state->was_approaching && state->hero_distance < distance && distance < 3.0f) {
         PlayMobySound(0, 0, moby);
         state->flyby_sound_played = 1;
@@ -628,7 +630,7 @@ destroy:
             frame.velocity.q = frame.random.q;
             reflect_vector(&frame.random, state, &g_bolt_effect_hit_normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, FastVecLength(&frame.random) * 0.5f);
-            FastVecAdd((char *)&frame.velocity, (char *)&frame.random, (char *)&frame.velocity);
+            FastVecAdd(&frame.velocity, &frame.random, &frame.velocity);
             vec_scale_to_length(&frame.velocity, &frame.velocity, math_random_float_range(PER_SEC(3), PER_SEC(6)));
             part_spawn_velocity_particle(moby->position, &frame.velocity, 0x7F2F4F6F, math_random_int_range(10, 15), 60000.0f);
         }

@@ -1,18 +1,12 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "game/gameplay.h"
 #include "structs/pad.h"
 #include "structs/usage_stat.h"
 
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern char g_menu_system[];
-typedef struct {
-    char pad[0x1d4];
-    unsigned short count;
-    unsigned short unused;
-    unsigned int maximum;
-    unsigned int levels;
-} Statistics;
+extern MenuSystem g_menu_system;
 extern UsageStat g_progress_statistics[];
 extern int resident_update_camera_screen_input(int);
 
@@ -22,16 +16,16 @@ int camera_page_update_us2(void)
     int result = 0;
     unsigned int flags = g_pad_state.pressed_unmasked;
     if (flags & 0x10) {
-        char *root;
+        MenuSystem *root;
         int value, status;
         if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
         if (g_frame_counter > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = g_frame_counter;
-        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1u << g_current_map_index)) | 0x80000000u;
-        root = g_menu_system;
-        value = *(int *)(*(char **)(root + 0x14) + 0xe0);
-        if (value != 0) *(int *)(root + 0x18) = value;
+        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
+        root = &g_menu_system;
+        value = *(int *)((char *)root->current + 0xe0);
+        if (value != 0) *(int *)&root->next = value;
         else {
-            switch (*(int *)(root + 0x134)) {
+            switch (root->close_locked) {
             case 0: status = -1; goto finish;
             default: break;
             }
@@ -43,7 +37,7 @@ finish:
     if (flags & 0x900) {
         if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
         if (g_frame_counter > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = g_frame_counter;
-        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
         result = 1;
     } else resident_update_camera_screen_input(flags);
     return result;

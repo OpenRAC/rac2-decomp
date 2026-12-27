@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,7 +18,7 @@ void joba_boss_pick_action_by_target(Moby *moby) {
     if (target != 0) {
         action = -1;
         if (target->oclass != MOBY_CLASS_ARACHNOID) {
-            if (target->oclass == 0xD4A /* moby class 3402 */) {
+            if (target->oclass == MOBY_CLASS_ROTOR_GROUP_STATE) {
                 JobaArenaVars *targetState = target->pvars;
                 if ((float)g_hero.health.hp <= 0.0f) {
                     action = math_random_int_below(3) + 0xC;

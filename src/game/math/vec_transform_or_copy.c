@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "game/moby.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -26,15 +27,15 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern s32 g_turret_target_moby;
-extern s8 g_default_effect_vector;
+extern Moby *g_turret_target_moby;
+extern s8 g_zero_vector;
 
 /* Copies a 4-float vector, passing it through the current transform when one is set. */
 void vec_transform_or_copy(void *dest, void *source) {
     s8 scratch[16];
-    s32 transform = g_turret_target_moby;
+    Moby *transform = g_turret_target_moby;
     if (transform != 0) {
-        moby_transform_point_and_rotation_by_parent((s32)g_hero.moby, transform, source, &g_default_effect_vector, dest, scratch);
+        moby_transform_point_and_rotation_by_parent((s32)g_hero.moby, (s32)transform, source, &g_zero_vector, dest, scratch);
         return;
     }
     vec_copy(dest, source);

@@ -42,7 +42,7 @@ Timer 1 of the EE measures the frame: 9,600 ticks are 1/60 of a second, 11,520 a
 from 0 to 2 when a frame took longer. In state 2 the game draws 30 pictures (PAL: 25) but updates twice for each of them,
 so it does not get slower. After four frames that would have been fast enough it goes back.
 
-`g_frame_time_used` has how much of the frame the last one took, 1 is all of it.
+`g_frame_time_scale_l00` has how much of the frame the last one took, 1 is all of it.
 
 ## Memory
 

@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/particle.h"
 
 /* part_spawn_dust_pairs_pal, the PAL copy of part_spawn_dust_pairs: the same C, where 1/60 becomes 0.02, the lifetime 60 becomes 50
    and the last particle argument is scaled by 1.44 (6/5 squared). */
 extern float g_dust_pair_scale_min __attribute__((sda)), g_dust_pair_scale_max __attribute__((sda));
 extern float g_dust_pair_speed_min __attribute__((sda)), g_dust_pair_speed_max __attribute__((sda)), g_dust_pair_rise_min __attribute__((sda)), g_dust_pair_rise_max __attribute__((sda)), g_dust_pair_gravity __attribute__((sda));
-extern float g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern int math_random_int_below(int), FloatToInt(float);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), vec_scale_to_length(void *, void *, float);
@@ -21,7 +22,7 @@ void part_spawn_dust_pairs_pal(float *pos, int count) {
     float scale;
     int i, sign;
     Particle *particle;
-    FastVecSub(dir, g_camera_l02_position, pos);
+    FastVecSub(dir, g_camera_l02.pos, pos);
     vec_scale_to_length(offset, dir, 0.3f);
     dir[2] = 0.0f;
     axis[0] = 0.0f; axis[1] = 0.0f; axis[2] = 1.0f; axis[3] = 1.0f;

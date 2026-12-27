@@ -13,8 +13,8 @@
 #include "game/math.h"
 
 extern int g_current_map_index;
-extern ShipItem g_ship_items_space[];
-extern int g_active_effect_moby __attribute__((sda));
+extern ShipItem g_ship_items_alt[];
+extern Moby *g_active_effect_moby __attribute__((sda));
 
 extern void space_pickup_draw_red_glow(char *);
 
@@ -26,28 +26,28 @@ void space_pickup_home_and_heal(Moby *object)
     float scale;
 
     if (g_active_effect_moby != 0) {
-        scale = fast_vec_dist((void *)(g_active_effect_moby + 0x10), object->position);
+        scale = fast_vec_dist((void *)g_active_effect_moby->position, object->position);
 
         if (g_current_map_index == LEVEL_YEEDIL) {
-            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state->velocity,
+            vec_spring_to_target(object->position, g_active_effect_moby->position, state->velocity,
                          PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (scale < 60.0f) {
-            float *p = object->pclass;
-            float v = p[9] * PER_SEC_SQ(80) * scale;
+            MobyClass *p = object->pclass;
+            float v = p->scale * PER_SEC_SQ(80) * scale;
 
             object->scale = v;
             {
-                float cap = p[9] * 0.3f;
+                float cap = p->scale * 0.3f;
 
                 if (v < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state->velocity,
+            vec_spring_to_target(object->position, g_active_effect_moby->position, state->velocity,
                          PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (scale < 0.5f) {
             int slot = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
-            int add = g_ship_items_space[slot].max_ammo;
+            int add = g_ship_items_alt[slot].max_ammo;
 
             if (math_random_int_below(4) != 0) {
                 thrown_object_update(GetLocalizedString(0x1283), -1);
@@ -56,9 +56,9 @@ void space_pickup_home_and_heal(Moby *object)
                 thrown_object_update(GetLocalizedString(0x1284), -1);
             }
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
-            g_ship_items_space[slot].ammo += add;
-            if (g_ship_items_space[slot].max_ammo < g_ship_items_space[slot].ammo)
-                g_ship_items_space[slot].ammo = g_ship_items_space[slot].max_ammo;
+            g_ship_items_alt[slot].ammo += add;
+            if (g_ship_items_alt[slot].max_ammo < g_ship_items_alt[slot].ammo)
+                g_ship_items_alt[slot].ammo = g_ship_items_alt[slot].max_ammo;
             DeleteMoby(object);
             return;
         }

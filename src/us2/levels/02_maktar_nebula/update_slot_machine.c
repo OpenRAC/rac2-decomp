@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/hit_info.h"
 #include "structs/impact.h"
 #include "game/moby.h"
@@ -21,7 +23,7 @@ typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
 extern GameFlagTable g_game_flag_table;
 extern int g_slot_machine_prize_weights[] __attribute__((sda));
 extern char g_str_slot_debug_a[], g_str_slot_debug_b[];
-extern char g_zero_l02_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
 extern int g_hovering_object_count, g_player_bolts;
 extern void DrawScrollingTileBands(char *);
 extern void STUB_printf(char *, ...);
@@ -32,11 +34,6 @@ extern int coll_process_hit(void *, int, void *, void *, float);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void slot_machine_roll_result(void *);
 typedef struct { char pad[0xAA]; short class_id; } SlotActor;
-typedef struct {
-    char pad0[0x20]; float health; short count; char pad26[10];
-    float multiplier; char pad34[0x2C]; float reel[3];
-    char pad6c[0x38]; int destroyed;
-} SlotState;
 
 /* Updates the slot-machine actor. State 0 sets it up and rolls the three reel rates; 2 counts the
    spin (past the 36th, moving 40 of weight 1's share to weight 5) and waits for its animation; 3
@@ -53,20 +50,20 @@ void UpdateSlotMachine_us2(Moby *actor) {
     int i, index;
     float *rate;
     float zero;
-    SlotState *setup = (SlotState *)state;
+    SlotVars *setup = state;
     if (actor->in_view) gfx_add_draw_callback_first(DrawScrollingTileBands, actor);
     switch (actor->state) {
     case 0:
     moby_set_state(actor, 1, -1);
-    setup->health = 3.0f;
-    setup->count = 3;
-    setup->multiplier = 1.0f;
+    setup->info.health = 3.0f;
+    setup->info.max_health = 3;
+    setup->info.aim_height = 1.0f;
     zero = 0.0f;
-    setup->destroyed = 0;
-    setup->reel[2] = zero;
-    setup->reel[1] = zero;
-    setup->reel[0] = zero;
-    rate = (float *)state->rates;
+    setup->has_started = 0;
+    setup->pos[2] = zero;
+    setup->pos[1] = zero;
+    setup->pos[0] = zero;
+    rate = state->rates;
     for (i = 2; i >= 0; i--) *rate++ = math_random_float_range(g_slot_effect_rate_range[0], g_slot_effect_rate_range[1]) * PER_SEC(1);
     if (math_random_int_below(2)) actor->flags |= MOBY_MIRRORED;
     else actor->flags &= ~MOBY_MIRRORED;
@@ -139,7 +136,7 @@ void UpdateSlotMachine_us2(Moby *actor) {
                 Moby *prize = moby_find_group_in_state_13(state->group);
                 if (prize) {
                     moby_compute_local_point(actor, prize_point, 0.5f, (float)i * 0.9f - 0.45f, 0.0f);
-                    moby_teleport_to_new_pose(prize, prize_point, g_zero_l02_vector);
+                    moby_teleport_to_new_pose(prize, prize_point, &g_zero_vector_l02);
                     prize->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - prize->position[0], g_hero.motion.pos[1] - prize->position[1]);
                 }
             }
@@ -153,10 +150,10 @@ void UpdateSlotMachine_us2(Moby *actor) {
     contact = moby_get_hit(actor, 0x10000, 0);
     if (!contact) return;
     other = contact->source;
-    if (other && other->oclass != 0 && other->oclass != 0x47 && contact->damage > 2.0f) {
+    if (other && other->oclass != MOBY_CLASS_RATCHET && other->oclass != MOBY_CLASS_WRENCH && contact->damage > 2.0f) {
         g_hovering_object_count--;
         moby_set_state(actor, 5, -1);
-    } else if (actor->state == 1 && other && other->oclass == 0x47 && g_player_bolts > 9) {
+    } else if (actor->state == 1 && other && other->oclass == MOBY_CLASS_WRENCH && g_player_bolts > 9) {
         g_player_bolts -= 10;
         slot_machine_roll_result(actor);
         moby_set_state(actor, 2, -1);

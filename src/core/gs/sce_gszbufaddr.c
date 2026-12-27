@@ -12,7 +12,7 @@ extern short sceGszbufaddr(short psm, short w, short h);
  * sceGszbufaddr-style size: fbw = (w + 63) / 64 pages across; fbh =
  * (h + 63) / 64 for a psm with bit 1 set, else (h + 31) / 32; returned as
  * a short, doubled unless the first 8 bytes of sceGsGetGParam()
- * (r1_func_00121D08) masked with 0x0000FFFF0000FFFF equal 1 (interlace mode
+ * (gfx_get_data_block_address) masked with 0x0000FFFF0000FFFF equal 1 (interlace mode
  * 1, field mode 0).
  *
  * The old decode's "clamps" are plain signed divisions by 64 and 32:
@@ -24,7 +24,7 @@ extern short sceGszbufaddr(short psm, short w, short h);
  */
 /* Works out how many memory pages a picture of the given format and size takes. */
 short sceGszbufaddr(short psm, short w, short h) {
-    unsigned long *g_param = r1_func_00121D08();
+    unsigned long *g_param = gfx_get_data_block_address();
     int fbw, fbh;
 
     fbw = (w + 63) / 64;
@@ -108,7 +108,7 @@ int sceGsSetDefDrawEnv(DrawEnv1 *draw, short psm, short w, short h,
     return 8;
 }
 
-extern char r1_D_00153178[];
+extern char gs_draw_env_dma_timeout_message[];
 
 
 /* Kicks a DMA transfer on the GIF channel (D2 at 0x1000A000), waiting
@@ -122,7 +122,7 @@ int gfx_start_gif_dma_transfer(void *packet) {
     i = 0;
     while (HW_REG(DMA_GIF_CONTROL) & DMA_BUSY) {
         if (i++ > GS_POLL_MAX) {
-            r1_func_0011A6C8(r1_D_00153178);
+            printf_to_deci2_console(gs_draw_env_dma_timeout_message);
             return -1;
         }
     }

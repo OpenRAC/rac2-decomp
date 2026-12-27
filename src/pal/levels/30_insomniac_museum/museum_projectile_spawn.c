@@ -1,18 +1,20 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/museum_projectile4586.h"
 #include "structs/moby.h"
 extern void *part_spawn_ground_effect(void *, int, int, float, float, int, int, void *, float, int);
 extern float g_projectile_spawn_scale __attribute__((sda));
-extern int g_spark_particle_texture_a __attribute__((sda)), g_spark_particle_texture_b __attribute__((sda));
-extern char g_particle_spawn_template[] __attribute__((sda)) NOT_SDA;
+extern int g_sign_sparkle_color_a_l30 __attribute__((sda)), g_sign_sparkle_color_b_l30 __attribute__((sda));
+extern Vec4 g_zero_vector_l30 __attribute__((sda)) NOT_SDA;
 
 /* Creates a museum projectile with the given velocity, owner and scale, turned to face its direction, with two spark effects at its start (PAL version). */
 char *museum_projectile_spawn_pal(Moby *owner, float *velocity, void *position, int type, float scale) {
-    Moby *projectile = CreateMoby(0x11EA);
+    Moby *projectile = CreateMoby(MOBY_CLASS_MUSEUM_PROJECTILE);
     MuseumProjectile4586Vars *vars;
     float angle, size;
     if (projectile) {
@@ -40,8 +42,8 @@ char *museum_projectile_spawn_pal(Moby *owner, float *velocity, void *position, 
         projectile->flags |= MOBY_OWN_MATRIX;
         vars->frames = 0;
         size = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(projectile->position, 12, g_spark_particle_texture_a, size * 0.3f, size, 0, 10, g_particle_spawn_template, 0.0f, 0);
-        part_spawn_ground_effect(projectile->position, 12, g_spark_particle_texture_b, size * 0.04f, size * 0.4f, 1, -10, g_particle_spawn_template, 0.0f, 0);
+        part_spawn_ground_effect(projectile->position, 12, g_sign_sparkle_color_a_l30, size * 0.3f, size, 0, 10, &g_zero_vector_l30, 0.0f, 0);
+        part_spawn_ground_effect(projectile->position, 12, g_sign_sparkle_color_b_l30, size * 0.04f, size * 0.4f, 1, -10, &g_zero_vector_l30, 0.0f, 0);
     }
     return projectile;
 }

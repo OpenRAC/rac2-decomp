@@ -12,7 +12,7 @@
    end in the calls, add_branch_dependences would tie the argument moves of moby_update_ground_contact and
    $a3 would be set last. moby_update_controller_velocity is passed the two scratch slots retail really sets. */
 
-extern int g_game_time __attribute__((sda));
+extern int g_level_frame_count __attribute__((sda));
 extern void coll_check_ground_object_touch(void *, void *);
 extern void moby_update_controller_velocity(void *, void *, void *, void *, void *, float);
 extern void coll_apply_velocity_and_resolve(void *, void *, void *, void *);
@@ -29,7 +29,7 @@ int moby_step_controller(Moby *self, void *target, float amount)
 
     if (data == 0)
         return 8;
-    if (g_game_time == data->last_frame)
+    if (g_level_frame_count == data->last_frame)
         return data->result;
     data->last_result = data->result;
     data->result = 0;
@@ -39,7 +39,7 @@ int moby_step_controller(Moby *self, void *target, float amount)
         VecQuad *src = (VecQuad *)self->position;
         work[0] = *src;
     }
-    if (g_game_time - data->last_frame >= 2 || data->last_frame == 0) {
+    if (g_level_frame_count - data->last_frame >= 2 || data->last_frame == 0) {
         coll_find_ground_below_object(self, data, 0.0f);
         data->anim_before_turn = 0xFF;
         data->inner_flags &= ~2;
@@ -47,7 +47,7 @@ int moby_step_controller(Moby *self, void *target, float amount)
         data->blocked_frames = 0;
         vec_clear_128(data->velocity);
     }
-    data->last_frame = g_game_time;
+    data->last_frame = g_level_frame_count;
     moby_update_controller_velocity(self, data, target, &work[1], &work[2], amount);
     coll_apply_velocity_and_resolve(self, data, work, &work[2]);
     moby_update_ground_contact(self, data, target, work);

@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 
-extern int g_moby_l14_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 
 /* Steps the owner's state block, then blends the two colours its state asks for. */
 void pulsing_tint_update_pal(Moby *moby)
@@ -25,7 +25,7 @@ void pulsing_tint_update_pal(Moby *moby)
         if (hero_is_current_selected_id(moby) != 0) {
             link_index = vars->moby_index;
             if (link_index != -1) {
-                moby_set_flag_bit(g_moby_l14_pool + (link_index << 8), 1);
+                moby_set_flag_bit(&g_moby_pool_start_l14[link_index], 1);
             }
             moby_set_state(moby, 1, -1);
         }

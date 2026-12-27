@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 
-extern CollisionHit g_collision_l02_result;
+extern CollisionHit g_collision_hit_l02;
 
 /* Tests a sphere around an object against the level. On a hit it records what was hit, the hit point and pushes the object out. Returns 1 for a hit, 0 for none. */
 int coll_check_sphere_hit(Moby *object, char *record) {
@@ -22,9 +22,9 @@ int coll_check_sphere_hit(Moby *object, char *record) {
     if (!coll_test_point(&position, *(int *)(record + 0x38) & 2, object, *(float *)record)) {
         result = 0;
     } else {
-        *(char **)(record + 0x84) = g_collision_l02_result.moby;
-        qcopy(record + 0x60, &g_collision_l02_result.point);
-        qcopy(&position, g_collision_l02_result.pushed.f);
+        *(char **)(record + 0x84) = g_collision_hit_l02.moby;
+        qcopy(record + 0x60, &g_collision_hit_l02.point);
+        qcopy(&position, g_collision_hit_l02.pushed.f);
         FastVecSub((float *)origin, (float *)&position, (float *)&offset);
         result = 1;
     }

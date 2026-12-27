@@ -58,6 +58,33 @@ A level is loaded by `LoadLevelData` and `LoadLevelChunkFromDisc`. The big part 
 ground of some levels has up to three chunks with their own sounds (`level_chunks`, `level_banks`), and
 [`load_scene_chunk.c`](../../src/levels/shared/system/load_scene_chunk.c) loads the next one while the hero walks.
 
+### The level file
+
+`LoadLevelData` reads the file with everything that is placed in a level: `LevelFile` in `include/structs/level_file.h`. It
+starts with a table with the offset of each part, 0 for none. The loader copies each part to the memory after the level and
+makes the tables of the game from it, in this order:
+
+| Part | What the loader makes from it |
+|---|---|
+| `settings` | background colour, fog, where the hero starts, the height below which the hero dies |
+| `directional_lights`, `environment_zones`, `environment_samples` | the lights, and which are used where |
+| `help_texts` | the texts of the chosen language |
+| `ties`, `tie_colors`, `tie_groups` | `g_tie_table` with a matrix for each, and the light on their corners |
+| `shrubs`, `shrub_groups` | `g_shrub_table`; a shrub gets lights from the average of its colours |
+| `cameras`, `sound_boxes` | `g_camera_defs_l00`, the sounds that belong to places |
+| `mobys` | the array of mobys. One that is not there now (`MobySpawnFlags`: its mission is done, or it was killed) is left out |
+| `var_table`, `var_data` | the pvars of the mobys, cameras and sound boxes |
+| `moby_links`, `var_pointers` | fixes in the pvars: the number of a moby in the file becomes its number now, an offset becomes an address |
+| `moby_groups`, `shared_vars` | lists of mobys, and data that several mobys use together |
+| `paths`, `rails` | the ways mobys go, and the rails to grind on |
+| `cuboids`, `spheres`, `cylinders`, `clip_volumes`, `circle_zones` | the shapes that pvars name by number |
+| `camera_collision_grid` | the collision for the camera |
+| `occlusion` | what can be seen from where. If the list does not fit the level, everything is always visible |
+| `areas` | parts of the level with the lists of what is in them |
+
+The names of the parts are from RAC1, whose file is the same but for four parts. The parts that nothing reads
+(`tie_classes`, `shrub_classes`, `moby_classes`) have their names from RAC1's order only.
+
 ## What changed since the first game
 
 | | First game | This game |

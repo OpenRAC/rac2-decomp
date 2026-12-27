@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/vector.h"
@@ -18,10 +19,9 @@ extern float g_fire_explosion_inner_scale __attribute__((sda)), g_fire_explosion
 extern int g_blue_explosion_flash_life __attribute__((sda));
 /* Keep the full vector size: sda selects symbolic address formation in cc1,
  * while the assembler keeps this 16 - byte object absolute under -G8. */
-extern float g_effect_direction_vec[4] __attribute__((sda));
-typedef struct Cam_00435CE8 Cam_00435CE8;
-extern CameraSystem g_camera_l05_state;
-extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
+extern Vec4 g_zero_vector_l05 __attribute__((sda));
+extern CameraSystem g_camera_l05;
+extern u8 *g_particle_texture_table_l05[] NOT_SDA;
 /* Integer and FP arguments retain their respective EE ABI bank order. */
 typedef struct BurstPayload {
     u8 pad00[4];
@@ -38,7 +38,7 @@ typedef struct BurstParticle {
     u8 pad0C[0x14];
     BurstPayload payload;
 } BurstParticle;
-extern u8 *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
 typedef struct BurstSettings {
     u8 pad00[0x14];
     float scale;
@@ -57,24 +57,24 @@ void part_spawn_blue_explosion_pal(Moby *object)
     {
         float inner, outer;
         int i;
-        u8 *effect;
+        Particle *effect;
         inner = g_fire_explosion_inner_scale * state->scale * 210000.0f;
         outer = g_fire_explosion_outer_scale * state->scale * 210000.0f;
-        effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, PAL_FRAMES(g_blue_explosion_flash_life), 0xF78E38,
+        effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l05, PAL_FRAMES(g_blue_explosion_flash_life), 0xF78E38,
             0, 100, 0, inner, outer, 0.0f, 0);
-        if (effect) effect[2] = g_part_tex_l05_by_type[92][0];
-        effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, PAL_FRAMES(g_blue_explosion_flash_life), 0xF76300,
+        if (effect) effect->texture = g_particle_texture_table_l05[92][0];
+        effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l05, PAL_FRAMES(g_blue_explosion_flash_life), 0xF76300,
             0, 100, 0, inner, outer, 0.0f, 0);
-        if (effect) effect[2] = g_part_tex_l05_by_type[92][0];
+        if (effect) effect->texture = g_particle_texture_table_l05[92][0];
         for (i = 0; i < 2; i++) {
-            effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, PAL_FRAMES(g_blue_explosion_flash_life),
+            effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l05, PAL_FRAMES(g_blue_explosion_flash_life),
                 0xF78E38, 0, 127, 0, inner, outer, 0.0f, 0);
-            if (effect) effect[2] = g_part_tex_l05_by_type[92][5];
+            if (effect) effect->texture = g_particle_texture_table_l05[92][5];
         }
         for (i = 0; i < 2; i++) {
-            effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, PAL_FRAMES(g_blue_explosion_flash_life),
+            effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l05, PAL_FRAMES(g_blue_explosion_flash_life),
                 0xF78E38, 0, 127, 0, inner, outer, 0.0f, 0);
-            if (effect) effect[2] = g_part_tex_l05_by_type[92][6];
+            if (effect) effect->texture = g_particle_texture_table_l05[92][6];
         }
     }
     {
@@ -84,7 +84,7 @@ void part_spawn_blue_explosion_pal(Moby *object)
              * for the later vertical component. */
             float size;
             int phase, lifetime;
-            u8 *effect;
+            Particle *effect;
             phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             lifetime = math_random_int_range(40, 50);
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -97,7 +97,7 @@ void part_spawn_blue_explosion_pal(Moby *object)
             phase *= 2;
             effect = part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0xFF2000, -phase, 48, 48,
                 size * 1260000.0f, state->scale * 4200.0f, 0.00584f, 0);
-            if (effect) effect[2] = g_part_tex_l05_by_type[53][0];
+            if (effect) effect->texture = g_particle_texture_table_l05[53][0];
         }
     }
     {
@@ -155,16 +155,16 @@ void part_spawn_blue_explosion_pal(Moby *object)
         vec_copy(position, velocity);
         part_spawn_shockwave_ring(object, object->position, position, 13, 255, 0, 0, 40, state->scale * 3.0f);
     }
-    SpawnExplosionEffects(object, g_effect_direction_vec, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1,
+    SpawnExplosionEffects(object, &g_zero_vector_l05, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1,
         state->scale * 20.0f, 0, 0, -1, 0, 0x810001);
     {
         int sign = 1, i;
         float angle;
-        angle = fast_arc_tan(g_camera_l05_state.pos[0] - object->position[0],
-            g_camera_l05_state.pos[1] - object->position[1]);
+        angle = fast_arc_tan(g_camera_l05.pos[0] - object->position[0],
+            g_camera_l05.pos[1] - object->position[1]);
         for (i = 0; i < state->count2C; i++) {
             float radius, roll, turn;
-            u8 *effect;
+            Particle *effect;
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
             sign = -sign;
             position[1] = object->position[1] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;

@@ -1,7 +1,9 @@
 /* Per-frame state machine for the L03/L14 moby with class switch 0x940/0x964 (states 1..22).
    Own unit: -G8 globals, the hazard-nop branch label and -malign-loops=2 for the store group. */
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/bot.h"
 #include "structs/hero.h"
@@ -20,10 +22,10 @@ typedef struct {
 extern u16 g_bot_voice_played_first[], g_bot_voice_played_second[], g_bot_voice_played_third[];
 extern u16 g_bot_flag_reset_first[], g_bot_state_id[], g_timed_effect_id[];
 extern int g_bot_voice_counter[];
-extern int g_frame_l03_counter MACRO_ADDR;
-extern u8 *g_moby_record_base MACRO_ADDR;
-extern u8 *g_moby_record_end MACRO_ADDR;
-extern u8 *g_collision_hit_result[];
+extern int g_level_frame_count_l03 MACRO_ADDR;
+extern Moby *g_moby_pool_start_l03 MACRO_ADDR;
+extern u8 *g_moby_pool_end_l03 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l03;
 extern float g_bot_move_speed __attribute__((sda));
 extern float g_bot_chase_distance __attribute__((sda));
 extern float g_bot_speed_limit_a __attribute__((sda));
@@ -118,10 +120,10 @@ void bot_update(Moby *object)
                 case MOBY_CLASS_BRIDGEBOT:
                     if (g_bot_voice_played_first[0] == 0) subtitle_request_voice_line(0x9CF, 0x26);
                     break;
-                case 0x93C /* moby class 2364 */:
+                case MOBY_CLASS_BOT:
                     if (g_bot_voice_played_second[0] == 0) subtitle_request_voice_line(0x9D1, 0x28);
                     break;
-                case 0xA59 /* moby class 2649 */:
+                case MOBY_CLASS_BOT_2:
                     if (g_bot_voice_played_third[0] == 0) subtitle_request_voice_line(0xA08, 0x5F);
                     break;
                 case MOBY_CLASS_GADGEBOT:
@@ -171,7 +173,7 @@ void bot_update(Moby *object)
                 moby_set_state(object, 4, -1);
                 if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 10);
             }
-            if ((g_frame_l03_counter & 15) == (((int)object >> 8) & 15))
+            if ((g_level_frame_count_l03 & 15) == (((int)object >> 8) & 15))
                 state->side = moby_count_teammates_by_side(object, g_hero.motion.pos);
             break;
         case 5:
@@ -208,7 +210,7 @@ void bot_update(Moby *object)
             break;
         case 12:
             bot_move_toward_waypoint(object, (int)state->goal, 0);
-            if ((g_frame_l03_counter & 3) == (((int)object >> 8) & 3))
+            if ((g_level_frame_count_l03 & 3) == (((int)object >> 8) & 3))
                 state->move.radius = group_is_nearest_to_target(object, state->goal) ? 0.11f : 0.15f;
             if (!moby_get_count_in_state_two(state->work_place)) {
                 moby_set_state(object, 4, 1);
@@ -218,7 +220,7 @@ void bot_update(Moby *object)
         case 13:
             if (flag_set_first_pending(object)) {
                 moby_decrement_count_and_finish(state->work_place, (u32)object); state->move.walk_angle = DEG(10);
-                vec_transform_by_object_or_given((char *)state->work_place, state->move.velocity, state->move.velocity, 0);
+                vec_transform_by_object_or_given(state->work_place, state->move.velocity, state->move.velocity, 0);
                 state->move.velocity[1] = 0;
                 matrix_mul_vec3(state->move.velocity, state->move.velocity, state->work_place->rot_rows); state->move.radius = 0;
             }
@@ -226,10 +228,10 @@ void bot_update(Moby *object)
             if (vec_distance_xy(object->position, state->work_place->position) < 0.1f) { DeleteMoby(object); return; }
             break;
         case 9:
-            if ((g_frame_l03_counter & 7) == (((int)object >> 8) & 7)) state->work_place = moby_find_nearest_tilt_target(object);
+            if ((g_level_frame_count_l03 & 7) == (((int)object >> 8) & 7)) state->work_place = moby_find_nearest_tilt_target(object);
             parent = state->move.wall_moby;
             if (parent) {
-                if (state->move.ground_moby && state->move.ground_moby->oclass == 0x97A /* moby class 2426 */) heading = object->rot[2];
+                if (state->move.ground_moby && state->move.ground_moby->oclass == MOBY_CLASS_TOGGLING) heading = object->rot[2];
                 else {
                     heading = fast_arc_tan(parent->position[0] - object->position[0], parent->position[1] - object->position[1]);
                     turn = fast_subtract_rotations(heading, object->rot[2]);
@@ -244,18 +246,18 @@ void bot_update(Moby *object)
                 break;
             }
             bot_move_toward_waypoint(object, (int)target->position, 0);
-            if ((g_frame_l03_counter & 3) == (((int)object >> 8) & 3)) {
+            if ((g_level_frame_count_l03 & 3) == (((int)object >> 8) & 3)) {
                 qcopy(&point, object->position); point.f[2] += 0.2f;
                 vec_scale_to_length(&other, object->rot_rows, 0.333f);
                 FastVecAdd(&other, &other, object->position); other.f[2] += 0.2f;
-                if (CollLine(&point, &other, 0, object, 0) && g_collision_hit_result[0] == state->work_place) {
+                if (CollLine(&point, &other, 0, object, 0) && (u8 *)g_collision_hit_l03.moby == state->work_place) {
                     moby_set_state(object, 10, -1);
                     if (object->next_seq != 4) anim_start_blended(object, 4, 0, 10);
                 }
             }
             break;
         case 10:
-            if (math_is_value_within_step((char *)object, 14.0f))
+            if (math_is_value_within_step(object, 14.0f))
                 coll_test_hit_at_bone(object, 1, 0.333f, 4.0f, 0x10000, 1.0f, 0, 1, 0);
             else if (object->anim_flags & MOBY_ANIM_ENDED) {
                 state->work_place = moby_find_nearest_tilt_target(object);
@@ -269,7 +271,7 @@ void bot_update(Moby *object)
             }
             break;
         case 11:
-            if ((g_frame_l03_counter & 7) == (((int)object >> 8) & 7)) state->work_place = moby_find_nearest_tilt_target(object);
+            if ((g_level_frame_count_l03 & 7) == (((int)object >> 8) & 7)) state->work_place = moby_find_nearest_tilt_target(object);
             bot_update_head_tilt(object);
             if (state->work_place) {
                 moby_set_state(object, 9, -1);
@@ -290,7 +292,7 @@ void bot_update(Moby *object)
                 if (object->next_seq != 4) anim_start_blended(object, 4, 0, 10);
                 object->collision = 0;
                 FastVecSub(state->goal, state->goal, state->work_place->position);
-                vec_transform_by_object_or_given((char *)state->work_place, state->goal, state->goal, 0);
+                vec_transform_by_object_or_given(state->work_place, state->goal, state->goal, 0);
                 state->goal[1] = 0;
                 if (state->goal[0] < state->goal[1]) state->goal[0] = -3.8f;
                 else state->goal[0] = 3.8f;
@@ -299,7 +301,7 @@ void bot_update(Moby *object)
             }
             heading = fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]);
             moby_start_effect_from_entry((int)object, heading);
-            if (moby_get_anim_value((char *)object) > 11.0f) vec_step_toward_target_limited(object->position, state->goal, PER_SEC(8));
+            if (moby_get_anim_value(object) > 11.0f) vec_step_toward_target_limited(object->position, state->goal, PER_SEC(8));
             if (object->anim_flags & MOBY_ANIM_ENDED) {
                 route_set_node_enabled_flag(state->route, state->work_place->position, 1);
                 moby_set_state(object, 16, -1);
@@ -334,8 +336,8 @@ void bot_update(Moby *object)
             if (flag_set_first_pending(object) && object->next_seq != 4) anim_start_blended(object, 4, 0, 10);
             moby_start_effect_from_entry((int)object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
             if (object->seq == object->next_seq) {
-                if (moby_get_anim_value((char *)object) >= 10.0f) {
-                    moby_transform_joint_to_world((char *)object, 3, (char *)&point);
+                if (moby_get_anim_value(object) >= 10.0f) {
+                    moby_transform_joint_to_world(object, 3, (char *)&point);
                     moby_set_height_offset(state->work_place, point.f[2] - object->position[2]);
                 }
                 if (object->anim_flags & MOBY_ANIM_ENDED) {
@@ -356,7 +358,7 @@ void bot_update(Moby *object)
             }
             moby_start_effect_from_entry((int)object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
             if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 6, 1);
-            else if (math_is_value_within_step((char *)object, 20.0f)) moby_set_flag_bit(state->work_place, 1);
+            else if (math_is_value_within_step(object, 20.0f)) moby_set_flag_bit(state->work_place, 1);
             break;
         case 22: {
             Vec4 *offset;
@@ -368,7 +370,7 @@ void bot_update(Moby *object)
             case MOBY_CLASS_GADGEBOT:
                 height = 0.3f;
             case MOBY_CLASS_BRIDGEBOT:
-            case 0x93C /* moby class 2364 */:
+            case MOBY_CLASS_BOT:
             default:
                 do {
                     point.f[2] = height;
@@ -386,9 +388,9 @@ void bot_update(Moby *object)
                     floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
                     if (object->position[2] <= floor) {
                         object->position[2] = floor; moby_set_state(object, 4, 1);
-                        for (member = g_moby_record_base; member <= g_moby_record_end; member += 256) {
-                            if (((Moby *)member)->oclass == 0xF2D /* moby class 3885 */ && route_check_object_points(member, object->position, object->position)) {
-                                state->route = ((int)member - (int)g_moby_record_base) >> 8;
+                        for (member = g_moby_pool_start_l03; member <= g_moby_pool_end_l03; member += 256) {
+                            if (((Moby *)member)->oclass == MOBY_CLASS_ROUTE_INIT_POOL_RECORD && route_check_object_points(member, object->position, object->position)) {
+                                state->route = ((int)member - (int)g_moby_pool_start_l03) >> 8;
                                 state->route_start = -1; state->route_end = -1;
                             }
                         }
@@ -408,7 +410,7 @@ void bot_update(Moby *object)
     code = object->state;
     if (code != 22 && code != 1 && code != 15 && code != 16 && (state->move.ground_height < object->position[2] - 0.05f || state->move.ground_moby)) {
         float zero = 0.0f;
-        object->rot[0] = zero; object->rot[1] = zero; moby_step_at_own_position((char *)object);
+        object->rot[0] = zero; object->rot[1] = zero; moby_step_at_own_position(object);
     }
     bot_update_timers_and_path(object);
     light_moby_from_zones(object);

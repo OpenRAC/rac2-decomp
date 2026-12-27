@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/cycling_platform.h"
 #include "pvars/elevator.h"
 #include "pvars/switch_platform_quiet.h"
@@ -20,41 +22,41 @@
 #include "game/collision.h"
 #include "game/render.h"
 
-extern char *g_group_l20_id_lists[];
+extern char *g_moby_group_lists_l20[];
 
-extern int g_group_count __attribute__((sda));
+extern int g_moby_group_count_l20 __attribute__((sda));
 
-extern unsigned int g_group_l20_member_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l20 __attribute__((sda));
 
 /* Counts the objects of a group whose state byte (object + 0x20) is neither 6 nor negative.
-   g_group_l20_id_lists holds a list of 16-bit object ids per group; the low 15 bits of an id index
-   the 0x100-byte object records at g_group_l20_member_table, and the last id of a list has its top bit
+   g_moby_group_lists_l20 holds a list of 16-bit object ids per group; the low 15 bits of an id index
+   the 0x100-byte object records at g_moby_pool_start_l20, and the last id of a list has its top bit
    set. The guards on the group and its list come before the walk and again after each record,
-   as in group_count_live_members. The bound g_group_count does not change in the loop, so cc1 hoists
+   as in group_count_live_members. The bound g_moby_group_count_l20 does not change in the loop, so cc1 hoists
    its repeated test into a register known to be zero, which the loop still tests (retail's
    `daddu $t0,$zero,$zero` and `bnez $t0`). */
 int group_count_active_members(int group) {
-    unsigned short *id_list = (unsigned short *)g_group_l20_id_lists[group];
+    unsigned short *id_list = (unsigned short *)g_moby_group_lists_l20[group];
     int count = 0;
 
     if ((group & 0xFF) == 0xFF) goto end;
-    if (g_group_count < group) goto end;
+    if (g_moby_group_count_l20 < group) goto end;
     if (id_list == 0) goto end;
     for (;;) {
-        char *object = (char *)g_group_l20_member_table + ((*id_list & 0x7FFF) << 8);
+        Moby *object = &g_moby_pool_start_l20[*id_list & 0x7FFF];
 
-        if (object == 0) goto end;
-        if (*(unsigned char *)(object + 0x20) != 6 && *(signed char *)(object + 0x20) >= 0) {
+        if ((char *)object == 0) goto end;
+        if (object->state != 6 && (signed char)object->state >= 0) {
             count++;
         }
         id_list++;
         if ((group & 0xFF) == 0xFF) goto end;
-        if (g_group_count < group) goto end;
+        if (g_moby_group_count_l20 < group) goto end;
         if (id_list == 0) goto end;
         if (*(short *)(id_list - 1) >= 0) {
             continue;
         }
-        if (id_list == (unsigned short *)g_group_l20_id_lists[group]) {
+        if (id_list == (unsigned short *)g_moby_group_lists_l20[group]) {
             continue;
         }
         break;
@@ -146,7 +148,7 @@ extern void moby_reset_to_idle(char *);
 void moby_run_type_update(Moby *moby) {
     if (moby_is_in_special_class_range(moby) != 0) {
         moby_finish_release_child(moby);
-    } else if (moby->oclass == 0x12D3) {
+    } else if (moby->oclass == MOBY_CLASS_POP_TARGET) {
         moby_reset_to_idle(moby);
     }
 }
@@ -154,17 +156,17 @@ void moby_run_type_update(Moby *moby) {
 /* yeedil_boss_place_group_member reads a global through $gp: its near miss is in
    nonmatching/levels/func_L20_004431E0.c and belongs in the -G8 sibling. */
 
-extern unsigned int g_group_l20_member_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l20 __attribute__((sda));
 extern void *glow_effect_create(char *, char *, int, int);
 
 /* Sets up the linked child moby at the target and returns it, or returns nothing if it is busy. */
 char *moby_activate_linked_child(Moby *moby, char *target) {
     YeedilBossVars *state = moby->pvars;
-    unsigned int child_address = g_group_l20_member_table + (state->child_index << 8);
+    Moby *child_address = &g_moby_pool_start_l20[state->child_index];
 
-    if (moby_is_first_state((char *)child_address) != 0) {
-        moby_start_path_movement((char *)child_address, moby, target);
-        glow_effect_create((char *)child_address, (char *)(child_address + 0x10), 0x168, 0);
+    if (moby_is_first_state(child_address) != 0) {
+        moby_start_path_movement(child_address, moby, target);
+        glow_effect_create((char *)child_address, (char *)(child_address->position), 0x168, 0);
         return (char *)child_address;
     }
     return 0;
@@ -181,7 +183,7 @@ int enemy_is_valid_target(Moby *moby, Moby *candidate) {
     class_id = candidate->oclass;
     if (class_id < 0x1FF) goto ret0;
     if (class_id < 0x201) goto other;
-    if (class_id != 0x12D3) goto ret0;
+    if (class_id != MOBY_CLASS_POP_TARGET) goto ret0;
     if (moby_is_first_state(candidate) != 0) goto ret0;
     if (moby_get_targeted_flag(candidate) != 0) goto ret0;
     return 1;
@@ -205,7 +207,7 @@ void tumbling_debris_update(Moby *moby) {
     multiply_matrix3x3(moby->rot_rows, &work[3], moby->rot_rows);
     matrix_mul_vec3(&work[1], &work[2], moby->rot_rows);
     FastVecSub(&work[2], work, &work[1]);
-    FastVecAdd(moby->position, moby->position, (char *)&work[2]);
+    FastVecAdd(moby->position, moby->position, &work[2]);
     if (fast_dec_word_timer((char *)state + 0x24) != 0) {
         DeleteMoby(moby);
     }
@@ -537,7 +539,7 @@ void level_start_fixed_effect(void) {
     render_water_grids(g_water_tile_grid, 6);
 }
 
-extern char g_debris_hit_info[];
+extern CollisionHit g_collision_hit_l20;
 
 /* Moves, spins and bounces a piece of debris off walls, then fades it out and removes it. */
 void debris_l20_update(Moby *moby) {
@@ -554,7 +556,7 @@ void debris_l20_update(Moby *moby) {
     moby->rot[2] = FastAddRotations(moby->rot[2], state->spin[2]);
 
     if (coll_test_point(moby->position, 0, moby, 1.5f) != 0) {
-        char *hit_info = g_debris_hit_info;
+        char *hit_info = (char *)g_collision_hit_l20.pushed.i;
 
         qcopy(moby->position, hit_info);
         if (FastVecDot(state, hit_info + 0x10) < 0.0f) {

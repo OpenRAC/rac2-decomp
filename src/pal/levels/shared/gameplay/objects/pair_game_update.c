@@ -31,11 +31,11 @@ typedef struct {
 } CameraBasisPrefix;
 typedef struct NODE NODE;
 typedef void (*DrawCallback_r002E6CF0)(void *);
-extern int g_game_l00_mode MACRO_ADDR;
+extern int g_current_game_mode_l00 MACRO_ADDR;
 extern int mode_gp SDATA(D_L00_001A8F00);
 extern int g_cinematic_phase_flag MACRO_ADDR;
-extern float g_level_black_fade;
-extern CameraBasisPrefix g_camera_l00_position;
+extern float g_black_fade_l00;
+extern CameraBasisPrefix g_camera_eye_l00;
 extern float g_pair_game_update_pull __attribute__((sda));
 extern int g_pair_game_timer_limit __attribute__((sda));
 extern int InitializePairedObjects(void *);
@@ -55,10 +55,10 @@ void pair_game_update_pal(Moby *object)
     PairGameVars *context=object->pvars;
     int mode;
     switch(object->state) { case 0: {
-        if(!g_game_l00_mode) {game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,(int)object,2,0);return;}
-        if(g_game_l00_mode==GAME_MODE_PUZZLE && InitializePairedObjects(object)) {
+        if(!g_current_game_mode_l00) {game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,(int)object,2,0);return;}
+        if(g_current_game_mode_l00==GAME_MODE_PUZZLE && InitializePairedObjects(object)) {
             point.q=0;point.f[1]=(PI / 2);
-            euler_rotation_basis(g_camera_l00_position.basis,point.f);
+            euler_rotation_basis(g_camera_eye_l00.basis,point.f);
             moby_set_state(object,1,-1);return;
         }
         { unsigned timer=object->state_time,old=timer++;
@@ -72,17 +72,17 @@ void pair_game_update_pal(Moby *object)
         pair_game_spawn_background_particles(object);
         gfx_add_draw_callback_first(pair_game_draw_scores,object);
         if(context->is_counting && context->frames++>=76) {
-            ApproachValue(&g_level_black_fade,1.0f,PAL_SPEED(PER_SEC(4)));
+            ApproachValue(&g_black_fade_l00,1.0f,PAL_SPEED(PER_SEC(4)));
             mode=mode_gp;
-            if(g_level_black_fade>=1.0f) {
+            if(g_black_fade_l00>=1.0f) {
                 pair_game_destroy_objects((NODE *)object);
                 InitializePairedObjects(object);
                 context->frames=0; context->is_counting=0;
-                mode=g_game_l00_mode;
+                mode=g_current_game_mode_l00;
             }
         } else {
-            ApproachValue(&g_level_black_fade,0.0f,PAL_SPEED(PER_SEC(4)));
-            mode=g_game_l00_mode;
+            ApproachValue(&g_black_fade_l00,0.0f,PAL_SPEED(PER_SEC(4)));
+            mode=g_current_game_mode_l00;
         }
         if(mode!=7) {
             pair_game_destroy_objects((NODE *)object);
@@ -92,27 +92,27 @@ void pair_game_update_pal(Moby *object)
             game_mode_end(1,0);return;
         }
     break; } case 2: {
-        matrix_from_basis_rows(inverse,g_camera_l00_position.basis);
-        FastVecSub(&point,object->position,g_camera_l00_position.position);
+        matrix_from_basis_rows(inverse,g_camera_eye_l00.basis);
+        FastVecSub(&point,object->position,g_camera_eye_l00.position);
         matrix_mul_vec3(&point,&point,inverse);
         matrix_mul_vec3(&velocity,context,inverse);
         pair_game_wrap_coordinates(point.f+1,point.f+2);
         pair_game_apply_centre_pull(point.f[1],point.f[2],g_pair_game_update_pull*PAL_ACCEL(PER_SEC_SQ(1)),velocity.f+1,velocity.f+2);
         velocity.f[0]=0.0f;
         FastVecAdd(&point,&point,&velocity);
-        matrix_mul_vec3(object->position,&point,g_camera_l00_position.basis);
-        FastVecAdd(object->position,object->position,g_camera_l00_position.position);
-        matrix_mul_vec3(context,&velocity,g_camera_l00_position.basis);
+        matrix_mul_vec3(object->position,&point,g_camera_eye_l00.basis);
+        FastVecAdd(object->position,object->position,g_camera_eye_l00.position);
+        matrix_mul_vec3(context,&velocity,g_camera_eye_l00.basis);
         if(point.f[1]*point.f[1]+point.f[2]*point.f[2]<0.09f) {DeleteMoby(object);return;} else {
             part_spawn_two_colored_sparkles(object,object->position);
-            vec_scale_to_length(&offset,g_camera_l00_position.basis,-0.1f);
+            vec_scale_to_length(&offset,g_camera_eye_l00.basis,-0.1f);
             FastVecAdd(&spawn,object->position,&offset);
             coll_sweep_from_object(object->parent,spawn.f,0.1f,0x10000,1.0f,1.0f,0,1,0);
             FastVecSub(&spawn,object->position,&offset);
             coll_sweep_from_object(object->parent,spawn.f,0.1f,0x10000,1.0f,1.0f,0,1,0);
             FastVecSub(&spawn,object->position,&offset);
             coll_sweep_from_object(object->parent,spawn.f,0.1f,0x10000,1.0f,1.0f,0,1,0);
-            if(g_game_l00_mode==GAME_MODE_PUZZLE) {int limit=g_pair_game_timer_limit; unsigned timer=object->state_time,old;
+            if(g_current_game_mode_l00==GAME_MODE_PUZZLE) {int limit=g_pair_game_timer_limit; unsigned timer=object->state_time,old;
               object->state_time=timer+1; old=timer; if((int)old<=PAL_FRAMES(limit))return;}
         }
     }

@@ -38,7 +38,7 @@ void dobbo_set_mode_flags(Moby *obj, s32 mode_a, s32 mode_b, s32 mode_c) {
         (state_byte = obj->state, state_byte != 0xFE) &&
         (state_byte != 0xFD)) {
         if ((mode_a != 0) &&
-            ((class_info = ((void *)obj->pclass), class_info == 0) ||
+            ((class_info = (obj->pclass), class_info == 0) ||
              ((*(s16 *)((s8 *)class_info + 0x46)) != 0x12))) {
             flags = obj->flags;
             if (mode_a > 0) {
@@ -50,7 +50,7 @@ void dobbo_set_mode_flags(Moby *obj, s32 mode_a, s32 mode_b, s32 mode_c) {
         }
         if ((mode_b != 0) &&
             ((obj == 0) ||
-             ((class_info2 = ((void *)obj->pclass), class_info2 == 0) ||
+             ((class_info2 = (obj->pclass), class_info2 == 0) ||
               ((*(s16 *)((s8 *)class_info2 + 0x46)) != 0x12)))) {
             state_byte = 1;
             if (mode_b > 0) {
@@ -63,7 +63,7 @@ void dobbo_set_mode_flags(Moby *obj, s32 mode_a, s32 mode_b, s32 mode_c) {
             obj->flags = new_flags2;
         }
         if (mode_c != 0) {
-            class_info3 = ((void *)obj->pclass);
+            class_info3 = (obj->pclass);
             if (class_info3 != 0) {
                 if (mode_c > 0) {
                     ((s32)obj->collision) = (s32)(*(s32 *)((s8 *)class_info3 + 0x10));

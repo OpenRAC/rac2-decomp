@@ -2,7 +2,7 @@
 #define GLOBALS_JOBA_LIGHTS_H
 #include "common.h"
 
-/* One entry of g_joba_lights: JobaLight array. */
+/* One entry of g_tie_matrix_table_l11: JobaLight array. */
 typedef struct JobaLights {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ f32 pos[2];

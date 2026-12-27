@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,21 +10,20 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "structs/checkpoint.h"
-#include "globals/tutorial_points.h"
+#include "structs/level_chunks.h"
 
-extern unsigned short g_current_music_id[];
 extern CheckpointState g_level_l00_checkpoint;
 extern unsigned char g_level_l00_state[0xC70];
-extern TutorialPoints g_tutorial_points;
-extern unsigned char g_fog_color_r[] __attribute__((sda));
-extern unsigned char g_fog_color_g[] __attribute__((sda));
-extern unsigned char g_fog_color_b[] __attribute__((sda));
-extern float g_fog_near[] __attribute__((sda));
-extern float g_fog_far[] __attribute__((sda));
-extern float g_fog_near_intensity[] __attribute__((sda));
-extern float g_fog_far_intensity;
-extern unsigned char *g_moby_array_base[] __attribute__((sda));
-extern unsigned char *g_moby_array_end_sentinel[] __attribute__((sda));
+extern LevelChunks g_level_chunks_l00;
+extern unsigned char g_fog_color_red_l00[] __attribute__((sda));
+extern unsigned char g_fog_color_green_l00[] __attribute__((sda));
+extern unsigned char g_fog_color_blue_l00[] __attribute__((sda));
+extern float g_fog_near_l00[] __attribute__((sda));
+extern float g_fog_far_l00[] __attribute__((sda));
+extern float g_fog_near_intensity_l00[] __attribute__((sda));
+extern float g_fog_far_intensity_l00;
+extern Moby *g_moby_pool_start_l00[] __attribute__((sda));
+extern Moby *g_moby_pool_end_l00[] __attribute__((sda));
 extern void level_apply_data_blocks(void);
 
 /* Puts Ratchet back to the saved position, view and settings when a level is reloaded. */
@@ -46,16 +46,16 @@ void RestoreSavedHeroState(void) {
     g_sound_state.reverb_delay = g_level_l00_checkpoint.reverb[1];
     g_sound_state.reverb_feedback = g_level_l00_checkpoint.reverb[2];
     g_sound_state.reverb_commands |= (REVERB_NEW_TYPE | REVERB_NEW_DELAY | REVERB_AUTO);
-    g_current_music_id[0] = g_level_l00_checkpoint.music_track;
-    if (((int *)&g_tutorial_points)[0] != g_level_l00_checkpoint.map_mode)
+    g_music_state.primary.track = g_level_l00_checkpoint.music_track;
+    if (((int *)&g_level_chunks_l00)[0] != g_level_l00_checkpoint.map_mode)
         load_scene_chunk(g_level_l00_checkpoint.map_mode, g_level_l00_checkpoint.music_track);
-    g_fog_color_r[0] = g_level_l00_checkpoint.fog_color[0];
-    g_fog_color_g[0] = g_level_l00_checkpoint.fog_color[1];
-    g_fog_color_b[0] = g_level_l00_checkpoint.fog_color[2];
-    g_fog_near[0] = g_level_l00_checkpoint.fog[0];
-    g_fog_far[0] = g_level_l00_checkpoint.fog[1];
-    g_fog_near_intensity[0] = g_level_l00_checkpoint.fog[2];
-    g_fog_far_intensity = g_level_l00_checkpoint.fog[3];
+    g_fog_color_red_l00[0] = g_level_l00_checkpoint.fog_color[0];
+    g_fog_color_green_l00[0] = g_level_l00_checkpoint.fog_color[1];
+    g_fog_color_blue_l00[0] = g_level_l00_checkpoint.fog_color[2];
+    g_fog_near_l00[0] = g_level_l00_checkpoint.fog[0];
+    g_fog_far_l00[0] = g_level_l00_checkpoint.fog[1];
+    g_fog_near_intensity_l00[0] = g_level_l00_checkpoint.fog[2];
+    g_fog_far_intensity_l00 = g_level_l00_checkpoint.fog[3];
     if (g_level_l00_checkpoint.vehicle_mode != HERO_AS_RATCHET && g_level_l00_checkpoint.vehicle_mode != HERO_AS_HOLOGUISE) {
         kind = 0;
         switch (g_level_l00_checkpoint.vehicle_mode) {
@@ -68,7 +68,7 @@ void RestoreSavedHeroState(void) {
         default:
             raise_kernel_trap();
         }
-        for (i = 0; (entity = g_moby_array_base[0] + (i << 8)) < g_moby_array_end_sentinel[0]; i++) {
+        for (i = 0; (entity = &g_moby_pool_start_l00[0][i]) < g_moby_pool_end_l00[0]; i++) {
             if (entity->oclass == kind) {
                 SetHeroMode(g_level_l00_checkpoint.vehicle_mode, g_level_l00_checkpoint.condition_anim, entity);
                 break;

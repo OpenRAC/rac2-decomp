@@ -1,7 +1,5 @@
 #include "common.h"
-#include "pvars/arachnoid.h"
-#include "pvars/joba_tribesman.h"
-#include "pvars/swinging_linked.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -21,7 +19,7 @@ extern void joba_enemy_update_effects(u8 *arg0);
 extern s32 joba_enemy_is_active(Moby *arg0);
 
 
-extern u8 g_camera_l11_position[];
+extern CameraSystem g_camera_l11;
 
 
 /* Per-frame update for the Joba enemy. On the first frame it sets itself up; after that it
@@ -34,7 +32,7 @@ void arachnoid_update_pal(u8 *moby_arg) {
         if (joba_enemy_is_active(moby) != 0)
             return;
         if (moby->in_view != 0
-            && fast_vec_dist(moby->position, g_camera_l11_position) < 48.0f) {
+            && fast_vec_dist(moby->position, g_camera_l11.pos) < 48.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 0x2D;
         }

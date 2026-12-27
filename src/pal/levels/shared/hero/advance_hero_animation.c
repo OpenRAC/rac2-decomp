@@ -16,7 +16,7 @@ typedef struct {
 } AnimEntry;
 typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
 
-extern u8 g_hero_current_anim_buffer[];
+extern u8 g_hero_current_anim_buffer_l00[];
 extern u8 g_hero_next_anim_buffer[];
 extern float g_hero_action_curve_table[][25];
 extern void hero_clear_anim_flags(void);
@@ -63,7 +63,7 @@ void AdvanceHeroAnimation_pal(void)
         obj->anim_time = 0.0f;
     delta = obj->anim_time - oldTime;
     if (obj->anim_time >= 1.0f) {
-        buffer = g_hero_current_anim_buffer;
+        buffer = g_hero_current_anim_buffer_l00;
         do {
             if (obj->seq != obj->next_seq) {
                 obj->seq = obj->next_seq;
@@ -81,14 +81,14 @@ void AdvanceHeroAnimation_pal(void)
                 /* Convert the cleared request, retaining the shared floating zero. */
                 obj->anim_time = g_hero.queued_frame_request;
                 obj->next_frame = g_hero.queued_anim_frame;
-                *(s32 *)&obj->next_frame_data = anim_copy_entry_data((char *)obj, obj->next_seq, obj->next_frame, (s32)(buffer + 0x600));
+                *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, (s32)(buffer + 0x600));
                 hero_clear_queued_anim();
                 anim_sync_second_to_main();
             } else if (g_hero.anim_loop_frame != -1 && g_hero.queued_anim_frame < obj->next_frame) {
                 g_hero.anim_frame_rate = PER_SEC(20);
                 obj->anim_time = 0.0f;
                 obj->next_frame = g_hero.anim_loop_frame;
-                *(s32 *)&obj->next_frame_data = anim_copy_entry_data((char *)obj, obj->next_seq, obj->next_frame, (s32)(buffer + 0x600));
+                *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, (s32)(buffer + 0x600));
                 anim_sync_second_to_main();
             } else {
                 entry = ((AnimModel *)obj->pclass)->seqs[obj->next_seq];
@@ -96,7 +96,7 @@ void AdvanceHeroAnimation_pal(void)
                     obj->next_frame = 0;
                     g_hero.anim_flags |= 2;
                 }
-                *(s32 *)&obj->next_frame_data = anim_copy_entry_data((char *)obj, obj->next_seq, obj->next_frame, (s32)g_hero_next_anim_buffer);
+                *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, (s32)g_hero_next_anim_buffer);
                 obj->anim_time -= 1.0f;
                 obj->anim_time /= g_hero.anim_frame_rate;
                 g_hero.anim_frame_rate = *(float *)obj->cur_frame_data;
@@ -118,7 +118,7 @@ void AdvanceHeroAnimation_pal(void)
             event = *events;
             frame = event >> 16;
             if (lower < frame && upper >= frame) {
-                PlayMobySound(event & 0xFFFF, 0, (char *)obj);
+                PlayMobySound(event & 0xFFFF, 0, obj);
                 break;
             }
         }
@@ -132,12 +132,12 @@ void AdvanceHeroAnimation_pal(void)
             obj->sound_slot = 255;
         }
     } else if (obj->loop_sound != 255) {
-        obj->sound_slot = PlayMobySound(obj->loop_sound, 4, (char *)obj);
+        obj->sound_slot = PlayMobySound(obj->loop_sound, 4, obj);
     }
     hero_update_linked_object_clock();
     hero_sync_linked_object_clock();
     prior = g_hero.anim_frame;
-    time = moby_get_anim_value((char *)obj);
+    time = moby_get_anim_value(obj);
     g_hero.anim_frame = time;
     if (time >= prior) g_hero.anim_frame_delta = time - prior;
     else g_hero.anim_frame_delta = delta;

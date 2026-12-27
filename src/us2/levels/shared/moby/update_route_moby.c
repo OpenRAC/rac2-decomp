@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/pad.h"
@@ -16,12 +17,12 @@ extern u8 g_inventory_have_flags;
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
 extern int currentLevelGp SDATA(D_001A79F0);
-extern int g_route_state_value __attribute__((sda));
+extern int g_notice_owner_l06 __attribute__((sda));
 extern int g_route_l06_flag __attribute__((sda));
 extern float g_path_wait_seconds __attribute__((sda));
 extern float g_path_pitch_rate __attribute__((sda));
 extern float g_path_roll_rate __attribute__((sda));
-extern char *g_path_list[];
+extern LevelPath *g_paths_l06[];
 extern int taxi_is_flying(void *);
 extern void table_set_entry_field(void *, int);
 extern float MobySpringTurn(void *, float, void *, float, float, float);
@@ -31,10 +32,6 @@ extern void hud_show_event_notice_us2(void *, int);
 extern int hero_is_on_moby(void *);
 extern void path_update_attached_point_table(void *);
 extern void moby_turn_parts_toward_targets(void *);
-#define I(p,o) (*(int *)((p)+(o)))
-#define F(p,o) (*(float *)((p)+(o)))
-#define H(p,o) (*(u16 *)((p)+(o)))
-#define B(p,o) (*(u8 *)((p)+(o)))
 typedef struct {
     char pad[0x60];
     float timer;
@@ -61,7 +58,7 @@ void UpdateRouteMoby_us2(char *moby)
     float delta[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
     Routes *st = ((Moby *)moby)->pvars;
-    char *node;
+    LevelPath *node;
     if (g_current_map_index == LEVEL_JOBA) {
       if (!st->persistent && g_inventory_have_flags) {
         DeleteMoby(moby);
@@ -71,45 +68,45 @@ void UpdateRouteMoby_us2(char *moby)
     table_set_entry_field(moby,taxi_is_flying(moby));
     if (g_route_l06_flag) {
         int i;
-        for(i=0;i<I(g_path_list[st->approach[0]],0);i++)
-            effect_create_timed(g_path_list[st->approach[0]]+16+i*16,moby,4,0x800000FF,127,2,255,0.333f);
-        for(i=0;i<I(g_path_list[st->depart[0]],0);i++)
-            effect_create_timed(g_path_list[st->depart[0]]+16+i*16,moby,4,0x8000FF00,127,2,255,0.333f);
-        for(i=0;i<I(g_path_list[st->back[0]],0);i++)
-            effect_create_timed(g_path_list[st->back[0]]+16+i*16,moby,4,0x80FF0000,127,2,255,0.333f);
+        for(i=0;i<g_paths_l06[st->approach[0]]->count;i++)
+            effect_create_timed((char *)&g_paths_l06[st->approach[0]]->points[i].x,moby,4,0x800000FF,127,2,255,0.333f);
+        for(i=0;i<g_paths_l06[st->depart[0]]->count;i++)
+            effect_create_timed((char *)&g_paths_l06[st->depart[0]]->points[i].x,moby,4,0x8000FF00,127,2,255,0.333f);
+        for(i=0;i<g_paths_l06[st->back[0]]->count;i++)
+            effect_create_timed((char *)&g_paths_l06[st->back[0]]->points[i].x,moby,4,0x80FF0000,127,2,255,0.333f);
     }
     qcopy(oldpos,moby+0x10);
     qcopy(oldrot,moby+0xF0);
     switch(M->state) {
     case 0:
-        st->baseHeight=F(moby,0x18);
+        st->baseHeight=*(float *)(moby + 0x18);
         if(st->approach[0]!=-1) {
-            rot[2]=fast_arc_tan(F(g_path_list[st->approach[0]],0x20)-F(moby,0x10),F(g_path_list[st->approach[0]],0x24)-F(moby,0x14));
-            if ((H(moby,0x34)^1)&1) {
-                node=g_path_list[st->approach[0]];
-                qcopy(moby+0x10,node+0x10);
+            rot[2]=fast_arc_tan(g_paths_l06[st->approach[0]]->points[1].x-*(float *)(moby + 0x10),g_paths_l06[st->approach[0]]->points[1].y-*(float *)(moby + 0x14));
+            if ((*(u16 *)(moby + 0x34)^1)&1) {
+                node=(char *)g_paths_l06[st->approach[0]];
+                qcopy(moby+0x10,node->points);
                 qcopy(moby+0xF0,rot);
-                st->baseHeight=F(node,0x18);
+                st->baseHeight=node->points[0].z;
             } else {
-                moby_fuse_linked_objects(moby,g_path_list[st->approach[0]]+16,rot,0,0);
-                st->baseHeight=F(g_path_list[st->approach[0]],0x18);
+                moby_fuse_linked_objects(moby,g_paths_l06[st->approach[0]]->points,rot,0,0);
+                st->baseHeight=g_paths_l06[st->approach[0]]->points[0].z;
             }
         } else if(st->depart[0]!=-1) {
-            rot[2]=fast_arc_tan(F(g_path_list[st->depart[0]],0x20)-F(moby,0x10),F(g_path_list[st->depart[0]],0x24)-F(moby,0x14));
-            if ((H(moby,0x34)^1)&1) {
-                node=g_path_list[st->depart[0]];
-                qcopy(moby+0x10,node+0x10);
+            rot[2]=fast_arc_tan(g_paths_l06[st->depart[0]]->points[1].x-*(float *)(moby + 0x10),g_paths_l06[st->depart[0]]->points[1].y-*(float *)(moby + 0x14));
+            if ((*(u16 *)(moby + 0x34)^1)&1) {
+                node=(char *)g_paths_l06[st->depart[0]];
+                qcopy(moby+0x10,node->points);
                 qcopy(moby+0xF0,rot);
-                st->baseHeight=F(node,0x18);
+                st->baseHeight=node->points[0].z;
             } else {
-                moby_fuse_linked_objects(moby,g_path_list[st->depart[0]]+16,rot,0,0);
-                st->baseHeight=F(g_path_list[st->depart[0]],0x18);
+                moby_fuse_linked_objects(moby,g_paths_l06[st->depart[0]]->points,rot,0,0);
+                st->baseHeight=g_paths_l06[st->depart[0]]->points[0].z;
             }
         }
-        M->draw_dist=0x80; B(moby,0x30)=255; st->forcedRoute=-1;
-        M->state=1; I(moby,0x98)=0;
+        M->draw_dist=0x80; *(u8 *)(moby + 0x30)=255; st->forcedRoute=-1;
+        M->state=1; *(int *)(moby + 0x98)=0;
         {
-            u16 id=H(moby,0xB2);
+            u16 id=*(u16 *)(moby + 0xB2);
             if (!g_level_l06_checkpoint.mobys.gone[(s16)id]) {
                 int bits=g_moby_nibble_table[((s16)id>>1)+(currentLevelGp<<10)];
                 if (!((id & 1) ? ((bits >> 4) & 7) != 0 : (bits & 7) != 0)) break;
@@ -119,22 +116,22 @@ void UpdateRouteMoby_us2(char *moby)
     case 1: {
         int i;
         if (!st->enabled) break;
-        if (!(g_moby_group_flags[B(moby,0xB0)+(currentLevelGp<<4)]&0x80)) break;
+        if (!(g_moby_group_flags[*(u8 *)(moby + 0xB0)+(currentLevelGp<<4)]&0x80)) break;
         for(i=0;i<5;i++) {
             if(st->trigger[i]==-1 && st->forcedRoute!=i) continue;
             if(!IsPointInCuboid(g_hero.motion.pos,st->trigger[i]) && st->forcedRoute!=i) continue;
-            I(moby,0x98)=I(*(char **)(moby+0x24),0x10);
+            *(int *)(moby + 0x98)=*(int *)(*(char **)(moby+0x24) + 0x10);
             if(st->approach[i]!=-1) {
-                rot[2]=fast_arc_tan(F(g_path_list[st->approach[i]],0x20)-F(moby,0x10),F(g_path_list[st->approach[i]],0x24)-F(moby,0x14));
-                moby_fuse_linked_objects(moby,g_path_list[st->approach[i]]+16,rot,0,0);
-                st->baseHeight=F(g_path_list[st->approach[i]],0x18);
+                rot[2]=fast_arc_tan(g_paths_l06[st->approach[i]]->points[1].x-*(float *)(moby + 0x10),g_paths_l06[st->approach[i]]->points[1].y-*(float *)(moby + 0x14));
+                moby_fuse_linked_objects(moby,g_paths_l06[st->approach[i]]->points,rot,0,0);
+                st->baseHeight=g_paths_l06[st->approach[i]]->points[0].z;
             } else if (st->depart[i]!=-1) {
-                if(fast_vec_dist(moby+0x10,g_path_list[st->depart[i]]+16)>4) {
-                    rot[2]=fast_arc_tan(F(g_path_list[st->depart[i]],0x20)-F(moby,0x10),F(g_path_list[st->depart[i]],0x24)-F(moby,0x14));
-                    moby_fuse_linked_objects(moby,g_path_list[st->depart[i]]+16,rot,0,0);
-                    st->baseHeight=F(g_path_list[st->depart[i]],0x18);
+                if(fast_vec_dist(moby+0x10,g_paths_l06[st->depart[i]]->points)>4) {
+                    rot[2]=fast_arc_tan(g_paths_l06[st->depart[i]]->points[1].x-*(float *)(moby + 0x10),g_paths_l06[st->depart[i]]->points[1].y-*(float *)(moby + 0x14));
+                    moby_fuse_linked_objects(moby,g_paths_l06[st->depart[i]]->points,rot,0,0);
+                    st->baseHeight=g_paths_l06[st->depart[i]]->points[0].z;
                 }
-                MobySpringTurn(moby, fast_arc_tan(F(g_path_list[st->depart[i]],0x20)-F(moby,0x10),F(g_path_list[st->depart[i]],0x24)-F(moby,0x14)), &st->yawRate, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
+                MobySpringTurn(moby, fast_arc_tan(g_paths_l06[st->depart[i]]->points[1].x-*(float *)(moby + 0x10),g_paths_l06[st->depart[i]]->points[1].y-*(float *)(moby + 0x14)), &st->yawRate, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             }
             M->command=i; M->state=2; M->draw_dist=0x80;
             st->timer=g_path_wait_seconds*(1.0f/60); st->moving=1; st->forcedRoute=-1;
@@ -144,17 +141,17 @@ void UpdateRouteMoby_us2(char *moby)
     }
     case 2:
         if(st->approach[M->command]==-1 || moby_move_along_path(moby,st->approach[M->command],&st->pointIndex)) {
-            M->state=3; I((char *)st,0xE4)=-1;
+            M->state=3; *(int *)(((char *)st) + 0xE4)=-1;
         }
         break;
     case 3: {
         int i;
-        MobySpringTurn(moby, fast_arc_tan(F(g_path_list[st->depart[M->command]],0x20)-F(moby,0x10),F(g_path_list[st->depart[M->command]],0x24)-F(moby,0x14)), &st->yawRate, DEG_PER_SEC(2), DEG_PER_SEC(2), DEG_PER_SEC(70));
+        MobySpringTurn(moby, fast_arc_tan(g_paths_l06[st->depart[M->command]]->points[1].x-*(float *)(moby + 0x10),g_paths_l06[st->depart[M->command]]->points[1].y-*(float *)(moby + 0x14)), &st->yawRate, DEG_PER_SEC(2), DEG_PER_SEC(2), DEG_PER_SEC(70));
         math_approach_target_with_direction_mode(moby+0xF4,0,&st->pitchRate,g_path_pitch_rate*DEG_PER_SEC_SQ(1),g_path_pitch_rate*DEG_PER_SEC_SQ(1),PER_SEC(DEG(720)),0);
         math_approach_target_with_direction_mode(moby+0xF0,0,&st->rollRate,g_path_roll_rate*DEG_PER_SEC_SQ(1),g_path_roll_rate*DEG_PER_SEC_SQ(1),PER_SEC(DEG(720)),0);
         if(g_hero.ground_moby==moby && !g_hero.air_frames) {
             hud_show_event_notice_us2(moby,M->command);
-            if((g_pad_state.pressed&PAD_TRIANGLE) && g_route_state_value==8) {
+            if((g_pad_state.pressed&PAD_TRIANGLE) && g_notice_owner_l06==8) {
                 st->timer=0; M->state=5; st->moving=1;
             }
         }
@@ -162,18 +159,18 @@ void UpdateRouteMoby_us2(char *moby)
             if(st->trigger[i]==-1 && st->forcedRoute!=i) continue;
             if(i==M->command) continue;
             if(!IsPointInCuboid(g_hero.motion.pos,st->trigger[i]) && st->forcedRoute!=i) continue;
-            I(moby,0x98)=I(*(char **)(moby+0x24),0x10);
+            *(int *)(moby + 0x98)=*(int *)(*(char **)(moby+0x24) + 0x10);
             if(st->approach[i]!=-1) {
-                rot[2]=fast_arc_tan(F(g_path_list[st->approach[i]],0x20)-F(moby,0x10),F(g_path_list[st->approach[i]],0x24)-F(moby,0x14));
-                moby_fuse_linked_objects(moby,g_path_list[st->approach[i]]+16,rot,0,0);
-                st->baseHeight=F(g_path_list[st->approach[i]],0x18);
+                rot[2]=fast_arc_tan(g_paths_l06[st->approach[i]]->points[1].x-*(float *)(moby + 0x10),g_paths_l06[st->approach[i]]->points[1].y-*(float *)(moby + 0x14));
+                moby_fuse_linked_objects(moby,g_paths_l06[st->approach[i]]->points,rot,0,0);
+                st->baseHeight=g_paths_l06[st->approach[i]]->points[0].z;
             } else if (st->depart[i]!=-1) {
-                if(fast_vec_dist(moby+0x10,g_path_list[st->depart[i]]+16)>4) {
-                    rot[2]=fast_arc_tan(F(g_path_list[st->depart[i]],0x20)-F(moby,0x10),F(g_path_list[st->depart[i]],0x24)-F(moby,0x14));
-                    moby_fuse_linked_objects(moby,g_path_list[st->depart[i]]+16,rot,0,0);
-                    st->baseHeight=F(g_path_list[st->depart[i]],0x18);
+                if(fast_vec_dist(moby+0x10,g_paths_l06[st->depart[i]]->points)>4) {
+                    rot[2]=fast_arc_tan(g_paths_l06[st->depart[i]]->points[1].x-*(float *)(moby + 0x10),g_paths_l06[st->depart[i]]->points[1].y-*(float *)(moby + 0x14));
+                    moby_fuse_linked_objects(moby,g_paths_l06[st->depart[i]]->points,rot,0,0);
+                    st->baseHeight=g_paths_l06[st->depart[i]]->points[0].z;
                 }
-                MobySpringTurn(moby, fast_arc_tan(F(g_path_list[st->depart[i]],0x20)-F(moby,0x10),F(g_path_list[st->depart[i]],0x24)-F(moby,0x14)), &st->yawRate, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
+                MobySpringTurn(moby, fast_arc_tan(g_paths_l06[st->depart[i]]->points[1].x-*(float *)(moby + 0x10),g_paths_l06[st->depart[i]]->points[1].y-*(float *)(moby + 0x14)), &st->yawRate, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             }
             M->command=i; M->state=2; M->draw_dist=0x80;
             st->timer=g_path_wait_seconds*(1.0f/60); st->moving=1; st->forcedRoute=-1;
@@ -200,7 +197,7 @@ void UpdateRouteMoby_us2(char *moby)
         break;
     case 7:
         if(moby_move_along_path(moby,st->back[M->command],&st->pointIndex)) {
-            M->draw_dist=0; M->state=1; I(moby,0x98)=0;
+            M->draw_dist=0; M->state=1; *(int *)(moby + 0x98)=0;
         }
         break;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -19,7 +20,7 @@ s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f3
     f32 spin;
     s32 result;
 
-    moby = (u8 *)CreateMoby(0xE78 /* moby class 3704 */);
+    moby = (u8 *)CreateMoby(MOBY_CLASS_THROWN_OBJECT);
     if (moby != 0) {
         vars = moby->pvars;
         position = moby->position;

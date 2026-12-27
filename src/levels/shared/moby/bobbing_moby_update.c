@@ -16,7 +16,7 @@ typedef struct {
 extern void part_spawn_sparkle_trail_above_ground(Moby *a0);
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
-extern float g_bob_l01_amplitude __attribute__((sda));
+extern float g_bob_amplitude __attribute__((sda));
 extern float g_bolt_bob_spin_speed __attribute__((sda));
 extern int g_sparkle_chance __attribute__((sda));
 
@@ -30,7 +30,7 @@ void bobbing_l01_moby_update(Moby *moby)
 
     if (moby->state == 1) {
         bob_sine = FastSin(moby->rot[3]);
-        moby->position[2] = vars->f18 + g_bob_base_height + g_bob_l01_amplitude * bob_sine;
+        moby->position[2] = vars->f18 + g_bob_base_height + g_bob_amplitude * bob_sine;
         moby->rot[0] = FastAddRotations(moby->rot[0], vars->f68);
         moby->rot[1] = FastAddRotations(moby->rot[1], vars->f64);
         moby->rot[2] = FastAddRotations(moby->rot[2], vars->f60);

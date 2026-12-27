@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -13,9 +14,8 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
-extern Vec4A g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 /* The draw packet has four positions, four packed colors and four UV pairs. */
-typedef unsigned long long PacketWord;
 typedef struct { int index[2]; } JointPair;
 
 typedef struct { int first, alternate; char pad08[0x18]; float ribbonScale; char pad24[8]; float quadScale; } BeamState;
@@ -42,8 +42,8 @@ void gfx_draw_joint_beam_effect(Moby *object)
     if (*(Moby * *)&g_hero.items[3].moby == 0 ||
         ((*(Moby * *)((char *)&g_hero + 0x1310))->oclass != 0x260 && (*(Moby * *)((char *)&g_hero + 0x1310))->oclass != 0x96C))
         return;
-    packet.tex1 = 0xFF9000000260ULL;
-    packet.alpha = 0x8000000048ULL;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.clamp = GS_CLAMP_REPEAT;
     if (state->alternate) {
         jointIndices = g_joint_beam_pairs_a[0];
@@ -101,7 +101,7 @@ void gfx_draw_joint_beam_effect(Moby *object)
     packet.tex0 = GetEffectTextureDescriptor(11);
     FastVecScale(&frame[3], &basis[2], -0.13f);
     FastVecAdd(&frame[3], &frame[3], &basis[3]);
-    FastVecSub(frame, &g_camera_l00_position, &frame[3]);
+    FastVecSub(frame, g_camera_l00.pos, &frame[3]);
     vec_scale_to_length(frame, frame, 1.0f);
     FastVecCross(&frame[1], frame, ((Vec4A *)g_hero.gravity_dir));
     vec_scale_to_length(&frame[1], &frame[1], -1.0f);

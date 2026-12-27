@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/request_queue.h"
+#include "structs/music.h"
 #include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
@@ -13,17 +15,15 @@
    file is compiled at -G32 (config/cflags.txt). g_loader_state_word is read absolute (lui/lw)
    and written through $gp, so it has a plain name and an sda name. */
 
-typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
 extern int g_extras_page_cursor __attribute__((sda));
-extern short g_sequence_active_flag[];
 
 extern int g_extras_page_unlocked[5] __attribute__((sda));
 extern int D_001A7478_sda __attribute__((sda));
 extern int g_extras_menu_page;
 extern int g_loader_state_word;
 extern int g_page_cinematics[];
-extern char g_loader_movie[];
+extern RequestQueue g_request_queue;
 extern MenuGrid g_extras_page_fields;
 extern ExtrasPageFlagTargets *g_extras_page_flag_targets[];
 
@@ -34,7 +34,7 @@ int movies_page_update(void)
     int firstId = -1;
     int secondId = -1;
     int result = 0;
-    int flags = (int)g_pad_state.pressed_unmasked;
+    int flags = g_pad_state.pressed_unmasked;
     int oldCursor = g_extras_page_cursor;
 
     if (flags & PAD_TRIANGLE) {
@@ -76,20 +76,20 @@ int movies_page_update(void)
                 } else sound = 5;
                 break;
             case 0:
-                g_menu_system.next = (int)g_page_cinematics;
+                g_menu_system.next = g_page_cinematics;
                 sound = 4;
                 break;
             default:
                 break;
             }
             if (firstId != -1) {
-                char *obj;
+                RequestQueue *obj;
                 menu_restore_saved_screen_image(0);
                 g_menu_system.return_page = g_menu_system.current;
                 g_menu_system.return_kind = g_menu_system.opened_as;
                 g_menu_system.saved_decode_mode = g_loader_state_word;
                 D_001A7478_sda = 2;
-                obj = g_loader_movie;
+                obj = &g_request_queue;
                 req_push_queue(obj, firstId);
                 if (secondId != -1)
                     req_push_queue(obj, secondId);
@@ -103,7 +103,7 @@ int movies_page_update(void)
             menu->right = g_extras_page_cursor;
             if (g_extras_page_unlocked[g_extras_page_cursor] != 0) {
                 if (oldCursor == g_extras_page_cursor) {
-                    if (g_sequence_active_flag[0] == 0) {
+                    if (g_music_state.read_state == 0) {
                         if (menu->down == oldCursor && menu->cols == 2) {
                             g_extras_page_flag_targets[0]->flags &= -5;
                         } else if (menu->left == oldCursor && menu->cols == 4) {

@@ -1,5 +1,8 @@
 #include "common.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "pvars/flamethrower_robot.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -8,20 +11,14 @@
 
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
-extern char g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 extern void flamethrower_robot_knock_out_pal(u8 *);
-extern u8 g_unlock_flag_c __attribute__((sda));
-extern u8 g_message_sequence_flags[];
-extern u8 g_message_queue[];
-extern u8 g_moby_group_flags[];
-extern u16 g_beam_emitter_id;
-extern u8 g_moby_nibble_table[];
 
 /* Sets up the actor and refreshes its three effect tracks. In state 0 it points the sub-object's
    record at +0x100, draws two byte values and a turn rate (15 to 40 degrees, negated half of the
    time) for +0x2D8, may set bit 0x8000 of the halfword at +0x34, fills the sub-object's tuning
    floats and arms it (flamethrower_robot_knock_out_pal). In every state it then, when the actor is shown (+0x31)
-   and within 24.0 of g_camera_l02_position, starts moby_update_ground_check, rebuilds the tracks at +0x290, +0x2A0
+   and within 24.0 of g_camera_eye_l02, starts moby_update_ground_check, rebuilds the tracks at +0x290, +0x2A0
    and +0x2B0 from the matrix moby_transform_joint_point returns, and, from state 3 on, clears the carried
    record's word at +0x2C filtering by class, tests moby_apply_damage_to_object_pal against 5 and refreshes the
    +0x2E0 handle. Retail passes the actor to moby_set_controller_speed_limits (a0 is reloaded before the call), which
@@ -64,7 +61,7 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
         flamethrower_robot_knock_out_pal(moby);
     }
     if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, g_camera_l02_position) < 24.0f) {
+        if (fast_vec_dist(moby->position, g_camera_l02.pos) < 24.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 0x16;
         }
@@ -84,7 +81,7 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
             target = *(u8 **)(&hit->source);
             if (target != 0 && moby->in_view == 0) {
                 target_class = target->oclass;
-                if (target_class == 0xA03 || target_class == 0xB89)
+                if (target_class == MOBY_CLASS_SND_EMITTER || target_class == MOBY_CLASS_BEAM_HAZARD)
                     *(int *)(&hit->damage) = 0;
             }
         }

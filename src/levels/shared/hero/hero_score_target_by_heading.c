@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 
 /* Gives a target a score (lower is better) from its distance and angle, and flags it if it is out of range. */
 float hero_score_target_by_heading(Moby *object, float heading, float range, int *blocked, float hlimit, float vlimit)
@@ -22,8 +22,8 @@ float hero_score_target_by_heading(Moby *object, float heading, float range, int
     horizontal = sum;
     vertical = FastDiffRots(fast_arc_tan(vec_distance_xy(position,object->position),object->position[2]-position[2]),0.0f);
     if (g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) {
-        horizontal = FastDiffRots(fast_arc_tan(object->position[0]-g_camera_l00_state.pos[0],object->position[1]-g_camera_l00_state.pos[1]),g_camera_l00_state.rot[2]);
-        vertical = FastDiffRots(fast_arc_tan(vec_distance_xy(g_camera_l00_state.pos,object->position),object->position[2]-g_camera_l00_state.pos[2]),-g_camera_l00_state.rot[1]);
+        horizontal = FastDiffRots(fast_arc_tan(object->position[0]-g_camera_l00.pos[0],object->position[1]-g_camera_l00.pos[1]),g_camera_l00.rot[2]);
+        vertical = FastDiffRots(fast_arc_tan(vec_distance_xy(g_camera_l00.pos,object->position),object->position[2]-g_camera_l00.pos[2]),-g_camera_l00.rot[1]);
         sum = horizontal + vertical;
         horizontal = (horizontal > vertical ? horizontal : vertical);
     }

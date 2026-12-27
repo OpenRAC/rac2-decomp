@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pal_units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "pvars/kilonoid.h"
 #include "structs/moby.h"
@@ -15,9 +16,9 @@
  * Kilonoid update. The four active slots require -G16. This unit also uses
  * the qualified copy, expression-order and unsplit-GCSE profiles. */
 
-extern int g_game_l00_mode __attribute__((sda));
+extern int g_current_game_mode_l00 __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern int g_active_tether_object __attribute__((sda));
+extern int g_turret_target_moby_l00 __attribute__((sda));
 extern int g_kilonoid_state_value __attribute__((sda)), g_kilonoid_fade_frames __attribute__((sda)), g_kilonoid_random_min __attribute__((sda)), g_kilonoid_random_max __attribute__((sda)), g_kilonoid_color_alpha __attribute__((sda));
 extern float g_kilonoid_vector_scale __attribute__((sda)), g_kilonoid_float_min __attribute__((sda)), g_kilonoid_float_max __attribute__((sda)), g_kilonoid_effect_size __attribute__((sda));
 /* The creator scans four pointer slots (003D3E54: index < 4). */
@@ -65,7 +66,7 @@ void kilonoid_update_pal(Moby *object)
     float temp[4];
     VecQuad zero;
     KilonoidVars *state;
-    char *hero_moby;
+    Moby *hero_moby;
     int displaced, r, g, b, color, flip, n;
     float f;
     if (!object)
@@ -73,7 +74,7 @@ void kilonoid_update_pal(Moby *object)
     state = object->pvars;
     if (!state)
         return;
-    if (g_game_l00_mode) {
+    if (g_current_game_mode_l00) {
         state->is_fading = 1;
         ((Moby *)object)->flags |= 0x41;
         return;
@@ -124,7 +125,7 @@ void kilonoid_update_pal(Moby *object)
         displaced = 0;
         if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(state->hero_position, g_hero.motion.pos)>400.0f) displaced = 1;
         if (displaced) {
-            if (g_current_map_index == LEVEL_SIBERIUS && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9) {
+            if (g_current_map_index == LEVEL_SIBERIUS && g_hero.ground_moby && g_hero.ground_moby->oclass == MOBY_CLASS_SIBERIUS_SHIP) {
                 ref_L00_003D4A20_04(temp, g_hero.motion.pos, state->hero_position);
                 ref_L00_003D4A20_05(object->position, object->position, temp);
             } else {
@@ -190,7 +191,7 @@ destroy:
     if (object->state) {
         {
             unsigned char *position = object->position;
-            if (!g_active_tether_object) {
+            if (!g_turret_target_moby_l00) {
                 if (g_hero.state.current == HERO_STATE_GRIND) ref_L00_003D4A20_05(position, position, g_hero.motion.resolved_velocity);
                 else {
                     ref_L00_003D4A20_05(temp, position, g_hero.motion.platform_carry);
@@ -204,12 +205,12 @@ destroy:
         }
     }
     hero_moby = g_hero.moby;
-    qcopy(object->rot_rows, hero_moby+0xc0);
-    qcopy(object->rot_rows[1], hero_moby+0xd0);
-    qcopy(object->rot_rows[2], hero_moby+0xe0);
+    qcopy(object->rot_rows, hero_moby->rot_rows[0]);
+    qcopy(object->rot_rows[1], hero_moby->rot_rows[1]);
+    qcopy(object->rot_rows[2], hero_moby->rot_rows[2]);
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        qcopy(object->rot_rows, hero_moby+0xd0);
-        ref_L00_003D4A20_22(object->rot_rows[1], hero_moby+0xc0, -1.0f);
+        qcopy(object->rot_rows, hero_moby->rot_rows[1]);
+        ref_L00_003D4A20_22(object->rot_rows[1], hero_moby->rot_rows[0], -1.0f);
     }
     f = object->rot[2];
     if (ref_L00_003D4A20_23(f)>0.00001f) {

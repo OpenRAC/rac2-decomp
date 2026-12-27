@@ -1,6 +1,8 @@
 /* pickup_update_interactive_pal, the PAL copy of pickup_update_interactive: the same C, where UpdateEquipmentPieces
    becomes update_equipment_pieces_pal; 0x2798 becomes 0x12ea. */
 #include "common.h"
+#include "globals/hero_moby_default.h"
+#include "structs/camera.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -17,14 +19,14 @@ typedef struct PickupUpdateInteractiveVars {
 
 
 typedef void (*DrawCallback)(void *);
-extern int g_game_l00_mode __attribute__((sda));
-extern char *g_launch_moby_list[];
-extern short g_pickup_key_ids[2] MACRO_ADDR;
+extern int g_current_game_mode_l00 __attribute__((sda));
+extern char *g_equipment_pieces_l00[];
+extern short g_robot_part_ids_c_l00[2] MACRO_ADDR;
 extern unsigned int g_equipment_bits __attribute__((sda));
-extern Vec4 g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 extern char g_hero_position[];
 
-extern char g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 extern int g_pickup_request_pending __attribute__((sda));
 extern void update_equipment_pieces_pal(void *);
 extern void ref_L00_003603C0_00(DrawCallback, void *);
@@ -48,13 +50,13 @@ void pickup_update_interactive_pal(Moby *object) {
     char *spawn;
     unsigned int shade;
     int available;
-    if (!g_game_l00_mode) update_equipment_pieces_pal(object);
+    if (!g_current_game_mode_l00) update_equipment_pieces_pal(object);
     if ((unsigned char)object->in_view) {
         ((unsigned char *)private)[0xE] = (unsigned char)((unsigned char *)private)[0xE] + 2;
-        key = g_pickup_key_ids[(g_equipment_bits >> 4) & 1];
-        for (index = 0; g_launch_moby_list[index]; index++) {
-            slot = g_launch_moby_list + index;
-            if (*(short *)(g_launch_moby_list[index] + 0xAA) == key) {
+        key = g_robot_part_ids_c_l00[(g_equipment_bits >> 4) & 1];
+        for (index = 0; g_equipment_pieces_l00[index]; index++) {
+            slot = g_equipment_pieces_l00 + index;
+            if (*(short *)(g_equipment_pieces_l00[index] + 0xAA) == key) {
                 shade = (int)(FastCos(IntToFloat((unsigned char)((unsigned char *)private)[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
                 *(unsigned int *)(*slot + 0x78) = shade | (shade << 8) | (shade << 16);
                 *(unsigned short *)(*slot + 0x34) |= 0x10;
@@ -62,7 +64,7 @@ void pickup_update_interactive_pal(Moby *object) {
             }
         }
         ref_L00_003603C0_00(render_environment_mapped_object, object);
-        if (vec_distance_xy(object->position, &g_camera_l00_position) < 32.0f)
+        if (vec_distance_xy(object->position, g_camera_l00.pos) < 32.0f)
             gfx_add_draw_callback_first(gfx_draw_ground_shadow, object);
     }
     if (private->unk_0C != 0) {
@@ -89,7 +91,7 @@ void pickup_update_interactive_pal(Moby *object) {
             FastVecAdd(&position, &position, object->position);
             position.f[2] = coll_probe_ground_height_below(&position, 0, 0.5f);
             angles.f[2] = FastAddRotations(angles.f[2], object->rot[2]);
-            spawn = g_hero_moby_default + 0x70;
+            spawn = (char *)((u8 *)&g_hero_moby_default + 0x70);
             qcopy(spawn, &position);
             qcopy(spawn + 0x10, &angles);
             level_release_matching_resource(2);

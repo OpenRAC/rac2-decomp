@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
@@ -13,28 +15,18 @@
 #include "game/gameplay.h"
 #include "structs/vector.h"
 
-#ifndef RAC2_T_TI_F41EB487E
-#define RAC2_T_TI_F41EB487E
-typedef int Quadword __attribute__((mode(TI)));
-#endif
-
-#ifndef RAC2_T_VEC4_F41EB487E
-#define RAC2_T_VEC4_F41EB487E
 typedef struct {
     int a;
     int b;
     float c;
     float d;
 } WordVec;
-#endif
-#ifndef RAC2_T_RESIDENTSTATE_F41EB487E
-#define RAC2_T_RESIDENTSTATE_F41EB487E
 typedef struct {
     u8 pad000[0x80];
     u8 area080[0x218 - 0x80];
     short h218;
     u8 pad21a[0x2a0 - 0x21a];
-    Quadword q2A0;
+    VecQuad q2A0;
     u8 pad2b0[0x2c0 - 0x2b0];
     u8 area2C0[0x31c - 0x2c0];
     float f31C;
@@ -43,10 +35,9 @@ typedef struct {
     u8 pad350[0x22c3 - 0x350];
     u8 b22C3;
 } ResidentState;
-#endif
 
 extern char  D_L00_001B8C80_2[];
-extern char  g_hero_l00_position[];
+extern CollisionHit g_collision_hit_l00;
 
 extern void ref_L00_002B9598_0(int);
 /* Tilts the hero toward a reference up vector (the one at 0x2A0, or world up adjusted in mode
@@ -58,19 +49,19 @@ void hero_update_lean_reference(void)
     WordVec target_up, old_center_offset, new_center_offset;
     float hi = 0.035f;
     float lo = 0.3f;
-    *(Quadword *)&target_up = 0;
-    *(Quadword *)&old_center_offset = 0;
-    *(Quadword *)&new_center_offset = 0;
+    *(VecQuad *)&target_up = 0;
+    *(VecQuad *)&old_center_offset = 0;
+    *(VecQuad *)&new_center_offset = 0;
     target_up.c = 1.0f;
     old_center_offset.c = 0.8f;
     new_center_offset.c = 0.8f;
     transform_vector(&old_center_offset, &old_center_offset, ((ResidentState *)&g_hero));
-    *(Quadword *)&target_up = *(Quadword *)(Quadword *)g_hero.ground_normal;
+    vec_copy(&target_up, (VecQuad *)g_hero.ground_normal);
     if (g_hero.gravity_mode == HERO_GRAVITY_TOWARD_REFERENCE_POINT) {
         FastVecScale(&target_up, g_hero.gravity_dir, -1.0f);
     }
     if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL && (g_hero.air_frames < 10 || g_hero.ground_distance < 1.0f))
-        *(Quadword *)&target_up = *(Quadword *)(Quadword *)g_hero.ground_normal;
+        vec_copy(&target_up, (VecQuad *)g_hero.ground_normal);
     if (g_hero.air_frames != 0 && g_hero.ground_tilt_timer != 0) {
         lo = 0.001f;
         hi = lo;
@@ -246,54 +237,41 @@ void UpdateDelayedSounds(void)
     }
 }
 
-extern int g_hero_ledge_move_flag;
+extern CameraSystem g_camera_l00;
 extern void euler_to_matrix(void *a, void *b);
 
 extern void anim_start_object_at_frame(int a0, int a1);
 
 extern void level_apply_nearest_env_preset(void *p);
 /* The resident block, as far as hero_reset_position_and_direction touches it. */
-typedef struct {
-    u8 pad000[0x34E];
-    short h34E;
-    u8 pad350[0x3A0 - 0x350];
-    int i3A0;
-    int flags3A4;
-    u8 pad3a8[0x2290 - 0x3A8];
-    char *object;
-    u8 pad2294[0x229C - 0x2294];
-    int i229C;
-    u8 pad22a0[0x24EF - 0x22A0];
-    u8 b24EF;
-} ResidentState_9D60;
 /* Reset the hero position and direction, the resident movement state and the related level objects. */
 void hero_reset_position_and_direction(void *position, void *direction, int sound, int refresh)
 {
-    ResidentState_9D60 *res;
+    Hero *res;
     HeroMotion *hero = &g_hero.motion;
     qcopy(hero, position);
-    res = (ResidentState_9D60 *)((char *)hero - 0x80);
-    qcopy(res->object + 0x10, position);
+    res = (Hero *)((char *)hero - 0x80);
+    qcopy(((char *)res->moby) + 0x10, position);
     qcopy(hero->rot, direction);
     euler_to_matrix(res, hero->rot);
-    euler_rotation_basis(res->object + 0xC0, hero->rot);
+    euler_rotation_basis(((char *)res->moby) + 0xC0, hero->rot);
     hero_reset_speeds_and_vectors();
     moby_trail_end((char *)hero + 0x1860);
     moby_trail_end((char *)hero + 0x19B0);
-    res->flags3A4 &= ~1;
-    res->flags3A4 &= ~2;
-    res->h34E = 1;
-    res->i3A0 = 0;
-    res->b24EF = 0;
+    res->attach_flags &= ~1;
+    res->attach_flags &= ~2;
+    res->air_frames = 1;
+    res->platform_moby = 0;
+    res->hover_active = 0;
     cancel_hero_item_animation();
     attachment_reset_all();
     if (sound != -1)
         hero_l00_set_move_state(sound, 2);
-    anim_start_object_at_frame(*(u8 *)(res->object + 0x43), *(u8 *)(res->object + 0x41));
-    if (res->i229C == 0x11)
-        g_hero_ledge_move_flag = 1;
+    anim_start_object_at_frame(*(u8 *)(((char *)res->moby) + 0x43), *(u8 *)(((char *)res->moby) + 0x41));
+    if (res->state.control_mode == 0x11)
+        g_camera_l00.in_water = 1;
     else
-        g_hero_ledge_move_flag = 0;
+        g_camera_l00.in_water = 0;
     hero_l00_update_ground_contact();
     if (fast_vec_dist(g_hero.motion.pos, g_hero.ground_point) < 1.0f)
         qcopy(g_hero.motion.pos, g_hero.ground_point);
@@ -315,7 +293,7 @@ int hero_probe_ground_slope_ahead(void)
     FastVecAdd(buf, buf, view + 320);
     if (CollLine(view + 320, buf, 4, (int)g_hero.moby, 0)) {
         hero_build_relative_point(buf + 16, 1, 0.5f, 0.0f, 0.5f);
-        FastVecSub(buf + 32, g_hero_l00_position, buf + 16);
+        FastVecSub(buf + 32, g_collision_hit_l00.point.i, buf + 16);
         angle = fast_arc_tan(*(float *)(buf + 0x20), *(float *)(buf + 0x24));
         g_hero.aim_yaw = angle;
         angle = vec_length_xy(buf + 32);

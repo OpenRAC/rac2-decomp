@@ -1,21 +1,23 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/math.h"
+#include "moby_classes.h"
 #include "globals/mission_state.h"
 /* mission_first_update_us2 and mission_second_update_us2, the v2.00 copies of mission_first_update and
  * mission_second_update: the same C, plus destroying the two path markers gate_course_update_us2 may
  * have left behind (as mission_third_update_us2 does). mission_first_update_us2 also drops the
- * g_mission_completion_counts / mission_store_completion_counts / MemcardSave block and calls moby_mark_flag_and_append_to_list first.
+ * g_feltzin_challenge_data_l10 / mission_store_completion_counts / MemcardSave block and calls moby_mark_flag_and_append_to_list first.
  * Their own unit for -G8. */
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int g_mission_progress_flag __attribute__((section(".data")));
+extern int g_player_view_mode_l10 __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, int);
@@ -23,11 +25,11 @@ extern int g_hud_blink_timer_first __attribute__((sda));
 extern int g_hud_blink_timer_second __attribute__((sda));
 extern int g_no_first_completion_flag __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
-extern char *g_moby_base_table;
+extern Moby *g_moby_pool_start_l10;
 extern void *CreateEnergyStrip(void *, void *, int, int, int, int, int, int, float, float, float, float);
 
-extern MissionState g_mission_state;
-extern u8 *g_spot_record_table;
+extern MissionState g_level_challenge_state_l10;
+extern Cuboid *g_spheres_alt;
 extern void hrugis_set_group_states(void *);
 extern void hrugis_finish_mission_reward_us2(void *, int);
 extern void hrugis_reset_mission_state(void *);
@@ -42,7 +44,7 @@ void mission_first_update_us2(Moby *object)
     int i;
     if (!g_mission_initialized) {
         union { VecQuad q; float f[4]; } start_point, end_point;
-        g_mission_progress_flag = 0;
+        g_player_view_mode_l10 = 0;
         g_mission_initialized = 1;
         g_hud_blink_timer_first = 0;
         g_hud_blink_timer_second = 0;
@@ -69,7 +71,7 @@ void mission_first_update_us2(Moby *object)
             g_gate_second = 0;
         }
     }
-    group = level_find_object_by_class_id(0xF85);
+    group = level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BOSS);
     count = group ? group_count_alive(group) : 0;
     if (!count) {
         entry_init_all_registered();
@@ -77,7 +79,7 @@ void mission_first_update_us2(Moby *object)
             if (fast_dec_word_timer(&vars->timer_58)) {
                 vars->timer_58 = 10;
                 moby_mark_flag_and_append_to_list(12);
-                moby_set_flag_bit(g_moby_base_table + vars->unk_2C * 256,1);
+                moby_set_flag_bit(&g_moby_pool_start_l10[vars->unk_2C],1);
                 g_state_frame_count = 0;
                 g_no_first_completion_flag = 0;
                 hero_set_state_value_c(1);
@@ -100,7 +102,7 @@ void mission_second_update_us2(u8 *moby) {
 
     if (g_mission_initialized == 0) {
         g_mission_initialized = 1;
-        g_mission_state.waiting = 0;
+        g_level_challenge_state_l10.waiting = 0;
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
@@ -109,13 +111,13 @@ void mission_second_update_us2(u8 *moby) {
         for (i = 0; i < count; i++) {
             object = objects[i];
             switch (object->oclass) {
-            case 0xCBE:
+            case MOBY_CLASS_HRUGIS_BEAM:
                 entry_spawn_list_objects_with_flag(object, 1);
                 break;
-            case 0xF93:
+            case MOBY_CLASS_FLYING_ENEMY_4:
                 entry_spawn_list_objects_with_flag(object, 1);
-                moby_scatter_group_on_radius(objects[i], g_spot_record_table + g_mission_state.idx * 128 + 0x30, 64.0f);
-                moby_set_group_random_push(objects[i], g_spot_record_table + g_mission_state.idx * 128 + 0x30, 64.0f);
+                moby_scatter_group_on_radius(objects[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
+                moby_set_group_random_push(objects[i], g_spheres_alt[g_level_challenge_state_l10.idx].position, 64.0f);
                 hrugis_set_group_states(objects[i]);
                 break;
             }
@@ -131,12 +133,12 @@ void mission_second_update_us2(u8 *moby) {
             g_gate_second = 0;
         }
     }
-    group = level_find_object_by_class_id(0xF93);
+    group = level_find_object_by_class_id(MOBY_CLASS_FLYING_ENEMY_4);
     alive = group ? group_count_alive(group) : 0;
     if (alive == 0) {
         hrugis_finish_mission_reward_us2(moby, 1);
     }
-    if (list_count_ready_objects(level_find_object_by_class_id(0xCBE)) == 0) {
+    if (list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BEAM)) == 0) {
         FadeToBlack(0x1E);
         hero_set_state_value_c(0);
         hrugis_reset_mission_state(moby);

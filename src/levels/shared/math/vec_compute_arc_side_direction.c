@@ -77,7 +77,7 @@ void vec_compute_arc_side_direction(Moby *moby, s8 *center, s8 *out_direction, f
         entry += 1;
         remaining -= 1;
     } while (remaining >= 0);
-    ref_L00_003E9930_06(frame.b0, &frame.e[0], center);
+    ref_L00_003E9930_06(frame.b0, frame.e, center);
     ref_L00_003E9930_06(frame.b1, &frame.e[1], center);
     ref_L00_003E9930_07(out_direction, frame.b0, frame.b1);
     ref_L00_003E9930_08(out_direction, out_direction, 1.0f);

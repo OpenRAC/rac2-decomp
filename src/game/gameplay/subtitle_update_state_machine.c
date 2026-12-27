@@ -34,7 +34,7 @@ extern int Help_FindIndex(int);
 }
 #define RECORD_SUBTITLE_LEVEL() \
     (g_subtitle_history[g_subtitle_state.selection].level_mask = \
-        (g_subtitle_history[g_subtitle_state.selection].level_mask | (1u << g_current_map_index[0])) | 0x80000000u)
+        (g_subtitle_history[g_subtitle_state.selection].level_mask | (1 << g_current_map_index[0])) | 0x80000000)
 
 /* Per-frame update of the subtitle box. It steps through waiting, fading in, showing and fading out, and records which lines the player has seen. */
 void subtitle_update_state_machine(void)

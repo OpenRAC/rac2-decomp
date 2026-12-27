@@ -142,7 +142,7 @@ The code is in [`src/levels/14_aranos_prison/`](../../../src/levels/14_aranos_pr
 
 | File | What is in it |
 |---|---|
-| [`actor_group_has_active_non_tourist.c`](../../../src/levels/14_aranos_prison/actor_group_has_active_non_tourist.c) | 1 when an entity of the object's group (the 0x7FFF-masked id list g_group_entity_lists[group], last id flagged by bit 15) is active (state byte +0x20 not negative) and its class (+0xAA) is not 0xF91, else 0 |
+| [`actor_group_has_active_non_tourist.c`](../../../src/levels/14_aranos_prison/actor_group_has_active_non_tourist.c) | 1 when an entity of the object's group (the 0x7FFF-masked id list g_moby_group_lists_l14[group], last id flagged by bit 15) is active (state byte +0x20 not negative) and its class (+0xAA) is not 0xF91, else 0 |
 | [`actor_init.c`](../../../src/levels/14_aranos_prison/actor_init.c) | Sets the actor's speeds, sizes and hit settings on its first frame, then starts its first animation state |
 | [`draw_animated_prison_quads.c`](../../../src/levels/14_aranos_prison/draw_animated_prison_quads.c) | Draws the pulse effect: a glowing center quad, two fading rotating quads and the sparks; Draws 32 small spark quads that drift away from the object and fade out |
 | [`draw_fading_field.c`](../../../src/levels/14_aranos_prison/draw_fading_field.c) | Draws the field: a quad of four corners scaled by the fade, then an 8 x 8 grid of cells |

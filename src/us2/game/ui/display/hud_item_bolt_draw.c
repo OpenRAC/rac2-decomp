@@ -1,10 +1,11 @@
 #include "common.h"
+#include "globals/view_params.h"
 #include "structs/ui_us2.h"
 #include "game/gameplay.h"
 
-extern char g_hud_float_params[];
-extern int g_input_block_flag;
-extern char *g_bolt_counter_base;
+extern ViewParams g_view_params_l00;
+extern int g_notice_owner_l00;
+extern UiState *g_ui_l00;
 extern int g_radial_menu_layout_x __attribute__((sda));
 extern int g_radial_menu_layout_y __attribute__((sda));
 extern unsigned int hud_get_ring_icon_alpha(void *);
@@ -19,20 +20,17 @@ extern void resident_draw_bolt_counter_deltas(void);
 void hud_item_bolt_draw_us2(UiHudParts *object)
 {
     float saved;
-    char *camera;
-    char *state = g_hud_float_params;
-    saved = *(float *)(state + 0xB0);
-    *(float *)(state + 0xB0) = 0.62f;
+    saved = g_view_params_l00.fov;
+    g_view_params_l00.fov = 0.62f;
     UpdateViewContext();
-    if (g_input_block_flag == 0)
+    if (g_notice_owner_l00 == 0)
         radial_menu_layout_items(object, g_radial_menu_layout_x, g_radial_menu_layout_y, hud_get_ring_icon_alpha(&object->hud) >> 24);
     menu_noop_hook(object);
     DrawBoltCounterPanel(&object->hud);
-    camera = g_bolt_counter_base + 0x38000;
-    *(int *)(camera + 0x79DC) = 0;
-    *(int *)(camera + 0x79E0) = 0;
+    g_ui_l00->wheel_alpha = 0;
+    g_ui_l00->unk_3F358 = 0;
     text_panel_draw_scaled(&object->message_box);
     resident_draw_bolt_counter_deltas();
-    *(float *)(state + 0xB0) = saved;
+    g_view_params_l00.fov = saved;
     UpdateViewContext();
 }

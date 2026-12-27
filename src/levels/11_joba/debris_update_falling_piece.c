@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/debris_falling_piece.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -85,7 +86,7 @@ void gfx_draw_random_ribbon(Moby *self) {
 extern s32 g_debris_lifetime_base __attribute__((sda));
 extern f32 g_debris_l11_scale_factor __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-extern WeaponRow g_weapon_l11_table[];
+extern WeaponRow g_weapon_table_l11[];
 
 /* The spawned piece's private block, as debris_update_falling_piece updates it. */
 typedef struct {
@@ -106,7 +107,7 @@ typedef struct {
 /* Creates one flying piece of debris at a position and gives it a random spin and
    lifetime. */
 Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
-    Moby *piece = CreateMoby(0x1AC /* moby class 428 */);
+    Moby *piece = CreateMoby(MOBY_CLASS_FEATHER);
 
     if (piece != 0) {
         Piece *vars;
@@ -139,7 +140,7 @@ Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
         low = FloatToInt((f32)g_debris_lifetime_base * 0.7f);
         vars->lifetime = math_random_int_range(low, FloatToInt((f32)g_debris_lifetime_base * 1.2f));
         piece->scale *= g_debris_l11_scale_factor;
-        if (g_weapon_l11_table[g_sheepinator_weapon_index[0]].level)
+        if (g_weapon_table_l11[g_sheepinator_weapon_index[0]].level)
             piece->scale += piece->scale;
         vars->minFall = math_random_float_range(-1.2f, -0.4f) * PER_SEC(1);
         refresh_moby_spatial_bounds(piece);

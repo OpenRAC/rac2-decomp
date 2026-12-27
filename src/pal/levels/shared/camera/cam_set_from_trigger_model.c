@@ -36,7 +36,7 @@ typedef struct {
     short idx;
 } Self;
 
-extern CameraDefEntry *g_camera_def_table;
+extern CameraDefEntry *g_camera_defs_l00;
 extern float g_cam_trigger_model_param_a __attribute__((sda));
 extern float g_cam_trigger_model_param_b __attribute__((sda));
 extern int g_cam_trigger_model_flags __attribute__((sda));
@@ -51,7 +51,7 @@ void cam_set_from_trigger_model_pal(Self *self)
     Ent *ent;
     Model *model;
 
-    ent = g_camera_def_table[self->idx].ent;
+    ent = g_camera_defs_l00[self->idx].ent;
     ent->f28 = g_cam_trigger_model_param_a;
     ent->f2C = g_cam_trigger_model_param_b;
     ent->f30 = math_fabs(g_cam_trigger_model_param_a);

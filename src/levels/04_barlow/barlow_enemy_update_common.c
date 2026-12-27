@@ -1,20 +1,21 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/animation.h"
-/* barlow_enemy_update_common: a -G8 unit (g_moby_l04_pool, g_barlow_enemy_move_time and g_barlow_enemy_data_block are
+/* barlow_enemy_update_common: a -G8 unit (g_moby_pool_start_l04, g_barlow_enemy_move_time and g_barlow_enemy_data_block are
  * read through $gp). The same set-up as grulch_init_state_check_hits in
  * effect_spawner_update.c, whose field-order tuning block it follows. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern u8 *g_moby_l04_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_barlow_enemy_data_block[8] __attribute__((sda));
-extern u8 g_camera_l04_position[];
+extern CameraSystem g_camera_l04;
 extern void MoveCtl_Init(void *);
 extern void gadgetron_hound_flag_group(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
@@ -116,7 +117,7 @@ void barlow_enemy_update_common(Moby *obj)
         obj->position[2] = coll_probe_ground_height_below(obj->position, 0, 0.5f);
         qzero_nc(obj->rot);
         if (vars->i328 != -1) {
-            obj->position[2] = *(float *)((u8 *)(g_moby_l04_pool + vars->i328 * 256) + 0x18) + 1.4f;
+            obj->position[2] = g_moby_pool_start_l04[vars->i328].position[2] + 1.4f;
             obj->flags |= 0x41;
             obj->collision = 0;
         }
@@ -170,7 +171,7 @@ void barlow_enemy_update_common(Moby *obj)
         if (obj->next_seq)
             anim_start_blended(obj, 0, 0, 0);
     }
-    if (obj->in_view && fast_vec_dist(obj->position, g_camera_l04_position) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_camera_l04.pos) < 24.0f) {
         moby_update_ground_check(obj);
         obj->shadow_range = 22;
     }

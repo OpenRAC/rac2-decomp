@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/camera.h"
@@ -8,31 +9,10 @@
 #include "pvars/homing_bomb.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern f32 g_unused_float_param __attribute__((sda));
-extern u8 *g_moby_l07_array __attribute__((sda));
-extern f32 g_boss_cam_distance __attribute__((sda));
-extern f32 g_boss_cam_height __attribute__((sda));
-extern u32 g_boss_screen_color __attribute__((sda));
 extern f32 g_bomb_scale __attribute__((sda));
-extern f32 g_beam_fade_in_rate __attribute__((sda));
-extern f32 g_beam_fade_out_rate __attribute__((sda));
-extern f32 g_beam_spin_rate __attribute__((sda));
-extern s32 coll_cast_object_line(void *a, void *b, void *c, s32 d, f32 e, f32 f, s32 g, s32 h, s32 i);
-extern f32 g_hero_reset_offset_z;
-extern u8 g_hero_l07_reset_position __attribute__((sda));
-extern u16 **g_group_l07_id_lists;
-extern u8 *g_joint_record_table;
-extern u8 *g_matrix_l07_record_table;
-extern s32 g_ship_phase_state;
-extern f32 g_aim_yaw_turn_accel __attribute__((sda));
-extern f32 g_aim_yaw_max_turn_speed __attribute__((sda));
-extern u8 *g_world_info __attribute__((nosda));
-extern u8 *g_snowfall_target_moby MACRO_ADDR;
-extern u8 g_aim_yaw_init_flag;
-extern u32 g_frame_l07_counter MACRO_ADDR;
+extern CameraSystem g_camera_l07 __attribute__((nosda));
 extern f32 g_bomb_scale __attribute__((sda));
-extern char g_hero_position_block[];
-extern u8 *g_hit_object_list[];
+extern u8 *g_nearby_mobys_l07[];
 extern int coll_process_hit(void *, float, int, char *, void *);
 extern int coll_sweep_from_object(char *, char *, int, float, float, float, int, int, int);
 extern char *part_spawn_blast_effect_moby_pal(char *, char *, char *, float);
@@ -46,7 +26,7 @@ void homing_bomb_update_pal(Moby *moby)
     HomingBombVars *vars;
     u8 *hit_ptr;
     char *position;
-    char *tuning;
+    CameraSystem *tuning;
     f32 direction[4];
     s32 hit_count, hit_index;
 
@@ -60,7 +40,7 @@ void homing_bomb_update_pal(Moby *moby)
         part_spawn_falling_puff_pal(moby);
         hit_count = coll_process_hit(moby->position, 0.333f, 0, (char *)moby, 0);
         if (hit_count > 0) {
-            hit_ptr = (u8 *)g_hit_object_list;
+            hit_ptr = (u8 *)g_nearby_mobys_l07;
             for (hit_index = hit_count; hit_index != 0; hit_index--, hit_ptr += 4) {
                 u8 *hit = *(u8 **)hit_ptr;
                 if (hit == moby)
@@ -71,19 +51,19 @@ void homing_bomb_update_pal(Moby *moby)
         }
         break;
     case 3:
-        snd_play_from_class_bank(6, 0, (char *)moby, 0xE5F);
+        snd_play_from_class_bank(6, 0, moby, 0xE5F);
         position = moby->position;
         coll_sweep_from_object((char *)moby, position, 0x10000, 6.0f, 5.0f, 1.0f, 0, 1, 0);
         coll_sweep_from_object((char *)moby, position, 1, 4.0f, (f32)vars->info.damage, 1.0f, 0, 1, 0);
-        FastVecSub(direction, g_hero_position_block, position);
+        FastVecSub(direction, g_camera_l07.pos, position);
         vec_scale_to_length(direction, direction, 1.0f);
         part_spawn_blast_effect_moby_pal((char *)moby, position, (char *)direction, 0.0f);
-        tuning = g_hero_position_block - 0x140;
-        *(f32 *)(tuning + 0x180) = 0.1f;
-        *(s32 *)(tuning + 0x188) = 0x4B;
-        *(f32 *)(tuning + 0x160) = 0.2f;
-        *(s32 *)(tuning + 0x168) = 0x32;
-        *(s32 *)(tuning + 0x16C) = 0;
+        tuning = &g_camera_l07;
+        tuning->shake[2].amplitude = 0.1f;
+        tuning->shake[2].frames = 0x4B;
+        tuning->shake[0].amplitude = 0.2f;
+        tuning->shake[0].frames = 0x32;
+        tuning->shake[0].frames_max = 0;
         moby->collision = 0;
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby_set_state(moby, 1, -1);

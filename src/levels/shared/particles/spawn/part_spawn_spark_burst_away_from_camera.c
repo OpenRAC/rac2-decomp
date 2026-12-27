@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
@@ -6,13 +7,13 @@
 #include "vector_math.h"
 
 
-extern char g_camera_l00_position[];
-extern char g_default_vector[] MACRO_ADDR; /* 0, 0, 0 (assumed) */
+extern CameraSystem g_camera_l00;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR; /* 0, 0, 0 (assumed) */
 /* Some names say something else than what the values are. */
 extern float g_spark_burst_glow_size __attribute__((sda));
 extern int g_spark_burst_color __attribute__((sda));
 extern int g_spark_burst_life __attribute__((sda)); /* in frames */
-extern float g_spark_burst_depth __attribute__((sda)); /* how far away it starts */
+extern float g_spark_ring_radius_l00 __attribute__((sda)); /* how far away it starts */
 extern float g_spark_burst_cloud_size __attribute__((sda));
 extern int g_spark_second_color __attribute__((sda));
 extern int g_spark_second_alpha __attribute__((sda));
@@ -35,8 +36,8 @@ void part_spawn_spark_burst_away_from_camera(Moby *moby)
     Particle *particle;
 
     up_offset.q = 0;
-    up_offset.f[2] = g_spark_burst_depth;
-    FastVecSub(to_camera, g_camera_l00_position, moby->position);
+    up_offset.f[2] = g_spark_ring_radius_l00;
+    FastVecSub(to_camera, g_camera_l00.pos, moby->position);
     math_apply_axis_rotation_to_quat(offset, &up_offset, to_camera, math_random_angle());
     FastVecAdd(position, moby->position, offset);
     spin_speed = math_random_int_below(16);
@@ -44,7 +45,7 @@ void part_spawn_spark_burst_away_from_camera(Moby *moby)
         spin_speed = -spin_speed;
     }
     life = g_spark_burst_life;
-    speed = g_spark_burst_depth / IntToFloat(life);
+    speed = g_spark_ring_radius_l00 / IntToFloat(life);
     vec_scale_to_length(velocity, offset, -speed);
     particle = SpawnSpinningSparkParticle(position, 0.5f, 1.0f, 0.99f, spin_speed, velocity, g_spark_burst_glow_size * PARTICLE_SIZE_ONE, g_spark_burst_color, 0);
     if (particle) {
@@ -58,7 +59,7 @@ void part_spawn_spark_burst_away_from_camera(Moby *moby)
     if (math_random_int_below(3) == 0) {
         vec_scale_to_length(to_camera, to_camera, -0.5f);
         FastVecAdd(position, moby->position, to_camera);
-        particle = SpawnSpinningSparkParticle(position, 0.1f, 1.0f, 0.8f, spin_speed, g_default_vector, g_spark_burst_cloud_size * PARTICLE_SIZE_ONE, (g_spark_second_color & PARTICLE_RGB) | (g_spark_second_alpha << 24), 0);
+        particle = SpawnSpinningSparkParticle(position, 0.1f, 1.0f, 0.8f, spin_speed, &g_zero_vector_l00, g_spark_burst_cloud_size * PARTICLE_SIZE_ONE, (g_spark_second_color & PARTICLE_RGB) | (g_spark_second_alpha << 24), 0);
         if (particle) {
             FadingPuff *puff = (FadingPuff *)particle->data;
 

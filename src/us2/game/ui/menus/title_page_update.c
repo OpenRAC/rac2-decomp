@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 #include "game/ui.h"
 
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
-extern char g_menu_system[];
+extern MenuSystem g_menu_system;
 extern char *ref_L00_002D55E0_00 __attribute__((sda));
 extern int resident_list_menu_set_selection_alt(int);
 extern int small_list_menu_get_selected_record(char *);
@@ -13,18 +14,18 @@ extern int small_list_menu_get_selected_record(char *);
 int title_page_update_us2(void)
 {
     int result = 0;
-    int *state = (int *)&g_pad_state;
+    PadState *state = &g_pad_state;
     int flags;
     g_save_menu_flags = (g_save_menu_flags | 2) & ~4;
-    flags = state[0x1c4 / 4];
+    flags = state->pressed_unmasked;
     if (flags & 0x10) {
-        char *root = g_menu_system;
-        int value = *(int *)(*(char **)(root + 0x14) + 0xe0);
+        MenuSystem *root = &g_menu_system;
+        int value = *(int *)((char *)root->current + 0xe0);
         int status;
         if (value != 0) {
-            *(int *)(root + 0x18) = value;
+            *(int *)&root->next = value;
         } else {
-            switch (*(int *)(root + 0x134)) {
+            switch (root->close_locked) {
             case 0: status = -1; goto finish;
             default: break;
             }
@@ -36,7 +37,7 @@ finish:
     if (flags & 0x900) result = 1;
     else {
         resident_list_menu_set_selection_alt(flags);
-        if ((state[0x1c4 / 4] & 0x40) && ref_L00_002D55E0_00) {
+        if (((int)state->pressed_unmasked & 0x40) && ref_L00_002D55E0_00) {
             char *entry = (char *)small_list_menu_get_selected_record(ref_L00_002D55E0_00 + 0x3E9C8);
             struct { short unused; short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);

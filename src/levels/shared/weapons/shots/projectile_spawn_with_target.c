@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/projectile4482.h"
 #include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
@@ -18,7 +19,7 @@ extern float g_projectile_travel_time_alt __attribute__((sda));
 /* Creates a moving projectile object that travels from a position along a direction, with a lifetime counted in frames. */
 char *projectile_spawn_with_target(char *pos, char *vec, int a2, Moby *target, int flag, int extra_param)
 {
-    Moby *projectile = CreateMoby(0x1182);
+    Moby *projectile = CreateMoby(MOBY_CLASS_PROJECTILE_4);
 
     if (projectile != 0) {
         Projectile4482Vars *vars = projectile->pvars;
@@ -55,7 +56,7 @@ char *projectile_spawn_with_target(char *pos, char *vec, int a2, Moby *target, i
 /* Creates a second kind of moving projectile object, like the one above but without the extra value. */
 char *projectile_l05_spawn(char *pos, char *vec, int a2, Moby *target, int flag)
 {
-    Moby *projectile = CreateMoby(0x1191);
+    Moby *projectile = CreateMoby(MOBY_CLASS_TRAILING_PROJECTILE);
 
     if (projectile != 0) {
         TrailingProjectileVars *vars = projectile->pvars;

@@ -54,7 +54,7 @@ char *SpawnCB2Moby(Moby *owner, VecQuad *position)
         moby->scale *= 0.1f;
         *(int *)(state + 0x38) = -1;
         *(int *)(state + 0x3C) = 0;
-        *(int *)(state + 0x40) = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_SYNTHENOID]])->unk_58;
+        *(int *)(state + 0x40) = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_SYNTHENOID]])->unk_58;
         g_synthenoid_slots[slot] = moby;
         *(int *)(state + 0x38) = slot;
         moby->state = 0;

@@ -13,7 +13,7 @@
 extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_camera_l00_state[];
+extern CameraSystem g_camera_l00;
 
 extern UsageStat g_progress_statistics[];
 
@@ -33,7 +33,7 @@ void UpdateHeroHeldTarget(void)
         hero->lock_target = 0;
         return;
     }
-    object = (char *)hero->lock_target;
+    object = hero->lock_target;
     if (object) {
         if (30.0f < fast_vec_dist(hero->motion.pos, object->position))
             hero->lock_target = 0;
@@ -46,14 +46,14 @@ void UpdateHeroHeldTarget(void)
             g_progress_statistics[36].count++;
         if (g_frame_counter > g_progress_statistics[36].last_time)
             g_progress_statistics[36].last_time = g_frame_counter;
-        g_progress_statistics[36].level_mask = (g_progress_statistics[36].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+        g_progress_statistics[36].level_mask = (g_progress_statistics[36].level_mask | (1 << g_current_map_index)) | 0x80000000;
         return;
     }
     {
-        PadState *pad = (unsigned char *)&g_pad_state;
+        PadState *pad = &g_pad_state;
         if ((pad->held & (PAD_L2 | PAD_R2)) == 3 && (pad->pressed & (PAD_L2 | PAD_R2)) != 0) {
             float radius = 25.0f;
-            CameraSystem *camera = g_camera_l00_state;
+            CameraSystem *camera = &g_camera_l00;
             float nearAngle = DEG(35);
             float farAngle = DEG(70);
             char *found = SelectBestEligibleTarget(camera->matrix, radius, camera->rot[2], nearAngle, farAngle, 5, 1);
@@ -70,7 +70,7 @@ void UpdateHeroHeldTarget(void)
 void hero_set_linked_objects_anim(void)
 {
     Moby *firstObj;
-    void *secondObj;
+    Moby *secondObj;
     int animIds[2];
 
     firstObj = g_hero.items[3].moby;
@@ -78,7 +78,7 @@ void hero_set_linked_objects_anim(void)
 
     if (firstObj == 0)
         return;
-    if (secondObj == 0)
+    if ((void *)secondObj == 0)
         return;
 
     if (firstObj->next_seq != 1)

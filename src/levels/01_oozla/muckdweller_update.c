@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/muckdweller.h"
@@ -173,8 +174,8 @@ void muckdweller_update(Moby *obj)
             moby_move_keeping_transform(obj, state->target_390);
             distance = vec_distance_xy(obj->position, state->target_390);
             if (obj->anim_flags & MOBY_ANIM_ENDED) {
-                if ((state->aim.moby->oclass != 0xB1A && distance <= 3) ||
-                    (state->aim.moby->oclass == 0xB1A && distance < 1)) {
+                if ((state->aim.moby->oclass != MOBY_CLASS_BURSTING_POD && distance <= 3) ||
+                    (state->aim.moby->oclass == MOBY_CLASS_BURSTING_POD && distance < 1)) {
                     state->timer_404 = 180;
                     state->distance = 0.3f;
                     state->particle = 0;
@@ -225,7 +226,7 @@ void muckdweller_update(Moby *obj)
         Moby *target;
 
         distance = moby_get_anim_value(obj);
-        target = (void *)state->aim.moby;
+        target = state->aim.moby;
         math_approach_target_with_direction_mode(&obj->rot[2], fast_arc_tan(target->position[0] - obj->position[0], target->position[1] - obj->position[1]), &state->move.turn_velocity, state->move.turn_accel, state->move.turn_braking, state->move.max_turn_speed, 0);
         if (obj->seq == 8 && distance >= 18 && distance <= 23) {
             obj->anim_speed = 0.4f;
@@ -284,7 +285,7 @@ void muckdweller_update(Moby *obj)
         matrix_from_basis_rows(oldInverse, obj->rot_rows);
         {
             f32 *v;
-            u8 *target = (void *)state->move.ground_moby;
+            Moby *target = state->move.ground_moby;
 
             if (target && !level_has_pending_inner_flag(target)) {
                 v = pos;

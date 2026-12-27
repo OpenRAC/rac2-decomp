@@ -24,23 +24,12 @@ typedef struct FallingL04DebrisUpdateVars {
     /* 0x1C */ s32 unk_1C;
 } FallingL04DebrisUpdateVars;
 
-extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
-extern unsigned char g_contact_hit_flag MACRO_ADDR;
-extern unsigned char g_bolt_multiplier MACRO_ADDR;
-extern int g_hero_height_zone_active MACRO_ADDR;
-extern float g_hero_airborne_speed_limit MACRO_ADDR;
+extern float g_disturb_grid_params_l04 MACRO_ADDR, g_surface_box_origin_y_l04 MACRO_ADDR;
 #define NOT_SDA __attribute__((section(".data")))
-extern int r1_D_0012FCF0 NOT_SDA;
-extern u32 g_part_tex_sparkle;
-extern u32 g_part_tex_streak;
-extern u8 *g_part_tex_joint_follow[];
-extern f32 g_water_texture_coords[];
-extern f32 g_water_base_texture_coords[];
-extern s32 g_water_scroll_flags[];
 extern unsigned char g_bouncing_weapon_index;
 extern int g_debris_l04_model_id __attribute__((sda));
-extern CollisionHit g_probe_hit;
-extern WeaponRow g_weapon_l04_table[];
+extern CollisionHit g_collision_hit_l04;
+extern WeaponRow g_weapon_table_l04[];
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];
@@ -62,7 +51,6 @@ extern u16 g_particle_fade_out_timers[];
 extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
-extern u32 g_running_total __attribute__((sda));
 
 /* Moves a falling object, bounces it off what it hits and spawns the hit effect. (USA v2.00) */
 void falling_l04_debris_update_us2(Moby *obj) {
@@ -88,7 +76,7 @@ void falling_l04_debris_update_us2(Moby *obj) {
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_weapon_l04_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_table_l04[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -98,35 +86,35 @@ void falling_l04_debris_update_us2(Moby *obj) {
     frame.packet.strength = 1;
     ctx->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        hit = g_probe_hit.moby;
+        hit = g_collision_hit_l04.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
-                model = g_probe_hit.moby;
+                model = g_collision_hit_l04.moby;
                 if (((int)model->update) != g_debris_l04_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &g_probe_hit.point;
+                        Vec4 *source = &g_collision_hit_l04.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &g_probe_hit.normal);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l04.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_probe_hit.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l04.normal, 1.0f);
                 }
             }
         } else {
-            if (g_probe_hit.surface > 0) {
+            if (g_collision_hit_l04.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &g_probe_hit.point);
-                reflect_vector(&frame.velocity, ctx, &g_probe_hit.normal);
+                qcopy(position, &g_collision_hit_l04.point);
+                reflect_vector(&frame.velocity, ctx, &g_collision_hit_l04.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_probe_hit.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_hit_l04.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, ctx);
     }
     if (obj->command) {
         effect_slot_free(ctx->unk_1C);

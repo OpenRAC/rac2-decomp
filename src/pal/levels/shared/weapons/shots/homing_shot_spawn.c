@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -6,22 +8,23 @@
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/homing_shot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby_blocks.h"
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern unsigned char g_kilonoid_weapon_index;
-extern char g_hero_l00_position[];
+extern CollisionHit g_collision_hit_l00;
 extern void moby_pulse_axis_scale(void *);
 
 /* Allocate a projectile and initialize its position, velocity and random phases. */
 char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
 {
     Vec4 vec_a,vec_b,vec_c,vec_d;
-    Moby *object = CreateMoby(0xCBB);
+    Moby *object = CreateMoby(MOBY_CLASS_HOMING_SHOT_3);
     HomingShotVars *state;
     TargetInfo *private_data;
     float speed;
@@ -33,18 +36,18 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
         object->parent = source;
         object->state = 0;
         state = object->pvars;
-        speed = (&g_weapon_l00_table[g_kilonoid_weapon_index])->shot_speed * PAL_SPEED(PER_SEC(1));
+        speed = (&g_weapon_table_l00[g_kilonoid_weapon_index])->shot_speed * PAL_SPEED(PER_SEC(1));
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
-            qcopy(object->position,g_camera_l00_position);
-            FastVecScale((char *)&vec_a,g_camera_l00_position+0x250,-0.5f);
+            qcopy(object->position,(char *)g_camera_l00.pos);
+            FastVecScale((char *)&vec_a,(char *)g_camera_l00.matrix[2],-0.5f);
             FastVecAdd(object->position,object->position,&vec_a);
-            FastVecScale((char *)&vec_b,g_camera_l00_position+0x240,-0.25f);
+            FastVecScale((char *)&vec_b,(char *)g_camera_l00.matrix[1],-0.25f);
             FastVecAdd(object->position,object->position,&vec_b);
-            FastVecScale((char *)&vec_c,g_camera_l00_position+0x230,0.1f);
+            FastVecScale((char *)&vec_c,(char *)g_camera_l00.matrix[0],0.1f);
             FastVecAdd(object->position,object->position,&vec_c);
-            FastVecScale((char *)&vec_d,g_camera_l00_position+0x230,20.0f);
-            FastVecAdd(&vec_d,g_camera_l00_position,&vec_d);
-            if(CollLine(g_camera_l00_position,&vec_d,0,g_hero.moby,0)) qcopy(&vec_d,g_hero_l00_position);
+            FastVecScale((char *)&vec_d,(char *)g_camera_l00.matrix[0],20.0f);
+            FastVecAdd(&vec_d,(char *)g_camera_l00.pos,&vec_d);
+            if(CollLine((char *)g_camera_l00.pos,&vec_d,0,g_hero.moby,0)) qcopy(&vec_d,(char *)g_collision_hit_l00.point.i);
             FastVecSub(state->velocity,&vec_d,object->position);
             vec_scale_to_length(state->velocity,state->velocity,speed);
         } else {

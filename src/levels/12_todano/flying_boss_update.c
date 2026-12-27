@@ -21,9 +21,9 @@ extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, 
 extern void part_spawn_three_sparks(void *), part_l12_spawn_spark_spray(void *,s32);
 extern u8 g_sound_state[], g_hero_position[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
-extern CameraSystem g_camera_l12_state;
-extern s32 g_flying_boss_piece_counter, g_scene_trigger_flag;
-extern u8 *g_moby_l12_list_end, *g_moby_list_start;
+extern CameraSystem g_camera_l12;
+extern s32 g_flying_boss_piece_counter, g_scene_trigger_flag_alt;
+extern u8 *g_moby_pool_end_l12, *g_moby_pool_start_l12;
 extern u8 g_explosion_piece_table_a __attribute__((sda)), g_explosion_piece_table_b __attribute__((sda)), g_explosion_piece_table_c __attribute__((sda));
 extern s32 g_explosion_piece_effect __attribute__((sda));
 extern f32 g_flying_boss_vec_scales[4] __attribute__((sda));
@@ -61,13 +61,13 @@ void flying_boss_update(Moby *self) {
         if (pvars->info.health<0.0f) {
             u8 *other_moby;
             others_alive=0;
-            for (other_moby=g_moby_list_start;other_moby<g_moby_l12_list_end;other_moby+=0x100)
+            for (other_moby=g_moby_pool_start_l12;other_moby<g_moby_pool_end_l12;other_moby+=0x100)
                 if (*(s16 *)(other_moby+0xaa)==self->oclass && other_moby[0x20]<2 && other_moby!=self) others_alive++;
             if (!others_alive && !g_item_enabled_flags[ITEM_CLANK_ZAPPER]) {
                 g_item_enabled_flags[ITEM_CLANK_ZAPPER]=1;
                 snd_play_from_global_bank(1,0,0);
                 msg_box_show_short_text_id(0x1233,-1);
-                g_scene_trigger_flag=1;
+                g_scene_trigger_flag_alt=1;
             }
             i=g_flying_boss_piece_counter;
             if (i==0) moby_set_state(self,2,-1);
@@ -96,8 +96,8 @@ void flying_boss_update(Moby *self) {
             }
         }
         if (self->rot[0]>DEG(82)) {
-            g_camera_l12_state.shake[2].amplitude=0.2f; g_camera_l12_state.shake[2].frames=90;
-            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=60; g_camera_l12_state.shake[0].frames_max=0;
+            g_camera_l12.shake[2].amplitude=0.2f; g_camera_l12.shake[2].frames=90;
+            g_camera_l12.shake[0].amplitude=0.2f; g_camera_l12.shake[0].frames=60; g_camera_l12.shake[0].frames_max=0;
             moby_set_state(self,8,-1);
         }
         break;
@@ -105,8 +105,8 @@ void flying_boss_update(Moby *self) {
     case 4:
         if (flag_set_first_pending(self)) {
             pvars->timer=260; pvars->rise_speed=0;
-            g_camera_l12_state.shake[2].amplitude=0.1f; g_camera_l12_state.shake[2].frames=90;
-            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=60; g_camera_l12_state.shake[0].frames_max=0;
+            g_camera_l12.shake[2].amplitude=0.1f; g_camera_l12.shake[2].frames=90;
+            g_camera_l12.shake[0].amplitude=0.2f; g_camera_l12.shake[0].frames=60; g_camera_l12.shake[0].frames_max=0;
             self->update_dist=255;
         }
         part_l12_spawn_spark_spray(self,0);
@@ -130,8 +130,8 @@ void flying_boss_update(Moby *self) {
     case 3:
         if (flag_set_first_pending(self)) {
             pvars->timer=180; pvars->rise_speed=0;
-            g_camera_l12_state.shake[2].amplitude=0.1f; g_camera_l12_state.shake[2].frames=90;
-            g_camera_l12_state.shake[0].amplitude=0.2f; g_camera_l12_state.shake[0].frames=60; g_camera_l12_state.shake[0].frames_max=0;
+            g_camera_l12.shake[2].amplitude=0.1f; g_camera_l12.shake[2].frames=90;
+            g_camera_l12.shake[0].amplitude=0.2f; g_camera_l12.shake[0].frames=60; g_camera_l12.shake[0].frames_max=0;
         }
         if (pvars->timer) {
             {
@@ -155,7 +155,7 @@ void flying_boss_update(Moby *self) {
         break;
     case 5: {
         u8 *other_moby;
-        other_moby=g_moby_list_start+(pvars->linked_moby<<8);
+        other_moby=g_moby_pool_start_l12+(pvars->linked_moby<<8);
         if (other_moby && other_moby[0x20]!=254 && other_moby[0x20]!=253) {
             if (vec_distance_xy(other_moby+0x10,g_hero_position)<45.0f && other_moby[0x31]) {
                 self->flags=(self->flags&0xffbe)|0x1000;

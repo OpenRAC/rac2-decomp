@@ -6,7 +6,7 @@
 #include "structs/vendor.h"
 
 /* Partial model and class layouts measured from the item fields. */
-extern VendorState g_level_vendor_state;
+extern VendorState g_vendor_menu_state_l00;
 extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern int g_shop_upgrade_string_ids[] __attribute__((sda));
 extern char g_str_shop_price_format[10];
@@ -19,7 +19,7 @@ extern int g_shop_price_second_x __attribute__((sda));
 extern int g_shop_price_second_y;
 extern int g_shop_price_third_x __attribute__((sda));
 extern int g_shop_price_third_y;
-extern float g_menu_slide_scale;
+extern float g_pal_aspect_scale_l00;
 extern int sprintf(char *, char *, ...);
 extern int text_measure_width_second_set(unsigned char *, int);
 
@@ -28,22 +28,22 @@ void shop_draw_upgrade_price_lines(void) {
     char first[256];
     char second[256];
     unsigned int colors[4];
-    int group = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].item;
-    int slot = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].mod;
+    int group = g_vendor_menu_state_l00.rows.mods[g_vendor_menu_state_l00.selected].item;
+    int slot = g_vendor_menu_state_l00.rows.mods[g_vendor_menu_state_l00.selected].mod;
     int handle;
     int width;
-    if (((unsigned long)g_weapon_mods_owned[group] & ((1U << (slot * 2)) & 255UL)) != 0) return;
+    if (((unsigned long)g_weapon_mods_owned[group] & ((1 << (slot * 2)) & 255UL)) != 0) return;
     if (group != 0) {
         sprintf(first, g_str_shop_price_format,
             (unsigned char *)GetLocalizedString(g_shop_upgrade_string_ids[slot]),
-            (unsigned char *)GetLocalizedString((&g_weapon_l00_table[g_item_slot_to_record[g_level_vendor_state.rows.mods[g_level_vendor_state.selected].item]])->name_text));
-        text_draw_centered_medium(g_shop_price_second_x, (int)((float)g_shop_price_second_y * g_menu_slide_scale + 0.5f),
+            (unsigned char *)GetLocalizedString((&g_weapon_table_l00[g_item_slot_to_record[g_vendor_menu_state_l00.rows.mods[g_vendor_menu_state_l00.selected].item]])->name_text));
+        text_draw_centered_medium(g_shop_price_second_x, (int)((float)g_shop_price_second_y * g_pal_aspect_scale_l00 + 0.5f),
                       0x80F0F0F0ULL, (unsigned char *)first, -1);
     }
-    text_format_number_with_separators(first, g_level_vendor_state.rows.mods[g_level_vendor_state.selected].price);
+    text_format_number_with_separators(first, g_vendor_menu_state_l00.rows.mods[g_vendor_menu_state_l00.selected].price);
     sprintf(second, g_str_shop_price_line_format, (unsigned char *)GetLocalizedString(0x114E), first,
         (unsigned char *)GetLocalizedString(0x3262));
-    text_draw_centered_medium(g_shop_price_line_x, (int)((float)g_shop_price_line_y * g_menu_slide_scale + 0.5f),
+    text_draw_centered_medium(g_shop_price_line_x, (int)((float)g_shop_price_line_y * g_pal_aspect_scale_l00 + 0.5f),
                   0x80F0F0F0ULL, (unsigned char *)second, -1);
     colors[0] = 0x60F0F0B0;
     colors[1] = 0x60F0F0B0;
@@ -52,15 +52,15 @@ void shop_draw_upgrade_price_lines(void) {
     handle = GetIconFrame(0xEAA2, 0);
     width = text_measure_width_second_set((unsigned char *)second, -1);
     hud_draw_sprite_gradient(handle, g_shop_price_line_x + (width >> 1) + 4,
-                  (int)((float)g_shop_price_line_extra_y * g_menu_slide_scale + 0.5f), 16,
-                  (int)(g_menu_slide_scale * 16.0f + 0.5f), colors);
+                  (int)((float)g_shop_price_line_extra_y * g_pal_aspect_scale_l00 + 0.5f), 16,
+                  (int)(g_pal_aspect_scale_l00 * 16.0f + 0.5f), colors);
     sprintf(first, g_str_shop_upgrade_format, (unsigned char *)GetLocalizedString(0x2F2D),
         save_count_items_above_baseline(), (unsigned char *)GetLocalizedString(0x3262));
-    text_draw_centered_medium(g_shop_price_third_x, (int)((float)g_shop_price_third_y * g_menu_slide_scale + 0.5f),
+    text_draw_centered_medium(g_shop_price_third_x, (int)((float)g_shop_price_third_y * g_pal_aspect_scale_l00 + 0.5f),
                   0x80F0F0F0ULL, (unsigned char *)first, -1);
     handle = GetIconFrame(0xEAA2, 0);
     width = text_measure_width_second_set((unsigned char *)first, -1);
     hud_draw_sprite_gradient(handle, g_shop_price_third_x + (width >> 1) + 4,
-                  (int)((float)g_shop_price_third_y * g_menu_slide_scale + 0.5f), 16,
-                  (int)(g_menu_slide_scale * 16.0f + 0.5f), colors);
+                  (int)((float)g_shop_price_third_y * g_pal_aspect_scale_l00 + 0.5f), 16,
+                  (int)(g_pal_aspect_scale_l00 * 16.0f + 0.5f), colors);
 }

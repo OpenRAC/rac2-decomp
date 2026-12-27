@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/homing_missile.h"
 #include "structs/blast_effect.h"
@@ -60,13 +62,13 @@ extern void ref_L00_003E6F48_01(void *position, float size, int color, int alpha
 extern int D_L00_001B2B50_1 __attribute__((sda)); /* g_blast_effect_records, as a number */
 extern int D_L00_001B05DC_1 __attribute__((sda)); /* g_mini_nuke_blast_moby */
 extern int D_L00_001B05DC_2 __attribute__((sda)); /* the same */
-extern char D_L00_001A8F20_1[] __attribute__((sda)); /* g_default_vector: 0, 0, 0 (assumed) */
-extern char g_default_vector[] __attribute__((sda));
+extern char D_L00_001A8F20_1[] __attribute__((sda)); /* g_zero_vector_l00: 0, 0, 0 (assumed) */
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern char *g_blast_owned_piece_pool __attribute__((sda)); /* BlastPiece[BLAST_PIECE_COUNT] */
 extern FadeEntry g_fading_moby_list[];
-extern char g_camera_l00_position[];
-extern unsigned char *g_effect_param_pointer_b; /* a picture */
-extern u8 *g_part_tex_l00_by_type[]; /* the pictures of each PARTICLE_* type */
+extern CameraSystem g_camera_l00;
+extern unsigned char *g_part_tex_ground_effect_l00; /* a picture */
+extern u8 *g_particle_texture_table_l00[]; /* the pictures of each PARTICLE_* type */
 
 /* The angle of a direction. */
 /* Divides a vector by a number. */
@@ -86,7 +88,7 @@ void part_l00_spawn_spark_burst_3(float *position, int unused, int has_flash)
     Particle *particle;
     FadingPuff *puff;
 
-    FastVecSub(to_camera, g_camera_l00_position, position);
+    FastVecSub(to_camera, g_camera_l00.pos, position);
     camera_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
     for (i = SPARK_COUNT - 1; i >= 0; i--) {
         FastVecScale(velocity, g_hero.gravity_dir, -(math_random_float_range(0.2f, 3.0f) * PER_SEC(1)));
@@ -123,12 +125,12 @@ void part_l00_spawn_spark_burst_3(float *position, int unused, int has_flash)
         spin = math_random_int_below(255);
         flash = part_spawn_cloud(position, D_L00_001A8F20_1, 5, 127, 0x207080, spin, size, 0.0f, 1.0f, 0.0f, 1.0f);
         if (flash) {
-            flash->texture = *g_effect_param_pointer_b;
+            flash->texture = *g_part_tex_ground_effect_l00;
         }
         flash = part_spawn_cloud(position, D_L00_001A8F20_1, 5, 127, 0x207080, (spin + 128) & 255, size, 0.0f, 1.0f,
                                 0.0f, 1.0f);
         if (flash) {
-            flash->texture = *g_effect_param_pointer_b;
+            flash->texture = *g_part_tex_ground_effect_l00;
         }
     }
 }
@@ -147,7 +149,7 @@ void part_spawn_small_spark_spray(float *position)
     int spin_speed;
     int i;
 
-    FastVecSub(to_camera, g_camera_l00_position, position);
+    FastVecSub(to_camera, g_camera_l00.pos, position);
     camera_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
 
     for (i = SPARK_COUNT - 1; i >= 0; i--) {
@@ -191,16 +193,16 @@ void moby_update_pulsating_scale(Moby *moby)
    dead, not living (assumed). */
 int moby_is_health_empty(Moby *moby)
 {
-    float *health;
+    TargetInfo *health;
 
     if (moby_is_in_special_class_range(moby) != 0) {
         return 0;
     }
     health = moby_get_target_info(moby);
-    if (health == 0) {
+    if ((float *)health == 0) {
         return 0;
     }
-    if (0.0f < *health) {
+    if (0.0f < health->health) {
         return 0;
     }
     return 1;
@@ -212,11 +214,6 @@ void blast_call_helper_no_args(void)
     ref_L00_003E4948_00();
 }
 
-/* What part_spawn_line_at_moby reads of the moby's own data. */
-typedef struct {
-    u8 unk_00[0x14];
-    f32 position[3];
-} LineVars;
 
 /* Spawns nine glows, each with a large faint one around it, in a short line down from a place that the moby holds. */
 void part_spawn_line_at_moby(Moby *moby)
@@ -246,16 +243,16 @@ void part_spawn_line_at_moby(Moby *moby)
     FastVecScale(up_step, moby->rot_rows[2], 0.15f);
     FastVecAdd(origin, origin, up_step);
     FastVecScale(up_step, moby->rot_rows[2], -PER_SEC(2));
-    pictures = g_part_tex_l00_by_type;
+    pictures = g_particle_texture_table_l00;
     for (i = 8; i >= 0; i--) {
         point[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
         point[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
         point[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);
         spin_speed = math_random_int_below(255);
         size = 0.2f * PARTICLE_SIZE_ONE;
-        part_spawn_gravity_fade(point, g_default_vector, 4, 0x808080, spin_speed, 127, 127, size, size, 0.0f, 1);
+        part_spawn_gravity_fade(point, &g_zero_vector_l00, 4, 0x808080, spin_speed, 127, 127, size, size, 0.0f, 1);
         size = 1.3f * PARTICLE_SIZE_ONE;
-        particle = part_spawn_gravity_fade(origin, g_default_vector, 4, 0x406080, spin_speed, 16, 16, size, size,
+        particle = part_spawn_gravity_fade(origin, &g_zero_vector_l00, 4, 0x406080, spin_speed, 16, 16, size, size,
                                            0.0f, 1);
         if (particle != 0) {
             particle->texture = *pictures[PARTICLE_SIZE_ALPHA_TWEEN];
@@ -287,7 +284,7 @@ void part_spawn_blast_sparks(Moby *moby, float *position)
     int i = 8;
     int mode;
 
-    FastVecSub(to_camera, g_camera_l00_position, position);
+    FastVecSub(to_camera, g_camera_l00.pos, position);
     distance = FastVecLength(to_camera);
     *(VecQuad *)random = 0;
     random[0] = math_random_float_range(-1.0f, 1.0f);

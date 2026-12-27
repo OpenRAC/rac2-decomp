@@ -6,13 +6,13 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-extern unsigned char *g_moby_array_base __attribute__((sda));
+extern Moby *g_moby_pool_start_l00 __attribute__((sda));
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, unsigned char);
 
 /* Waits until the two linked objects are gone, then plays a spark effect and removes itself. */
 void linked_pair_watcher_update(Moby *obj) {
     AranosLinkedPairVars *child;
-    char *table;
+    Moby *table;
     unsigned int value;
     union { VecQuad q; float f[4]; } words;
 
@@ -23,12 +23,12 @@ void linked_pair_watcher_update(Moby *obj) {
         return;
     case 1:
         if (child->first_moby > 0 && child->second_moby > 0) {
-            table = g_moby_array_base + (child->first_moby << 8);
-            if (table == 0 || (value = *(unsigned char *)(table + 0x20)) == 0xFE || value == 0xFD) {
+            table = &g_moby_pool_start_l00[child->first_moby];
+            if (table == 0 || (value = table->state) == 0xFE || value == 0xFD) {
                 moby_set_state(obj, 2, -1);
             } else {
-                table = g_moby_array_base + (child->second_moby << 8);
-                if (table == 0 || (value = *(unsigned char *)(table + 0x20)) == 0xFE || value == 0xFD) moby_set_state(obj, 2, -1);
+                table = &g_moby_pool_start_l00[child->second_moby];
+                if (table == 0 || (value = table->state) == 0xFE || value == 0xFD) moby_set_state(obj, 2, -1);
             }
         }
         return;

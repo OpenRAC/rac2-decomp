@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -10,7 +11,7 @@
  * The four-vector corner table is a measured 64-byte GP-relative object. */
 
 extern Vec4 g_sound_slot_origins[][4], g_sound_slot_target_positions[], g_glow_corner_table[4] __attribute__((sda));
-extern Vec4 g_camera_l09_position[];
+extern CameraSystem g_camera_l09;
 
 /* Draws the flickering glow at both ends of a beam, each with a bright core and a larger soft halo. */
 void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
@@ -23,14 +24,14 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
     Vec4 *corner, *vertex;
     qcopy(&position, g_sound_slot_origins[slot]);
     position.f[3] = 1.0f;
-    FastVecSub(basis, g_camera_l09_position, &position);
+    FastVecSub(basis, g_camera_l09.pos, &position);
     vec_scale_to_length(basis, basis, 1.0f);
     FastVecCross(&basis[1], basis, g_hero.gravity_dir);
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);
     FastVecCross(&basis[2], &basis[1], basis);
     packet.tex0 = GetEffectTextureDescriptor(11);
     packet.alpha = 0xFF00000044ULL;
-    packet.tex1 = 0xFF9000000260ULL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_EDGE;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
@@ -67,7 +68,7 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
     }
     draw_world_quad(&packet, 0, 0);
     qcopy(&position, &g_sound_slot_target_positions[slot]);
-    FastVecSub(basis, g_camera_l09_position, &position);
+    FastVecSub(basis, g_camera_l09.pos, &position);
     vec_scale_to_length(basis, basis, 1.0f);
     FastVecCross(&basis[1], basis, g_hero.gravity_dir);
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);

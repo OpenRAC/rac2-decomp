@@ -7,6 +7,7 @@
 #include "common.h"
 #include "pal_units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
@@ -248,7 +249,7 @@ void mothership_update_pal(Moby *moby) {
                     vars->m614 = entity;
                 } else if (class_id == MOBY_CLASS_MOTHERSHIP_BOSS_PART) {
                     g_mothership_part_moby = entity;
-                } else if (class_id == 0xF6E) {
+                } else if (class_id == MOBY_CLASS_TRIGGER_ZONE) {
                     L23Tint *tint;
                     g_mothership_moby = entity;
                     entity->update_dist = 255;
@@ -333,7 +334,7 @@ void mothership_update_pal(Moby *moby) {
         }
         if (!vars->m620) {
             for (scan = g_mothership_moby_list; scan; scan = scan->next) {
-                if (scan->oclass == 0x1252) {
+                if (scan->oclass == MOBY_CLASS_COUNTER_EFFECT) {
                     vars->m620 = scan;
                     break;
                 }
@@ -341,7 +342,7 @@ void mothership_update_pal(Moby *moby) {
         }
         if (!vars->m624) {
             for (scan = g_mothership_moby_list; scan; scan = scan->next) {
-                if (scan->oclass == 0x1251) {
+                if (scan->oclass == MOBY_CLASS_EFFECT_CONTROLLER) {
                     vars->m624 = scan;
                     break;
                 }

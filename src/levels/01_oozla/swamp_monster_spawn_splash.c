@@ -10,7 +10,7 @@
 /* Needs the quadword copy (-frac2-qcopy with the barrier) and -fno-gcse. The table base is an `sda` incomplete array so the assembler expands it as one `la` in the loop instead of cc1 hoisting the %hi out of it. */
 
 
-extern int g_oozla_intro_stage __attribute__((sda));
+extern int g_level_frame_count_l01 __attribute__((sda));
 extern char g_str_swamp_splash[];
 extern void STUB_printf(char *, int, int);
 extern float level_get_water_height(void);
@@ -34,7 +34,7 @@ void swamp_monster_spawn_splash(Moby *object, int bubbles, int drops, int splash
     }
     if (timer == 0)
         STUB_printf(g_str_swamp_splash, object->oclass, object->uid);
-    currentFrame = g_oozla_intro_stage;
+    currentFrame = g_level_frame_count_l01;
     if (currentFrame - *timer < 11)
         return;
     height = level_get_water_height();
@@ -74,5 +74,5 @@ void swamp_monster_spawn_splash(Moby *object, int bubbles, int drops, int splash
         part_spawn_water_drop(position, velocity, type, lifetime);
       } while (j != 0);
     }
-    *timer = g_oozla_intro_stage;
+    *timer = g_level_frame_count_l01;
 }

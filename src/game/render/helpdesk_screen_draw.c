@@ -7,8 +7,8 @@
  * variant text picked by one of two resident flags; the line matching the current selection
  * takes the bright color. */
 typedef struct { int ids[2]; } SolTextPair2;
-extern SolTextPair2 g_toggle_menu_text_pair;
-extern char g_str_toggle_menu_format[];
+extern SolTextPair2 g_on_off_text_ids_l00;
+extern char g_str_menu_option_format_l00[];
 extern unsigned char g_subtitles_option __attribute__((sda));
 extern unsigned char g_toggle_option_a __attribute__((sda));
 extern int sprintf(char *, const char *, ...);
@@ -27,8 +27,8 @@ void helpdesk_screen_draw(UiToggleScreen *object)
 
     prompt_bar_draw(&object->prompts);
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
-    pair = g_toggle_menu_text_pair;
-    format = g_str_toggle_menu_format;
+    pair = g_on_off_text_ids_l00;
+    format = g_str_menu_option_format_l00;
     first = GetLocalizedString(0x2DDF);
     second = GetLocalizedString(pair.ids[g_toggle_option_a != 0]);
     sprintf(buffer, format, first, second);

@@ -3,19 +3,19 @@
 #include "game/gameplay.h"
 
 
-extern void r1_func_0011DDD0(int, int);
+extern void alarm_set_syscall(int, int);
 
-extern void r1_func_0011DDE0(void *, void *, int);
+extern void alarm_kernel_copy(void *, void *, int);
 
-extern int r1_func_0011DE28(int);
+extern int alarm_get_syscall_entry(int);
 
-extern int r1_D_00131358[];
+extern int alarm_syscall_patch_pairs[];
 
-extern char r1_D_00130BF0[];
+extern char alarm_kernel_patch_payload[];
 
-extern char r1_D_00131330[];
+extern char alarm_call_trampoline_payload[];
 
-typedef struct { int a; int b; } r1_D_00131358_pair;
+typedef struct { int a; int b; } AlarmSyscallPatch;
 
 /* rac1-decomp src/core/0011D0D0.c: func_0011D370 */
 /*
@@ -23,7 +23,7 @@ typedef struct { int a; int b; } r1_D_00131358_pair;
  *
  * Exact under 2.9-ee. Retail leaves the loop branch's delay slot empty,
  * and that is 2.9-ee itself: it pads the short loop with nops in its own
- * output and leaves the bnez unfilled (as in libdma's r1_func_001232A8).
+ * output and leaves the bnez unfilled (as in libdma's dma_memclr).
  * Under 2.95.3 reorg fills the slot with the `addiu $4,$4,4` bump, 52
  * bytes against 56, which is what kept this a stub.
  */
@@ -40,20 +40,20 @@ ASM_FUNC("asm/core", func_0011FAA8);
 
 /* rac1-decomp src/core/0011DDD0.c: func_0011DE38 */
 /*
- * Same-size near-miss (8/0xD4 bytes). Same shape as r1_func_0011D3C8:
+ * Same-size near-miss (8/0xD4 bytes). Same shape as boot_init_hardware:
  * guarded by a hardware status bit at 0x10001810 (skip everything if
- * already done), two (addr,value) pokes through r1_func_0011DDD0, two
- * r1_func_0011DDE0 block copies (to a fixed load address and to
+ * already done), two (addr,value) pokes through alarm_set_syscall, two
+ * alarm_kernel_copy block copies (to a fixed load address and to
  * scratchpad at 0x82000), an interrupt disable/enable bracket, a
- * third r1_func_0011DDD0 poke, then a 6-entry table loop where
- * r1_func_0011DE28 reads the entry's current value back before
- * r1_func_0011DDD0 rewrites it. All three callees are handwritten
+ * third alarm_set_syscall poke, then a 6-entry table loop where
+ * alarm_get_syscall_entry reads the entry's current value back before
+ * alarm_set_syscall rewrites it. All three callees are handwritten
  * syscall wrappers.
  */
 /* Sets up the system call entries and copies start-up code into memory, unless this was already done. */
 void kernel_install_entries_boot(void) {
     int *t;
-    r1_D_00131358_pair *p;
+    AlarmSyscallPatch *p;
     unsigned int i;
     int old;
 
@@ -61,18 +61,18 @@ void kernel_install_entries_boot(void) {
         return;
     }
 
-    t = r1_D_00131358;
-    r1_func_0011DDD0(t[0], t[1]);
-    r1_func_0011DDE0((void *)0x80076000, r1_D_00130BF0, 0x740);
-    r1_func_0011DDE0((void *)0x82000, r1_D_00131330, 0x28);
-    r1_func_00118D80(0);
-    r1_func_00118D80(2);
-    r1_func_0011DDD0(t[2], t[3]);
+    t = alarm_syscall_patch_pairs;
+    alarm_set_syscall(t[0], t[1]);
+    alarm_kernel_copy((void *)0x80076000, alarm_kernel_patch_payload, 0x740);
+    alarm_kernel_copy((void *)0x82000, alarm_call_trampoline_payload, 0x28);
+    FlushCache(0);
+    FlushCache(2);
+    alarm_set_syscall(t[2], t[3]);
 
-    p = (r1_D_00131358_pair *)(t + 4);
+    p = (AlarmSyscallPatch *)(t + 4);
     for (i = 2; i < 8; i++) {
-        old = r1_func_0011DE28(p->a);
-        r1_func_0011DDD0(p->a, old);
+        old = alarm_get_syscall_entry(p->a);
+        alarm_set_syscall(p->a, old);
         p++;
     }
 }

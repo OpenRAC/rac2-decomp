@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-
 
 /* Tuning words read by gfx_draw_glowing_spark_rings. */
 extern float g_spark_velocity_min __attribute__((sda));
@@ -22,33 +22,13 @@ extern int g_spark_ring_color_b __attribute__((sda));
 extern int g_spark_fade_param __attribute__((sda));
 extern int g_spark_ring_particle_param __attribute__((sda));
 /* The frame counter: absolute loads, $gp in a delay slot. */
-extern int g_frame_l08_counter MACRO_ADDR;
-extern char g_hero_position_vec[];
+extern int g_level_frame_count_l08 MACRO_ADDR;
+extern CameraSystem g_camera_l08;
 
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
 
-/* The parameter block of the shared spawn routines (water_init_object and its siblings). */
-typedef struct {
-    int kind;
-    int count;
-    void *table0;
-    void *table1;
-    void *small0;
-    void *counts;
-    void *table2;
-    void *table3;
-    void *small1;
-    void *small2;
-    void *owner;
-    void *callback;
-    void *callback2;
-} L08SpawnBlock;
-
-extern int g_water_spawn_counts[2] __attribute__((sda));
 /* Kind 7 consumes seven halfwords; the full owner extent remains unknown. */
-extern int g_water_small_spawn_value_a __attribute__((sda));
-extern int g_water_small_spawn_value_b __attribute__((sda));
 
 /* Runs the shared spawn routines for the object, unless the level's player (the entity at
    g_hero.ship_moby, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
@@ -83,7 +63,7 @@ void gfx_draw_glowing_spark_rings(Moby *moby)
             part_spawn_hero_relative(&joint, &velocity, g_spark_hero_type_b, g_spark_hero_scale_b, angle_byte, math_random_int_below(255), 0);
         }
     }
-    FastVecSub(&ring, g_hero_position_vec, &joint);
+    FastVecSub(&ring, g_camera_l08.pos, &joint);
     vec_scale_to_length(&ring, &ring, -0.3f);
     vec_scale_to_length(&ring_step, &ring, 0.1f);
     FastVecAdd(&ring, &ring, &joint);
@@ -91,9 +71,9 @@ void gfx_draw_glowing_spark_rings(Moby *moby)
     half = 0.5f;
     base_size = 3.0f;
     for (ring_index = 0; ring_index < 4; ring_index++) {
-        ring_age = IntToFloat(0xFF - ((g_frame_l08_counter + ring_index * 20) & 0xFF));
+        ring_age = IntToFloat(0xFF - ((g_level_frame_count_l08 + ring_index * 20) & 0xFF));
         ring_color = FastTweenColor(g_spark_ring_color_a, g_spark_ring_color_b, math_fabs(half - ring_age * inverse255));
-        angle_byte = g_frame_l08_counter & 0xFF;
+        angle_byte = g_level_frame_count_l08 & 0xFF;
         if (ring_index & 2)
             angle_byte = angle_byte * 2;
         if (ring_index & 1)

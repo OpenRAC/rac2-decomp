@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/voice.h"
 #include "game/particles.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -17,8 +18,7 @@ extern void rivet_bot_init_check_hit(void *), rivet_bot_move_along_path(void *),
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern char *trail_projectile_spawn(void *, void *, void *, int);
-extern u8 g_sound_l03_slot_table[];
-extern u8 g_effect_descriptor_default[] __attribute__((sda));
+extern u8 g_zero_vector_l03[] __attribute__((sda));
 extern float g_rivet_bot_helper_arg __attribute__((sda));
 extern float g_rivet_bot_second_value __attribute__((sda));
 extern float g_rivet_bot_shot_speed __attribute__((sda));
@@ -86,11 +86,10 @@ void UpdateEndakoPathActor(Moby *entity)
             FastVecSub(targetPosition, entity->position, g_hero.motion.pos);
             targetPosition[2] = 0;
             vec_scale_to_length(targetPosition, targetPosition, PER_SEC(6));
-            part_spawn_effect_burst(entity, 0xA0D, 5, 0, 0, 0, 0, g_effect_descriptor_default);
+            part_spawn_effect_burst(entity, 0xA0D, 5, 0, 0, 0, 0, g_zero_vector_l03);
             PlayMobySound(6, 0, entity);
             if (state->slot != -1) {
-                u8 *sound = g_sound_l03_slot_table + state->slot * 0x70;
-                if (*(u8 **)(sound + 0x88) == entity && sound[0x74])
+                if (g_sound_state.voices[state->slot].moby == entity && g_sound_state.voices[state->slot].state)
                     snd_stop_voice(state->slot);
             }
             state->slot = -1;

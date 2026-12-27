@@ -45,7 +45,7 @@ typedef struct {
 } AttackState;
 extern RaceChallengeEntry g_race_challenge_table[];
 
-extern unsigned char *g_special_moby_list[];
+extern unsigned char *g_nearby_mobys_l04[];
 extern int g_current_race_index __attribute__((sda));
 extern int coll_process_hit(void *,float,int,void *,int);
 extern void racer_update_boost_pal(void *);
@@ -67,8 +67,8 @@ void racer_update_item_use_pal(Moby *moby)
  count=coll_process_hit(probe,0.7f,0,g_hero.moby,0);
  if(count) {
   FastVecScale(delta,vars->offset,7);
-  for(i=0;i<count;i++) if(moby_is_in_special_class_range(g_special_moby_list[i]) || *(short *)((g_special_moby_list[i]) + 0xaa)==0x85)
-   moby_queue_hit(g_special_moby_list[i],g_hero.moby,0x10000,g_hero.motion.pos,delta,1);
+  for(i=0;i<count;i++) if(moby_is_in_special_class_range(g_nearby_mobys_l04[i]) || *(short *)((g_nearby_mobys_l04[i]) + 0xaa)==0x85)
+   moby_queue_hit(g_nearby_mobys_l04[i],g_hero.moby,0x10000,g_hero.motion.pos,delta,1);
  }
  racer_update_boost_pal(moby);
  if((g_race_challenge_table[g_current_race_index].flags&1) && vars->trigger_list!=-1) {

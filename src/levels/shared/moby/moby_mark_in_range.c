@@ -2,15 +2,14 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 
-extern char *g_moby_list_cursor;
-extern float g_creature_activate_distance __attribute__((sda));
+extern char *g_moby_list_head_l08;
 
 /* Same body as moby_mark_nearby_creatures_active, with this function's own callees. */
 extern float g_moby_mark_range_distance __attribute__((sda));
 /* Marks nearby objects of four classes as in range of the actor and grows their stored range values. */
 void moby_mark_in_range(Moby *actor)
 {
-    Moby *item = g_moby_list_cursor;
+    Moby *item = g_moby_list_head_l08;
     for (; item != 0; item = item->next) {
         int kind = item->oclass;
         if (kind == 0x942 /* moby class 2370 */ || kind == 0x962 /* moby class 2402 */ || kind == MOBY_CLASS_MUTANT_SANDFLY || kind == MOBY_CLASS_DESERT_DUNE_MONSTER) {

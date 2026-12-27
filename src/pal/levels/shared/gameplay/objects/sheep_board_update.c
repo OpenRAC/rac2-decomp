@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -49,9 +51,9 @@ extern float g_sheep_board_y_limit __attribute__((sda));
 extern float g_sheep_board_sway_speed __attribute__((sda));
 extern float g_sheep_board_scale __attribute__((sda));
 extern float g_sheep_board_velocity_length __attribute__((sda));
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
-extern void *moby_get_hit(void *, s32, s32);
+extern Impact *moby_get_hit(void *, s32, s32);
 extern void part_spawn_goal_score_pal(void *, void *);
 extern void func_PAL_002A0F68(void *);
 extern void refresh_moby_spatial_bounds(char *);
@@ -111,8 +113,8 @@ void sheep_board_update_pal(Moby *obj)
         FastVecScale(vec_b, g_sheep_board_column_step, (float)(i % 8));
         FastVecAdd(vec_a.f, vec_a.f, vec_b);
         FastVecAdd(vec_a.f, vec_a.f, base);
-        matrix_mul_vec3(g_sheep_board_tiles[i] + 0x10, vec_a.f, g_camera_l00_position + 0x230);
-        FastVecAdd(g_sheep_board_tiles[i] + 0x10, g_sheep_board_tiles[i] + 0x10, g_camera_l00_position);
+        matrix_mul_vec3(g_sheep_board_tiles[i] + 0x10, vec_a.f, g_camera_l00.matrix[0]);
+        FastVecAdd(g_sheep_board_tiles[i] + 0x10, g_sheep_board_tiles[i] + 0x10, g_camera_l00.pos);
         *(float *)(g_sheep_board_tiles[i] + 0x2C) = *(float *)(((Tile *)g_sheep_board_tiles[i])->cls + 0x24) * g_sheep_board_scale;
         if ((((Tile *)g_sheep_board_tiles[i])->flags ^ 1) & 1) {
             hit++;

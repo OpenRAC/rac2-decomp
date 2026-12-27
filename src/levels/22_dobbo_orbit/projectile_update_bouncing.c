@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/impact.h"
 #include "pvars/timed_record.h"
@@ -37,7 +38,7 @@ typedef struct DobboProjectileVars {
     /* 0x1C */ s32 unk_1C;
 } DobboProjectileVars;
 
-extern void *moby_get_hit(void *a0, s32 a1, s32 a2);
+extern Impact *moby_get_hit(void *a0, s32 a1, s32 a2);
 extern void part_spawn_masked_debris(char *a0, s32 a1, f32 *a2, f32 f12, f32 f13, f32 f14, f32 f15, u8 a3);
 extern void DeleteMoby(char *a0);
 
@@ -52,12 +53,7 @@ extern int CollLine(void *, void *, int, void *, int);
 extern CollisionHit g_collision_l22_result;
 extern void QueueMobyImpact(void *, void *);
 
-extern s32 g_trigger_event_list_head __attribute__((sda));
-extern u8 g_unused_level_byte __attribute__((sda));
-extern s32 g_trigger_event_flag __attribute__((sda));
-
 extern int moby_copy_vector_to_child();
-extern s32 g_unused_l22_level_word __attribute__((sda));
 
 extern int FastDecTimer();
 extern int moby_check_target_point_from_offset(s32, s32);
@@ -163,7 +159,7 @@ void projectile_l22_update_bouncing(Moby *moby) {
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&work.velocity, (char *)&work.velocity, vars);
+        FastVecAdd((char *)&work.velocity, &work.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
@@ -238,7 +234,7 @@ void projectile_update_motion(Moby *moby) {
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&work.velocity, (char *)&work.velocity, vars);
+        FastVecAdd((char *)&work.velocity, &work.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
@@ -260,14 +256,14 @@ void text_show_message_clear_flag(Moby *moby) {
 /* Shows a text message with a sound at the object and starts its effect. Does nothing if the object has no target. */
 void text_show_message_with_sound(s32 moby_addr, s32 unused1, s32 unused2)
 {
-    Moby *moby = (char *)moby_addr;
+    Moby *moby = moby_addr;
     Impact *target = moby_get_hit(moby, -1, 0);
     char offset[0x10];
 
     if (target == 0)
         return;
     snd_play_from_class_bank(math_random_int_below(3) + 0xC, 0, moby, 0xE0B);
-    part_spawn_explosion_with_sparks((u8 *)moby, moby->position, -1, 2.0f, 13.0f);
+    part_spawn_explosion_with_sparks(moby, moby->position, -1, 2.0f, 13.0f);
     PlayMobySound(0, 0, moby);
     vec_scale_to_length(offset, target->push, 0.25f);
     part_spawn_masked_debris(moby, 3, (f32 *)offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
@@ -285,7 +281,7 @@ void text_show_message_sound_clear_flag(Moby *moby) {
 /* Updates the timers and animation of an object each frame, and ages it by one tick. */
 void flyer_update_timers_anim(s32 moby) {
     Moby *moby_copy = moby;
-    FlyingEnemyVars *vars = (u32)moby_copy->pvars;
+    FlyingEnemyVars *vars = moby_copy->pvars;
 
     fast_dec_word_timer((int)&vars->attack_delay);
     FastDecTimer((s32)vars + 0x25C);
@@ -303,7 +299,7 @@ void moby_l22_steer_toward_target(s32 moby, s32 target, s32 use_offset, f32 spee
     u8 adjusted[0x10];
     f32 step = speed;
 
-    FastVecSub(steer, (void *)target, (void *)(moby + 0x10));
+    FastVecSub(steer, target, (void *)(moby + 0x10));
     step = step * PER_SEC(1);
     vec_scale_to_length(steer, steer, step);
     if (use_offset != 0) {
@@ -336,7 +332,7 @@ Moby *part_spawn_trail_effect(float *pos, float *vel, float *scale)
     TrailVars *vars;
 
     gravity_get_up_direction(pos, ref, 1);
-    moby = CreateMoby(0xF5D /* moby class 3933 */);
+    moby = CreateMoby(MOBY_CLASS_TIMED_RECORD);
     if (moby != 0) {
         vars = moby->pvars;
         vars->scale = *scale;
@@ -404,7 +400,7 @@ void projectile_check_hit_explode(Moby *moby, u8 *old_pos) {
     if (target == 0) {
         return;
     }
-    if (target->oclass == 0xEDD /* moby class 3805 */ || target->oclass == 0xE0B /* moby class 3595 */) {
+    if (target->oclass == MOBY_CLASS_FLYING_ENEMY_3 || target->oclass == MOBY_CLASS_SPACE_SHIP) {
         return;
     }
     if (target == g_hero.moby && !(vars->damage < 50.0f)) {

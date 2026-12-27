@@ -7,9 +7,9 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
-extern int g_active_tether_object;
-extern char *g_area_hit_targets[] __attribute__((nosda));
+extern WeaponRow g_weapon_table_l00[] __attribute__((nosda));
+extern int g_turret_target_moby_l00;
+extern Moby *g_nearby_mobys_l00[] __attribute__((nosda));
 extern void *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern int weapon_start_health_drain_pal(char *, int, int);
@@ -29,13 +29,13 @@ void ApplyAreaHitOrEmitParticles_pal(Moby *object, Vec4 *source)
     int particle;
 
     qcopy(&scratch.position, source);
-    if (g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].level) {
+    if (g_weapon_table_l00[g_item_slot_to_record[ITEM_PULSE_RIFLE]].level) {
         SpawnExplosion_pal(object->position, 1.0f, 20.0f, 1, 0x28, 0x14, 0x1E, 0x28, 0x32, 1,
-                      1, 1, 0, g_active_tether_object);
+                      1, 1, 0, g_turret_target_moby_l00);
         scratch.u.request.flags = 0x810000;
         scratch.u.request.has_push = 1;
         scratch.u.request.source = object;
-        scratch.u.request.damage = g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].damage_more[0];
+        scratch.u.request.damage = g_weapon_table_l00[g_item_slot_to_record[ITEM_PULSE_RIFLE]].damage_more[0];
         qcopy(&scratch.u.request.push, state);
         vec_scale_to_length(&scratch.u.request.push, &scratch.u.request.push, 1.0f);
         scratch.u.request.push.f[3] = HIT_PUSH_MARK;
@@ -44,7 +44,7 @@ void ApplyAreaHitOrEmitParticles_pal(Moby *object, Vec4 *source)
         scratch.u.request.source_class = (u16)object->oclass;
         count = coll_process_hit(&scratch.position, 1, g_hero.moby, &scratch.u.request, 2.0f);
         for (i = 0; i < count; i++)
-            weapon_start_health_drain_pal(g_area_hit_targets[i], 0x42, (int)object->parent);
+            weapon_start_health_drain_pal(g_nearby_mobys_l00[i], 0x42, (int)object->parent);
     } else {
         int negative;
         Vec4 *jitter, *zero;

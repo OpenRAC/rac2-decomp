@@ -1,3 +1,5 @@
+#include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "units.h"
 #include "structs/particle.h"
@@ -11,7 +13,7 @@ typedef struct {
     Moby *anchor;
 } AnchoredFade;
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 
 /* Keeps a spinning light on its anchor, a little towards the camera, or fades it out where it is. */
 void part_update_anchored_fade(Particle *particle)
@@ -23,7 +25,7 @@ void part_update_anchored_fade(Particle *particle)
         float to_camera[4] __attribute__((aligned(16)));
 
         qcopy(particle->position, data->anchor->position);
-        FastVecSub(to_camera, g_camera_eye_state, particle->position);
+        FastVecSub(to_camera, g_camera.pos, particle->position);
         vec_scale_to_length(to_camera, to_camera, 0.01f);
         FastVecAdd(particle->position, particle->position, to_camera);
     } else if (FastDecTimer(&particle->timer)) {

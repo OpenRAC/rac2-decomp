@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/render.h"
@@ -46,7 +48,7 @@ s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep)
 {
     ColorFlash *flash;
     f32 *health;
-    MobyHit *hit;
+    Impact *hit;
     s32 destroyed = 0;
 
     hit = moby_get_hit(moby, 0x230000, 0);
@@ -58,9 +60,9 @@ s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep)
     if (*health <= 0.0f)
         return 0;
 
-    if (hit != 0) {
-        if (moby->oclass == 0xCBE /* moby class 3262 */) {
-            if (hit->source == 0 || hit->source->oclass != 0xF93 /* moby class 3987 */)
+    if ((MobyHit *)hit != 0) {
+        if (moby->oclass == MOBY_CLASS_HRUGIS_BEAM) {
+            if (hit->source == 0 || hit->source->oclass != MOBY_CLASS_FLYING_ENEMY_4)
                 return 0;
         }
         if (flash != 0) {
@@ -68,9 +70,9 @@ s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep)
             gfx_start_color_fade(moby, flash);
         }
         *health -= hit->damage;
-        if (moby->oclass != 0xB73 /* moby class 2931 */ && moby->oclass != 0xF8E /* moby class 3982 */)
+        if (moby->oclass != MOBY_CLASS_JOBA_SLIDING_DOOR_2 && moby->oclass != MOBY_CLASS_MISSION_TARGET_SHIP)
             snd_play_from_class_bank(0xD, 0, moby, 0xFBF);
-        if (fast_dec_word_timer(&g_collision_effect_timer) != 0 && moby->oclass == 0xF8E /* moby class 3982 */) {
+        if (fast_dec_word_timer(&g_collision_effect_timer) != 0 && moby->oclass == MOBY_CLASS_MISSION_TARGET_SHIP) {
             snd_play_from_class_bank(3, 0, moby, 0xF8E);
             g_collision_effect_timer = FloatToInt(math_random_float_range(10.0f, 20.0f));
         }

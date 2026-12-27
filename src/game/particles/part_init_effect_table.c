@@ -5,7 +5,7 @@
 #include "structs/effect_record.h"
 #include "vector_math.h"
 
-extern u32 g_part_effect_table[];
+extern u32 g_engine_flame_velocity_l04[];
 extern u32 g_effect_record_table __attribute__((sda));
 extern float g_effect_scale __attribute__((sda)); /* of the alpha of all the records */
 
@@ -21,7 +21,7 @@ void part_init_effect_table(u32 table)
         owner_field -= sizeof(EffectRecord);
     }
     g_effect_scale = 1.0f;
-    vec_clear_128(g_part_effect_table);
+    vec_clear_128(g_engine_flame_velocity_l04);
 }
 
 

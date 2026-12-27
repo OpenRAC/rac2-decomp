@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "structs/camera.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,39 +11,24 @@
 #include "game/render.h"
 #include "globals/conversation_entry_list.h"
 
-extern u8 *g_moby_l04_group_lists[];
-extern u8 *g_moby_l04_pool __attribute__((sda));
-
-extern s32 g_screen_width __attribute__((sda));
-extern s32 g_screen_height;
-extern f32 g_race_float_extra __attribute__((sda));
-extern char g_camera_l04_position[];
-
 /* Projects the object into the screen, and while its position is inside the
    view asks the level's cursor helper to follow it. */
-
-extern u16 **g_light_id_lists;
-extern u8 *g_light_record_table;
-extern u8 g_barlow_burst_scatter_a[8] __attribute__((sda));
-extern u8 g_barlow_burst_scatter_b[8] __attribute__((sda));
-extern u8 g_barlow_burst_scatter_c[8] __attribute__((sda));
-extern s32 g_barlow_burst_scatter_param __attribute__((sda));
 
 /* Integer and float arguments take separate registers, so the interleaving below changes no
    register, only the order the caller loads them in; this is the measured order. */
 
-extern s32 g_game_l04_mode;
+extern s32 g_current_game_mode_l04;
 extern u8 g_cheats;
-extern u8 g_effect_reset_byte_a;
+extern u8 g_cutscene_scratch_d_l04;
 extern u8 g_effect_reset_byte_b;
-extern f32 g_effect_scale_x;
+extern f32 g_effect_match_values_l04;
 extern f32 g_effect_scale_y;
 extern f32 g_effect_scale_z;
 
 /* barlow_linked_fade_out_update reads g_current_map_index through $gp; it is in
    src/levels/04_barlow/barlow_linked_fade_out_update.c. */
 
-extern ConversationEntryList g_conversation_entry_list;
+extern ScenePlaybackState g_scene_playback_state_l04;
 
 /* Walks the level's list of objects and, for the one with the object's own id, asks the
    level's helper to clear it and sets the level's three timers. */
@@ -50,14 +37,14 @@ void moby_reset_matching_effects(Moby *moby) {
     u32 *elem;
     s32 i;
 
-    if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
+    if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
         if (g_cheats != 0) {
-            for (i = 0; i < g_conversation_entry_list.count; i++) {
-                elem = g_conversation_entry_list.entries[i];
+            for (i = 0; i < g_scene_playback_state_l04.count; i++) {
+                elem = (u32 *)g_scene_playback_state_l04.objects[i];
                 if (*(s16 *)((u8 *)elem + 0xAA) == moby->oclass) {
                     if (g_effect_reset_byte_b == 0) {
-                        AttachManipulator(elem, 0, &g_effect_reset_byte_a);
-                        g_effect_scale_x = 2.75f;
+                        AttachManipulator(elem, 0, &g_cutscene_scratch_d_l04);
+                        g_effect_match_values_l04 = 2.75f;
                         g_effect_scale_y = 2.75f;
                         g_effect_scale_z = 2.75f;
                     }

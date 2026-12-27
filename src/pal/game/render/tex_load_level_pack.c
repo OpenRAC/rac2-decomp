@@ -5,7 +5,7 @@
 #include "globals/hero_moby_default.h"
 
 extern void tex_load_pack_to_vram_pal(int);
-extern u8 *g_object_l03_pointer_table[];
+extern u8 *g_moby_classes_l03[];
 extern unsigned char *g_level_pack_data;
 extern int g_pal_stored_param[] __attribute__((sda));
 
@@ -15,7 +15,7 @@ void tex_load_level_pack_pal(void *param)
 {
     tex_load_pack_to_vram_pal(param);
     tex_build_draw_packets(param);
-    load_copy_header_relocate_pointers((u8 *)g_object_l03_pointer_table[0], g_level_pack_data);
+    load_copy_header_relocate_pointers(g_moby_classes_l03[0], g_level_pack_data);
     g_pal_stored_param[0] = (int)param;
 }
 
@@ -26,7 +26,7 @@ extern int load_read_disc_with_pause_pal(void *, int, int);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
 typedef struct { int off, size; } UploadPair;
 typedef struct { char p0[0x3e24]; int base; char p1[0x48f0-0x3e28]; UploadPair entries[1]; } UploadTable;
-extern UploadTable upload_table __asm__("D_0014B540");
+extern UploadTable g_disc_table;
 typedef struct { char p0[0x30]; int index; char p1[4]; long word; } UploadState;
 extern HeroMobyDefault g_hero_moby_default;
 extern int g_packet_buffer_table[];
@@ -51,7 +51,7 @@ void LoadDiscTableTexture_pal(int index)
     base = (char *)g_packet_buffer_table[1 - g_packet_buffer_index[0]];
     snd_pump_music_and_disc_read_pal(1);
     clut = base + 0x20;
-    table = &upload_table;
+    table = &g_disc_table;
     load_read_disc_with_pause_pal(base, table->entries[index].off + table->base, table->entries[index].size);
     sceGsSetDefLoadImage(&packet, g_vram_clut_second[0] >> 8, 1, 0, 0, 0, 16, 16);
     FlushCache(0);

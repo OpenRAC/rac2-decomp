@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -8,13 +9,13 @@
 
 typedef union { u8 b[0x30]; u16 h[0x18]; int i[0xC]; float f[0xC]; void *p[0xC]; } View;
 typedef union { u8 b[0x40]; float f[0x10]; int i[0x10]; } State;
-extern float g_spark_hit_value_a MACRO_ADDR;
-extern float g_spark_hit_value_b MACRO_ADDR;
-extern int g_frame_l18_counter __attribute__((sda));
+extern float g_frame_time_scale_l18 MACRO_ADDR;
+extern float g_draw_frame_time_ratio_l18 MACRO_ADDR;
+extern int g_level_frame_count_l18 __attribute__((sda));
 typedef union { u8 b[0x48]; int i[0x12]; float f[0x12]; } Params;
 extern Params g_spark_params;
-extern int g_tether_l18_hit_result NOT_SDA;
-extern u8 g_explosion_effect_desc[] MACRO_ADDR;
+extern CollisionHit g_collision_hit_l18 NOT_SDA;
+extern Vec4 g_zero_vector_l18 MACRO_ADDR;
 extern void *part_spawn_cloud(void *,void *,int,int,int,int,float,float,float,float,float);
 extern void *part_spawn_trailing_spark(void *,void *,int,int,float,int,int);
 extern int CollLine(void *,void *,int,int,void *);
@@ -28,10 +29,10 @@ void spark_l18_shot_update(Moby *moby) {
     int throttle_effects;
     FastVecAdd(next_pos,moby->position,pvars);
     throttle_effects = 0;
-    if (g_spark_hit_value_a > 0.9f || g_spark_hit_value_b > 0.9f) throttle_effects = 1;
+    if (g_frame_time_scale_l18 > 0.9f || g_draw_frame_time_ratio_l18 > 0.9f) throttle_effects = 1;
     /* When either of the two values is above 0.9 (probably a load measure), effects are emitted
        only on even frames. */
-    if (!throttle_effects || !(g_frame_l18_counter & 1)) {
+    if (!throttle_effects || !(g_level_frame_count_l18 & 1)) {
         float speed = FastVecLength(pvars);
         {
         float path_point[4], particle_velocity[4], spark_dir[4], local_offset[4];
@@ -68,15 +69,15 @@ void spark_l18_shot_update(Moby *moby) {
     hit.b[0x19] = pvars->b[0x2C];
     hit.h[0x1A/2] = (u16)moby->oclass;
     if (CollLine(moby->position,next_pos,0,pvars->i[4],&hit) || coll_test_point(0.2f,next_pos,0,pvars->i[4]) || fast_dec_word_timer(pvars->b+0x34)) {
-        if (g_tether_l18_hit_result) {
-            if (g_tether_l18_hit_result != pvars->i[4]) {
+        if (g_collision_hit_l18.moby) {
+            if (g_collision_hit_l18.moby != pvars->i[4]) {
                 coll_process_hit(moby->position, 0.5f, 0, pvars->i[4], &hit);
-                SpawnExplosionEffects(moby,g_explosion_effect_desc,0,0.0f,0.0f,0,2,10,0.0f,0.0f,9.0f,0.666f,0,0.0f,0,1,-1,0,0x810001);
+                SpawnExplosionEffects(moby,&g_zero_vector_l18,0,0.0f,0.0f,0,2,10,0.0f,0.0f,9.0f,0.666f,0,0.0f,0,1,-1,0,0x810001);
                 DeleteMoby(moby);
                 return;
             }
         } else {
-            SpawnExplosionEffects(moby,g_explosion_effect_desc,0,0.0f,0.0f,0,2,8,0.0f,0.0f,9.0f,0.5f,0,0.0f,0,1,-1,0,0x810001);
+            SpawnExplosionEffects(moby,&g_zero_vector_l18,0,0.0f,0.0f,0,2,8,0.0f,0.0f,9.0f,0.5f,0,0.0f,0,1,-1,0,0x810001);
             DeleteMoby(moby);
             return;
         }

@@ -20,9 +20,9 @@ extern f32 g_ship_second_phase_camera_y;
 extern f32 g_ship_second_phase_camera_z;
 extern f32 g_ship_fade_seconds_param __attribute__((sda));
 extern f32 g_ship_approach_minutes_param __attribute__((sda));
-extern u16 **g_group_l07_id_lists;
-extern u8 *g_joint_record_table;
-extern s32 g_ship_phase_state;
+extern u16 **g_instance_groups_l07;
+extern u8 *g_tie_table_l07;
+extern s32 g_occlusion_mode_l07;
 
 /* Starts the second phase of the object: its two position vectors, the shared timer record, the
    effect call and the camera-facing vector, then raises bit 2 of every record of the group. */
@@ -60,11 +60,11 @@ void ship_start_second_phase(Moby *moby, s32 group)
     look_angles[1] = fast_arc_tan(flat_dist, g_ship_second_phase_camera_z - eye_pos[2]);
     SetCamera5Pose(camera_origin, look_angles, 1, 0, 0);
     moby_build_matrix(moby);
-    for (entry = g_group_l07_id_lists[group];
-         entry != 0 && ((s16)entry[-1] >= 0 || entry == g_group_l07_id_lists[group]) &&
-         (record = g_joint_record_table + ((*entry & 0x7FFF) << 5)) != 0;
+    for (entry = g_instance_groups_l07[group];
+         entry != 0 && ((s16)entry[-1] >= 0 || entry == g_instance_groups_l07[group]) &&
+         (record = g_tie_table_l07 + ((*entry & 0x7FFF) << 5)) != 0;
          entry++) {
         record[0x1E] |= 4;
     }
-    g_ship_phase_state = 0;
+    g_occlusion_mode_l07 = 0;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -13,7 +14,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern u8 *g_path_waypoint_table MACRO_ADDR;
+extern Cuboid *g_cuboids_l12 MACRO_ADDR;
 typedef struct { u8 pad[0x74]; u8 active; u8 pad75[0x13]; u8 *owner; } LiftSound;
 extern u8 g_lift_sound_table[];
 extern u8 g_lift_sound_table_alt[];
@@ -38,11 +39,11 @@ void UpdateTodanoLift_pal(Moby *object)
     case 1:
         if (!flag_is_third_pending_set(object)) break;
         if (vars->direction)
-            target = *(float *)(g_path_waypoint_table + vars->cuboid_index * 128 + 0x38);
+            target = g_cuboids_l12[vars->cuboid_index].position[2];
         else
             target = vars->start_position[2];
         if (math_fabs(target - object->position[2]) < 2.0f) {
-            reference = *(float *)(g_path_waypoint_table + vars->cuboid_index * 128 + 0x38);
+            reference = g_cuboids_l12[vars->cuboid_index].position[2];
             if (g_hero.ground_moby == object && g_hero.grounded_frames) {
                 TryClaimNotice(8, 0x12EC, 1);
                 if (g_pad_state.pressed & PAD_TRIANGLE)
@@ -79,7 +80,7 @@ void UpdateTodanoLift_pal(Moby *object)
         } else {
             LiftSound *sound = (LiftSound *)(vars->sound * 112 + (s32)g_lift_sound_table_alt);
             if (sound->owner != object || sound->active == 0)
-                vars->sound = PlayMobySound(0, 4, (char *)object);
+                vars->sound = PlayMobySound(0, 4, object);
         }
     }
     FastVecSub(&displacement, object->position, &old_position);

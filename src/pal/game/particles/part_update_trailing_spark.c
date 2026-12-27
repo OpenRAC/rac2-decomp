@@ -6,7 +6,7 @@
 #include "game/math.h"
 
 #include "structs/vector.h"
-extern int g_game_time __attribute__((sda));
+extern int g_level_frame_count __attribute__((sda));
 
 /* Updates a trailing spark: it falls, changes colour, and now and then leaves a short-lived spark behind it (PAL: 50 Hz timings). */
 void part_update_trailing_spark_pal(char *p)
@@ -28,7 +28,7 @@ void part_update_trailing_spark_pal(char *p)
     FastVecAdd((p + 0x10), (p + 0x10), s);
     *(float *)(s + 8) -= 0.0014400001f;
     qcopy(keep, p + 0x10);
-    if (*(short *)(s + 0x1A) != 0 && (g_game_time & 1)) {
+    if (*(short *)(s + 0x1A) != 0 && (g_level_frame_count & 1)) {
         *(VecQuad *)w = 0;
         w[0] = math_random_float_range(-1.0f, 1.0f);
         w[1] = math_random_float_range(-1.0f, 1.0f);

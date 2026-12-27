@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -23,7 +24,7 @@ typedef struct {
 char *joba_swirl_effect_create(Moby *owner, void *velocity, void *position, float paramA, float paramB,
                         float scale, float paramD)
 {
-    Moby *obj = (Moby *)CreateMoby(0xE7B /* moby class 3707 */);
+    Moby *obj = (Moby *)CreateMoby(MOBY_CLASS_THROWN_PROJECTILE_2);
 
     if (obj) {
         SpawnState *state;
@@ -51,7 +52,7 @@ char *joba_swirl_effect_create(Moby *owner, void *velocity, void *position, floa
         obj->scale = g_swirl_effect_scale * scale;
         obj->flags = 0x1008;
         part_l11_spawn_spark_ring(obj->position, arg);
-        snd_play_from_class_bank(0, 0, (char *)obj, 0xE7B);
+        snd_play_from_class_bank(0, 0, obj, 0xE7B);
     }
     return (char *)obj;
 }

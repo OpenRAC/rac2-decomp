@@ -1,3 +1,4 @@
+#include "names.h"
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "common.h"
 #include "units.h"
@@ -22,7 +23,7 @@ extern float g_spark_ring_speed_min __attribute__((sda));
 extern float g_spark_ring_speed_max __attribute__((sda));
 extern float g_spark_ring_rise_min __attribute__((sda));
 extern float g_spark_ring_rise_max __attribute__((sda));
-extern u32 g_spark_l11_puff_color __attribute__((sda));
+extern u32 g_spark_puff_color __attribute__((sda));
 extern ParticleSettings g_spark_ring_particle_settings __attribute__((sda));
 /* KEPT: the floats stand before the last int; they go to registers of their own. */
 
@@ -47,7 +48,7 @@ void part_l11_spawn_spark_ring(void *position, int count)
             spin_speed = math_random_int_range(-2, 2);
             enemy_spawn_record(position, velocity, &g_spark_ring_particle_settings, (void *)spark_kind, spin_speed);
             velocity[2] = 0.0f;
-            part_spawn_gravity_fade(position, velocity, 60, g_spark_l11_puff_color, 3, 48, 0,
+            part_spawn_gravity_fade(position, velocity, 60, g_spark_puff_color, 3, 48, 0,
                                     math_random_float_range(5.0f, 6.0f) * PARTICLE_SIZE_ONE, 0.0f, 0.0f, 0);
             angle = FastAddRotations(angle, step);
         } while (sparks_left);

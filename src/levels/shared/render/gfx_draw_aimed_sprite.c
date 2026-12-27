@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "structs/camera.h"
 
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 
 /* The two bodies below have more than one copy in the levels, and which copy this
    program calls changes from one program to the next: the retail's call is read from
@@ -19,7 +19,7 @@ extern void ref_L00_003E70B8_01(char *p, float scale);
    object fixes the distance between the two, which the retail does not keep in every
    level.  From here both calls are global and the linker places them per program. */
 /* Draws one glowing sprite at a position, turned to face the aim point, with the given colour, size and blend. */
-void gfx_draw_aimed_sprite(char *position, int colorRgb, int alpha, char *texture, int blendFlags,
+void gfx_draw_aimed_sprite(float *position, int colorRgb, int alpha, char *texture, int blendFlags,
                        float sizeScale, float roll, float offsetScale)
 {
     WorldQuad drawPacket;
@@ -32,7 +32,7 @@ void gfx_draw_aimed_sprite(char *position, int colorRgb, int alpha, char *textur
     textureReg = GetEffectTextureDescriptor(texture);
 
     drawPacket.alpha = ((long long)blendFlags << 2) | 0x8000000040LL;
-    drawPacket.tex1 = 280993940374112LL;
+    drawPacket.tex1 = GS_TEX1_SMOOTH;
     drawPacket.colors[3] = colorRgb + (alpha << 24);
     drawPacket.colors[2] = colorRgb + (alpha << 24);
     drawPacket.colors[1] = colorRgb + (alpha << 24);
@@ -41,19 +41,19 @@ void gfx_draw_aimed_sprite(char *position, int colorRgb, int alpha, char *textur
     drawPacket.tex0 = textureReg;
 
     aim[3] = 0.0f;
-    aim[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)position,
-                            g_camera_l00_state.pos[1] - *(float *)(position + 4));
-    aim[1] = -fast_arc_tan(vec_distance_xy(position, &g_camera_l00_state.pos[0]),
-                             g_camera_l00_state.pos[2] - *(float *)(position + 8));
+    aim[2] = fast_arc_tan(g_camera_l00.pos[0] - position[0],
+                            g_camera_l00.pos[1] - position[1]);
+    aim[1] = -fast_arc_tan(vec_distance_xy(position, g_camera_l00.pos),
+                             g_camera_l00.pos[2] - position[2]);
     aim[0] = roll;
 
     euler_to_matrix(orientation, aim);
-    FastVecSub(towardAim, &g_camera_l00_state.pos[0], position);
+    FastVecSub(towardAim, g_camera_l00.pos, position);
     vec_scale_to_length(towardAim, towardAim, offsetScale);
 
-    orientation[12] = *(float *)position + towardAim[0];
-    orientation[13] = *(float *)(position + 4) + towardAim[1];
-    orientation[14] = *(float *)(position + 8) + towardAim[2];
+    orientation[12] = position[0] + towardAim[0];
+    orientation[13] = position[1] + towardAim[1];
+    orientation[14] = position[2] + towardAim[2];
     orientation[15] = 1.0f;
 
     ref_L00_003E70B8_01(&drawPacket, sizeScale);

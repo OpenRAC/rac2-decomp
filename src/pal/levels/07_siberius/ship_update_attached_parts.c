@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
@@ -82,7 +83,7 @@ void ship_update_attached_parts_pal(Moby *moby)
     attachment->flags|=MOBY_HIDDEN;
    }
   }
-  side_index=moby->oclass!=0x11d9;
+  side_index=moby->oclass!=MOBY_CLASS_SIBERIUS_SHIP;
   qcopy(attachment->position,&g_ship_attach_offsets_right[side_index]);
   attachment->position[2]+=vars->tilt;
   transform_vector(attachment->position,attachment->position,matrix);

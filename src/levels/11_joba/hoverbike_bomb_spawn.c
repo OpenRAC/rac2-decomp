@@ -39,7 +39,7 @@ u8 *hoverbike_bomb_spawn(u8 *owner, u8 *start_pos, u8 *target_pos, f32 gravity) 
         *(s32 *)((char *)owner_or_vars + 0x8) = 0;
         travel_time = FastVecLength((f32 *)owner_or_vars) / g_bomb_speed;
         vec_scale_to_length((f32 *)owner_or_vars, (f32 *)owner_or_vars, travel_time);
-        owner_or_vars->bsphere[2] = weapon_compute_shot_launch_speed((char *)start, (char *)target, 0, travel_time, -fall_rate);
+        owner_or_vars->bsphere[2] = weapon_compute_shot_launch_speed(start, target, 0, travel_time, -fall_rate);
         owner_or_vars->bsphere[3] = fall_rate;
     }
     return bomb;

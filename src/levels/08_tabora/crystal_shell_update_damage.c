@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "pvars/crystal_shell.h"
@@ -13,10 +17,11 @@
 #include "game/particles.h"
 
 extern CheckpointState g_level_l08_checkpoint;
-extern char g_hero_position_vec[], g_moby_nibble_table[];
-extern char g_str_effect_name[] __attribute__((sda));
+extern CameraSystem g_camera_l08;
+extern char g_moby_nibble_table[];
+extern Vec4 g_zero_vector_l08 __attribute__((sda));
 extern int g_current_map_index;
-extern int g_cutscene_l08_active_flag __attribute__((sda));
+extern int g_current_game_mode_l08 __attribute__((sda));
 extern float g_crystal_shell_speed __attribute__((sda)), g_crystal_shell_random_low __attribute__((sda)), g_crystal_shell_random_high __attribute__((sda));
 extern int game_is_either_mode_two(void);
 extern void gfx_draw_glowing_spark_rings(void *);
@@ -24,14 +29,16 @@ extern s32 moby_spawn_spinning_object(void *,void *,void *,float,float);
 /* Applies damage, updates hit effects, and spawns debris when health reaches zero. */
 void crystal_shell_update_damage(Moby *moby) {
     CrystalShellVars *pvars=moby->pvars;
-    char *hit_record, *spawned, *health, *color_fade;
+    Impact *hit_record;
+    Moby *spawned;
+    char *health, *color_fade;
     float damage, z, angle, speed, random_value;
     int pieces_left, save_bits, sound;
     float effect_vec[4] __attribute__((aligned(16)));
     float target[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
-    if(moby->in_view && fast_vec_dist(moby->position,g_hero_position_vec)<48.0f) {
+    if(moby->in_view && fast_vec_dist(moby->position,g_camera_l08.pos)<48.0f) {
         moby_update_ground_check(moby); moby->shadow_range=45;
     }
     if(moby->mission!=255) {
@@ -41,7 +48,7 @@ void crystal_shell_update_damage(Moby *moby) {
         if((index&1) ? ((save_bits>>4)&7) : (save_bits&7)) {DeleteMoby(moby);return;}
     }
     if(!moby_is_in_selected_zone(moby->position)) return;
-    if(g_cutscene_l08_active_flag==2) {moby->in_view=0;moby->flags|=1;}
+    if(g_current_game_mode_l08==2) {moby->in_view=0;moby->flags|=1;}
     else {moby->in_view=1;moby->flags&=0xFFFE;}
     if(game_is_either_mode_two())return;
     if(!moby->state) {
@@ -63,8 +70,8 @@ void crystal_shell_update_damage(Moby *moby) {
         anim_start_immediate(moby,3,FloatToInt(IntToFloat((((CrystalShellVars *)pvars)->info.max_health))-(*(float *)((char *)health+0)))<16 ? FloatToInt(IntToFloat((((CrystalShellVars *)pvars)->info.max_health))-(*(float *)((char *)health+0))) : 15);
         moby->anim_speed=0;
         z=moby->anim_speed;
-        SpawnExplosionEffects(moby,g_str_effect_name,effect_vec,z,z,4,2,5,2,1,9,1,-1,z,0,0,-1,0,0x810001);
-        part_spawn_effect_burst(moby,-1,0,0x96D,1,3,0,g_str_effect_name);
+        SpawnExplosionEffects(moby,&g_zero_vector_l08,effect_vec,z,z,4,2,5,2,1,9,1,-1,z,0,0,-1,0,0x810001);
+        part_spawn_effect_burst(moby,-1,0,0x96D,1,3,0,&g_zero_vector_l08);
         sound=math_random_int_range(0,2);
         if((*(float *)((char *)health+0))>z)PlayMobySound(sound,0,moby);
     }
@@ -74,18 +81,18 @@ void crystal_shell_update_damage(Moby *moby) {
         qzero(effect_vec);effect_vec[2]=PER_SEC(10);
         if(hit_record)qcopy(target,hit_record);
         else {qcopy(target,moby->position);target[2]+=2;}
-        spawned=CreateMoby(0x8C4 /* moby class 2244 */);
+        spawned=CreateMoby(MOBY_CLASS_ORB);
         if(spawned) {
-            (((Moby *)spawned)->alpha)=80;(((Moby *)spawned)->flags)|=0x800;
-            (((Moby *)spawned)->scale)=((((Moby *)spawned)->pclass)->scale)*0.65f;
-            (((Moby *)spawned)->update_dist)=255;((u16)((Moby *)spawned)->draw_dist)=255;
-            (((Moby *)spawned)->in_view)=1;(((Moby *)spawned)->state)=0;
-            (((Moby *)spawned)->command)=0;
-            qcopy(((Moby *)spawned)->position,moby->position);
+            (spawned->alpha)=80;(spawned->flags)|=0x800;
+            (spawned->scale)=((spawned->pclass)->scale)*0.65f;
+            (spawned->update_dist)=255;((u16)spawned->draw_dist)=255;
+            (spawned->in_view)=1;(spawned->state)=0;
+            (spawned->command)=0;
+            qcopy(spawned->position,moby->position);
             refresh_moby_spatial_bounds(spawned);moby_copy_hero_light(spawned);
-            (*(char * *)((char *)((((Moby *)spawned)->pvars))+4))=moby;
+            (*(char * *)((char *)((spawned->pvars))+4))=moby;
             SpawnExplosionEffects(moby,effect_vec,target,0,0,20,6,32,6,4,3,2,-1,20,1,3,-1,0,0x810001);
-            part_spawn_effect_burst(moby,0x96D,3,0,0,0,0,g_str_effect_name);
+            part_spawn_effect_burst(moby,0x96D,3,0,0,0,0,&g_zero_vector_l08);
             PlayMobySound(3,0,moby);
             angle=math_random_angle();
             pieces_left=0;

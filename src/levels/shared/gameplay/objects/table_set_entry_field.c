@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/gs_packet.h"
 #include "pvars/collectable_pickup.h"
@@ -20,19 +21,13 @@ typedef struct GfxDraw5Vars {
     /* 0x58 */ u32 unk_58;
 } GfxDraw5Vars;
 
-typedef struct {
-    s32 pad0;
-    s32 pad1;
-    s32 pad2;
-    s32 fieldC;
-} L06Entry;
 
 
 extern s32 level_find_key_in_pair_table();
 
 extern u8 g_map_visited_flags[] __attribute__((sda));
 extern u8 g_progress_flag __attribute__((sda));
-extern int g_game_l06_frame_counter __attribute__((sda));
+extern int g_level_frame_count_l06 __attribute__((sda));
 extern void hud_show_pickup_notice(void);
 
 extern MapPoint g_table_entries[];
@@ -156,7 +151,7 @@ void collectable_pickup_update(Moby *moby)
             }
         }
         gfx_add_draw_callback_first(hud_show_pickup_notice, moby);
-        if ((g_game_l06_frame_counter ^ 1) & 1) vars->frames++;
+        if ((g_level_frame_count_l06 ^ 1) & 1) vars->frames++;
         if (fast_dec_word_timer((int *)&vars->timer)) {
             ApproachValue(&vars->alpha, 0, PER_SEC(3));
             if (vars->alpha <= 0) DeleteMoby(moby);
@@ -174,7 +169,7 @@ s32 taxi_is_flying(Moby *moby) {
     return (u32)(moby->state - 2) < 5;
 }
 
-extern char g_path_l17_table[];
+extern char g_paths_l17[];
 extern char g_path_point_template[];
 
 /* Same body as platform_attach_path_to_lift, with this function's own callees. */
@@ -193,7 +188,7 @@ void path_update_attached_point_table(Moby *moby)
     tableEntry = vars->table_entry;
     if (tableEntry == -1)
         return;
-    tableEntry = *(int *)(g_path_l17_table + tableEntry * 4);
+    tableEntry = *(int *)(g_paths_l17 + tableEntry * 4);
     if (*(int *)tableEntry != 7)
         return;
     matrix = moby->rot_rows;
@@ -243,13 +238,13 @@ void gfx_draw_double_layer_quad(Moby *moby)
     draw_world_quad(&q, 0, 0);
 }
 
-extern s32 g_camera_l06_state_ptr;
+extern CameraSystem g_camera_l06;
 
 /* Sets a camera distance value, unless the camera is switched off. */
 void cam_set_follow_distance(float distance) {
-    s32 cameraState = g_camera_l06_state_ptr;
-    if (*(s16 *)(cameraState + 0x86) == 0)
-        *(float *)(*(s32 *)(cameraState + 0x70) + 0x24C) = distance;
+    Camera *cameraState = g_camera_l06.current;
+    if (cameraState->id == 0)
+        *(float *)((s32)cameraState->state_buf + 0x24C) = distance;
 }
 
 /* Separate camera activate, update and exit entries, shared by seven levels. */

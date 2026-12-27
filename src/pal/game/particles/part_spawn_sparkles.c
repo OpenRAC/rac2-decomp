@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern float g_sparkle_time_min __attribute__((sda));
 extern float g_sparkle_time_max __attribute__((sda));
 extern unsigned char g_sparkle_life __attribute__((sda));
@@ -29,7 +30,7 @@ void part_spawn_sparkles_pal(Moby *object)
     unsigned char random_seed;
 
     state = object->pvars;
-    FastVecSub(first, g_camera_eye_state, object->position);
+    FastVecSub(first, g_camera.pos, object->position);
     basis = g_hero.gravity_dir;
     FastVecScale(second, basis,
                   math_random_float_range(g_sparkle_time_min * PAL_SPEED(PER_SEC(1)),

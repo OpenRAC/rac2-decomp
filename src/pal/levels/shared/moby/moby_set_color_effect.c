@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "game/camera.h"
 /* moby_set_color_effect_pal, the PAL copy of moby_set_color_effect: the same C, where cam_alloc_override_slot
    becomes cam_alloc_override_slot_pal. */
 #include "structs/moby.h"
 #include "pvars/damosel_group_trigger.h"
 
-extern s32 g_color_effect_freed_flag NOT_SDA;
+extern LevelChunks g_level_chunks_l18 NOT_SDA;
 
 extern const float g_color_a_r __attribute__((sda));
 extern const float g_color_a_g __attribute__((sda));
@@ -18,14 +19,14 @@ extern const float g_color_c_g __attribute__((sda));
 extern const float g_color_c_b __attribute__((sda));
 extern void *cam_alloc_override_slot_pal(s32);
 
-/* While g_color_effect_freed_flag is clear: allocates the vector at +0x80 of the object's state block
+/* While g_level_chunks_l18 is clear: allocates the vector at +0x80 of the object's state block
    (cam_alloc_override_slot_pal(5)) when it has none, else sets it to the constant triple of MODE (1, 2 or
-   any other). Once g_color_effect_freed_flag is set: frees the vector and clears the pointer. */
+   any other). Once g_level_chunks_l18 is set: frees the vector and clears the pointer. */
 void moby_set_color_effect_pal(Moby *a0, s32 mode)
 {
     DamoselGroupTriggerVars *state = a0->pvars;
 
-    if (g_color_effect_freed_flag == 0) {
+    if (g_level_chunks_l18.current == 0) {
         if ((float *)state->color == 0) {
             state->color = cam_alloc_override_slot_pal(5);
         } else {

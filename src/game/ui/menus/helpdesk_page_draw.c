@@ -16,7 +16,6 @@
  */
 extern void SetupGifPaging(long);
 
-
 void SetupGifPaging(long);
 
 void DoGifPaging(void);
@@ -54,8 +53,6 @@ unsigned long long helpdesk_page_draw(void)
     DoGifPaging();
     return 0;
 }
-
-extern MenuSystem g_menu_system;
 
 extern int resident_subtitles_screen_update(int);
 
@@ -157,7 +154,6 @@ int progressive_scan_page_update(void) {
     }
     return result;
 }
-
 
 extern void resident_progressive_scan_screen_draw(void);
 

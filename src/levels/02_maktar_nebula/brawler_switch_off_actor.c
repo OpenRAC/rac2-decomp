@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/camera_point_actor.h"
 #include "pvars/combat_actor.h"
 #include "pvars/maktar_path_follower.h"
@@ -20,7 +23,7 @@
 #include "structs/impact.h"
 #include "globals/player_stats.h"
 
-extern char *g_moby_l02_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 
 /* The record of the table that the actor's state names at +0x244. */
 
@@ -47,17 +50,17 @@ void brawler_switch_off_actor(Moby *arg0) {
     arg0->in_view = 0;
     arg0->collision = 0;
     ((Moby *)arg0)->flags = (((Moby *)arg0)->flags & 0xEFFF) | 3;
-    ((Moby *)(g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100))->flags |= 1;
-    *(unsigned char *)((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100) + 0x31) = 0;
-    *(int *)((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100) + 0x98) = 0;
+    g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].flags |= 1;
+    g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].in_view = 0;
+    g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].collision = 0;
     if ((char *)((BrawlerLegsVars *)arg0->pvars)->top != 0)
         DeleteMoby((char *)((BrawlerLegsVars *)arg0->pvars)->top);
     if (state->part_170.attached != 0)
-        moby_detach_manipulator((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100), &state->part_170);
+        moby_detach_manipulator(&g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body], &state->part_170);
     if (state->part_1B0.attached != 0)
-        moby_detach_manipulator((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100), &state->part_1B0);
+        moby_detach_manipulator(&g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body], &state->part_1B0);
     if (state->part_1F0.attached != 0)
-        moby_detach_manipulator((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100), &state->part_1F0);
+        moby_detach_manipulator(&g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body], &state->part_1F0);
 }
 
 /* Stores the entity this actor is watching. */
@@ -113,12 +116,12 @@ done:
     return result;
 }
 
-extern char g_camera_l02_position;
+extern CameraSystem g_camera_l02;
 
 /* Makes the actor react when the hero comes within 64 units of it. */
 void brawler_head_react_hero_near(Moby *actor) {
     if (actor->in_view != 0) {
-        if (fast_vec_dist(actor->position, &g_camera_l02_position) < 64.0f) {
+        if (fast_vec_dist(actor->position, g_camera_l02.pos) < 64.0f) {
             moby_update_ground_check(actor);
             actor->shadow_range = 60;
         }
@@ -193,7 +196,7 @@ extern u8 *moby_create_effect_at_position(float *, int);
 extern void STUB_printf(const char *, ...);
 extern char g_str_slot_award[];
 extern int g_hovering_object_count __attribute__((sda));
-extern int g_one_shot_flag __attribute__((sda));
+extern int g_scene_trigger_flag_l02 __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 
 extern PlayerStats g_player_stats __attribute__((sda));
@@ -204,7 +207,7 @@ extern PlayerStats g_player_stats __attribute__((sda));
    an effect (part_spawn_bolt_pickups). Mode 2 sets the word at +0xA4, decrements g_hovering_object_count and
    changes the actor's state to 5. Mode 3 scales by 0.35 the state of the object SpawnWeaponAmmoPickup
    makes at the point. Mode 4 calls moby_create_effect_at_position and prints g_str_slot_award. Mode 5 runs a
-   one-shot (the flag at g_player_stats + 0x79, snd_play_from_global_bank, msg_box_show_short_text_id and g_one_shot_flag) and
+   one-shot (the flag at g_player_stats + 0x79, snd_play_from_global_bank, msg_box_show_short_text_id and g_scene_trigger_flag_l02) and
    adds 300 to g_player_bolts. Modes 1, 3, 4 and 5 call PlayMobySound with 2 first, any other mode
    with 3. */
 void slot_machine_award_prize(Moby *actor) {
@@ -247,7 +250,7 @@ void slot_machine_award_prize(Moby *actor) {
             g_player_stats.once = 1;
             snd_play_from_global_bank(1, 0, 0);
             msg_box_show_short_text_id(0x1233, -1);
-            g_one_shot_flag = 1;
+            g_scene_trigger_flag_l02 = 1;
         }
         g_player_bolts += 300;
         return;
@@ -274,11 +277,6 @@ void actor_prepare_first_frame(Moby *actor) {
         (actor->flags & 0xEFFF) | 0x43;
 }
 
-typedef struct {
-    int count;
-    int pad[3];
-    Vec4f pts[1];
-} Entry;
 
 typedef struct {
     int id;
@@ -287,20 +285,20 @@ typedef struct {
     float t;
 } State;
 
-extern char *g_route_polygons[];
+extern LevelPath *g_paths_l02[];
 
 /* Moves the actor along its path when the hero gets closer to the next or the
    previous path point, and returns the hero's distance to the closest point. */
 float path_update_progress(Moby *actor) {
     State *state = actor->pvars;
-    Entry *entry = (Entry *)g_route_polygons[state->id];
-    float current_distance = vec_distance_xy(g_hero.motion.pos, (char *)&entry->pts[state->idx]);
+    LevelPath *entry = g_paths_l02[state->id];
+    float current_distance = vec_distance_xy(g_hero.motion.pos, &entry->points[state->idx]);
     float neighbor_distance;
 
     if (state->idx < entry->count - 1) {
-        neighbor_distance = vec_distance_xy(g_hero.motion.pos, (char *)&entry->pts[state->idx + 1]);
+        neighbor_distance = vec_distance_xy(g_hero.motion.pos, (char *)&entry->points[state->idx + 1]);
         if (neighbor_distance < current_distance) {
-            state->t += entry->pts[state->idx].w;
+            state->t += entry->points[state->idx].w;
             if (state->t > 14.0f)
                 state->t = 14.0f;
             state->idx += 1;
@@ -308,9 +306,9 @@ float path_update_progress(Moby *actor) {
         }
     }
     if (state->idx > 0) {
-        neighbor_distance = vec_distance_xy(g_hero.motion.pos, (char *)&entry->pts[state->idx - 1]);
+        neighbor_distance = vec_distance_xy(g_hero.motion.pos, (char *)&entry->points[state->idx - 1]);
         if (neighbor_distance < current_distance) {
-            state->t -= entry->pts[state->idx].w;
+            state->t -= entry->points[state->idx].w;
             if (state->t < 0.0f)
                 state->t = 0.0f;
             state->idx -= 1;
@@ -321,25 +319,24 @@ float path_update_progress(Moby *actor) {
 }
 
 extern float g_path_heading_easing_scale __attribute__((sda));
-extern char *g_route_polygons[];
 
-/* Updates the heading (float at +0x38 of the actor's state) from the path g_route_polygons[*state]:
+/* Updates the heading (float at +0x38 of the actor's state) from the path g_paths_l02[*state]:
    its first word is the point count and its 16-byte points start at +0x10. The segment runs from
    point i (the index at +0x30, one back when it is the last point) to point j (i plus the
    lookahead at +0x3C, at most the last point). The segment's angle (fast_arc_tan) minus the
    angle of the hero's direction vector (floats at +0x160 of its state, the pointer at +0x70 of the
-   object at g_camera_l02_position + 0x50) turned by pi, wrapped by FastAddRotations and fast_subtract_rotations, clears
+   object at g_camera_eye_l02 + 0x50) turned by pi, wrapped by FastAddRotations and fast_subtract_rotations, clears
    the heading when it is under about a tenth of a degree; otherwise math_approach_target_with_braking eases the
    heading towards it, weighted by the progress (+0x34, minus 6, over 8, at least 0). The heading
    is then copied into the hero's state at +0x1D4, +0x1DC gets 1.0 and, from a progress of 0.9, the
    two shared calls run. Nothing happens while the hero's halfword at +0x86 is not 0. */
 void path_update_hero_heading(Moby *actor) {
-    char *hero = *(char **)(&g_camera_l02_position + 0x50);
+    Camera *hero = g_camera_l02.current;
     MaktarPathFollowerVars *state;
     char *hero_vars;
     char *cam_vars;
     float *dir;
-    char *path;
+    LevelPath *path;
     float scale;
     float segment_angle;
     float hero_angle;
@@ -348,17 +345,17 @@ void path_update_hero_heading(Moby *actor) {
     int i;
     int j;
 
-    if (*(short *)(hero + 0x86) != 0)
+    if (hero->id != 0)
         return;
     state = actor->pvars;
-    hero_vars = *(char **)(hero + 0x70);
+    hero_vars = hero->state_buf;
     cam_vars = hero_vars + 0x1C0;
     dir = (float *)(hero_vars + 0x160);
-    path = g_route_polygons[state->path];
+    path = g_paths_l02[state->path];
     scale = (*(f32 *)&state->unk_034 - 6.0f) * 0.125f;
     if (scale < 0.0f)
         scale = 0.0f;
-    last = *(int *)path - 1;
+    last = path->count - 1;
     i = state->from_index;
     if (i == last)
         i--;
@@ -366,8 +363,8 @@ void path_update_hero_heading(Moby *actor) {
     if (j > last)
         j = last;
     {
-        char *p0 = path + i * 16;
-        char *p1 = path + j * 16;
+        char *p0 = (char *)((u8 *)path + (i) * 16);
+        char *p1 = (char *)((u8 *)path + (j) * 16);
 
         segment_angle = fast_arc_tan(*(float *)(p1 + 0x10) - *(float *)(p0 + 0x10),
                            *(float *)(p1 + 0x14) - *(float *)(p0 + 0x14));
@@ -390,7 +387,6 @@ void path_update_hero_heading(Moby *actor) {
     }
 }
 
-extern char *g_route_polygons[];
 extern int vec_find_nearest_point_index(void *, char *);
 
 /* True when g_hero_position is within the radius at +0x2C of the actor's position (+0x20) and also
@@ -398,14 +394,14 @@ extern int vec_find_nearest_point_index(void *, char *);
    point is then copied to a local vector that goes to vec_find_nearest_point_index with the entry. */
 int path_is_hero_near_point(Moby *actor) {
     MaktarPathFollowerVars *state = actor->pvars;
-    char *entry = g_route_polygons[state->path];
+    LevelPath *entry = g_paths_l02[state->path];
     VecQuad buf;
     int i;
 
     if (state->unk_020[3] < fast_vec_dist(g_hero.motion.pos, state->unk_020))
         return 0;
-    for (i = 0; i < *(int *)entry; i += state->unk_040) {
-        if (fast_vec_dist(g_hero.motion.pos, entry + (i * 16 + 0x10)) < state->unk_020[3]) {
+    for (i = 0; i < entry->count; i += state->unk_040) {
+        if (fast_vec_dist(g_hero.motion.pos, &entry->points[i]) < state->unk_020[3]) {
             buf = *(VecQuad *)&g_hero.motion;
             state->from_index = vec_find_nearest_point_index(&buf, entry);
             return 1;
@@ -417,7 +413,7 @@ int path_is_hero_near_point(Moby *actor) {
 extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 extern void actor_tear_down(Moby *);
 extern void actor_update_loop_effect(Moby *);
-extern char g_zero_l02_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
 
 /* The actor's state: only the words this function touches are named. */
 typedef struct {
@@ -503,13 +499,13 @@ void swaying_actor_update(Moby *actor) {
         actor_tear_down(actor);
     }
     if (actor->in_view != 0) {
-        if (fast_vec_dist(actor->position, &g_camera_l02_position) < 24.0f) {
+        if (fast_vec_dist(actor->position, g_camera_l02.pos) < 24.0f) {
             moby_update_ground_check(actor);
             actor->shadow_range = 0x16;
         }
     }
     vars->f4BC = FastAddRotations(vars->f4BC, vars->f4CC * DEG(1));
-    enemy_attach_turn_child_parts(vars->f4BC, actor, vars->x4C0, 1, g_zero_l02_vector);
+    enemy_attach_turn_child_parts(vars->f4BC, actor, vars->x4C0, 1, &g_zero_vector_l02);
     group_sync_counter(actor, vars->x4DC);
     if (actor->in_view != 0 && actor->state >= 3) {
         Impact *contact = moby_get_hit(actor, 0x10000, 1);
@@ -559,7 +555,7 @@ void actor_update_loop_effect(Moby *actor) {
             weapon_select_aim_target(actor, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->aim_moby = state->aim.moby;
     } else {
-        if (arena_take_enemy_quota((int)actor->parent, actor->oclass) == 0)
+        if (arena_take_enemy_quota((int)actor->parent, actor->oclass) == MOBY_CLASS_RATCHET)
             goto done;
         state->unk_4EA = 1;
         state->unk_4E8 =
@@ -579,7 +575,7 @@ void actor_revive(Moby *actor, int value) {
 
     state->info.health = (float)state->info.max_health;
     state->reaction.flags = 0;
-    moby_set_controller_speed_limits((u8 *)actor, PER_SEC_SQ(16), PER_SEC(8),
+    moby_set_controller_speed_limits(actor, PER_SEC_SQ(16), PER_SEC(8),
                   DEG_PER_SEC(4), PER_SEC(DEG(360)));
     moby_set_state(actor, 3, 0);
     actor->collision = actor->pclass->collision;
@@ -669,21 +665,21 @@ void actor_save_state_and_switch(Moby *actor) {
     moby_set_state(actor, 6, 4);
 }
 
-extern char *g_actor_entry_table __attribute__((sda));
-extern char *g_actor_entry_table_end __attribute__((sda));
+extern char *g_shrub_table_l02 __attribute__((sda));
+extern char *g_shrub_table_end_l02 __attribute__((sda));
 extern u8 g_actor_match_key;
 
 /* Appends to the actor's list of 16-bit indices (at +0x40, count at +0x80, at most 0x20) the
    index of every 0x20-byte record of the table whose byte at +0x1A equals the current key. */
 void actor_collect_matching_indices(Moby *actor) {
     CameraPointActorVars *state = actor->pvars;
-    s16 *tbl = (s16 *)state->ids;
+    s16 *tbl = state->ids;
     u8 key = g_actor_match_key;
-    char *end = g_actor_entry_table_end;
+    char *end = g_shrub_table_end_l02;
     int i = 0;
     char *p;
 
-    for (p = g_actor_entry_table; p < end; p += 0x20, i++) {
+    for (p = g_shrub_table_l02; p < end; p += 0x20, i++) {
         if (*(u8 *)(p + 0x1A) == key) {
             s16 *q = tbl + state->frames;
 

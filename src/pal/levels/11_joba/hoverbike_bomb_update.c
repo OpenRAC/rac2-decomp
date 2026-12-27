@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/audio.h"
@@ -11,11 +14,11 @@
 extern f32 g_bomb_fall_rate __attribute__((sda));
 extern f32 g_bomb_velocity_scale __attribute__((sda));
 extern f32 g_bomb_explosion_size __attribute__((sda));
-extern u8 g_aim_position[];
-extern u8 g_identity_l11_matrix[] __attribute__((sda));
+extern CollisionHit g_collision_hit_l11;
+extern Vec4 g_zero_vector_l11 __attribute__((sda));
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void DeleteMoby(u8 *);
-extern void *moby_get_hit(void *, int, int);
+extern Impact *moby_get_hit(void *, int, int);
 extern void moby_set_state(void *, int, int);
 
 /* Update of a hoverbike bomb: it falls until it hits the ground, waits, and explodes on a hit or
@@ -31,7 +34,7 @@ void hoverbike_bomb_update_pal(Moby *moby) {
         FastVecAdd(vec, moby->position, vars);
         vars->velocity_z = vars->velocity_z - vars->gravity;
         if (CollLine(moby->position, vec, 2, 0, 0) != 0) {
-            qcopy(moby->position, g_aim_position);
+            qcopy(moby->position, g_collision_hit_l11.point.i);
             moby->position[2] = moby->position[2] + g_bomb_fall_rate * g_bomb_velocity_scale;
             moby_set_state(moby, 1, -1);
         } else {
@@ -44,7 +47,7 @@ void hoverbike_bomb_update_pal(Moby *moby) {
         break;
     }
     if (moby_get_hit(moby, -1, 0) != 0 || flag != 0) {
-        SpawnExplosionEffects_pal(moby, g_identity_l11_matrix, moby->position, g_bomb_explosion_size, 1.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
+        SpawnExplosionEffects_pal(moby, &g_zero_vector_l11, moby->position, g_bomb_explosion_size, 1.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         PlayMobySound(0, 0, moby);
         DeleteMoby(moby);
     }

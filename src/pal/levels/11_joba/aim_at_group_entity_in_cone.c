@@ -11,15 +11,9 @@ typedef struct {
     u8 reserved00[0x10];
     float position[4];
 } EntityPositionPrefix;
-typedef struct {
-    u8 pad00[0x134];
-    float f134;
-    u8 pad138[0x35C - 0x138];
-    s32 group;           
-} AimState;
-extern u16 *g_group_id_lists[];
-extern u8 *g_moby_l11_table[] __attribute__((sda));
-extern s32 g_tribe_group_limit __attribute__((sda));
+extern u16 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
+extern s32 g_moby_group_count_l11 __attribute__((sda));
 extern float g_enemy_aim_range_a __attribute__((sda));
 extern float g_enemy_aim_cone_deg_a __attribute__((sda));
 extern float g_enemy_aim_turn_deg_a __attribute__((sda));
@@ -32,7 +26,7 @@ s32 AimAtGroupEntityInCone_pal(Moby *obj)
     float copy[4];
     float vec[4];
     u16 *p;
-    EntityPositionPrefix *e;
+    Moby *e;
     float saved;
     float a;
     float b;
@@ -47,11 +41,11 @@ s32 AimAtGroupEntityInCone_pal(Moby *obj)
         return 0;
     if (state->group == -1)
         return 0;
-    for (p = g_group_id_lists[state->group];
-         (state->group & 0xFF) != 0xFF && state->group <= g_tribe_group_limit && p != 0 &&
-         ((p != 0 && (s16)p[-1] >= 0) || p == g_group_id_lists[state->group]);
+    for (p = g_moby_group_lists_l11[state->group];
+         (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l11 && p != 0 &&
+         ((p != 0 && (s16)p[-1] >= 0) || p == g_moby_group_lists_l11[state->group]);
          p++) {
-        e = (EntityPositionPrefix *)(g_moby_l11_table[0] + ((*p & 0x7FFF) << 8));
+        e = (EntityPositionPrefix *)&g_moby_pool_start_l11[0][*p & 0x7FFF];
         if (e == 0)
             return 0;
         if (!moby_get_busy_flag(e))

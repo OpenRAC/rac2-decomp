@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
-extern char g_camera_l02_position[];
-extern float func_002A7878_range(float, float) __asm__("func_002A7878");
+extern CameraSystem g_camera_l02;
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
@@ -14,21 +14,21 @@ void part_l02_spawn_spinning_pairs_pal(float *pos, int count) {
     int i;
     int sign;
     Particle *particle;
-    FastVecSub(direction, (float *)g_camera_l02_position, pos);
-    vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
+    FastVecSub(direction, g_camera_l02.pos, pos);
+    vec_scale_to_length(offset, direction, 0.3f);
     direction[2] = 0;
     axis[0] = 0;
     axis[1] = 0;
     axis[2] = 1.0f;
     axis[3] = 1.0f;
     for (i = 0; i < count; i++) {
-        size = func_002A7878_range(0.5f, 2.0f);
+        size = math_random_float_range(0.5f, 2.0f);
         sign = math_random_int_below(2);
         if (!sign) sign--;
-        angle = func_002A7878_range(-DEG(60), DEG(60));
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        vec_scale_to_length((char *)velocity, (char *)velocity, func_002A7878_range(0.05f, 3.0f) * PAL_SPEED(PER_SEC(1)));
-        velocity[2] = func_002A7878_range(1.0f, 5.0f) * PAL_SPEED(PER_SEC(1));
+        vec_scale_to_length(velocity, velocity, math_random_float_range(0.05f, 3.0f) * PAL_SPEED(PER_SEC(1)));
+        velocity[2] = math_random_float_range(1.0f, 5.0f) * PAL_SPEED(PER_SEC(1));
         FastVecAdd(origin, pos, offset);
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);

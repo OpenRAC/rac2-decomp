@@ -19,7 +19,7 @@ typedef struct DamoselWeaponFindVars {
 extern int g_hero_special_mode;
 extern int g_aim_l23_block_flag __attribute__((sda));
 extern float g_aim_target_max_angle_degrees __attribute__((sda)),g_aim_l23_target_max_distance __attribute__((sda));
-extern char *g_target_l23_list[];
+extern Moby *g_target_l23_list[];
 extern Vec4 g_coll_line_hit_point_2;
 extern CollisionHit g_last_ray_hit;
 
@@ -28,7 +28,7 @@ char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
     DamoselWeaponFindVars *vars=moby->pvars;
-    char *selected;
+    Moby *selected;
     Moby *candidate;
     TargetInfo *definition;
     Moby *hit;
@@ -104,9 +104,9 @@ char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *
                 }
                 visible=0; break;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==vars->unk_10) return selected; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==vars->unk_10) return (char *)selected; }
         }
     }
     for(i=0;i<disabled_count;++i) { Moby *disabled_moby=frame.disabled[i]; disabled_moby->collision=disabled_moby->pclass->collision; }
-    return selected;
+    return (char *)selected;
 }

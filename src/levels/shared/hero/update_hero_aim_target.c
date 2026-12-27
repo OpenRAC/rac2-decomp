@@ -7,7 +7,7 @@
 #include "game/camera.h"
 
 /* The EE assigns the integer and floating arguments in separate register banks. */
-extern char *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, void *);
+extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, void *);
 
 
 /* Finds what the hero is aiming at (the locked-on target or the best one in range) and stores the aim direction. */

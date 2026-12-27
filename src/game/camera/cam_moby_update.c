@@ -31,7 +31,7 @@ extern s32 target_seeker_update(void *);
 extern s32 cam_moby_update_colliding(void *);
 extern s32 stub_return_one_a(void *);
 extern s32 stub_return_one_b(void *);
-extern s32 g_game_time;
+extern s32 g_level_frame_count;
 
 /* Updates one camera object each frame; returns 1 when it should be removed (for example when it leaves the world). */
 s32 cam_moby_update(Moby *arg0) {
@@ -54,7 +54,7 @@ s32 cam_moby_update(Moby *arg0) {
         }
         (*(s8 **)((s8 *)vars + 0x30)) = buffer;
         result = target_seeker_update(arg0);
-        if (!((*(u8 *)((s8 *)vars + 0x5C)) == 0 && (g_game_time & 3) != 0)) {
+        if (!((*(u8 *)((s8 *)vars + 0x5C)) == 0 && (g_level_frame_count & 3) != 0)) {
             result = (FastDecTimer(vars + 0x34) != 0) ? 1 : result;
         }
         (*(s8 **)((s8 *)vars + 0x30)) = 0;

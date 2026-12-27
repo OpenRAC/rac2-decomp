@@ -14,7 +14,7 @@
    countdown becomes PAL_FRAMES(x + 60) and its 60 becomes 50. The division's trap check keeps
    stores from crossing it, so the setup here runs in field order. */
 /* The resident position is copied as a complete 16-byte vector elsewhere. */
-extern CameraSystem g_camera_l19_state;
+extern CameraSystem g_camera_l19;
 extern void part_spawn_dust_puffs(void *);
 
 /* Trigger the rise, wait and fall cycle while maintaining the attached effects. */
@@ -49,7 +49,7 @@ void rise_slam_object_update_pal(Moby *moby)
         if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) moby_set_state(moby,2,-1);
         break;
     case 2:
-        if (flag_set_first_pending(moby)) PlayMobySound(0,0,(char *)moby);
+        if (flag_set_first_pending(moby)) PlayMobySound(0,0,moby);
         if (fast_dec_word_timer((int *)&vars->timer)) moby_set_state(moby,3,-1);
         vars->burst_amount+=(float)(60-vars->timer)*0.25f;
         break;
@@ -61,10 +61,10 @@ void rise_slam_object_update_pal(Moby *moby)
         break;
     case 4:
         if (flag_set_first_pending(moby)) {
-            PlayMobySound(1,0,(char *)moby);
-            g_camera_l19_state.shake[0].amplitude=1.0f;
-            g_camera_l19_state.shake[0].frames=20;
-            g_camera_l19_state.shake[0].frames_max=0;
+            PlayMobySound(1,0,moby);
+            g_camera_l19.shake[0].amplitude=1.0f;
+            g_camera_l19.shake[0].frames=20;
+            g_camera_l19.shake[0].frames_max=0;
         }
         if (math_fabs((moby->position[2]-vars->base_z)+vars->rise_height)<0.03f)
             moby_set_state(moby,5,-1);

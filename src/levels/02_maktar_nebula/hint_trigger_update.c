@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "game/moby.h"
 #include "game/text.h"
 #include "game/math.h"
@@ -17,7 +18,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-extern char g_hero_state_ptr[];
+extern char g_subtitle_state_l02[];
 extern GameFlagTable g_game_flag_table;
 typedef struct HintHistory {
     char pad0[0xf0];
@@ -70,12 +71,12 @@ extern u32 g_current_map_index[] __attribute__((sda));
 extern u32 g_frame_counter[] __attribute__((sda));
 extern u32 timer_sda SDATA(D_001A7390);
 extern u8 g_item_owned_flags[] MACRO_ADDR;
-extern int g_tether_lock_active MACRO_ADDR;
+extern int g_spherical_world_l02 MACRO_ADDR;
 extern int unlock_sda SDATA(D_L02_001A9010);
-extern char *g_moby_l02_pool MACRO_ADDR;
+extern Moby *g_moby_pool_start_l02 MACRO_ADDR;
 extern char *objects_sda SDATA(D_L02_001B359C);
-extern char *g_matrix_l02_record_table MACRO_ADDR;
-extern int g_frame_l02_counter MACRO_ADDR;
+extern Cuboid *g_cuboids_l02 MACRO_ADDR;
+extern int g_level_frame_count_l02 MACRO_ADDR;
 extern int level_get_table_entry_short(int);
 extern int arena_is_challenge_running(void *),chainblade_is_state_active(void *);
 extern void hero_reset_position_and_direction(void *,void *,int,int);
@@ -99,7 +100,7 @@ void hint_trigger_update(Moby *moby) {
         base=&g_subtitle_history;
         if(base->countF0<65535) {
             if(g_item_owned_flags[ITEM_TRACTOR_BEAM]) base->countF0=65535;
-            else if(IsPointInCuboid(g_hero.motion.pos,*(int *)((u8 *)hints))) {
+            else if(IsPointInCuboid(g_hero.motion.pos,*(int *)(hints))) {
                 if(base->countF0) {
                     if(timer_sda-base->timeF4>1080 || !base->timeF4)subtitle_request_voice_line(0x9bd,0x14);
                     else if(base->timeF4<timer_sda)base->timeF4=timer_sda;
@@ -109,7 +110,7 @@ void hint_trigger_update(Moby *moby) {
                 }
             }
         }
-        if(g_tether_lock_active && !*(int *)((u8 *)g_hero_state_ptr) && *(int *)((u8 *)g_hero_state_ptr + 0x24)==-1) {
+        if(g_spherical_world_l02 && !*(int *)(g_subtitle_state_l02) && *(int *)((u8 *)g_subtitle_state_l02 + 0x24)==-1) {
             base=&g_subtitle_history;
             if(base->flags158>=0)subtitle_request_voice_line(0x9c5,0x1c);
             if(base->time154+base->count152>=g_frame_counter[0]-2) {
@@ -133,14 +134,14 @@ void hint_trigger_update(Moby *moby) {
             if(hints->value3C && IsPointInCuboid(g_hero.motion.pos,hints->value38))subtitle_request_voice_line(0x9c3,0x1a);
         }
         TriggerSubtitleInCuboid(0x9c4,0x1b,0,hints->value44,-1);
-        if(arena_is_challenge_running(g_moby_l02_pool+(hints->value68<<8))) {
+        if(arena_is_challenge_running(&g_moby_pool_start_l02[hints->value68])) {
             if(fast_dec_word_timer(&hints->value94) && (((g_game_flag_table.timers>>g_current_map_index[0])^1)&1)) {
                 if(!g_progress_statistics[20].count || g_frame_counter[0]-g_progress_statistics[20].last_time>42000)hud_queue_hint_message(0x9c9,0x20);
                 g_game_flag_table.timers|=1<<g_current_map_index[0];
             }
-            if(chainblade_is_state_active(g_moby_l02_pool+(hints->value6C<<8)) && (!g_progress_statistics[37].count || g_frame_counter[0]-g_progress_statistics[37].last_time>72000) && fast_dec_word_timer(&hints->value98) && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
+            if(chainblade_is_state_active(&g_moby_pool_start_l02[hints->value6C]) && (!g_progress_statistics[37].count || g_frame_counter[0]-g_progress_statistics[37].last_time>72000) && fast_dec_word_timer(&hints->value98) && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
         }
-        if(g_tether_lock_active) {
+        if(g_spherical_world_l02) {
             if(IsPointInCuboid(g_hero.motion.pos,hints->value4C) && !g_subtitle_history.count15C) {hud_queue_hint_message(0x9c6,0x1d);hints->value90=216000;}
             if(fast_dec_word_timer(&hints->value90)){hud_queue_hint_message(0x9c6,0x1d);hints->value90=216000;}
             if(g_frame_counter[0]-g_progress_statistics[35].last_time<60)hints->value90=216000;
@@ -148,9 +149,9 @@ void hint_trigger_update(Moby *moby) {
         if(IsPointInCuboid(g_hero.motion.pos,hints->value78) && (!g_progress_statistics[37].count || g_frame_counter[0]-g_progress_statistics[37].last_time>72000) && !g_game_flag_table.hint && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
         if(IsPointInCuboid(g_hero.motion.pos,hints->value38))g_game_flag_table.hint=1;
         if(g_item_owned_flags[ITEM_TRACTOR_BEAM])TriggerSubtitleInCuboid(0x9f1,0x48,2,hints->value7C,-1);
-        if(g_frame_l02_counter<3 && g_item_owned_flags[ITEM_ELECTROLYZER] && !flag_is_third_pending_set(objects_sda+(hints->value88<<8)) && IsPointInCuboid(g_hero.motion.pos,hints->value80)) {
-            char *q;
-            state_set_flag_one();q=g_matrix_l02_record_table+(hints->value84<<7);hero_reset_position_and_direction(q+0x30,q+0x70,0,1);
+        if(g_level_frame_count_l02<3 && g_item_owned_flags[ITEM_ELECTROLYZER] && !flag_is_third_pending_set(objects_sda+(hints->value88<<8)) && IsPointInCuboid(g_hero.motion.pos,hints->value80)) {
+            Cuboid *q;
+            state_set_flag_one();q=&g_cuboids_l02[hints->value84];hero_reset_position_and_direction(q->position,q->rotation,0,1);
         }
         if(IsPointInCuboid(g_hero.motion.pos,hints->value28)) {
             if(g_frame_counter[0]-g_subtitle_history.time61C>120 || !g_subtitle_history.time61C)subtitle_request_voice_line(0xa2b,0x82);

@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
 /* three_part_turret_init_update_pal, the PAL copy of three_part_turret_init_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal. */
+#include "moby_classes.h"
 #include "pvars/three_part_turret.h"
 #include "structs/moby.h"
 
@@ -26,10 +28,10 @@
 
 extern void three_part_turret_alert_group(char *);
 extern unsigned short *g_moby_group_lists[];
-extern char *g_moby_pool_start;
-extern char g_coll_hit_position[];
+extern Moby *g_moby_pool_start;
+extern CollisionHit g_collision_hit;
 extern void anim_start_blended_pal(void *, int, int, int);
-extern char *g_vec_record_table;
+extern char *g_cuboids;
 extern float g_turret_part_scale __attribute__((sda));
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern int g_moby_group_count __attribute__((sda));
@@ -99,7 +101,7 @@ void three_part_turret_init_update_pal(Moby *self)
         data->home.f[2] += 20.0f;
         moby_transform_joint_to_world(self, 3, data->unk_360);
         if (CollLine(data->unk_360, &data->home, 0, self, 0))
-            qcopy(&data->home, g_coll_hit_position);
+            qcopy(&data->home, g_collision_hit.point.i);
         if (data->unk_24C == 0 && data->path == -1) {
             self->position[2] = coll_probe_ground_height_below(position, 0, 0.5f);
             moby_set_state(self, 1, 0);
@@ -110,33 +112,33 @@ void three_part_turret_init_update_pal(Moby *self)
         }
         if (data->path != -1) {
             moby_set_state(self, 2, 0);
-            qcopy(&data->home, g_vec_record_table + (data->path << 7) + 0x30);
+            qcopy(&data->home, g_cuboids + (data->path << 7) + 0x30);
             self->update_dist = 0x80;
         }
         data->target_270 = CreateMoby(0xAA2);
         ((char *)data->target_270)[0x30] = self->update_dist;
         data->target_270->draw_dist = self->draw_dist;
         ((char *)data->target_270)[0x31] = 1;
-        ((long long *)(char *)data->target_270)[7] = (long long)self->light;
+        ((long long *)data->target_270)[7] = (long long)self->light;
         data->target_270->scale *= g_turret_part_scale;
-        refresh_moby_spatial_bounds((char *)data->target_270);
-        moby_copy_joint_transform_to_object(self, (char *)data->target_270, 0, 0);
+        refresh_moby_spatial_bounds(data->target_270);
+        moby_copy_joint_transform_to_object(self, data->target_270, 0, 0);
         data->target_274 = CreateMoby(0xAA2);
         ((char *)data->target_274)[0x30] = self->update_dist;
         data->target_274->draw_dist = self->draw_dist;
         ((char *)data->target_274)[0x31] = 1;
-        ((long long *)(char *)data->target_274)[7] = (long long)self->light;
+        ((long long *)data->target_274)[7] = (long long)self->light;
         data->target_274->scale *= g_turret_part_scale;
-        refresh_moby_spatial_bounds((char *)data->target_274);
-        moby_copy_joint_transform_to_object(self, (char *)data->target_274, 1, 0);
+        refresh_moby_spatial_bounds(data->target_274);
+        moby_copy_joint_transform_to_object(self, data->target_274, 1, 0);
         data->target_278 = CreateMoby(0xAA2);
         ((char *)data->target_278)[0x30] = self->update_dist;
         data->target_278->draw_dist = self->draw_dist;
         ((char *)data->target_278)[0x31] = 1;
-        ((long long *)(char *)data->target_278)[7] = (long long)self->light;
+        ((long long *)data->target_278)[7] = (long long)self->light;
         data->target_278->scale *= g_turret_part_scale;
-        refresh_moby_spatial_bounds((char *)data->target_278);
-        moby_copy_joint_transform_to_object(self, (char *)data->target_278, 2, 0);
+        refresh_moby_spatial_bounds(data->target_278);
+        moby_copy_joint_transform_to_object(self, data->target_278, 2, 0);
     }
     old_position = (char *)data + 0x5A0;
     origin = ((unsigned char *)self->position);
@@ -150,9 +152,9 @@ void three_part_turret_init_update_pal(Moby *self)
     data->unk_390 = 0.25f;
     transform_vector(&data->unk_390, &data->unk_390, local);
     FastVecAdd(&data->unk_390, &data->unk_390, local + 0x30);
-    moby_copy_joint_transform_to_object(self, (char *)data->target_270, 0, 0);
-    moby_copy_joint_transform_to_object(self, (char *)data->target_274, 1, 0);
-    moby_copy_joint_transform_to_object(self, (char *)data->target_278, 2, 0);
+    moby_copy_joint_transform_to_object(self, data->target_270, 0, 0);
+    moby_copy_joint_transform_to_object(self, data->target_274, 1, 0);
+    moby_copy_joint_transform_to_object(self, data->target_278, 2, 0);
     state = moby_apply_damage_to_object_pal(self, (char *)data + 0x60, 0);
     if (state) {
         if (state == 5) {
@@ -163,14 +165,14 @@ void three_part_turret_init_update_pal(Moby *self)
         if ((unsigned)(state - 4) < 2 && g_moby_group_count >= (unsigned char)self->group && moby_count_group_not_in_state((unsigned char)self->group, -1) >= 2) {
             member = g_moby_group_lists[(unsigned char)self->group];
             for (;;) {
-                other = g_moby_pool_start + ((*member & 0x7FFF) << 8);
-                if (other->oclass == 0x9B4) {
+                other = &g_moby_pool_start[*member & 0x7FFF];
+                if (other->oclass == MOBY_CLASS_SHOOTING_ENEMY) {
                     other_data = other->pvars;
                     if (*(int *)(other_data + 0x2A4) == 0) {
                         *(int *)(other_data + 0x2A4) = 1;
                         break;
                     }
-                } else if (other->oclass == 0x9B5) {
+                } else if (other->oclass == MOBY_CLASS_THREE_PART_TURRET) {
                     other_data = other->pvars;
                     if (*(int *)(other_data + 0x264) == 0) {
                         *(int *)(other_data + 0x264) = 1;
@@ -187,14 +189,14 @@ void three_part_turret_init_update_pal(Moby *self)
         if (moby_count_group_not_in_state((unsigned char)self->group, -1) >= 2) {
             member = g_moby_group_lists[(unsigned char)self->group];
             for (;;) {
-                other = g_moby_pool_start + ((*member & 0x7FFF) << 8);
-                if (other->oclass == 0x9B4) {
+                other = &g_moby_pool_start[*member & 0x7FFF];
+                if (other->oclass == MOBY_CLASS_SHOOTING_ENEMY) {
                     other_data = other->pvars;
                     if (*(int *)(other_data + 0x2A4) == 0) {
                         *(int *)(other_data + 0x2A4) = 1;
                         break;
                     }
-                } else if (other->oclass == 0x9B5) {
+                } else if (other->oclass == MOBY_CLASS_THREE_PART_TURRET) {
                     other_data = other->pvars;
                     if (*(int *)(other_data + 0x264) == 0) {
                         *(int *)(other_data + 0x264) = 1;

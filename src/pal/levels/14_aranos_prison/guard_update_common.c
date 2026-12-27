@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -13,11 +14,11 @@ extern int moby_apply_damage_to_object_pal(char *object, char *state, int specia
 extern void group_marker_alert_guards(unsigned char *);
 extern int weapon_select_aim_target(char *self, int index, void *point, int force, float range, float height);
 extern int g_current_map_index[] __attribute__((sda));
-extern int g_aim_l14_blocked_flag;
+extern int g_spherical_world_l14;
 extern float g_guard_frame_scale __attribute__((sda));
-extern char *g_guard_entry_tables[] __attribute__((sda));
-extern char g_guard_reference_point[] __attribute__((sda));
-extern char g_tether_l14_origin_vec[];
+extern char *g_areas_l14[] __attribute__((sda));
+extern char g_spherical_world_center_l14[] __attribute__((sda));
+extern CameraSystem g_camera_l14;
 
 /* Shared guard logic: sets up its stats on the first frame, then checks for the player getting close, damage and the path to the player. (PAL) */
 void guard_update_common_pal(Moby *moby)
@@ -27,13 +28,13 @@ void guard_update_common_pal(Moby *moby)
 
     if (moby->state == 0) {
         if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && moby->position[2] > 400.0f) {
-            if (g_aim_l14_blocked_flag == 0)
+            if (g_spherical_world_l14 == 0)
                 return;
             coll_get_ground_distance_below(moby->position, moby, moby->position);
             vars->walks_on_ship = 1;
             moby->ray_collision = 3;
             moby->flags |= 0x100;
-            vars->reaction.min_height = fast_vec_dist(moby->position, g_guard_reference_point) - 1.5f;
+            vars->reaction.min_height = fast_vec_dist(moby->position, g_spherical_world_center_l14) - 1.5f;
         } else {
             moby->ray_collision = 12;
             vars->reaction.min_height = moby->position[2] - 1.0f;
@@ -43,7 +44,7 @@ void guard_update_common_pal(Moby *moby)
             return;
         }
         {
-            char *entry = g_guard_entry_tables[0] + vars->entry * 0x30;
+            char *entry = g_areas_l14[0] + vars->entry * 0x30;
             if (*(short *)((u8 *)entry + 0x30) != 0) {
                 vars->move.area_path = vars->path = **(int **)(entry + 0x3C);
             } else {
@@ -92,7 +93,7 @@ void guard_update_common_pal(Moby *moby)
     }
 
     if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, g_tether_l14_origin_vec) < 24.0f) {
+        if (fast_vec_dist(moby->position, g_camera_l14.pos) < 24.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 22;
         }

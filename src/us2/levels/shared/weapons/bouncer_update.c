@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -18,7 +19,7 @@
 #include "structs/pad.h"
 #include "pvars/bouncer.h"
 extern u8 g_bouncer_weapon_index[];
-extern int g_game_l00_mode;
+extern int g_current_game_mode_l00;
 extern int g_bouncer_timer;
 extern s32 hero_l00_set_move_state_us2(int a0, int a1);
 extern void CalculateAimedLaunchVelocity(float, float, float, float, void *, void *, void *, void *);
@@ -30,14 +31,6 @@ extern void ref_L00_003FDE48_00(void *, void *);
 /* Coordinate the multi-bouncer interaction and its repeat/cooldown timers. */
 
 extern float g_timer_remaining __attribute__((sda));
-typedef struct {
-    float f00[4];
-    float f10[4];
-    char pad20[4];
-    int f24;
-    int handle;
-    int repeat;
-} AimState;
 
 /* Updates the Bouncer: aims the launch, fires debris while the button is held and runs the repeat and cooldown timers (US2 copy of bouncer_update). */
 void bouncer_update_us2(Moby *bouncer) {
@@ -46,8 +39,8 @@ void bouncer_update_us2(Moby *bouncer) {
     WeaponRow *limit_entry;
     WeaponRow *entry;
     BouncerVars *vars = bouncer->pvars;
-    char *target;
-    s32 target_data;
+    Moby *target;
+    TargetInfo *target_data;
     int allowed;
     int was_running;
     int handle;
@@ -55,7 +48,7 @@ void bouncer_update_us2(Moby *bouncer) {
 
     if (bouncer->state == 0) {
         bouncer->state = 1;
-        limit_entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
+        limit_entry = (WeaponRow *)&g_weapon_table_l00[g_bouncer_weapon_index[0]].is_weapon;
         period = 1.0f / limit_entry->shots_per_second;
         if (period < g_timer_remaining || g_timer_remaining < 0.0f) g_timer_remaining = 0.0f;
         vars->timer = 0;
@@ -64,11 +57,11 @@ void bouncer_update_us2(Moby *bouncer) {
     }
     if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_us2(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (bouncer->seq == bouncer->next_seq && (bouncer->anim_flags & MOBY_ANIM_ENDED)) anim_start_blended_with_flags(bouncer, 1, 0, 2, 0);
-    moby_compute_offset_point(bouncer, (char *)origin);
+    moby_compute_offset_point(bouncer, origin);
     target = 0;
     if (g_hero.lock_target != 0 && (u8)(((char *)g_hero.lock_target))[0x20] != 0xFE && (u8)(((char *)g_hero.lock_target))[0x20] != 0xFD) {
-        target_data = moby_get_target_info((u8 *)g_hero.lock_target);
-        if (target_data != 0 && *(float *)target_data > 0.0f) target = g_hero.lock_target;
+        target_data = moby_get_target_info(g_hero.lock_target);
+        if ((s32)target_data != 0 && target_data->health > 0.0f) target = g_hero.lock_target;
     }
     allowed = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
@@ -85,7 +78,7 @@ void bouncer_update_us2(Moby *bouncer) {
         PlayMobySound(1, 0, bouncer);
         g_bouncer_timer = 20;
     }
-    if (g_game_l00_mode == GAME_MODE_PLAY && g_timer_remaining == 0.0f && g_hero.item_use_locked == 0 &&
+    if (g_current_game_mode_l00 == GAME_MODE_PLAY && g_timer_remaining == 0.0f && g_hero.item_use_locked == 0 &&
         (u8)bouncer->seq <= 1 && (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23 && allowed) {
         if (get_ammo(-1)) {
             PlayMobySound(0, 0, bouncer);
@@ -104,7 +97,7 @@ void bouncer_update_us2(Moby *bouncer) {
                 vars->handle = -1;
             }
         }
-        entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon;
+        entry = (WeaponRow *)&g_weapon_table_l00[g_bouncer_weapon_index[0]].is_weapon;
         g_timer_remaining = 1.0f / entry->shots_per_second;
     }
     ref_L00_003FDE48_00(moby_draw_attached_effect, bouncer);

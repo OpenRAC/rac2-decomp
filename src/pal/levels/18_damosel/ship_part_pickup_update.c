@@ -13,7 +13,7 @@ extern GameFlagTable g_game_flag_table;
 /* Read as g_item_owned_flags[0x37] (0x001A7B2F): an sda incomplete array with a nonzero
  * index gives retail's unsplit `lui; lbu` pair, kept out of the delay slot. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern u8 *g_moby_l18_table;
+extern Moby *g_moby_pool_start_l18;
 extern void value_set_entry_by_index_pal(int, int);
 extern int subtitle_request_voice_line_pal(int, int);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
@@ -50,7 +50,7 @@ void ship_part_pickup_update_pal(Moby *obj) {
             if (vec_distance_xy(obj->position, g_hero.motion.pos) < 1.5f) {
                 g_game_flag_table.second_086 = 1;
                 if (state->guard_index != -1) {
-                    g_moby_l18_table[(state->guard_index << 8) + 0xbc] = 1;
+                    g_moby_pool_start_l18[state->guard_index].command = 1;
                     obj->in_view = 0;
                     obj->flags |= MOBY_HIDDEN;
                     moby_set_state(obj, 1, -1);
@@ -59,8 +59,8 @@ void ship_part_pickup_update_pal(Moby *obj) {
                 }
             }
         }
-    } else if (state->guard_index == -1 || g_moby_l18_table[(state->guard_index << 8) + 0x20] == 0xfe ||
-               g_moby_l18_table[(state->guard_index << 8) + 0x20] == 0xfd) {
+    } else if (state->guard_index == -1 || g_moby_pool_start_l18[state->guard_index].state == 0xfe ||
+               g_moby_pool_start_l18[state->guard_index].state == 0xfd) {
         u32 timer = obj->state_time;
         u32 old = timer++;
         obj->state_time = timer;

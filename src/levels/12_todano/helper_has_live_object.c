@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -43,7 +45,7 @@ typedef struct {
     Sub114B *f2F8;          /* 0x2F8 */
 } Moby49B8;
 
-extern s32 *g_path_zone_table[];
+extern LevelPath *g_paths_l12[];
 
 extern void helper_push_objects(Moby *);
 
@@ -59,7 +61,7 @@ s32 helper_has_live_object(u8 *moby)
 
     if (moby_copy == 0)
         return 0;
-    if (moby_copy->oclass != 0xFAE /* moby class 4014 */)
+    if (moby_copy->oclass != MOBY_CLASS_SWEEPING_BEAM)
         return 0;
     vars = moby_copy->pvars;
     helper_push_objects(moby_copy);
@@ -80,7 +82,7 @@ s32 path_is_at_last_point(Moby *self)
 {
     Tab698 *vars = self->pvars;
 
-    return (vars->f220 ^ (u32)(*g_path_zone_table[vars->f110] - 1)) < 1;
+    return (vars->f220 ^ (u32)(g_paths_l12[vars->f110]->count - 1)) < 1;
 }
 
 /* --- slow_spinning_update (88 B) ------------------------------------------------------ */
@@ -106,7 +108,7 @@ void helper_clear_states(Moby *moby)
 
     if (moby == 0)
         return;
-    if (moby->oclass != 0xFAE /* moby class 4014 */)
+    if (moby->oclass != MOBY_CLASS_SWEEPING_BEAM)
         return;
     slot = (u8 **)(moby->pvars + 8);
     for (i = 1; i >= 0; i--, slot++) {

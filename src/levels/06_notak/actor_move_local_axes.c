@@ -19,7 +19,7 @@ int actor_move_local_axes(Moby *moby, char *unused, char *mat, char *inv,
     float accel = 0.0f, speed, value, dist, limit;
     float yAccel, ySpeed, yValue, yDist;
     int done = 0;
-    FastVecSub((char *)delta, vars->goal, moby->position);
+    FastVecSub(delta, vars->goal, moby->position);
     transform_vector(delta, delta, inv);
     transform_vector(vel, vars->movement, inv);
     if (delta[0] > 0.0f) {

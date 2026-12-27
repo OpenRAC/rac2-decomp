@@ -59,7 +59,7 @@ void spark_lane_update_pal(Moby *obj)
         if (fast_vec_dist(g_hero.motion.pos, obj->position) < 3.0f)
             g_hero_action_float_param[0] = vars->lane_speed;
         if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP && g_hero.state_timer == state)
-            PlayMobySound(0, 0, (char *)obj);
+            PlayMobySound(0, 0, obj);
         history = g_subtitle_history;
         {
             /* unsigned int snapshot: retail tests the u16 with an andi and
@@ -87,7 +87,7 @@ void spark_lane_update_pal(Moby *obj)
             }
         }
         if (FastVecDot(obj->rot_rows[2], g_hero.gravity_dir) < -0.6f) {
-            spark_emit_random_pal((char *)obj);
+            spark_emit_random_pal(obj);
             gfx_add_draw_callback_first(spark_lane_draw, obj);
         }
         break;

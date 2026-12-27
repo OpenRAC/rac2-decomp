@@ -1,3 +1,4 @@
+#include "names.h"
 /* Source-shape reference: OpenRAC/rac1-decomp (GPL-3.0),
  * src/overlays/shared/hero_idle_and_animation.c. */
 /* Draws the hero glow and the queued effects for the current mode. */
@@ -13,7 +14,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 
-extern int g_game_l00_mode MACRO_ADDR;
+extern int g_current_game_mode_l00 MACRO_ADDR;
 extern unsigned char g_cheats[] __attribute__((sda));
 
 void DrawHeroGlowQuads(void)
@@ -22,7 +23,7 @@ void DrawHeroGlowQuads(void)
     float value, divisor, size, step, peak;
     unsigned int color;
 
-    if (g_game_l00_mode == GAME_MODE_CUTSCENE || g_game_l00_mode == GAME_MODE_SPACE) {
+    if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_current_game_mode_l00 == GAME_MODE_SPACE) {
         for (index = 0; index < g_hero.draw_queue_count; index++)
             gfx_l00_draw_billboard_quad(g_hero.draw_queue_vec[index], ((unsigned int *)g_hero.draw_queue_color)[index],
                               g_hero.draw_queue_size[index], g_hero.draw_queue_fade[index]);
@@ -53,15 +54,15 @@ void DrawHeroGlowQuads(void)
                 if (peak < g_hero.body_scale[0]) peak = g_hero.body_scale[0];
                 if (peak < g_hero.body_scale[1]) peak = g_hero.body_scale[1];
                 if (peak < g_hero.body_scale[2]) peak = g_hero.body_scale[2];
-                FastTweenColor(0xC0000028U, 0x28, peak);
+                FastTweenColor(0xC0000028, 0x28, peak);
             }
-            gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0xC0000028U, 0.057f, 0.08f);
+            gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0xC0000028, 0.057f, 0.08f);
         }
         for (index = 0; index < g_hero.draw_queue_count; index++)
             gfx_l00_draw_billboard_quad(g_hero.draw_queue_vec[index], ((unsigned int *)g_hero.draw_queue_color)[index],
                               g_hero.draw_queue_size[index], g_hero.draw_queue_fade[index]);
     } else if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
-        gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0x300000C0U, 0.25f, 0.08f);
+        gfx_l00_draw_billboard_quad(g_hero.glow_pos[3], 0x300000C0, 0.25f, 0.08f);
     } else if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         size = g_hero.antenna_flash_timer ? 0.101500005f : 0.07f;
         if (g_cheats[CHEAT_BIG_HEAD_CLANK]) {

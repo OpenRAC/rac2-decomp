@@ -7,11 +7,12 @@
 /* guard_spray_flame_sprites_pal, the PAL copy of guard_spray_flame_sprites: the same C, where 1/60 becomes 1/50
    and the fifth argument of each part_spawn_scaling call is scaled to 50 Hz. */
 
+#include "moby_classes.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern s32 g_frame_l12_counter[];
+extern s32 g_level_frame_count_l12[];
 
 extern float math_random_float_range(char *, float, float);
 extern s32 math_random_int_range(s32, s32);
@@ -25,17 +26,17 @@ void guard_spray_flame_sprites_pal(Moby *moby)
     Moby *flame = vars->torso;
     s32 big, small, flame_state;
 
-    if (flame != 0 && flame->oclass == 0x114B) {
+    if (flame != 0 && flame->oclass == MOBY_CLASS_TROOPER_TORSO) {
         flame_state = flame->state;
         if (flame_state != MOBY_FREE) {
             if (flame_state != MOBY_DELETED) {
                 velocity_tmp.q = 0;
                 velocity_tmp.f[2] = -(math_random_float_range(flame, 1.7f, 3.0f) * PAL_SPEED(PER_SEC(1)));
                 origin.q = (VecQuad)velocity_tmp.q;
-                FastVecAdd(&origin, &origin, &vars->move.velocity[0]);
+                FastVecAdd(&origin, &origin, vars->move.velocity);
                 moby_transform_joint_to_world(vars->torso, 5, &hand_a);
                 moby_transform_joint_to_world(vars->torso, 6, &hand_b);
-                if (g_frame_l12_counter[0] & 1) {
+                if (g_level_frame_count_l12[0] & 1) {
                     part_spawn_scaling(&hand_a, &origin, 0xCF0000FF, 0xCF, PAL_FRAMES(math_random_int_range(0x12, 0x16)), 0x28, -10, 1);
                     part_spawn_scaling(&hand_b, &origin, 0xCF0000FF, 0xCF, PAL_FRAMES(math_random_int_range(0x12, 0x16)), 0x28, -10, 1);
                 } else {

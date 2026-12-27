@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -31,7 +32,7 @@
 
 extern struct { s32 w0; s32 w1; s32 w2; } g_hero_moby;
 extern volatile s32 g_current_game_mode;
-extern s32 *g_path_table[];
+extern LevelPath *g_paths[];
 
 
 /* Checks how close a spot is to the hero and returns 2 for the near zone, 1 for the far zone or 0 for neither. */
@@ -39,8 +40,8 @@ s32 hero_check_distance_zones(Moby *object, s32 *out_hero, s32 near_index, s32 f
     VecQuad position;
     f32 distance;
     s32 hero;
-    s32 *near_zone;
-    s32 *far_zone;
+    LevelPath *near_zone;
+    LevelPath *far_zone;
 
     if (pos_override != 0) {
         position = *(VecQuad *)pos_override;
@@ -54,8 +55,8 @@ s32 hero_check_distance_zones(Moby *object, s32 *out_hero, s32 near_index, s32 f
     }
     distance = vec_distance_xy(&position, hero + 0x10);
     if (near_index != -1) {
-        near_zone = g_path_table[near_index];
-        if (point_in_path_xy(*out_hero + 0x10, (s8 *)near_zone + 0x10, *near_zone) != 0) {
+        near_zone = g_paths[near_index];
+        if (point_in_path_xy(*out_hero + 0x10, near_zone->points, near_zone->count) != 0) {
             return 2;
         }
     } else {
@@ -64,8 +65,8 @@ s32 hero_check_distance_zones(Moby *object, s32 *out_hero, s32 near_index, s32 f
         }
     }
     if (far_index != -1) {
-        far_zone = g_path_table[far_index];
-        if (point_in_path_xy(*out_hero + 0x10, (s8 *)far_zone + 0x10, *far_zone) != 0) {
+        far_zone = g_paths[far_index];
+        if (point_in_path_xy(*out_hero + 0x10, far_zone->points, far_zone->count) != 0) {
             return 1;
         }
     } else {

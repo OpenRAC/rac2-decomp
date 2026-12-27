@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/vector.h"
 
-/* One entry of g_rail_table: rail entries array. */
+/* One entry of g_rails_l00: rail entries array. */
 typedef struct RailEntry {
     /* 0x000 */ Vec4 head;
     /* 0x010 */ char *path;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "pvars/endako_path_actor.h"
 #include "pvars/scripted_light.h"
@@ -28,17 +30,17 @@ typedef struct EndakoEntityPrepareVars {
     /* 0x33C */ f32 unk_33C;
 } EndakoEntityPrepareVars;
 
-/* These bodies reach g_moby_record_base with `lw $a2,0x3A2C($gp)`, which only a
+/* These bodies reach g_moby_pool_start_l03 with `lw $a2,0x3A2C($gp)`, which only a
  * -G8 unit emits; the same symbol is reached with an absolute `lui`/`lw` pair
  * inside endako_boss_process_group and sweeper_bot_reset_delays, so those stay in the -G0 file. */
-extern u8 *g_moby_record_base __attribute__((sda));
+extern Moby *g_moby_pool_start_l03 __attribute__((sda));
 
 /* The two words the entity's state is chosen by, both reached through $gp. */
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
 extern u32 g_endako_boss_initial_timer __attribute__((sda));
 
 /* The engine's particle and light helpers, called with the level's own copies. */
-extern u8 *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
+extern Particle *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
 extern void joint_turn_set_cheat_scale(void *entity, float *target, int a, int b, float f);
 
@@ -60,7 +62,7 @@ typedef struct {
 } ParticleSetup;
 
 /* The stream table itself is `lui $v0,0x20 ; addiu $v0,$v0,-0x4A60` (absolute). */
-extern u8 *g_entity_id_lists[];
+extern u8 *g_moby_group_lists_l03[];
 
 /* Picks the entity's next behaviour.  A global word chooses it when it is not
  * negative; else the state's own counters do, each one running down as it is
@@ -115,17 +117,17 @@ void boss_choose_next_behaviour(Moby *moby) {
 void sweeper_bot_mark_stream(Moby *moby) {
     u8 *id_list;
     u8 *id_cursor;
-    u8 *moby_table;
+    Moby *moby_table;
 
     if (moby->group == MOBY_NO_GROUP)
         return;
-    id_list = g_entity_id_lists[moby->group];
+    id_list = g_moby_group_lists_l03[moby->group];
     if (id_list == 0)
         return;
     id_cursor = id_list;
-    moby_table = g_moby_record_base;
+    moby_table = g_moby_pool_start_l03;
     for (;;) {
-        Moby *record = moby_table + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
+        Moby *record = (unsigned char *)&moby_table->bsphere[((*(unsigned short *)id_cursor & 0x7FFF)) * 64];
 
         if ((signed char)record->state >= 0) {
             if (record->oclass == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
@@ -144,19 +146,19 @@ void rivet_bot_mark_stream(Moby *moby) {
     EndakoPathActorVars *vars = moby->pvars;
     u8 *id_list;
     u8 *id_cursor;
-    u8 *moby_table;
+    Moby *moby_table;
 
     vars->was_hit = 1;
     vars->look_delay = 0xF0;
     if (moby->group == MOBY_NO_GROUP)
         return;
-    id_list = g_entity_id_lists[moby->group];
+    id_list = g_moby_group_lists_l03[moby->group];
     if (id_list == 0)
         return;
     id_cursor = id_list;
-    moby_table = g_moby_record_base;
+    moby_table = g_moby_pool_start_l03;
     for (;;) {
-        Moby *record = moby_table + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
+        Moby *record = (unsigned char *)&moby_table->bsphere[((*(unsigned short *)id_cursor & 0x7FFF)) * 64];
 
         if ((signed char)record->state >= 0) {
             if (record->oclass == MOBY_CLASS_MEGACORP_RIVET_BOT) {
@@ -182,8 +184,8 @@ void part_fire_blend_particles(Moby *moby) {
     u16 timer;
     s32 spin;
     f32 f;
-    u8 *particle;
-    u8 *particle2;
+    Particle *particle;
+    Particle *particle2;
     u8 *particle_data;
     u8 *particle2_data;
 
@@ -212,23 +214,23 @@ void part_fire_blend_particles(Moby *moby) {
     particle = SpawnSpinningSparkParticle(spawn_pos, 0.1f, 1.0f, 0.9f, spin, &setup,
                              105000.0f, 0xDF204080, 0);
     if (particle != 0) {
-        particle_data = particle + 0x20;
-        *(u16 *)(particle + 0xA) = 5;
-        particle[9] = FloatToInt(4.0f) + 0x70;
+        particle_data = particle->data;
+        particle->timer = 5;
+        particle->draw_range = FloatToInt(4.0f) + 0x70;
         *(u32 *)(particle_data + 4) = 2;
         particle_data[0xA] = 0xDF;
-        particle_data[0xB] = particle[0xA];
+        particle_data[0xB] = *(u8 *)&particle->timer;
     }
     particle2 = SpawnSpinningSparkParticle(spawn_pos, 0.1f, 1.0f, 0.9f, spin, &setup,
                               105000.0f, 0xDF204080, 0);
-    particle2_data = particle2;
+    particle2_data = (unsigned char *)particle2;
     if (particle2_data != 0) {
-        *(u16 *)(particle + 0xA) = 5;
+        particle->timer = 5;
         particle2_data += 0x20;
-        particle[9] = FloatToInt(4.0f) + 0x70;
+        particle->draw_range = FloatToInt(4.0f) + 0x70;
         *(u32 *)(particle2_data + 4) = 2;
         particle2_data[0xA] = 0xDF;
-        particle2_data[0xB] = particle[0xA];
+        particle2_data[0xB] = *(u8 *)&particle->timer;
     }
     if (moby->in_view != 0)
         joint_turn_set_cheat_scale(moby, (float *)(&vars->joint5_turn), 5, 1, 2.5f);
@@ -265,10 +267,10 @@ s32 entity_prepare_shot(Moby *moby) {
     return 0;
 }
 
-extern EndakoState g_endako_state;
+extern ScenePlaybackState g_scene_playback_state_l03;
 
 /* The level's mode word, reached through $gp. */
-extern s32 g_game_l03_mode __attribute__((sda));
+extern s32 g_current_game_mode_l03 __attribute__((sda));
 
 extern void set_moby_color(u8 *a0, s32 a1, s32 a2, s32 a3);
 
@@ -284,18 +286,18 @@ void scripted_light_update(Moby *moby) {
         moby->state = 1;
         return;
     case 1: {
-        s32 mode = g_game_l03_mode;
+        s32 mode = g_current_game_mode_l03;
 
         if (mode == 2) {
-            if (g_endako_state.mode == 5) {
-                if (g_endako_state.timer < 10) {
-                    *(u16 *)(g_endako_state.unk_194 + 0x7C) = 0x3F;
+            if (g_scene_playback_state_l03.selected == 5) {
+                if (g_scene_playback_state_l03.frame < 10) {
+                    *(u16 *)((u8 *)g_scene_playback_state_l03.objects[2] + 0x7C) = 0x3F;
                 }
             }
-            if (g_endako_state.mode == 7) {
-                u8 *light = g_endako_state.light_moby;
-                if (g_endako_state.timer >= 0x427) {
-                    if (g_endako_state.timer < 0x471) {
+            if (g_scene_playback_state_l03.selected == 7) {
+                u8 *light = g_scene_playback_state_l03.objects[1];
+                if (g_scene_playback_state_l03.frame >= 0x427) {
+                    if (g_scene_playback_state_l03.frame < 0x471) {
                         old_ticks = vars->ticks;
                         ticks = old_ticks + 1;
                         vars->ticks = ticks;
@@ -315,7 +317,7 @@ void scripted_light_update(Moby *moby) {
                         return;
                     }
                 }
-                if (g_endako_state.timer < 0x44C) {
+                if (g_scene_playback_state_l03.frame < 0x44C) {
                     vars->color = moby_pack_handle(light);
                 } else {
                     moby_set_light_color(light, vars->color);

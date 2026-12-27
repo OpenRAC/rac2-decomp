@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "pvars/siberius_boss.h"
 #include "structs/vector.h"
@@ -14,7 +15,7 @@ extern void moby_get_pos_rel_parent(u8 *a, void *b);
 extern u8 *beam_spawn(u8 *a0, u8 *a1, void *a2, void *a3, f32 a4);
 
 
-extern VecQuad g_hit_position;
+extern CollisionHit g_collision_hit_l07;
 
 /* The tool's own spin: the shared vector, the two sampled ones, then the shared pass. */
 /* Fires a beam from the boss toward its target: works out the line, stops it at the first thing in the way, and spawns the beam object. */
@@ -33,7 +34,7 @@ void boss_fire_beam_attack(Moby *moby)
     vec_scale_to_length(&beam_points[1], &beam_points[1], distance + 2.0f);
     FastVecAdd(&beam_points[1], &beam_points[1], beam_points);
     if (CollLine(beam_points, &beam_points[1], 2, moby, 0) != 0) {
-        beam_points[1] = g_hit_position;
+        beam_points[1] = *(VecQuad *)((u8 *)&g_collision_hit_l07 + 0x20);
     }
-    beam_spawn(moby, (s32)(void *)vars->target, beam_points, &beam_points[1], (f32)vars->info.damage);
+    beam_spawn(moby, (s32)vars->target, beam_points, &beam_points[1], (f32)vars->info.damage);
 }

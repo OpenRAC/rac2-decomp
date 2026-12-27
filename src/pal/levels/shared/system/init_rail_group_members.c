@@ -1,6 +1,7 @@
 /* init_rail_group_members_pal, the PAL copy of InitRailGroupMembers: the same C, where the frame time becomes
    0.020000001f, the spin scale 0.0003490659f, and the random u76 is scaled by 5/6. */
 #include "common.h"
+#include "structs/path.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
 #include "enums/level.h"
@@ -33,9 +34,9 @@ typedef struct PrivateData {
     float secondary[3][4];
 } PrivateData;
 
-extern short *g_entity_group_lists[];
-extern Rail *g_route_polygons[];
-extern char *g_moby_l02_pool __attribute__((section(".sdata")));
+extern short *g_moby_group_lists_l02[];
+extern LevelPath *g_paths_l02[];
+extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
 extern int g_current_map_index;
 /* Two random ranges, each read as a lower and an upper bound. */
 extern int g_spin_time_range[] __attribute__((sda));
@@ -53,7 +54,7 @@ void init_rail_group_members_pal(Moby *owner, int group) {
     float vectors[6][4];
     PrivateData *data;
     Moby *object;
-    Rail *rail;
+    LevelPath *rail;
     short *cursor;
     int total, i, j, index;
     float scale;
@@ -62,19 +63,19 @@ void init_rail_group_members_pal(Moby *owner, int group) {
     float (*scaled)[4];
     float segment_inverse_length, end_distance, spacing, speed, rail_count, numerator;
 
-    cursor = g_entity_group_lists[group];
+    cursor = g_moby_group_lists_l02[group];
     if (!cursor)
         return;
     data = owner->pvars;
     owner->update_dist = 0xFF;
-    rail = g_route_polygons[data->railIndex];
-    segment_inverse_length = 1.0f / fast_vec_dist(rail->point[0], rail->point[1]);
+    rail = g_paths_l02[data->railIndex];
+    segment_inverse_length = 1.0f / fast_vec_dist(rail->points, &rail->points[1]);
     rail_count = (float)rail->count;
-    end_distance = fast_vec_dist(rail->point[0], rail->point[rail->count - 1]);
+    end_distance = fast_vec_dist(rail->points, &rail->points[rail->count - 1]);
     data->closed = end_distance < 5.0f;
     data->rail = rail;
     data->step = data->f08 * (segment_inverse_length * 0.020000001f);
-    cursor = g_entity_group_lists[group];
+    cursor = g_moby_group_lists_l02[group];
     i = 0;
     total = 1;
     while (!(cursor[i] & 0x8000)) {
@@ -90,10 +91,10 @@ void init_rail_group_members_pal(Moby *owner, int group) {
     }
     spacing = ((float)rail->count * 0.4f) / (float)total;
     speed = (data->step * 0.25f) / spacing;
-    cursor = g_entity_group_lists[group];
+    cursor = g_moby_group_lists_l02[group];
     index = total - 1;
     do {
-        object = (Moby *)((char *)g_moby_l02_pool + (*cursor & 0x7FFF) * 256);
+        object = &g_moby_pool_start_l02[*cursor & 0x7FFF];
         data = object->pvars;
         if (object != owner)
             object->flags |= 2;
@@ -113,7 +114,7 @@ void init_rail_group_members_pal(Moby *owner, int group) {
         data->i1c = 0;
         data->i88 = 0;
         data->scale = scale;
-        if (object->oclass == 0x9B0) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
@@ -175,7 +176,7 @@ void init_rail_group_members_pal(Moby *owner, int group) {
                 source++;
             }
         }
-        if (object->oclass == 0xB15) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_3) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
@@ -205,7 +206,7 @@ void init_rail_group_members_pal(Moby *owner, int group) {
                 source++;
             }
         }
-        if (object->oclass == 0x134B) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_9) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
@@ -235,7 +236,7 @@ void init_rail_group_members_pal(Moby *owner, int group) {
                 source++;
             }
         }
-        if (object->oclass == 0xB13) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_2) {
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
             vectors[0][0] = -3.678f;
@@ -267,7 +268,7 @@ void init_rail_group_members_pal(Moby *owner, int group) {
             FastVecScale(vectors[1], vectors[1], data->scale);
             qcopy(data->primary[1], vectors[1]);
         }
-        if (object->oclass == 0x127D) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_5) {
             int k;
             float (*walker)[4];
             *(VecQuad *)vectors[0] = 0;
@@ -295,7 +296,7 @@ void init_rail_group_members_pal(Moby *owner, int group) {
                 destination++;
             }
         }
-        if (object->oclass == 0x128B) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_6) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
@@ -325,7 +326,7 @@ void init_rail_group_members_pal(Moby *owner, int group) {
                 source++;
             }
         }
-        if (object->oclass == 0x1290) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_7) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;
@@ -358,7 +359,7 @@ void init_rail_group_members_pal(Moby *owner, int group) {
                 destination++;
             }
         }
-        if (object->oclass == 0x1340) {
+        if (object->oclass == MOBY_CLASS_LAMP_CONTROLLER_8) {
             int k;
             *(VecQuad *)vectors[0] = 0;
             *(VecQuad *)vectors[1] = 0;

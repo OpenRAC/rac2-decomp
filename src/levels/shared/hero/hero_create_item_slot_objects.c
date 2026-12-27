@@ -19,7 +19,7 @@ void hero_create_item_slot_objects(int inhibit, int request)
         !g_hero_state_target_view.active || inhibit || !request)
         return;
 
-    id = (&g_weapon_l00_table[g_item_slot_to_record[hero_slot_item_id(0)]])->fire_anim_arms;
+    id = (&g_weapon_table_l00[g_item_slot_to_record[hero_slot_item_id(0)]])->fire_anim_arms;
     if (id == -1)
         return;
 

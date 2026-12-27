@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/projectile5.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,7 +11,7 @@ extern u8 *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, f
 extern float g_snivelak_shot_scale __attribute__((sda));
 extern s32 g_snivelak_glow_texture_a __attribute__((sda));
 extern s32 g_snivelak_glow_texture_b __attribute__((sda));
-extern u8 g_particle_template[] __attribute__((sda));
+extern Vec4 g_zero_vector_l16 __attribute__((sda));
 
 /* Spawns the 0xEBD object at the position with the velocity, aims it along the velocity,
    hands it to its owner and starts two particle bursts on it. */
@@ -23,7 +24,7 @@ u8 *snivelak_spawn_aimed_shot_pal(float speed, Moby *owner, float *velocity, Vec
     u8 *axis;
     float scale;
     float angle;
-    obj = CreateMoby(0xEBD);
+    obj = CreateMoby(MOBY_CLASS_PROJECTILE_3);
     if (obj) {
         obj->update_dist = 255;
         obj->draw_dist = 255;
@@ -51,8 +52,8 @@ u8 *snivelak_spawn_aimed_shot_pal(float speed, Moby *owner, float *velocity, Vec
         obj->flags |= MOBY_OWN_MATRIX;
         state->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(pos, 12, g_snivelak_glow_texture_a, 0, 10, g_particle_template, scale * 0.3f, scale, 0.0f, 0);
-        part_spawn_ground_effect(pos, 12, g_snivelak_glow_texture_b, 1, -10, g_particle_template, scale * 0.04f, scale * 0.4f, 0.0f, 0);
+        part_spawn_ground_effect(pos, 12, g_snivelak_glow_texture_a, 0, 10, &g_zero_vector_l16, scale * 0.3f, scale, 0.0f, 0);
+        part_spawn_ground_effect(pos, 12, g_snivelak_glow_texture_b, 1, -10, &g_zero_vector_l16, scale * 0.04f, scale * 0.4f, 0.0f, 0);
     }
     return obj;
 }

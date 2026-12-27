@@ -14,7 +14,7 @@ extern char D_L00_001BF220_1[], g_camera_up_vector[];
 extern const float g_cam_collision_base_radius __attribute__((sda));
 extern float g_cam_follow_distance_margin __attribute__((sda));
 extern const float g_cam_follow_min_distance __attribute__((sda));
-extern void *g_cam_collision_point_mask[] __attribute__((sda));
+extern void *g_cam_collision_mask_alt_l00[] __attribute__((sda));
 extern int coll_is_point_in_grid(void *);
 extern int cam_is_step_behind_plane(void *, int, void *, float);
 extern int cam_push_point_out_of_walls(void *, void *, int, float, float);
@@ -40,7 +40,7 @@ int cam_follow_sweep_probe(char *obj)
     vec_scale_to_length(direction,original,1.0f);
     for(i=0;i<FloatToInt(F(state,64)-1.0f);i++) {
         if(i>0 && !coll_is_point_in_grid(point) &&
-           coll_test_point(point,g_cam_collision_point_mask[0],g_hero.moby,step) &&
+           coll_test_point(point,g_cam_collision_mask_alt_l00[0],g_hero.moby,step) &&
            !cam_is_step_behind_plane(obj,i,point,step)) {
             qcopy(saved,D_L00_001BF220_1);
             qcopy(previous,point);

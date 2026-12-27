@@ -8,9 +8,8 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/math.h"
-extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
 extern void prison_animated_quads_draw_pal(char *);
-extern int g_frame_tick_counter;
+extern int g_level_frame_count_l14;
 extern int D_L14_001B20C8_1 __attribute__((sda));
 extern float g_spark_quad_angles[32], g_spark_quad_progress[32];
 typedef struct {
@@ -105,7 +104,7 @@ void prison_pulse_effect_update_pal(Moby *moby)
     case 1:
         if ((void *)g_sound_state.voices[vars->sound].moby!=moby ||
             !g_sound_state.voices[vars->sound].state)
-            vars->sound=prisonStartSound(0,4,moby);
+            vars->sound=PlayMobySound(0,4,moby);
         gfx_add_draw_callback_third(prison_animated_quads_draw_pal,moby);
         if(flag_is_third_pending_set(moby)) {
             if(D_L14_001B20C8_1<50) vars->base_scale=0;
@@ -126,5 +125,5 @@ void prison_pulse_effect_update_pal(Moby *moby)
     }
     }
     vars->current_scale=vars->base_scale+vars->pulse_scale*
-        FastSin(math_wrap_angle_full_turn((float)g_frame_tick_counter*6.2831855f/(float)vars->pulse_frames));
+        FastSin(math_wrap_angle_full_turn((float)g_level_frame_count_l14*6.2831855f/(float)vars->pulse_frames));
 }

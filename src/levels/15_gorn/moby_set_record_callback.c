@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/flight_motion.h"
 #include "pvars/gorn_armed_enemy.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -6,17 +7,17 @@
 #include "game/math.h"
 
 
-extern u32 g_moby_list_address_table[];
-extern char *D_L15_001B261C_base[] __asm__("D_L15_001B261C") __attribute__((sda));
+extern u32 g_moby_group_lists_l15[];
+extern char *g_moby_pool_start_l15[] __attribute__((sda));
 
 
 /* Stores the second argument into the record the lookup returned. */
 void moby_set_record_callback(int id, void *value)
 {
-    void *record = moby_get_motion_data(id);
+    FlightMotion *record = moby_get_motion_data(id);
 
-    if (record != 0) {
-        *(void **)((char *)record + 0x158) = value;
+    if ((void *)record != 0) {
+        *(void **)&record->has_big_marker = value;
     }
 }
 
@@ -25,25 +26,25 @@ s32 CountActiveLinkedListObjects(char *list) {
     u16 *cursor;
     char *objectBase;
     Moby *entry;
-    char *vars;
+    s32 *vars;
     u32 listAddr;
-    s32 info;
+    FlightMotion *info;
     s32 count = 0;
     float threshold;
 
-    listAddr = g_moby_list_address_table[(u8)list[0x21]];
+    listAddr = g_moby_group_lists_l15[(u8)list[0x21]];
     if (listAddr == 0)
         return 0;
     cursor = (u16 *)listAddr;
     threshold = 0.0f;
     do {
-        objectBase = D_L15_001B261C_base[0];
+        objectBase = g_moby_pool_start_l15[0];
         entry = (char *)(((*cursor & 0x7FFF) << 8) + (u32)objectBase);
         if ((entry->flags & MOBY_HAS_BLOCKS) != 0) {
             vars = entry->pvars;
             info = moby_get_motion_data(entry);
-            if (*(s32 *)vars != 0 && *(s32 *)(info + 0x110) != 0 &&
-                threshold < *(float *)(*(s32 *)vars))
+            if (*vars != 0 && info->is_active != 0 &&
+                threshold < *(float *)(*vars))
                 count++;
         }
     } while (*(s16 *)cursor++ >= 0);

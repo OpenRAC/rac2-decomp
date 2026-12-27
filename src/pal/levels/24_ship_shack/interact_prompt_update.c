@@ -28,7 +28,7 @@ void interact_prompt_update_pal(Moby *moby)
     case 1:
         in_range = 1;
         claimed = 0;
-        math_store_angle_update_result((char *)moby, vars,
+        math_store_angle_update_result(moby, vars,
                           g_prompt_angle_a, g_prompt_angle_b, PAL_SPEED(DEG_PER_SEC(150)));
         if (g_hero.state.control_mode && g_hero.state.current != HERO_STATE_STOP) {
             if (g_hero.state.control_mode != HERO_MODE_RUN) in_range = 0;

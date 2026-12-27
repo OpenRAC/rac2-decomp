@@ -1,36 +1,13 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/audio.h"
 #include "structs/menu.h"
 
-/* restore_menu_display_state_pal, the PAL copy of RestoreMenuDisplayState: the same C, where PAL adds a
-   0x30-byte copy and two calls, tests field_1F4, and FadeToBlack takes 0xD. */
-typedef struct {
-    char reserved_000[0x1C];
-    int field_01C;
-    int field_020;
-    char reserved_024[0x2C];
-    VecQuad field_050;
-    VecQuad field_060;
-    char reserved_070[0x60];
-    int field_0D0;
-    char reserved_0D4[0x7];
-    unsigned char field_0DB;
-    char reserved_0DC[0x1C];
-    float field_0F8;
-    char reserved_0FC[0x18];
-    int field_114;
-    int field_118;
-    int field_11C;
-    char reserved_120[0xD4];
-    int field_1F4;
-    char reserved_1F8[0x8];
-    char field_200[0x30];
-} GameState_PAL;
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern float g_fov_tangent[];
 
 extern int flag_is_word_set(void);
@@ -39,26 +16,26 @@ extern s16 snd_pump_music_and_disc_read_pal(int);
 
 void restore_menu_display_state_pal(void)
 {
-    GameState_PAL *menu = (GameState_PAL *)(void *)&g_menu_system;
+    MenuSystem *menu = &g_menu_system;
     VecQuad *dst;
     int mode;
 
     *(int *)(void *)&g_menu_system = 0;
     gfx_select_packet_buffer_setup();
-    dst = (VecQuad *)g_camera_eye_state;
-    qcopy(dst, &menu->field_050);
-    qcopy(dst + 1, &menu->field_060);
-    mem_copy_aligned((char *)dst + 0x230, menu->field_200, 0x30);
-    *(float *)g_fov_tangent = menu->field_0F8;
+    dst = (VecQuad *)g_camera.pos;
+    qcopy(dst, &menu->saved_camera_pos.q);
+    qcopy(dst + 1, &menu->saved_camera_rot.q);
+    mem_copy_aligned((char *)dst + 0x230, menu->unk_200, 0x30);
+    *(float *)g_fov_tangent = menu->saved_fov;
     UpdateViewContext();
     update_camera_view_matrices();
     select_moby_context(0);
     UpdateFog();
-    mode = menu->field_01C;
-    menu->field_11C = 0;
-    menu->field_114 = 0;
-    menu->field_020 = 0;
-    menu->field_118 = 0;
+    mode = menu->close_request;
+    menu->picture_buffer = 0;
+    menu->memory = 0;
+    menu->background = 0;
+    menu->help_text_buffer = 0;
     if (mode == 3 || mode == 4 || mode == 6 || mode == 5) {
         FadeToBlack(0xD);
     }

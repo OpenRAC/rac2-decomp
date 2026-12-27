@@ -2,7 +2,7 @@
 #define GLOBALS_CAM_ROUTE_ENTRY_H
 #include "common.h"
 
-/* One entry of g_cam_route_table: entries with path and value. */
+/* One entry of g_rails_l13: entries with path and value. */
 typedef struct CamRouteEntry {
     /* 0x000 */ s8 unk_000[16];
     /* 0x010 */ void *path;

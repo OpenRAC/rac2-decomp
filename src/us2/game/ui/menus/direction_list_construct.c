@@ -5,18 +5,10 @@
 #include "game/math.h"
 #include "game/ui.h"
 
-
-#ifndef RAC2_T_S_F49AFCBFE
-#define RAC2_T_S_F49AFCBFE
-#endif
-
-
 /* Measured partial layouts; original type and game roles are unknown. */
-
 
 /* The two menu labels at +0x2E8 and +0x330: shown according to the flags of the highlighted
    grid entry, and placed relative to the owner's position record. */
-
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Measured target: byte-identical across all 27 levels. */
@@ -39,7 +31,6 @@ void *direction_list_construct_us2(UiDirectionList *object) {
 /* Measured target: byte-identical across all 27 levels. */
 /* Initialises a record of four 1.0 floats, one zero, one small constant and four zero words, then runs the same four-argument setup four times with two selector flags swept over 0 and 1. */
 /* Measured target: byte-identical across all 27 levels. */
-
 
 /* Stores an argument at +1012; if the word at +1024 is zero it returns, else it clears +1024, sets +12 to 1 and calls one callee four times on this+468/604/740/876 with argument 1. */
 

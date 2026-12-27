@@ -8,7 +8,6 @@
 #include "game/save.h"
 #include "game/audio.h"
 
-
 /*
  * Disassembled at 0x002cd220
  * Signature: int FUN_002cd220(void)
@@ -21,7 +20,6 @@
  *   - Returns 0
  */
 extern void SetupGifPaging(long);
-
 
 void SetupGifPaging(long);
 
@@ -119,7 +117,6 @@ int title_options_page_update(void)
     }
     return result;
 }
-
 
 extern void resident_menu_draw_if_active_alt(void);
 
@@ -241,8 +238,6 @@ int menu_send_request(int first, int second) {
 extern int g_save_menu_flags __attribute__((sda));
 extern char g_language __attribute__((sda));
 extern int g_map_targets[];
-extern int g_message_panel_flags;
-extern void *g_menu_request_jump_table[];
 extern void menu_clear_confirm_pending(void);
 extern void menu_set_size_limits(int, int);
 
@@ -261,14 +256,14 @@ int menu_process_request(int type, int value, int *result)
             snd_play_from_global_bank(4, 0, 0);
             menu_clear_confirm_pending();
             g_save_menu_flags = (g_save_menu_flags | 2) & ~4;
-            g_message_panel_flags = 0;
+            g_menu_system.unk_15C[1] = 0;
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, value, 0);
             goto done;
     case 5:
             snd_play_from_global_bank(4, 0, 0);
             g_save_menu_flags = (g_save_menu_flags | 4) & ~2;
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, value, 0);
-            g_message_panel_flags = 1;
+            g_menu_system.unk_15C[1] = 1;
             goto done;
     case 6: {
             int index = value >> 16;

@@ -29,7 +29,7 @@ typedef struct {
     VecQuad player, velocity, previous, point;
 } SparkWorkspace;
 
-extern char *g_moby_instance_table MACRO_ADDR;
+extern Moby *g_moby_pool_start_l16 MACRO_ADDR;
 /* Resident position and collision pointer, at +0 and +0x2210. */
 extern struct {
     float position[4];
@@ -41,7 +41,7 @@ extern struct {
     char *owner;
     char pad1[4];
     VecQuad point;
-} g_coll_hit_result;
+} D_L16_001BFF40;
 /* These offsets are relative to a 0x70-stride sound anchor, not an array element extent. */
 typedef struct SoundAnchor {
     char pad[0x74];
@@ -70,7 +70,7 @@ void update_snivelak_contact_sparks_pal(Moby *object)
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }
     if (object->state == 1) {
-        target = g_moby_instance_table + *(int *)state*0x100;
+        target = &g_moby_pool_start_l16[*(int *)state];
         if (target == 0 || target->state == 0xfe || target->state == 0xfd) {
             if (IsPointInCuboid(&g_hero_position, state->cuboid_index) != 0) {
                 int snapshot = object->pclass->collision;
@@ -96,13 +96,13 @@ void update_snivelak_contact_sparks_pal(Moby *object)
     }
     qcopy(&local.player, &g_hero_position);
     ((float *)&local.player)[2] = ((float *)&local.player)[2] + 0.75f;
-    if (coll_test_point(&local.player, 0, g_hero_position.collision, 0.5f) != 0 && g_coll_hit_result.owner != 0 && *(short *)(g_coll_hit_result.owner + 0xaa) == 0x10fb) {
-        qcopy(&local.point, &g_coll_hit_result.point);
+    if (coll_test_point(&local.player, 0, g_hero_position.collision, 0.5f) != 0 && g_collision_hit_l16.owner != 0 && *(short *)(g_collision_hit_l16.owner + 0xaa) == 0x10fb) {
+        qcopy(&local.point, &g_collision_hit_l16.point);
         {
-            char *audio_bank = &g_sound_state;
+            SoundVoices *audio_bank = &g_sound_state;
             for (i = 2; i >= 0; i--) {
                 int loop_handle = state->loop_handle;
-                SoundAnchor *loop_sound = (SoundAnchor *)(audio_bank + 0x70*loop_handle);
+                SoundAnchor *loop_sound = (SoundAnchor *)audio_bank->listener_history[loop_handle * 7].i;
                 if (loop_sound->owner != object || loop_sound->active == 0)
                     state->loop_handle = PlayMobySound(1, 4, object);
                 speed = math_random_float_range(1.0f, 2.0f);
@@ -117,7 +117,7 @@ void update_snivelak_contact_sparks_pal(Moby *object)
                 ((float *)&local.point)[0] += math_random_signed_float_range(0.0f, 0.15f);
                 ((float *)&local.point)[1] += math_random_signed_float_range(0.0f, 0.15f);
                 ((float *)&local.point)[2] += math_random_signed_float_range(0.0f, 0.15f);
-                part_spawn_ground_effect(&local.point, 12, 0xff803040u, speed*0.1f, speed, 0, index, &local.velocity, 0.006f, 0);
+                part_spawn_ground_effect(&local.point, 12, 0xff803040, speed*0.1f, speed, 0, index, &local.velocity, 0.006f, 0);
             }
         }
         return;

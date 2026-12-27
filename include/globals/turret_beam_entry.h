@@ -2,7 +2,7 @@
 #define GLOBALS_TURRET_BEAM_ENTRY_H
 #include "common.h"
 
-/* One entry of g_turret_beam_table: TurretBeam entries. */
+/* One entry of g_point_lights_l11: TurretBeam entries. */
 typedef struct TurretBeamEntry {
     /* 0x000 */ f32 size;
     /* 0x004 */ u8 pad_004[0xC];

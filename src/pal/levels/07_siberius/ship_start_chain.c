@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "vector_math.h"
 
@@ -8,13 +9,13 @@
 extern void ship_build_joint_pointers(u8 *a);
 extern void group_walk_entities(u8 *a);
 extern void boss_place_attached_parts(u8 *a);
-extern u8 *g_path_l07_table[];
-extern u16 *g_moby_l07_group_lists[];
+extern LevelPath *g_paths_l07[];
+extern u16 *g_moby_group_lists_l07[];
 extern f32 g_ship_chain_fast_scale __attribute__((sda));
 extern f32 g_ship_chain_slow_scale __attribute__((sda));
 extern f32 g_ship_chain_time_offsets[5] SDATA(D_L07_001B1770);
-extern s32 g_entity_group_count;
-extern u8 *g_moby_l07_array[] __attribute__((sda));
+extern s32 g_moby_group_count_l07;
+extern Moby *g_moby_pool_start_l07[] __attribute__((sda));
 typedef struct {
     u8 pad[0xE0];
     f32 times[5];
@@ -22,13 +23,13 @@ typedef struct {
 } SiberiusChain;
 
 /* Starts the chain of the object's group: the rates at +0x1A0/+0x1A4 from 1 / the length of
-   record g_path_l07_table[state + 0x90] (its points at +0x10 and +0x20), then for i = 1 to 4 every
+   record g_paths_l07[state + 0x90] (its points at +0x10 and +0x20), then for i = 1 to 4 every
    entity of the group whose class is 0x11D9 + i: shown, scaled like the object, its time
    accumulated from g_ship_chain_time_offsets, stored as member i and set up. */
 void ship_start_chain_pal(Moby *moby)
 {
     SiberiusShipVars *vars = moby->pvars;
-    u8 *path;
+    LevelPath *path;
     f32 inv_length, slow, fast;
     f32 scale;
     s32 i;
@@ -36,8 +37,8 @@ void ship_start_chain_pal(Moby *moby)
     Moby *member;
     SiberiusShipVars *member_vars;
 
-    path = g_path_l07_table[vars->pathid];
-    inv_length = 1.0f / fast_vec_dist(path + 0x10, path + 0x20);
+    path = g_paths_l07[vars->pathid];
+    inv_length = 1.0f / fast_vec_dist((unsigned char *)path->points, &path->points[1]);
     fast = inv_length * PAL_SPEED(PER_SEC(1)) * g_ship_chain_fast_scale;
     slow = inv_length * PAL_ACCEL(PER_SEC_SQ(1)) * g_ship_chain_slow_scale;
     vars->fly_height = 0;
@@ -53,11 +54,11 @@ void ship_start_chain_pal(Moby *moby)
     scale = moby->scale / moby->pclass->scale;
     if (moby->group != MOBY_NO_GROUP) {
         for (i = 1; i < 5; i++) {
-            for (group_ptr = g_moby_l07_group_lists[moby->group];
-                 moby->group != MOBY_NO_GROUP && moby->group <= g_entity_group_count && group_ptr != 0 &&
-                 ((group_ptr != 0 && (s16)group_ptr[-1] >= 0) || group_ptr == g_moby_l07_group_lists[moby->group]);
+            for (group_ptr = g_moby_group_lists_l07[moby->group];
+                 moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l07 && group_ptr != 0 &&
+                 ((group_ptr != 0 && (s16)group_ptr[-1] >= 0) || group_ptr == g_moby_group_lists_l07[moby->group]);
                  group_ptr++) {
-                member = g_moby_l07_array[0] + ((*group_ptr & 0x7FFF) << 8);
+                member = &g_moby_pool_start_l07[0][*group_ptr & 0x7FFF];
                 if (member == 0)
                     break;
                 if (member->oclass == i + 0x11D9) {

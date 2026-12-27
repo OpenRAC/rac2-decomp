@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -11,13 +12,13 @@
 #include "enums/cheat.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern int g_frame_l00_counter[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
-extern TutorialProbeContext g_tutorial_probe_context;
-extern PulsingGlowRecordAlt g_pulsing_glow_record_default MACRO_ADDR;
-extern PulsingGlowRecordAlt g_pulsing_glow_record_alt MACRO_ADDR;
+extern ScenePlaybackState g_scene_playback_state_l00;
+extern PulsingGlowRecordAlt g_pulsing_glow_record_default_l00 MACRO_ADDR;
+extern PulsingGlowRecordAlt g_pulsing_glow_record_alt_l00 MACRO_ADDR;
 extern unsigned char g_cheats[] __attribute__((sda));
-extern float g_big_head_clank_scale __attribute__((sda));
+extern float g_hero_float_param_l00 __attribute__((sda));
 extern float g_big_head_clank_scale_gp SDATA(D_L00_001A7CF8);
 extern void hero_queue_glow_point(Vec4 *, unsigned int, float, float);
 
@@ -33,51 +34,51 @@ void update_moby_pulsing_glow_effects_pal(Moby *object) {
     float wave, denominator, pulse;
     object->flags |= 0x10;
     denominator = IntToFloat(83);
-    wave = FastSin((((float)(g_frame_l00_counter[0] % period) / denominator) * 2.0f) * PI + -PI);
+    wave = FastSin((((float)(g_level_frame_count_l00[0] % period) / denominator) * 2.0f) * PI + -PI);
     red = FloatToInt(wave * 24.0f);
     green = FloatToInt(wave * 52.0f);
     blue = FloatToInt(wave * 24.0f);
     middle = (green + 0xA2) << 8;
     color = (blue + 0x4C) << 16;
-    color |= 0x80000000U;
+    color |= 0x80000000;
     color |= middle;
     color |= red + 0x44;
     object->glow_color = color;
     if (object->oclass == 0x1159) {
-        moby_transform_joint_to_world((char *)object, 6, (char *)&position);
+        moby_transform_joint_to_world(object, 6, (char *)&position);
         if (math_fabs(object->position[2] - position.f[2]) > 2.0f)
-            hero_queue_glow_point(&position, 0x200000C0U, 0.25f, 0.15f);
+            hero_queue_glow_point(&position, 0x200000C0, 0.25f, 0.15f);
     } else if (object->oclass == MOBY_CLASS_CLANK) {
         emit = 1;
-        if (g_current_map_index == LEVEL_ENDAKO && g_tutorial_probe_context.state == 7 && g_tutorial_probe_context.timer > 0x3B2)
+        if (g_current_map_index == LEVEL_ENDAKO && g_scene_playback_state_l00.selected == 7 && g_scene_playback_state_l00.frame > 0x3B2)
             emit = 0;
-        else if (g_current_map_index == LEVEL_ENDAKO && g_tutorial_probe_context.state == 0)
+        else if (g_current_map_index == LEVEL_ENDAKO && g_scene_playback_state_l00.selected == 0)
             emit = 0;
         if (emit) {
-            moby_transform_joint_to_world((char *)object, 7, (char *)&position);
+            moby_transform_joint_to_world(object, 7, (char *)&position);
             g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, PAL_SPEED(DEG_PER_SEC(230)));
             pulse = FastSin(g_hero.glow_phase);
-            alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23U;
+            alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23;
             alpha <<= 24;
-            hero_queue_glow_point(&position, alpha | 0xC0U, 0.04f, 0.07f);
-        } else object->glow_color = 0x80505050U;
-    } else if (!(g_current_map_index == LEVEL_ENDAKO && g_tutorial_probe_context.state == 7 && g_tutorial_probe_context.timer > 0x3B2)) {
-        moby_transform_joint_to_world((char *)object, 1, (char *)&position);
+            hero_queue_glow_point(&position, alpha | 0xC0, 0.04f, 0.07f);
+        } else object->glow_color = 0x80505050;
+    } else if (!(g_current_map_index == LEVEL_ENDAKO && g_scene_playback_state_l00.selected == 7 && g_scene_playback_state_l00.frame > 0x3B2)) {
+        moby_transform_joint_to_world(object, 1, (char *)&position);
         g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, PAL_SPEED(DEG_PER_SEC(230)));
         pulse = FastSin(g_hero.glow_phase);
-        alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23U;
+        alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23;
         alpha <<= 24;
-        hero_queue_glow_point(&position, alpha | 0xC0U, 0.04f, 0.07f);
+        hero_queue_glow_point(&position, alpha | 0xC0, 0.04f, 0.07f);
     }
     kind = object->oclass;
-    record = &g_pulsing_glow_record_default;
-    if (kind == 0x27D) record = &g_pulsing_glow_record_alt;
+    record = &g_pulsing_glow_record_default_l00;
+    if (kind == 0x27D) record = &g_pulsing_glow_record_alt_l00;
     if (g_cheats[CHEAT_BIG_HEAD_CLANK] != 0) {
         if (record->initialized == 0) {
             float scale;
             if (kind == 0x27D) {
                 AttachManipulator(object, 1, record);
-                scale = g_big_head_clank_scale;
+                scale = g_hero_float_param_l00;
             } else {
                 AttachManipulator(object, kind == MOBY_CLASS_CLANK ? 5 : 2, record);
                 scale = g_big_head_clank_scale_gp;

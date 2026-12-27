@@ -23,7 +23,11 @@ int small_grid_update(char *, unsigned int, void *);
    its anchor position from the parent pool and resets the selection. */
 void small_grid_init(UiSmallGrid *self, UiPool *parent)
 {
-    char *widgetE0=(char *)&self->back, *widget4C, *widget98, *iconWidget, *barWidget;
+    UiSprite *widgetE0=&self->back;
+    UiSprite *widget4C;
+    UiLabel *widget98;
+    UiIcon *iconWidget;
+    UiBar *barWidget;
     int *allocation;
     sprite_init(widgetE0,g_menu_backdrop_desc,parent);
     *widget_get_colors(widgetE0)=0x60241700;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pal_units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "vector_math.h"
@@ -37,7 +38,7 @@ void trooper_fire_arm_shot_pal(Moby *moby)
         if (!enemy_check_line_of_sight(moby, 1, 0, state->shoots_up != 0))
             return;
         parent = ((Parts9708 *)state)->parts[side];
-        if (!parent || parent->oclass != 0xD66)
+        if (!parent || parent->oclass != MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2)
             return;
         if (parent->state == MOBY_FREE)
             return;

@@ -21,8 +21,6 @@ typedef struct MobyIs2Vars {
     /* 0x04 */ f32 unk_04;
 } MobyIs2Vars;
 
-extern void func_0032B890(int, int, int);
-
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;
 
 /* Plays one of nine resident messages, chosen by the sub-object's state word. */

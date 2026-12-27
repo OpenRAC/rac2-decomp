@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/dobbo_orbit_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +15,7 @@ extern float g_shot_l23_speed_scale __attribute__((sda));
 
 extern float g_shot_min_aim_dot __attribute__((sda));
 
-extern u8 *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 
 extern s32 g_boss_effect_position;
 
@@ -48,7 +49,7 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
     VecQuad row2;
     VecQuad *back_dir;
 
-    obj = CreateMoby(0x118F /* moby class 4495 */);
+    obj = CreateMoby(MOBY_CLASS_HOMING_SHOT_4);
     if (obj != 0) {
         vars = obj->pvars;
         moby_init_child_from_parent(obj, src);
@@ -91,9 +92,9 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
             vars->chase_flag = 1;
         }
         if (vars->track_flag == 0 && (s32)vars->target_18 != 0) {
-            qcopy(loc, (void *)vars->target_2C);
+            qcopy(loc, vars->target_2C);
             mothership_project_point_onto_surface(loc, 0.0f);
-            FastVecSub(vars->direction, (u8 *)vars->target_2C, obj->position);
+            FastVecSub(vars->direction, vars->target_2C, obj->position);
             qcopy(&loc[1], obj->position);
             mothership_project_point_onto_surface(&loc[1], 0.0f);
             FastVecSub(&loc[2], loc, &loc[1]);
@@ -101,7 +102,7 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
             vec_scale_to_length(&loc[2], &loc[2], 1.0f);
             vec_scale_to_length(vars->direction, vars->direction, 1.0f);
             source_value = gravity_get_center_distance(src->position);
-            target_value = gravity_get_center_distance((u8 *)vars->target_2C);
+            target_value = gravity_get_center_distance(vars->target_2C);
             distance = fast_vec_dist(loc, &loc[1]);
             if (distance < 5.0f) {
                 if (math_fabs(source_value - target_value) > 10.0f) {
@@ -116,7 +117,7 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
             }
             if (src == g_hero.moby) {
                 if ((s32)vars->target_18 != 0) {
-                    g_hero.giant_clank_aim = ((u8 *)vars->direction);
+                    g_hero.giant_clank_aim = (vars->direction);
                 } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                     back_dir = (VecQuad *)(src->rot_rows[2]);
                     qcopy(&g_hero_back_dir, back_dir);

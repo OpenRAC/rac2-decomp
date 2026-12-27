@@ -11,7 +11,7 @@
    with register addresses and keep the instructions around the copy on their own side of it. */
 
 
-extern char *g_moby_l02_pool[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[] __attribute__((sda));
 
 /* Throws bursts of green glitter particles out from a part of the actor,
    drifting outward and upward. */
@@ -28,7 +28,7 @@ void part_spawn_green_glitter(Moby *actor, char *baseVel) {
     int colorB;
 
     for (burst = 0; burst < 30; burst++) {
-        moby_transform_joint_to_world(g_moby_l02_pool[0] + (((BrawlerLegsVars *)actor->pvars)->body << 8), 4, startPos);
+        moby_transform_joint_to_world(&g_moby_pool_start_l02[0][((BrawlerLegsVars *)actor->pvars)->body], 4, startPos);
         vec_add_random_offset(startPos, 0.5f);
         startPos[2] += 0.25f;
         angle = math_random_angle();

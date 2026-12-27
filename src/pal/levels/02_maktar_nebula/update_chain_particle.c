@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -21,7 +22,7 @@ struct ChainParticle {
     Vec4 position;
     ChainParticleDynamics dynamics;
 };
-extern Vec4 g_coll_hit_point, g_coll_hit_normal;
+extern CollisionHit g_collision_hit;
 extern struct { float matrix[4][4]; char unknown40[0x40]; Vec4 origin; } g_particle_view_transform;
 
 /* Integrates a linked particle chain with collision response and projected facing. */
@@ -68,12 +69,12 @@ void UpdateChainParticle_pal(ChainParticle *particle) {
                 FastVecAdd(&point, &force, &dynamics->previous->position);
             }
             if (coll_test_point(&point, 0, 0, 0.15f)) {
-                if (!dynamics->collided) qcopy(&point,&g_coll_hit_point);
+                if (!dynamics->collided) qcopy(&point,(Vec4 *)g_collision_hit.pushed.i);
                 else qcopy(&point,&particle->position);
                 dynamics->collided = 1;
             } else dynamics->collided = 0;
             if (dynamics->collided) {
-                reflect_vector(velocity, velocity, &g_coll_hit_normal);
+                reflect_vector(velocity, velocity, g_collision_hit.normal.i);
                 FastVecScale(velocity, velocity, 0.95f);
             } else {
                 FastVecSub(&delta, &point, &particle->position);

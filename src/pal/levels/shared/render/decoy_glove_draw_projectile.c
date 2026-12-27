@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -50,8 +51,8 @@ typedef struct {
     u8 delay[4];
 } LightState;
 /* Incomplete sda array read as [0]: retail's tied absolute macro load of the moby table base. */
-extern char *g_moby_array_base[] __attribute__((sda));
-extern Vec4 g_light_table[8][2];
+extern Moby *g_moby_pool_start_l00[] __attribute__((sda));
+extern PointLight g_point_lights_l00[];
 /* The retail code checks flag pairs through the aligned lifetime/flags doubleword. */
 /* colorReset mirrors the radius cycle's reset flag but no colour path sets it: retail keeps the
  * constant test (li v0,1; bnel v0,zero), so a nonzero interval never randomizes the channel. */
@@ -119,7 +120,7 @@ void UpdateAnimatedPointLight_pal(Moby *actor) {
         s->rgb[2] = IntToFloat(s->color[2].initial) * 0.01f;
         index = s->parentIndex;
         s->radius = s->initialRadius;
-        if (index != -1) s->parent = g_moby_array_base[0] + index * 0x100;
+        if (index != -1) s->parent = &g_moby_pool_start_l00[0][index];
         if (s->radiusRise < 0) s->radiusRise = -s->radiusRise;
         if (s->radiusFall < 0) s->radiusFall = -s->radiusFall;
         actor->state = 1;
@@ -184,11 +185,11 @@ void UpdateAnimatedPointLight_pal(Moby *actor) {
         if (s->light == -1) {
             s->light = part_l00_alloc_effect_slot_2(actor->position, s->radius * 0.8f, IntToFloat(s->intensity) * 0.01f, s->rgb[0], s->rgb[1], s->rgb[2]);
         } else {
-            Vec4 *entry = g_light_table[s->light];
-            qcopy(&entry[1], actor->position);
-            entry[1].f[3] = s->radius * 0.8f;
-            entry[0].f[0] = s->rgb[0]; entry[0].f[1] = s->rgb[1]; entry[0].f[2] = s->rgb[2];
-            entry[0].f[3] = IntToFloat(s->intensity) * 0.01f;
+            PointLight *entry = &g_point_lights_l00[s->light];
+            qcopy((Vec4 *)entry->position, actor->position);
+            entry->radius = s->radius * 0.8f;
+            entry->red = s->rgb[0]; entry->green = s->rgb[1]; entry->blue = s->rgb[2];
+            *(f32 *)((u8 *)entry + 0xC) = IntToFloat(s->intensity) * 0.01f;
         }
         return;
     }

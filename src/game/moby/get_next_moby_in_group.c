@@ -4,7 +4,7 @@
 extern unsigned char *g_moby_group_current MACRO_ADDR;
 extern short *g_moby_group_cursor MACRO_ADDR;
 extern short g_moby_group_index;
-extern int g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
 extern int g_moby_group_lists[];
 
@@ -31,7 +31,7 @@ int GetNextMobyInGroup(int *out_moby, Moby *moby, int includeInactive, int onlyI
                 g_moby_group_cursor++;
                 cursor = g_moby_group_cursor;
                 g_moby_group_index = *(unsigned short *)cursor & 0x7FFF;
-                g_moby_group_current = (unsigned char *)(g_moby_pool_start + (g_moby_group_index << 8));
+                g_moby_group_current = &g_moby_pool_start[g_moby_group_index];
                 link = *cursor;
             } while (link >= 0 && moby != g_moby_group_current);
             if (link < 0) {
@@ -51,7 +51,7 @@ int GetNextMobyInGroup(int *out_moby, Moby *moby, int includeInactive, int onlyI
 
         g_moby_group_cursor = cursor + 1;
         g_moby_group_index = *(unsigned short *)g_moby_group_cursor & 0x7FFF;
-        g_moby_group_current = (unsigned char *)(g_moby_pool_start + (g_moby_group_index << 8));
+        g_moby_group_current = &g_moby_pool_start[g_moby_group_index];
         *out_moby = (int)g_moby_group_current;
         is_inactive = (signed char)g_moby_group_current[0x20] < 0;
         if ((includeInactive == 0 && onlyInactive == 0 && !is_inactive) || (includeInactive != 0 && (onlyInactive == 0 || is_inactive))) {

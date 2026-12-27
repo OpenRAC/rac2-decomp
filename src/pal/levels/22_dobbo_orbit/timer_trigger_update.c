@@ -14,7 +14,7 @@ void timer_trigger_update_pal(Moby *moby) {
 
     timer = moby->pvars;
     if (moby->state == 0) {
-        moby->state = 1U;
+        moby->state = 1;
         moby->update_dist = 0xFF;
         timer->unk_00 = 0x5DC;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@ typedef struct {
     double x;
     double y;
 } Vec2;
-extern FollowedPointsState g_followed_points_state;
+extern ScenePlaybackState g_scene_playback_state_l07;
 typedef struct {
     u8 pad00[0x20];
     Vec2 m[4];
@@ -35,19 +36,19 @@ void moby_build_followed_points_pal(void) {
 
     followed_obj = 0;
     slot_index = -1;
-    switch (g_followed_points_state.type) {
+    switch (g_scene_playback_state_l07.selected) {
     case 2:
-        followed_obj = g_followed_points_state.obj;
+        followed_obj = (void *)g_scene_playback_state_l07.objects[4];
         slot_index = 2;
         break;
     case 3:
-        followed_obj = g_followed_points_state.obj;
+        followed_obj = (void *)g_scene_playback_state_l07.objects[4];
         slot_index = 2;
         break;
     }
     if (slot_index != -1 && followed_obj != 0) {
-        if (g_followed_points_state.colors[slot_index] != 0) {
-            g_followed_points_state.matrix = &g_followed_points_matrix;
+        if ((s32)g_scene_playback_state_l07.objects[slot_index] != 0) {
+            g_scene_playback_state_l07.capture = &g_followed_points_matrix;
             point = g_followed_points_matrix.m;
             base_point = (Vec2 *)&g_followed_point_vec;
 
@@ -63,15 +64,15 @@ void moby_build_followed_points_pal(void) {
                 base_point++;
             }
 
-            ((L07Mat *)g_followed_points_state.matrix)->f68 = g_followed_points_state.colors[slot_index];
+            ((L07Mat *)(void *)g_scene_playback_state_l07.capture)->f68 = (s32)g_scene_playback_state_l07.objects[slot_index];
         }
     }
-    if (g_followed_points_state.type == 2) {
-        if (g_followed_points_state.timer >= 0x526)
-            g_followed_points_state.matrix = 0;
+    if (g_scene_playback_state_l07.selected == 2) {
+        if (g_scene_playback_state_l07.frame >= 0x526)
+            g_scene_playback_state_l07.capture = 0;
     }
-    if (g_followed_points_state.type == 3) {
-        if (g_followed_points_state.timer < 0x43)
-            g_followed_points_state.matrix = 0;
+    if (g_scene_playback_state_l07.selected == 3) {
+        if (g_scene_playback_state_l07.frame < 0x43)
+            g_scene_playback_state_l07.capture = 0;
     }
 }

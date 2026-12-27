@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
@@ -26,29 +27,22 @@ long long level_l00_run_setup_return_zero_long_2_pal(void)
     return 0LL;
 }
 
-typedef struct {
-    char reserved00[0x14];
-    char *source;
-    int value;
-    char reserved1c[0x118];
-    int fallback;
-} CallbackState;
-extern CallbackState g_pause_input_state;
+extern MenuSystem g_menu_system_l00;
 extern int module_l00_call_handler_with_arg_12(int);
 
 /* Handles menu input like the other level callbacks, and when the select bit is set starts a menu action built from the selected entry's id and value. */
 int pad_update_input_callback_with_request_pal(void)
 {
     int result = 0;
-    int *state = (int *)&g_pad_state;
-    int flags = state[0x1C4 / 4];
+    PadState *state = &g_pad_state;
+    int flags = state->pressed_unmasked;
 
     if (flags & 0x10) {
-        int value = *(int *)(g_pause_input_state.source + 0xE0);
+        int value = *(int *)((char *)g_menu_system_l00.current + 0xE0);
 
         if (value != 0)
-            g_pause_input_state.value = value;
-        else if (g_pause_input_state.fallback == 0) {
+            *(int *)&g_menu_system_l00.next = value;
+        else if (g_menu_system_l00.close_locked == 0) {
             value = -1;
             goto return_value;
         }
@@ -60,7 +54,7 @@ return_value:
         result = 1;
     else {
         module_l00_call_handler_with_arg_12(flags);
-        if ((state[0x1C4 / 4] & 0x40) && D_L00_001A904C_3) {
+        if (((int)state->pressed_unmasked & 0x40) && D_L00_001A904C_3) {
             char *entry = (char *)tab_screen_get_selected_entry(D_L00_001A904C_3 + 0x3C210);
             struct { short unused; unsigned short id; int value; } request;
 

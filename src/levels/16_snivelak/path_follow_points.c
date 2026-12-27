@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/snivelak_activation.h"
 #include "pvars/snivelak.h"
 #include "pvars/snivelak_aiming_and_debris.h"
@@ -45,10 +49,8 @@ typedef struct SnivelakDebrisPieceVars {
 
 extern void snivelak_find_closest_path_point(u8 *, u8 *);
 
-
-extern u8 *g_beam_definition_table[] __attribute__((sda));
+extern Cuboid *g_cuboids_l16[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;
-
 
 extern void RequestVoiceLine(Moby *, s32);
 
@@ -58,11 +60,7 @@ extern void SetMobyAndGroupsEnabled(u8 *, s32);
 
 extern void moby_spin_group_entities(void *, float);
 
-
-extern void snivelak_sync_child(u8 *);
-
-
-extern u8 *g_path_l16_table[];
+extern LevelPath *g_paths_l16[];
 
 /* Steers the object toward the next point of its path (the state's table and cursor at
    0x294/0x2A4); advances the cursor once within half a unit, and returns 1 when the path is done. */
@@ -72,11 +70,11 @@ s32 path_follow_points(Moby *moby)
     float point[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     SnivelakAimingAndDebrisVars *state = moby->pvars;
-    u8 *path = g_path_l16_table[state->path];
+    LevelPath *path = g_paths_l16[state->path];
 
-    if (state->path_point >= *(s32 *)path)
+    if (state->path_point >= path->count)
         return 1;
-    qcopy(point, path + 16 + state->path_point * 16);
+    qcopy(point, &path->points[state->path_point]);
     FastVecSub(step, point, moby->position);
     vec_scale_to_length(step, step, PER_SEC(12));
     hero_set_control_motion_and_step(moby, step);
@@ -90,14 +88,14 @@ s32 path_follow_points(Moby *moby)
     return 0;
 }
 
-extern s32 g_frame_l16_counter MACRO_ADDR;
+extern s32 g_level_frame_count_l16 MACRO_ADDR;
 extern void snivelak_emit_fire_burst(u8 *);
 extern void group_wake_members(Moby *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
-extern CameraPositionData g_camera_l16_position;
+extern CameraSystem g_camera_l16;
 
 /* Object update: on the first frame (+0x20 still zero) sets the state's defaults and
-   rates; then, with +0x31 set and the object within 32 units of g_camera_l16_position, runs
+   rates; then, with +0x31 set and the object within 32 units of g_camera_eye_l16, runs
    moby_update_ground_check and sets +0x6F to 30; marks the group when moby_apply_damage_to_object reports, and
    runs weapon_select_aim_target on the state's two slots, keeping the object's +0x18 across them. */
 /* Updates a small enemy part each frame: sets it up on the first frame and wakes the group when hurt. */
@@ -132,7 +130,7 @@ void small_enemy_part_update(Moby *moby)
         state->info.look_height = FloatToInt(16.0f);
         state->base_z = moby->position[2];
     }
-    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position.position) < 32.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16.pos) < 32.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 30;
     }
@@ -143,12 +141,12 @@ void small_enemy_part_update(Moby *moby)
     moby->position[2] = state->base_z;
 }
 
-extern u16 *g_group_l16_id_lists[];
+extern u16 *g_moby_group_lists_l16[];
 
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
    expands absolute (`lui $r` / `lw $r,%lo($r)`), as retail has it in this -G0 unit. */
-extern u8 *g_moby_instance_table[] __attribute__((sda));
-extern s32 g_group_id_limit[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l16[] __attribute__((sda));
+extern s32 g_moby_group_count_l16[] __attribute__((sda));
 
 /* Sets a flag word in the state record (+0x68) of every entity of the object's group, stopping
    at the first id with no entity: +0x244 for class 0xF35, +0x24C for class 0xEA3. */
@@ -160,15 +158,15 @@ void group_wake_members(Moby *moby)
 
     if (moby->group == MOBY_NO_GROUP)
         return;
-    group_ids = g_group_l16_id_lists[moby->group];
-    while (moby->group != MOBY_NO_GROUP && moby->group <= g_group_id_limit[0] && group_ids != 0 &&
-           ((group_ids != 0 && (s16)group_ids[-1] >= 0) || group_ids == g_group_l16_id_lists[moby->group])) {
-        other = g_moby_instance_table[0] + ((*group_ids & 0x7FFF) << 8);
+    group_ids = g_moby_group_lists_l16[moby->group];
+    while (moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l16[0] && group_ids != 0 &&
+           ((group_ids != 0 && (s16)group_ids[-1] >= 0) || group_ids == g_moby_group_lists_l16[moby->group])) {
+        other = &g_moby_pool_start_l16[0][*group_ids & 0x7FFF];
         if (other == 0)
             break;
-        if (other->oclass == 0xF35)
+        if (other->oclass == MOBY_CLASS_SNIVELAK_ACTIVATION_AND_DEBRIS)
             *(s32 *)(other->pvars + 0x244) = 1;
-        else if (other->oclass == 0xEA3)
+        else if (other->oclass == MOBY_CLASS_GUARD)
             *(s32 *)(other->pvars + 0x24C) = 1;
         group_ids++;
     }
@@ -209,13 +207,13 @@ void path_pick_new_slot(Moby *moby)
     f32 bestf;
     f32 f;
 
-    base = g_path_l16_table;
+    base = g_paths_l16;
     i = 0;
     best = -1;
     state = moby->pvars;
     bestf = 1024.0f;
     table = base[state->path];
-    target = turret_get_model_index((void *)state->target);
+    target = turret_get_model_index(state->target);
     p = table + 0x10;
     do {
         f = vec_distance_xy(moby->position, p);
@@ -262,7 +260,7 @@ void moby_bob_along_sine_wave(Moby *moby)
     wave = 10.0f;
     if (moby2->state == 0xD || moby2->state == 0xF || moby2->state == 0xE || moby2->state == 0x11)
         wave = 25.0f;
-    wave = wave + FastSin((float)(g_frame_l16_counter % FloatToInt(120.0f)) / period * (2 * PI) - PI);
+    wave = wave + FastSin((float)(g_level_frame_count_l16 % FloatToInt(120.0f)) / period * (2 * PI) - PI);
     math_step_value_toward_target(&moby2->position[2], &vars->rise_speed, vars->initial_height + wave,
                   PER_SEC_SQ(30), PER_SEC_SQ(10), PER_SEC(10));
     snivelak_emit_fire_burst(moby2);
@@ -290,7 +288,6 @@ void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float f
     else
         anim_start_blended(vars->body, 0, (s32)frame, duration);
 }
-
 
 extern int g_snivelak_anim_params[];
 extern void STUB_printf(void *);
@@ -369,7 +366,7 @@ void snivelak_finish_boss_intro_state(Moby *moby)
         vars->was_hit = 0;
         part_start_record_effect_by_index(h, m);
         slot = vars->slot << 7;
-        table = g_beam_definition_table[0];
+        table = g_cuboids_l16[0];
         qcopy(moby->position, table + 0x30 + slot);
         qcopy(moby->rot, table + 0x70 + slot);
         script_queue_keyed_request(vars->request_key, -1);
@@ -379,9 +376,9 @@ void snivelak_finish_boss_intro_state(Moby *moby)
     g_snivelak_boss_state = 1;
     snivelak_clean_up_arena_mobys(moby);
     SetMobyAndGroupsEnabled(moby, 1);
-    moby_set_flag_bit(g_moby_instance_table[0] + (vars->linked_moby << 8), 1);
-    level_capture_checkpoint_state(g_beam_definition_table[0] + (vars->checkpoint_index << 7) + 0x30,
-                  g_beam_definition_table[0] + (vars->checkpoint_index << 7) + 0x70);
+    moby_set_flag_bit(&g_moby_pool_start_l16[0][vars->linked_moby], 1);
+    level_capture_checkpoint_state(g_cuboids_l16[0][vars->checkpoint_index].position,
+                  g_cuboids_l16[0][vars->checkpoint_index].rotation);
     snd_play_unplayed_voice_line(moby, 0, 2);
     MemcardSave(0, -1);
     moby_set_state(moby, 2, 1);
@@ -394,7 +391,7 @@ void snivelak_clean_up_boss_and_free(Moby *moby) {
     CleanUpVars *vars = moby->pvars;
 
     g_snivelak_boss_state = 2;
-    moby_spin_group_entities(g_moby_instance_table[0] + (vars->unk_190 << 8), 0.0f);
+    moby_spin_group_entities(&g_moby_pool_start_l16[0][vars->unk_190], 0.0f);
     part_start_record_effect_by_index(vars->unk_188, vars->unk_18C);
     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     moby_mark_flag_and_append_to_list(0x11);
@@ -414,7 +411,7 @@ extern int coll_sweep_from_object(void *, void *, float, s32, float, float, s32,
 /* State 0: moves by the state's velocity and frees itself when the state's timer (+0x30)
    runs out, unless +0x31 is set. State 2: moves, lowers the velocity's third component by
    +0x34, turns its basis by the state's rotation and ages; on a collision record, or past
-   90 frames when coll_test_point reports, it runs its impact effects toward g_camera_l16_position,
+   90 frames when coll_test_point reports, it runs its impact effects toward g_camera_eye_l16,
    spawns six particles and frees itself. */
 /* Moves a flying debris piece and makes it explode with particles when it hits something. */
 void debris_l16_piece_update(Moby *moby)
@@ -455,7 +452,7 @@ void debris_l16_piece_update(Moby *moby)
         if (old > 90 && coll_test_point(moby->position, 0, moby, 1.0f))
             hit = 1;
         if (hit) {
-            FastVecSub(toward, g_camera_l16_position.position, moby->position);
+            FastVecSub(toward, g_camera_l16.pos, moby->position);
             angles = moby->rot;
             vec_scale_to_length(toward, toward, 1.0f);
             part_spawn_blast_effect_moby(moby, moby->position, toward, 0.0f);

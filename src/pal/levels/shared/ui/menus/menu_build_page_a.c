@@ -8,7 +8,6 @@ extern void prompt_bar_init_pal(void *, void *, void *);
 extern void prompt_bar_set_texts_pal(void *, int, int, int);
 extern void prompt_bar_set_text_offsets_pal(void *, float, float, float, float, float, float);
 extern int menu_handle_page_input_c_pal(void *, int);
-extern int g_widescreen_screen_prompt_ids[2] __attribute__((sda));
 
 extern int g_prompt_bar_params_a[2] __attribute__((sda));
 
@@ -39,7 +38,6 @@ void menu_build_page_a_pal(char *object, UiPool *parent)
     *(int *)(object + 0x2D8) = 0;
     menu_handle_page_input_c_pal(object, 0);
 }
-
 
 extern int menu_update_two_part_flags_b_pal(void *, int);
 
@@ -72,7 +70,6 @@ void menu_build_page_b_pal(char *object, UiPool *parent)
     *(int *)(object + 0x2D8) = 0;
     menu_update_two_part_flags_b_pal(object, 0);
 }
-
 
 extern int menu_update_two_part_flags_c_pal(void *, int);
 

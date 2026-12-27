@@ -6,6 +6,7 @@
    queues its two particle trails (part_spawn_ground_effect). The table address is an .sdata macro
    word, rebuilt for each call. */
 
+#include "moby_classes.h"
 #include "pvars/fast_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -20,7 +21,7 @@ extern void *part_spawn_ground_effect(void *, s32, float, float, s32, s32, s32, 
 /* Creates a second kind of child shot with a particle trail, launched from a parent object
    in a given direction. */
 u8 *fast_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position, s32 hit_state, float radius) {
-    Moby *obj = CreateMoby(0x1237 /* moby class 4663 */);
+    Moby *obj = CreateMoby(MOBY_CLASS_FAST_SHOT);
     FastShotVars *payload;
     float rotationRandom;
     float particleRandom;

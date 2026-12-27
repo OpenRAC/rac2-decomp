@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -7,7 +8,6 @@
 #include "vector_math.h"
 
 
-extern unsigned char g_swingshot_peer_flag;
 
 /* Updates the Swingshot hook. It copies the Swingshot's state into matching animations and removes itself when the Swingshot is gone (PAL build). */
 void swingshot_hook_update_pal(Moby *self)
@@ -25,7 +25,7 @@ void swingshot_hook_update_pal(Moby *self)
     if (peer == 0 || peer->oclass != MOBY_CLASS_SWINGSHOT || peer->state == MOBY_FREE ||
         peer->state == MOBY_DELETED || *(unsigned char **)(peer->pvars + 0x14) != self)
         goto destroy;
-    if ((peer->flags & 1) || g_swingshot_peer_flag != 0)
+    if ((peer->flags & 1) || g_hero.hide_item != 0)
         self->flags |= 0x41;
     else
         self->flags &= 0xFFBE;
@@ -95,7 +95,7 @@ void swingshot_hook_update_pal(Moby *self)
     }
 }
 
-extern char *g_turret_target_moby __attribute__((sda));
+extern Moby *g_turret_target_moby __attribute__((sda));
 extern float g_draw_frame_time_ratio[] __attribute__((sda));
 extern void moby_carry_with_surface(char *, char *);
 

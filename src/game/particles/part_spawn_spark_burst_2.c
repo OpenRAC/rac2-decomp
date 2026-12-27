@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/text.h"
 
 /* Two bursts of particles, some moby and camera helpers, and the widgets that menus are made of. */
+#include "moby_classes.h"
 #include "structs/ui.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -14,7 +16,7 @@
 
 /* ---- Bursts ---- */
 
-extern f32 g_default_effect_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector __attribute__((sda));
 extern u8 *g_particle_texture_table[];
 extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, u32 color, int spin_speed,
                                          int start_alpha, int end_alpha, float start_size, float end_size,
@@ -41,11 +43,11 @@ void part_spawn_spark_burst_2(VecQuad *position, void *direction)
         place[1] = center.f[1] + math_random_signed_float_range(0.0f, 0.1f);
         place[2] = center.f[2] + math_random_signed_float_range(0.0f, 0.1f);
         spin_speed = math_random_int_below(255);
-        particle = part_spawn_gravity_fade(place, g_default_effect_vector, 10, 0x407FFF, spin_speed, 127, 0, size, size, 0.0f, 1);
+        particle = part_spawn_gravity_fade(place, &g_zero_vector, 10, 0x407FFF, spin_speed, 127, 0, size, size, 0.0f, 1);
         if (particle != 0) {
             particle->texture = g_particle_texture_table[92][5];
         }
-        particle = part_spawn_gravity_fade(place, g_default_effect_vector, 10, 0x406080, spin_speed, 127, 0, size, size, 0.0f, 1);
+        particle = part_spawn_gravity_fade(place, &g_zero_vector, 10, 0x406080, spin_speed, 127, 0, size, size, 0.0f, 1);
         if (particle != 0) {
             particle->texture = g_particle_texture_table[53][0];
         }
@@ -67,9 +69,9 @@ void part_spawn_flash_puffs(f32 *position, f32 scale)
         place[0] = position[0] + math_random_signed_float_range(0.0f, 0.04f);
         place[1] = position[1] + math_random_signed_float_range(0.0f, 0.04f);
         place[2] = position[2] + math_random_signed_float_range(0.0f, 0.04f);
-        part_spawn_cloud(place, g_default_effect_vector, 15, 95, 0x7F7F7F, FloatToInt(math_random_signed_float_range(1.0f, 3.0f)), size, 500.0f, 1.0f, 0.0f, 0.0f);
+        part_spawn_cloud(place, (float *)&g_zero_vector, 15, 95, 0x7F7F7F, FloatToInt(math_random_signed_float_range(1.0f, 3.0f)), size, 500.0f, 1.0f, 0.0f, 0.0f);
     }
-    flash = part_spawn_cloud(place, g_default_effect_vector, 15, 127, 0x407FFF, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), size * 0.8f, 500.0f, 1.0f, 0.0f, 0.0f);
+    flash = part_spawn_cloud(place, (float *)&g_zero_vector, 15, 127, 0x407FFF, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), size * 0.8f, 500.0f, 1.0f, 0.0f, 0.0f);
     if (flash != 0) {
         flash->texture = g_part_tex_flash_puffs_table[5];
     }
@@ -79,7 +81,7 @@ void part_spawn_flash_puffs(f32 *position, f32 scale)
 
 #define SLOT_ID_COUNT 16
 
-extern int g_moby_slot_ids[] __attribute__((sda));
+extern int g_sheep_active_list[] __attribute__((sda));
 extern char g_str_moby_release_debug[];
 extern void STUB_printf(void *format);
 
@@ -88,8 +90,8 @@ void moby_release_slot_by_id(int slot_id) {
     int i;
 
     for (i = 0; i < SLOT_ID_COUNT; i++) {
-        if (g_moby_slot_ids[i] == slot_id) {
-            g_moby_slot_ids[i] = 0;
+        if (g_sheep_active_list[i] == slot_id) {
+            g_sheep_active_list[i] = 0;
             return;
         }
     }
@@ -121,7 +123,7 @@ Moby *moby_spawn_directed(void *owner, void *position, void *velocity)
     int effect_slot;
 
     gravity_get_up_direction(position, &up, 1);
-    moby = CreateMoby(0xEAA /* moby class 3754 */);
+    moby = CreateMoby(MOBY_CLASS_FLYING_SHOT);
     if (moby != 0) {
         vars = moby->pvars;
         vars->timer = 80;
@@ -235,7 +237,7 @@ typedef struct {
 
 extern VecQuad hero_copy_vector_to_out(int target, VecQuad *out);
 extern char g_camera_follow_state[];
-extern float g_coll_hit_position[];
+extern CollisionHit g_collision_hit;
 
 /* Works out the point that the hero aims at with the camera (assumed), up to 30 units away. Returns 1 when it is known,
    0 when a line had to be tested and hit something, and -1 when it hit nothing; then out is where the line starts. */
@@ -260,7 +262,7 @@ int cam_resolve_position(float *out, int test_line)
         FastVecScale(offset, camera->backwards, -AIM_RANGE);
         FastVecAdd(far, base, offset);
         if (CollLine(near, far, 0x12, g_hero.moby, 0) != 0) {
-            qcopy(out, g_coll_hit_position);
+            qcopy(out, g_collision_hit.point.f);
             return 0;
         }
         qcopy(out, base);
@@ -363,7 +365,7 @@ enum {
     CAMERA_MODE_5 = 4
 };
 
-extern ActiveCamera g_active_camera;
+extern ActiveCamera g_camera;
 extern void moby_clear_visible_flags(void);
 
 /* Puts the camera 1 unit behind and 1.2 units above the hero, or gives it another mode. */
@@ -374,7 +376,7 @@ void cam_set_mode_state(int request)
         float back[4];
         float matrix[16];
     } work;
-    Camera *camera = g_active_camera.camera;
+    Camera *camera = g_camera.camera;
 
     moby_clear_visible_flags();
     if (request == CAMERA_RESETS) {
@@ -386,19 +388,19 @@ void cam_set_mode_state(int request)
         vec_scale_to_length(work.up, work.matrix + 8, 1.2f);
         FastVecAdd(position, g_hero.motion.pos, work.up);
         FastVecAdd(position, position, work.back);
-        g_active_camera.camera->unk_8A = 1;
+        g_camera.camera->unk_8A = 1;
     } else if (request == CAMERA_MODE_2) {
-        g_active_camera.unk_293 = 0;
+        g_camera.unk_293 = 0;
         camera->mode = 2;
-        g_active_camera.unk_2B4 = 0.018f;
-        g_active_camera.unk_2A8 = 0.018f;
+        g_camera.unk_2B4 = 0.018f;
+        g_camera.unk_2A8 = 0.018f;
     } else if (request == CAMERA_MODE_3) {
         camera->mode = 3;
     } else if (request == CAMERA_MODE_5) {
-        g_active_camera.unk_293 = 0;
+        g_camera.unk_293 = 0;
         camera->mode = 5;
-        g_active_camera.unk_2B4 = 0.018f;
-        g_active_camera.unk_2A8 = 0.018f;
+        g_camera.unk_2B4 = 0.018f;
+        g_camera.unk_2A8 = 0.018f;
     }
 }
 
@@ -587,7 +589,7 @@ extern void F7b2f1854_FUN_00335E68(UiWidget *widget, int is_visible);
 void widget_init(UiWidget *widget, int id, int pool)
 {
     int *cell;
-    int pool_again;
+    UiPool *pool_again;
 
     widget->pool = pool;
     if (pool != 0) {
@@ -599,7 +601,7 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40(pool_again));
+        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40((int)pool_again));
         pool_again = widget->pool;
         widget->unk_08 = (f32 *)cell;
         cell[1] = 0;
@@ -607,7 +609,7 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40(pool_again));
+        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40((int)pool_again));
         pool_again = widget->pool;
         widget->scale = (f32 *)cell;
         cell[1] = 0;
@@ -615,15 +617,15 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40(pool_again));
+        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40((int)pool_again));
         pool_again = widget->pool;
-        widget->colors = (u32 *)cell;
+        widget->colors = cell;
         cell[1] = 0;
         cell[2] = 0;
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40(pool_again));
+        cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40((int)pool_again));
         widget->visible = (f32 *)cell;
         cell[1] = 0;
         cell[2] = 0;
@@ -681,7 +683,7 @@ extern void *F36efd143_FUN_00336DA8(int size, void *cell);
 void sprite_init(UiSprite *widget)
 {
     int *cell;
-    int pool;
+    UiPool *pool;
 
     F36efd143_FUN_00335FC8(widget);
     if (widget->base.pool != 0) {
@@ -692,7 +694,7 @@ void sprite_init(UiSprite *widget)
         cell[2] = 0;
         cell[3] = 0;
         cell[0] = 0;
-        cell = (int *)F36efd143_FUN_00336DA8(16, F36efd143_FUN_00336E40(pool));
+        cell = (int *)F36efd143_FUN_00336DA8(16, F36efd143_FUN_00336E40((int)pool));
         widget->frame = (f32 *)cell;
         {
             f32 *size = widget->base.scale;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "globals/game_flag_table.h"
@@ -19,7 +20,7 @@ extern GameFlagTable g_game_flag_table;
 /* Breakable pickup: when its effect slot is hit, breaks into pieces and explodes, remembering the pickup in the game flags (PAL: 50 Hz speeds). */
 void breakable_pickup_update_pal(Moby *moby) {
     BreakablePickupVars *vars=moby->pvars;
-    Moby *hit;
+    Impact *hit;
     float lower[4] __attribute__((aligned(16))), upper[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
     switch(moby->state) {
@@ -30,8 +31,8 @@ void breakable_pickup_update_pal(Moby *moby) {
             *(VecQuad *)spread=0;
             spread[0]=3.0f;
             spread[1]=3.0f;
-            hit->position[2]=1.0f;
-            FastVecScale(lower,hit->position,math_random_float_range(6.0f,8.0f));
+            hit->push[2]=1.0f;
+            FastVecScale(lower,hit->push,math_random_float_range(6.0f,8.0f));
             qcopy(upper,lower);
             FastVecSub(lower,lower,spread);
             FastVecAdd(upper,upper,spread);

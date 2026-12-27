@@ -2,7 +2,7 @@
 #include "game/render.h"
 
 extern char *g_render_list_head;
-extern char *g_render_list_tail;
+extern char *g_dma_packet_cursor_l00;
 extern int g_render_list_max_chain_size;
 extern int g_vram_cursor __attribute__((sda));
 extern char g_str_render_list_marker[];
@@ -19,10 +19,10 @@ void gfx_build_render_list_markers(void)
     int chainSize;
 
     oldHead = g_render_list_head;
-    oldTail = g_render_list_tail;
-    g_render_list_tail = oldTail + 16;
+    oldTail = g_dma_packet_cursor_l00;
+    g_dma_packet_cursor_l00 = oldTail + 16;
     *(int *)oldHead = 0x20000000;
-    *(char **)(g_render_list_head + 4) = g_render_list_tail;
+    *(char **)(g_render_list_head + 4) = g_dma_packet_cursor_l00;
     *(int *)(g_render_list_head + 8) = 0;
     *(int *)(g_render_list_head + 0xC) = 0;
     ComputeTfragTextureUsage();
@@ -35,13 +35,13 @@ void gfx_build_render_list_markers(void)
         g_render_list_max_chain_size = chainSize;
     }
 
-    *(int *)g_render_list_tail = 0x20000000;
-    *(char **)(g_render_list_tail + 4) = g_render_list_head + 16;
-    *(int *)(g_render_list_tail + 8) = 0;
-    *(int *)(g_render_list_tail + 0xC) = 0;
-    g_render_list_tail = g_render_list_tail + 16;
+    *(int *)g_dma_packet_cursor_l00 = 0x20000000;
+    *(char **)(g_dma_packet_cursor_l00 + 4) = g_render_list_head + 16;
+    *(int *)(g_dma_packet_cursor_l00 + 8) = 0;
+    *(int *)(g_dma_packet_cursor_l00 + 0xC) = 0;
+    g_dma_packet_cursor_l00 = g_dma_packet_cursor_l00 + 16;
     *(int *)oldTail = 0x20000000;
-    *(char **)(oldTail + 4) = g_render_list_tail;
+    *(char **)(oldTail + 4) = g_dma_packet_cursor_l00;
     *(int *)(oldTail + 8) = 0;
     *(int *)(oldTail + 0xC) = 0;
 }

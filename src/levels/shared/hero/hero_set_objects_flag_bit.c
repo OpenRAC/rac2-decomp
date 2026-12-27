@@ -1,6 +1,9 @@
+#include "names.h"
 /* hero_set_objects_flag_bit in its own unit: the mode word is read through $gp, so the unit needs -G8
    (given by its name). */
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "globals/hero_moby_default.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,9 +13,9 @@
 
 /* Word, byte and pointer views of the resident hero state at the offsets read here. */
 
-extern u8 g_hero_moby_default[];
-extern TutorialProbeContext g_tutorial_probe_context;
-extern s32 g_game_l00_mode;
+extern HeroMobyDefault g_hero_moby_default;
+extern ScenePlaybackState g_scene_playback_state_l00;
+extern s32 g_current_game_mode_l00;
 
 /* Sets bit 0 of the halfword flags at +0x34 of the hero's main object, of the three objects of
    each of the seven hero slots (slot 0 is skipped when hero_is_action_allowed says so; in mode 2 a
@@ -24,7 +27,7 @@ extern s32 g_game_l00_mode;
 void hero_set_objects_flag_bit(void)
 {
     Hero *base;
-    u8 *guard;
+    HeroMobyDefault *guard;
     u8 *slot;
     Moby *obj;
     Moby *hero;
@@ -36,22 +39,22 @@ void hero_set_objects_flag_bit(void)
 
     hero = g_hero.own_moby;
     hero->flags |= 1;
-    guard = g_hero_moby_default;
+    guard = &g_hero_moby_default;
     for (i = 0; i < 7; i++) {
         base = &g_hero;
         if (i == 0 && hero_is_action_allowed())
             continue;
-        mode = g_game_l00_mode;
+        mode = g_current_game_mode_l00;
         if (mode == 2) {
             found = 0;
-            for (count = 0; count < g_tutorial_probe_context.count; count++) {
-                if (*(s16 *)(g_tutorial_probe_context.objects[count] + 0xAA) == 0)
+            for (count = 0; count < g_scene_playback_state_l00.count; count++) {
+                if (*(s16 *)((void *)g_scene_playback_state_l00.objects[count] + 0xAA) == 0)
                     found = 1;
             }
             if (found)
                 continue;
         }
-        if (mode == 6 && (*(s16 *)(guard + 0x20) == 0 || *(s16 *)(guard + 0x20) == 3)
+        if (mode == 6 && (guard->mode == 0 || guard->mode == 3)
             && (u32)(i - 1) < 2)
             continue;
         slot = (char *)(u8 *)base + i * 0x50;
@@ -70,7 +73,7 @@ void hero_set_objects_flag_bit(void)
     }
     if (g_hero.items[0].item_id == ITEM_WRENCH) {
         tail = g_hero.items[0].moby;
-        if (tail && g_game_l00_mode == GAME_MODE_PLAY && tail->state)
+        if (tail && g_current_game_mode_l00 == GAME_MODE_PLAY && tail->state)
             tail->flags &= ~0x41;
     }
 }

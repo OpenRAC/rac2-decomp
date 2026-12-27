@@ -2,7 +2,7 @@
 #define GLOBALS_TABORA_SCENE_H
 #include "common.h"
 
-/* The record of g_tabora_scene: TaboraScene struct. */
+/* The record of g_scene_playback_state_l08: TaboraScene struct. */
 typedef struct TaboraScene {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 phase;

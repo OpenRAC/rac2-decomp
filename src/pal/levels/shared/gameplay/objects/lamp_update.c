@@ -31,7 +31,7 @@ void lamp_update_pal(Moby *object)
         object->hit_slot=MOBY_NO_HIT; break;
     case 2:
         part_explode_object_into_pieces_pal(object,g_lamp_piece_vectors,g_lamp_piece_params_b,g_lamp_piece_params_c,65535,0,g_lamp_piece_color,0,65535,255,0);
-        zero.q=0; vec_local_offset_to_world((char *)object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);
+        zero.q=0; vec_local_offset_to_world(object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);
         acceleration.q=0; acceleration.f[2]=-PAL_SPEED(PER_SEC(5));
         part_l00_spawn_spark_burst_pal(object,&velocity,&acceleration,40,0,object->scale+object->scale,0.24000001f,1,5,1);
         DeleteMoby(object); break;

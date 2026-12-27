@@ -26,7 +26,7 @@ void pad_set_raw_input_value(unsigned int value)
 /* Counts a timer down by one and keeps it from going below zero. */
 void level_decrement_counter_clamped(void)
 {
-    int value = (int)((unsigned int)g_frame_countdown_value - 1u);
+    int value = (int)((unsigned int)g_frame_countdown_value - 1);
     g_frame_countdown_value = value;
     if (value < 0)
         g_frame_countdown_value = 0;
@@ -38,11 +38,11 @@ void level_set_global_setting_value(int value)
     ref_L01_00320B20_00 = value;
 }
 
-extern int g_game_l00_mode;
+extern int g_current_game_mode_l00;
 extern int g_previous_l00_game_mode;
-extern int g_requested_l00_game_mode;
-extern int g_pad_reset_flag_a __attribute__((sda));
-extern int g_pad_reset_flag_b __attribute__((sda));
+extern int g_requested_game_mode_l00;
+extern int g_game_mode_stack_depth_l00 __attribute__((sda));
+extern int g_requested_mode_done_flag_l00 __attribute__((sda));
 
 /* records the raw input in the absolute state block, parks a -2 marker beside it
    and clears the two small-data cells that follow.  The two identical stores are
@@ -50,11 +50,11 @@ extern int g_pad_reset_flag_b __attribute__((sda));
 /* Resets the input state with a new value. */
 void pad_reset_input_state(int value)
 {
-    g_game_l00_mode = value;
-    g_requested_l00_game_mode = -2;
+    g_current_game_mode_l00 = value;
+    g_requested_game_mode_l00 = -2;
     g_previous_l00_game_mode = value;
-    g_pad_reset_flag_a = 0;
-    g_pad_reset_flag_b = 0;
+    g_game_mode_stack_depth_l00 = 0;
+    g_requested_mode_done_flag_l00 = 0;
 }
 
 

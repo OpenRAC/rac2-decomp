@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
+#include "structs/level_chunks.h"
 #include "pvars/water_sheet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,17 +12,17 @@
 #include "structs/level_floors.h"
 
 extern float g_frame_delta_scale;
-extern LevelFloors g_level_l09_floors;
+extern LevelChunks g_level_chunks_l09;
 extern VecQuad g_water_sheet_prev_pos SDATA(D_L09_001B3100);
-extern Vec4 g_camera_l09_position[];
-extern u8 *g_dobbo_point_table;
+extern CameraSystem g_camera_l09;
+extern Cuboid *g_cuboids_l09;
 extern TexCoord g_water_layer_uv_offsets[] MACRO_ADDR;
 extern float g_water_sheet_uv_scales[] SDATA(D_L09_001AEC38);
 extern float g_water_sheet_u_speeds[] SDATA(D_L09_001AEC48);
 extern float g_water_sheet_v_speeds[] MACRO_ADDR;
 extern float g_water_sheet_z MACRO_ADDR;
 extern float g_water_sheet_base_z MACRO_ADDR;
-extern int g_frame_l09_counter;
+extern int g_level_frame_count_l09;
 
 extern void water_sheet_draw(void *);
 
@@ -33,7 +36,7 @@ void water_sheet_update(Moby *object)
     int found;
     int *scan;
 
-    if (g_level_l09_floors.floor != state->needed_limit)
+    if (g_level_chunks_l09.current != state->needed_limit)
         return;
     if (object->state == 0) {
         object->state = 1;
@@ -42,7 +45,7 @@ void water_sheet_update(Moby *object)
             g_water_layer_uv_offsets[i].u = 0.0f;
             g_water_layer_uv_offsets[i].v = 0.0f;
         }
-        qcopy(&g_water_sheet_prev_pos, (u8 *)g_camera_l09_position);
+        qcopy(&g_water_sheet_prev_pos, g_camera_l09.pos);
         g_water_sheet_base_z = state->base_height;
         return;
     }
@@ -64,14 +67,14 @@ void water_sheet_update(Moby *object)
         if (scan[i] == -1)
             continue;
         if (IsPointInCuboid(g_hero.motion.pos, scan[i])) {
-            g_water_sheet_base_z = *(float *)((g_dobbo_point_table + scan[i] * 128) + 0x38) + 0.15f;
+            g_water_sheet_base_z = g_cuboids_l09[scan[i]].position[2] + 0.15f;
             break;
         }
     }
     { g_hero.dive_lockout = 2; }
-    FastVecSub(delta, (u8 *)g_camera_l09_position, &g_water_sheet_prev_pos);
-    qcopy(&g_water_sheet_prev_pos, (u8 *)g_camera_l09_position);
-    if (!(state->lowest_camera_z < g_camera_l09_position[0].f[2]))
+    FastVecSub(delta, g_camera_l09.pos, &g_water_sheet_prev_pos);
+    qcopy(&g_water_sheet_prev_pos, g_camera_l09.pos);
+    if (!(state->lowest_camera_z < g_camera_l09.pos[2]))
         return;
 
     for (i = 0; i < 2; i++) {
@@ -96,7 +99,7 @@ void water_sheet_update(Moby *object)
             g_water_layer_uv_offsets[i].v += 1.0f;
     }
     g_water_sheet_z = g_water_sheet_base_z +
-        FastSin(IntToFloat(g_frame_l09_counter % 360) *
+        FastSin(IntToFloat(g_level_frame_count_l09 % 360) *
                      0.017444445f - 3.14f) * state->wave_height;
     for (i = 0; i < 2; i++) {
         g_water_layer_uv_offsets[i].u += g_water_sheet_u_speeds[i * 2] * g_frame_delta_scale;

@@ -14,7 +14,7 @@ extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, v
 extern void cancel_hero_item_animation_pal(void), start_equipped_item_animation_pal(void);
 typedef struct { float value[3]; } QuerySettings;
 extern QuerySettings g_fin_query_settings;
-extern char *SelectBestTargetInCone(void *, void *, int *, void *, int, int, float, float, float, float, float, int, void *);
+extern Moby *SelectBestTargetInCone(void *, void *, int *, void *, int, int, float, float, float, float, float, int, void *);
 extern char *part_l00_spawn_spinning_debris_pal(char *, char *);
 extern void ref_L00_00397E60_00(void *, void *);
 extern void bomb_glove_draw_projectile_pal(Moby *);
@@ -27,7 +27,7 @@ void UpdateAimedProjectileLauncher_pal(Moby *actor)
     QuerySettings settings;
     char direction[16];
     int found_count;
-    char *target;
+    Moby *target;
     int ready;
     moby_transform_joint_to_world(actor, 0, position);
     settings = g_fin_query_settings;
@@ -37,7 +37,7 @@ void UpdateAimedProjectileLauncher_pal(Moby *actor)
     ready = 1;
     state->unk_24 = coll_trace_projectile_to_impact_pal(position, direction, state, state->unk_10, actor, 0, 0, 0.0044f);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-        if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) ready = 0;
+        if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) ready = 0;
     }
     else g_hero.weapon_cooldown = 33;
     switch (actor->state) {
@@ -55,14 +55,14 @@ void UpdateAimedProjectileLauncher_pal(Moby *actor)
         if (g_pad_state.pressed & g_hero.items[0].button_mask) PlayMobySound(2, 0, actor);
         break;
     case 2:
-        if (!fast_dec_word_timer((int *)&state->timer)) break;
+        if (!fast_dec_word_timer(&state->timer)) break;
         *(char **)(part_l00_spawn_spinning_debris_pal(position, direction) + 0xB8) = actor;
         cancel_hero_item_animation_pal();
         actor->state = 3;
         state->timer = 8;
         break;
     case 3:
-        if (fast_dec_word_timer((int *)&state->timer)) actor->state = 1;
+        if (fast_dec_word_timer(&state->timer)) actor->state = 1;
         break;
     }
     ref_L00_00397E60_00(bomb_glove_draw_projectile_pal, actor);
@@ -70,7 +70,6 @@ void UpdateAimedProjectileLauncher_pal(Moby *actor)
 
 extern void part_draw_spinning_billboard_pair_pal(float scale, ThrowTarget *target,
                                     float *vector, int mode);
-extern void bomb_glove_draw_projectile(Moby *);
 
 void bomb_glove_draw_projectile_pal(Moby *owner)
 {

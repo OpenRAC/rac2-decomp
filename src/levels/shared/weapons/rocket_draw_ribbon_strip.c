@@ -8,12 +8,10 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "structs/world_quad.h"
-typedef struct { u8 pad[0x70]; long f70,f78,f80,f88; } QuadPacket;
-typedef union { QuadPacket raw; WorldQuad view; } StripPacket;
 /* Draws the trail strip along the owner table path, fading the alpha near the end of its life. */
 void rocket_draw_ribbon_strip(void *self,int color,int alpha)
 {
-    StripPacket packet;
+    WorldQuad packet;
     VecQuad direction,side;
     Moby *object=self;
     GuidedRocketVars *state=object->pvars;
@@ -24,29 +22,29 @@ void rocket_draw_ribbon_strip(void *self,int color,int alpha)
     if(!table) { effect_slot_free(state->effect_slot); DeleteMoby(object); return; }
     if(state->trail_length<3) return;
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
-    gfx_init_quad_packet_state(&packet.raw,11,1,128);
-    packet.view.uv[0][0]=0; packet.view.uv[0][1]=0;
-    packet.view.uv[1][0]=0; packet.view.uv[1][1]=1;
-    packet.view.uv[2][0]=0.5f; packet.view.uv[2][1]=0;
-    packet.view.uv[3][0]=0.5f; packet.view.uv[3][1]=1;
+    gfx_init_quad_packet_state(packet.corners[0],11,1,128);
+    packet.uv[0][0]=0; packet.uv[0][1]=0;
+    packet.uv[1][0]=0; packet.uv[1][1]=1;
+    packet.uv[2][0]=0.5f; packet.uv[2][1]=0;
+    packet.uv[3][0]=0.5f; packet.uv[3][1]=1;
     if(state->timer>280) {
         fraction=IntToFloat(300-state->timer); fraction/=IntToFloat(20);
         alpha=FloatToInt(IntToFloat(alpha)*fraction);
     }
-    packet.view.colors[3]=color|alpha<<24; packet.view.colors[2]=color|alpha<<24; packet.view.colors[1]=color|alpha<<24; packet.view.colors[0]=color|alpha<<24;
+    packet.colors[3]=color|alpha<<24; packet.colors[2]=color|alpha<<24; packet.colors[1]=color|alpha<<24; packet.colors[0]=color|alpha<<24;
     width=0.5f; if(!((int)state->bounces_left)) width=0.25f;
     FastVecSub(&direction,object->position,table[state->trail_index]);
     FastVecCross(&side,&direction,object->rot_rows[2]); vec_scale_to_length(&side,&side,width);
-    FastVecAdd(packet.view.corners,object->position,&side); FastVecSub(packet.view.corners[1],object->position,&side);
+    FastVecAdd(packet.corners,object->position,&side); FastVecSub(packet.corners[1],object->position,&side);
     uvStep=0.5f/IntToFloat(state->trail_length-2);
     for(index=0;index<state->trail_length;index++) {
         if(index>0) FastVecSub(&direction,&table[state->trail_index][index-1],table[state->trail_index]+index);
         FastVecCross(&side,&direction,object->rot_rows[2]); vec_scale_to_length(&side,&side,width);
-        FastVecAdd(packet.view.corners[2],table[state->trail_index]+index,&side);
-        FastVecSub(packet.view.corners[3],table[state->trail_index]+index,&side);
+        FastVecAdd(packet.corners[2],table[state->trail_index]+index,&side);
+        FastVecSub(packet.corners[3],table[state->trail_index]+index,&side);
         draw_world_quad(&packet,0,0);
-        vec_copy(packet.view.corners[0], packet.view.corners[2]); vec_copy(packet.view.corners[1], packet.view.corners[3]);
-        packet.view.uv[0][0]=packet.view.uv[2][0]; packet.view.uv[1][0]=packet.view.uv[3][0];
-        packet.view.uv[2][0]+=uvStep; packet.view.uv[3][0]+=uvStep;
+        vec_copy(packet.corners[0], packet.corners[2]); vec_copy(packet.corners[1], packet.corners[3]);
+        packet.uv[0][0]=packet.uv[2][0]; packet.uv[1][0]=packet.uv[3][0];
+        packet.uv[2][0]+=uvStep; packet.uv[3][0]+=uvStep;
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/brawler_legs.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -9,11 +10,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern char g_brawler_target_position[] SDATA(D_L02_001B03F0);
-extern char *g_moby_l02_pool;
+extern char *g_moby_pool_start_l02;
 extern void func_PAL_002A0F68(void *);
 #define PRIVATE (*(char **)(actor + 0x68))
 #define ATTACHMENT (*(char **)(PRIVATE + 0x260))
-#define CHILD (g_moby_l02_pool + *(int *)(PRIVATE + 0x244) * 0x100)
+#define CHILD (D_L02_001B359C + *(int *)(PRIVATE + 0x244) * 0x100)
 typedef struct { char pad[0x34]; unsigned short flags; char pad36[0xC2]; float heading; } ActorFlags;
 
 /* Reinitializes an actor and its child, attaching the three active effect slots. */
@@ -31,7 +32,7 @@ void ReinitializeActorAndChild_pal(char *actor, int alternate) {
     ((Moby *)actor)->unk_7F = 0;
     state->info.morph = 1;
     qcopy(((Moby *)actor)->position, g_brawler_target_position);
-    *(char **)(PRIVATE + 0x260) = CreateMoby(0xA4C);
+    *(char **)(PRIVATE + 0x260) = CreateMoby(MOBY_CLASS_ROTATING_BOUNCING_EFFECT);
     if (ATTACHMENT != 0) {
         *(unsigned char *)(ATTACHMENT + 0x30) = ((Moby *)actor)->update_dist;
         *(unsigned short *)(ATTACHMENT + 0x32) = (unsigned short)((Moby *)actor)->draw_dist;

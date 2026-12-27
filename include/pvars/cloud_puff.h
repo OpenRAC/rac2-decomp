@@ -13,7 +13,7 @@ typedef struct CloudPuffVars {
     /* 0x180 */ TargetInfo info;
     /* 0x1B0 */ HitReaction reaction;
     /* 0x260 */ u8 pad_260[0x4];
-    /* 0x264 */ s32 unk_264;
+    /* 0x264 */ s32 is_active;
     /* 0x268 */ s32 sound;
     /* 0x26C */ u8 pad_26C[0x4];
 } CloudPuffVars;

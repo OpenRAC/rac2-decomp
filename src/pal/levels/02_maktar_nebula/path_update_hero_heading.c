@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/camera.h"
@@ -7,29 +9,27 @@
 #include "pvars/maktar_path_follower.h"
 #include "structs/moby.h"
 
-extern char g_camera_l02_position;
-extern char *g_route_polygons[];
+extern CameraSystem g_camera_l02;
+extern LevelPath *g_paths_l02[];
 extern float g_path_heading_easing_scale __attribute__((sda));
-extern char *g_route_polygons[];
-extern char *g_route_polygons[];
 
-/* Updates the heading (float at +0x38 of the actor's state) from the path g_route_polygons[*state]:
+/* Updates the heading (float at +0x38 of the actor's state) from the path g_paths_l02[*state]:
    its first word is the point count and its 16-byte points start at +0x10. The segment runs from
    point i (the index at +0x30, one back when it is the last point) to point j (i plus the
    lookahead at +0x3C, at most the last point). The segment's angle (fast_arc_tan) minus the
    angle of the hero's direction vector (floats at +0x160 of its state, the pointer at +0x70 of the
-   object at g_camera_l02_position + 0x50) turned by pi, wrapped by FastAddRotations and fast_subtract_rotations, clears
+   object at g_camera_eye_l02 + 0x50) turned by pi, wrapped by FastAddRotations and fast_subtract_rotations, clears
    the heading when it is under about a tenth of a degree; otherwise math_approach_target_with_braking eases the
    heading towards it, weighted by the progress (+0x34, minus 6, over 8, at least 0). The heading
    is then copied into the hero's state at +0x1D4, +0x1DC gets 1.0 and, from a progress of 0.9, the
    two shared calls run. Nothing happens while the hero's halfword at +0x86 is not 0. */
 void path_update_hero_heading_pal(Moby *moby) {
-    char *hero = *(char **)(&g_camera_l02_position + 0x50);
+    Camera *hero = g_camera_l02.current;
     MaktarPathFollowerVars *state;
     char *hero_state;
     char *cam_state;
     float *hero_dir;
-    char *path;
+    LevelPath *path;
     float scale;
     float path_angle;
     float hero_angle;
@@ -38,17 +38,17 @@ void path_update_hero_heading_pal(Moby *moby) {
     int from_index;
     int to_index;
 
-    if (*(short *)(hero + 0x86) != 0)
+    if (hero->id != 0)
         return;
     state = moby->pvars;
-    hero_state = *(char **)(hero + 0x70);
+    hero_state = hero->state_buf;
     cam_state = hero_state + 0x1C0;
     hero_dir = (float *)(hero_state + 0x160);
-    path = g_route_polygons[state->path];
+    path = g_paths_l02[state->path];
     scale = (*(f32 *)&state->unk_034 - 6.0f) * 0.125f;
     if (scale < 0.0f)
         scale = 0.0f;
-    last = *(int *)path - 1;
+    last = path->count - 1;
     from_index = state->from_index;
     if (from_index == last)
         from_index--;
@@ -56,8 +56,8 @@ void path_update_hero_heading_pal(Moby *moby) {
     if (to_index > last)
         to_index = last;
     {
-        char *from_point = path + from_index * 16;
-        char *to_point = path + to_index * 16;
+        char *from_point = (char *)((u8 *)path + (from_index) * 16);
+        char *to_point = (char *)((u8 *)path + (to_index) * 16);
 
         path_angle = fast_arc_tan(*(float *)(to_point + 0x10) - *(float *)(from_point + 0x10),
                            *(float *)(to_point + 0x14) - *(float *)(from_point + 0x14));

@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -20,10 +23,6 @@ typedef struct DrawMobyLinkQuadsVars {
     /* 0x00 */ u8 pad_00[0x4A];
     /* 0x4A */ s16 unk_4A;
 } DrawMobyLinkQuadsVars;
-
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
 
 /* The 16-byte value of SpawnProjectile's vectors, the projectile's own variables and the game's
  * collision result. */
@@ -119,7 +118,7 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = ref_L00_003A98E8_0.moby;
             if (hit == 0
-                || (hit->oclass != 0xC87 && hit->oclass != 0xECC)) {
+                || (hit->oclass != MOBY_CLASS_DECAYING_ENEMY && hit->oclass != 0xECC)) {
                 qcopy(moby->position, &ref_L00_003A98E8_0.point);
                 reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
                 vec_scale_to_length(step, step, PER_SEC(2));
@@ -157,7 +156,7 @@ void vec_steer_toward_target(char *position, char *direction, Moby *target)
                 float amount;
 
                 gravity_get_up_direction(position, forward, 1);
-                amount = *(float *)(moby_get_target_info(target) + 0x10);
+                amount = moby_get_target_info(target)->aim_height;
                 FastVecScale(offset, forward, amount);
                 FastVecAdd(aimed, target->position, offset);
                 amount = FastVecLength(direction);
@@ -167,8 +166,8 @@ void vec_steer_toward_target(char *position, char *direction, Moby *target)
     }
 }
 
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
-extern char g_default_vector[] __attribute__((section(".sdata")));
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
+extern Vec4 g_zero_vector_l00 __attribute__((section(".sdata")));
 /* Sprays a few sparks from a point when a seeker shot hits. */
 void seeker_spawn_impact_sparks(void *unused, void *position)
 {
@@ -178,7 +177,7 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
     for (i=1; i>=0; i--) {
         int n=math_random_int_below(16);
         sign=math_random_int_below(2);
-        particle=SpawnSpinningSparkParticle(position, 0.04f, 1.0f, 0.9f, sign ? -n : n, g_default_vector, 50000.0f, 0x7f204080, 1);
+        particle=SpawnSpinningSparkParticle(position, 0.04f, 1.0f, 0.9f, sign ? -n : n, &g_zero_vector_l00, 50000.0f, 0x7f204080, 1);
         payload=particle->data;
         if(particle) {
             particle->timer=10;
@@ -191,7 +190,7 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
     { int n=16;
     int j;
     for(j=0;j<2;j++) {
-        particle=SpawnSpinningSparkParticle(position, 0.02f, 1.0f, 0.97f, n, g_default_vector, 15000.0f, 0x7fffffff, 1);
+        particle=SpawnSpinningSparkParticle(position, 0.02f, 1.0f, 0.97f, n, &g_zero_vector_l00, 15000.0f, 0x7fffffff, 1);
         n=-n;
         payload=particle->data;
         if(particle) {
@@ -238,8 +237,8 @@ void DrawMobyLinkQuads(Moby *moby)
             FastVecCross(right, right, diff);
             vec_scale_to_length(right, right, 0.1f);
             q.tex0 = GetEffectTextureDescriptor(14);
-            q.tex1 = 0xFF9000000260L;
-            q.alpha = 0x8000000048L;
+            q.tex1 = GS_TEX1_SMOOTH;
+            q.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
             q.clamp = GS_CLAMP_REPEAT;
             q.colors[3] = 0x80243278;
             q.colors[2] = 0x80243278;
@@ -263,9 +262,9 @@ void DrawMobyLinkQuads(Moby *moby)
 }
 
 typedef float ArcVector[4] __attribute__((aligned(16)));
-extern int g_game_l00_mode MACRO_ADDR;
-extern CollisionHit g_collision_result;
-extern float g_camera_l00_position[];
+extern int g_current_game_mode_l00 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l00;
+extern CameraSystem g_camera_l00;
 extern void gfx_draw_spinning_quad_pair(void *);
 
 /* Steps a thrown object's arc until it lands and records the impact point;
@@ -282,7 +281,7 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
 
     if (g_hero.state.current == HERO_STATE_STAND_STILL)
         return 0;
-    if (g_game_l00_mode != GAME_MODE_PLAY)
+    if (g_current_game_mode_l00 != GAME_MODE_PLAY)
         return 0;
     qcopy(previous, object->position);
     if (object->state == 1) {
@@ -315,8 +314,8 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
         vec_copy(probe, moby->position);
         probe[2] = position[2];
         if (CollLine(probe, position, 0x10, moby, 0) != 0) {
-            if (GetCollHitMaterial() != 0 && g_collision_result.surface > 0) {
-                qcopy(motion + 0x10, g_collision_result.point.f);
+            if (GetCollHitMaterial() != 0 && g_collision_hit_l00.surface > 0) {
+                qcopy(motion + 0x10, g_collision_hit_l00.point.f);
             }
         }
     }
@@ -331,26 +330,26 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
             continue;
         if (GetCollHitMaterial() == 0 && 0.0f < velocity[2])
             continue;
-        if (g_collision_result.surface > 0) {
-            qcopy(motion + 0x10, g_collision_result.point.f);
+        if (g_collision_hit_l00.surface > 0) {
+            qcopy(motion + 0x10, g_collision_hit_l00.point.f);
             break;
         }
     }
     if (timer != 0) {
         if (mode == 0) {
-            if ((char *)g_collision_result.moby == 0)
+            if ((char *)g_collision_hit_l00.moby == 0)
                 return 0;
-            if (moby_get_ride((char *)g_collision_result.moby) == 0)
+            if (moby_get_ride(g_collision_hit_l00.moby) == 0)
                 return 0;
         }
-        if (mode != 2 || (char *)g_collision_result.moby == 0 || moby_get_ride((char *)g_collision_result.moby) == 0) {
+        if (mode != 2 || (char *)g_collision_hit_l00.moby == 0 || moby_get_ride(g_collision_hit_l00.moby) == 0) {
             gfx_add_draw_callback_first(gfx_draw_spinning_quad_pair, object);
         }
         {
-            float *camera = g_camera_l00_position;
+            float *camera = g_camera_l00.pos;
             char *impact = motion + 0x10;
 
-            vec_copy(motion + 0x20, g_collision_result.normal.f);
+            vec_copy(motion + 0x20, g_collision_hit_l00.normal.f);
             FastVecSub(previous, impact, camera);
             FastVecScale(previous, previous, 0.95f);
             FastVecAdd(impact, previous, camera);

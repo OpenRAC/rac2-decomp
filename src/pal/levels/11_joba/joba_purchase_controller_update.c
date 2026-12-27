@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -20,11 +21,11 @@ typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
 extern u8 g_inventory_have_flags, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
-extern u8 g_request_l11_queue[];
-extern ArenaCameraEntry *g_arena_camera_table[] MACRO_ADDR;
-extern WeaponRow g_weapon_l11_table[];
+extern RequestQueue g_request_queue_l11;
+extern ArenaCameraEntry *g_cuboids_l11[] MACRO_ADDR;
+extern WeaponRow g_weapon_table_l11[];
 extern int g_level_state_flags[] __attribute__((sda));
-extern int g_arena_state[] MACRO_ADDR;
+extern int g_current_game_mode_l11[] MACRO_ADDR;
 extern void moby_reset_matching_effects_alt(u8 *);
 extern void hero_reset_position_and_direction_pal(float *, float *, int, int);
 extern void value_set_entry_by_index_pal(int, int);
@@ -45,58 +46,58 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         if (g_inventory_have_flags) { DeleteMoby(moby); return; }
         if (g_object_state_flags_d & 0x800) moby_set_state(moby, 2, -1);
         else moby_set_state(moby, 1, -1);
-        moby_reset_vars_defaults((char *)moby);
+        moby_reset_vars_defaults(moby);
         break;
     case 1:
-        if (IsPointInCuboid((char *)g_hero.motion.pos, *(int *)(vars + 0x120)) && req_push_queue(g_request_l11_queue, 0x6B)) {
+        if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 0x120)) && req_push_queue(&g_request_queue_l11, 0x6B)) {
             level_apply_index_for_key((int)moby);
-            req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
+            req_launch_queued((BarlowUtilityQueueView *)&g_request_queue_l11);
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
         g_level_state_flags[2] = 1;
-        if (g_arena_state[0] == 2) {
+        if (g_current_game_mode_l11[0] == 2) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             ArenaCameraEntry *record;
             g_level_state_flags[2] = 0;
-            record = (ArenaCameraEntry *)((u32)g_arena_camera_table[0] + *(int *)(vars + 0x120) * sizeof(ArenaCameraEntry));
+            record = (ArenaCameraEntry *)((u32)g_cuboids_l11[0] + *(int *)(vars + 0x120) * sizeof(ArenaCameraEntry));
             hero_reset_position_and_direction_pal(record->position, record->rotation, 0, 1);
             moby->in_view = 1;
             *(u16 *)((char *)moby + 0x34) &= 0xFFFE;
-            if (g_player_bolts < (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price) moby_set_state(moby, 3, -1);
+            if (g_player_bolts < (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price) moby_set_state(moby, 3, -1);
             else moby_set_state(moby, 4, -1);
         }
         break;
     case 3:
-        if ((&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price < g_player_bolts) {
+        if ((&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price < g_player_bolts) {
             moby_set_state(moby, 4, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x130E, (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
+            text_print_localized_formatted(0x130E, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key((int)moby);
         }
         break;
     case 4:
-        if (g_player_bolts < (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price) {
+        if (g_player_bolts < (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price) {
             module_call_table_handler(150);
             moby_set_state(moby, 3, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x130D, (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
+            text_print_localized_formatted(0x130D, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key((int)moby);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l11_queue, 0x6C)) {
-                req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l11, 0x6C)) {
+                req_launch_queued((BarlowUtilityQueueView *)&g_request_queue_l11);
                 moby_set_state(moby, 5, -1);
             }
         }
         break;
     case 5:
         g_level_state_flags[2] = 1;
-        if (g_arena_state[0] == 2) {
+        if (g_current_game_mode_l11[0] == 2) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
@@ -106,13 +107,13 @@ void joba_purchase_controller_update_pal(Moby *moby) {
             moby->flags &= 0xFFFE;
             if (moby->group != 0xFF) moby_set_byte_on_group(moby->group, 1);
             if (!g_inventory_have_flags) {
-                g_player_bolts = g_player_bolts - (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
+                g_player_bolts = g_player_bolts - (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
                 module_call_table_handler(150);
                 help_unlock_entry(8);
             }
             record_index = *(int *)(vars + 0x124);
             if (record_index != -1) {
-                ArenaCameraEntry *record = (ArenaCameraEntry *)((u32)g_arena_camera_table[0] + record_index * sizeof(ArenaCameraEntry));
+                ArenaCameraEntry *record = (ArenaCameraEntry *)((u32)g_cuboids_l11[0] + record_index * sizeof(ArenaCameraEntry));
                 hero_reset_position_and_direction_pal(record->position, record->rotation, 0, 1);
             }
             value_set_entry_by_index_pal(0x1230, -1);
@@ -172,7 +173,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         *(float *)(vars + 0xE8) = yaw * 0.4f;
     }
     if (g_cheats) *(float *)(vars + 0x70) = 2.75f;
-    joint_turn_update((char *)moby, vars, (char *)0, rate * 1.44f, blend * 1.44f);
-    joint_turn_update((char *)moby, vars + 0x80, (char *)1, rate * 1.44f, blend * 1.44f);
+    joint_turn_update(moby, vars, 0, rate * 1.44f, blend * 1.44f);
+    joint_turn_update(moby, vars + 0x80, 1, rate * 1.44f, blend * 1.44f);
     return;
 }

@@ -11,7 +11,7 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 extern unsigned char g_beam_weapon_index;
-extern CollisionHit g_collision_result;
+extern CollisionHit g_collision_hit_l00;
 extern void ApplyAreaHitOrEmitParticles_pal(char *,char *);
 extern int weapon_start_health_drain_pal(char *,int,int);
 
@@ -19,7 +19,7 @@ extern int weapon_start_health_drain_pal(char *,int,int);
 int vaporizer_bolt_test_hit_pal(Moby *object,char *source)
 {
     unsigned int settingsIndex = g_beam_weapon_index;
-    WeaponRow *settings = (WeaponRow *)&g_weapon_l00_table[settingsIndex].is_weapon;
+    WeaponRow *settings = (WeaponRow *)&g_weapon_table_l00[settingsIndex].is_weapon;
     HitInfo request;
     VecQuad position;
     VaporizerBoltVars *state = object->pvars;
@@ -36,7 +36,7 @@ int vaporizer_bolt_test_hit_pal(Moby *object,char *source)
     if (state->mode == 1) qcopy(&position,state->last_position);
     else qcopy(&position,object->position);
     if (CollLine(source,&position,0,g_hero.moby,&request) != 0) {
-        char *hitPosition = g_collision_result.point.i;
+        char *hitPosition = g_collision_hit_l00.point.i;
         CollisionHit *result;
         ApplyAreaHitOrEmitParticles_pal(object,hitPosition);
         result = (CollisionHit *)(hitPosition - 0x20);

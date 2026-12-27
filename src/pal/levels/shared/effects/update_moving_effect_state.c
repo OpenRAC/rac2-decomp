@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hit_info.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -11,7 +12,6 @@ extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 extern void moby_get_facing_direction(void *object, void *destination);
 
 #include "structs/weapon_row.h"
-#include "structs/moby.h"
 #include "enums/item_id.h"
 typedef struct {
     char pad00[0x34];
@@ -28,7 +28,7 @@ extern int g_effect_moby_count __attribute__((sda));
 extern char *spark_move_projectile_pal(Moby *);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern int StartAttachedEffect_pal(void *, int, int);
-extern char *SelectBestTargetInCone(void *, float, void *, float, float, float, void *,
+extern Moby *SelectBestTargetInCone(void *, float, void *, float, float, float, void *,
                           void *, int, int, float, int, void *);
 extern int pair_is_owner_key_free(void *, void *);
 extern void spark_spawn_orbiting_record_pal(void *, void *, int);
@@ -68,7 +68,7 @@ void update_l00_moving_effect_state_pal(Moby *self)
             qcopy(vector, state);
             vec_scale_to_length(vector, vector, 0.040000003f);
             material = g_item_slot_to_record[ITEM_PLASMA_COIL];
-            entry = (WeaponRow *)&g_weapon_l00_table[material].is_weapon;
+            entry = (WeaponRow *)&g_weapon_table_l00[material].is_weapon;
             scale = entry->damage;
             make_hit_descriptor(&packet, self, 0x210000, scale, vector);
             packet.kind = 1;

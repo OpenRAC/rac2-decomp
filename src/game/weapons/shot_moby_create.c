@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/target_seeking_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -23,7 +24,7 @@ char *shot_moby_create(void *position, void *direction,
 
     if (g_shot_moby_count < 17)
         return 0;
-    object = CreateMoby(0xA82);
+    object = CreateMoby(MOBY_CLASS_TARGET_SEEKING_PROJECTILE);
     if (object != 0) {
         data = object->pvars;
         vec_copy(object->position, position);

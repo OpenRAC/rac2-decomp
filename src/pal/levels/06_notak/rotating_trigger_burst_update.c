@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -30,7 +31,7 @@ void rotating_trigger_burst_update_pal(Moby *moby)
         effect_slot = moby_get_hit(moby, 0x4010000, 0);
         if (effect_slot != 0) {
             hit_moby = effect_slot->source;
-            if (hit_moby != 0 && hit_moby->oclass == 0x12C4) {
+            if (hit_moby != 0 && hit_moby->oclass == MOBY_CLASS_BREAKABLE_MACHINE) {
                 vars->state_id = state;
             }
             moby_set_state(moby, 2, -1);
@@ -45,8 +46,8 @@ void rotating_trigger_burst_update_pal(Moby *moby)
             impulse[0] = PAL_SPEED(PER_SEC(10));
         }
         matrix_mul_vec3(impulse, impulse, moby->rot_rows);
-        part_spawn_masked_debris_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-        PlayMobySound(0, 0, (char *)moby);
+        part_spawn_masked_debris_pal(moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+        PlayMobySound(0, 0, moby);
         DeleteMoby(moby);
         break;
     }

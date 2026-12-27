@@ -10,22 +10,6 @@
 #include "pvars/tumbling_fighter.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct UpdateTumbleAndFireStatesVars {
-    /* 0x00 */ u8 pad_00[0x34];
-    /* 0x34 */ u8 strength;
-    /* 0x35 */ u8 pad_35[0x1B];
-    /* 0x50 */ f32 unk_50[4];
-    /* 0x60 */ u8 pad_60[0x240];
-    /* 0x2A0 */ f32 unk_2A0[4];
-    /* 0x2B0 */ f32 unk_2B0;
-    /* 0x2B4 */ f32 unk_2B4;
-    /* 0x2B8 */ f32 unk_2B8;
-    /* 0x2BC */ u8 pad_2BC[0x14];
-    /* 0x2D0 */ s32 fire_timer;
-    /* 0x2D4 */ f32 unk_2D4;
-    /* 0x2D8 */ u8 pad_2D8[0xC];
-    /* 0x2E4 */ s32 unk_2E4;
-} UpdateTumbleAndFireStatesVars;
 
 extern void drone_setup_and_hits(char *);
 extern void drone_count_frames_draw_glow(char *);
@@ -71,8 +55,8 @@ void UpdateTumbleAndFireStates(Moby *object)
             frames = projectile_compute_flight_time(height,
                 *(float *)((arena_get_center_point(object->parent)) + 8),
                 state->unk_2A0[2], state->unk_2A0[3]);
-            *(float *)((char *)((u8 *)state) + 0x2B0) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
-            *(float *)((char *)((u8 *)state) + 0x2B4) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
+            *(float *)((char *)(state) + 0x2B0) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
+            *(float *)((char *)(state) + 0x2B4) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
             state->unk_2B8 = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * (2 * PI) / frames;
         }
         height = object->position[2];

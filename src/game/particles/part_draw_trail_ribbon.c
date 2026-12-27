@@ -50,7 +50,7 @@ void part_draw_trail_ribbon(Vec4 *points, int point_count, Vec4 *positions, Vec4
     translation = &matrix[3];
     for (i = 0; i < (point_count >> 1); i++) {
         quads[i].tex0 = GetEffectTextureDescriptor(g_trail_texture_id);
-        quads[i].tex1 = 0xFF9000000260UL; /* bilinear filtering */
+        quads[i].tex1 = GS_TEX1_SMOOTH; /* bilinear filtering */
         quads[i].clamp = GS_CLAMP_EDGE; /* the texture does not repeat */
         quads[i].alpha = ((long)g_trail_flags_a << 2) | ((long)g_trail_flags_b << 6) | 0x8000000000UL;
         quads[i].colors[0] = color;

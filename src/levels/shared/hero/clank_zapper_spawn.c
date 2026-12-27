@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -32,7 +33,7 @@ Moby *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
     f32 offset[4] __attribute__((aligned(16)));
     Moby *moby;
     Vars *vars;
-    Link *link;
+    TargetInfo *link;
     int i;
 
     moby = CreateMoby(MOBY_CLASS_CLANK_ZAPPER);
@@ -51,7 +52,7 @@ Moby *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
             link = moby_get_target_info(parent);
             if (link != 0) {
                 gravity_get_up_direction(parent + 4, offset, 1);
-                FastVecScale(offset, offset, link->f10);
+                FastVecScale(offset, offset, link->aim_height);
                 FastVecAdd(parent_pos, parent_pos, offset);
             }
         }
@@ -63,7 +64,7 @@ Moby *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
         if (parent != 0) {
             link = moby_get_target_info(parent);
             if (link != 0)
-                link->flags |= 0x80;
+                *(u16 *)&link->unk_1E |= 0x80;
         }
         moby->rot[0] = math_random_angle();
         moby->rot[1] = math_random_angle();

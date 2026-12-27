@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +15,7 @@ typedef struct DrawBeamSegmentsOrRibbonsVars {
     /* 0x1C */ s32 unk_1C;
 } DrawBeamSegmentsOrRibbonsVars;
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern char g_lightning_strand_points[];
 extern float g_clank_zapper_cone_angle __attribute__((sda));
 extern float g_clank_zapper_normal_length __attribute__((sda));
@@ -60,7 +61,7 @@ void DrawBeamSegmentsOrRibbons(Moby *object)
             buffer.uv[6] = 1.0f;
             buffer.uv[7] = 1.0f;
             FastVecSub(delta, start, end);
-            FastVecSub(camera, position, g_camera_l00_position);
+            FastVecSub(camera, position, g_camera_l00.pos);
             FastVecCross(normal, camera, delta);
             vec_scale_to_length(normal, normal, g_clank_zapper_normal_length);
             FastVecAdd(packet, start, normal);
@@ -70,7 +71,7 @@ void DrawBeamSegmentsOrRibbons(Moby *object)
             draw_world_quad(packet, 0, 0);
             draw_world_quad(packet, 0, 0);
             FastVecSub(delta, start, third);
-            FastVecSub(camera, position, g_camera_l00_position);
+            FastVecSub(camera, position, g_camera_l00.pos);
             FastVecCross(normal, camera, delta);
             vec_scale_to_length(normal, normal, g_clank_zapper_normal_length);
             FastVecAdd(packet, start, normal);

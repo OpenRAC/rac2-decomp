@@ -21,10 +21,10 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_collectible_angle_state_a[] MACRO_ADDR;
 extern u8 g_collectible_angle_state_b[] MACRO_ADDR;
 extern u8 g_moby_nibble_table[];
-extern u8 *g_moby_list_start MACRO_ADDR;
+extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
 
 #define OBJECT_COUNTERS(o) \
-    ((u8 *)g_moby_nibble_table)[((s16)*(u16 *)((o) + 0xB2) >> 1) + (g_current_map_index << 10)]
+    (g_moby_nibble_table)[((s16)*(u16 *)((o) + 0xB2) >> 1) + (g_current_map_index << 10)]
 #define INCREMENT_OBJECT_COUNTER(o) { \
     if (*(u16 *)((o) + 0xB2) & 1) { \
         if (((OBJECT_COUNTERS(o) >> 4) & 7) != 7) OBJECT_COUNTERS(o) += 16; \
@@ -66,7 +66,7 @@ update:
     if (vec_distance_xy(((Moby *)moby)->position, g_hero.motion.pos) < 1.5f) {
         value_set_entry_by_index_pal(0x1246, 0x1A1);
         help_unlock_entry(0x10);
-        moby_set_flag_bit(g_moby_list_start + (vars->linked_moby << 8), 1);
+        moby_set_flag_bit(&g_moby_pool_start_l12[vars->linked_moby], 1);
         moby_handle_request_slot_state(0x10);
         INCREMENT_OBJECT_COUNTER(((u8 *)moby));
         DeleteMoby(moby);

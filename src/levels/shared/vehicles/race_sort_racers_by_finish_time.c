@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -8,8 +10,8 @@
 #include "game/render.h"
 #include "globals/racer_trail_entry.h"
 
-extern u8 *g_moby_l04_pool;
-extern u8 *g_route_path_table[];
+extern Moby *g_moby_pool_start_l04;
+extern LevelPath *g_paths_l04[];
 extern int g_current_lap[] __attribute__((sda));
 extern int g_race_time_ticks[] __attribute__((sda));
 
@@ -19,8 +21,9 @@ void race_sort_racers_by_finish_time(Moby *player) {
     u8 *racers[24], **next_racer;
     HoverbikeRacerVars *vars = player->pvars;
     Moby *racer;
-    u8 *racer_vars, *route;
-    int *racer_slot = (int *)vars->slots_1E4;
+    u8 *racer_vars;
+    LevelPath *route;
+    int *racer_slot = vars->slots_1E4;
     int i, j, racer_count = 1, finish_a, finish_b, slots_left;
     float length, distance;
 
@@ -29,13 +32,13 @@ void race_sort_racers_by_finish_time(Moby *player) {
     racers[0] = player;
     for (slots_left = 19; slots_left >= 0; slots_left--, racer_slot++) {
         if (*racer_slot != -1) {
-            racer = g_moby_l04_pool + (*racer_slot << 8);
+            racer = &g_moby_pool_start_l04[*racer_slot];
             racer_vars = racer->pvars;
             *next_racer++ = racer;
             racer_count++;
             if (*(int *)(racer_vars + 0x1A0) == 0) {
-                route = g_route_path_table[vars->primary];
-                length = (float)*(int *)route * *(float *)(route + 0x1C);
+                route = g_paths_l04[vars->primary];
+                length = (float)route->count * route->points[0].w;
                 distance = length - *(float *)(racer_vars + 0x11C) +
                            length * (float)(g_current_lap[0] - *(int *)(racer_vars + 0x160));
                 if (distance <= 0.0f) {
@@ -57,18 +60,18 @@ void race_sort_racers_by_finish_time(Moby *player) {
                 finish_b = 0;
                 {
                     Moby *racer = racers[j];
-                    if (racer->oclass == 0xBBC /* moby class 3004 */) {
+                    if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
                         finish_a = g_race_time_ticks[0];
                     } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
-                        finish_a = *(int *)(((u8 *)racer->pvars) + 0x1A0);
+                        finish_a = *(int *)((racer->pvars) + 0x1A0);
                     }
                 }
                 {
                     Moby *racer = racers[j + 1];
-                    if (racer->oclass == 0xBBC /* moby class 3004 */) {
+                    if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
                         finish_b = g_race_time_ticks[0];
                     } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
-                        finish_b = *(int *)(((u8 *)racer->pvars) + 0x1A0);
+                        finish_b = *(int *)((racer->pvars) + 0x1A0);
                     }
                 }
                 if (finish_b < finish_a) {
@@ -84,7 +87,7 @@ void race_sort_racers_by_finish_time(Moby *player) {
         Moby *racer;
         u8 *racer_vars;
         racer = racers[i];
-        if (racer->oclass == 0xBBC /* moby class 3004 */) {
+        if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             vars->unk_320 = i + 1;
             if (i == racer_count - 1) {
                 *(u8 **)(&vars->pad_39C[4]) = 0;
@@ -126,7 +129,7 @@ void racer_update_trails(void)
             continue;
         owner = trail->owner;
         count = trail->count;
-        if (owner->oclass == 0xbbc /* moby class 3004 */) {
+        if (owner->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             /* Through a pointer, as retail keeps the &g_hero base in a register. */
             floor_z = g_hero.ground_z + 0.1f;
         } else {
@@ -153,7 +156,7 @@ void racer_update_trails(void)
             point[3] = trail->ages[0] * widthStep + 0.01f + *age * widthStep;
         }
         if (count < 8 &&
-            ((((Moby *)trail->owner)->oclass == 0xbbc /* moby class 3004 */ && g_race_bike_mode) ||
+            ((((Moby *)trail->owner)->oclass == MOBY_CLASS_HOVERBIKE_RACE && g_race_bike_mode) ||
              (((Moby *)trail->owner)->oclass == MOBY_CLASS_ENEMY_HOVERBIKE &&
               *(int *)(((Moby *)trail->owner)->pvars + 0x244)))) {
             if (trail->ages[count - 1] < 3)

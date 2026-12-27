@@ -93,7 +93,6 @@ void list_page_init_us2(UiListPage *object, UiPool *argument)
 }
 
 extern int controls_screen_update_us2(void *, int);
-extern int g_widescreen_screen_prompt_ids[2] __attribute__((sda));
 
 extern int g_child_param_pair_a[2] __attribute__((sda));
 
@@ -124,7 +123,6 @@ void controls_screen_init_us2(UiToggleScreen *object, UiPool *argument)
     object->selected = 0;
     controls_screen_update_us2(object, 0);
 }
-
 
 extern int vibration_screen_update_us2(void *, int);
 
@@ -158,7 +156,6 @@ void vibration_screen_init_us2(UiToggleScreen *object, UiPool *argument)
     vibration_screen_update_us2(object, 0);
 }
 
-
 extern int single_toggle_d_update_us2(void *, int);
 
 extern int g_child_param_pair_c[2] __attribute__((sda));
@@ -191,7 +188,6 @@ void single_toggle_d_init_us2(UiToggleScreen *object, UiPool *argument)
     single_toggle_d_update_us2(object, 0);
 }
 
-
 extern int single_toggle_e_update_us2(void *, int);
 
 extern int g_child_param_pair_d[2] __attribute__((sda));
@@ -223,7 +219,6 @@ void single_toggle_e_init_us2(UiToggleScreen *object, UiPool *argument)
     object->selected = 0;
     single_toggle_e_update_us2(object, 0);
 }
-
 
 extern void prompt_bar_update_us2(void *);
 extern unsigned char g_subtitles_option[] __attribute__((sda));

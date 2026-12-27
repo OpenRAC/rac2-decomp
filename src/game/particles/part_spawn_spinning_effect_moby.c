@@ -1,3 +1,4 @@
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "units.h"
 #include "vector_math.h"
@@ -17,7 +18,7 @@ typedef struct {
 /* Makes a small effect that spins, at a place, with the light of its parent. Returns the moby, or 0. */
 Moby *part_spawn_spinning_effect_moby(Moby *parent, f32 *rot, f32 *position, s32 unused, s32 unk_value, f32 scale)
 {
-    Moby *moby = CreateMoby(0xB7F /* moby class 2943 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_SMALL_PROJECTILE);
 
     if (moby != 0) {
         SpinningEffect *effect;

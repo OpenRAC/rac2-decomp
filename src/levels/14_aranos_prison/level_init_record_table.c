@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
@@ -11,10 +12,10 @@
 #include "structs/vector.h"
 
 typedef struct { int x, y; float z; } Record;
-extern Record *g_level_record_table_ptr __attribute__((sda));
-extern char *g_level_record_header __attribute__((sda));
-extern char g_level_init_matrix[] __attribute__((sda));
-extern float g_level_init_axis_vec[];
+extern Record *g_sky_shell_heights_l14 __attribute__((sda));
+extern char *g_sky_data_l14 __attribute__((sda));
+extern char g_view_matrix_l14[] __attribute__((sda));
+extern CameraSystem g_camera_l14;
 extern Record g_level_record_source[];
 extern Record g_level_record_dest[];
 
@@ -30,17 +31,17 @@ void level_init_record_table(void) {
     int i;
     axis.q = 0;
     axis.f[0] = 1.0f;
-    g_level_record_table_ptr = dst;
-    scale = FastVecDot(g_level_init_axis_vec, &axis);
+    g_sky_shell_heights_l14 = dst;
+    scale = FastVecDot(g_camera_l14.matrix[0], &axis);
     {
         Record *src = g_level_record_source;
         int copyIndex;
         for (copyIndex = 0; copyIndex < 10; copyIndex++)
             dst[copyIndex].z = src[copyIndex].z * -scale;
     }
-    for (i = 0; i < *(short *)(g_level_record_header + 6); i++) {
+    for (i = 0; i < *(short *)(g_sky_data_l14 + 6); i++) {
         if (i >= 10)
-            set_identity_matrix(g_level_init_matrix);
+            set_identity_matrix(g_view_matrix_l14);
         else
             cam_update_view_rotation(i);
         gfx_process_view_entry(i);

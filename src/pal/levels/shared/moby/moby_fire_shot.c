@@ -46,7 +46,7 @@ void moby_fire_shot_pal(Moby *moby, char *muzzle_pos)
     int mode;
     void *shot;
 
-    rec = (char *)&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
+    rec = (char *)&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     value = *(float *)(rec + 0x50);
     step_speed = value * PAL_SPEED(PER_SEC(1));
     mode = g_hero.item_near_wall;
@@ -55,7 +55,7 @@ void moby_fire_shot_pal(Moby *moby, char *muzzle_pos)
     else
         vec_scale_to_length(scratch, g_hero.facing, step_speed);
 
-    rec2 = (char *)&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
+    rec2 = (char *)&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     second_value = *(float *)(rec2 + 0x70);
     part_l00_spawn_spark_shower_pal(moby, muzzle_pos, scratch);
 

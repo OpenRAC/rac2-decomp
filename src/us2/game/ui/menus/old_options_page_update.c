@@ -13,8 +13,8 @@ extern int list_page_get_selected_record(int);
 int old_options_page_update_us2(void)
 {
     int result = 0;
-    int *state = (int *)&g_pad_state;
-    int flags = state[0x1C4 / 4];
+    PadState *state = &g_pad_state;
+    int flags = state->pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
     }
@@ -22,7 +22,7 @@ int old_options_page_update_us2(void)
         result = 1;
     else {
         resident_list_page_update(flags);
-        if ((state[0x1C4 / 4] & 0x40) && g_ui) {
+        if (((int)state->pressed_unmasked & 0x40) && g_ui) {
             char *entry = (char *)list_page_get_selected_record(&g_ui->list_page);
             struct { short unused; unsigned short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);

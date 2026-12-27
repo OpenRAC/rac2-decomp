@@ -1,5 +1,9 @@
+#include "names.h"
 /* snivelak_draw_laser_beam_pal, the PAL copy of snivelak_draw_laser_beam: the same C, where rename part_spawn_cloud becomes part_spawn_cloud_pal; rename part_spawn_trail_2 becomes part_spawn_trail_2_pal; scale math_random_int_range(D_L16_001B1840_GP, g_snivelak_beam_texture_range[1]). */
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
@@ -8,6 +12,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "globals/particle_template.h"
+#include "structs/gs_packet.h"
 
 extern void moby_transform_joint_point(struct Moby *moby, int joint_index, void *out);
 
@@ -44,9 +49,10 @@ extern int g_snivelak_beam_texture_range[2];
 extern int g_snivelak_beam_texture_range_gp SDATA(D_L16_001B1840);
 extern float g_snivelak_beam_size_range[2];
 extern float g_snivelak_beam_size_range_gp SDATA(D_L16_001B1848);
-extern float g_camera_l16_position[4], g_aim_target_position[4];
-extern ParticleTemplate g_particle_template MACRO_ADDR;
-extern int g_frame_l16_counter;
+extern CameraSystem g_camera_l16;
+extern CollisionHit g_collision_hit_l16;
+extern Vec4 g_zero_vector_l16 MACRO_ADDR;
+extern int g_level_frame_count_l16;
 extern float turret_get_horizontal_speed(char *);
 extern void make_hit_descriptor(char *, int, int, float, ParticleTemplate *);
 /* Particle calls consume six/three GPR inputs and five/one FP inputs.
@@ -88,7 +94,7 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
     void *body;
     float *muzzle;
     float *eye;
-    ParticleTemplate *damage;
+    Vec4 *damage;
     int shift = 24;
     float length;
 
@@ -106,11 +112,11 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
     length = state->length;
     vec_set_length_xy(end, end, length);
     FastVecAdd(end, end, target);
-    damage = &g_particle_template;
+    damage = &g_zero_vector_l16;
     make_hit_descriptor(effect, (int)moby, layers, (float)((u8 *)state)[0x36], damage);
     if (CollLine(start, end, ignore, moby, effect))
-        qcopy_nc(end, g_aim_target_position);
-    eye = g_camera_l16_position;
+        qcopy_nc(end, g_collision_hit_l16.point.f);
+    eye = g_camera_l16.pos;
     FastVecSub(camera, eye, start);
     FastVecSub(ray, end, start);
     FastVecCross(side, ray, camera);
@@ -133,14 +139,14 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
             }
             batch[i].packet[1] = GetEffectTextureDescriptor(g_laser_beam_texture_table[i]);
             batch[i].packet[0] = 0;
-            batch[i].packet[2] = 0xff9000000260UL;
-            batch[i].packet[3] = 0x8000000048UL;
+            batch[i].packet[2] = GS_TEX1_SMOOTH;
+            batch[i].packet[3] = GS_BLEND_ADD | GS_BLEND_FIXED(128);
         }
     }
-    draw_world_quad(&batch[0], draw_first, draw_count);
+    draw_world_quad(batch, draw_first, draw_count);
     draw_world_quad(&batch[1], draw_first, draw_count);
-    if (state->unk_258 != g_frame_l16_counter) {
-        state->unk_258 = g_frame_l16_counter;
+    if (state->unk_258 != g_level_frame_count_l16) {
+        state->unk_258 = g_level_frame_count_l16;
         FastVecSub(delta, end, start);
         for (k = 0; k < g_laser_spark_count; k++) {
             texture = PAL_FRAMES(math_random_int_range(g_snivelak_beam_texture_range_gp, g_snivelak_beam_texture_range[1]));

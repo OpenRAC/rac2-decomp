@@ -13,7 +13,7 @@ extern int g_current_game_mode;
 extern int g_requested_game_mode;
 extern int g_loaded_vu1_program __attribute__((sda));
 extern int g_draw_enable_mask __attribute__((sda));
-extern int g_frame_counter_3;
+extern int g_play_frame_count;
 extern int g_frame_counter_3_gp SDATA(D_001B1598);
 extern int g_current_game_mode_gp SDATA(D_001A8BB0);
 
@@ -71,7 +71,7 @@ int PlayBonusReelWithGameLoop_pal(int unused)
         }
         VU1_syncChain(CHAIN_END);
         sceGsSyncV(0);
-        g_frame_counter_3_gp = g_frame_counter_3 + 1;
+        g_frame_counter_3_gp = g_play_frame_count + 1;
     } while (g_current_game_mode == GAME_MODE_CUTSCENE);
     g_current_game_mode_gp = GAME_MODE_PLAY;
     cutscene_end_scripted_pal();

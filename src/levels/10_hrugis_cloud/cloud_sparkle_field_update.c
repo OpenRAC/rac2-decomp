@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/cloud_sparkle.h"
 #include "structs/moby.h"
@@ -9,17 +10,17 @@
 
 typedef union { struct { float x,y,z,w; } v; VecQuad q; } CloudVec;
 extern int g_cloud_sparkle_list_count[] MACRO_ADDR;
-extern unsigned short **g_cloud_sparkle_lists MACRO_ADDR;
-extern char *g_cloud_sparkle_prims MACRO_ADDR;
-extern char *g_cloud_sparkle_transforms MACRO_ADDR;
-extern char g_view_origin_vec[];
+extern unsigned short **g_instance_groups_l10 MACRO_ADDR;
+extern char *g_tie_table_l10 MACRO_ADDR;
+extern char *g_tie_matrix_table_l10 MACRO_ADDR;
+extern CameraSystem g_camera_l10;
 extern CloudVec g_cloud_sparkle_points[];
-extern short g_sparkle_class_table[];
+extern short g_tie_class_ids_l10[];
 extern void *part_spawn_effect_record(void *, int, float);
 
 /* Two-state update. State 0 builds three z rotations (0, 2pi/3, -2pi/3), eighteen local
-   points, and for each entry of the object's g_cloud_sparkle_lists list transforms six of them
-   (set chosen through the primitive's g_sparkle_class_table class) into g_cloud_sparkle_points. State 1
+   points, and for each entry of the object's g_instance_groups_l10 list transforms six of them
+   (set chosen through the primitive's g_tie_class_ids_l10 class) into g_cloud_sparkle_points. State 1
    advances a phase and, for each of the 1056 stored points in front of the view, draws a
    0x33AA00 glow whose alpha follows the angle to a wandering direction.
    This unit is built with -fno-rerun-loop-opt (config/cflags.txt): the second loop pass
@@ -42,7 +43,7 @@ void cloud_sparkle_field_update(Moby *moby) {
     case 0: {
         int i = 0;
         int index = vars->sparkle_list;
-        if (index >= g_cloud_sparkle_list_count[0] || !g_cloud_sparkle_lists[index] || index == -1) {
+        if (index >= g_cloud_sparkle_list_count[0] || !g_instance_groups_l10[index] || index == -1) {
             DeleteMoby(moby);
             return;
         }
@@ -84,16 +85,16 @@ void cloud_sparkle_field_update(Moby *moby) {
         points[15].v.x=30; points[15].v.y=15; points[15].v.z=2.5f;
         points[16].v.x=60; points[16].v.y=-15; points[16].v.z=8;
         points[17].v.x=60; points[17].v.y=-30; points[17].v.z=10;
-        entry=g_cloud_sparkle_lists[vars->sparkle_list];
+        entry=g_instance_groups_l10[vars->sparkle_list];
         while(entry) {
-            if ((short)entry[-1]<0 && entry!=g_cloud_sparkle_lists[vars->sparkle_list]) break;
-            transform=g_cloud_sparkle_transforms+(*entry&0x7fff)*64;
+            if ((short)entry[-1]<0 && entry!=g_instance_groups_l10[vars->sparkle_list]) break;
+            transform=g_tie_matrix_table_l10+(*entry&0x7fff)*64;
             if(!transform) break;
-            prim=g_cloud_sparkle_prims+(*entry&0x7fff)*32;
+            prim=g_tie_table_l10+(*entry&0x7fff)*32;
             {
             unsigned short *next = entry + 1;
             for(i=0;i<6;i++) {
-                k=g_sparkle_class_table[(unsigned char)prim[0x1d]];
+                k=g_tie_class_ids_l10[(unsigned char)prim[0x1d]];
                 k=k==0xdf6 ? 0 : k==0xdf7 ? 6 : 12;
                 matrix_mul_vec3(&temp,points+(i+k),transform);
                 FastVecAdd(g_cloud_sparkle_points+point_count,transform+0x30,&temp);
@@ -110,8 +111,8 @@ void cloud_sparkle_field_update(Moby *moby) {
         vars->phase+=vars->phase_speed;
         for(i=0;i<1056;i++) {
             qcopy(&scratch.update.temp,g_cloud_sparkle_points+i);
-            vec_subtract_vec4(&scratch.update.visible,&scratch.update.temp,g_view_origin_vec);
-            if(FastVecDot(g_view_origin_vec+0x230,&scratch.update.visible)<=0.0f) continue;
+            vec_subtract_vec4(&scratch.update.visible,&scratch.update.temp,(char *)g_camera_l10.pos);
+            if(FastVecDot((char *)g_camera_l10.matrix[0],&scratch.update.visible)<=0.0f) continue;
             {
             float one=1.0f, lower=DEG(80), lowEnd, highStart, upper;
             weight=0.0f;
@@ -137,7 +138,7 @@ void cloud_sparkle_field_update(Moby *moby) {
                 if(weight!=1) color=(int)(weight*color);
                 color <<= 24;
                 color |= 0x33aa00;
-                FastVecSub(&scratch.update.offset,g_view_origin_vec,&scratch.update.temp);
+                FastVecSub(&scratch.update.offset,(char *)g_camera_l10.pos,&scratch.update.temp);
                 vec_scale_to_length(&scratch.update.offset,&scratch.update.offset,4.0f);
                 FastVecAdd(&scratch.update.temp,&scratch.update.temp,&scratch.update.offset);
                 part_spawn_effect_record(&scratch.update.temp,color,2100000.0f);

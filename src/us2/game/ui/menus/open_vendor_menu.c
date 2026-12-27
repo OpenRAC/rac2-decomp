@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "enums/game_mode.h"
@@ -14,7 +15,7 @@
 #include "game/animation.h"
 #include "game/moby.h"
 #include "game/camera.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 #include "globals/player_bolts.h"
 #include "structs/vendor.h"
 
@@ -27,9 +28,9 @@
    func_US2_002FA608, so it has a unit of its own and the call stays extern. */
 
 extern VendorState g_vendor_menu_state;
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 extern PlayerBolts g_player_bolts MACRO_ADDR;
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern unsigned char g_language[] __attribute__((sda));
 extern unsigned char g_display_mode_flag;
 extern int g_is_pal_video;
@@ -39,8 +40,8 @@ extern int g_shop_saved_menu_mode __attribute__((sda)), g_shop_sub_menu_flag __a
 extern char g_shop_moby_offset_a[] SDATA(D_001AD1E0), g_shop_moby_offset_b[] SDATA(D_001AD1F0);
 extern char g_shop_moby_offset_c[] SDATA(D_001AD210), g_shop_camera_matrix_vec[] SDATA(D_001AD220);
 extern float g_shop_zoom_a SDATA(D_001AD234), g_shop_zoom_b SDATA(D_001AD238);
-extern float g_pal_aspect_scale, g_screen_fade;
-extern int g_screen_flash_alpha;
+extern float g_pal_aspect_scale, g_black_fade;
+extern int g_white_fade;
 extern int g_shop_state_word, g_shop_prev_buttons, g_shop_max_purchase_count;
 extern int g_shop_color_r, g_shop_color_g, g_shop_color_b, g_shop_alt_color_r, g_shop_alt_color_g, g_shop_alt_color_b;
 extern int g_current_game_mode;
@@ -59,7 +60,8 @@ extern void cam_update_state_us2(void);
 /* Opens the vendor screen: clears its state, builds the item list and moves the camera to the vendor (USA v2.00). */
 void OpenVendorMenu_us2(Moby *moby)
 {
-    int mode, v, visible, count;
+    Moby *mode;
+    int v, visible, count;
     float vec[4];
 
     FastMemSet(&g_vendor_menu_state, 0, 0x760);
@@ -67,7 +69,7 @@ void OpenVendorMenu_us2(Moby *moby)
     else g_pal_aspect_scale = 1.0f;
     g_vendor_menu_state.is_portable = 0;
     g_shop_saved_bolts_level = g_player_bolts.level;
-    mode = (int)moby;
+    mode = moby;
     if ((unsigned)moby < 4) {
         g_vendor_menu_state.is_portable = 1;
         moby = CreateMoby(MOBY_CLASS_MEGACORP_VENDOR);
@@ -75,7 +77,7 @@ void OpenVendorMenu_us2(Moby *moby)
         if (g_display_mode_flag) qcopy(vec, g_shop_moby_offset_b);
         else qcopy(vec, g_shop_moby_offset_a);
         vec[2] = -vec[2];
-        FastVecAdd(moby->position, g_camera_eye_state, vec);
+        FastVecAdd(moby->position, g_camera.pos, vec);
         vec_clear_128(moby->rot);
         moby->rot[2] = PI;
         refresh_moby_spatial_bounds(moby);
@@ -85,9 +87,9 @@ void OpenVendorMenu_us2(Moby *moby)
         if (mode == 0) {
             g_vendor_menu_state.is_gadgetron = 0;
             g_vendor_menu_state.mode = 0;
-        } else if (mode == 1) {
+        } else if ((int)mode == 1) {
             g_vendor_menu_state.mode = 1;
-        } else if (mode == 2) {
+        } else if ((int)mode == 2) {
             g_vendor_menu_state.mode = 2;
             g_vendor_menu_state.unk_0BC = -(PI / 2);
             g_vendor_menu_state.unk_0B4 = 0;
@@ -112,7 +114,7 @@ void OpenVendorMenu_us2(Moby *moby)
             g_vendor_menu_state.is_gadgetron = 1;
             g_vendor_menu_state.mode = 0;
         }
-    } else if (moby->oclass == 0x1309) {
+    } else if (moby->oclass == MOBY_CLASS_INTERACT_PROMPT) {
         g_vendor_menu_state.moby = moby;
         g_vendor_menu_state.mode = 2;
     } else if (moby->oclass == MOBY_CLASS_SLIM_COGNITO_BUTTON) {
@@ -161,19 +163,19 @@ void OpenVendorMenu_us2(Moby *moby)
     if (g_vendor_menu_state.mode == 0 && g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].is_ammo == 1 && g_hero.items[0].item_id != ITEM_WRENCH)
         level_forward_pair(g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item, 0x112A880);
     g_vendor_menu_state.step = 0;
-    g_vendor_menu_state.screen_copy = g_loader_memory.end + 0x60000;
+    g_vendor_menu_state.screen_copy = g_level_memory.draw_lists[1] + 0x60000;
     g_vendor_menu_state.file = g_vendor_menu_state.screen_copy + g_screen_width.w * g_screen_width.h * 4;
     g_vendor_menu_state.draw_ready = 0;
     g_vendor_menu_state.draw_wanted = 1;
     g_vendor_menu_state.moby = moby;
-    g_vendor_menu_state.memory = g_loader_memory.start + 0x60000;
+    g_vendor_menu_state.memory = g_level_memory.draw_lists[0] + 0x60000;
     PlayMobySound(3, 17, moby);
     g_vendor_menu_state.ship_look = g_equipment_bits;
     g_vendor_menu_state.old_held_item = *(short *)g_load_entry_index;
     subtitle_clear_state();
     g_current_game_mode = GAME_MODE_VENDOR;
-    g_screen_fade = 0.0f;
-    g_screen_flash_alpha = 0;
+    g_black_fade = 0.0f;
+    g_white_fade = 0;
     stub_empty_8(97, 1);
     g_hero.item_use_locked = 1;
     g_hero.hide_hero = 1;

@@ -7,7 +7,7 @@
 typedef union { int *words; char *bytes; int address; } PacketCursor;
 
 extern int sceGsSyncV(int);
-extern int g_frame_counter_3;
+extern int g_play_frame_count;
 extern int g_frame_counter_3_gp SDATA(D_001B1598);
 extern PacketCursor ref_0027D330_00;
 extern char g_gfx_clear_packet_b[];
@@ -19,7 +19,7 @@ void FadeToBlack(int frames)
 
     VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
-    g_frame_counter_3_gp = g_frame_counter_3 + 1;
+    g_frame_counter_3_gp = g_play_frame_count + 1;
     VU1_initChain();
     i = frames - 1;
     if (i >= 0) {
@@ -40,14 +40,14 @@ void FadeToBlack(int frames)
             ref_0027D330_00.words += 4;
             VU1_syncChain(CHAIN_END);
             sceGsSyncV(0);
-            g_frame_counter_3_gp = g_frame_counter_3 + 1;
+            g_frame_counter_3_gp = g_play_frame_count + 1;
             VU1_sendChain();
             VU1_swapChain();
         } while (i >= 0);
     }
     VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
-    g_frame_counter_3_gp = g_frame_counter_3 + 1;
+    g_frame_counter_3_gp = g_play_frame_count + 1;
     VU1_initChain();
     gfx_append_draw_list_header();
     clear_large_picture(1);

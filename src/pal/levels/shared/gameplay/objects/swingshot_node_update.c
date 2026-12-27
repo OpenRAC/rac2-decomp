@@ -19,9 +19,8 @@ typedef struct SwingshotL03NodeUpdateVars {
 /* swingshot_l03_node_update_pal, the PAL copy of swingshot_node_update: the same C, where the turn rates
  * 0.0017453294f and 0.20943955f become 0.0025132746f and 0.25132746f, and the particle time
  * g_swingshot_particle_scale is read through the 50 Hz scale (x * 5 + 2) / 6 at both of its uses. */
-extern HeroStateBlockData g_hero_l03 __attribute__((nosda));
-extern unsigned char *g_moby_record_base __attribute__((sda));
-extern int g_frame_l03_counter[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l03 __attribute__((sda));
+extern int g_level_frame_count_l03[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[] __attribute__((nosda));
 extern float g_swingshot_particle_scale __attribute__((sda));
@@ -36,7 +35,7 @@ extern void cam_update_aim_target_candidate(void *);
 /* Updates a Swingshot node moby: sets it up, aims it at the hero, shoots sparks, and re-arms it when its trigger turns on. (PAL: 50 Hz turn rates and spark times) */
 void swingshot_l03_node_update_pal(Moby *object) {
     SwingshotL03NodeUpdateVars *state = object->pvars;
-    unsigned char *related;
+    Moby *related;
     Vec4f position;
     Vec4f velocity;
     float angle, direction;
@@ -50,8 +49,8 @@ void swingshot_l03_node_update_pal(Moby *object) {
         object->flags = flags;
         if (state->unk_30 != -1 ||
             (state->unk_3C != -1 &&
-             (related = g_moby_record_base + (state->unk_3C << 8)) != 0 &&
-             related[0x20] != 0xFE && related[0x20] != 0xFD)) {
+             (related = &g_moby_pool_start_l03[state->unk_3C]) != 0 &&
+             related->state != 0xFE && related->state != 0xFD)) {
             object->update_dist = 0xFF;
             object->flags = flags | 0x41;
             object->state = 2;
@@ -64,10 +63,10 @@ void swingshot_l03_node_update_pal(Moby *object) {
     case 1:
         if (object->oclass == MOBY_CLASS_SWINGSHOT_NODE_2) {
             angle_pointer = &object->rot[2];
-            angle = fast_arc_tan(g_hero_l03.position[0] - object->position[0],
-                                  g_hero_l03.position[1] - object->position[1]);
+            angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
+                                  g_hero.motion.pos[1] - object->position[1]);
             math_approach_target_with_direction_mode(angle_pointer, angle, 0.0025132746f, 0.0025132746f, 0.25132746f, (unsigned char *)state + 0x38, 0);
-            frame = g_frame_l03_counter[0];
+            frame = g_level_frame_count_l03[0];
             if ((frame & 1) && object->in_view) {
                 direction = 1.0f;
                 if (frame & 4)
@@ -80,15 +79,15 @@ void swingshot_l03_node_update_pal(Moby *object) {
                 part_spawn_hero_relative(&position, &velocity, g_swingshot_particle_type, color, random, 0, g_swingshot_particle_size);
             }
         }
-        if (((Hero *)&g_hero_l03)->state.current != HERO_STATE_GRAPPLE_SWING)
+        if (g_hero.state.current != HERO_STATE_GRAPPLE_SWING)
             cam_update_aim_target_candidate(object);
         break;
     case 2:
         if (g_moby_group_flags[state->unk_30 + g_current_map_index[0] * 16] == 0) {
             if (state->unk_3C == -1)
                 return;
-            related = g_moby_record_base + (state->unk_3C << 8);
-            if (related && related[0x20] != 0xFE && related[0x20] != 0xFD)
+            related = &g_moby_pool_start_l03[state->unk_3C];
+            if (related && related->state != 0xFE && related->state != 0xFD)
                 return;
         }
         object->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);

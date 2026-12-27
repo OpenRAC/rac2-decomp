@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/flight_motion.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -6,13 +7,13 @@
 #include "globals/tie_class_entry.h"
 #include "globals/buffer_slot_queue.h"
 
-extern char *moby_get_motion_data();
+extern FlightMotion *moby_get_motion_data();
 
 extern int follower_get_state();
 
 extern BufferSlotQueue g_buffer_slot_queue __attribute__((sda));
 
-extern char g_gfx_l03_buffer_slot_table[];
+extern char g_gfx_buffer_slot_table_l03[];
 
 /* v2: guard reads p->count, loop counter is a second read (CSE -> copy). */
 struct Elem {
@@ -56,17 +57,17 @@ extern ListOverridePair g_object_override_pairs[];
 int follower_has_reached_target(int *owner)
 {
     int result = 0;
-    int vars = moby_get_motion_data(owner);
+    FlightMotion *vars = moby_get_motion_data(owner);
     float threshold = 1.0f;
 
     if (follower_get_state(owner) == 2)
         threshold = 8.0f;
 
-    if (vars != 0) {
-        if (fast_vec_dist((char *)owner + 0x10, (char *)vars + 0x60) < threshold)
+    if ((int)vars != 0) {
+        if (fast_vec_dist((char *)owner + 0x10, vars->goal) < threshold)
             result = follower_get_state(owner) != 8;
 
-        result = fast_dec_word_timer((char *)vars + 0x130) != 0 ? 1 : result;
+        result = fast_dec_word_timer((char *)&vars->state_timer) != 0 ? 1 : result;
     }
 
     return result;
@@ -79,8 +80,8 @@ void gfx_reset_buffer_slot_table(void)
     g_buffer_slot_queue.cursor = g_buffer_slot_queue.start;
     g_buffer_slot_queue.count = 0;
     for (i = 0; i < 64; i++) {
-        *(int *)(g_gfx_l03_buffer_slot_table + i * 16) = 0;
-        *(int *)(g_gfx_l03_buffer_slot_table + i * 16 + 4) = 0;
+        *(int *)(g_gfx_buffer_slot_table_l03 + i * 16) = 0;
+        *(int *)(g_gfx_buffer_slot_table_l03 + i * 16 + 4) = 0;
     }
 }
 
@@ -106,26 +107,26 @@ int gfx_alloc_buffer_slot(int tag, int sendCount, int recordCount, int label)
     index = slot;
     slot = slot + 1;
     g_buffer_slot_queue.count = slot;
-    *(int *)(g_gfx_l03_buffer_slot_table + index * 16) = g_buffer_slot_queue.cursor;
-    *(int *)(g_gfx_l03_buffer_slot_table + index * 16 + 4) = recordCount;
-    *(int *)(g_gfx_l03_buffer_slot_table + index * 16 + 8) = label;
+    *(int *)(g_gfx_buffer_slot_table_l03 + index * 16) = g_buffer_slot_queue.cursor;
+    *(int *)(g_gfx_buffer_slot_table_l03 + index * 16 + 4) = recordCount;
+    *(int *)(g_gfx_buffer_slot_table_l03 + index * 16 + 8) = label;
     g_buffer_slot_queue.cursor = g_buffer_slot_queue.cursor + recordCount * 16;
     return index;
 }
 
 typedef struct { int address, count, reserved[2]; } TransferRow16;
-extern TransferRow16 g_buffer_slot_transfers[];
+extern TransferRow16 g_gfx_buffer_slot_table_l00[];
 
 /* Sends part of an already reserved buffer slot. Returns 0 on success or a negative error code. */
 int gfx_send_buffer_slot_records(int tag, unsigned int slot, int firstRecord, int count)
 {
     int request[4];
-    if (slot >= 64 || g_buffer_slot_transfers[slot].count == 0)
+    if (slot >= 64 || g_gfx_buffer_slot_table_l00[slot].count == 0)
         return -3;
-    if (g_buffer_slot_transfers[slot].count < firstRecord + count)
+    if (g_gfx_buffer_slot_table_l00[slot].count < firstRecord + count)
         return -1;
     request[0] = tag;
-    request[1] = g_buffer_slot_transfers[slot].address + firstRecord * 16;
+    request[1] = g_gfx_buffer_slot_table_l00[slot].address + firstRecord * 16;
     request[2] = count * 16;
     request[3] = 0;
     sceSifSetDma(request, 1);
@@ -139,7 +140,7 @@ typedef struct StashBlock {
     /* 0x0C */ int   pad;
 } StashBlock;
 
-extern StashBlock r1_D_001DD568[];
+extern StashBlock g_gfx_buffer_slot_table[];
 
 extern int gfx_get_buffer_slot_record_count(unsigned int);
 
@@ -151,7 +152,7 @@ int gfx_get_buffer_slot_record_count(unsigned int block) {
     if (block >= STASH_BLOCKS) {
         return -3;
     }
-    return r1_D_001DD568[block].qwc;
+    return g_gfx_buffer_slot_table[block].qwc;
 }
 
 /* shared native body of family 9328256ba62fe2c4 */
@@ -169,8 +170,8 @@ void PatchTfragGifs(void)
 
                 do {
                     short *override = g_buffer_slot_overrides[elem->f35];
-                    if (override[0] != 0) elem->f0 = (elem->f0 & 0xFFFFC000u) | (unsigned int)override[0];
-                    if (override[1] != 0) elem->f48 = (elem->f48 & 0xFFFFC000u) | (unsigned int)override[1];
+                    if (override[0] != 0) elem->f0 = (elem->f0 & 0xFFFFC000) | (unsigned int)override[0];
+                    if (override[1] != 0) elem->f48 = (elem->f48 & 0xFFFFC000) | (unsigned int)override[1];
                     elem++;
                 } while (--remaining);
             }
@@ -213,9 +214,9 @@ void PatchTieGifs(void)
         while (i < object->count) {
             ListOverridePair *pair = &g_object_override_pairs[row->key];
             if (pair->first != 0)
-                row->first = (row->first & 0xffffc000u) | pair->first;
+                row->first = (row->first & 0xffffc000) | pair->first;
             if (pair->second != 0)
-                row->second = (row->second & 0xffffc000u) | pair->second;
+                row->second = (row->second & 0xffffc000) | pair->second;
             i++;
             row++;
         }

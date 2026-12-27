@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern int g_menu_mode __attribute__((sda));
-
 extern int g_global_int_value_a __attribute__((sda));
 
 /* Returns the global integer value read by the pause menu code. */

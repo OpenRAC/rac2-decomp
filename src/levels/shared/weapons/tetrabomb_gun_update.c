@@ -20,9 +20,7 @@
 #define PAD ((PadState *)g_pad_state)
 
 extern u8 g_hoverbomb_weapon_index[];
-extern u8 g_bouncer_weapon_index;
-extern int g_game_l00_mode;
-extern int g_bouncer_timer;
+extern int g_current_game_mode_l00;
 extern int g_tetrabomb_fire_held;
 extern float g_tetrabomb_gun_origin_offset[4] __attribute__((sda));
 extern u16 g_tetrabomb_gun_delay_first __attribute__((sda));
@@ -36,9 +34,7 @@ extern void tetrabomb_gun_init(char *);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void weapon_compute_spread_shot_velocity(char *, void *, int, void *);
 extern void part_spawn_linked_effect_with_sparks(char *, void *, void *, int);
-extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, void *);
 struct RumbleWave;
-extern struct RumbleWave g_bouncer_rumble_waves;
 
 /* Coordinate the multi-object interaction and its repeat/cooldown timers. */
 
@@ -81,7 +77,7 @@ void tetrabomb_gun_update(Moby *object) {
     } else g_hero.weapon_cooldown = 40;
     phase = (u8)object->state;
     if (phase == 1) {
-        if (g_game_l00_mode != GAME_MODE_PLAY || !allowed || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
+        if (g_current_game_mode_l00 != GAME_MODE_PLAY || !allowed || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
             (u8)object->seq > 1 || !(g_pad_state.held & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 23) return;
         if (get_ammo(-1)) {
             weapon_spend_ammo(-1, 1);
@@ -97,7 +93,7 @@ void tetrabomb_gun_update(Moby *object) {
             PlayMobySound(1, 0, object);
             g_tetrabomb_fire_held = 0;
         }
-        entry = (WeaponRow *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
+        entry = (WeaponRow *)&g_weapon_table_l00[g_hoverbomb_weapon_index[0]].is_weapon;
         state->timer = 1.0f / entry->shots_per_second;
     } else if (phase == 2) {
         if (!FastDecTimer(&state->delay)) return;

@@ -6,7 +6,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
-extern char g_particle_template[] __attribute__((sda));
+extern Vec4 g_zero_vector_l16 __attribute__((sda));
 extern void part_spawn_masked_debris_pal(f32, f32, f32, f32, char *, s32, char *, s32);
 extern void part_spawn_scaled_bolts_pal(char *, s32, f32);
 extern void part_l01_spawn_spark_burst_pal(f32, f32, f32, char *, char *, s32, u32, s32);
@@ -25,7 +25,7 @@ void triggered_l16_burst_update_pal(Moby *self) {
         self->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        part_spawn_masked_debris_pal(1.0f, 3.0f, 3.0f, 7.0f, self, 0x5F, g_particle_template, 255);
+        part_spawn_masked_debris_pal(1.0f, 3.0f, 3.0f, 7.0f, self, 0x5F, &g_zero_vector_l16, 255);
         PlayMobySound(0, 0, self);
         part_spawn_scaled_bolts_pal(self, 1, 0.0f);
         *(VecQuad *)direction = 0;

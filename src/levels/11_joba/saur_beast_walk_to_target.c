@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/particle.h"
 #include "pvars/saur_beast.h"
 #include "pvars/tribe_fighter.h"
@@ -16,9 +18,9 @@ extern void joint_turn_update(u8 *a0, void *a1, s32 a2, f32 f12, f32 f13);
 
 extern void joint_turn_set_cheat_scale(u8 *a0, void *a1, s32 a2, s32 a3, f32 f12);
 
-extern void *g_group_id_lists[];
+extern void *g_moby_group_lists_l11[];
 
-extern u8 *g_moby_l11_table[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
 
 
 extern void saur_beast_draw_beam_quad(u8 *a0, f32 *a1);
@@ -89,19 +91,19 @@ void MarkGroupClassCF5CF6Members(Moby *object) {
     u16 *id_ptr;
     Moby *record;
     TribeFighterVars *owner;
-    u8 *base;
+    Moby *base;
 
     if (object->group == 0xFF)
         return;
-    list = g_group_id_lists[object->group];
+    list = g_moby_group_lists_l11[object->group];
     object = object->pvars;
     if (list == 0)
         return;
-    base = g_moby_l11_table[0];
+    base = g_moby_pool_start_l11[0];
     id_ptr = list;
     do {
-        record = base + ((*id_ptr & 0x7FFF) << 8);
-        if ((s8)record->state >= 0 && record->oclass == 0xCF6 /* moby class 3318 */) {
+        record = (unsigned char *)&base->bsphere[((*id_ptr & 0x7FFF)) * 64];
+        if ((s8)record->state >= 0 && record->oclass == MOBY_CLASS_TRIBE_FIGHTER) {
             owner = record->pvars;
             owner->was_hit = 1;
             owner->bump_count++;
@@ -116,8 +118,7 @@ void MarkGroupClassCF5CF6Members(Moby *object) {
     } while (*(s16 *)id_ptr++ >= 0);
 }
 
-extern char g_camera_l11_position[];
-extern float func_002A7878_range(float, float) __asm__("func_002A7878");
+extern CameraSystem g_camera_l11;
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
@@ -127,21 +128,21 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
     int i;
     int sign;
     Particle *particle;
-    FastVecSub(direction, (float *)g_camera_l11_position, pos);
-    vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
+    FastVecSub(direction, g_camera_l11.pos, pos);
+    vec_scale_to_length(offset, direction, 0.3f);
     direction[2] = 0;
     axis[0] = 0;
     axis[1] = 0;
     axis[2] = 1.0f;
     axis[3] = 1.0f;
     for (i = 0; i < count; i++) {
-        size = func_002A7878_range(0.5f, 2.0f);
+        size = math_random_float_range(0.5f, 2.0f);
         sign = math_random_int_below(2);
         if (!sign) sign--;
-        angle = func_002A7878_range(-DEG(60), DEG(60));
+        angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        vec_scale_to_length((char *)velocity, (char *)velocity, func_002A7878_range(0.05f, 3.0f) * PER_SEC(1));
-        velocity[2] = func_002A7878_range(1.0f, 5.0f) * PER_SEC(1);
+        vec_scale_to_length(velocity, velocity, math_random_float_range(0.05f, 3.0f) * PER_SEC(1));
+        velocity[2] = math_random_float_range(1.0f, 5.0f) * PER_SEC(1);
         FastVecAdd(origin, pos, offset);
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);

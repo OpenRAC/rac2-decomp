@@ -29,16 +29,16 @@
  */
 
 
-extern int g_game_l00_mode[] __attribute__((sda));
+extern int g_current_game_mode_l00[] __attribute__((sda));
 extern int g_hero_item_attach_enabled __attribute__((sda));
 extern float g_hero_item_step_scale __attribute__((sda));
 extern float g_hero_item_time_scale __attribute__((sda));
-extern int g_frame_l00_counter[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
 extern u8 g_hero_item_pose_buffer[], g_hero_pose_buffer_a[];
 extern u8 g_item_pose_template_a[], g_hero_pose_buffer_b[];
 extern u8 g_item_pose_template_b[], g_hero_pose_buffer_c[];
 extern u8 g_item_pose_template_c[], g_hero_pose_buffer_d[];
-extern u8 g_glow_records[], g_hero_item_saved_pose[];
+extern u8 g_glow_records_l00[], g_hero_item_saved_pose[];
 extern void func_PAL_002A0F68(void *);
 extern void FilterTransformHistory_pal(void *, void *, int);
 extern int hero_is_slot_item_wrench(int), hero_is_slot_item_special(int), hero_is_slot_item_one_of_four(int);
@@ -68,7 +68,7 @@ void update_hero_item_mobys_pal(int value)
     if (!value)
         value = (int)g_hero.moby;
     for (i = 0; i < 7; i++) {
-        if (g_game_l00_mode[0] == GAME_MODE_CUTSCENE || g_game_l00_mode[0] == GAME_MODE_SPACE) {
+        if (g_current_game_mode_l00[0] == GAME_MODE_CUTSCENE || g_current_game_mode_l00[0] == GAME_MODE_SPACE) {
             if (!(i == 2 && g_hero.items[2].item_id == ITEM_MEGACORP_HELMET) && i != 1 && i != 4)
                 continue;
         }
@@ -87,7 +87,7 @@ void update_hero_item_mobys_pal(int value)
                 u8 *slot = (char *)&g_hero + i * 80;
                 moby->light = g_hero.moby->light;
                 {
-                    u8 *def = (unsigned char *)&g_weapon_l00_table[g_item_slot_to_record[*(int *)(slot + 0x1248)]].is_weapon;
+                    u8 *def = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[*(int *)(slot + 0x1248)]].is_weapon;
                     joint = *(int *)(def + 0x10);
                     if (i == 1 && j == 1)
                         joint = 3;
@@ -134,8 +134,8 @@ void update_hero_item_mobys_pal(int value)
                                 moby->next_frame_data = g_hero_pose_buffer_b;
                             } else if (third) {
                                 int k;
-                                if (g_game_l00_mode[0] == GAME_MODE_CUTSCENE || g_game_l00_mode[0] == GAME_MODE_SPACE) {
-                                    u8 *p = g_glow_records;
+                                if (g_current_game_mode_l00[0] == GAME_MODE_CUTSCENE || g_current_game_mode_l00[0] == GAME_MODE_SPACE) {
+                                    u8 *p = g_glow_records_l00;
                                     for (k = 1; k >= 0; k--, p += 64) {
                                         *(float *)(p + 0x20) = 1;
                                         *(float *)(p + 0x24) = 1;
@@ -163,8 +163,8 @@ void update_hero_item_mobys_pal(int value)
                                 }
                                 *(int *)((char *)moby + 0x40) = 0;
                                 moby->anim_time = 0;
-                                if (g_game_l00_mode[0] == GAME_MODE_CUTSCENE || g_game_l00_mode[0] == GAME_MODE_SPACE) {
-                                    u8 *p = g_glow_records;
+                                if (g_current_game_mode_l00[0] == GAME_MODE_CUTSCENE || g_current_game_mode_l00[0] == GAME_MODE_SPACE) {
+                                    u8 *p = g_glow_records_l00;
                                     for (k = 1; k >= 0; k--, p += 64) {
                                         *(float *)(p + 0x20) = 0.01f;
                                         *(float *)(p + 0x24) = 0.01f;
@@ -236,7 +236,7 @@ void update_hero_item_mobys_pal(int value)
                         copy_matrix3x4(effect->rot_rows, matrix);
                         refresh_moby_spatial_bounds(effect);
                         effect->light = p->moby->light;
-                        angle = FastSin(((float)(g_frame_l00_counter[0] % random_range) / IntToFloat(random_range)
+                        angle = FastSin(((float)(g_level_frame_count_l00[0] % random_range) / IntToFloat(random_range)
                                                * 2.0f) * 3.1415927f + (-3.1415927f));
                         color_red = FloatToInt(angle * 90.0f);
                         green = FloatToInt(angle * 50.0f);

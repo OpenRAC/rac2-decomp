@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "game/audio.h"
 #include "globals/selection_menu_rows.h"
 
@@ -6,7 +7,6 @@
 #include "structs/weapon_row.h"
 extern SelectionMenuRows g_selection_menu_rows[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern int g_selection_menu_index[];
 extern int g_selected_item_material __attribute__((sda));
 
 /* Handles pad input on the two-entry selection menu: moves the cursor, plays a sound and records the chosen item and its material. (PAL) */
@@ -22,7 +22,7 @@ void gadget_screen_move_pair_pal(UiGadgetScreen *o, int buttons) {
         snd_play_from_global_bank(3,0,0); if (++o->column>=2) o->column=0;
     } else if (buttons & 0x40) {
         index=g_selection_menu_rows[o->column].index;
-        if (index && g_item_owned_flags[index]) { snd_play_from_global_bank(4,0,0); g_selection_menu_index[0]=index; o->selected=index; }
+        if (index && g_item_owned_flags[index]) { snd_play_from_global_bank(4,0,0); g_menu_system.equipped[3]=index; o->selected=index; }
         else snd_play_from_global_bank(5,0,0);
     }
     { int selected=g_selection_menu_rows[o->column].index;

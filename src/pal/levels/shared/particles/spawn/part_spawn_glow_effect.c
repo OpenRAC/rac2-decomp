@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -21,18 +22,18 @@ extern int *g_part_tex_glow_effect_table;
    fills its flag bytes, its tag word and its two level-derived fields. */
 ObjectView *part_spawn_glow_effect_pal(char *src1, int index, f32 value)
 {
-    ObjectView *o = (ObjectView *)part_alloc(0x46);
+    Particle *o = part_alloc(0x46);
 
     if (o != 0) {
-        o->v10 = *(VecQuad *)src1;
-        o->w4 = 0x5A404040;
-        o->b9 = FloatToInt(1.0f) + 0x20;
-        o->b3 = 0x44;
-        o->b1 = 1;
-        o->b2 = *((unsigned char *)g_part_tex_glow_effect_table + index);
-        o->b8 = FloatToInt(value * 40.743664f) - 0x20;
-        o->f_c = 105000.0f;
-        o->s_a = 0x64;
+        *(VecQuad *)o->position = *(VecQuad *)src1;
+        o->color = 0x5A404040;
+        o->draw_range = FloatToInt(1.0f) + 0x20;
+        o->blend = 0x44;
+        o->shape = 1;
+        o->texture = *((unsigned char *)g_part_tex_glow_effect_table + index);
+        o->spin = FloatToInt(value * 40.743664f) - 0x20;
+        o->size = 105000.0f;
+        o->timer = 0x64;
     }
-    return o;
+    return (ObjectView *)o;
 }

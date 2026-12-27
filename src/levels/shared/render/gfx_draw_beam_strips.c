@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -21,7 +22,7 @@ typedef struct GfxDraw8Vars {
 extern unsigned int g_beam_strips_l02_middle_color __attribute__((sda));
 extern unsigned int g_beam_strips_l02_outer_color __attribute__((sda));
 extern unsigned int g_beam_strips_l02_core_color __attribute__((sda));
-extern Vec4 g_camera_l02_position;
+extern CameraSystem g_camera_l02;
 /* The packet initialiser: a different copy of the same body in each level. */
 extern void ref_L02_00422720_3(void *);
 
@@ -33,8 +34,8 @@ void gfx_l02_draw_beam_strips(Moby *moby)
     Vec4 frame[4];
     Vec4 middle_edge,outer_edge,core_edge;
     GfxDraw8Vars *vars=moby->pvars;
-    u64 setup=0xFF9000000260ULL;
-    u64 state=0x8000000048ULL;
+    u64 setup=GS_TEX1_SMOOTH;
+    u64 state=GS_BLEND_ADD | GS_BLEND_FIXED(128);
     middle_strip.tex0=GetEffectTextureDescriptor(16);
     middle_strip.tex1=setup;
     middle_strip.clamp=0;
@@ -60,7 +61,7 @@ void gfx_l02_draw_beam_strips(Moby *moby)
     core_strip.uv[0][0]=0; core_strip.uv[0][1]=0; core_strip.uv[1][0]=0; core_strip.uv[1][1]=1; core_strip.uv[2][0]=1; core_strip.uv[2][1]=0; core_strip.uv[3][0]=1; core_strip.uv[3][1]=1;
     FastVecSub(frame,vars->unk_20,vars->unk_10);
     vec_scale_to_length(frame,frame,1.0f);
-    FastVecSub(&frame[1],&g_camera_l02_position,vars->unk_10);
+    FastVecSub(&frame[1],(Vec4 *)g_camera_l02.pos,vars->unk_10);
     FastVecCross(&frame[2],&frame[1],frame);
     vec_scale_to_length(&frame[2],&frame[2],1.0f);
     FastVecCross(&frame[1],frame,&frame[2]);

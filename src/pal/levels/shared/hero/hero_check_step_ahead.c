@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -6,7 +7,7 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-extern float g_hero_ground_height;
+extern CollisionHit g_collision_hit_l00;
 
 /* Checks whether there is a ledge or step just in front of the hero that it can step onto. */
 int hero_check_step_ahead_pal(void)
@@ -24,7 +25,7 @@ int hero_check_step_ahead_pal(void)
     first[2] += 0.47f;
     second[2] -= 1.0f;
     if (!CollLine(first, second, 2, g_hero.moby, 0)) return 0;
-    angle_or_height = g_hero_ground_height - g_hero.motion.pos[2];
+    angle_or_height = g_collision_hit_l00.point.f[2] - g_hero.motion.pos[2];
     if (angle_or_height < 0.37f) {
         if (-1.0f < angle_or_height) return 1;
         else return 0;

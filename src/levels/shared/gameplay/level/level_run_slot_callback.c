@@ -7,14 +7,14 @@ typedef struct Slot {
     char pad_14[0x7C];
 } Slot;
 
-extern Slot g_update_record_table[];
+extern Slot g_hud_elements_l00[];
 
-/* Runs the callback the slot at g_update_record_table[a0 & 0xF] holds, and answers whether it
+/* Runs the callback the slot at g_hud_elements_l00[a0 & 0xF] holds, and answers whether it
    had one: the callback takes the slot itself, so the pointer stays live across the
    call, as the retail keeps it in $a0 while the callback sits in $v0. */
 int level_run_slot_callback(u32 slot_index)
 {
-    Slot *p = &g_update_record_table[slot_index & 0xF];
+    Slot *p = &g_hud_elements_l00[slot_index & 0xF];
     int r = 0;
 
     if (p != 0 && p->f10 != 0) {

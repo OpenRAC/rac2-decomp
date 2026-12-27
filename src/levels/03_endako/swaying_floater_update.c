@@ -29,7 +29,7 @@ extern float g_floater_local_offset __attribute__((sda));
 extern char g_level_data_block_c_gp[] SDATA(D_L03_001B0B10);
 extern char g_level_data_block_b_gp[] SDATA(D_L03_001B0B08);
 extern char g_level_data_block_a_gp[] SDATA(D_L03_001B0B00);
-extern char g_effect_descriptor_default[] __attribute__((sda));
+extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern int g_floater_effect_arg __attribute__((sda));
 
 /* Updates a floating object that sways in the air, drifts toward something that touches it, then flies off, plays an effect and disappears. */
@@ -133,7 +133,7 @@ void swaying_floater_update(Moby *obj)
             DeleteMoby(effect);
         }
         vec_local_offset_to_world(obj, tmp_vec, g_floater_local_offset, D_L03_001B0B30_1[1], D_L03_001B0B30_1[2]);
-        SpawnExplosionEffects(obj, g_effect_descriptor_default, tmp_vec, 0.0f, 0.0f, 10, 5, 15, 0.0f, 0.0f, 9.0f,
+        SpawnExplosionEffects(obj, &g_zero_vector_l03, tmp_vec, 0.0f, 0.0f, 10, 5, 15, 0.0f, 0.0f, 9.0f,
                       obj->scale * 30.0f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         DeleteMoby(obj);
         break;

@@ -9,7 +9,7 @@
 extern struct {
     char prefix[0x140];
     float pos[4];
-} g_camera_l01_state;
+} D_L01_001B9380;
 
 
 extern float g_open_air_blend __attribute__((sda));
@@ -31,8 +31,8 @@ void snd_update_open_air_blend(char *moby)
     axis[2] = 1;
     do {
         math_apply_axis_rotation_to_quat(sample, radius, axis, angle);
-        FastVecAdd(sample, g_camera_l01_state.pos, sample);
-        if (coll_get_heightmap_height(sample) < g_camera_l01_state.pos[2])
+        FastVecAdd(sample, g_camera_l01.pos, sample);
+        if (coll_get_heightmap_height(sample) < g_camera_l01.pos[2])
             exposedFraction += 0.05f;
         angle += 0.31415927f;
     } while (angle < (2 * PI));
@@ -52,7 +52,7 @@ void snd_update_open_air_blend(char *moby)
                          (int)((*(float *)(state + 4) + g_open_air_blend) /
                                (*(float *)(state + 4) + 1) * 1024));
     qcopy_nc(g_sound_state.voices[*(int *)(state + 8)].position.f,
-             g_camera_l01_state.pos);
+             g_camera_l01.pos);
     if ((char *)g_sound_state.voices[*(int *)(state + 8)].owner_context != moby ||
         !g_sound_state.voices[*(int *)(state + 8)].state)
         *(int *)(state + 8) = snd_start_from_table_entry(*(int *)state, 0x15, moby, 0x400);

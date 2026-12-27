@@ -17,10 +17,10 @@
 
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_level_progress_flags[];
-extern int g_platinum_bolt_flag;
+extern int g_cinematic_phase_flag_l01;
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
-extern float g_bob_l01_amplitude __attribute__((sda));
+extern float g_bob_amplitude __attribute__((sda));
 extern float g_bolt_spin_speed_a __attribute__((sda));
 extern float g_bolt_bob_spin_speed __attribute__((sda));
 extern float g_bolt_spin_speed_b __attribute__((sda));
@@ -28,7 +28,7 @@ extern float g_bolt_spin_speed_c __attribute__((sda));
 extern int g_sparkle_chance __attribute__((sda));
 extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
-extern int g_camera_lock_flag __attribute__((sda));
+extern int g_cutscene_active_flag_l01 __attribute__((sda));
 extern void part_spawn_sparkle_trail_above_ground(void*),teleporter_start_arrival(void*),cam_blend_moby_update(void*),bobbing_l01_moby_update(void*);
 extern void value_set_entry_by_index_us2(int,int);
 
@@ -60,7 +60,7 @@ void platinum_bolt_update_us2(Moby *moby)
         moby->scale=moby->pclass->scale*g_collectible_height_scale;
         {
             float phase = FastSin(moby->rot[3]);
-            float height = vars->base_position[2]+g_bob_base_height+g_bob_l01_amplitude*phase;
+            float height = vars->base_position[2]+g_bob_base_height+g_bob_amplitude*phase;
             float step = g_bolt_spin_speed_a*DEG_PER_SEC(1);
             float angle;
             moby->position[2]=height;
@@ -110,7 +110,7 @@ void platinum_bolt_update_us2(Moby *moby)
     case 2: {
         {
             char *player = &g_hero;
-            g_platinum_bolt_flag=1;
+            g_cinematic_phase_flag_l01=1;
             *(short *)(player+0x1DC)=3;
             cam_blend_moby_update(moby);
             qcopy_nc(moby->position,player+0x80);
@@ -135,7 +135,7 @@ void platinum_bolt_update_us2(Moby *moby)
             value_set_entry_by_index_us2(0x124B,-1);
             g_level_progress_flags[vars->bolt_index+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
-            g_camera_lock_flag=0;
+            g_cutscene_active_flag_l01=0;
             hero_reset_position_and_direction(player->motion.pos,player->motion.rot,0,0);
             cam_set_mode_state(0);
             MemcardSave(0,-1);

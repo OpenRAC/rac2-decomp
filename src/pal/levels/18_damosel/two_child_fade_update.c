@@ -13,7 +13,7 @@ extern int g_fade_duration_frames __attribute__((sda));
 extern int g_fade_color_start[] __attribute__((sda)), g_fade_color_end[] __attribute__((sda));
 extern int g_fade_color_start_gp SDATA(D_L18_001B1668), g_fade_color_end_gp SDATA(D_L18_001B1670);
 extern u8 g_fade_alpha_start __attribute__((sda)), g_fade_alpha_end __attribute__((sda));
-extern u8 *g_moby_l18_table;
+extern u8 *g_moby_pool_start_l18;
 extern float g_burst_origin_position[] MACRO_ADDR;
 extern float g_fade_child_value;
 typedef struct {
@@ -38,7 +38,7 @@ typedef struct DamoselObject {
     float angle;
     u8 padf8[8];
 } DamoselObject;
-#define CHILD(voice) (s->child[(voice)/4]+((DamoselObject *)g_moby_l18_table))
+#define CHILD(voice) (s->child[(voice)/4]+((DamoselObject *)D_L18_001B281C))
 #define ACTIVE(voice) (((u8 *)CHILD(voice)->data)[0x14])
 /* Fades the effect with two child objects in and out: turns, blends alpha and colors, and bursts particles (PAL: 50 Hz timings). */
 void two_child_fade_update_pal(DamoselObject *moby) {

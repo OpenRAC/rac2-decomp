@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "enums/game_mode.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -18,10 +19,10 @@ extern Vec3f *g_sky_shell_heights __attribute__((sda));
 extern s32 g_current_game_mode MACRO_ADDR;
 
 /* the axis the reference is measured against */
-extern float g_camera_basis_vectors[];
+extern CameraSystem g_camera;
 
 /* the record whose count drives the per-entry pass, and the overflow entry's block */
-extern char *g_sky_shell_definition MACRO_ADDR;
+extern char *g_sky_data MACRO_ADDR;
 
 extern float g_view_matrix[] MACRO_ADDR;
 
@@ -44,11 +45,11 @@ void gfx_update_sky_shell_heights(void) {
         axis.f[0] = 0.0f;
         axis.f[1] = -1.0f;
     }
-    scale = -FastVecDot(g_camera_basis_vectors, &axis);
+    scale = -FastVecDot(g_camera.matrix[0], &axis);
     for (j = 0; j < 10; j++) {
         g_sky_shell_scaled_heights[j].z = g_sky_shell_heights_2[j].z * scale;
     }
-    for (i = 0; i < *(short *)(g_sky_shell_definition + 6); i++) {
+    for (i = 0; i < *(short *)(g_sky_data + 6); i++) {
         if (i >= 10) {
             set_identity_matrix(g_view_matrix);
         } else {

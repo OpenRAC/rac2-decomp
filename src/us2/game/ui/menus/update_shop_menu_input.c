@@ -25,21 +25,14 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 
-
 /* Resident record reached through a fixed core symbol: the retail body keeps
    the base in a register and addresses every field by displacement. */
-#ifndef RAC2_T_RESIDENT138180_F2144BF3D
-#define RAC2_T_RESIDENT138180_F2144BF3D
-#endif
-
 
 /* Applies the current cutscene camera key and returns its flag byte. */
 #include "common.h"
 #include "globals/scene_playback_state.h"
 
-
 #undef TOC_002F5D40
-
 
 /* Plays the current FMV (g_movie_size, set up by mpeg_begin_movie_playback). With no stream it shows the
    message and ends the movie state. Otherwise it uploads the two movie textures into display
@@ -47,7 +40,6 @@
    the two 64-aligned buffers until the stream or the scripted frame list ends, loading each
    chunk's sector and size from the table of contents. Finally it restores the texture, clears
    the slot and either chains the next scene or returns to the game. */
-typedef unsigned long long U64_5FB8;
 /* GetSelectedShopItemPrice: the copied records have the measured 0xE0-byte extent. */
 typedef union {
     VecQuad raw[14];
@@ -55,7 +47,6 @@ typedef union {
 } F6510Record;
 
 extern VendorState g_vendor_menu_state;
-
 
 extern VendorState g_vendor_menu_state;
 /* Its address is one `la` (assembler lui/addiu pair), not a split %hi/%lo: retail

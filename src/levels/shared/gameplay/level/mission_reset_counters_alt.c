@@ -4,13 +4,13 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/text.h"
-extern char g_mission_state[];
+extern char g_level_challenge_state_l10[];
 extern ShipItem g_ship_items_l10[];
 extern int g_selected_mission_kind __attribute__((sda));
 extern int g_mission_initialized __attribute__((sda));
 extern void *g_gate_first __attribute__((sda));
 extern void *g_gate_second __attribute__((sda));
-extern int g_kind_choosing_flag __attribute__((sda));
+extern int g_feltzin_needs_reset_l10 __attribute__((sda));
 extern int g_reward_active_flag __attribute__((sda));
 
 /* Resets the mission (the 004235A0 body without the carried-object test, with two more counters)'s shared counters and removes its two temporary objects. */
@@ -19,11 +19,11 @@ void mission_reset_counters_alt(void) {
     int i;
     entry_init_all_registered();
     hero_set_state_value_a(1);
-    state = g_mission_state;
+    state = g_level_challenge_state_l10;
     g_selected_mission_kind = -2;
     *(int *)(state + 0x10) = 0;
     *(int *)(state + 0xC) = 0;
-    g_kind_choosing_flag = 1;
+    g_feltzin_needs_reset_l10 = 1;
     *(int *)(state + 0x2C) = 1;
     *(int *)(state + 0x28) = 100;
     g_mission_initialized = 0;

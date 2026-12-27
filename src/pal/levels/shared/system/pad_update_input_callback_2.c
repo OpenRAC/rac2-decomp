@@ -51,7 +51,7 @@ typedef struct {
 } PauseMenu;
 
 
-extern PauseMenu g_pause_input_state;
+extern PauseMenu g_menu_system_l00;
 
 
 extern void SetupGifPaging(long arg);
@@ -82,12 +82,12 @@ int pad_l00_update_input_callback_2_pal(void)
     int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -119,12 +119,12 @@ int pad_l00_update_input_callback_3_pal(void)
     int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -156,12 +156,12 @@ int pad_l00_update_input_callback_4_pal(void)
     int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }
@@ -193,12 +193,12 @@ int pad_l00_update_input_callback_5_pal(void)
     int pressed = g_pad_state.pressed_unmasked;
 
     if (pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_input_state.current->back;
+        MenuPage *back = g_menu_system_l00.current->back;
         int close;
 
         if (back != 0) {
-            g_pause_input_state.next = back;
-        } else if (g_pause_input_state.close_locked == 0) {
+            g_menu_system_l00.next = back;
+        } else if (g_menu_system_l00.close_locked == 0) {
             close = -1;
             goto done;
         }

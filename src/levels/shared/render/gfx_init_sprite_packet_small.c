@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -8,6 +10,7 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
+#include "pvars/rocket_trail.h"
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -54,25 +57,12 @@ typedef struct {
     MoveState *state;             /* 0x70 */
 } MoveObject;
 
-extern int g_hero_locked_flag[] __attribute__((sda));
+extern int g_spherical_world_l00[] __attribute__((sda));
 
-extern CameraMoveState g_camera_move_state;
+extern CameraSystem g_camera_l00;
 
-extern int g_coll_grid_limit;
-
-#ifndef RAC2_T_CAMERAPOSITION
-#define RAC2_T_CAMERAPOSITION
-#endif
-
-extern CameraSystem g_camera_l00_state;
-
-#ifndef RAC2_T_BLOCK_F043C77A5
-#define RAC2_T_BLOCK_F043C77A5
 typedef struct { int q[4]; } BLOCK;
-#endif
 
-#ifndef RAC2_T_LOC_F043C77A5
-#define RAC2_T_LOC_F043C77A5
 typedef struct {
     BLOCK b0;
     BLOCK b1;
@@ -93,7 +83,6 @@ typedef struct {
     float v192, v196, v200, v204;
     float v208, f212, f216, v220;
 } LOC;
-#endif
 
 /* shared native body of family 5a97ab89858c */
 /* Fills a sprite packet with default corner positions, colors and draw settings. */
@@ -145,7 +134,7 @@ void gfx_init_sprite_packet_large(WorldQuad *packet)
 
 /* The Lava Gun's muzzle glow (class 1481, drawn twice by lava_gun_draw_shot).
    Draws a camera-facing sprite (texture 44) at A: fills a local record with the level's
-   fixed fields, turns it to face the camera position at g_camera_l00_state + 0x140, moves it
+   fixed fields, turns it to face the camera position at g_camera_l00 + 0x140, moves it
    a quarter of the way from A toward the camera, and hands the quad to draw_world_quad
    to draw. */
 void lava_gun_draw_glow_sprite(void *unused, float *position, int color, float scale)
@@ -164,20 +153,20 @@ void lava_gun_draw_glow_sprite(void *unused, float *position, int color, float s
     packet.z88 = 0;
     packet.z100 = 0;
     packet.v120 = GetEffectTextureDescriptor(44);
-    packet.v128 = 0x0000FF9000000260LL;
-    packet.v136 = 0x0000008000000048LL;
+    packet.v128 = GS_TEX1_SMOOTH;
+    packet.v136 = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.k3 = color;
     packet.k2 = color;
     packet.k1 = color;
     packet.k0 = color;
     packet.v112 = 0;
     packet.v220 = 0.0f;
-    packet.f216 = fast_arc_tan(g_camera_l00_state.pos[0] - position[0], g_camera_l00_state.pos[1] - position[1]);
-    flat_distance = vec_distance_xy(position, &g_camera_l00_state.pos[0]);
-    packet.f212 = -fast_arc_tan(flat_distance, g_camera_l00_state.pos[2] - position[2]);
+    packet.f216 = fast_arc_tan(g_camera_l00.pos[0] - position[0], g_camera_l00.pos[1] - position[1]);
+    flat_distance = vec_distance_xy(position, g_camera_l00.pos);
+    packet.f212 = -fast_arc_tan(flat_distance, g_camera_l00.pos[2] - position[2]);
     packet.v208 = math_random_angle();
     euler_to_matrix(&packet.m00, &packet.v208);
-    FastVecSub(to_camera, &g_camera_l00_state.pos[0], position);
+    FastVecSub(to_camera, g_camera_l00.pos, position);
     vec_scale_to_length(to_camera, to_camera, 0.25f);
     packet.v192 = position[0] + to_camera[0];
     packet.v196 = position[1] + to_camera[1];
@@ -207,8 +196,8 @@ void gfx_draw_directional_glow_sprite(void *unused, float *position, float *dire
     packet.z88 = 0;
     packet.z100 = 0;
     packet.v120 = GetEffectTextureDescriptor(11);
-    packet.v128 = 0xFF9000000260LL;
-    packet.v136 = 0x0000008000000048LL;
+    packet.v128 = GS_TEX1_SMOOTH;
+    packet.v136 = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.k3 = color;
     packet.k2 = color;
     packet.k1 = color;
@@ -237,17 +226,13 @@ extern int *level_get_slot_header(int id, int index);
 
 extern void rocket_draw_ribbon_strip(void *self, int flags, int mode);
 
-#ifndef RAC2_T_ENTRY_262570
-#define RAC2_T_ENTRY_262570
-#endif
-
 /* Draws the guided rocket's trail ribbon in colors that depend on whether the weapon is upgraded
    (probably what the flag at +4 of its record means); when it is, also draws a flickering
    two-layer ribbon. Removes the rocket if its trail data is gone. */
 void rocket_draw_trail(void *moby)
 {
     Moby *self = moby;
-    unsigned char *vars;
+    RocketTrailVars *vars;
     int trail_data;
     int color;
     int alpha;
@@ -257,14 +242,14 @@ void rocket_draw_trail(void *moby)
     unsigned int outer_color;
 
     vars = self->pvars;
-    trail_data = level_get_slot_body(*(int *)(vars + 0x50), *(int *)(vars + 0x3C));
+    trail_data = level_get_slot_body(vars->trail_slot, vars->trail_index);
     if (trail_data == 0) {
-        effect_slot_free(*(int *)(vars + 0x6C));
+        effect_slot_free(vars->effect_slot);
         DeleteMoby(self);
     } else {
-        if (g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]].level != 0) {
+        if (g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]].level != 0) {
             color = 0x802080;
-            if (*(int *)(vars + 0x68) != 0)
+            if (vars->has_effect != 0)
                 color = 0x802020;
             alpha = 0x7F;
         } else {
@@ -272,20 +257,18 @@ void rocket_draw_trail(void *moby)
             alpha = 0x50;
         }
         rocket_draw_ribbon_strip(self, color, alpha);
-        if (g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]].level == 0)
+        if (g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]].level == 0)
             return;
-        points = trail_data + level_get_slot_header(*(int *)(vars + 0x50), *(int *)(vars + 0x3C))[2];
+        points = trail_data + level_get_slot_header(vars->trail_slot, vars->trail_index)[2];
         flicker = math_random_float_range(0.5f, 1.0f);
         inner_color = (unsigned int)FloatToInt(flicker * 127.0f) << 24;
         outer_color = (unsigned int)FloatToInt(flicker * 48.0f) << 24;
-        DrawTwoLayerPolylineRibbon(*(int *)((char *)points + *(int *)(vars + 0x30) * 4),
+        DrawTwoLayerPolylineRibbon(*(int *)((char *)points + vars->trail_position * 4),
                           0x17, 0xE, 0x7,
                           0xFF5050 | inner_color, 0xFF1010 | outer_color,
                           0.0f, 3.0f, 0.0f);
     }
 }
-
-extern float g_camera_l00_position[];
 
 /* Points the level's fixed vector at the given position, then spawns twenty
    particles around it, each one a random offset along the fixed vector.
@@ -305,7 +288,7 @@ void rocket_spawn_smoke_burst(float *position)
     int particles_left;
     int id;
 
-    FastVecSub(to_camera, g_camera_l00_position, position);
+    FastVecSub(to_camera, g_camera_l00.pos, position);
     camera_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
     particles_left = 19;
     do {
@@ -331,14 +314,14 @@ void rocket_spawn_smoke_burst(float *position)
    0 for mobys in the special class range and for those without private data. */
 int moby_is_target_dead(char *moby)
 {
-    float *health;
+    TargetInfo *health;
 
     if (moby_is_in_special_class_range(moby) != 0)
         return 0;
     health = moby_get_target_info(moby);
-    if (health == 0)
+    if ((float *)health == 0)
         return 0;
-    if (0.0f < *health)
+    if (0.0f < health->health)
         return 0;
     return 1;
 }
@@ -355,13 +338,13 @@ int coll_is_point_in_grid(VecQuad *point)
 /* Moves the object, its state's vectors and the view by the input step. While the hero
    stands on the same moby (hero +0x33C), a rise of that moby's height (+0x18) since the
    last frame raises the step's height. Then the step's component along the axis at
-   g_camera_move_state + 0x30 goes to the view's vector at +0x10, and in hero states 11 and 12
+   g_camera_follow_state_l00 + 0x30 goes to the view's vector at +0x10, and in hero states 11 and 12
    the off-axis part is cancelled again with the vector at +0x80 scaled by +0xA4. */
 void TranslateObjectAndView(MoveObject *camera, VecQuad *movement)
 {
     VecQuad delta, projected, correction, remainder;
     VecQuad *step = &delta;
-    CameraMoveState *camera_state = &g_camera_move_state;
+    CameraMoveState *camera_state = (CameraMoveState *)g_camera_l00.follow.pos;
     MoveState *vars = camera->state;
     MoveView *view = &vars->view;
     Moby *ground;
@@ -370,7 +353,7 @@ void TranslateObjectAndView(MoveObject *camera, VecQuad *movement)
     delta = *movement;
     ground = g_hero.ground_moby;
     if (ground != 0) {
-        if (g_hero_locked_flag[0] == 0) {
+        if (g_spherical_world_l00[0] == 0) {
             if (g_hero.magnet_mode == 0) {
                 if (ground == view->ground) {
                     height = ground->position[2] - view->groundHeight;
@@ -398,8 +381,8 @@ void TranslateObjectAndView(MoveObject *camera, VecQuad *movement)
     FastVecScale(&projected, &camera_state->axis, along);
     FastVecAdd(&view->v10, &view->v10, &projected);
     if (g_hero.magnet_mode == 0 &&
-        !(g_hero.ground_moby != 0 && ((Moby *)g_hero.ground_moby)->oclass == 0x22D &&
-          g_coll_grid_limit < 31))
+        !(g_hero.ground_moby != 0 && ((Moby *)g_hero.ground_moby)->oclass == MOBY_CLASS_SHUTTLE &&
+          g_camera_l00.water_frames < 31))
         camera->state->f1E0 = ((float *)step)[3];
     if ((unsigned int)(g_hero.state.current - 11) < 2) {
         MoveState *next = camera->state;

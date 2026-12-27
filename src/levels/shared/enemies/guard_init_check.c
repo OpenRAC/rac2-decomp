@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/guard.h"
 #include "structs/moby_blocks.h"
@@ -36,11 +37,10 @@ extern Walk *ref_L13_00409840_00(char *);
 
 extern int weapon_select_aim_target(char *,int,float,float,int,int);
 extern void guard_alt_alert_nearby(u8 *);
-extern char g_camera_l13_position[];
+extern char g_camera_eye_l13[];
 
 extern void part_spawn_explosion(char *, char *);
-typedef struct Cam_00435CE8 Cam_00435CE8;
-extern CameraSystem g_camera_l13_state;
+extern CameraSystem g_camera_l13;
 typedef struct SpawnState {
     short life;
     short timer;
@@ -50,13 +50,11 @@ typedef struct SpawnState {
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
 
-
 extern void moby_rotate_toward_dir(char *a0, char *a1, char *a2);
 
 extern int ref_L13_0040A480_00(void *);
 
-
-extern CollisionHit g_collision_l13_result;
+extern CollisionHit g_collision_hit_l13;
 
 extern void guard_alert_nearby(u8 *);
 /* Sets up a guard enemy the first time it runs, then checks its senses and whether it fell too low. */
@@ -97,7 +95,7 @@ int guard_init_check(Moby *obj) {
         }
         vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f); vars->info.unk_09=1;
     }
-    if (obj->in_view && fast_vec_dist(obj->position,g_camera_l13_position)<24.0f) { moby_update_ground_check(obj); obj->shadow_range=22; }
+    if (obj->in_view && fast_vec_dist(obj->position,g_camera_eye_l13)<24.0f) { moby_update_ground_check(obj); obj->shadow_range=22; }
     if (moby_apply_damage_to_object(obj,&vars->reaction,0)) guard_alert_nearby((u8 *)obj);
     vars->target_in_warn_area=weapon_select_aim_target(obj,vars->warn_area,0.0f,0.0f,0,0);
     vars->target_in_patrol_area=weapon_select_aim_target(obj,vars->patrol_area,0.0f,0.0f,0,0);
@@ -117,13 +115,13 @@ void moby_rotate_toward_dir(char *basis, char *axis, char *out_copy)
     float scaled_axis[4];
     float dot;
 
-    vec_scale_to_length((char *)scaled_axis, axis, 1.0f);
-    FastVecCross((char *)vec, (char *)scaled_axis, basis + 0x20);
+    vec_scale_to_length(scaled_axis, axis, 1.0f);
+    FastVecCross(vec, scaled_axis, basis + 0x20);
     FastVecScale(vec, vec, 0.05f);
     dot = FastVecLength(vec);
     vec[3] = -square_root(1.0f - dot * dot);
-    quaternion_to_rotation_basis((char *)vec, (char *)rotation);
-    multiply_matrix3x3(basis, (char *)rotation, basis);
+    quaternion_to_rotation_basis(vec, rotation);
+    multiply_matrix3x3(basis, rotation, basis);
     if (out_copy != 0) {
         mem_copy_aligned(out_copy, rotation, 0x30);
     }
@@ -136,13 +134,6 @@ void moby_rotate_away_from_dir(void *self, void *base, void *arg)
     FastVecScale(tmp, base, -1.0f);
     moby_rotate_toward_dir(self, tmp, arg);
 }
-
-extern int func_L13_004094C0(char *, char *);
-
-extern void func_003357C8(char *, char *, int, int);
-
-
-extern float func_002F8938(char *, char *);
 
 extern int g_current_map_index __attribute__((section(".sdata")));
 
@@ -179,7 +170,6 @@ int AdvancePathWaypoint(Moby *obj, char *path)
     return 0;
 }
 
-
 /* Moves an object along with the moving thing it stands on. */
 void moby_follow_platform(Moby *object, MoveController *state)
 {
@@ -201,13 +191,13 @@ void moby_probe_ground(Moby *object, MoveController *state)
     char *hit;
     char *record;
 
-    gravity_get_up_direction(object->position, (char *)up, 1);
-    vec_scale_to_length((char *)top, (char *)up, state->max_step_up + 0.1f);
-    vec_scale_to_length((char *)bottom, (char *)up, -state->max_step_down - 0.1f);
-    FastVecAdd((char *)top, (char *)top, object->position);
-    FastVecAdd((char *)bottom, (char *)bottom, object->position);
+    gravity_get_up_direction(object->position, up, 1);
+    vec_scale_to_length(top, up, state->max_step_up + 0.1f);
+    vec_scale_to_length(bottom, up, -state->max_step_down - 0.1f);
+    FastVecAdd(top, top, object->position);
+    FastVecAdd(bottom, bottom, object->position);
     if (CollLine(top, bottom, 0, object, 0) != 0) {
-        hit = g_collision_l13_result.point.i;
+        hit = g_collision_hit_l13.point.i;
         height = gravity_get_center_distance(hit);
         record = hit - 0x20;
         state->ground_height = height;
@@ -264,7 +254,7 @@ void creature_compute_motion(Moby *object, MoveController *data, void *target, V
     if (!(data->flags & 4)) {
         height = gravity_get_center_distance(object->position);
         if (data->ground_height < height) {
-            moby_mix_on_inner_data((u8 *)object, data->velocity, data->velocity, data->gravity);
+            moby_mix_on_inner_data(object, data->velocity, data->velocity, data->gravity);
             if (data->ground_frames == 0)
                 data->result |= 0x20;
         } else {
@@ -316,18 +306,6 @@ void creature_push_from_walls(Moby *obj, MoveController *data, char *target, cha
     FastVecSub(data->last_step, obj->position, &old);
 }
 
-
-extern float func_0032E870(char *, void *, char *);
-
-extern float func_003281B8(void *, char *, int, float, float, float, float);
-
-extern void func_002F8FA0(void *, void *);
-
-extern void func_002F92E8(char *, char *, void *);
-
-extern float func_002F86B0(float);
-
-
 /* Turns an object to face the hero. */
 void moby_turn_toward_hero(Moby *object)
 {
@@ -345,7 +323,7 @@ void guard_update_hit_timer(Moby *object)
     fast_dec_word_timer(&vars->alert_timer);
     fast_dec_word_timer(&vars->voice_delay);
     frame_count = object->state_time;
-    if (frame_count <= 0xFFFEu) {
+    if (frame_count <= 0xFFFE) {
         object->state_time = frame_count + 1;
     }
     joint_turn_set_cheat_scale(object, &vars->head_turn, 1, 1, 2.5f);
@@ -367,9 +345,9 @@ typedef struct L13EntState {
     s32 f2CC;
 } L13EntState;
 
-extern u16 *g_door_list_table[];
-extern u8 *g_object_table_base __attribute__((section(".sdata")));
-extern int g_level_l13_progress_stage __attribute__((section(".sdata")));
+extern u16 *g_moby_group_lists_l13[];
+extern Moby *g_moby_pool_start_l13 __attribute__((section(".sdata")));
+extern int g_moby_group_count_l13 __attribute__((section(".sdata")));
 
 /* Raises the +0x24C flag of each entity of kind 0xEA3 or 0xEA4 in the object's group, and the
    +0x244 flag of kind 0xF35. The kinds are tested one by one, as retail's separate branches show. */
@@ -382,21 +360,21 @@ void guard_alert_nearby(u8 *object)
 
     if (((Moby *)object)->group == 0xFF)
         return;
-    list_start = g_door_list_table[((Moby *)object)->group];
+    list_start = g_moby_group_lists_l13[((Moby *)object)->group];
     if (list_start == 0)
         return;
-    for (entry = list_start; ((Moby *)object)->group != 0xFF && ((Moby *)object)->group <= g_level_l13_progress_stage && entry != 0 &&
-           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_door_list_table[((Moby *)object)->group]);
+    for (entry = list_start; ((Moby *)object)->group != 0xFF && ((Moby *)object)->group <= g_moby_group_count_l13 && entry != 0 &&
+           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l13[((Moby *)object)->group]);
          entry++) {
-        other = g_object_table_base + ((*entry & 0x7FFF) << 8);
+        other = &g_moby_pool_start_l13[*entry & 0x7FFF];
         if (other == 0)
             break;
-        if (other->oclass == 0xEA3) {
-            ((L13State *)((u8 *)other->pvars))->f24C = 1;
-        } else if (other->oclass == 0xEA4) {
-            ((L13State *)((u8 *)other->pvars))->f24C = 1;
-        } else if (other->oclass == 0xF35) {
-            ((L13State *)((u8 *)other->pvars))->f244 = 1;
+        if (other->oclass == MOBY_CLASS_GUARD) {
+            ((L13State *)(other->pvars))->f24C = 1;
+        } else if (other->oclass == MOBY_CLASS_GUARD_ALT) {
+            ((L13State *)(other->pvars))->f24C = 1;
+        } else if (other->oclass == MOBY_CLASS_SNIVELAK_ACTIVATION_AND_DEBRIS) {
+            ((L13State *)(other->pvars))->f244 = 1;
         }
     }
 }
@@ -408,16 +386,16 @@ void guard_alert_nearby(u8 *object)
 s32 rps_judge_round(Moby *object)
 {
     GuardAltVars *vars = object->pvars;
-    Moby *entity = g_object_table_base + (vars->rps_opponent << 8);
+    Moby *entity = &g_moby_pool_start_l13[vars->rps_opponent];
     s32 kind = entity->oclass;
     s32 mine, other;
 
-    if (kind == 0xEA3) {
+    if (kind == MOBY_CLASS_GUARD) {
         mine = vars->rps_hand;
-        other = ((L13EntState *)((u8 *)entity->pvars))->f2CC;
-    } else if (kind == 0xEA4) {
+        other = ((L13EntState *)(entity->pvars))->f2CC;
+    } else if (kind == MOBY_CLASS_GUARD_ALT) {
         mine = vars->rps_hand;
-        other = ((L13EntState *)((u8 *)entity->pvars))->f2C4;
+        other = ((L13EntState *)(entity->pvars))->f2C4;
     } else {
         other = vars->rps_hand;
         mine = other;
@@ -501,7 +479,7 @@ int guard_alt_init_check(Moby *obj) {
         }
         vars->info.unk_09=1; vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f);
     }
-    if (obj->in_view && fast_vec_dist(obj->position,g_camera_l13_position)<24.0f) { moby_update_ground_check(obj); obj->shadow_range=22; }
+    if (obj->in_view && fast_vec_dist(obj->position,g_camera_eye_l13)<24.0f) { moby_update_ground_check(obj); obj->shadow_range=22; }
     if (vars->weapon && vars->weapon->oclass==0xea9) {
         moby_transform_joint_point(obj,0,mat); copy_matrix3x4(vars->weapon->rot_rows,mat); qcopy(vars->weapon->position,mat+0x30);
     }
@@ -509,7 +487,7 @@ int guard_alt_init_check(Moby *obj) {
         if (vars->weapon && vars->weapon->oclass==0xea9) DeleteMoby(vars->weapon);
         DeleteMoby(obj); return 1;
     }
-    if (moby_apply_damage_to_object(obj,&vars->reaction,0)) guard_alt_alert_nearby((u8 *)obj);
+    if (moby_apply_damage_to_object(obj,&vars->reaction,0)) guard_alt_alert_nearby(obj);
     vars->target_in_patrol_area=weapon_select_aim_target(obj,vars->patrol_area,0.0f,0.0f,0,0);
     vars->target_in_leave_area=weapon_select_aim_target(obj,vars->leave_area,0.0f,0.0f,0,0);
     vars->target_near=weapon_select_aim_target(obj,vars->near_area,vars->near_range,0.0f,0,0);
@@ -521,7 +499,6 @@ int guard_alt_init_check(Moby *obj) {
     return 0;
 }
 
-
 /* Counts frames and updates the hit reaction of the second kind of guard. */
 void guard_alt_update_hit_timer(Moby *object)
 {
@@ -531,7 +508,7 @@ void guard_alt_update_hit_timer(Moby *object)
     fast_dec_word_timer(&vars->alert_timer);
     fast_dec_word_timer(&vars->voice_delay);
     frame_count = object->state_time;
-    if (frame_count <= 0xFFFEu) {
+    if (frame_count <= 0xFFFE) {
         object->state_time = frame_count + 1;
     }
     joint_turn_set_cheat_scale(object, &vars->head_turn, 4, 1, 2.5f);
@@ -548,29 +525,28 @@ void guard_alt_alert_nearby(u8 *object)
 
     if (((Moby *)object)->group == 0xFF)
         return;
-    list_start = g_door_list_table[((Moby *)object)->group];
+    list_start = g_moby_group_lists_l13[((Moby *)object)->group];
     if (list_start == 0)
         return;
-    for (entry = list_start; ((Moby *)object)->group != 0xFF && ((Moby *)object)->group <= g_level_l13_progress_stage && entry != 0 &&
-           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_door_list_table[((Moby *)object)->group]);
+    for (entry = list_start; ((Moby *)object)->group != 0xFF && ((Moby *)object)->group <= g_moby_group_count_l13 && entry != 0 &&
+           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l13[((Moby *)object)->group]);
          entry++) {
-        other = g_object_table_base + ((*entry & 0x7FFF) << 8);
+        other = &g_moby_pool_start_l13[*entry & 0x7FFF];
         if (other == 0)
             break;
-        if (other->oclass == 0xEA3) {
-            ((L13State *)((u8 *)other->pvars))->f24C = 1;
-        } else if (other->oclass == 0xEA4) {
-            ((L13State *)((u8 *)other->pvars))->f24C = 1;
+        if (other->oclass == MOBY_CLASS_GUARD) {
+            ((L13State *)(other->pvars))->f24C = 1;
+        } else if (other->oclass == MOBY_CLASS_GUARD_ALT) {
+            ((L13State *)(other->pvars))->f24C = 1;
         }
     }
 }
-
 
 /* Creates a flash effect at a position, sized and coloured by the arguments, and shakes the camera if it is close. */
 char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
-    Moby *object = CreateMoby(0xeae);
+    Moby *object = CreateMoby(MOBY_CLASS_EXPLOSION);
     SpawnState *state;
     Moby *m;
     char *camera;
@@ -583,10 +559,10 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
         object->state = 0;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        camera = (char *)g_camera_l13_state.pos;
+        camera = (char *)g_camera_l13.pos;
         FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object->position, (char *)up, 1);
+        gravity_get_up_direction(object->position, up, 1);
         qcopy(object->rot_rows, direction);
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
@@ -617,9 +593,9 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object->position, g_camera_l13_state.pos);
+                FastVecSub(difference, object->position, g_camera_l13.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = FastArcSin(FastVecDot(difference, g_camera_l13_state.matrix));
+                angle = FastArcSin(FastVecDot(difference, g_camera_l13.matrix));
                 if ((PI / 2) - angle < DEG(26))
                     state->flags = 1;
                 else

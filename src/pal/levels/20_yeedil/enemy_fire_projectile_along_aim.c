@@ -11,13 +11,13 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern unsigned int g_group_l20_member_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l20 __attribute__((sda));
 
 /* Counts the objects of a group whose state byte (object + 0x20) is neither 6 nor negative.
-   g_group_l20_id_lists holds a list of 16-bit object ids per group; the low 15 bits of an id index
-   the 0x100-byte object records at g_group_l20_member_table, and the last id of a list has its top bit
+   g_moby_group_lists_l20 holds a list of 16-bit object ids per group; the low 15 bits of an id index
+   the 0x100-byte object records at g_moby_pool_start_l20, and the last id of a list has its top bit
    set. The guards on the group and its list come before the walk and again after each record,
-   as in group_count_live_members. The bound g_group_count does not change in the loop, so cc1 hoists
+   as in group_count_live_members. The bound g_moby_group_count_l20 does not change in the loop, so cc1 hoists
    its repeated test into a register known to be zero, which the loop still tests (retail's
    `daddu $t0,$zero,$zero` and `bnez $t0`). */
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int,
@@ -32,7 +32,7 @@ extern int coll_sweep_from_object(char *, char *, int, int, float, float, float,
 /* yeedil_boss_place_group_member reads a global through $gp: its near miss is in
    nonmatching/levels/func_L20_004431E0.c and belongs in the -G8 sibling. */
 
-extern unsigned int g_group_l20_member_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l20 __attribute__((sda));
 extern void yeedil_boss_compute_shot_launch_pal(char *, char *, char *, float *);
 extern char *yeedil_projectile_spawn_pal(char *, char *, char *, float, int, float);
 

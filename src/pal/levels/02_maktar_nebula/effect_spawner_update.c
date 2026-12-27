@@ -1,14 +1,15 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "pvars/effect_spawner2724.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/render.h"
 
-extern int g_arena_l02_active_flag[3];
+extern LevelChunks g_level_chunks_l02;
 extern int g_hovering_object_count;
 extern int g_effect_spawner_last_frame;
-extern int g_frame_l02_counter;
+extern int g_level_frame_count_l02;
 extern int g_spawner_explode_param __attribute__((sda));
 extern float g_piece_explode_param_c __attribute__((sda));
 extern float g_piece_explode_param_b __attribute__((sda));
@@ -18,8 +19,8 @@ extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, fl
 
 /* One step of an actor, by its state byte (+0x20). State 0 marks the actor (+0x30), moves it to
    state 1 and lowers the counter g_hovering_object_count when its private word is set. Unless
-   g_arena_l02_active_flag is 1, state 1 registers the callback DrawRotatingObjectGroupEffects once per value of
-   g_frame_l02_counter and, when moby_get_hit finds something and the private word is clear, lowers
+   g_level_chunks_l02 is 1, state 1 registers the callback DrawRotatingObjectGroupEffects once per value of
+   g_level_frame_count_l02 and, when moby_get_hit finds something and the private word is clear, lowers
    the counter and moves to state 2; it always ends by setting the byte at +0xA8. State 2 starts
    the effects and moves to state 3, which sets the half-word at +0x7C. */
 void effect_l02_spawner_update_pal(Moby *moby) {
@@ -34,9 +35,9 @@ void effect_l02_spawner_update_pal(Moby *moby) {
             g_hovering_object_count--;
         break;
     case 1:
-        if (g_arena_l02_active_flag[0] != 1) {
-            if (g_effect_spawner_last_frame != g_frame_l02_counter) {
-                g_effect_spawner_last_frame = g_frame_l02_counter;
+        if (g_level_chunks_l02.current != 1) {
+            if (g_effect_spawner_last_frame != g_level_frame_count_l02) {
+                g_effect_spawner_last_frame = g_level_frame_count_l02;
                 gfx_add_draw_callback_first(DrawRotatingObjectGroupEffects, moby);
             }
             if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unbreakable == 0) {

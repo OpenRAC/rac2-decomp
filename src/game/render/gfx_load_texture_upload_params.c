@@ -35,7 +35,7 @@ void gfx_load_texture_upload_params(int *records, int count) {
 }
 
 /* The sky definition (RAC1 loaders.c: relocate_sky_definition): its GIF pages
-   and shells, reached through the current definition g_sky_shell_definition. */
+   and shells, reached through the current definition g_sky_data. */
 typedef struct {
     long tag;
     short unk08;
@@ -66,7 +66,7 @@ typedef struct {
     char *unk1C;
     SkyShell *shells[1]; /* 0x20 */
 } SkyDef;
-extern SkyDef *g_sky_shell_definition __attribute__((section(".sdata")));
+extern SkyDef *g_sky_data __attribute__((section(".sdata")));
 
 /* Relocates the sky definition s just loaded (its pointers are offsets from s)
    and makes it the current one: the page table and the +0x14/+0x18/+0x1C blocks
@@ -78,7 +78,7 @@ void RelocateSkyDefinition(SkyDef *sky)
 {
     int i;
 
-    g_sky_shell_definition = sky;
+    g_sky_data = sky;
     sky->unk04 = 1;
     sky->pages = (SkyPage *)((char *)sky->pages + (int)sky);
     sky->unk14 = sky->unk14 + (int)sky;
@@ -87,30 +87,30 @@ void RelocateSkyDefinition(SkyDef *sky)
         sky->unk1C = sky->unk1C + (int)sky;
     }
     {
-        int *page_words = (int *)g_sky_shell_definition->pages;
+        int *page_words = (int *)g_sky_data->pages;
 
-        for (i = 0; i < g_sky_shell_definition->npages; i++) {
+        for (i = 0; i < g_sky_data->npages; i++) {
             int first_offset = *page_words++;
             int second_offset = *page_words++;
             int width = *page_words++;
             int height = *page_words++;
 
-            g_sky_shell_definition->pages[i].unk0A = first_offset >> 4;
-            g_sky_shell_definition->pages[i].unk08 = second_offset >> 4;
-            g_sky_shell_definition->pages[i].log_width = log2dim(width);
-            g_sky_shell_definition->pages[i].log_height = log2dim(height);
-            g_sky_shell_definition->pages[i].tag = 0;
+            g_sky_data->pages[i].unk0A = first_offset >> 4;
+            g_sky_data->pages[i].unk08 = second_offset >> 4;
+            g_sky_data->pages[i].log_width = log2dim(width);
+            g_sky_data->pages[i].log_height = log2dim(height);
+            g_sky_data->pages[i].tag = 0;
         }
     }
     {
         int j;
 
-        for (j = 0; j < g_sky_shell_definition->count; j++) {
+        for (j = 0; j < g_sky_data->count; j++) {
             SkyShell *shell;
             int k;
 
-            g_sky_shell_definition->shells[j] = (SkyShell *)((char *)g_sky_shell_definition->shells[j] + (int)sky);
-            shell = g_sky_shell_definition->shells[j];
+            g_sky_data->shells[j] = (SkyShell *)((char *)g_sky_data->shells[j] + (int)sky);
+            shell = g_sky_data->shells[j];
             k = 0;
             if (k < shell->count) {
                 SkyShellItem *item = (SkyShellItem *)shell;

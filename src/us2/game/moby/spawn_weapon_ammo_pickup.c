@@ -20,7 +20,7 @@ typedef struct {
     float groundZ;
 } AmmoSpawnData;
 extern unsigned int stub_empty_19(int);
-extern int g_ground_check_inhibit;
+extern int g_spherical_world;
 extern unsigned char g_extras_unlocked_flag;
 extern void UpdateWeaponAmmoPickup_us2(void *);
 
@@ -44,7 +44,7 @@ char *SpawnWeaponAmmoPickup_us2(float *position, int weapon, int amount, int ext
     *(VecQuad *)velocity = 0;
     velocity[2] = math_random_angle();
     vec_copy(rotation, velocity);
-    if (g_ground_check_inhibit) {
+    if (g_spherical_world) {
         gravity_get_up_direction(position, velocity, 1);
         rotation[1] = fast_arc_tan(velocity[2], vec_length_xy(velocity));
         rotation[2] = fast_arc_tan(velocity[0], velocity[1]);
@@ -70,7 +70,7 @@ char *SpawnWeaponAmmoPickup_us2(float *position, int weapon, int amount, int ext
         data->weapon = weapon;
         data->f6C = (float)extra;
         data->f70 = 16;
-        if (g_ground_check_inhibit)
+        if (g_spherical_world)
             data->groundZ = gravity_get_center_distance(spawn->position);
         else
             data->groundZ = spawn->position[2];

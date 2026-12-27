@@ -37,11 +37,8 @@ typedef struct JobaSmasherRobotVars {
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
-extern u16 *g_group_id_lists[];
-extern u8 *g_moby_l11_table __attribute__((sda));
 
 /*W23E*/
-
 
 /* Resets the smasher robot to a fresh active state: health, speed limits, animation and
    child parts. */
@@ -94,11 +91,7 @@ void smasher_robot_init_pal(Moby *object, int mode, int active) {
     }
 }
 
-
 extern void arena_add_waiting_fighter(s32 a0, int a1);
-extern s32 g_tribe_group_limit[] __attribute__((sda));
-extern s32 arena_consume_waiting_fighter(u8 *, s32);
-extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);
 extern void part_spawn_masked_debris_pal(char *a0, int a1, void *a2, float f12, float f13, float f14,
                         float f15, int a3);
 extern void arena_add_waiting_fighter(int, int);

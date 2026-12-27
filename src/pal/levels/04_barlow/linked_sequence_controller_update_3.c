@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -8,9 +9,3 @@
 
 #include "structs/voice.h"
 #include "structs/hero.h"
-extern char *g_moby_l04_pool __attribute__((sda));
-extern char *g_linked_record_table[] __attribute__((sda));
-extern CameraSystem g_camera_l04_state;
-extern u8 g_moby_group_flags[];
-extern int g_current_map_index __attribute__((sda));
-extern void hero_reset_position_and_direction_pal(void *, void *, int, int);

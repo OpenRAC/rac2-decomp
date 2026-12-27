@@ -17,11 +17,11 @@
    out of the first loop); only the $gp float carries `sda`. At level 26 the D_L02_ symbols are
    where its bytes read. */
 
-extern unsigned short **g_record_lists;
+extern unsigned short **g_instance_groups_l02;
 
-extern SkyEntry *g_sky_records;
+extern SkyEntry *g_tie_table_l02;
 
-extern u8 *g_record_table;
+extern u8 *g_tie_matrix_table_l02;
 
 extern u8 *g_actor_shared_state;
 
@@ -40,9 +40,9 @@ void spinning_parts_group_update(Moby *object) {
         if (vars->group == -1)
             break;
         object->update_dist = none;
-        for (p = g_record_lists[vars->group];
-             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars->group]) &&
-             (e = g_sky_records + (*p & 0x7FFF)) != 0;
+        for (p = g_instance_groups_l02[vars->group];
+             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_instance_groups_l02[vars->group]) &&
+             (e = g_tie_table_l02 + (*p & 0x7FFF)) != 0;
              p++)
             e->unk_00C = e->unk_00C + e->unk_00C;
         object->state = 1;
@@ -56,9 +56,9 @@ void spinning_parts_group_update(Moby *object) {
         float timer;
         u8 *sharedState;
 
-        for (p = g_record_lists[vars->group];
-             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars->group]) &&
-             (e = g_record_table + ((*p & 0x7FFF) << 6)) != 0;
+        for (p = g_instance_groups_l02[vars->group];
+             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_instance_groups_l02[vars->group]) &&
+             (e = g_tie_matrix_table_l02 + ((*p & 0x7FFF) << 6)) != 0;
              p++) {
             *(VecQuad *)angles = 0;
             angles[2] = DEG_PER_SEC(27);

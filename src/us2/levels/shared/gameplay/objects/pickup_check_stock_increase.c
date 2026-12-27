@@ -19,7 +19,7 @@ typedef struct {
 extern int weapon_add_ammo(int, int);
 extern int g_item_ammo_counts[];
 extern void part_reset_effects_us2(int, int, int);
-extern int g_frame_l00_counter[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
 extern int g_pickup_sound_last_frame[] __attribute__((sda));
 
 
@@ -43,9 +43,9 @@ int pickup_check_stock_increase_us2(Moby *object)
     if (old_count < g_item_ammo_counts[math_l00_return_argument_2(state->item)]) {
         delta = g_item_ammo_counts[math_l00_return_argument_2(state->item)] - old_count;
         if (delta == 1) {
-            sound = (short)(&g_weapon_l00_table[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_one;
+            sound = (short)(&g_weapon_table_l00[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_one;
         } else {
-            sound = (short)(&g_weapon_l00_table[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_many;
+            sound = (short)(&g_weapon_table_l00[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_many;
         }
         part_reset_effects_us2(sound, delta, -1);
         if (overflow < state->limit) {
@@ -54,11 +54,11 @@ int pickup_check_stock_increase_us2(Moby *object)
             object->state = 2;
             object->scale *= 1.2f;
             vec_clear_128(state);
-            elapsed = g_frame_l00_counter[0] - g_pickup_sound_last_frame[0];
+            elapsed = g_level_frame_count_l00[0] - g_pickup_sound_last_frame[0];
             state->fade_rate = PER_SEC(8);
             if (subtract_integer_with_clamp(elapsed) >= 11) {
                 PlayMobySound(0, 0, object);
-                g_pickup_sound_last_frame[0] = g_frame_l00_counter[0];
+                g_pickup_sound_last_frame[0] = g_level_frame_count_l00[0];
             }
         }
         result = 1;

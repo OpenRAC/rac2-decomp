@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -14,18 +17,19 @@
 #include "pvars/destructible_machine.h"
 #include "pvars/notak_wandering_creature.h"
 #include "pvars/therm_water.h"
+#include "structs/voice.h"
 #include "game/render.h"
 
 
-extern char *g_moby_l06_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l06 __attribute__((sda));
 
-extern u8 *g_group_l06_id_lists[];
+extern u8 *g_moby_group_lists_l06[];
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
-extern char *g_path_list[];
+extern LevelPath *g_paths_l06[];
 extern int actor_choose_path_goal(char *);
 extern void trigger_linked_object(char *);
-extern char g_effect_target_records[], g_hero_l06_position[];
+extern CameraSystem g_camera_l06;
 extern char g_effect_items[], g_effect_models[], g_effect_data[], g_effect_aux_buffer[], g_effect_more_data[];
 extern int g_effect_group_counts[] SDATA(D_L06_001B1858);
 extern int g_effect_context_a SDATA(D_L06_001B187C);
@@ -39,22 +43,22 @@ typedef struct {
 /* Marks every actor in the object's group as alerted. */
 void actor_alert_group(Moby *moby)
 {
-    char *moby_base;
+    Moby *moby_base;
     u8 *id_cursor;
     u8 *id_list;
 
     if (moby->group == MOBY_NO_GROUP)
         return;
-    id_list = g_group_l06_id_lists[moby->group];
+    id_list = g_moby_group_lists_l06[moby->group];
     if (id_list == 0)
         return;
     id_cursor = id_list;
-    moby_base = g_moby_l06_table;
+    moby_base = g_moby_pool_start_l06;
     for (;;) {
-        Moby *other = moby_base + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
+        Moby *other = (char *)&moby_base->bsphere[((*(unsigned short *)id_cursor & 0x7FFF)) * 64];
 
         if ((signed char)other->state >= 0) {
-            if (other->oclass == 0xBBA /* moby class 3002 */) {
+            if (other->oclass == MOBY_CLASS_PATROL_SHOOTER) {
                 *(int *)(other->pvars + 0x258) = 1;
             }
         }
@@ -64,8 +68,8 @@ void actor_alert_group(Moby *moby)
     }
 }
 
-extern int g_moby_l06_group_count;
-extern char *g_path_record_table;
+extern int g_moby_group_count_l06;
+extern char *g_areas_l06;
 extern float g_creature_wander_time_a __attribute__((sda));
 extern char g_str_notak_debug_a[];
 extern char g_str_notak_debug_b[];
@@ -92,7 +96,7 @@ void notak_enemy_update(Moby *moby)
     if (moby->state == 0) {
         char *path_record;
 
-        if (g_moby_l06_group_count < moby->group) {
+        if (g_moby_group_count_l06 < moby->group) {
             STUB_printf(g_str_notak_debug_a);
             STUB_printf(g_str_notak_debug_b);
             raise_kernel_trap();
@@ -125,31 +129,31 @@ void notak_enemy_update(Moby *moby)
         H(0x1E4) = 180;
         F(0x1D4) = 3.0f;
         F(0x1D0) = g_creature_wander_time_a * PER_SEC(1);
-        path_record = g_path_record_table + I(0x210) * 0x30;
+        path_record = g_areas_l06 + I(0x210) * 0x30;
         if (*(short *)(path_record + 0x30) != 0)
             I(0x13C) = **(int **)(path_record + 0x3C);
         F(0x328) = math_random_angle();
         if (I(0x214) != 0) {
             moby->collision = 0;
             moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
-            moby_set_state((char *)moby, 9, 4);
+            moby_set_state(moby, 9, 4);
             if (moby->next_seq != 10)
-                anim_start_blended((char *)moby, 10, 0, 0);
+                anim_start_blended(moby, 10, 0, 0);
         } else {
-            moby_set_state((char *)moby, 1, 0);
+            moby_set_state(moby, 1, 0);
             if (moby->next_seq != 0)
-                anim_start_blended((char *)moby, 0, 0, 0);
+                anim_start_blended(moby, 0, 0, 0);
         }
     }
-    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_hero_l06_position) < 24.0f) {
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_camera_l06.pos) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 0x16;
     }
-    hit_result = moby_apply_damage_to_object((char *)moby, (char *)(v + 0x50), 0);
+    hit_result = moby_apply_damage_to_object(moby, (char *)(v + 0x50), 0);
     if (hit_result != 0) {
         actor_alert_group_and_markers(moby);
         if (hit_result >= 4)
-            moby_l06_explode_and_remove((char *)moby);
+            moby_l06_explode_and_remove(moby);
     }
     if (moby->position[2] < 48.0f) {
         SetDeathBits(moby, 0, 3);
@@ -169,27 +173,27 @@ void notak_enemy_update(Moby *moby)
    light-up flag on every live marker of class 3504. Does nothing if the moby has no group. */
 void actor_alert_group_and_markers(Moby *moby)
 {
-    char *moby_base;
+    Moby *moby_base;
     u8 *id_cursor;
     u8 *id_list;
 
     if (moby->group == MOBY_NO_GROUP)
         return;
-    id_list = g_group_l06_id_lists[moby->group];
+    id_list = g_moby_group_lists_l06[moby->group];
     if (id_list == 0)
         return;
     id_cursor = id_list;
-    moby_base = g_moby_l06_table;
+    moby_base = g_moby_pool_start_l06;
     for (;;) {
-        Moby *other = moby_base + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
+        Moby *other = (char *)&moby_base->bsphere[((*(unsigned short *)id_cursor & 0x7FFF)) * 64];
 
         if ((signed char)other->state >= 0) {
-            if (other->oclass == 0xDB0 /* moby class 3504 */) {
+            if (other->oclass == MOBY_CLASS_WANDERING_CREATURE) {
                 *(short *)((int)other->pvars + 0x316) = 1;
             }
         }
         if ((signed char)other->state >= 0) {
-            if (other->oclass == 0xBBA /* moby class 3002 */) {
+            if (other->oclass == MOBY_CLASS_PATROL_SHOOTER) {
                 *(int *)(other->pvars + 0x258) = 1;
             }
         }
@@ -199,13 +203,13 @@ void actor_alert_group_and_markers(Moby *moby)
     }
 }
 
-/* The id-list walks below read g_moby_l06_table as a bare symbol (a second name for the 4-byte
+/* The id-list walks below read g_moby_pool_start_l06 as a bare symbol (a second name for the 4-byte
    `sda` pointer above, declared as a 12-byte array so the assembler keeps its loads absolute),
-   while g_moby_l06_group_count is a plain int: its `.extern` comes last in the file, which leaves a load
+   while g_moby_group_count_l06 is a plain int: its `.extern` comes last in the file, which leaves a load
    in a branch delay slot on $gp and every other load on `lui`/`lw`. */
 extern unsigned char *D_L06_001B281C_base[3] __asm__("D_L06_001B281C") __attribute__((sda));
-extern int g_moby_l06_group_count;
-extern int g_game_l06_frame_counter;
+extern int g_moby_group_count_l06;
+extern int g_level_frame_count_l06;
 
 /* Overlays for an owner (L06Obj) and the state block it points to (L06Cfg); only the fields the
    next two functions touch are named. */
@@ -247,28 +251,28 @@ void marker_update_pulse(Moby *self)
     blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
     self->glow_color = FastTweenColor(colors.a, colors.b, blend);
-    if (vars->stamp != g_game_l06_frame_counter) {
-        for (id_cursor = (unsigned short *)g_group_l06_id_lists[self->group];
-             self->group != 0xFF && self->group <= g_moby_l06_group_count && id_cursor != 0 &&
-             ((id_cursor != 0 && (short)id_cursor[-1] >= 0) || id_cursor == (unsigned short *)g_group_l06_id_lists[self->group]);
+    if (vars->stamp != g_level_frame_count_l06) {
+        for (id_cursor = g_moby_group_lists_l06[self->group];
+             self->group != 0xFF && self->group <= g_moby_group_count_l06 && id_cursor != 0 &&
+             ((id_cursor != 0 && (short)id_cursor[-1] >= 0) || id_cursor == (unsigned short *)g_moby_group_lists_l06[self->group]);
              id_cursor++) {
             entity = (Moby *)(D_L06_001B281C_base[0] + ((*id_cursor & 0x7FFF) << 8));
             if (entity == 0)
                 break;
             if (entity->in_view != 0) {
-                if (entity->oclass == 0xDB0 /* moby class 3504 */) {
+                if (entity->oclass == MOBY_CLASS_WANDERING_CREATURE) {
                     /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one */
                     if (entity->state != MOBY_FREE) {
                         if (entity->state != MOBY_DELETED) {
                             entity_vars = entity->pvars;
                             moby_transform_joint_point(entity, 0, &entity_vars->vec);
-                            entity_vars->stamp = g_game_l06_frame_counter;
+                            entity_vars->stamp = g_level_frame_count_l06;
                         }
                     }
                 }
             }
         }
-        gfx_add_draw_callback_first((void *)marker_draw_group, self);
+        gfx_add_draw_callback_first(marker_draw_group, self);
     }
 }
 
@@ -290,17 +294,17 @@ void marker_draw_group(Moby *self)
 
     if (self->group == 0xFF)
         return;
-    id_list = (unsigned short *)g_group_l06_id_lists[self->group];
+    id_list = g_moby_group_lists_l06[self->group];
     if (id_list == 0)
         return;
-    for (id_cursor = id_list; self->group != 0xFF && self->group <= g_moby_l06_group_count && id_cursor != 0 &&
-                ((id_cursor != 0 && (short)id_cursor[-1] >= 0) || id_cursor == (unsigned short *)g_group_l06_id_lists[self->group]);
+    for (id_cursor = id_list; self->group != 0xFF && self->group <= g_moby_group_count_l06 && id_cursor != 0 &&
+                ((id_cursor != 0 && (short)id_cursor[-1] >= 0) || id_cursor == (unsigned short *)g_moby_group_lists_l06[self->group]);
          id_cursor++) {
         entity = (Moby *)(D_L06_001B281C_base[0] + ((*id_cursor & 0x7FFF) << 8));
         if (entity == 0)
             break;
         if (entity->in_view != 0) {
-            if (entity->oclass == 0xDB0 /* moby class 3504 */) {
+            if (entity->oclass == MOBY_CLASS_WANDERING_CREATURE) {
                 if (entity->state != MOBY_FREE) {
                     if (entity->state != MOBY_DELETED) {
                         entity_vars = entity->pvars;
@@ -345,14 +349,14 @@ void object_ring_spin_update(Moby *moby)
     *(float *)((char *)((u8 *)vars) + 0x120) = FastAddRotations(vars->unk_120[0], g_ring_spin_speed_x * step);
     *(float *)((char *)((u8 *)vars) + 0x124) = FastAddRotations(vars->unk_120[1], g_ring_spin_speed_y * step);
     vars->unk_120[2] = FastAddRotations(vars->unk_120[2], g_ring_spin_speed_z * step);
-    euler_rotation_basis(axes, &vars->unk_120[0]);
+    euler_rotation_basis(axes, vars->unk_120);
     for (i = 7; i >= 0; i--) {
         matrix_mul_vec3(v0, point_ptr, axes);
         point_ptr += 0x10;
-        FastVecScale((char *)v0, (char *)v0, 3.0f);
-        FastVecScale((char *)v1, (char *)v0, PER_SEC(200));
-        FastVecAdd((char *)v0, (char *)v0, center);
-        FastVecAdd((char *)v1, (char *)v1, center);
+        FastVecScale(v0, v0, 3.0f);
+        FastVecScale(v1, v0, PER_SEC(200));
+        FastVecAdd(v0, v0, center);
+        FastVecAdd(v1, v1, center);
         v0[3] = one;
         v1[3] = 2.0f;
         moby_init_between_points(*(u8 **)obj_ptr, v0, v1);
@@ -385,27 +389,27 @@ int follower_init_and_check_hits(Moby *moby)
         ((char *)vars)[0x28] = 3;
         vars->info.aim_height = 0; vars->start_behavior = 0; vars->desired = 0;
         qzero(vars->movement);
-        qcopy(vars->goal, g_path_list[vars->current_path] + 0x10);
-        moby_set_state((char *)moby, 1, 0);
-        if (moby->next_seq != 1) anim_start_blended((char *)moby, 1, 0, 0);
+        qcopy(vars->goal, g_paths_l06[vars->current_path]->points);
+        moby_set_state(moby, 1, 0);
+        if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 0);
         moby->update_dist = 0x80; moby->draw_dist = 0x80;
-        path_l01_compute_segment_lengths(g_path_list[vars->current_path]);
-        path_l01_compute_segment_lengths(g_path_list[vars->path]);
+        path_l01_compute_segment_lengths(g_paths_l06[vars->current_path]);
+        path_l01_compute_segment_lengths(g_paths_l06[vars->path]);
         FastMemSet(&vars->joint1_turn, 0, 0x80);
     }
-    vars->start_behavior = actor_choose_path_goal((char *)moby);
+    vars->start_behavior = actor_choose_path_goal(moby);
     moby->scale = moby->pclass->scale;
     old_mode = moby->behavior;
-    hit_result = moby_apply_damage_to_object((char *)moby, &vars->reaction, 0);
+    hit_result = moby_apply_damage_to_object(moby, &vars->reaction, 0);
     if (hit_result) {
-        trigger_linked_object((char *)moby);
-        if (hit_result < 4) PlayMobySound(2, 0, (char *)moby);
+        trigger_linked_object(moby);
+        if (hit_result < 4) PlayMobySound(2, 0, moby);
         if (old_mode == 1) vars->attack_delay = math_random_int_range(300, 360);
-        if ((unsigned int)(hit_result - 4) < 2) moby_set_state((char *)moby, 8, -1);
+        if ((unsigned int)(hit_result - 4) < 2) moby_set_state(moby, 8, -1);
     }
     if (vars->reaction.flags & 3) moby->collision = 0;
-    moby_bob((char *)moby, &vars->pad_27C[4], &vars->pad_27C[8], .3f, .02327106148f, -1);
-    moby_wobble((char *)moby, &vars->pad_27C[12], &vars->pad_27C[16], .1047197655f, .005235988647f, .006108653265982866f);
+    moby_bob(moby, &vars->pad_27C[4], &vars->pad_27C[8], .3f, .02327106148f, -1);
+    moby_wobble(moby, &vars->pad_27C[12], &vars->pad_27C[16], .1047197655f, .005235988647f, .006108653265982866f);
     return 0;
 }
 
@@ -417,7 +421,7 @@ void effect_group_update(Moby *moby)
     float position[4];
     int count, id, allowed;
     Moby *player = g_hero.ship_moby;
-    if (player && player->oclass == 0x45 /* moby class 69 */ && player->state != MOBY_FREE && player->state != MOBY_DELETED && g_hero.state.current == HERO_STATE_RIDE) return;
+    if (player && player->oclass == MOBY_CLASS_FIGHTER_JET && player->state != MOBY_FREE && player->state != MOBY_DELETED && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
     count = 1;
@@ -430,21 +434,19 @@ void effect_group_update(Moby *moby)
     context.update = effect_pool_clear; context.callback = gfx_add_draw_callback_third;
     context.owner = moby;
     if (vars->unk_14 == 0 && vars->unk_18 != -1) {
-        char *firstTarget = g_effect_target_records + vars->sound * 0x70;
-        if (*(unsigned char **)(firstTarget + 0x88) != moby || *(unsigned char *)(firstTarget + 0x74) == 0)
-            vars->sound = snd_start_in_slot(20, 4, (char *)moby);
+        if (g_sound_state.voices[vars->sound].moby != moby || g_sound_state.voices[vars->sound].state == 0)
+            vars->sound = snd_start_in_slot(20, 4, moby);
     } else {
         id = vars->sound;
         if (id != -1) {
-            char *secondTarget = g_effect_target_records + id * 0x70;
-            if (*(unsigned char **)(secondTarget + 0x88) == moby && *(unsigned char *)(secondTarget + 0x74)) snd_stop_voice(id);
+            if (g_sound_state.voices[id].moby == moby && g_sound_state.voices[id].state) snd_stop_voice(id);
         }
         vars->sound = -1;
     }
     switch (moby->state) {
     case 0:
         water_init_object(&context);
-        water_add_splash_entry((char *)moby, vars->unk_34);
+        water_add_splash_entry(moby, vars->unk_34);
         if (vars->cuboid_index != -1) {
             int alpha = 255;
 
@@ -461,12 +463,12 @@ void effect_group_update(Moby *moby)
         break;
     }
     water_update_ripple_patches(&context);
-    if (vars->cuboid_index != -1 && !IsPointInCuboid(g_hero_l06_position, vars->cuboid_index)) {
+    if (vars->cuboid_index != -1 && !IsPointInCuboid(g_camera_l06.pos, vars->cuboid_index)) {
         allowed = 1;
-        if (*(int *)(g_hero_l06_position + 0x2C0)) {
-            qcopy(position, g_hero_l06_position);
+        if (g_camera_l06.in_water) {
+            qcopy(position, g_camera_l06.pos);
             position[2] = *(float *)vars;
-            if (IsPointInCuboid((char *)position, vars->cuboid_index)) allowed = 0;
+            if (IsPointInCuboid(position, vars->cuboid_index)) allowed = 0;
         }
         if (allowed) {
             for (id = vars->unk_10; id < context.count; ++id)

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/moby_blocks.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
@@ -56,9 +59,9 @@ extern int *D_L02_001B3D08_5 __attribute__((sda));
 
 extern void g_gfx_gs_image_packet_build(int *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7);
 
-extern int g_dmac_handler_id_a __attribute__((sda));
+extern int g_vif1_dma_handler_id_l03 __attribute__((sda));
 
-extern int g_dmac_handler_id_b __attribute__((sda));
+extern int g_dma_error_handler_id_l03 __attribute__((sda));
 
 extern void RemoveDmacHandler(int, int);
 
@@ -74,7 +77,7 @@ typedef struct {
     u32 current;
 } ExtraIndexState48;
 
-extern int g_known_id_list[];
+extern int g_known_id_list_l03[];
 
 /* Copies a block of image data from the console memory to the graphics chip in 16 KB pieces. */
 void gfx_copy_image_to_gs_blocks(u8 *dest, s32 vram_addr, s32 size) {
@@ -99,7 +102,7 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
     int data_offset = 0;
 
     while (remaining > 0) {
-        *(int *)((char *)D_L02_001B3D08_3) = DMA_CNT(6);
+        *(int *)(D_L02_001B3D08_3) = DMA_CNT(6);
         *(int *)((char *)D_L02_001B3D08_3 + 4) = 0;
         *(int *)((char *)D_L02_001B3D08_3 + 8) = 0;
         *(int *)((char *)D_L02_001B3D08_3 + 0xC) = VIF_DIRECT(6);
@@ -154,7 +157,7 @@ long long tex_upload_blocks_return_setup(int data, int destination, int width, i
             int *next;
             int *cursor;
             int source;
-            *(int *)((char *)D_L02_001B3D08_5) = DMA_CNT(6);
+            *(int *)(D_L02_001B3D08_5) = DMA_CNT(6);
             *(int *)((char *)D_L02_001B3D08_5 + 4) = 0;
             *(int *)((char *)D_L02_001B3D08_5 + 8) = 0;
             *(int *)((char *)D_L02_001B3D08_5 + 0xC) = VIF_DIRECT(6);
@@ -228,11 +231,11 @@ void gfx_remove_dma_handlers(void) {
     if ((HW_REG(DMA_STATUS) & DMA_VIF1_MAY_INTERRUPT) != 0) {
         HW_REG(DMA_STATUS) = DMA_VIF1_MAY_INTERRUPT;
     }
-    RemoveDmacHandler(DMA_CHANNEL_VIF1, g_dmac_handler_id_a);
-    RemoveDmacHandler(DMA_CHANNEL_BUS_ERROR, g_dmac_handler_id_b);
+    RemoveDmacHandler(DMA_CHANNEL_VIF1, g_vif1_dma_handler_id_l03);
+    RemoveDmacHandler(DMA_CHANNEL_BUS_ERROR, g_dma_error_handler_id_l03);
     kernel_process_queue_entry_c(DMA_CHANNEL_VIF1);
-    g_dmac_handler_id_a = 0;
-    g_dmac_handler_id_b = 0;
+    g_vif1_dma_handler_id_l03 = 0;
+    g_dma_error_handler_id_l03 = 0;
 }
 
 ASM_FUNC("asm/game", gfx_handle_vif1_dma_interrupt);
@@ -240,16 +243,15 @@ ASM_FUNC("asm/game", gfx_handle_vif1_dma_interrupt);
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
 /*
- * The VU1 chain state. r1_D_00161000 (the write pointer), r1_D_00161010 (the
- * buffer index) and the two limits r1_D_0015F718/r1_D_0015F71C are all reached
+ * The VU1 chain state. g_dma_packet_cursor (the write pointer), vu1_chain_buffer_index (the
+ * buffer index) and the two limits render_packet_end/vu1_chain_safe_end are all reached
  * with retail's one-instruction macro form, so they are MACRO_ADDR: the
  * assembler expands them through $at, or through $gp where the access
  * lands in a delay slot.
  */
-extern int *r1_D_00161000 MACRO_ADDR;
 
 /*
- * Append one quadword to the packet at r1_D_00161000. This one wants the
+ * Append one quadword to the packet at g_dma_packet_cursor. This one wants the
  * pointer typed as a quadword: stepping an `int *` by 4 folds the copy
  * retail keeps (`daddu $5,$2,$0`) into the increment and comes out one
  * instruction short, so the same symbol is declared a second time under
@@ -259,12 +261,12 @@ typedef struct {
     int w[4];
 } Qword;
 
-extern Qword *r1_D_00161000_q __asm__("r1_D_00161000") MACRO_ADDR;
+extern Qword *g_dma_packet_cursor MACRO_ADDR;
 
 /* rac1-decomp src/game/vuchain.c: func_00235290 */
 /* Appends a packet header word (tag) to the vector unit packet list. */
 void append_dma_tag(int tag) {
-    Qword *p = r1_D_00161000_q++;
+    Qword *p = g_dma_packet_cursor++;
     p->w[0] = tag + 0x90000000;
     p->w[1] = 0;
     p->w[2] = 0;
@@ -379,7 +381,7 @@ int CollideSweptSphere(SweptSphere *sphere)
     sphere->moby = 0;
     if (hit) {
         sphere->surface = GetCollHitMaterial();
-        moby = (char *)g_sweep_collision_output.moby;
+        moby = g_sweep_collision_output.moby;
         if (moby) {
             for (i = 0; i < sphere->ignoredCount; i++) {
                 if (moby->oclass == sphere->ignoredIds[i]) return 0;
@@ -412,9 +414,9 @@ int CollideSweptSphere(SweptSphere *sphere)
 extern char g_object_slot_table[];
 
 /* Returns slot number index of the 64-slot table, or nothing if out of range. */
-void *manipulator_get(int index) {
+Manipulator *manipulator_get(int index) {
     void *result = 0;
-    if ((unsigned int)index < 64u)
+    if ((unsigned int)index < 64)
         result = g_object_slot_table + index * 0x50;
     return result;
 }
@@ -452,7 +454,7 @@ int slot_alloc_for_object(unsigned char *object, unsigned int flags)
             *(int *)(p + 0x28) = 0;
             *(int *)(p + 0x2C) = 0;
             p[1] = 0;
-            AttachManipulator(object, flags, (unsigned char *)p);
+            AttachManipulator(object, flags, p);
             break;
         }
     } while (i < 64);
@@ -461,7 +463,7 @@ int slot_alloc_for_object(unsigned char *object, unsigned int flags)
 
 extern void moby_detach_manipulator(char *, char *);
 /* Releases a slot of the 64-slot table. */
-void manipulator_free(unsigned int index) { if (index < 64u) { char *p = g_object_slot_table + index * 0x50; moby_detach_manipulator(*(char **)(p + 0x40), p); *(char **)(p + 0x40) = 0; } }
+void manipulator_free(unsigned int index) { if (index < 64) { char *p = g_object_slot_table + index * 0x50; moby_detach_manipulator(*(char **)(p + 0x40), p); *(char **)(p + 0x40) = 0; } }
 
 extern char g_effect_slot_table[];
 
@@ -495,7 +497,7 @@ void moby_init_with_pvars(Moby *object, int kind)
         refresh_moby_spatial_bounds(object);
 }
 
-extern char *g_effect_object __attribute__((sda));
+extern Moby *g_effect_object __attribute__((sda));
 extern void moby_init_with_pvars(Moby *, int);
 
 /* Sets up the preview object so it is small, hidden at first and ready to show. */
@@ -514,7 +516,7 @@ void shop_setup_preview_object(void)
 
 /* The camera's eye position and view direction. */
 
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern ObjectPreviewState g_object_preview_state __attribute__((sda));
 /* Distances along the preview's basis rows, separate small-data floats
    (retail loads g_preview_basis_scale_d in a branch delay slot, so it is not an offset
@@ -542,13 +544,13 @@ void PlaceObjectBeforeCamera(Moby *object)
         object->oclass == MOBY_CLASS_SPIDERBOT_GLOVE || object->oclass == MOBY_CLASS_TANKBOT_GLOVE || special)
         compact = 1;
     if (special) {
-        FastVecScale(offset, g_active_camera.matrix[0], 2.5f);
+        FastVecScale(offset, g_camera.matrix[0], 2.5f);
     } else if (compact) {
-        FastVecScale(offset, g_active_camera.matrix[0], 2.0f);
+        FastVecScale(offset, g_camera.matrix[0], 2.0f);
     } else {
-        FastVecScale(offset, g_active_camera.matrix[0], 3.0f);
+        FastVecScale(offset, g_camera.matrix[0], 3.0f);
     }
-    FastVecAdd(object->position, g_active_camera.pos, offset);
+    FastVecAdd(object->position, g_camera.pos, offset);
     if (g_object_preview_state.spin)
         object->rot[0] = FastAddRotations(object->rot[0], DEG(2));
     else
@@ -574,23 +576,8 @@ void PlaceObjectBeforeCamera(Moby *object)
     shop_spawn_preview_light_burst(object);
 }
 
-typedef struct {
-    float velocity[3], gravity, size_delta;
-    unsigned char alpha_delta, phase_delta;
-    unsigned short pad16;
-    int pad18;
-    void (*update)(char *);
-} ParticleContext_C65A0;
-typedef struct {
-    unsigned char byte0, byte1, shade, kind;
-    unsigned int color;
-    unsigned char phase, variation;
-    short timer;
-    float size, position[4];
-    ParticleContext_C65A0 context;
-} Particle_C65A0;
 extern float g_preview_size_scale SDATA(D_001AD81C) __attribute__((sda));
-extern float g_default_effect_vector[] MACRO_ADDR;
+extern Vec4 g_zero_vector MACRO_ADDR;
 extern unsigned char *g_part_tex_ground_effect;
 extern void lerp_vector(float *, float *, float *, float);
 /* The particle constructor of part_spawn_gravity_fade.c, declared with its three
@@ -610,38 +597,36 @@ void EmitParticlesBeforeCamera(void)
     int phase = g_object_preview_state.phase;
     int secondPhase;
     float size, interpolation;
-    Particle_C65A0 *particle;
-    FastVecScale(offset, g_active_camera.matrix[0], 9.0f);
-    FastVecAdd(farPoint, g_active_camera.pos, offset);
-    FastVecScale(offset, g_active_camera.matrix[0], 0.1f);
-    FastVecAdd(nearPoint, g_active_camera.pos, offset);
+    Particle *particle;
+    FastVecScale(offset, g_camera.matrix[0], 9.0f);
+    FastVecAdd(farPoint, g_camera.pos, offset);
+    FastVecScale(offset, g_camera.matrix[0], 0.1f);
+    FastVecAdd(nearPoint, g_camera.pos, offset);
     interpolation = IntToFloat(g_object_preview_state.frames) * g_object_preview_state.rate;
     lerp_vector(position, nearPoint, farPoint, interpolation);
     size = g_preview_size_scale * 210000.0f;
-    particle = part_spawn_gravity_fade(position, g_default_effect_vector, 4, 0xFF2020, phase, 127, 127,
+    particle = part_spawn_gravity_fade(position, &g_zero_vector, 4, 0xFF2020, phase, 127, 127,
                             size, size, 0.0f, 0);
     if (particle) {
-        particle->shade = *g_part_tex_ground_effect;
-        particle->variation = FloatToInt(0.4f) + 64;
+        particle->texture = *g_part_tex_ground_effect;
+        particle->draw_range = FloatToInt(0.4f) + 64;
     }
     secondPhase = (phase + 128) % 255;
-    particle = part_spawn_gravity_fade(position, g_default_effect_vector, 4, 0xFF2020, secondPhase, 127, 127,
+    particle = part_spawn_gravity_fade(position, &g_zero_vector, 4, 0xFF2020, secondPhase, 127, 127,
                             size, size, 0.0f, 0);
     if (particle) {
-        particle->shade = *g_part_tex_ground_effect;
-        particle->variation = FloatToInt(0.4f) + 64;
+        particle->texture = *g_part_tex_ground_effect;
+        particle->draw_range = FloatToInt(0.4f) + 64;
     }
     size *= 0.5f;
-    particle = part_spawn_gravity_fade(position, g_default_effect_vector, 4, 0xFFFFFF, secondPhase, 127, 127,
+    particle = part_spawn_gravity_fade(position, &g_zero_vector, 4, 0xFFFFFF, secondPhase, 127, 127,
                             size, size, 0.0f, 0);
     if (particle) {
-        particle->shade = *g_part_tex_ground_effect;
-        particle->variation = FloatToInt(0.4f) + 64;
+        particle->texture = *g_part_tex_ground_effect;
+        particle->draw_range = FloatToInt(0.4f) + 64;
     }
     g_object_preview_state.phase++;
 }
-
-extern short g_unused_short;
 
 extern short g_preview_dim_alpha __attribute__((sda));
 
@@ -707,7 +692,7 @@ extern char g_data_block_base[];
 
 /* Sorts the listed objects by distance from the player and keeps the nearest ones. */
 void moby_sort_entries_by_distance(void *table_ptr) {
-    NearestMobyList *state = (NearestMobyList *)table_ptr;
+    NearestMobyList *state = table_ptr;
     float distances[64];
     int i;
     int k;
@@ -787,9 +772,9 @@ int game_is_id_in_list(int value)
     int i;
     int found = 0;
 
-    for (i = 0; i < g_known_id_list[64]; i++)
+    for (i = 0; i < g_known_id_list_l03[64]; i++)
     {
-        if (g_known_id_list[i] == value)
+        if (g_known_id_list_l03[i] == value)
         {
             found = 1;
             break;

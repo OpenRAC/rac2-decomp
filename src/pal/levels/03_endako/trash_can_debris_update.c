@@ -5,8 +5,8 @@
 #include "structs/moby.h"
 extern int cam_moby_update_pal(char *);
 extern int coll_process_hit(float, void *, int, void *, int);
-extern int g_frame_l03_counter;
-extern char *g_nearby_l03_moby_list[];
+extern int g_level_frame_count_l03;
+extern char *g_nearby_mobys_l03[];
 extern int g_shared_trace_point __attribute__((sda));
 
 /* Debris from a smashed trash can: waits for the spawn to finish, breaks when hit by a Ratchet
@@ -21,11 +21,11 @@ void trash_can_debris_update_pal(Moby *obj)
         }
         break;
     case 1:
-        if ((g_frame_l03_counter & 15) == (((int)obj >> 8) & 15)) {
+        if ((g_level_frame_count_l03 & 15) == (((int)obj >> 8) & 15)) {
             int count = coll_process_hit(0.2f, obj->position, 0, obj, 0);
             if (count > 0) {
                 int remaining = count;
-                char **hit_list = g_nearby_l03_moby_list;
+                char **hit_list = g_nearby_mobys_l03;
                 do {
                     int type = *(s16 *)(*hit_list + 0xAA);
                     if (type == 0xFF3 || type == 0xFFD)

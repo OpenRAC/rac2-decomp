@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/math.h"
@@ -8,6 +10,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/hero.h"
+#include "moby_classes.h"
 #include "globals/request_queue_data.h"
 
 #include "structs/voice.h"
@@ -66,8 +69,8 @@ typedef union {
     struct { float position[4], offset[4]; } vectors;
 } BossWork;
 extern u8 g_game_flag_table[];
-extern RequestQueueData g_request_l16_queue;
-extern int g_snivelak_state;
+extern RequestQueue g_request_queue_l16;
+extern int g_current_game_mode_l16;
 extern u8 *g_snivelak_target __attribute__((sda));
 extern float g_snivelak_path_speed_a __attribute__((sda));
 extern float g_snivelak_path_speed_b __attribute__((sda));
@@ -75,9 +78,9 @@ extern float g_snivelak_path_slot_arg_a __attribute__((sda));
 extern float g_snivelak_path_slot_arg_b __attribute__((sda));
 extern float g_snivelak_aim_time __attribute__((sda));
 extern float g_snivelak_aim_decay_rate __attribute__((sda));
-extern unsigned int g_frame_l16_counter;
-extern float g_snivelak_room_fade;
-extern CameraPositionData g_camera_l16_position;
+extern unsigned int g_level_frame_count_l16;
+extern float g_white_fade_l16;
+extern CameraSystem g_camera_l16;
 extern void UpdateSnivelakBossDamage_pal(u8 *);
 extern void game_set_stored_value_pair(int, int);
 extern void snivelak_finish_boss_intro_state_pal(u8 *);
@@ -132,8 +135,8 @@ void snivelak_update_pal(Moby *moby)
             (IsPointInCuboid(g_hero.motion.pos, state->exit_area) && g_game_flag_table[0x83] == 1)) {
             flags = g_game_flag_table;
             if (!flags[0x83]) {
-                if (req_push_queue((u8 *)&g_request_l16_queue, 132)) {
-                    req_launch_queued(&g_request_l16_queue);
+                if (req_push_queue(&g_request_queue_l16, 132)) {
+                    req_launch_queued((RequestQueueData *)&g_request_queue_l16);
                     game_set_stored_value_pair((int)snivelak_finish_boss_intro_state_pal, (int)moby);
                     flags[0x83] = 1;
                     state->intro_started = 1;
@@ -171,7 +174,7 @@ void snivelak_update_pal(Moby *moby)
         if (!g_snivelak_target) moby_set_state(moby, 2, 1);
         break;
     }
-    if (g_snivelak_state == 2) return;
+    if (g_current_game_mode_l16 == 2) return;
 
     switch (moby->state) {
     case 1:
@@ -188,9 +191,9 @@ void snivelak_update_pal(Moby *moby)
         snivelak_find_closest_path_point(moby, g_hero.motion.pos);
         snivelak_move_along_path_pal(moby, g_snivelak_path_speed_a * PAL_SPEED(PER_SEC(1)));
         if (vec_distance_xy(moby->position, state->destination) < 32.0f) {
-            frame = moby_get_anim_value((char *)moby);
+            frame = moby_get_anim_value(moby);
             if (math_fabs(frame - 5.0f) < 1.0f || math_fabs(frame - 21.0f) < 1.0f) {
-                PlayMobySound(8, 0, (char *)moby);
+                PlayMobySound(8, 0, moby);
                 moby_set_state(moby, 3, -1);
             }
         }
@@ -202,23 +205,23 @@ void snivelak_update_pal(Moby *moby)
         moby->position[2] += state->vertical_speed;
         if (moby->position[2] <= state->floor_height) {
             moby->position[2] = state->floor_height;
-            PlayMobySound(9, 0, (char *)moby);
+            PlayMobySound(9, 0, moby);
             moby_set_state(moby, state->resume_state, state->resume_argument);
         }
         break;
     case 3:
         if (flag_set_first_pending(moby)) {
-            PlayMobySound(9, 0, (char *)moby);
+            PlayMobySound(9, 0, moby);
             anim_play_on_self_or_child(moby, 3, 12, 6.0f);
             if (!math_random_int_below(1)) snd_play_unplayed_voice_line_pal(moby, 12, 15);
         }
         if (!state->taunted && !state->suppress_speech && !math_random_int_below(2) &&
-            g_hero.state.current == HERO_STATE_HURT && g_hero.state_timer == 1 && ((u8 *)g_hero.damage_source_moby) &&
-            g_hero.damage_source_moby->oclass == 0xea7) {
+            g_hero.state.current == HERO_STATE_HURT && g_hero.state_timer == 1 && (g_hero.damage_source_moby) &&
+            g_hero.damage_source_moby->oclass == MOBY_CLASS_FLYING_PROJECTILE) {
             state->taunted = 1;
             RequestVoiceLine_pal(moby, 16);
         }
-        if ((g_frame_l16_counter & 15) == (((int)moby >> 8) & 15)) snivelak_fire_body_shots_pal(moby);
+        if ((g_level_frame_count_l16 & 15) == (((int)moby >> 8) & 15)) snivelak_fire_body_shots_pal(moby);
         snivelak_find_closest_path_point(moby, g_hero.motion.pos);
         if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP) moby_set_state(moby, 6, -1);
         else if (vec_distance_xy(moby->position, state->destination) > 48.0f) moby_set_state(moby, 2, -1);
@@ -283,11 +286,11 @@ void snivelak_update_pal(Moby *moby)
         arm_heading = &moby->rot[2];
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]);
         math_approach_target_with_direction_mode(arm_heading, angle, PAL_ACCEL(DEG(0.2f)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))), &state->turn_velocity, 0);
-        if (!state->fired && state->body[0x42] == state->body[0x43] && moby_get_anim_value((char *)state->body) >= 13.0f) {
-            if (state->body[0x42] == 11) PlayMobySound(7, 0, (char *)moby);
+        if (!state->fired && state->body[0x42] == state->body[0x43] && moby_get_anim_value(state->body) >= 13.0f) {
+            if (state->body[0x42] == 11) PlayMobySound(7, 0, moby);
             snivelak_fire_arm_shot_pal(moby);
             state->fired = 1;
-        } else if (moby_get_anim_value((char *)state->body) > 20.0f) {
+        } else if (moby_get_anim_value(state->body) > 20.0f) {
             anim_play_on_self_or_child(moby, state->active_arm + 11, 17, 0.0f);
             state->fired = 0;
         }
@@ -344,7 +347,7 @@ void snivelak_update_pal(Moby *moby)
             ApproachValue(&state->aim_blend, 1.0f, PAL_SPEED(PER_SEC(4)));
             attack_rec = VOICE_ROW(state->attack_sound);
             if ((u8 *)attack_rec->voice.moby != state->body || !attack_rec->voice.state)
-                state->attack_sound = PlayMobySound(2, 4, (char *)state->body);
+                state->attack_sound = PlayMobySound(2, 4, state->body);
             gfx_add_draw_callback_first(snivelak_draw_laser_beam_pal, moby);
         }
         if ((state->target && (*(unsigned short *)(state->target + 0x34) & 1) && fast_dec_word_timer(&state->aim_timeout)) || (!state->target && state->aim_time <= 0.0f)) {
@@ -364,11 +367,11 @@ void snivelak_update_pal(Moby *moby)
         }
         angle = fast_arc_tan(*(float *)(state->target + 0x10) - moby->position[0], *(float *)(state->target + 0x14) - moby->position[1]);
         math_approach_target_with_direction_mode(&moby->rot[2], angle, PAL_ACCEL(DEG(0.2f)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))), &state->turn_velocity, 0);
-        swing_frame = moby_get_anim_value((char *)moby);
+        swing_frame = moby_get_anim_value(moby);
         if (swing_frame > 30.0f) ApproachValue(&moby->anim_speed, 1.0f, PAL_SPEED(PER_SEC(8)));
         if (swing_frame > 40.0f && swing_frame < 42.0f) coll_sweep_from_object(moby, state->target + 0x10, 0x10001, 0, 1, 0, 4.0f, (float)state->power, 1.0f);
         if (moby->anim_flags & MOBY_ANIM_ENDED) moby_set_state(moby, 2, 1);
-        else if (g_hero.state.current == HERO_STATE_HURT && g_hero.state_timer == 1 && ((u8 *)g_hero.damage_source_moby) == moby) snd_play_unplayed_voice_line_pal(moby, 24, 27);
+        else if (g_hero.state.current == HERO_STATE_HURT && g_hero.state_timer == 1 && (g_hero.damage_source_moby) == moby) snd_play_unplayed_voice_line_pal(moby, 24, 27);
         break;
     case 13:
         if (flag_set_first_pending(moby)) {
@@ -395,27 +398,27 @@ void snivelak_update_pal(Moby *moby)
         lob_fire_heading = &moby->rot[2];
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]);
         math_approach_target_with_direction_mode(lob_fire_heading, angle, PAL_ACCEL(DEG(0.2f)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))), &state->turn_velocity, 0);
-        if (state->body[0x42] == state->body[0x43] && (g_frame_l16_counter & 15) == (((int)moby >> 8) & 15)) snivelak_fire_lobbed_shot_pal(moby);
+        if (state->body[0x42] == state->body[0x43] && (g_level_frame_count_l16 & 15) == (((int)moby >> 8) & 15)) snivelak_fire_lobbed_shot_pal(moby);
         if (moby->state_time > 150) moby_set_state(moby, 2, 1);
         break;
     case 14:
         if (flag_set_first_pending(moby)) anim_play_on_self_or_child(moby, 6, 25, 0.0f);
-        moby_transform_joint_point((char *)state->body, 3, (char *)work.bone);
+        moby_transform_joint_point(state->body, 3, work.bone);
         switch (state->body[0x43]) {
         case 6:
             if (coll_is_behind_surface(state->projectile)) {
-                snivelak_attach_child_to_parent_pose(state->projectile, (u8 *)work.bone);
+                snivelak_attach_child_to_parent_pose(state->projectile, work.bone);
                 anim_play_on_self_or_child(moby, 7, 5, 0.0f);
             }
             break;
         case 7:
-            snivelak_attach_child_to_parent_pose(state->projectile, (u8 *)work.bone);
+            snivelak_attach_child_to_parent_pose(state->projectile, work.bone);
             if (state->body[0x60] & 2) anim_play_on_self_or_child(moby, 9, 5, 0.0f);
             break;
         case 9:
             if (state->projectile) {
-                snivelak_attach_child_to_parent_pose(state->projectile, (u8 *)work.bone);
-                if (state->body[0x42] == 9 && moby_get_anim_value((char *)state->body) > 16.0f) {
+                snivelak_attach_child_to_parent_pose(state->projectile, work.bone);
+                if (state->body[0x42] == 9 && moby_get_anim_value(state->body) > 16.0f) {
                     gravity = PAL_ACCEL(PER_SEC_SQ(5));
                     distance = vec_distance_xy(state->projectile + 0x10, state->target + 0x10) * 0.01f;
                     FastVecSub(velocity, state->target + 0x10, state->projectile + 0x10);
@@ -452,7 +455,7 @@ void snivelak_update_pal(Moby *moby)
         death_heading = &moby->rot[2];
         angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]);
         math_approach_target_with_direction_mode(death_heading, angle, PAL_ACCEL(DEG_PER_SEC(6)), PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), &state->turn_velocity, 0);
-        if ((g_frame_l16_counter & 15) == (((int)moby >> 8) & 15)) {
+        if ((g_level_frame_count_l16 & 15) == (((int)moby >> 8) & 15)) {
             *(VecQuad *)work.vectors.offset = 0;
             work.vectors.offset[0] = math_random_signed_float_range(0.0f, 6.0f);
             work.vectors.offset[1] = math_random_signed_float_range(0.0f, 6.0f);
@@ -462,13 +465,13 @@ void snivelak_update_pal(Moby *moby)
                 *(VecQuad *)work.vectors.position = q;
             }
             FastVecAdd(work.vectors.position, work.vectors.position, moby->position);
-            FastVecSub(work.vectors.offset, g_camera_l16_position.position, work.vectors.position);
+            FastVecSub(work.vectors.offset, g_camera_l16.pos, work.vectors.position);
             vec_scale_to_length(work.vectors.offset, work.vectors.offset, 1.0f);
             part_spawn_blast_effect_moby_pal(moby, work.vectors.position, work.vectors.offset, 0.0f);
-            snd_play_from_class_bank(6, 0, (char *)moby, 0xf78);
+            snd_play_from_class_bank(6, 0, moby, 0xf78);
         }
         if (state->body[0x42] == state->body[0x43] && state->body[0x41] > 29) start_white_fade_l16(5, 5.0f, 15.0f);
-        if (g_snivelak_room_fade >= 1.0f) {
+        if (g_white_fade_l16 >= 1.0f) {
             moby_set_state(moby, 18, -1);
             moby->in_view = 0;
             moby->flags |= MOBY_HIDDEN;
@@ -481,11 +484,11 @@ void snivelak_update_pal(Moby *moby)
         state->body_mode = 0;
         state->vertical_speed -= 0.008f;
         moby->position[2] += state->vertical_speed;
-        if (moby->state_time > 75 && g_game_flag_table[0x83] != 2 && req_push_queue((u8 *)&g_request_l16_queue, 133)) {
+        if (moby->state_time > 75 && g_game_flag_table[0x83] != 2 && req_push_queue(&g_request_queue_l16, 133)) {
             moby_set_state(moby, 19, -1);
-            req_push_queue((u8 *)&g_request_l16_queue, 17);
-            req_push_queue((u8 *)&g_request_l16_queue, 134);
-            req_launch_queued(&g_request_l16_queue);
+            req_push_queue(&g_request_queue_l16, 17);
+            req_push_queue(&g_request_queue_l16, 134);
+            req_launch_queued((RequestQueueData *)&g_request_queue_l16);
             game_set_stored_value_pair((int)snivelak_clean_up_boss_and_free_pal, (int)moby);
         }
         break;
@@ -503,7 +506,7 @@ void snivelak_update_pal(Moby *moby)
             *(unsigned short *)(state->arms[1] + 0x34) &= 0xefff;
             *(int *)(state->arms[1] + 0x98) = 0;
         }
-        if (g_snivelak_state == 2) SetMobyAndGroupsEnabled(moby, 0);
+        if (g_current_game_mode_l16 == 2) SetMobyAndGroupsEnabled(moby, 0);
         break;
     }
     snivelak_part_update(moby);
@@ -511,7 +514,7 @@ void snivelak_update_pal(Moby *moby)
     if (state->body_mode) {
         body_rec = VOICE_ROW(state->body_sound);
         if ((u8 *)body_rec->voice.moby != moby || !body_rec->voice.state)
-            state->body_sound = PlayMobySound(10, 4, (char *)moby);
+            state->body_sound = PlayMobySound(10, 4, moby);
     } else {
         body_stop_sound = state->body_sound;
         if (body_stop_sound != -1) {

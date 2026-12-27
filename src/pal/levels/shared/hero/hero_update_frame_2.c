@@ -8,7 +8,7 @@
 #include "game/collision.h"
 
 #include "structs/hero.h"
-extern int g_game_l00_mode MACRO_ADDR;
+extern int g_current_game_mode_l00 MACRO_ADDR;
 extern void hero_l00_update_frame_pal(void);
 extern void AdvanceHeroAnimation_pal(void);
 extern void UpdateHeroInputAndHistory_pal(void);
@@ -46,7 +46,7 @@ void hero_l00_update_frame_2_pal(void) {
     FindGrindRail();
     hero_find_ledge_candidate();
     hero_l00_decide_state_pal();
-    if (g_game_l00_mode == GAME_MODE_CUTSCENE || g_game_l00_mode == GAME_MODE_SPACE) {
+    if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_current_game_mode_l00 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero) hero_set_objects_flag_bit();
         else hero_clear_objects_flag_bit();
         return;

@@ -16,7 +16,6 @@
    the test. The empty-slot arm tests the 0x2000 flag as the other arm does; jump2's cross-jumping
    merges its two identical outcomes after life analysis, which leaves retail's dead
    `andi 0x2000` there. */
-typedef struct { char p00[0x14]; char *owner; int value; char p1c[0xC4]; char *screen; int fe4; char pe8[0x4C]; int fallback; int busy; int delay; char p140[0x24]; int ready; } MenuRoot;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
 
 extern PadState g_pad_state;
@@ -122,7 +121,7 @@ int save_slot_menu_update_with_confirm(SaveMenu *menu)
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)(s32)g_menu_system.current, 0);
         else if (g_menu_panel_flag == 0) {
-            int parentScreen = ((int)g_menu_system.current->back);
+            MenuPage *parentScreen = ((int)g_menu_system.current->back);
             int result;
             if (parentScreen != 0)
                 g_menu_system.next = parentScreen;

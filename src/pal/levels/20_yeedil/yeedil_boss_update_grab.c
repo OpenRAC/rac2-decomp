@@ -10,7 +10,7 @@
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/vector.h"
-extern char g_effect_color_table[] __attribute__((sda));
+extern Vec4 g_zero_vector_l20 __attribute__((sda));
 extern float g_yeedil_grab_turn_scale SDATA(D_L20_001B2124);
 extern int moby_move_to_target_temp_limits_pal(void *, void *, int, float, float, float);
 extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int,
@@ -37,7 +37,7 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
     }
     g_hero.moby->collision = 0;
     basis = ((char *)state->move.velocity);
-    moby_move_to_target_temp_limits_pal(obj, g_effect_color_table, 0x10, obj->rot[2], -1.0f, -1.0f);
+    moby_move_to_target_temp_limits_pal(obj, &g_zero_vector_l20, 0x10, obj->rot[2], -1.0f, -1.0f);
     hero = g_hero.moby;
     hero->collision = hero->pclass->collision;
     vec_transform_by_object_or_given(obj, basis, basis, 0);

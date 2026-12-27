@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -17,22 +18,6 @@ extern int flag_set_first_pending(struct Moby *moby);
 extern void raise_kernel_trap(void);
 extern void scale_vector(void *, void *, float);
 
-typedef struct {
-    u8 pad0[0x60];
-    s32 launch_nodes[2];
-    s32 cameras[2];
-    u8 pad70[8];
-    s32 flag;
-    s32 stops[2];
-    s32 sound;
-    u8 pad88[8];
-    Vec4 position;
-    Vec4 rotation;
-    u8 padB0[12];
-    s32 side;
-    u8 padC0[12];
-    float speed;
-} LiftState;
 extern u8 g_moby_group_flags[];
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern s32 g_current_map_index[] MACRO_ADDR;
@@ -42,15 +27,15 @@ typedef struct {
     u8 pad40[0x30];
     Vec4 rotation;
 } LiftNode;
-extern LiftNode *g_matrix_l02_record_table MACRO_ADDR;
-extern s32 g_frame_l02_counter[] MACRO_ADDR;
-extern float g_grab_highlight_level[] MACRO_ADDR;
+extern LiftNode *g_cuboids_l02 MACRO_ADDR;
+extern s32 g_level_frame_count_l02[] MACRO_ADDR;
+extern float g_black_fade_l02[] MACRO_ADDR;
 extern float g_lift_target_speed __attribute__((sda));
 extern float g_lift_accel_step __attribute__((sda));
 extern Vec4 g_lift_probe_offset __attribute__((sda));
 extern float g_lift_sweep_radius[] MACRO_ADDR;
 extern char g_str_lift_distance[];
-extern u8 g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 extern double __extendsfdf2(float);
 extern void STUB_printf(const char *, ...);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
@@ -110,8 +95,8 @@ void lift_l02_update(Moby *object)
         if (object->next_seq != 2)
             anim_start_blended(object, 2, 0, 1);
         index = state->stops[0];
-        qcopy_nc(&state->start_position, &g_matrix_l02_record_table[index].position);
-        qcopy_nc(&state->start_rotation, &g_matrix_l02_record_table[index].rotation);
+        qcopy_nc(&state->start_position, &g_cuboids_l02[index].position);
+        qcopy_nc(&state->start_rotation, &g_cuboids_l02[index].rotation);
         break;
     }
     case 4:
@@ -140,25 +125,25 @@ void lift_l02_update(Moby *object)
             FastVecAdd(&point, &point, object->position);
             FastVecSub(&aim, &point, g_hero.motion.pos);
             distance = vec_length_xy(&aim);
-            vec_transform_by_object_or_given((char *)object, (char *)&delta, (char *)&delta, 0);
+            vec_transform_by_object_or_given(object, (char *)&delta, (char *)&delta, 0);
             if (delta.f[2] < -0.6f) {
                 STUB_printf(g_str_lift_distance, __extendsfdf2(distance));
                 hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
                 moby_set_state(object, 2, -1);
             }
-        } else if ((g_frame_l02_counter[0] & 0x3F) == 0) {
+        } else if ((g_level_frame_count_l02[0] & 0x3F) == 0) {
             float current;
             side = (state->unk_BC + 1) & 1;
-            record = &g_matrix_l02_record_table[state->stops[side]];
+            record = &g_cuboids_l02[state->stops[side]];
             distance = vec_distance_xy(g_hero.motion.pos, &record->position);
-            record = &g_matrix_l02_record_table[state->stops[state->unk_BC]];
+            record = &g_cuboids_l02[state->stops[state->unk_BC]];
             current = vec_distance_xy(g_hero.motion.pos, &record->position);
             if (distance < current) {
                 s32 index;
                 state->unk_BC = side;
                 index = state->stops[side];
-                qcopy_nc(&state->start_position, &g_matrix_l02_record_table[index].position);
-                qcopy_nc(&state->start_rotation, &g_matrix_l02_record_table[index].rotation);
+                qcopy_nc(&state->start_position, &g_cuboids_l02[index].position);
+                qcopy_nc(&state->start_rotation, &g_cuboids_l02[index].rotation);
                 qcopy_nc(object->position, &state->start_position);
                 qcopy_nc(object->rot, &state->start_rotation);
             }
@@ -174,7 +159,7 @@ void lift_l02_update(Moby *object)
             break;
         }
         if (flag_set_first_pending(object)) {
-            SetCamera5Pose(g_camera_l02_position, g_camera_l02_position + 0x10, 1, 0, 0);
+            SetCamera5Pose((unsigned char *)g_camera_l02.pos, g_camera_l02.rot, 1, 0, 0);
             delta.q = 0;
             delta.f[0] = -1.2f;
             delta.f[2] = -0.69f;
@@ -182,7 +167,7 @@ void lift_l02_update(Moby *object)
             FastVecAdd(&delta, &delta, object->position);
             hero_start_target_state(&delta, 0, object->rot[2]);
             g_hero.force_wrench = 1;
-            PlayMobySound(1, 0, (char *)object);
+            PlayMobySound(1, 0, object);
             if (object->next_seq)
                 anim_start_blended(object, 0, 0, 45);
         }
@@ -201,9 +186,9 @@ void lift_l02_update(Moby *object)
             FastVecAdd(&point, &point, object->position);
             coll_sweep_from_object(object, &point, g_lift_sweep_radius[0], layer, 1.0f, 1.0f, 0, 1, 0);
         } while (++i < count);
-        qcopy_nc(&point, g_camera_l02_position);
+        qcopy_nc(&point, g_camera_l02.pos);
         point.f[2] += PER_SEC(1);
-        qcopy_nc(&aim, (g_camera_l02_position + 0x10));
+        qcopy_nc(&aim, ((unsigned char *)g_camera_l02.rot));
         distance = vec_distance_xy(&point, g_hero.motion.pos);
         target = fast_arc_tan(distance, g_hero.motion.pos[2] - point.f[2]);
         StepAngleTowardTarget(aim.f + 1, 0, -target, PER_SEC(DEG(45)));
@@ -219,7 +204,7 @@ void lift_l02_update(Moby *object)
                 object->state_time = stored;
             }
             if (previous >= 121)
-                ApproachValue(g_grab_highlight_level, 1.0f, PER_SEC(2));
+                ApproachValue(g_black_fade_l02, 1.0f, PER_SEC(2));
             else {
                 s32 slot;
                 VoicePoolRow *sound_record;
@@ -228,10 +213,10 @@ void lift_l02_update(Moby *object)
                 slot = state->sound;
                 sound_record = VOICE_ROW(slot);
                 if ((u8 *)sound_record->voice.moby != object || !sound_record->voice.state)
-                    state->sound = PlayMobySound(0, 4, (char *)object);
+                    state->sound = PlayMobySound(0, 4, object);
             }
         }
-        if (g_grab_highlight_level[0] >= 1.0f) {
+        if (g_black_fade_l02[0] >= 1.0f) {
             s32 slot;
             hero_l00_set_move_state(HERO_STATE_IDLE, 1);
             slot = state->sound;
@@ -246,11 +231,11 @@ void lift_l02_update(Moby *object)
             state->unk_BC = (state->unk_BC + 1) & 1;
             {
                 s32 index = state->stops[state->unk_BC];
-                qcopy_nc(&state->start_position, &g_matrix_l02_record_table[index].position);
-                qcopy_nc(&state->start_rotation, &g_matrix_l02_record_table[index].rotation);
+                qcopy_nc(&state->start_position, &g_cuboids_l02[index].position);
+                qcopy_nc(&state->start_rotation, &g_cuboids_l02[index].rotation);
             }
             euler_rotation_basis(object->rot_rows, &state->start_rotation);
-            record = &g_matrix_l02_record_table[state->launch_nodes[state->unk_BC]];
+            record = &g_cuboids_l02[state->launch_nodes[state->unk_BC]];
             FastVecScale(&launch, record, -0.9f);
             FastVecAdd(&launch, &launch, &record->position);
             qcopy_nc(&rotation, (&record->rotation));
@@ -263,8 +248,8 @@ void lift_l02_update(Moby *object)
         break;
     }
     case 3:
-        ApproachValue(g_grab_highlight_level, 0.0f, PER_SEC(2));
-        if (g_grab_highlight_level[0] <= 0.0f) {
+        ApproachValue(g_black_fade_l02, 0.0f, PER_SEC(2));
+        if (g_black_fade_l02[0] <= 0.0f) {
             state->unk_CC = 0.0f;
             moby_set_state(object, 1, -1);
         }

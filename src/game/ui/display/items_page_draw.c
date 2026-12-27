@@ -8,9 +8,7 @@
 #include "game/gameplay.h"
 #include "globals/player_stats.h"
 
-
 extern void SetupGifPaging(long);
-
 
 extern void resident_item_screen_draw(void);
 
@@ -46,12 +44,7 @@ extern UiState *g_ui[] __attribute__((sda));
 
 extern int g_menu_scroll_timer;
 
-extern MenuSystem g_menu_system;
-
-
 extern int g_menu_toggle_option __attribute__((sda));
-
-
 
 extern int resident_help_log_screen_update(int);
 
@@ -155,12 +148,10 @@ int cheats_page_enter(void) {
     return 0;
 }
 
-
 /* Menu callback that does nothing. */
 int skill_points_page_enter(void) {
     return 0;
 }
-
 
 extern PlayerStats g_player_stats __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
@@ -200,19 +191,16 @@ int short_cuts_page_enter(void)
     return 0;
 }
 
-
 /* Menu callback that does nothing. */
 int clanks_day_page_enter(void) {
     return 0;
 }
-
 
 /* Sets the menu scroll timer back to its start value. */
 int paintings_page_enter(void) {
     if (g_ui[0] != 0) g_menu_scroll_timer = -300;
     return 0;
 }
-
 
 /* Menu callback that does nothing. */
 int endorsements_page_enter(void) {

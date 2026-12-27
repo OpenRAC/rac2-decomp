@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 
@@ -32,15 +34,15 @@ typedef struct NODE {
    three fields and calls the level's helper. */
 void *pair_game_spawn_shot(char *owner, void *position, void *velocity, void *player)
 {
-    NODE *record = CreateMoby(0x88D /* moby class 2189 */);
+    Moby *record = CreateMoby(MOBY_CLASS_PAIR_GAME);
 
     if (record != 0) {
-        VecQuad *dest = (VecQuad *)((char *)record + 0x10);
-        VecQuad *src = (VecQuad *)record->f68;
+        VecQuad *dest = (VecQuad *)record->position;
+        VecQuad *src = record->pvars;
 
-        record->fB8 = (int)owner;
-        record->f30 = 0xFF;
-        record->fBC = (unsigned char)player;
+        *(int *)&record->parent = owner;
+        record->update_dist = 0xFF;
+        record->command = (unsigned char)player;
         *dest = *(VecQuad *)position;
         *src = *(VecQuad *)velocity;
         moby_set_state(record, 2, -1);

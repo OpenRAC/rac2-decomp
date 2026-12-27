@@ -14,7 +14,7 @@ extern struct Player153 {
     int shakeDuration, shakeTimer;
     char pad4[0x200];
     float forward[4];
-} g_camera_l30_state;
+} D_L30_001B9C80;
 typedef struct {
     short life, initialLife, duration;
     short pad;
@@ -37,7 +37,7 @@ char *museum_explosion_spawn(void *pos, float scale, int shake, int a2, int a3, 
         moby->state = 0;
         qcopy(moby->position, pos);
         moby->position[3] = 1.0f;
-        FastVecSub(direction, g_camera_l30_state.position, moby->position);
+        FastVecSub(direction, g_camera_l30.position, moby->position);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(moby->position, normal, 1);
         qcopy(moby->rot_rows, direction);
@@ -63,15 +63,15 @@ char *museum_explosion_spawn(void *pos, float scale, int shake, int a2, int a3, 
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->duration = 10;
             state->strength = 0.1f;
-            if (fast_vec_dist(pos, g_camera_l30_state.position) < 48.0f && shake) {
-                g_camera_l30_state.shakeTimer = 0;
-                g_camera_l30_state.shakeDuration = 40;
-                g_camera_l30_state.shakeStrength = 0.075f;
+            if (fast_vec_dist(pos, g_camera_l30.position) < 48.0f && shake) {
+                g_camera_l30.shakeTimer = 0;
+                g_camera_l30.shakeDuration = 40;
+                g_camera_l30.shakeStrength = 0.075f;
             }
             if (state->sound) {
-                FastVecSub(towardPlayer, moby->position, g_camera_l30_state.position);
+                FastVecSub(towardPlayer, moby->position, g_camera_l30.position);
                 vec_scale_to_length(towardPlayer, towardPlayer, 1.0f);
-                if ((PI / 2) - FastArcSin(FastVecDot(towardPlayer, g_camera_l30_state.forward)) < DEG(26))
+                if ((PI / 2) - FastArcSin(FastVecDot(towardPlayer, g_camera_l30.forward)) < DEG(26))
                     state->sound = 1;
                 else
                     state->sound = 0;

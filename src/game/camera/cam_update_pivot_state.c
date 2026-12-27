@@ -7,8 +7,8 @@
 #include "game/collision.h"
 #include "vector_math.h"
 #include "game/camera.h"
-extern char g_camera_follow_state[];
-extern int g_ground_check_inhibit;
+extern CameraSystem g_camera;
+extern int g_spherical_world;
 extern float g_cam_pivot_offset_scale __attribute__((sda));
 extern short g_cam_pivot_mode_value __attribute__((sda)), g_cam_pivot_state_value_a __attribute__((sda)), g_cam_pivot_state_value_b __attribute__((sda)), g_cam_pivot_state_value_c __attribute__((sda)), g_cam_pivot_state_half __attribute__((sda));
 extern float g_cam_pivot_angle_limit_a __attribute__((sda)), g_cam_pivot_angle_limit_b __attribute__((sda)), g_cam_pivot_lerp_factor __attribute__((sda));
@@ -20,12 +20,12 @@ void cam_update_pivot_state(Camera *moby, void *result)
 {
     Vec4 base_vec, temp_vec;
 
-    CameraFollow *camera = g_camera_follow_state;
+    CameraFollow *camera = (char *)g_camera.follow.pos;
     FollowCameraTarget *state = moby->state_buf+0x60;
     char *axis;
     int mode, blocked;
     float scalar;
-    if (g_hero.magnet_mode || g_ground_check_inhibit || (state->pivot_phase && g_hero.air_frames)) {
+    if (g_hero.magnet_mode || g_spherical_world || (state->pivot_phase && g_hero.air_frames)) {
         state->slide_frames_max=15;
         state->sliding=1;
         state->pivot_phase=1;

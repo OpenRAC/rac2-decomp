@@ -1,11 +1,14 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "vector_math.h"
+#include "pvars/linked_moby.h"
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/animation.h"
@@ -102,7 +105,7 @@ int trail_update_slot(Moby *self)
 
 extern short g_fireboot_debris_count_base __attribute__((sda));
 extern unsigned char g_fireboot_debris_kind_base __attribute__((sda));
-extern int g_frame_l00_counter MACRO_ADDR;
+extern int g_level_frame_count_l00 MACRO_ADDR;
 /* One 28-byte entry of the slot table (layout as in node_free_slot.c): used holds the frame it was taken. */
 typedef struct { unsigned char pad0[0xC]; int used; unsigned char pad10[4]; unsigned char id[8]; } SlotEntry1270;
 extern float g_fireboot_trail_params_a[4];
@@ -119,14 +122,15 @@ extern void ref_L00_003B1270_0(int,int,int,void *,int);
 /* Per-frame update for the Fireboot Weapon moby: spawns trail particles at the hero while the button is held. */
 void fireboot_weapon_update(Moby *moby)
 {
-    int stop = 0, result;
+    int stop = 0;
+    Particle *result;
     short random;
     short random2;
     unsigned char slot;
     char *entry;
 
     while (!stop && g_trail_slot_tail != g_trail_slot_head) {
-        if (g_frame_l00_counter - ((SlotEntry1270 *)g_effect_path_node_table)[g_trail_slot_tail].used < 480)
+        if (g_level_frame_count_l00 - ((SlotEntry1270 *)g_effect_path_node_table)[g_trail_slot_tail].used < 480)
             stop = 1;
         else
             node_free_slot(g_trail_slot_tail);
@@ -145,7 +149,7 @@ void fireboot_weapon_update(Moby *moby)
                 slot = g_trail_slot_head - 1;
                 random = g_fireboot_debris_count_base + (rand() & 7);
                 result = part_spawn_debris_two_mode(g_hero.motion.pos, slot, 0, random, 1, (unsigned char)(g_fireboot_debris_kind_base + (rand() & 3)), moby, 1, 1);
-                *(int *)(entry + 0x10) = result;
+                *(int *)(entry + 0x10) = (int)result;
             } else {
                 random2 = g_fireboot_debris_count_base + (rand() & 7);
                 part_spawn_debris_two_mode(g_hero.motion.pos, 0, 1, random2, 1, (unsigned char)(g_fireboot_debris_kind_base + (rand() & 3)), moby, 1, 1);
@@ -162,7 +166,7 @@ void fireboot_weapon_update(Moby *moby)
 /* Moby index list: entry 0 is the count, entries 1..count index the 256-byte moby array. */
 extern short g_moby_link_index_list[];
 /* Base of the moby array. */
-extern char *g_moby_link_moby_array MACRO_ADDR;
+extern Moby *g_moby_link_moby_array MACRO_ADDR;
 /* Frame counter: an absolute macro load in ordinary flow, a $gp load in a delay slot. */
 extern int g_moby_link_frame MACRO_ADDR;
 /* Per-row links drawn by DrawMobyLinkQuads: up to eight mobys and a null terminator. */
@@ -181,11 +185,11 @@ void UpdateMobyLinks(void)
     int i, j, n, row;
     Moby *moby;
     Moby *other;
-    char *vars;
+    LinkedMobyVars *vars;
     Moby *hit;
 
     for (i = 1; i <= g_moby_link_index_list[0]; i++) {
-        moby = g_moby_link_moby_array + (g_moby_link_index_list[i] << 8);
+        moby = &g_moby_link_moby_array[g_moby_link_index_list[i]];
         {
             char *first = moby->pvars;
 
@@ -201,8 +205,8 @@ void UpdateMobyLinks(void)
             continue;
         n = 0;
         for (j = 1; j <= g_moby_link_index_list[0]; j++) {
-            other = g_moby_link_moby_array + (g_moby_link_index_list[j] << 8);
-            if (other->state != 6 || other == moby || other->oclass != 0x81F /* moby class 2079 */)
+            other = &g_moby_link_moby_array[g_moby_link_index_list[j]];
+            if (other->state != 6 || other == moby || other->oclass != MOBY_CLASS_HELD_BOT)
                 continue;
             if (!(fast_vec_dist(moby->position, other->position) < 12.0f))
                 continue;
@@ -217,7 +221,7 @@ void UpdateMobyLinks(void)
             g_moby_link_table[row][n] = 0;
             if (!CollLine(moby->position, other->position, 0, moby, 0))
                 continue;
-            hit = (char *)g_moby_link_line_hit.moby;
+            hit = g_moby_link_line_hit.moby;
             if (!hit || hit->oclass == moby->oclass || hit == g_hero.moby
                 || !(hit->flags & 0x1000))
                 continue;
@@ -227,11 +231,11 @@ void UpdateMobyLinks(void)
             vars = other->pvars;
             anim_start_blended(other, 1, 0, 3);
             PlayMobySound(0, 0, other);
-            *(char **)(vars + 0x54) = hit;
-            *(int *)(vars + 0x58) = 600;
-            *(short *)(vars + 0x52) = 1;
-            *(short *)(vars + 0x48) = 7;
-            *(int *)(vars + 0x40) = 0;
+            *(char **)(&vars->linked) = hit;
+            vars->frames = 600;
+            vars->is_linked = 1;
+            vars->count = 7;
+            vars->progress = 0;
         }
         if (n)
             gfx_add_draw_callback_first(DrawMobyLinkQuads, moby);

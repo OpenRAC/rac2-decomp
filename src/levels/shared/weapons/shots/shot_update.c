@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -12,7 +13,7 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 typedef struct CollisionFilter { Quad16 direction; int owner, mode; u16 unknown18, objectType; float radius; int active; } CollisionFilter;
-extern char *g_hit_l11_result NOT_SDA;
+extern CollisionHit g_collision_hit_l11 NOT_SDA;
 extern int g_glow_flare_disabled __attribute__((sda));
 extern u32 g_shot_light_sprite __attribute__((sda));
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
@@ -39,7 +40,7 @@ void shot_l11_update(Moby *object) {
         make_hit_descriptor((char *)&filter, (int)object, 1, (Quad16 *)vars, vars->life_scale);
         filter.objectType = (u16)object->oclass;
         if (CollLine(object->position, &destination, 0, object, &filter) || coll_test_point(object->position, 0, object, 0.3f)) {
-            if (!g_hit_l11_result || g_hit_l11_result != (void *)vars->owner) {
+            if (!(char *)g_collision_hit_l11.moby || (char *)g_collision_hit_l11.moby != (void *)vars->owner) {
                 coll_sweep_from_object(object, object->position, 0.6f, 0x10001, vars->life_scale, 0.0f, 0, 1, 0);
                 moby_set_state(object, 1, -1);
                 return;

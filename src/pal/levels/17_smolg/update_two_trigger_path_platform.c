@@ -1,5 +1,6 @@
 /* update_two_trigger_path_platform_pal, the PAL copy of UpdateTwoTriggerPathPlatform: the same C, where each time X * 60 becomes (X * 300 + 2) / 6. */
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -32,14 +33,14 @@ typedef struct {
     int player;   /* 0xCC */
 } PlatformVars;
 
-extern int g_flash_frame_counter;
-extern char *g_path_l17_table[];
-extern char *g_moby_l17_pool;
+extern int g_level_frame_count_l17;
+extern char *g_paths_l17[];
+extern Moby *g_moby_pool_start_l17;
 extern float g_platform_move_seconds_a __attribute__((sda));
 extern float g_platform_move_seconds_b __attribute__((sda));
 extern float g_platform_wait_seconds __attribute__((sda));
 extern float g_platform_speed_step __attribute__((sda));
-extern float g_platform_height NOT_SDA;
+extern CollisionHit g_collision_hit_l17 NOT_SDA;
 extern void platform_move_along_path_by_timer_pal(void *, void *, void *, float);
 
 /* Pulses the colour, then runs the two controllers: timed travel along each path, and for the
@@ -48,7 +49,7 @@ void update_two_trigger_path_platform_pal(Moby *object)
 {
     Vec4 old, delta, lower, upper;
     PlatformVars *state = (PlatformVars *)object->pvars;
-    float angle = (float)(g_flash_frame_counter % 150) * 0.006666667f * 2.0f * 3.1415927f;
+    float angle = (float)(g_level_frame_count_l17 % 150) * 0.006666667f * 2.0f * 3.1415927f;
 
     if (angle > 3.1415927f)
         angle -= 6.2831855f;
@@ -57,13 +58,13 @@ void update_two_trigger_path_platform_pal(Moby *object)
     if (object->state == 0) {
         object->state = 1;
         if (state->path1 != -1)
-            vec_copy(object->position, g_path_l17_table[state->path1] + 16);
+            vec_copy(object->position, g_paths_l17[state->path1] + 16);
         else if (state->path2 != -1)
-            vec_copy(object->position, g_path_l17_table[state->path2] + 16);
+            vec_copy(object->position, g_paths_l17[state->path2] + 16);
     }
     if (state->trigger1 != -1 && state->path1 != -1) {
-        Moby *trigger = g_moby_l17_pool + state->trigger1 * 256;
-        char *path = g_path_l17_table[state->path1];
+        Moby *trigger = &g_moby_pool_start_l17[state->trigger1];
+        char *path = g_paths_l17[state->path1];
 
         switch (state->state1) {
         case 0:
@@ -104,8 +105,8 @@ void update_two_trigger_path_platform_pal(Moby *object)
         }
     }
     if (state->trigger2 != -1 && state->path2 != -1) {
-        char *path = g_path_l17_table[state->path2];
-        Moby *trigger = g_moby_l17_pool + state->trigger2 * 256;
+        char *path = g_paths_l17[state->path2];
+        Moby *trigger = &g_moby_pool_start_l17[state->trigger2];
         int allow;
         float height;
 
@@ -117,7 +118,7 @@ void update_two_trigger_path_platform_pal(Moby *object)
             if (allow) {
                 int index = state->gate;
 
-                if (index != -1 && *(u8 *)((u8 *)(g_moby_l17_pool + index * 256) + 0x20) != 3)
+                if (index != -1 && g_moby_pool_start_l17[index].state != 3)
                     allow = 0;
                 if (allow && (!trigger || trigger->state == 254 || trigger->state == 253 ||
                               trigger->state == state->target)) {
@@ -155,7 +156,7 @@ void update_two_trigger_path_platform_pal(Moby *object)
             qcopy(&upper, object->position);
             upper.f[2] += 0.5f;
             if (CollLine(&upper, &lower, 2, object, 0))
-                height = g_platform_height;
+                height = g_collision_hit_l17.point.f[2];
             else
                 height = 0.0f;
             if (height < object->position[2]) {

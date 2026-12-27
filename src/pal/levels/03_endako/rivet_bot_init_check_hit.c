@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@
 extern float g_rivet_bot_rate_c __attribute__((sda));
 extern float g_rivet_bot_rate_a __attribute__((sda));
 extern float g_rivet_bot_rate_b __attribute__((sda));
-extern u8 g_camera_pose_buffer[];
+extern CameraSystem g_camera_l03;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
@@ -48,7 +49,7 @@ void rivet_bot_init_check_hit_pal(Moby *moby) {
             anim_start_blended_pal(moby, 0, 0, 0);
     }
     if (moby->in_view != 0) {
-        if (fast_vec_dist(moby->position, g_camera_pose_buffer) < 48.0f) {
+        if (fast_vec_dist(moby->position, g_camera_l03.pos) < 48.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range = 0x2D;
         }

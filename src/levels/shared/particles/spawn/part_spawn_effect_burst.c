@@ -10,7 +10,7 @@
 typedef struct { float min, max; } SpeedRange;
 
 extern SpeedRange g_effect_burst_range;
-extern unsigned char g_effect_descriptor_default[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l03 MACRO_ADDR;
 
 /* A random direction (not even: the pitch is random too), with a random length. */
 
@@ -32,7 +32,7 @@ void part_spawn_effect_burst(Moby *moby, int first, int count, int random_first,
             velocity.z = math_fabs(velocity.z) * 1.5f;
             FastVecAdd(&velocity, &velocity, extra_velocity);
             part_spawn_flying_fragment(moby, first + i, moby->position, moby->rot, 0, flags, &velocity,
-                                       g_effect_descriptor_default, g_effect_descriptor_default, 0.0f);
+                                       &g_zero_vector_l03, &g_zero_vector_l03, 0.0f);
         }
     }
     if ((random_first > 0) && (random_count > 0)) {
@@ -47,8 +47,8 @@ void part_spawn_effect_burst(Moby *moby, int first, int count, int random_first,
                 rotation.y = math_random_angle();
                 rotation.z = math_random_angle();
                 part_spawn_flying_fragment(moby, random_first + math_random_int_below(random_count), &points[i],
-                                           &rotation, 0, flags, &velocity, g_effect_descriptor_default,
-                                           g_effect_descriptor_default, 0.0f);
+                                           &rotation, 0, flags, &velocity, &g_zero_vector_l03,
+                                           &g_zero_vector_l03, 0.0f);
             }
         }
     }

@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/homing_shot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -10,9 +13,9 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "structs/moby_blocks.h"
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern unsigned char g_kilonoid_weapon_index;
-extern char g_hero_l00_position[];
+extern CollisionHit g_collision_hit_l00;
 extern void moby_pulse_axis_scale(void *);
 
 /* Allocate a projectile and initialize its position, velocity and random phases. */
@@ -20,7 +23,7 @@ extern void moby_pulse_axis_scale(void *);
 char *homing_l00_shot_spawn(char *position, Moby *source, Moby *target)
 {
     Vec4 scratch_a,scratch_b,scratch_c,scratch_d;
-    Moby *object = CreateMoby(0xCBB /* moby class 3259 */);
+    Moby *object = CreateMoby(MOBY_CLASS_HOMING_SHOT_3);
     HomingShotVars *state;
     TargetInfo *info;
     float speed;
@@ -32,18 +35,18 @@ char *homing_l00_shot_spawn(char *position, Moby *source, Moby *target)
         object->parent = source;
         object->state = 0;
         state = object->pvars;
-        speed = (&g_weapon_l00_table[g_kilonoid_weapon_index])->shot_speed * PER_SEC(1);
+        speed = (&g_weapon_table_l00[g_kilonoid_weapon_index])->shot_speed * PER_SEC(1);
         if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
-            qcopy(object->position,g_camera_l00_position);
-            FastVecScale((char *)&scratch_a,g_camera_l00_position+0x250,-0.5f);
+            qcopy(object->position,(char *)g_camera_l00.pos);
+            FastVecScale((char *)&scratch_a,(char *)g_camera_l00.matrix[2],-0.5f);
             FastVecAdd(object->position,object->position,&scratch_a);
-            FastVecScale((char *)&scratch_b,g_camera_l00_position+0x240,-0.25f);
+            FastVecScale((char *)&scratch_b,(char *)g_camera_l00.matrix[1],-0.25f);
             FastVecAdd(object->position,object->position,&scratch_b);
-            FastVecScale((char *)&scratch_c,g_camera_l00_position+0x230,0.1f);
+            FastVecScale((char *)&scratch_c,(char *)g_camera_l00.matrix[0],0.1f);
             FastVecAdd(object->position,object->position,&scratch_c);
-            FastVecScale((char *)&scratch_d,g_camera_l00_position+0x230,20.0f);
-            FastVecAdd(&scratch_d,g_camera_l00_position,&scratch_d);
-            if(CollLine(g_camera_l00_position,&scratch_d,0,g_hero.moby,0)) qcopy(&scratch_d,g_hero_l00_position);
+            FastVecScale((char *)&scratch_d,(char *)g_camera_l00.matrix[0],20.0f);
+            FastVecAdd(&scratch_d,(char *)g_camera_l00.pos,&scratch_d);
+            if(CollLine((char *)g_camera_l00.pos,&scratch_d,0,g_hero.moby,0)) qcopy(&scratch_d,(char *)g_collision_hit_l00.point.i);
             FastVecSub(state->velocity,&scratch_d,object->position);
             vec_scale_to_length(state->velocity,state->velocity,speed);
         } else {

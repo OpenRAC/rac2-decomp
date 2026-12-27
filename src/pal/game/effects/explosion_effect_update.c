@@ -6,7 +6,7 @@ extern s32 g_explosion_particle_trim;
 extern s32 g_001AFC6C __attribute__((sda));
 extern f32 g_explosion_speed_a __attribute__((sda));
 extern f32 g_explosion_speed_b __attribute__((sda));
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 struct Vec4 { f32 x; f32 y; f32 z; f32 w; };
 struct Obj { s8 pad[0x10]; struct Vec4 pos; };
 struct Tab { s8 pad[0x140]; f32 f140; f32 f144; };
@@ -31,7 +31,7 @@ void explosion_effect_update_pal(struct Obj *moby)
 {
     struct Vec4 vec_b;
     struct Vec4 vec_a;
-    struct Tab *camera;
+    CameraSystem *camera;
     s32 i;
     s32 j;
     f32 radius;
@@ -73,10 +73,10 @@ void explosion_effect_update_pal(struct Obj *moby)
     }
     j = 0;
     if (0x32 - g_explosion_particle_trim > 0) {
-        camera = (struct Tab *)&g_active_camera;
+        camera = &g_camera;
         do {
             j++;
-            cam_angle = fast_arc_tan(camera->f140 - moby->pos.x, camera->f144 - moby->pos.y);
+            cam_angle = fast_arc_tan(camera->pos[0] - moby->pos.x, camera->pos[1] - moby->pos.y);
             FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
             jitter_x = math_random_signed_float_range(0.0f, 0.15f);
             vec_b.x = moby->pos.x + jitter_x;

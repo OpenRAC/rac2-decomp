@@ -2,8 +2,6 @@
 #include "structs.h"
 #include "double_parts.h"
 
-extern void r1_func_0011D4A0(void);
-
 extern double __floatsidf(int);
 extern double __muldf3(double, double);
 extern double __adddf3(double, double);
@@ -25,16 +23,15 @@ double func_001213B8(long value) {
     return __adddf3(high, low);
 }
 
-
 extern void runtime_tail_call_helper(void);
-extern void r1_func_0011D4A0_00121B18(void);
+extern void call_terminate_handler(void);
 
 /* rac1-decomp src/core/0011DD68.c: func_0011DD98 */
-/* Tail call: retail is `j r1_func_0011D4A0_00121B18` + nop, with no frame at all.
+/* Tail call: retail is `j call_terminate_handler` + nop, with no frame at all.
    2.9-ee emits it natively for a void function that ends in a call. */
 /* Jumps straight to another runtime helper without doing any work itself. */
 void runtime_tail_call_helper(void) {
-    r1_func_0011D4A0_00121B18();
+    call_terminate_handler();
 }
 
 /* __udivdi3 and __umoddi3 (libgcc2.c's L_udivdi3 and L_umoddi3,
@@ -295,11 +292,11 @@ unsigned int __fixunsdfsi(double value) {
     if (parts.sign != 0)
         return 0;
     if (double_parts_isinf(&parts))
-        return 0xFFFFFFFFU;
+        return 0xFFFFFFFF;
     if (parts.exponent < 0)
         return 0;
     if (parts.exponent > 31)
-        return 0xFFFFFFFFU;
+        return 0xFFFFFFFF;
     if (parts.exponent > 60)
         return parts.fraction.ll << (parts.exponent - 60);
     return parts.fraction.ll >> (60 - parts.exponent);

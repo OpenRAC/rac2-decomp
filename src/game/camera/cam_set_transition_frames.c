@@ -25,7 +25,7 @@
  * SOFTWARE.
  */
 
-extern f32  g_screen_fade[] __attribute__((sda));
+extern f32  g_black_fade[] __attribute__((sda));
 
 struct ActiveCamera {
     s8 pad[0x268];
@@ -33,11 +33,11 @@ struct ActiveCamera {
     s32 progress;
 };
 
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 
 /* Sets how many frames a camera transition takes and restarts it. */
 void cam_set_transition_frames(f32 frames) {
-    g_screen_fade[0] = 1.0f;
-    g_active_camera.follow.black_fade_goal = 0.0f;
-    g_active_camera.follow.black_fade_rate = 1.0f / frames;
+    g_black_fade[0] = 1.0f;
+    g_camera.follow.black_fade_goal = 0.0f;
+    g_camera.follow.black_fade_rate = 1.0f / frames;
 }

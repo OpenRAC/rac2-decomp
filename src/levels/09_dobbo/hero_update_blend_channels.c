@@ -37,8 +37,8 @@ void hero_l09_update_blend_channels(void) {
         } else if (action == HERO_STATE_CROUCH) {
             g_hero.capsule_top_target = PER_SEC(21);
         } else if ((u32)(mode - 0x11) < 2) {
-            *(int *)&g_hero.capsule_top_target = 0;
-            *(int *)&g_hero.capsule_bottom_target = 0;
+            g_hero.capsule_top_target = 0;
+            g_hero.capsule_bottom_target = 0;
         } else if (action == HERO_STATE_FREEZE_IN_WATER) {
             g_hero.capsule_radius_target = 0.8f;
         }

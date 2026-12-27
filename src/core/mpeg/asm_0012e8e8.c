@@ -56,7 +56,7 @@ s64 _sysbitFlush(SysbitStream *ctx, s32 amount) {
     shifted_bits = bits << amount;
     ctx->bits = shifted_bits;
     ctx->cnt = bits_left;
-    if ((u32)bits_left < 0x39U) {
+    if ((u32)bits_left < 0x39) {
         do {
             ctx->bits |= (s64)(*(ctx->ptr++)) << (0x38 - ctx->cnt);
             stream = ctx;
@@ -68,7 +68,7 @@ s64 _sysbitFlush(SysbitStream *ctx, s32 amount) {
                 }
             }
             ctx->cnt += 8;
-        } while (ctx->cnt < 0x39U);
+        } while (ctx->cnt < 0x39);
     }
     return ctx->total = ctx->total + amount;
 }

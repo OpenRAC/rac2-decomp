@@ -17,18 +17,18 @@
 #include "structs/moby.h"
 
 /* Incomplete SDA arrays preserve the measured absolute accesses in this G8 unit. */
-extern int g_game_l19_mode[] __attribute__((sda));
+extern int g_current_game_mode_l19[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern UsageStat g_subtitle_history[];
 extern unsigned short g_infiltrator_ball_id NOT_SDA;
-extern char g_infiltrator_ball_value[] __attribute__((sda));
-extern int g_infiltrator_state_flags[] __attribute__((sda));
-extern void *g_infiltrator_ball_mobys[] __attribute__((sda));
-extern int g_ball_progress_max __attribute__((sda));
-extern int g_ball_counter_max __attribute__((sda));
-extern int g_ball_counter_reset __attribute__((sda));
-extern int g_ball_counter_step __attribute__((sda));
+extern char g_white_fade_l19[] __attribute__((sda));
+extern int g_cinematic_phase_flag_l19[] __attribute__((sda));
+extern void *g_scene_switch_moby_l19[] __attribute__((sda));
+extern int g_path_puzzle_step_count_l19 __attribute__((sda));
+extern int g_path_puzzle_timer_max_l19 __attribute__((sda));
+extern int g_path_puzzle_duration_l19 __attribute__((sda));
+extern int g_path_puzzle_limit_l19 __attribute__((sda));
 extern float g_ball_decay_rate __attribute__((sda));
 
 extern void DrawPathPuzzleHud_pal(void);
@@ -57,13 +57,13 @@ void infiltrator_ball_update_pal(Moby *moby)
     int i, sound, kind;
 
     puzzle = moby->pvars;
-    if (g_game_l19_mode[0] != GAME_MODE_PUZZLE) {
+    if (g_current_game_mode_l19[0] != GAME_MODE_PUZZLE) {
         if (moby->state)
             moby_set_state(moby, 0, -1);
         return;
     }
-    ApproachValue(g_infiltrator_ball_value, 0.0f, 0.20000002f);
-    g_infiltrator_state_flags[0] = 1;
+    ApproachValue(g_white_fade_l19, 0.0f, 0.20000002f);
+    g_cinematic_phase_flag_l19[0] = 1;
     switch (moby->state) {
     case 0:
         for (i = 0; i < 52; i++)
@@ -109,16 +109,16 @@ void infiltrator_ball_update_pal(Moby *moby)
                 sound = PlayMobySound(1, 0, moby);
                 if (sound != -1)
                     snd_set_voice_pitch_bend(sound, FloatToInt(
-                        IntToFloat(puzzle->field5e) / IntToFloat(g_ball_progress_max)
+                        IntToFloat(puzzle->field5e) / IntToFloat(g_path_puzzle_step_count_l19)
                         * 1024.0f) + 1024);
             }
             if (puzzle->field5e > puzzle->field60) {
                 puzzle->field60 = (unsigned short)puzzle->field5e;
-                puzzle->field68 = (unsigned short)puzzle->field68 + PAL_FRAMES(g_ball_counter_step);
-                if (puzzle->field68 > PAL_FRAMES(g_ball_counter_max))
-                    puzzle->field68 = PAL_FRAMES(g_ball_counter_max);
+                puzzle->field68 = (unsigned short)puzzle->field68 + PAL_FRAMES(g_path_puzzle_limit_l19);
+                if (puzzle->field68 > PAL_FRAMES(g_path_puzzle_timer_max_l19))
+                    puzzle->field68 = PAL_FRAMES(g_path_puzzle_timer_max_l19);
             }
-            if (puzzle->field5e == g_ball_progress_max) {
+            if (puzzle->field5e == g_path_puzzle_step_count_l19) {
                 PlayMobySound(5, 0, moby);
                 moby_set_state(moby, 5, -1);
             } else {
@@ -133,7 +133,7 @@ void infiltrator_ball_update_pal(Moby *moby)
                 UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {
-                puzzle->field68 = PAL_FRAMES(g_ball_counter_reset);
+                puzzle->field68 = PAL_FRAMES(g_path_puzzle_duration_l19);
                 puzzle->field6a = 0;
                 puzzle->field60 = 0;
                 moby_set_state(moby, 2, -1);
@@ -147,7 +147,7 @@ void infiltrator_ball_update_pal(Moby *moby)
             moby->state_time = 100;
         if (!moby->state_time) {
             g_infiltrator_ball_id = 65535;
-            moby_set_flag_on(g_infiltrator_ball_mobys[0]);
+            moby_set_flag_on(g_scene_switch_moby_l19[0]);
             goto destroy;
         }
         moby->state_time--;
@@ -155,7 +155,7 @@ void infiltrator_ball_update_pal(Moby *moby)
     }
     if (g_pad_state.pressed & PAD_TRIANGLE) {
         if (moby->state == 5)
-            moby_set_flag_on(g_infiltrator_ball_mobys[0]);
+            moby_set_flag_on(g_scene_switch_moby_l19[0]);
     destroy:
         game_mode_end(0, 0);
         DeleteMoby(moby);

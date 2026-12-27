@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -37,13 +40,9 @@ typedef struct SnivelakDebrisPieceVars {
     /* 0x34 */ f32 unk_34;
 } SnivelakDebrisPieceVars;
 
-extern u8 *g_beam_definition_table[] __attribute__((sda));
+extern Cuboid *g_cuboids_l16[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;
-extern void RequestVoiceLine(u8 *, s32);
-extern u8 *g_path_l16_table[];
-extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
-extern u8 *g_moby_instance_table[] __attribute__((sda));
-extern s32 g_group_id_limit[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l16[] __attribute__((sda));
 extern int g_snivelak_anim_params[];
 extern void STUB_printf(void *);
 
@@ -125,7 +124,7 @@ void snivelak_finish_boss_intro_state_pal(Moby *moby)
         state->was_hit = 0;
         part_start_record_effect_by_index_pal(effect_id, effect_arg);
         offset = state->slot << 7;
-        beam_table = g_beam_definition_table[0];
+        beam_table = g_cuboids_l16[0];
         qcopy(moby->position, beam_table + 0x30 + offset);
         qcopy(moby->rot, beam_table + 0x70 + offset);
         script_queue_keyed_request(state->request_key, -1);
@@ -135,9 +134,9 @@ void snivelak_finish_boss_intro_state_pal(Moby *moby)
     g_snivelak_boss_state = 1;
     snivelak_clean_up_arena_mobys(moby);
     SetMobyAndGroupsEnabled(moby, 1);
-    moby_set_flag_bit(g_moby_instance_table[0] + (state->linked_moby << 8), 1);
-    level_capture_checkpoint_state(g_beam_definition_table[0] + (state->checkpoint_index << 7) + 0x30,
-                  g_beam_definition_table[0] + (state->checkpoint_index << 7) + 0x70);
+    moby_set_flag_bit(&g_moby_pool_start_l16[0][state->linked_moby], 1);
+    level_capture_checkpoint_state(g_cuboids_l16[0][state->checkpoint_index].position,
+                  g_cuboids_l16[0][state->checkpoint_index].rotation);
     snd_play_unplayed_voice_line_pal(moby, 0, 2);
     MemcardSave(0, -1);
     moby_set_state(moby, 2, 1);
@@ -150,7 +149,7 @@ void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
     CleanUpVars *state = moby->pvars;
 
     g_snivelak_boss_state = 2;
-    moby_spin_group_entities(g_moby_instance_table[0] + (state->unk_190 << 8), 0.0f);
+    moby_spin_group_entities(&g_moby_pool_start_l16[0][state->unk_190], 0.0f);
     part_start_record_effect_by_index_pal(state->unk_188, state->unk_18C);
     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     moby_mark_flag_and_append_to_list(0x11);
@@ -165,16 +164,15 @@ void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
     DeleteMoby(moby);
 }
 
-extern CameraPositionData g_camera_l16_position;
-extern u16 *g_group_l16_id_lists[];
+extern CameraSystem g_camera_l16;
 extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
 extern int coll_sweep_from_object(void *, void *, s32, s32, s32, s32, float, float, float);
-extern char *cam_moby_create_pal(void *, s32, s32, s32, void *, void *, void *, s32, float, float);
+extern Moby *cam_moby_create_pal(void *, s32, s32, s32, void *, void *, void *, s32, float, float);
 
 /* State 0: moves by the state's velocity and frees itself when the state's timer (+0x30)
    runs out, unless +0x31 is set. State 2: moves, lowers the velocity's third component by
    +0x34, turns its basis by the state's rotation and ages; on a collision record, or past
-   90 frames when coll_test_point reports, it runs its impact effects toward g_camera_l16_position,
+   90 frames when coll_test_point reports, it runs its impact effects toward g_camera_eye_l16,
    spawns six particles and frees itself. */
 void debris_l16_piece_update_pal(Moby *moby)
 {
@@ -214,7 +212,7 @@ void debris_l16_piece_update_pal(Moby *moby)
         if (old > 75 && coll_test_point(moby->position, 0, moby, 1.0f))
             hit = 1;
         if (hit) {
-            FastVecSub(toward, g_camera_l16_position.position, moby->position);
+            FastVecSub(toward, g_camera_l16.pos, moby->position);
             angles = moby->rot;
             vec_scale_to_length(toward, toward, 1.0f);
             part_spawn_blast_effect_moby_pal(moby, moby->position, toward, 0.0f);

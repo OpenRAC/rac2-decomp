@@ -2,12 +2,12 @@
 #include "structs/camera.h"
 #include "vector_math.h"
 
-extern unsigned char *g_hero_l05_moby;
+extern CameraSystem g_camera_l05;
 
 /* When the camera is in the right mode, puts it at the given spot and turns it to look at the target. */
 void ship_point_camera_at_target(void *target, void *position)
 {
-    Camera *camera = g_hero_l05_moby;
+    Camera *camera = (unsigned char *)g_camera_l05.current;
     float up[4];
     if (camera->id == 25) {
         qcopy(camera->pos, position);

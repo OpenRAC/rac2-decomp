@@ -1,17 +1,13 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
+#include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/math.h"
 
 /* A textured quad as gfx_init_quad_packet_state sets it up and draw_world_quad draws it. */
-typedef struct {
-    f32 corners[4][4];          /* 0x00 */
-    u32 color[4];               /* 0x40: one per corner */
-    f32 uv[8];                  /* 0x50: u, v per corner */
-    u32 renderState[8];         /* 0x70 */
-} BeamQuad;
 
 /* The instance data of the beam moby. */
 typedef struct {
@@ -26,22 +22,22 @@ typedef struct {
 
 /* The moby table. Read as [0] of an incomplete sda array, for the absolute lui/lw
    load (docs/build/compiler-notes.md). */
-extern Moby *g_moby_base_table[] __attribute__((sda));
-extern u8 g_view_origin_vec[];
+extern Moby *g_moby_pool_start_l10[] __attribute__((sda));
+extern CameraSystem g_camera_l10;
 
 
 /* Draws the beam from the moby to a joint of its target moby: two scrolling layers (each
    frame one of two textures at random) and a wider glow, each a quad either side of the
-   line facing g_view_origin_vec, then two sprites at the far end. */
+   line facing g_camera_eye_l10, then two sprites at the far end. */
 void DrawHrugisBeamEffect(Moby *moby)
 {
-    BeamQuad q;
+    WorldQuad q;
     f32 end[4] __attribute__((aligned(16)));
     f32 matrix[4][4] __attribute__((aligned(16)));
     f32 view[4];
     f32 direction[4];
     f32 side[4];
-    Moby *mobies = g_moby_base_table[0];
+    Moby *mobies = g_moby_pool_start_l10[0];
     BeamVars *vars = moby->pvars;
     f32 *position;
     f32 *uv;
@@ -62,16 +58,16 @@ void DrawHrugisBeamEffect(Moby *moby)
         gfx_init_quad_packet_state(&q, 0x30, 0, 0x80);
     layer1Color = ((u32)math_random_int_range(0x20, 0x80) << 24) | 0xFFFFFF;
     position = moby->position;
-    uv = q.uv;
-    q.color[0] = q.color[1] = q.color[2] = q.color[3] = layer1Color;
-    q.uv[0] = 0;
-    q.uv[1] = 0;
-    q.uv[2] = 0;
-    q.uv[3] = 1;
-    q.uv[5] = 0;
-    q.uv[6] = 5;
-    q.uv[4] = 5;
-    q.uv[7] = 1;
+    uv = q.uv[0];
+    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = layer1Color;
+    q.uv[0][0] = 0;
+    q.uv[0][1] = 0;
+    q.uv[1][0] = 0;
+    q.uv[1][1] = 1;
+    q.uv[2][1] = 0;
+    q.uv[3][0] = 5;
+    q.uv[2][0] = 5;
+    q.uv[3][1] = 1;
     for (i = 0; i < 4; ++i) {
         uv[i * 2] -= vars->scroll[0];
         if (uv[i * 2] <= -8.0f)
@@ -80,7 +76,7 @@ void DrawHrugisBeamEffect(Moby *moby)
     vars->scroll[0] += math_random_float_range(0.1f, 0.25f);
     if (vars->scroll[0] >= 8.0f)
         vars->scroll[0] -= 8.0f;
-    FastVecSub(view, position, g_view_origin_vec);
+    FastVecSub(view, position, g_camera_l10.pos);
     FastVecSub(direction, end, position);
     FastVecCross(side, view, direction);
     vec_scale_to_length(side, side, 2.0f);
@@ -96,15 +92,15 @@ void DrawHrugisBeamEffect(Moby *moby)
     else
         gfx_init_quad_packet_state(&q, 0x2F, 0, 0x80);
     layer2Color = ((u32)math_random_int_range(0x20, 0x80) << 24) | 0xFFFFFF;
-    q.color[0] = q.color[1] = q.color[2] = q.color[3] = layer2Color;
-    q.uv[0] = 0;
-    q.uv[1] = 0;
-    q.uv[2] = 0;
-    q.uv[3] = 1;
-    q.uv[5] = 0;
-    q.uv[6] = 5;
-    q.uv[7] = 1;
-    q.uv[4] = 5;
+    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = layer2Color;
+    q.uv[0][0] = 0;
+    q.uv[0][1] = 0;
+    q.uv[1][0] = 0;
+    q.uv[1][1] = 1;
+    q.uv[2][1] = 0;
+    q.uv[3][0] = 5;
+    q.uv[3][1] = 1;
+    q.uv[2][0] = 5;
     for (i = 0; i < 4; ++i) {
         uv[i * 2] -= vars->scroll[1];
         if (uv[i * 2] <= -8.0f)
@@ -113,7 +109,7 @@ void DrawHrugisBeamEffect(Moby *moby)
     vars->scroll[1] += math_random_float_range(0.08f, 0.1f);
     if (vars->scroll[1] >= 8.0f)
         vars->scroll[1] -= 8.0f;
-    FastVecSub(view, position, g_view_origin_vec);
+    FastVecSub(view, position, g_camera_l10.pos);
     FastVecSub(direction, end, position);
     FastVecCross(side, view, direction);
     vec_scale_to_length(side, side, 2.0f);
@@ -125,15 +121,15 @@ void DrawHrugisBeamEffect(Moby *moby)
 
     /* The glow: four units either side at the moby, three at the far end. */
     gfx_init_quad_packet_state(&q, 0xE, 1, 0x80);
-    q.color[0] = q.color[1] = q.color[2] = q.color[3] = 0x40FF0020;
-    q.uv[0] = 0;
-    q.uv[1] = 0;
-    q.uv[2] = 0;
-    q.uv[3] = 1;
-    q.uv[4] = 1;
-    q.uv[5] = 0;
-    q.uv[6] = 1;
-    q.uv[7] = 1;
+    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = 0x40FF0020;
+    q.uv[0][0] = 0;
+    q.uv[0][1] = 0;
+    q.uv[1][0] = 0;
+    q.uv[1][1] = 1;
+    q.uv[2][0] = 1;
+    q.uv[2][1] = 0;
+    q.uv[3][0] = 1;
+    q.uv[3][1] = 1;
     vec_scale_to_length(side, side, 4.0f);
     FastVecAdd(q.corners[0], position, side);
     FastVecSub(q.corners[1], position, side);

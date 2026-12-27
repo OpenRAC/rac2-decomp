@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "units.h"
-extern float g_item_aim_angle;
 /* Uses the level's existing kind table to choose a vertical adjustment. */
 /* Says whether an item kind needs an aim tweak, and gives the up or down angle for it. */
 int hero_get_item_aim_adjustment(int kind, float *out)
@@ -23,7 +23,7 @@ int hero_get_item_aim_adjustment(int kind, float *out)
     case 28:
     case 29:
     case 31:
-            if (g_item_aim_angle > 25.0f) *out = -DEG(75);
+            if (g_hero.anim_frame > 25.0f) *out = -DEG(75);
             goto yes;
     default:
             return 0;

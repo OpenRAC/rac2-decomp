@@ -6,11 +6,11 @@
 
 #include "pvars/gorn_group.h"
 #include "structs/moby.h"
-extern int g_gorn_group_count[] __attribute__((sda));
-extern unsigned short **g_gorn_group_paths[] __attribute__((sda));
-extern unsigned char *g_gorn_group_record_base[] __attribute__((sda));
-extern unsigned char *g_gorn_aim_record_base[] __attribute__((sda));
-extern short g_gorn_group_class_table[];
+extern int g_tie_group_count_l15[] __attribute__((sda));
+extern unsigned short **g_instance_groups_l15[] __attribute__((sda));
+extern unsigned char *g_tie_matrix_table_l15[] __attribute__((sda));
+extern unsigned char *g_tie_table_l15[] __attribute__((sda));
+extern short g_tie_class_ids_l15[];
 extern void level_set_record_payload_by_key(void *, int, int, void *);
 
 /* State 0 looks for the group of the level's id lists that holds the 64-byte record closest to
@@ -45,11 +45,11 @@ void gorn_group_aim_update_pal(Moby *moby)
     case 0:
         best_group = -1;
         best_dist = 9999.0f;
-        for (i = 0; i < g_gorn_group_count[0]; i++) {
-            for (group_ptr = g_gorn_group_paths[0][i];
-                 group_ptr != 0 && ((group_ptr != 0 && (short)group_ptr[-1] >= 0) || group_ptr == g_gorn_group_paths[0][i]);
+        for (i = 0; i < g_tie_group_count_l15[0]; i++) {
+            for (group_ptr = g_instance_groups_l15[0][i];
+                 group_ptr != 0 && ((group_ptr != 0 && (short)group_ptr[-1] >= 0) || group_ptr == g_instance_groups_l15[0][i]);
                  group_ptr++) {
-                record = g_gorn_group_record_base[0] + ((*group_ptr & 0x7FFF) << 6);
+                record = g_tie_matrix_table_l15[0] + ((*group_ptr & 0x7FFF) << 6);
                 if (record == 0)
                     break;
                 dist = vec_distance_xy(record + 0x30, moby->position);
@@ -75,13 +75,13 @@ void gorn_group_aim_update_pal(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        for (record_ptr = g_gorn_group_paths[0][state->best_group];
-             record_ptr != 0 && ((record_ptr != 0 && (short)record_ptr[-1] >= 0) || record_ptr == g_gorn_group_paths[0][state->best_group]);
+        for (record_ptr = g_instance_groups_l15[0][state->best_group];
+             record_ptr != 0 && ((record_ptr != 0 && (short)record_ptr[-1] >= 0) || record_ptr == g_instance_groups_l15[0][state->best_group]);
              record_ptr++) {
-            record = g_gorn_aim_record_base[0] + ((*record_ptr & 0x7FFF) << 5);
+            record = g_tie_table_l15[0] + ((*record_ptr & 0x7FFF) << 5);
             if (record == 0)
                 break;
-            record_class = g_gorn_group_class_table[record[0x1D]];
+            record_class = g_tie_class_ids_l15[record[0x1D]];
             if (record_class == 0xD34)
                 level_set_record_payload_by_key(state->record, 1, (short)*record_ptr, (unsigned char *)state + 0x680);
             if (record_class == 0xD33)

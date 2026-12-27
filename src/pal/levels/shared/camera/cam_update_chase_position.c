@@ -1,11 +1,13 @@
 /* cam_update_chase_position_pal, the PAL copy of cam_update_chase_position: the same C. */
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/chase_position.h"
 #include "game/math.h"
 #include "game/hero.h"
 
@@ -13,11 +15,11 @@
    of its own (config/cflags.txt). */
 
 
-extern char *g_ship_encounter_table, *g_feltzin_target_mobys;
+extern char *g_camera_defs_alt, *g_moby_pool_start_l05;
 extern int g_current_map_index;
 /* Retail splits this address: its lui fills a branch delay slot on its own. */
 extern char *g_chase_target __attribute__((nosda));
-extern char *g_feltzin_enemy_table __attribute__((sda));
+extern Cuboid *g_spheres_l05 __attribute__((sda));
 /* The output vector. As an incomplete sda array its address stays one `la` (an adjacent
    lui/addiu pair), which reorg does not copy into the early exits' delay slots. */
 extern char g_ship_saved_position[] __attribute__((sda));
@@ -43,35 +45,35 @@ static inline float Lerp_L05_004432E0(float from, float to, float t)
    a height and a side step interpolated from the record's +0x50 block; level 15 adds an
    interpolated climb (written per arm, so jump2 cross-jumps the common tail) and clamps the
    height to 400..650. A sway along camera+0x10 driven by the record's +0xD4 block follows, then
-   the [5, 1000] box clamp and a pull back towards entry `index` of g_feltzin_enemy_table. The frame's
+   the [5, 1000] box clamp and a pull back towards entry `index` of g_spheres_l05. The frame's
    motion is accumulated at record+0x30; the position is copied to g_ship_saved_position. */
 void cam_update_chase_position_pal(Camera *camera)
 {
     Vec4 motion;
     Vec4 delta;
     char *record = camera->state_buf;
-    Moby *moby = g_feltzin_target_mobys
-        + (*(int *)(*(char **)(g_ship_encounter_table + camera->def_index * 32 + 0x1C) + 0x20) << 8);
-    char *state = moby->pvars;
+    Moby *moby = g_moby_pool_start_l05
+        + (*(int *)(*(char **)(g_camera_defs_alt + camera->def_index * 32 + 0x1C) + 0x20) << 8);
+    ChasePositionVars *state = moby->pvars;
 
     if (g_current_map_index != LEVEL_YEEDIL) {
         float goal;
-        if (*(int *)(state + 0x34)) {
+        if (state->follows) {
             goal = (hero_get_state_value_b() ? g_cam_goal_rate_alt : g_cam_goal_rate_normal) * FRAME_TIME;
-            *(float *)(state + 0x38) = math_step_spring_damper_clamped((float *)(state + 0x3C),
-                *(float *)(state + 0x38), goal, g_cam_chase_spring_rate_a, 0.2f, 0.0f);
+            state->height = math_step_spring_damper_clamped((float *)(&state->height_speed),
+                state->height, goal, g_cam_chase_spring_rate_a, 0.2f, 0.0f);
         } else {
             goal = g_cam_chase_goal_rate * FRAME_TIME;
-            *(float *)(state + 0x38) = math_step_spring_damper_clamped((float *)(state + 0x3C),
-                *(float *)(state + 0x38), goal, g_cam_chase_spring_rate_b, 0.2f, 0.0f);
+            state->height = math_step_spring_damper_clamped((float *)(&state->height_speed),
+                state->height, goal, g_cam_chase_spring_rate_b, 0.2f, 0.0f);
         }
     }
-    FastVecScale(&motion, moby->rot_rows, *(float *)(state + 0x38));
+    FastVecScale(&motion, moby->rot_rows, state->height);
     FastVecAdd(camera->pos, camera->pos, &motion);
     qzero_nc(record + 0x30);
 
     if (g_current_map_index == LEVEL_YEEDIL) {
-        char *input = ((char *)camera->state_buf) + 0x50;
+        char *input = (camera->state_buf) + 0x50;
         float t = -*(float *)(input + 0x64) / (*(float *)(input + 0x74) * DEG_TO_RAD);
         float rise = (g_cam_rise_rate_start + (g_cam_rise_rate_end - g_cam_rise_rate_start) * t) * FRAME_TIME;
         float side_low = g_cam_side_low, side_high = g_cam_side_high;
@@ -102,7 +104,7 @@ void cam_update_chase_position_pal(Camera *camera)
     }
 
     {
-        char *roll = ((char *)camera->state_buf) + 0xD4;
+        char *roll = (camera->state_buf) + 0xD4;
         if (*(short *)(roll + 4)) {
             float amount = IntToFloat(*(short *)(roll + 6));
             amount = g_cam_roll_amount_scale * FastSin(amount * *(float *)(roll + 8) * PI);
@@ -124,10 +126,10 @@ void cam_update_chase_position_pal(Camera *camera)
     if (!hero_get_state_value_b() && g_chase_target) {
         int index = **(int **)(g_chase_target + 0x68);
         if (index >= 0) {
-            char *sphere = g_feltzin_enemy_table + index * 128;
+            Cuboid *sphere = &g_spheres_l05[index];
             float radius = FastVecLength(sphere) - g_ship_forward_offset;
             float distance;
-            FastVecSub(&delta, sphere + 0x30, camera->pos);
+            FastVecSub(&delta, sphere->position, camera->pos);
             distance = FastVecLength(&delta);
             if (radius < distance) {
                 vec_scale_to_length(&delta, &delta, distance - radius);

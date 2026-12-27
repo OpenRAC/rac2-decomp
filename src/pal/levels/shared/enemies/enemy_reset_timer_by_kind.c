@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -20,7 +21,7 @@ extern u8 g_str_debug_stub[];
 void enemy_reset_timer_by_kind_pal(Moby *moby) {
     EnemyResetTimerByKindVars *vars = moby->pvars;
     switch (moby->oclass) {
-        case 0xEC0: /* moby class 3776 */
+        case MOBY_CLASS_RECEIVER_BOT_2: /* moby class 3776 */
             vars->unk_392 = PAL_FRAMES(g_enemy_timer_reset_value);
             break;
         case 0xED4: /* moby class 3796 */

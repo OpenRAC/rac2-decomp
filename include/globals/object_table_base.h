@@ -2,7 +2,7 @@
 #define GLOBALS_OBJECT_TABLE_BASE_H
 #include "common.h"
 
-/* One entry of g_object_table_base: indexed by shift 8. */
+/* One entry of g_moby_pool_start_l13: indexed by shift 8. */
 typedef struct ObjectTableBase {
     /* 0x000 */ u8 pad_000[0x10];
     /* 0x010 */ f32 position[4];

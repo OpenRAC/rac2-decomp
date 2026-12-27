@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -16,7 +17,7 @@ typedef struct DrawLayeredBeamQuadsVars {
     /* 0x50 */ f32 unk_50;
 } DrawLayeredBeamQuadsVars;
 
-extern char g_camera_l09_position[];
+extern CameraSystem g_camera_l09;
 
 /* Draws three textured strips between the two stored endpoints, facing the camera. */
 void DrawLayeredBeamQuads(Moby *object)
@@ -27,7 +28,7 @@ void DrawLayeredBeamQuads(Moby *object)
     DrawLayeredBeamQuadsVars *state = object->pvars;
 
     beam.tex0 = GetEffectTextureDescriptor(16);
-    beam.tex1 = 0x0000FF9000000260ULL;
+    beam.tex1 = GS_TEX1_SMOOTH;
     beam.clamp = GS_CLAMP_REPEAT;
     beam.alpha = 0x8000000040ULL | ((unsigned long long)(rand() % 2 + 1) << 2);
     beam.colors[1] = 0x7F081840;
@@ -36,8 +37,8 @@ void DrawLayeredBeamQuads(Moby *object)
     beam.colors[2] = 0x7F081840;
 
     glow.tex0 = GetEffectTextureDescriptor(16);
-    glow.tex1 = 0x0000FF9000000260ULL;
-    glow.alpha = 0x8000000048ULL;
+    glow.tex1 = GS_TEX1_SMOOTH;
+    glow.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     glow.colors[1] = 0x1F030B1F;
     glow.colors[0] = 0x1F030B1F;
     glow.colors[3] = 0x1F030B1F;
@@ -45,8 +46,8 @@ void DrawLayeredBeamQuads(Moby *object)
     glow.clamp = GS_CLAMP_REPEAT;
 
     core.tex0 = GetEffectTextureDescriptor(16);
-    core.tex1 = 0x0000FF9000000260ULL;
-    core.alpha = 0x8000000048ULL;
+    core.tex1 = GS_TEX1_SMOOTH;
+    core.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     core.clamp = GS_CLAMP_REPEAT;
     core.colors[1] = 0x7F7F7F7F;
     core.colors[0] = 0x7F7F7F7F;
@@ -95,11 +96,11 @@ void DrawLayeredBeamQuads(Moby *object)
     core.uv[3][1] = 1;
 
     FastVecSub(matrix, state->unk_20, state->unk_10);
-    vec_scale_to_length((char *)matrix, (char *)matrix, 1.0f);
-    FastVecSub(&matrix[1], g_camera_l09_position, state->unk_10);
-    FastVecCross((char *)&matrix[2], (char *)&matrix[1], (char *)matrix);
+    vec_scale_to_length(matrix, matrix, 1.0f);
+    FastVecSub(&matrix[1], g_camera_l09.pos, state->unk_10);
+    FastVecCross((char *)&matrix[2], (char *)&matrix[1], matrix);
     vec_scale_to_length((char *)&matrix[2], (char *)&matrix[2], 1.0f);
-    FastVecCross((char *)&matrix[1], (char *)matrix, (char *)&matrix[2]);
+    FastVecCross((char *)&matrix[1], matrix, (char *)&matrix[2]);
 
     qcopy(&matrix[3], state->unk_10);
     qcopy((Vec4A *)beam.corners[0], &beamWidth);

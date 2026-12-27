@@ -20,7 +20,7 @@ extern float g_warp_trigger_lift_rate __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 extern PlayerStats g_player_stats MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern int g_warp_triggered_flags[] MACRO_ADDR;
+extern int g_scene_trigger_flag_l19[] MACRO_ADDR;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void EmitGrelbinGlowSprites_pal(void *);
 extern void value_set_entry_by_index_pal(int, int);
@@ -94,7 +94,7 @@ void UpdateHomingCollectible_pal(Moby *moby)
                 g_item_enabled_flags[ITEM_COMMANDO_SUIT] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
-                g_warp_triggered_flags[0] = 1;
+                g_scene_trigger_flag_l19[0] = 1;
             }
             DeleteMoby(moby);
         } else EmitGrelbinGlowSprites_pal(moby);

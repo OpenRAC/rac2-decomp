@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "globals/scene_playback_state.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/cheat.h"
 #include "structs/voice.h"
@@ -20,14 +23,12 @@ extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
 extern void hero_clear_queued_anim(void);
 extern void light_moby_from_zones(int);
-extern void ref_L01_002B3458_00(void);
-extern void ref_L01_002B3458_01(int, int);
 
 extern void draw_world_quad(void *, void *, int);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 
-extern char *g_moby_l01_table MACRO_ADDR;
-extern unsigned char *g_particle_l01_texture_table;
+extern char *g_moby_pool_start_l01 MACRO_ADDR;
+extern unsigned char *g_particle_texture_table_l01;
 
 typedef struct {
     Vec4 motion;
@@ -59,9 +60,9 @@ typedef struct {
 } MotionCollision;
 extern MotionCollision motionCollision __asm__("D_L01_001BF900");
 
-extern int g_oozla_intro_stage[] __attribute__((sda));
-extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
-extern float g_ground_l01_height;
+extern int g_level_frame_count_l01[] __attribute__((sda));
+extern MotionPath *g_cuboids_l01[] __attribute__((sda));
+extern float g_coll_ground_height_l01;
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern int coll_capsule(float, void *, int, void *, float);
 extern int moby_push_out_of_wall(void *, void *, void *, void *);
@@ -80,11 +81,9 @@ extern int sprintf(char *dst, char *fmt, ...);
 
 extern char g_hero_l01_state_block[];
 
-extern WeaponRow g_weapon_l01_table[];
+extern WeaponRow g_weapon_table_l01[];
 
-extern s32 g_hero_l01_control_mode[] __attribute__((sda));
-
-extern char D_L01_00189E20_sda[] __attribute__((sda));
+extern s32 g_current_game_mode_l01[] __attribute__((sda));
 
 extern void AdvanceHeroAnimation(void);
 
@@ -112,7 +111,7 @@ extern char g_hero_l01_state_block[];
 
 extern void hero_empty_hook(int a0, int a1);
 
-extern char g_weapon_id_table[];
+extern char g_weapon_ammo_type_table_l01[];
 
 extern unsigned char g_screen_mode_flag[];
 
@@ -122,15 +121,13 @@ extern void *g_hero_moby;
 
 extern float g_hero_move_speed_threshold;
 
-extern unsigned short *g_group_list_table[];
+extern unsigned short *g_moby_group_lists_l01[];
 
-extern unsigned short *r1_D_L01_001ABFC0[];
+extern unsigned short *level_moby_groups[];
 
-extern char *r1_D_L01_00160058 MACRO_ADDR;
+extern int level_moby_table_m __asm__("level_moby_table") MACRO_ADDR;
 
-extern int r1_D_L01_00160058_m __asm__("r1_D_L01_00160058") MACRO_ADDR;
-
-extern char *g_path_l01_table[];
+extern LevelPath *g_paths_l01[];
 
 typedef struct {
     int path;
@@ -143,7 +140,7 @@ typedef struct {
 
 typedef struct { char prefix[0x2290]; void *moby; } ProbeHero;
 typedef struct { char pad[0x18]; void *moby; int count; char gap[0x20]; float normal[4]; } ProbeResult;
-extern ProbeResult g_collision_l01_hit;
+extern ProbeResult g_collision_hit_l01;
 
 extern char g_hero_l01_velocity[];
 
@@ -153,7 +150,7 @@ extern void hero_build_relative_point(void *, float, float, float, int);
 
 extern int CollLine(void *, void *, int, void *, int);
 
-extern char g_camera_l01_position[];
+extern CameraSystem g_camera_l01;
 
 extern char g_hero_position[];
 
@@ -173,9 +170,9 @@ extern char g_map_marker_table[];
 
 extern int g_level_group_index;
 
-extern int g_pair_table_group_offsets[];
+extern int g_map_band_offsets_l01[];
 
-extern int g_pair_table_keys[];
+extern int g_map_targets_l01[];
 
 extern void STUB_printf(int a0);
 
@@ -220,8 +217,8 @@ void weapon_update_equipped_effect(void) {
 
     if (i < 0)
         return;
-    weaponId = *(unsigned char *)(g_weapon_id_table + i);
-    weapon_entry = (unsigned char *)&g_weapon_l01_table[weaponId].is_weapon;
+    weaponId = *(unsigned char *)(g_weapon_ammo_type_table_l01 + i);
+    weapon_entry = (unsigned char *)&g_weapon_table_l01[weaponId].is_weapon;
     if (weapon_entry[4] == 0)
         return;
     if (*(int *)(hero + 0x1220) == 0)
@@ -321,7 +318,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
         if(1.5f<cam_get_view_space_height(to_hit)) return 0;
         vec_scale_to_length(above_top,(char *)&ledgeHero+0x20,0.005f);
         FastVecAdd(above_top,above_top,top_point);
-        vec_scale_to_length(behind_point,(char *)&ledgeHero,-1.0f);
+        vec_scale_to_length(behind_point,&ledgeHero,-1.0f);
         FastVecAdd(behind_point,behind_point,above_top);
         if(CollLine(behind_point,above_top,2,ledgeHero.moby,0)) {
             if(!ledgeHit.moby || ledgeHit.moby!=grab_moby) return 0;
@@ -334,8 +331,8 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
         }
         height=cam_get_view_space_height(to_hit);
         if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
-        *(VecQuad *)wall_ray_end=0; *(float *)((u8 *)wall_ray_end)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
-        matrix_mul_vec3(wall_ray_end,wall_ray_end,(char *)&ledgeHero);
+        *(VecQuad *)wall_ray_end=0; *(float *)(wall_ray_end)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
+        matrix_mul_vec3(wall_ray_end,wall_ray_end,&ledgeHero);
         found_wall=0;
         FastVecAdd(wall_ray_end,wall_ray_end,top_point);
         FastVecSub(probe_point,position,wall_ray_end);
@@ -372,7 +369,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
                     vec_scale_to_length(out,(char *)&ledgeHero+0x2c0,-hang_drop);
                     FastVecAdd(out,hang_offset,out);
                     FastVecAdd(out,out+0x10,out);
-                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)((u8 *)wall_normal),*(float *)((u8 *)wall_normal + 4));
+                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)(wall_normal),*(float *)((u8 *)wall_normal + 4));
                     *(int *)((u8 *)out + 0x28)=1;
                 }
                 return 1;
@@ -386,7 +383,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
 }
 
 extern char g_hero[];
-extern char g_hero_attached_moby_buffers[];
+extern char g_item_matrix_buffers_l01[];
 extern int hero_slot_item_id(int);
 extern void initialize_moby_animation_blend(void *, void *, int, int, int, int);
 
@@ -473,11 +470,11 @@ void hero_update_attached_mobys(void)
         Moby **slot = &player->attached[i];
 
         if (*slot) {
-            (*slot)->buffer0 = g_hero_attached_moby_buffers + i * 0xC00;
-            (*slot)->buffer1 = g_hero_attached_moby_buffers + 0x600 + i * 0xC00;
+            (*slot)->buffer0 = g_item_matrix_buffers_l01 + i * 0xC00;
+            (*slot)->buffer1 = g_item_matrix_buffers_l01 + 0x600 + i * 0xC00;
             weaponId = hero_slot_item_id(0);
             if (weaponId == player->weaponId) {
-                weapon = (WeaponRow *)&g_weapon_l01_table[g_item_slot_to_record[weaponId]].is_weapon;
+                weapon = (WeaponRow *)&g_weapon_table_l01[g_item_slot_to_record[weaponId]].is_weapon;
                 animation = weapon->fire_anim_arms;
                 if (player->state == 12)
                     animation = weapon->fire_anim_arms_crouch;
@@ -624,20 +621,20 @@ void ClipHeroVelocityAgainstWall(int force)
     {
         char *hero = g_hero_l01_state_block;
 
-        if (CollLine(origin, endpoint, 2, ((ProbeHero *)hero)->moby, 0) && g_collision_l01_hit.count > 0)
-            slope = cam_get_view_space_angle(g_collision_l01_hit.normal);
+        if (CollLine(origin, endpoint, 2, ((ProbeHero *)hero)->moby, 0) && g_collision_hit_l01.count > 0)
+            slope = cam_get_view_space_angle(g_collision_hit_l01.normal);
     }
     if (slope >= DEG(50) || material == 8 || material == 12) {
         float dot;
         char *hero = g_hero_l01_state_block;
 
-        *(void **)(hero + 0x270) = g_collision_l01_hit.moby;
-        cam_set_view_space_height(g_collision_l01_hit.normal, g_collision_l01_hit.normal, 0);
-        vec_scale_to_length(g_collision_l01_hit.normal, g_collision_l01_hit.normal, 1);
-        dot = FastVecDot(g_collision_l01_hit.normal, hero + 0xF0);
+        *(void **)(hero + 0x270) = g_collision_hit_l01.moby;
+        cam_set_view_space_height(g_collision_hit_l01.normal, g_collision_hit_l01.normal, 0);
+        vec_scale_to_length(g_collision_hit_l01.normal, g_collision_hit_l01.normal, 1);
+        dot = FastVecDot(g_collision_hit_l01.normal, hero + 0xF0);
         if (dot < 0) {
-            FastVecScale(g_collision_l01_hit.normal, g_collision_l01_hit.normal, -dot);
-            FastVecAdd(hero + 0xF0, hero + 0xF0, g_collision_l01_hit.normal);
+            FastVecScale(g_collision_hit_l01.normal, g_collision_hit_l01.normal, -dot);
+            FastVecAdd(hero + 0xF0, hero + 0xF0, g_collision_hit_l01.normal);
         }
     }
 }
@@ -761,11 +758,11 @@ ASM_FUNC("asm/levels", math_divide_with_zero_trap);
 void moby_set_state_in_list(int list, int state)
 {
     unsigned short *cursor;
-    unsigned short *index_list = (unsigned short *)r1_D_L01_001ABFC0[list];
+    unsigned short *index_list = level_moby_groups[list];
     if (index_list != 0) {
         cursor = index_list;
         do {
-            char *moby = (char *)(((*cursor & 0x7FFF) << 8) + r1_D_L01_00160058_m);
+            char *moby = (char *)(((*cursor & 0x7FFF) << 8) + level_moby_table_m);
             if (moby[0x20] >= 0) {
                 moby[0x20] = state;
             }
@@ -783,8 +780,8 @@ void moby_reset_vars_defaults(char *vars) {
 /* Tests a point against four shapes in turn and says which one it is inside of, or 0 if none. */
 int coll_test_point_against_shapes(char *point, int shape_index, char *shape_b, char *shape_c, char *shape_d) {
     if (shape_index >= 0) {
-        char *shape = g_path_l01_table[shape_index];
-        if (point_in_path_xy(point, shape + 0x10, *(int *)shape))
+        LevelPath *shape = g_paths_l01[shape_index];
+        if (point_in_path_xy(point, shape->points, shape->count))
             return 1;
     }
     if (IsPointInCuboid(point, shape_b))
@@ -837,7 +834,7 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
     Vec4 old, start, delta, turn, target, change, samples[8], matrix[3], actual;
     float speed, gain, limit, accel, ground;
     int i, handle;
-    int phase = g_oozla_intro_stage[0];
+    int phase = g_level_frame_count_l01[0];
 
     if ((phase & 15) == (((int)moby >> 8) & 15)) {
         float dist = fast_vec_dist(&motionHero.position, moby + 0x10);
@@ -859,9 +856,9 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
         }
         FastVecSub(&delta, moby + 0x10, &motionHero.position);
         if (state->frame != -1 && IsPointInCuboid(moby + 0x10, state->frame)) {
-            matrix_mul_vec3(&delta, &delta, g_swamp_patrol_positions[0][state->frame].inverse);
+            matrix_mul_vec3(&delta, &delta, g_cuboids_l01[0][state->frame].inverse);
             delta.f[1] = 0;
-            matrix_mul_vec3(&delta, &delta, g_swamp_patrol_positions[0][state->frame].forward);
+            matrix_mul_vec3(&delta, &delta, g_cuboids_l01[0][state->frame].forward);
         }
         gain = 4.0f;
         if (state->gain != 0) {
@@ -908,7 +905,7 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
             delta.f[2] -= 1;
             ground = 0;
             if (CollLine(&start, &delta, 16, moby, 0)) {
-                ground = g_ground_l01_height;
+                ground = g_coll_ground_height_l01;
             }
             if (*(float *)(moby + 0x18) < ground) {
                 *(float *)(moby + 0x18) = ground;
@@ -1002,7 +999,7 @@ int moby_push_out_of_wall(void *moby, void *unused, void *from, void *to) {
     int hit_class;
 
     if (CollLine(from, to, 0x10, moby, 0) != 0) {
-        hit = (char *)&g_collision_l01_hit;
+        hit = (char *)&g_collision_hit_l01;
         hit_moby = *(char **)(hit + 0x18);
         if (hit_moby != 0) {
             hit_class = *(short *)(hit_moby + 0xAA);
@@ -1017,7 +1014,7 @@ int moby_push_out_of_wall(void *moby, void *unused, void *from, void *to) {
         vec_scale_to_length(normal.f, normal.f, 1.0f);
         FastVecSub(&to_hit, to, hit + 0x20);
         pushback = math_fabs(FastVecDot(to_hit.f, normal.f));
-        vec_scale_to_length(normal.f, (float *)normal_ptr, pushback);
+        vec_scale_to_length(normal.f, normal_ptr, pushback);
         FastVecAdd(moby + 0x10, moby + 0x10, &normal);
         *(float *)(moby + 0x18) = saved_height;
         return 1;
@@ -1033,7 +1030,7 @@ int PulseColor(int color_a, int color_b, float phase) {
 
 /* Makes a glow flicker with a changing colour and fades its brightness up or down. */
 void glow_flicker_update(void *moby, float *phase, int active) {
-    unsigned char *bytes = (unsigned char *)moby;
+    unsigned char *bytes = moby;
     float wave;
     int color;
 
@@ -1067,9 +1064,9 @@ typedef struct L01Thing {
     s16 kind;
 } L01Thing;
 
-extern ShipTrailState g_ship_trail_state;
+extern ScenePlaybackState g_scene_playback_state_l01;
 extern u8 g_cheats[] __attribute__((sda));
-extern u8 g_effect_match_flags[] __attribute__((sda));
+extern u8 g_cutscene_scratch_d_l01[] __attribute__((sda));
 extern f32 g_effect_match_values[] __attribute__((sda));
 extern void AttachManipulator(u8 *p, int a1, u8 *a2);
 
@@ -1080,20 +1077,20 @@ void cutscene_scale_joint_of_class(L01Thing *entry, s32 effect_id, s32 id, f32 v
     s32 wanted;
     s32 i;
 
-    if (g_hero_l01_control_mode[0] != 2)
+    if (g_current_game_mode_l01[0] != 2)
         return;
     if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
     wanted = entry->kind;
     if (id != -1)
         wanted = id;
-    for (i = 0; i < g_ship_trail_state.count; i++) {
-        thing = g_ship_trail_state.entries[i];
+    for (i = 0; i < g_scene_playback_state_l01.count; i++) {
+        thing = g_scene_playback_state_l01.objects[i];
         if (thing->kind != wanted)
             continue;
-        if (g_effect_match_flags[1] != 0)
+        if (g_cutscene_scratch_d_l01[1] != 0)
             continue;
-        AttachManipulator((u8 *)thing, effect_id, g_effect_match_flags);
+        AttachManipulator((u8 *)thing, effect_id, g_cutscene_scratch_d_l01);
         g_effect_match_values[0] = value;
         g_effect_match_values[1] = value;
         g_effect_match_values[2] = value;
@@ -1176,7 +1173,7 @@ void text_expand_number_template(char *out, char *src, int *nums)
                 value = read_ptr[1] - '0';
                 read_ptr += 3;
             }
-            text_format_number_separators((char *)digits, numbers[value], 0);
+            text_format_number_separators(digits, numbers[value], 0);
             copied = 0;
             if (*digits != 0) {
                 while (digits[copied] != 0 && copied < 32) {
@@ -1211,10 +1208,10 @@ int level_find_key_in_pair_table(int key) {
  int i;
  int end;
  if(group>=0x13) return 0;
- i=g_pair_table_group_offsets[group];
- end=g_pair_table_group_offsets[group+1];
+ i=g_map_band_offsets_l01[group];
+ end=g_map_band_offsets_l01[group+1];
  while(i<end) {
-  if(g_pair_table_keys[i]==key) return i;
+  if(g_map_targets_l01[i]==key) return i;
   i++;
  }
  return -1;
@@ -1282,7 +1279,7 @@ void SpawnSpanParticle(float *pos, int kind, float *vec, float scale)
         particle->f9 = FloatToInt(4.0f) + 0x60;
         particle->f3 = 0x44;
         particle->f1 = 3;
-        particle->texture = g_particle_l01_texture_table[texture];
+        particle->texture = g_particle_texture_table_l01[texture];
         particle->start.q = *(VecQuad *)pos;
         FastVecAdd(end, pos, scaled);
         particle->end.q = *(VecQuad *)end;
@@ -1456,7 +1453,7 @@ typedef struct TriggerSettings {
    effect on, negative to turn it off; inactive reverses them. */
 void ApplySpatialTriggerObjectSettings(int index, TriggerSettings *settings, int active)
 {
-    Moby *p = (Moby *)g_moby_l01_table + index;
+    Moby *p = (Moby *)g_moby_pool_start_l01 + index;
 
     if (p) {
         if (active) {
@@ -1502,7 +1499,7 @@ void ApplySpatialTriggerObjectSettings(int index, TriggerSettings *settings, int
 
 /* Applies a trigger's settings to every moby in a list of moby indices. */
 void moby_apply_trigger_settings_to_list(int trigger, int settings, int list_index, int active) {
-    unsigned short *cursor = g_group_list_table[list_index];
+    unsigned short *cursor = g_moby_group_lists_l01[list_index];
     if (cursor != 0) {
         do {
             func_003907B8(*cursor & 0x7FFF, settings, active);
@@ -1524,12 +1521,12 @@ void UpdateSpatialTrigger(char *moby)
     int k;
     int *mobys;
     int override;
-    char *polygon;
+    LevelPath *polygon;
 
     settings = *(SpatialTriggerSettings **)(moby + 0x68);
     *(unsigned char *)(moby + 0x30) = 0xFF;
     if (settings->switches[2])
-        qcopy(&test_point, g_camera_l01_position);
+        qcopy(&test_point, g_camera_l01.pos);
     else
         qcopy(&test_point, g_hero_position);
     /* 0 tests the area, 1 forces inside, anything else forces outside. */
@@ -1539,8 +1536,8 @@ void UpdateSpatialTrigger(char *moby)
             inside = 1;
         if (!inside) {
             if (settings->path != -1) {
-                polygon = g_path_l01_table[settings->path];
-                inside = point_in_path_xy((float *)&test_point, (float *)(polygon + 0x10), *(int *)polygon) != 0;
+                polygon = g_paths_l01[settings->path];
+                inside = point_in_path_xy((float *)&test_point, polygon->points, polygon->count) != 0;
             }
         }
         if (!inside) {
@@ -1580,7 +1577,7 @@ done:
         }
         for (k = 0; k < 11; k++) {
             if (mobys[k] != -1)
-                ApplySpatialTriggerObjectSettings(mobys[k], (TriggerSettings *)settings, inside);
+                ApplySpatialTriggerObjectSettings(mobys[k], settings, inside);
         }
     }
 }
@@ -1614,17 +1611,17 @@ void cutscene_scale_big_heads(void)
     L01Thing *thing;
     s32 i;
 
-    if (g_hero_l01_control_mode[0] != 2)
+    if (g_current_game_mode_l01[0] != 2)
         return;
     if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
-    for (i = 0; i < g_ship_trail_state.count; i++) {
-        thing = g_ship_trail_state.entries[i];
+    for (i = 0; i < g_scene_playback_state_l01.count; i++) {
+        thing = g_scene_playback_state_l01.objects[i];
         if (thing->kind != 0x398 /* moby class 920 */ && thing->kind != 0x1BF /* moby class 447 */)
             continue;
-        if (g_effect_match_flags[1] != 0)
+        if (g_cutscene_scratch_d_l01[1] != 0)
             continue;
-        AttachManipulator((u8 *)thing, 0, g_effect_match_flags);
+        AttachManipulator((u8 *)thing, 0, g_cutscene_scratch_d_l01);
         g_effect_match_values[0] = 2.1f;
         g_effect_match_values[1] = 2.1f;
         g_effect_match_values[2] = 2.1f;

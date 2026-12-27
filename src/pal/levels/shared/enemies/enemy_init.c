@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -11,12 +12,11 @@
 #include "structs/moby.h"
 
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int g_tether_lock_active __attribute__((sda));
-extern char g_camera_l02_position[];
-extern float func_002A7878_range(float, float) __asm__("func_002A7878");
+extern int g_spherical_world_l02 __attribute__((sda));
+extern CameraSystem g_camera_l02;
 extern int g_current_map_index[] __attribute__((sda));
-extern char *g_enemy_init_table __attribute__((sda));
-extern char g_arena_anchor_pos[] __attribute__((sda));
+extern char *g_areas_l02 __attribute__((sda));
+extern char g_spherical_world_center_l02[] __attribute__((sda));
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void chickenbot_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
@@ -29,12 +29,12 @@ void enemy_init_pal(Moby *obj) {
     int hit;
     if (obj->state == 0) {
         if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY) {
-            if (g_tether_lock_active == 0) return;
+            if (g_spherical_world_l02 == 0) return;
             coll_get_ground_distance_below(obj->position, obj, obj->position);
             vars->on_planet = 1;
             obj->ray_collision = 3;
             obj->flags |= MOBY_OWN_MATRIX;
-            vars->reaction.min_height = fast_vec_dist(obj->position, g_arena_anchor_pos) - 1.5f;
+            vars->reaction.min_height = fast_vec_dist(obj->position, g_spherical_world_center_l02) - 1.5f;
         } else {
             obj->ray_collision = 12;
             vars->reaction.min_height = obj->position[2] - 1.0f;
@@ -43,11 +43,11 @@ void enemy_init_pal(Moby *obj) {
             DeleteMoby(obj);
             return;
         }
-        entry = g_enemy_init_table + vars->aim_target * 0x30;
+        entry = g_areas_l02 + vars->aim_target * 0x30;
         if (*(short *)(entry + 0x30)) {
             vars->move.area_path = vars->path = **(int **)(entry + 0x3c);
         } else vars->path = -1;
-        vars->body_scale = func_002A7878_range(1.0f, 1.333f);
+        vars->body_scale = math_random_float_range(1.0f, 1.333f);
         obj->scale = obj->pclass->scale * vars->body_scale;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(6.4f);
@@ -85,7 +85,7 @@ void enemy_init_pal(Moby *obj) {
         }
         qcopy(vars->path_pos, obj->position);
     }
-    if (obj->in_view && fast_vec_dist(obj->position, g_camera_l02_position) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_camera_l02.pos) < 24.0f) {
         moby_update_ground_check(obj);
         obj->shadow_range = 22;
     }

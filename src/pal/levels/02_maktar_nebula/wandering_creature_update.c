@@ -8,8 +8,8 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 
-extern u8 *g_moby_l02_pool;
-extern int g_frame_l02_counter;
+extern Moby *g_moby_pool_start_l02;
+extern int g_level_frame_count_l02;
 extern int moby_is_state_at_least_2(u8 *);
 extern void moby_start_idle_anim_variant_pal(u8 *);
 extern void anim_start_blended_pal(u8 *, int, int, int);
@@ -27,7 +27,7 @@ void wandering_l02_creature_update_pal(Moby *moby) {
     Moby *target;
     float fullness, orbit_angle, heading, delta;
     int anim;
-    if (!moby_is_state_at_least_2(g_moby_l02_pool + vars->linked_moby * 0x100)) return;
+    if (!moby_is_state_at_least_2(&g_moby_pool_start_l02[vars->linked_moby])) return;
     *(VecQuad *)center = 0;
     center[0] = moby->position[0];
     center[1] = moby->position[1];
@@ -40,7 +40,7 @@ void wandering_l02_creature_update_pal(Moby *moby) {
     }
     moby->draw_dist = 255;
     moby_start_idle_anim_variant_pal(moby);
-    target = (u8 *)(vars->linked_moby * 0x100 + (int)g_moby_l02_pool);
+    target = (u8 *)(vars->linked_moby * 0x100 + (int)g_moby_pool_start_l02);
     fullness = *(float *)(target->pvars + 0x6C);
     switch (moby->state) {
     case 1:
@@ -65,7 +65,7 @@ void wandering_l02_creature_update_pal(Moby *moby) {
         if (fullness < g_wandering_creature_state_1_score && !math_random_int_below(60)) moby_set_state(moby, 1, -1);
         break;
     case 3:
-        orbit_angle = ((float)(g_frame_l02_counter % g_wandering_creature_wave_period) * -(2 * PI)) / (float)g_wandering_creature_wave_period + PI;
+        orbit_angle = ((float)(g_level_frame_count_l02 % g_wandering_creature_wave_period) * -(2 * PI)) / (float)g_wandering_creature_wave_period + PI;
         {
             center[1] = 600.0f;
             center[0] = 500.0f;

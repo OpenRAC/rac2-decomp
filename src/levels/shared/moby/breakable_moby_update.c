@@ -6,10 +6,10 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/audio.h"
-extern u8 *g_moby_record_end[3] __attribute__((sda));
+extern u8 *g_moby_pool_end_l03[3] __attribute__((sda));
 extern unsigned short g_breakable_value_a __attribute__((sda));
 extern unsigned short g_breakable_value_b __attribute__((sda));
-extern int g_frame_l03_counter[3] __attribute__((sda));
+extern int g_level_frame_count_l03[3] __attribute__((sda));
 extern int g_breakable_tween_color_start __attribute__((sda));
 extern int g_breakable_tween_colors[3] __attribute__((sda));
 extern int g_breakable_debris_mask;
@@ -17,7 +17,7 @@ extern float g_breakable_debris_param_a __attribute__((sda));
 extern float g_breakable_debris_param_b __attribute__((sda));
 extern float g_breakable_debris_param_c __attribute__((sda));
 extern float g_breakable_debris_param_d __attribute__((sda));
-extern u8 g_effect_descriptor_default[16] __attribute__((sda));
+extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern void DrawGadgebotSpawnContainer(void);
 extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, int, float, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
@@ -27,7 +27,7 @@ void breakable_moby_update(Moby *moby) {
     float burst_vel[4] __attribute__((aligned(16)));
     switch (moby->state) {
     case 0:
-        if ((int)moby < (int)g_moby_record_end[0]) {
+        if ((int)moby < (int)g_moby_pool_end_l03[0]) {
             moby->ray_collision = 15;
             moby_set_state(moby, 3, -1);
         } else {
@@ -39,7 +39,7 @@ void breakable_moby_update(Moby *moby) {
         if (moby->in_view) {
             gfx_add_draw_callback_first(DrawGadgebotSpawnContainer, moby);
             moby->glow_color = FastTweenColor(g_breakable_tween_color_start, g_breakable_tween_colors[0],
-                (FastSin((g_frame_l03_counter[0] % 150) * 0.04188787f - 3.14159f) + 1.0f) * 0.5f);
+                (FastSin((g_level_frame_count_l03[0] % 150) * 0.04188787f - 3.14159f) + 1.0f) * 0.5f);
         }
         if (moby_get_hit(moby, 0x10000, 0)) {
             *(VecQuad *)burst_pos = 0; *(VecQuad *)burst_vel = 0;
@@ -47,7 +47,7 @@ void breakable_moby_update(Moby *moby) {
             burst_pos[2] = 0.5f;
             FastVecAdd(burst_pos, burst_pos, moby->position);
             SpawnTintedEffects(moby, burst_pos, 0.333f, 5, 1, burst_vel, 3.0f, 0.5f, 0x504040c0, 1.0f, 0);
-            part_spawn_masked_debris(moby, g_breakable_debris_mask, g_effect_descriptor_default, g_breakable_debris_param_a, g_breakable_debris_param_b, g_breakable_debris_param_c, g_breakable_debris_param_d, 255);
+            part_spawn_masked_debris(moby, g_breakable_debris_mask, &g_zero_vector_l03, g_breakable_debris_param_a, g_breakable_debris_param_b, g_breakable_debris_param_c, g_breakable_debris_param_d, 255);
             PlayMobySound(0,0,moby);
             moby->parts_left = g_breakable_value_b;
             moby_set_flag_bit(moby,1);

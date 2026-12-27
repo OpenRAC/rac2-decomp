@@ -13,8 +13,8 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 
-extern int g_hero_vehicle_mode;
-extern CollisionHit g_collision_contact;
+extern int g_current_game_mode_l20;
+extern CollisionHit g_collision_hit_l20;
 extern float g_yeedil_projectile_radius __attribute__((sda));
 extern float g_yeedil_projectile_spin_rate __attribute__((sda));
 extern float g_yeedil_projectile_bounce_min __attribute__((sda));
@@ -41,25 +41,25 @@ void yeedil_projectile_update_pal(Moby *moby)
     float spin[12] __attribute__((aligned(16)));
     YeedilProjectileVars *state = moby->pvars;
     int collided;
-    if (g_hero_vehicle_mode == 2) { DeleteMoby(moby); return; }
+    if (g_current_game_mode_l20 == 2) { DeleteMoby(moby); return; }
     if (moby->state != 1) return;
     qcopy(previous, moby->position);
     collided = 0;
     FastVecAdd(moby->position, moby->position, state);
     if (FastVecLength(state) > g_yeedil_projectile_radius * 0.1f && CollLine(previous, moby->position, 2, moby, 0)) {
         collided = 1;
-        vec_scale_to_length(moby->position, g_collision_contact.normal.f, 0.01f);
-        FastVecAdd(moby->position, moby->position, g_collision_contact.point.f);
+        vec_scale_to_length(moby->position, g_collision_hit_l20.normal.f, 0.01f);
+        FastVecAdd(moby->position, moby->position, g_collision_hit_l20.point.f);
     }
     if (coll_test_point(moby->position, 0, moby, g_yeedil_projectile_radius * 0.1f)) {
         collided = 1;
-        if (g_collision_contact.surface < 0 &&
-            ((u8 *)g_collision_contact.moby != moby->parent || !state->timer) &&
-            *(short *)((u8 *)g_collision_contact.moby + 0xaa) != moby->oclass) {
-            projectile_explode_pal((char *)moby, (char *)((u8 *)g_collision_contact.moby == g_hero.moby ? 0x10001 : 0x10000));
+        if (g_collision_hit_l20.surface < 0 &&
+            ((u8 *)g_collision_hit_l20.moby != moby->parent || !state->timer) &&
+            *(short *)((u8 *)g_collision_hit_l20.moby + 0xaa) != moby->oclass) {
+            projectile_explode_pal((char *)moby, (char *)((u8 *)g_collision_hit_l20.moby == g_hero.moby ? 0x10001 : 0x10000));
             return;
         }
-        qcopy(moby->position, g_collision_contact.pushed.f);
+        qcopy(moby->position, g_collision_hit_l20.pushed.f);
     }
     if (collided) state->velocity_z = math_random_float_range(g_yeedil_projectile_bounce_min, D_L20_001B2400_4[1]) * PAL_SPEED(PER_SEC(1));
     else state->velocity_z -= state->gravity;
@@ -72,7 +72,7 @@ void yeedil_projectile_update_pal(Moby *moby)
     euler_rotation_basis(basis, angles);
     matrix_mul_vec3(state, state, basis);
     if (moby->in_view) {
-        part_queue_ground_shadow((char *)moby, g_yeedil_projectile_shadow_size);
+        part_queue_ground_shadow(moby, g_yeedil_projectile_shadow_size);
         set_vector_unit_z(rotation);
         FastVecCross(quaternion, rotation, state);
         vec_set_direction_with_complement(quaternion, quaternion, PAL_SPEED(PER_SEC(DEG(90))));
@@ -80,5 +80,5 @@ void yeedil_projectile_update_pal(Moby *moby)
         multiply_matrix3x3(moby->rot_rows, spin, moby->rot_rows);
     }
     fast_dec_word_timer((int *)&state->timer);
-    if (fast_dec_word_timer((int *)&state->lifetime)) projectile_explode_pal((char *)moby, 0);
+    if (fast_dec_word_timer((int *)&state->lifetime)) projectile_explode_pal(moby, 0);
 }

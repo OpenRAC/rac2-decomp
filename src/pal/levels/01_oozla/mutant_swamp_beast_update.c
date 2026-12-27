@@ -51,11 +51,11 @@ extern void SetDeathBits_pal(u8 *,int,int);
 /* Called with a null callback; a callback would receive the object. */
 extern void swamp_beast_update_timers_pal(u8 *);
 /* Mixed absolute/GP reads of the same mutable frame counter. */
-extern int g_oozla_intro_stage MACRO_ADDR;
+extern int g_level_frame_count_l01 MACRO_ADDR;
 extern int g_swamp_beast_anim_blend_frames __attribute__((sda));
-extern u8 *g_moby_l01_table __attribute__((sda));
-extern SwampPatrolPositions *g_swamp_patrol_positions MACRO_ADDR;
-extern CollisionHit g_collision_l01_hit;
+extern Moby *g_moby_pool_start_l01 __attribute__((sda));
+extern SwampPatrolPositions *g_cuboids_l01 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l01;
 extern u8 g_monster_vector_template[] MACRO_ADDR;
 
 #define STATE_INT(o) (((int *)state)[(o)/4])
@@ -118,7 +118,7 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                     ((float *)&local.delta)[2]=weapon_compute_shot_launch_speed(moby->position,&local.target,&duration,speed,-PAL_ACCEL(0.005f));
                     qcopy(state->last_step, &local.delta);
                     qcopy(state->patrol_goal, &local.target);
-                    PlayMobySound(5,0,(char *)moby);
+                    PlayMobySound(5,0,moby);
                     if (moby->next_seq!=3) anim_start_blended_pal(moby,3,0,10);
                     if (duration>0.0f) moby->anim_speed=38.0f/duration;
                     moby_set_state(moby,1,2);
@@ -139,7 +139,7 @@ void mutant_swamp_beast_update_pal(Moby *moby)
 
     case 2:
             if (moby->seq!=3) goto phase_done;
-            frame=moby_get_anim_value((char *)moby);
+            frame=moby_get_anim_value(moby);
             if (!(frame>5.0f)) goto phase_done;
             FastVecAdd(moby->position,moby->position,state->last_step);
             angle=fast_arc_tan(STATE_FLOAT(0x2E0)-moby->position[0],STATE_FLOAT(0x2E4)-moby->position[1]);
@@ -182,10 +182,10 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                     moby_set_state(moby,1,-1);
                 }
                 swamp_beast_move_pal(moby,state->home);
-                part_spawn_surface_particles((char *)moby,1,-1.0f);
+                part_spawn_surface_particles(moby,1,-1.0f);
                 break;
             case 1:
-                if (!math_random_int_below(7)) moby_step_at_own_position_pal((char *)moby);
+                if (!math_random_int_below(7)) moby_step_at_own_position_pal(moby);
                 if (fast_dec_word_timer((int *)&state->handle) && (moby->anim_flags&MOBY_ANIM_ENDED)) {
                     STATE_INT(0x32C)=math_random_int_range(100,333);
                     animation=19;
@@ -195,7 +195,7 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                 }
                 break;
             case 2:
-                weave=FastSin(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.013962637f))*DEG(50);
+                weave=FastSin(math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l01)*0.013962637f))*DEG(50);
                 if (vec_distance_xy(moby->position,state->aim.position)<4.75f) weave=0.0f;
                 swamp_beast_move_with_speed_pal(moby,state->patrol_goal,&weave);
                 part_spawn_surface_particles((char *)moby,1,-1.0f);
@@ -216,7 +216,7 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                     int destination=STATE_INT(0x310);
                     straight=0.0f;
                     if (destination==-1) swamp_beast_move_with_speed_pal(moby,state->goal,&straight);
-                    else swamp_beast_move_with_speed_pal(moby,g_swamp_patrol_positions[destination].position,&straight);
+                    else swamp_beast_move_with_speed_pal(moby,g_cuboids_l01[destination].position,&straight);
                 }
                 part_spawn_surface_particles((char *)moby,1,-1.0f);
                 if ((moby->anim_flags&MOBY_ANIM_ENDED) && (*(u64 *)&state->move.ground_height&0x18000000000ULL)!=0x10000000000ULL) {
@@ -235,11 +235,11 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                 swamp_beast_move_pal(moby,state->home);
                 part_spawn_surface_particles((char *)moby,1,-1.0f);
                 if (STATE_INT(0x244)==1 && (STATE_INT(0x38C)==-1 ||
-                    g_moby_l01_table[STATE_INT(0x38C)*256+0xBC])) moby_set_state(moby,7,-1);
+                    g_moby_pool_start_l01[STATE_INT(0x38C)].command)) moby_set_state(moby,7,-1);
                 break;
             case 7:
-                pursuit=FastSin(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.013962637f))*DEG(50);
-                qcopy(state->patrol_goal, g_swamp_patrol_positions[STATE_INT(0x380)].position);
+                pursuit=FastSin(math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l01)*0.013962637f))*DEG(50);
+                qcopy(state->patrol_goal, g_cuboids_l01[STATE_INT(0x380)].position);
                 swamp_beast_move_with_speed_pal(moby,state->patrol_goal,&pursuit);
                 part_spawn_surface_particles((char *)moby,1,-1.0f);
                 if ((STATE_UINT(0x1A4)&0x80) && !moby->in_view) {
@@ -321,11 +321,11 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                     math_approach_target_with_direction_mode(heading,angle,STATE_FLOAT(0x124),STATE_FLOAT(0x128),STATE_FLOAT(0x12C),&state->move.turn_velocity,0);
                 }
             } else if (!math_random_int_below(7)) moby_step_at_own_position_pal((char *)moby);
-            frame=moby_get_anim_value((char *)moby);
+            frame=moby_get_anim_value(moby);
             if (moby->seq==10 && frame>=18.0f && frame<=25.0f) {
                 for (i=0;i<5;i++) {
                     if (coll_test_hit_at_bone(0.5f,(float)state->info.damage,1.0f,moby,i,0x4000001,0,1,0) &&
-                        g_collision_l01_hit.moby==g_hero.moby) state->touches_hero=1;
+                        g_collision_hit_l01.moby==g_hero.moby) state->touches_hero=1;
                 }
             }
             if (!(frame>30.0f) && (moby->seq==10 || moby->next_seq==10)) goto phase_done;
@@ -372,7 +372,7 @@ void mutant_swamp_beast_update_pal(Moby *moby)
             swamp_beast_alert_group(moby);
             SetDeathBits_pal(moby,0,3);
             swamp_beast_spawn_bubbles_pal(moby);
-            part_spawn_surface_particles((char *)moby,5,-1.0f);
+            part_spawn_surface_particles(moby,5,-1.0f);
             swamp_beast_release_group_slot(moby);
             part_queue_moby_for_glow(moby,0,0);
 
@@ -389,7 +389,7 @@ void mutant_swamp_beast_update_pal(Moby *moby)
                     VecQuad *v;
                     u8 *target = STATE_POINTER(0x198);
 
-                    if (target && !level_has_pending_inner_flag((char *)target)) {
+                    if (target && !level_has_pending_inner_flag(target)) {
                         v = &local.target;
                         qcopy(v, g_monster_vector_template);
                     } else

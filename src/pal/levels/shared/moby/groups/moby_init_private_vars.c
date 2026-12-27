@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_frames.h"
 #include "pvars/space_pickup_home_and_heal.h"
 #include "structs/moby.h"
@@ -34,7 +35,6 @@ void moby_init_private_vars_pal(Moby *object)
 }
 
 extern unsigned char g_pickup_glow_away_point[];
-typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
 typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Draws the glow sprites of a pickup: four fading sprites trailing behind it (PAL: 50 Hz timings). */
@@ -56,7 +56,7 @@ void pickup_draw_glow_sprites_pal(Moby *moby)
     for (i = 0; i < 4; i++) {
         float v = st->phase[i] + st->rate[i];
         void *color;
-        Sprite *s;
+        Particle *s;
         st->phase[i] = v;
         if (v >= 255.0f)
             st->phase[i] = v - 255.0f;
@@ -68,7 +68,7 @@ void pickup_draw_glow_sprites_pal(Moby *moby)
         color = FastTweenColor(0x50FF4040, 0x10FF4040, v);
         s = part_spawn_fading(m, color, FloatToInt(st->phase[i]) & 0xFF, 0x35, 1, 2, 0, st->size[i]);
         if (s)
-            s->fade = FloatToInt(1.0f) + 0x60;
+            s->draw_range = FloatToInt(1.0f) + 0x60;
         FastVecAdd(m, m, q);
     }
 }

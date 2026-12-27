@@ -5,11 +5,6 @@
 #include "game/collision.h"
 #include "game/hero.h"
 
-
-#ifndef RAC2_T_V4_5098
-#define RAC2_T_V4_5098
-#endif
-
 /* Builds a 16-byte probe at a stack local from the shared block and its +0x80 matrix,
    raises the third word by 0.5f, calls the level's float selector with that same 0.5f and
    stores its answer back into the third word, then compares the block's +0x88 against the

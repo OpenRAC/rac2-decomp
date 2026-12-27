@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -21,20 +22,20 @@
    sound upkeep, colour fade, eight particle pairs, area damage, target locking and five ribbon arcs.
    Its own unit for -G8, -g (the nop pair before the ratio's div.s) and -frac2-mult-add-no-flatten (the
    ribbon point givs); flags in config/cflags.txt. */
-extern int g_game_l00_mode;
+extern int g_current_game_mode_l00;
 extern HelpEntryState g_help_entry_state;
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern Vec4 g_tesla_barrier_points[][10];
 extern Vec4 D_L00_00240080_1[][10];
 extern int g_tesla_barrier_effects[] MACRO_ADDR;
 extern int g_tesla_barrier_timers[] MACRO_ADDR;
 /* Ribbon state, one short per ribbon in three parallel arrays (as upstream's L25 tether declares
-   its g_lock_l25_on_tether_respawn_timers/2950/2958): respawn timer, fade and the timer's starting value. */
+   its g_tether_slot_timers_l25/2950/2958): respawn timer, fade and the timer's starting value. */
 extern short g_tesla_ribbon_ids[] MACRO_ADDR;
 extern short g_electric_ribbon_alphas[] MACRO_ADDR;
 extern short g_electric_ribbon_lengths[] MACRO_ADDR;
 
-extern PartTexByType g_part_tex_l00_by_type;
+extern PartTexByType g_particle_texture_table_l00;
 extern int g_trail_owner __attribute__((sda));
 extern int g_tesla_hit_counter __attribute__((sda));
 extern int g_tesla_timer_length __attribute__((sda));
@@ -78,7 +79,7 @@ typedef struct EffectContext EffectContext;
 typedef struct { char pad0[4]; Moby *moby; char pad8[8]; float dx,dy,dz; } ParticleOwner;
 typedef struct { char pad0[2]; unsigned char sprite; char pad3; int colour; char pad8[4]; float size; float x,y,z; char pad1c[4]; ParticleOwner owner; char pad3c[0xb8-0x3c]; Moby *source; } Particle;
 struct EffectContext { float value; short flash_timer; short pad6; int colour; int sound; float spark_cooldown; int lock; short target_timers[4]; Moby *targets[4]; };
-extern Moby *g_area_hit_targets[];
+extern Moby *g_nearby_mobys_l00[];
 /* Stops the moby's looping sound if its voice slot still belongs to it, and forgets the slot. */
 static __inline__ void clearSound(Moby *self,EffectContext *ctx)
 {
@@ -100,14 +101,14 @@ void tesla_barrier_update(Moby *self)
     EffectContext *pvars=self->pvars;
     float value,ratio,bend_sign;
     int i,j,k,free_timer;
-    if(g_game_l00_mode) return;
+    if(g_current_game_mode_l00) return;
     qcopy(self->position,g_hero.motion.pos);
     fade_tick_timer();
-    if(!g_game_l00_mode) {
+    if(!g_current_game_mode_l00) {
         if(!snd_is_voice_playing_for_owner(self,pvars->sound))
             pvars->sound=PlayMobySound(3,4,self);
     } else if(snd_is_voice_playing_for_owner(self,pvars->sound)) clearSound(self,pvars);
-    if(g_weapon_l00_table[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].level && self->oclass==MOBY_CLASS_SHIELD_CHARGER ) {
+    if(g_weapon_table_l00[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].level && self->oclass==MOBY_CLASS_SHIELD_CHARGER ) {
         int saved=g_trail_owner;
         g_trail_owner=0;
         if(CreateTrailOwnerMoby(1)) {
@@ -158,7 +159,7 @@ void tesla_barrier_update(Moby *self)
                 sub->moby=self;
                 effect->colour=g_tesla_effect_color|pvars->colour;
                 effect->size=g_tesla_effect_size*210000.0f;
-                effect->sprite=g_part_tex_l00_by_type.unk_0F8[1];
+                effect->sprite=g_particle_texture_table_l00.unk_0F8[1];
                 g_tesla_barrier_timers[i]=id;
             }
             effect=(Particle *)part_spawn_bluish_fade(point,id,2,1);
@@ -170,7 +171,7 @@ void tesla_barrier_update(Moby *self)
                 sub->moby=self;
                 effect->colour=0x307f7f7f;
                 effect->size=g_tesla_effect_size*63000.004f;
-                effect->sprite=g_part_tex_l00_by_type.unk_0F8[1];
+                effect->sprite=g_particle_texture_table_l00.unk_0F8[1];
             }
         } else if(fast_dec_word_timer(g_tesla_barrier_timers+i)) g_tesla_barrier_effects[i]=0;
     }
@@ -189,7 +190,7 @@ void tesla_barrier_update(Moby *self)
             HitInfo packet;
             float scaled[4],output[4];
             int p;
-            WeaponRow *weapon=(WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].is_weapon;
+            WeaponRow *weapon=(WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_SHIELD_CHARGER]].is_weapon;
             packet.flags=65536;
             packet.has_push=1;
             packet.push.f[3]=HIT_PUSH_MARK;
@@ -199,7 +200,7 @@ void tesla_barrier_update(Moby *self)
             packet.source_class=self->oclass;
             packet.source=self;
             for(p=0;p<count;p++) {
-                Moby *object=g_area_hit_targets[p];
+                Moby *object=g_nearby_mobys_l00[p];
                 TargetInfo *health=0;
                 if(!object->in_view || !object || object->state==0xfe || object->state==0xfd || !object->pclass || ((MobyInfo *)object->pclass)->category!=5) continue;
                 health=moby_get_target_info(object);
@@ -218,24 +219,24 @@ void tesla_barrier_update(Moby *self)
             }
         }
     }
-    if(!g_game_l00_mode && free_timer && self->oclass==MOBY_CLASS_TESLA_BARRIER  && !pvars->lock && !g_hero.item_use_locked && g_hero.items[0].ready_frames>=23) {
+    if(!g_current_game_mode_l00 && free_timer && self->oclass==MOBY_CLASS_TESLA_BARRIER  && !pvars->lock && !g_hero.item_use_locked && g_hero.items[0].ready_frames>=23) {
         int hits=coll_process_hit(self->position, g_tesla_hit_damage, 1, g_hero.moby, 0);
         if(hits) for(j=0;j<hits;j++) {
             TargetInfo *health=0;
             int freeSlot;
-            if(!g_area_hit_targets[j]->in_view || !g_area_hit_targets[j] || g_area_hit_targets[j]->state==0xfe || g_area_hit_targets[j]->state==0xfd || !g_area_hit_targets[j]->pclass || ((MobyInfo *)g_area_hit_targets[j]->pclass)->category!=5) continue;
-            health=moby_get_target_info(g_area_hit_targets[j]);
+            if(!g_nearby_mobys_l00[j]->in_view || !g_nearby_mobys_l00[j] || g_nearby_mobys_l00[j]->state==0xfe || g_nearby_mobys_l00[j]->state==0xfd || !g_nearby_mobys_l00[j]->pclass || ((MobyInfo *)g_nearby_mobys_l00[j]->pclass)->category!=5) continue;
+            health=moby_get_target_info(g_nearby_mobys_l00[j]);
             if(health && health->health<=0) continue;
             freeSlot=-1;
             /* ctx->targets[k] through the byte offset k << 2: retail forms ctx + (k << 2) first. */
-            for(k=0;k<4 && g_area_hit_targets[j]!=((Moby **)((char *)pvars+(k<<2)))[8];k++) {
+            for(k=0;k<4 && g_nearby_mobys_l00[j]!=((Moby **)((char *)pvars+(k<<2)))[8];k++) {
                 if(!((Moby **)((char *)pvars+(k<<2)))[8]) freeSlot=k;
             }
             if(k==4) {
                 Particle *effect;
                 Moby *object;
                 if(freeSlot<0) break;
-                object=g_area_hit_targets[j];
+                object=g_nearby_mobys_l00[j];
                 ((Moby **)((char *)pvars+(freeSlot<<2)))[8]=object;
                 effect=(Particle *)lightning_arc_spawn(object,g_tesla_arc_param);
                 if(effect) {
@@ -267,7 +268,7 @@ void tesla_barrier_update(Moby *self)
             int n;
             for(n=1;n<10;n++) {
                 float width=0.04f;
-                FastVecSub(scaled,D_L00_00240080_1[r][n-1].f,g_camera_l00_position);
+                FastVecSub(scaled,D_L00_00240080_1[r][n-1].f,(char *)g_camera_l00.pos);
                 math_apply_axis_rotation_to_quat(velocity,velocity,scaled,math_random_float_range(DEG(5),DEG(75))*bend_sign);
                 bend_sign=-bend_sign;
                 FastVecAdd(g_tesla_barrier_points[r][n].f,D_L00_00240080_1[r][n-1].f,velocity);

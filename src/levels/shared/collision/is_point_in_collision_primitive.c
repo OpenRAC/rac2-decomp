@@ -25,10 +25,10 @@ typedef struct {
     char pad[12];
 } CollisionPill;
 
-extern CollisionShape *g_aranos_launch_poses __attribute__((sda));
-extern CollisionShape *g_collision_sphere_table __attribute__((sda));
-extern CollisionShape *g_collision_cylinder_table __attribute__((sda));
-extern CollisionPill *g_collision_pill_table __attribute__((sda));
+extern CollisionShape *g_cuboids_l00 __attribute__((sda));
+extern CollisionShape *g_spheres_l00 __attribute__((sda));
+extern CollisionShape *g_cylinders __attribute__((sda));
+extern CollisionPill *g_clip_volumes __attribute__((sda));
 
 
 /* Is the position inside the primitive's shape, the radius widening a sphere? Each shape is
@@ -43,7 +43,7 @@ int IsPointInCollisionPrimitive(VecQuad *position, CollisionPrimitive *primitive
     origin.q = *position;
     switch (primitive->type) {
     case 3: {
-        CollisionShape *cuboid = g_aranos_launch_poses + primitive->index;
+        CollisionShape *cuboid = g_cuboids_l00 + primitive->index;
 
         FastVecSub(local.f, point, cuboid->position);
         local.f[3] = 0.0f;
@@ -53,7 +53,7 @@ int IsPointInCollisionPrimitive(VecQuad *position, CollisionPrimitive *primitive
             && -1.0f <= transformed.f[2] && transformed.f[2] <= 1.0f;
     }
     case 6: {
-        CollisionShape *cylinder = g_collision_cylinder_table + primitive->index;
+        CollisionShape *cylinder = g_cylinders + primitive->index;
         int inside = 0;
 
         FastVecSub(local.f, point, cylinder->position);
@@ -64,13 +64,13 @@ int IsPointInCollisionPrimitive(VecQuad *position, CollisionPrimitive *primitive
         return inside;
     }
     case 5: {
-        CollisionShape *sphere = g_collision_sphere_table + primitive->index;
+        CollisionShape *sphere = g_spheres_l00 + primitive->index;
         float limit = FastVecLength(sphere->matrix) + radius;
 
         return fast_vec_dist(point, sphere->position) < limit;
     }
     case 7: {
-        CollisionPill *pill = g_collision_pill_table + primitive->index;
+        CollisionPill *pill = g_clip_volumes + primitive->index;
 
         FastVecSub(local.f, point, pill->position);
         local.f[3] = 0.0f;

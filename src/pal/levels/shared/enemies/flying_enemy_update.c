@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/flying_enemy3987.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -9,8 +10,8 @@
 #include "game/math.h"
 #include "structs/flight_motion.h"
 
-extern u8 *g_moby_base_table __attribute__((sda));
-extern u8 *g_flying_enemy_targets[];
+extern Moby *g_moby_pool_start_l10 __attribute__((sda));
+extern u8 *g_nearby_mobys_l10[];
 extern char ref_L10_00418D88_00[];
 extern void flying_object_restore_state_pal(u8 *);
 extern void follower_l05_update_pal(u8 *);
@@ -18,7 +19,6 @@ extern void lightning_object_update_state_pal(void *);
 extern void follower_start_wander_pal(char *);
 extern void part_l10_spawn_tail_trail_marks_pal(u8 *);
 extern int coll_process_hit(void *, int, void *, int, float);
-typedef struct { char pad0[0x104]; int f104; int f108; int pad10c; int f110; int pad114[2]; int f11C; u8 *f120; } Motion;
 
 /* Updates the two attack modes, chooses a live target and maintains its sound. */
 void flying_l10_enemy_update_pal(Moby *self) {
@@ -26,7 +26,7 @@ void flying_l10_enemy_update_pal(Moby *self) {
     FlightMotion *motion = moby_get_motion_data(self);
     FlightMotion *otherMotion;
     Moby *target;
-    u8 *current;
+    Moby *current;
     int handle, i, count;
     switch (self->state) {
     case 0:
@@ -46,16 +46,16 @@ void flying_l10_enemy_update_pal(Moby *self) {
                 if ((u8 *)e->voice.moby == self && e->voice.state) snd_stop_voice(handle);
             }
             state->handle = -1;
-            PlayMobySound(1, 0, (char *)self);
+            PlayMobySound(1, 0, self);
         }
         if (motion->is_active) {
             moby_check_player_in_view_and_range(self, 0, 176.0f);
             if (state->linked_moby != -1) {
                 motion->wants_side_offset = 1;
-                motion->target = g_moby_base_table + (state->linked_moby << 8);
+                motion->target = &g_moby_pool_start_l10[state->linked_moby];
             }
             if (motion->is_on_screen && motion->sees_target) lightning_object_update_state_pal(self);
-            if (moby_can_take_next_step((char *)self)) follower_start_wander_pal((char *)self);
+            if (moby_can_take_next_step(self)) follower_start_wander_pal(self);
             fast_dec_word_timer(&state->delay);
             part_l10_spawn_tail_trail_marks_pal(self);
         }
@@ -74,8 +74,8 @@ void flying_l10_enemy_update_pal(Moby *self) {
         if (!current || !motion->target) {
             count = coll_process_hit(self->position, 0, self, 0, 80.0f);
             for (i = 0; i < count; i++) {
-                target = g_flying_enemy_targets[i];
-                if (target->oclass == 0xCBE) {
+                target = g_nearby_mobys_l10[i];
+                if (target->oclass == MOBY_CLASS_HRUGIS_BEAM) {
                     otherMotion = moby_get_motion_data(target);
                     if (otherMotion->is_active) {
                         motion->target = target;
@@ -86,7 +86,7 @@ void flying_l10_enemy_update_pal(Moby *self) {
             }
         }
         if (motion->sees_target) lightning_object_update_state_pal(self);
-        if (moby_can_take_next_step((char *)self)) follower_start_wander_pal((char *)self);
+        if (moby_can_take_next_step(self)) follower_start_wander_pal((char *)self);
         fast_dec_word_timer(&state->delay);
         part_l10_spawn_tail_trail_marks_pal(self);
         break;
@@ -94,6 +94,6 @@ void flying_l10_enemy_update_pal(Moby *self) {
     {
     VoicePoolRow *e = VOICE_ROW(state->handle);
     if ((u8 *)e->voice.moby != self || !e->voice.state)
-        state->handle = snd_play_from_class_bank(3, 6, (char *)self, 0xF93);
+        state->handle = snd_play_from_class_bank(3, 6, self, 0xF93);
     }
 }

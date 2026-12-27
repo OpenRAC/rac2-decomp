@@ -3,6 +3,8 @@
  * of its screens. The functions stay together because they are one compiled object.
  */
 #include "common.h"
+#include "structs/camera.h"
+#include "structs/music.h"
 #include "structs/pad.h"
 #include "structs/draw.h"
 #include "enums/game_mode.h"
@@ -54,8 +56,8 @@ extern float Fbdd4a4aa_FUN_002A89A8(void *position, int arg, float height); /* c
 extern void Fbdd4a4aa_FUN_002FE8D8(void *position, void *out); /* moby_get_facing_direction */
 extern void Fbdd4a4aa_FUN_00300190(void *out, void *position); /* vec_transform_or_copy */
 
-extern int g_game_time __attribute__((sda));
-extern char g_active_camera[];
+extern int g_level_frame_count __attribute__((sda));
+extern CameraSystem g_camera;
 
 /* Updates a particle that fades in or out while it drifts and falls. It is removed when its life runs out. */
 void part_update_fading_drift_alt(Particle *particle)
@@ -158,11 +160,11 @@ void part_update_falling_smoke(Particle *particle)
         particle->spin += smoke->spin_speed;
     }
     Fbdd4a4aa_FUN_00282CC0(position, position, smoke->velocity);
-    if (g_game_time % 10 == 0) {
+    if (g_level_frame_count % 10 == 0) {
         if (stop_height < particle->position[2]) {
             smoke->sway_angle = Fbdd4a4aa_FUN_00283B98(smoke->sway_angle, 1.0f);
             total = Fbdd4a4aa_FUN_00283198(smoke->sway_angle);
-            Fbdd4a4aa_FUN_00282F20(sway, g_active_camera, total * 0.0075f);
+            Fbdd4a4aa_FUN_00282F20(sway, &g_camera, total * 0.0075f);
             Fbdd4a4aa_FUN_00282CC0(smoke->velocity, smoke->velocity, sway);
         }
     }
@@ -413,12 +415,11 @@ void path_sample_position(LevelPath *path, int loop, float *out, float *angles, 
 
 
 /* The pause menu state again: each name comes from its address in another level (assumed). */
-extern MenuSystem g_menu_block_fields;
-extern MenuSystem g_menu_block_fields_a;
-extern u8 g_menu_block_fields_b[]; /* its unk_200 */
-extern MenuSystem g_pause_menu_batch;
-extern MenuSystem g_pause_input_state;
-extern int g_saved_menu_value; /* its unk_1F0 */
+extern MenuSystem g_menu_system_l15;
+extern MenuSystem g_menu_system_l03;
+extern u8 g_save_packet_scratch_l03[]; /* its unk_200 */
+extern MenuSystem g_menu_system_l08;
+extern MenuSystem g_menu_system_l00;
 
 
 /* ---- Pause menu: lists, slots and small helpers ---- */
@@ -437,23 +438,23 @@ extern void popup_set_box_value(void *popup, int value);
 /* Returns a saved value that other menu code reads. */
 int menu_get_saved_value(void)
 {
-    return g_saved_menu_value;
+    return g_menu_system.saved_value;
 }
 
 /* Clears two fields of the pause menu state. */
 void menu_clear_block_fields(void)
 {
 
-    g_menu_block_fields.unk_0F0 = 0;
-    g_menu_block_fields.saved_value = 0;
+    g_menu_system_l15.unk_0F0 = 0;
+    g_menu_system_l15.saved_value = 0;
 }
 
 /* Sets two fields of the pause menu state. */
 void menu_init_block_fields(void)
 {
 
-    g_menu_block_fields_a.unk_0F0 = g_menu_block_fields_b;
-    g_menu_block_fields_a.saved_value = 1;
+    g_menu_system_l03.unk_0F0 = g_save_packet_scratch_l03;
+    g_menu_system_l03.saved_value = 1;
 }
 
 /* KEPT in the next two: the address as an integer, because retail adds the start of the list to the index. */
@@ -532,7 +533,7 @@ int save_question_buttons_draw(MenuScreen *screen)
 /* Resets the 20 saved menu slots to -1. */
 void menu_reset_slots(void)
 {
-    MenuSystem *menu = &g_menu_system;
+    MenuSystem *menu = (MenuSystem *)&g_menu_system;
     int empty = -1;
     s32 *slot = &menu->slots[19];
     int i;
@@ -594,9 +595,9 @@ typedef struct {
     long q[12];
 } GsLoadImage __attribute__((aligned(16)));
 
-extern int g_frame_counter_3 MACRO_ADDR __attribute__((sda));
+extern int g_play_frame_count MACRO_ADDR __attribute__((sda));
 extern int g_screen_height MACRO_ADDR __attribute__((sda));
-extern int g_vram_frame_base __attribute__((sda));
+extern Moby *g_vram_frame_base __attribute__((sda));
 extern int sceGsSyncV(int mode);
 extern int sceGsExecLoadImage(GsLoadImage *image, void *data);
 
@@ -616,7 +617,7 @@ void menu_restore_saved_screen_image(int from_end)
     g_menu_system.restored_from = (from_end != 0) ? 2 : 1;
     VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
-    g_frame_counter_3++;
+    g_play_frame_count++;
     remaining = g_screen_height * SCREEN_LINE_SIZE;
     source = g_menu_system.background;
     address = g_vram_frame_base;
@@ -638,7 +639,7 @@ void menu_restore_saved_screen_image(int from_end)
 #define COUNT_MAX 32000 /* where update_count stops */
 
 extern int g_save_menu_flags __attribute__((sda));
-extern int g_load_progress_counter __attribute__((sda));
+extern int g_level_loop_count __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
 extern void process_unlock_code_input(void);
 extern void menu_enter_pause_mode_two(void);
@@ -663,7 +664,7 @@ void menu_update_pause(void)
         g_menu_system.card_idle_frames = 0;
     }
     process_unlock_code_input();
-    if ((g_save_menu_flags & 1) && (g_menu_system.state == MENU_IS_OPEN) && (g_load_progress_counter >= 8)) {
+    if ((g_save_menu_flags & 1) && (g_menu_system.state == MENU_IS_OPEN) && (g_level_loop_count >= 8)) {
         if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0)) {
             return;
         }
@@ -701,16 +702,16 @@ extern void menu_enter_pause_state(void);
 void menu_enter_pause_mode_two(void)
 {
     menu_enter_pause_state();
-    g_pause_input_state.state = MENU_SETS_UP_2;
-    g_pause_input_state.page_frames = 0;
+    g_menu_system_l00.state = MENU_SETS_UP_2;
+    g_menu_system_l00.page_frames = 0;
 }
 
 /* The second step of the opening only goes on to the third. */
 void menu_enter_pause_mode_three(void)
 {
 
-    g_pause_menu_batch.state = MENU_CHANGES_PAGE;
-    g_pause_menu_batch.page_frames = 0;
+    g_menu_system_l08.state = MENU_CHANGES_PAGE;
+    g_menu_system_l08.page_frames = 0;
 }
 
 /* The last step of the opening: the page asked for becomes the current one, and the menu is open. */
@@ -727,7 +728,6 @@ void menu_enter_pause_mode_four(void)
     g_menu_system.page_frames = 0;
 }
 
-extern s16 g_sequence_active_flag;
 extern int g_selected_map_index;
 
 /* While the menu closes, counts its timer down and then starts what comes after it: the game, a journey, a movie or a
@@ -742,7 +742,7 @@ void menu_handle_pause_fade_timer(void)
     if (g_menu_system.timer != 0) {
         return;
     }
-    if (g_sequence_active_flag != 0) {
+    if (g_music_state.read_state != 0) {
         return;
     }
     if (g_menu_system.close_request == MENU_CLOSE_TRAVEL) {
@@ -864,8 +864,8 @@ extern MenuList g_menu_widget_c;
 extern MenuList g_menu_widget_d;
 extern MenuList g_menu_widget_e;
 extern MenuList g_menu_widget_f;
-extern int g_frontend_done_flag __attribute__((sda)); /* the choice is made */
-extern int g_small_data_value __attribute__((sda)); /* the number of the choice */
+extern int g_level_is_over __attribute__((sda)); /* the choice is made */
+extern int g_last_map_index __attribute__((sda)); /* the number of the choice */
 extern u8 g_unlock_flag_a __attribute__((sda));
 extern u8 g_unlock_flag_b __attribute__((sda));
 extern u8 g_unlock_flag_c __attribute__((sda));
@@ -887,8 +887,8 @@ int menu_entry_button_update(MenuList *list)
     if (((s32)g_pad_state.pressed_unmasked & ~PAD_CROSS) && (list == &g_menu_widget_a)) {
         return 0;
     }
-    old_choice = g_small_data_value;
-    if (g_frontend_done_flag) {
+    old_choice = g_last_map_index;
+    if (g_level_is_over) {
         return menu_list_update(list);
     }
     /* KEPT: `&list->items[selected]` loads the two fields the other way round. */
@@ -898,29 +898,29 @@ int menu_entry_button_update(MenuList *list)
         return menu_list_update(list);
     }
     if (list == &g_menu_widget_a) {
-        g_frontend_done_flag = 1;
-        g_small_data_value = 1;
+        g_level_is_over = 1;
+        g_last_map_index = 1;
         return 0;
     }
     if (g_pad_state.pressed_unmasked & PAD_CROSS) {
         if (list == &g_menu_widget_b) {
-            g_frontend_done_flag = g_unlock_flag_a != 0;
-            g_small_data_value = 1;
+            g_level_is_over = g_unlock_flag_a != 0;
+            g_last_map_index = 1;
         } else if (list == &g_menu_widget_c) {
-            g_frontend_done_flag = g_unlock_flag_b != 0;
-            g_small_data_value = 2;
+            g_level_is_over = g_unlock_flag_b != 0;
+            g_last_map_index = 2;
         } else if (list == &g_menu_widget_d) {
-            g_frontend_done_flag = g_unlock_flag_c != 0;
-            g_small_data_value = 3;
+            g_level_is_over = g_unlock_flag_c != 0;
+            g_last_map_index = 3;
         } else if (list == &g_menu_widget_e) {
-            g_frontend_done_flag = g_unlock_flag_d != 0;
-            g_small_data_value = 4;
+            g_level_is_over = g_unlock_flag_d != 0;
+            g_last_map_index = 4;
         } else if (list == &g_menu_widget_f) {
-            g_frontend_done_flag = g_unlock_flag_e != 0;
-            g_small_data_value = 6;
+            g_level_is_over = g_unlock_flag_e != 0;
+            g_last_map_index = 6;
         }
-        if (!g_frontend_done_flag) {
-            g_small_data_value = old_choice;
+        if (!g_level_is_over) {
+            g_last_map_index = old_choice;
         }
         return 0;
     }
@@ -1023,7 +1023,7 @@ return_value:
     if (g_ui[0] != 0) {
         int after = menu_get_setting_value();
 
-        if ((before == after) && (g_sequence_active_flag == 0) &&
+        if ((before == after) && (g_music_state.read_state == 0) &&
             (((g_menu_cursor_object.down == after) && (g_menu_cursor_object.cols == 2)) ||
              ((g_menu_cursor_object.left == after) && (g_menu_cursor_object.cols == 4)))) {
             g_menu_flag_target->flags &= ~TARGET_HIDDEN;

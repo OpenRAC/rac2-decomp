@@ -46,7 +46,7 @@ struct VehicleVars {
     float health;             /* 0x60 */
     u8 pad64[4];
     float f68;                /* 0x68 */
-    u8 *f6c;                  /* 0x6c */
+    struct Moby *f6c;                  /* 0x6c */
     u8 pad70[4];
     void *f74;                /* 0x74 */
     float power;              /* 0x78 */
@@ -86,7 +86,7 @@ struct VehicleVars {
     float trail[4];           /* 0x1c0 */
 };
 
-extern s32 g_cutscene_l08_active_flag;
+extern s32 g_current_game_mode_l08;
 extern float g_mining_vehicle_class_scale __attribute__((sda));
 extern u8 g_mining_hit_cooldown __attribute__((sda));
 extern void moby_set_group_flags(s32, s32, s32, s32);
@@ -171,9 +171,8 @@ typedef struct {
     u8 pad75[0x13];
     Moby *owner;
 } EffectSlot;
-extern CollisionHit g_collision_l08_result;
-extern CameraSystem g_camera_l08_state;
-extern u8 g_hero_position_vec[];
+extern CollisionHit g_collision_hit_l08;
+extern CameraSystem g_camera_l08;
 extern float g_hud_l08_bar_threshold[] __attribute__((sda));
 extern void ref_L08_0041EBF8_00(void);
 extern void moby_mark_in_range(void *);
@@ -184,7 +183,7 @@ extern void vehicle_end_ride(void *);
 extern void *part_spawn_attached_effect(void *, void *);
 extern s32 part_fill_effect_record(void *, s32, s32, void *, float, float);
 extern int snd_fade_looping_by_distance(void *, void *, s32, s32, float);
-#define HIT g_collision_l08_result
+#define HIT D_L08_001BFF40
 /* An effect record (0x70 bytes) still owned by this moby and active. */
 #define EFFECT(i) ((EffectSlot *)(g_sound_state + (i) * 0x70))
 #define EFFECT_LIVE(i) (EFFECT(i)->owner == moby && EFFECT(i)->active)
@@ -201,7 +200,7 @@ void mining_vehicle_update(Moby *moby)
      * are reused below as the probe point, its offset and the contact normal. */
     float forward[4], thrust[4], nextPos[4], basis[4][4], angles[4], scratch[16];
 
-    if (g_cutscene_l08_active_flag == 2 || g_hero.state.current == HERO_STATE_CUTSCENE) {
+    if (g_current_game_mode_l08 == 2 || g_hero.state.current == HERO_STATE_CUTSCENE) {
         moby->in_view = 0;
         moby->flags |= 1;
         return;
@@ -285,8 +284,8 @@ void mining_vehicle_update(Moby *moby)
             g_hero.state.control_mode != HERO_MODE_HURT && g_hero.state.control_mode != HERO_MODE_PUSHBACK &&
             g_hero.state.control_mode != HERO_MODE_SLIDE && g_hero.state.control_mode != HERO_MODE_GLIDE &&
             g_hero.state.current != HERO_STATE_APPROACH_TARGET_POSE && g_hero.health.hp > 0 &&
-            g_cutscene_l08_active_flag == 0 && g_hero.grounded_frames &&
-            (!g_hero.ground_moby || (g_hero.ground_moby->oclass != 0x13e &&
+            g_current_game_mode_l08 == 0 && g_hero.grounded_frames &&
+            (!g_hero.ground_moby || (g_hero.ground_moby->oclass != MOBY_CLASS_TELEPORTER_3 &&
                                     g_hero.ground_moby->oclass != MOBY_CLASS_TELEPORTER)) &&
             moby_bounds_distance(moby, g_hero.moby) < g_mining_vehicle_player_range &&
             g_hero.state.current != HERO_STATE_RIDE) {
@@ -561,9 +560,9 @@ void mining_vehicle_update(Moby *moby)
                         g_mining_vehicle_dust_param_a, g_mining_vehicle_dust_param_b, g_mining_vehicle_dust_param_c,
                         g_mining_vehicle_dust_param_c, g_mining_hit_vec_y, g_mining_hit_vec_z);
                     if (!math_random_int_below(11)) {
-                        g_camera_l08_state.shake[0].amplitude = (1.0f - p->power) * 0.05f;
-                        g_camera_l08_state.shake[0].frames = 15;
-                        g_camera_l08_state.shake[0].frames_max = 0;
+                        g_camera_l08.shake[0].amplitude = (1.0f - p->power) * 0.05f;
+                        g_camera_l08.shake[0].frames = 15;
+                        g_camera_l08.shake[0].frames_max = 0;
                     }
                 } else {
                     part_spawn_ring(moby, HIT.point.f, g_mining_hit_ring_param_b,
@@ -673,7 +672,7 @@ void mining_vehicle_update(Moby *moby)
                 break;
             }
             if (p->mode8a && p->f6c) {
-                u8 *other = *(u8 **)(p->f6c + 0x68);
+                u8 *other = ((u8 **)p->f6c->pvars);
                 float num = IntToFloat(*(s32 *)(other + 4));
                 p->f8c =
                     FloatToInt(g_mining_vehicle_time_scale * num / (IntToFloat(*(s32 *)other) * 60.0f));
@@ -682,9 +681,9 @@ void mining_vehicle_update(Moby *moby)
             }
             if (p->f6c) {
                 if (!p->f74)
-                    p->f74 = part_spawn_attached_effect(moby, p->f6c + 0x10);
+                    p->f74 = part_spawn_attached_effect(moby, p->f6c->position);
                 else
-                    moby_store_position_in_pvars(p->f74, p->f6c + 0x10);
+                    moby_store_position_in_pvars(p->f74, p->f6c->position);
             } else if (p->f74) {
                 DeleteMoby(p->f74);
                 p->f74 = 0;
@@ -700,7 +699,7 @@ void mining_vehicle_update(Moby *moby)
         qcopy(g_hero.motion.rot, moby->rot);
     }
     moby->collision = moby->pclass->collision;
-    if (moby->in_view && fast_vec_dist(moby->position, g_hero_position_vec) < 64.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l08.pos) < 64.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 60;
     }

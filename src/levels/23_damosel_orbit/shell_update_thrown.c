@@ -95,7 +95,7 @@ void shell_update_thrown(Moby *shell) {
                 if (((int)model->update) != g_shell_model_pointer || model->oclass == 0x336) {
                     shell->command = 1;
                     {
-                        void *source = &g_last_ray_hit.point;
+                        Vec4 *source = &g_last_ray_hit.point;
                         void *dest = shell->position;
                         qcopy(dest, source);
                     }
@@ -115,7 +115,7 @@ void shell_update_thrown(Moby *shell) {
         }
     } else if (fast_dec_word_timer(&pvars->timer)) {
         shell->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, pvars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, pvars);
     }
     if (shell->command) {
         effect_slot_free(pvars->unk_1C);
@@ -157,9 +157,9 @@ void moby_reset_idle_clear_links(Moby *moby) {
 
     moby_stop_effects(moby);
     pvars->reaction.flags = 0;
-    *(unsigned short *)(((char *)pvars->target_moby) + 0x34) |= 0x41;
-    *(unsigned short *)(((char *)pvars->target_moby) + 0x34) &= 0xEFFF;
-    *(int *)(((char *)pvars->target_moby) + 0x98) = 0;
+    *(unsigned short *)((pvars->target_moby) + 0x34) |= 0x41;
+    *(unsigned short *)((pvars->target_moby) + 0x34) &= 0xEFFF;
+    *(int *)((pvars->target_moby) + 0x98) = 0;
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby_set_state(moby, 0xD, 4);
@@ -188,7 +188,7 @@ void SelectNearestPathNode(Moby *moby, int only_allowed) {
     FastVecSub(probe.b, position, g_hero.motion.pos);
     best_distance = 30000.0f;
     vec_scale_to_length(probe.b, probe.b, 4.0f);
-    FastVecAdd((char *)&probe.a, (char *)&probe.a, (char *)probe.b);
+    FastVecAdd((char *)&probe.a, &probe.a, probe.b);
     for (i = 0; i < g_moby_idle_link_count; i++) {
         int *path;
         int k;
@@ -351,7 +351,7 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
 
                 if (only_allowed)
                     blocked = mothership_is_single_rejected_bit(*exit_mask[j]);
-                d = fast_vec_dist(exit_point[j], (void *)pvars->target);
+                d = fast_vec_dist(exit_point[j], pvars->target);
                 if ((d < best_distance && !blocked) || candidate_count == 1) {
                     best = j;
                     best_distance = d;

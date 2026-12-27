@@ -22,8 +22,8 @@ void ring_update_if_below_threshold(Moby *a0)
         gfx_draw_distortion_ring(a0);
 }
 
-extern int g_game_time;
-extern char *g_moby_list_head;
+extern int g_level_frame_count;
+extern Moby *g_moby_list_head;
 extern float g_pickup_notify_radius __attribute__((sda));
 extern int pickup_start_fly_if_idle(void *, void *);
 
@@ -56,7 +56,7 @@ void cam_set_zoom_effect(float size)
 void moby_notify_nearby_of_kind(Moby *object)
 {
     Moby *cursor;
-    if (g_game_time & 1) {
+    if (g_level_frame_count & 1) {
         cursor = g_moby_list_head;
         while (cursor) {
             int kind = cursor->state;

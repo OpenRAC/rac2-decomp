@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_memory.h"
 #include "enums/level.h"
 
 /* The published pair lives in small data, so this file is built with -G8. */
@@ -6,7 +7,7 @@ extern int g_packet_buffer_index;
 extern int g_packet_buffer_size;
 extern int g_packet_buffer_table[];
 extern int g_packet_buffer_offset;
-extern int g_scratch_upload_ptr;
+extern int g_scratch_buffer;
 extern int g_scratch_upload_lowered_ptr __attribute__((sda));
 
 /* Rebuilds the viewport position from the indexed table and the two resident
@@ -15,22 +16,22 @@ void gfx_rebuild_packet_buffer_pointers(void)
 {
     int value = g_packet_buffer_table[g_packet_buffer_index] + g_packet_buffer_size - g_packet_buffer_offset;
 
-    g_scratch_upload_ptr = value;
+    g_scratch_buffer = value;
     g_scratch_upload_lowered_ptr = value - 0x2000;
 }
 
-extern char g_loader_memory[];
+extern LevelMemory g_level_memory;
 extern int g_dma_packet_cursor;
 extern int ref_L00_002FC1D8_00 __attribute__((sda));
 
 /* Seeds the viewport from the resident pair, clears the index and rebuilds. */
 void VU1_initChain(void)
 {
-    char *base = g_loader_memory;
-    int value = *(int *)(base + 0xC);
+    LevelMemory *memory = &g_level_memory;
+    int value = memory->draw_lists[0];
 
     g_packet_buffer_table[0] = value;
-    g_packet_buffer_table[1] = *(int *)(base + 0x10);
+    g_packet_buffer_table[1] = memory->draw_lists[1];
     g_dma_packet_cursor = value;
     ref_L00_002FC1D8_00 = 0;
     gfx_rebuild_packet_buffer_pointers();

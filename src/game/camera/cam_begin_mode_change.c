@@ -5,15 +5,14 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "structs/camera.h"
-extern CameraSystem g_active_camera;
-extern char g_camera_mode_state[];
+extern CameraSystem g_camera;
 extern void cam_rebuild_look_at_from_hero(void);
 extern void moby_save_vectors(void);
 extern void moby_restore_vectors(void);
 /* Starts a camera mode change: stores the new camera data, picks the transition setup and resets its timers. */
 void cam_begin_mode_change(char *from)
 {
-    unsigned char *cam = (unsigned char *)&g_active_camera.blend.phase;
+    unsigned char *cam = (unsigned char *)&g_camera.blend.phase;
     float row_a[4] __attribute__((aligned(16)));
     float row_b[4] __attribute__((aligned(16)));
     float row_c[4] __attribute__((aligned(16)));
@@ -50,7 +49,7 @@ void cam_begin_mode_change(char *from)
             moby_restore_vectors();
         }
     }
-    *(short *)g_camera_mode_state = 3;
+    g_camera.blend.phase = 3;
     cam[2] = cam[3];
     if (cam[2] == 0) {
         unsigned char *fade = cam + 0x10;

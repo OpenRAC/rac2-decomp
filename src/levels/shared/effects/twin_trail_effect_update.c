@@ -7,11 +7,6 @@
 
 /* twin_trail_effect_update: scale the object with its parent and emit its two trail effects. */
 
-#ifndef RAC2_T_QUAD_3F9368
-#define RAC2_T_QUAD_3F9368
-#endif
-
-
 /* The bodies the retail calls reach, at 0x2D5940 and 0x33E220 in level 00. */
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
 

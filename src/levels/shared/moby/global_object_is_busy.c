@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/hero_state.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
@@ -99,9 +100,9 @@ void nearby_typed_objects_notify(Moby *arg)
     }
 }
 
-extern int g_game_l00_mode;
-extern int g_requested_l00_game_mode;
-extern int g_hero_action_blocked_flag;
+extern int g_current_game_mode_l00;
+extern int g_requested_game_mode_l00;
+extern int g_hollow_world_l00;
 extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, float c, float d, float e, float f, int b);
 extern void moby_get_facing_direction(void *a, void *b);
 extern char *spider_bot_create(void *pos, void *offset);
@@ -129,9 +130,9 @@ void placement_object_update(Moby *obj)
     CalculateAimedLaunchVelocity(offset, pos, 0, 1.6f, g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f, PER_SEC(8), PER_SEC_SQ(11), 0);
     ctx->has_hit = coll_trace_projectile_to_impact(pos, offset, ctx, ctx->normal, obj, &hit, &surface, PER_SEC_SQ(11));
     blocked = weapon_get_group(surface);
-    if (g_game_l00_mode != GAME_MODE_PLAY || g_requested_l00_game_mode != -2)
+    if (g_current_game_mode_l00 != GAME_MODE_PLAY || g_requested_game_mode_l00 != -2)
         ctx->is_shown = 1;
-    if (g_hero_action_blocked_flag != 0 && ctx->hero_distance < 462.43f)
+    if (g_hollow_world_l00 != 0 && ctx->hero_distance < 462.43f)
         ctx->is_shown = 1;
     if (blocked || ctx->has_hit == 0 || ctx->is_valid == 0) {
         ctx->is_shown = 1;
@@ -143,8 +144,8 @@ void placement_object_update(Moby *obj)
             || state == HERO_STATE_FATAL_FALL || state == HERO_STATE_BOUNCE_JUMP) {
             ctx->is_shown = 1;
         } else if (((attached = g_hero.ground_moby) != 0
-                    && (attached->oclass == MOBY_CLASS_TAXI || attached->oclass == 0xB21 /* moby class 2849 */))
-                   || (hit != 0 && (hit->oclass == 0xB21 /* moby class 2849 */ || hit->oclass == 0xB5B /* moby class 2907 */))) {
+                    && (attached->oclass == MOBY_CLASS_TAXI || attached->oclass == MOBY_CLASS_FLOATING_PLATFORM))
+                   || (hit != 0 && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == 0xB5B /* moby class 2907 */))) {
             ctx->is_shown = 1;
         } else {
             moby_get_facing_direction(ctx, normal);

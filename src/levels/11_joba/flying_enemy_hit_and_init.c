@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -7,8 +9,8 @@
 #include "game/math.h"
 #include "game/collision.h"
 #include "structs/impact.h"
-extern int g_hero_l11_input_blocked __attribute__((sda));
-extern char g_camera_l11_position[];
+extern int g_hollow_world_l11 __attribute__((sda));
+extern CameraSystem g_camera_l11;
 extern void enemy_reset_to_idle(char *);
 extern char *arena_get_center_point(int);
 extern void enemy_update_target_lock(char *);
@@ -49,13 +51,13 @@ void flying_enemy_hit_and_init(Moby *moby) {
         if(hit) {
             Moby *other=hit->source;
             if(other && !moby->in_view &&
-            (other->oclass==0xA03 /* moby class 2563 */ || other->oclass==0xB89 /* moby class 2953 */)) (*(int *)((char *)hit+0x2C))=0;
+            (other->oclass==MOBY_CLASS_SND_EMITTER || other->oclass==MOBY_CLASS_BEAM_HAZARD)) (*(int *)((char *)hit+0x2C))=0;
             if((((JobaEnemy3Vars *)vars)->was_hit)) {
                 char *velocity=hit->push;
                 FastVecSub(v,(float *)arena_get_center_point(((int)moby->parent)),(float *)moby->position);
                 v[2]=0;
-                vec_scale_to_length((char *)v,(char *)v,1.0f);
-                vec_scale_to_length((char *)v,(char *)v,FastVecDot(velocity,v));
+                vec_scale_to_length(v,v,1.0f);
+                vec_scale_to_length(v,v,FastVecDot(velocity,v));
                 angle=FastVecLength(velocity);
                 FastVecSub((float *)velocity,(float *)velocity,v);
                 vec_scale_to_length(velocity,velocity,angle);
@@ -78,16 +80,16 @@ void flying_enemy_hit_and_init(Moby *moby) {
                 FastVecSub(v,(float *)moby->position,(float *)arena_get_center_point(((int)moby->parent)));
                 v[2]=0;
                 if(vector_length_sq(v)>225.0f) {
-                    vec_scale_to_length((char *)v,(char *)v,15.0f);
-                    FastVecAdd(moby->position,(char *)v,arena_get_center_point(((int)moby->parent)));
+                    vec_scale_to_length(v,v,15.0f);
+                    FastVecAdd(moby->position,v,arena_get_center_point(((int)moby->parent)));
                     moby->position[2]=z;
                 }
             }
         }
     }
-    if(!(((JobaEnemy3Vars *)vars)->was_hit) && moby->state!=11 && !g_hero_l11_input_blocked) {
+    if(!(((JobaEnemy3Vars *)vars)->was_hit) && moby->state!=11 && !g_hollow_world_l11) {
         moby->flags|=0x400;
-        if(moby->in_view && fast_vec_dist(moby->position,g_camera_l11_position)<24.0f) {
+        if(moby->in_view && fast_vec_dist(moby->position,(char *)g_camera_l11.pos)<24.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range=22;
         }

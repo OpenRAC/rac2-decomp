@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -9,12 +10,12 @@ typedef struct {
     Vec4 prev_pos, delta, side, projection;
     float distance, side_distance, up_distance, yaw[5];
 } Follow;
-extern Follow g_camera_follow_state;
+extern CameraSystem g_camera;
 /* Tracks the hero position and up direction smoothly so the camera can follow. */
 void cam_update_follow_hero(void)
 {
     Vec4 dir, projection;
-    Follow *follow = &g_camera_follow_state;
+    Follow *follow = (Follow *)g_camera.follow.pos;
     char *hero = g_hero.gravity_dir;
     float d;
     int i;

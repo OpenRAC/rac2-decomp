@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -10,15 +11,16 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern unsigned char *g_moby_record_table MACRO_ADDR;
-extern unsigned char g_sound_effect_table[];
+extern Moby *g_moby_pool_start_l09 MACRO_ADDR;
+extern PointLight g_point_lights_l09[];
 
 
 /* Updates a pulsing light with a looping sound: fades its colour and pitch between two settings and plays its sound at the right spot. */
 void pulsing_l09_light_update_pal(Moby *moby)
 {
     PulsingLightVars *vars;
-    unsigned char *key_data, *sound;
+    unsigned char *key_data;
+    PointLight *sound;
     Moby *target;
     Vec4 pos, origin, delta;
     int length;
@@ -44,7 +46,7 @@ void pulsing_l09_light_update_pal(Moby *moby)
         vars->lowest_scale = vars->light_flags;
         vars->light_slot = -1;
         if (vars->linked_moby != -1)
-            vars->attached_moby = g_moby_record_table + (vars->linked_moby << 8);
+            vars->attached_moby = &g_moby_pool_start_l09[vars->linked_moby];
         vars->keyframe_delay = PAL_FRAMES(vars->keyframe_time);
         vars->keyframe = 0;
         moby->state = 1;
@@ -80,7 +82,7 @@ void pulsing_l09_light_update_pal(Moby *moby)
         qcopy(&pos, moby->position);
         pos.f[3] = pitch2;
         if (fast_bsphere_check(&pos, 255.0f) != -1) {
-            target = (unsigned char *)vars->attached_moby;
+            target = vars->attached_moby;
             if ((vars->light_flags & 0x1000000) && target && !((target->flags ^ 1) & 1))
                 goto stop;
             if (target)
@@ -107,20 +109,20 @@ void pulsing_l09_light_update_pal(Moby *moby)
                 }
                 if ((vars->light_flags & 0x400000) && (unsigned char *)vars->attached_moby)
                     matrix_mul_vec3(&delta, &delta, vars->attached_moby->rot_rows);
-                FastVecAdd((char *)moby->position, (char *)&origin, (char *)&delta);
+                FastVecAdd(moby->position, &origin, &delta);
             } else {
                 qcopy(moby->position, &origin);
             }
             if (vars->light_slot == -1) {
                 vars->light_slot = part_l00_alloc_effect_slot_2(moby->position, pitch2, IntToFloat(vars->strength) * 0.01f, r2, g2, b2);
             } else {
-                sound = g_sound_effect_table + (vars->light_slot << 5);
-                qcopy(sound + 0x10, moby->position);
-                *(float *)(sound + 0x1C) = pitch2;
-                *(float *)sound = r2;
-                *(float *)(sound + 4) = g2;
-                *(float *)(sound + 8) = b2;
-                *(float *)(sound + 0xC) = IntToFloat(vars->strength) * 0.01f;
+                sound = &g_point_lights_l09[vars->light_slot];
+                qcopy((unsigned char *)sound->position, moby->position);
+                sound->radius = pitch2;
+                sound->red = r2;
+                sound->green = g2;
+                sound->blue = b2;
+                *(float *)((u8 *)sound + 0xC) = IntToFloat(vars->strength) * 0.01f;
             }
         } else {
         stop:

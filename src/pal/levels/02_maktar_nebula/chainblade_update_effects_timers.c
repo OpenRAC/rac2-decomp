@@ -1,6 +1,4 @@
 #include "common.h"
-#include "pvars/sliding_platform.h"
-#include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/chainblade.h"

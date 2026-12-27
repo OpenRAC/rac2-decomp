@@ -25,7 +25,7 @@ void part_spawn_sparks_along_segment_pal(void *unused, void *pos, void *directio
     }
     FastVecAdd(out, pos, scaled);
 
-    alpha = 0x7f000000U;
+    alpha = 0x7f000000;
     for (i = 5; i >= 0; i--) {
         math_random_int_below(2);
         math_random_int_below(2);
@@ -34,7 +34,7 @@ void part_spawn_sparks_along_segment_pal(void *unused, void *pos, void *directio
         packed = (shade << 8) | alpha;
         color = (shade << 16) | packed;
         shade = color | shade;
-        vec_random_direction((char *)local, 2.0000003e-05f, 0.008f);
+        vec_random_direction(local, 2.0000003e-05f, 0.008f);
         spark = part_spawn_spinning_spark_pal(0.3f, 1.0f, 1.01f, speed, (char *)out, 0, (char *)local, shade, 1);
         if (spark != 0) {
             char *ext = spark + 32;

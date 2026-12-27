@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -13,8 +14,8 @@
 #include "structs/hit_info.h"
 #include "structs/impact.h"
 
-extern s32 g_hero_l11_input_blocked __attribute__((sda));
-extern char g_camera_l11_position[];
+extern s32 g_hollow_world_l11 __attribute__((sda));
+extern CameraSystem g_camera_l11;
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void drone_update_lock_on(char *);
@@ -67,10 +68,10 @@ void drone_launcher_update_state_pal(Moby *moby)
         drone_reset_to_idle_pal(moby);
     }
     if (vars->mode == 0 && moby->state != 0xE &&
-        g_hero_l11_input_blocked == 0) {
+        g_hollow_world_l11 == 0) {
         moby->flags |= MOBY_HAS_SHADOW;
         if (moby->in_view != 0) {
-            if (fast_vec_dist(moby->position, g_camera_l11_position) < 24.0f) {
+            if (fast_vec_dist(moby->position, g_camera_l11.pos) < 24.0f) {
                 moby_update_ground_check(moby);
                 moby->shadow_range = 0x16;
             }
@@ -111,7 +112,7 @@ void drone_launcher_update_state_pal(Moby *moby)
     vars->info.health -= aim_damage;
     if (aim_damage != 0.0f) {
         if (moby->state != 3 && moby->state != 0xE) {
-            vec_scale_to_length((char *)push, slot->push, 1.2f);
+            vec_scale_to_length(push, slot->push, 1.2f);
             vec_random_direction(jitter, -0.2f, 0.2f);
             FastVecAdd(push, push, jitter);
             if (vars->mode == 0) {
@@ -121,13 +122,13 @@ void drone_launcher_update_state_pal(Moby *moby)
                 FastVecSub(to_center, arena_get_center_point(moby->parent),
                               moby->position);
                 to_center[2] = 0.0f;
-                vec_scale_to_length((char *)to_center, to_center, 1.0f);
+                vec_scale_to_length(to_center, to_center, 1.0f);
                 dot = FastVecDot(push, to_center);
                 if (dot < 0.0f) {
-                    vec_scale_to_length((char *)to_center, to_center, dot);
+                    vec_scale_to_length(to_center, to_center, dot);
                     length = FastVecLength(push);
                     FastVecSub(push, push, to_center);
-                    vec_scale_to_length((char *)push, push, length);
+                    vec_scale_to_length(push, push, length);
                 }
             }
             FastVecAdd(vars->move.velocity, vars->move.velocity, push);
@@ -152,7 +153,7 @@ void drone_launcher_update_state_pal(Moby *moby)
             FastVecSub(push, moby->position, effect_obj);
             push[2] = 0.0f;
             if (vector_length_sq(push) > 225.0f) {
-                vec_scale_to_length((char *)push, push, 15.0f);
+                vec_scale_to_length(push, push, 15.0f);
                 effect_obj = arena_get_center_point(moby->parent);
                 FastVecAdd(moby->position, push, effect_obj);
                 moby->position[2] = length;

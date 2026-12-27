@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "structs/level_chunks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/particle.h"
 #include "pvars/destructible_object.h"
@@ -22,9 +25,9 @@
 
 extern char g_water_l18_grid_data[];
 
-extern float g_camera_l18_position[];
+extern CameraSystem g_camera_l18;
 
-extern int g_color_effect_freed_flag;
+extern LevelChunks g_level_chunks_l18;
 
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
@@ -61,18 +64,15 @@ extern int coll_sweep_from_object(void *, void *, float, int, float, float, int,
 
 extern void part_spawn_large_spark_smoke(char *,int);
 
-extern CollisionHit g_hero_ground_hit;
-extern int g_frame_l18_counter __attribute__((sda));
-typedef struct {
- u8 pad[0x7e4]; u8 *attached; u8 gap[0x1c]; s16 timer, mode;
-} DamoselBeamState;
+extern CollisionHit g_collision_hit_l18;
+extern int g_level_frame_count_l18 __attribute__((sda));
 /* Runs the Extermibot's electric beam: it charges, shoots out to the target, sticks to what it hits, and then pulls back. It also throws sparks where the beam lands. */
 void extermibot_beam_update(Moby *moby) {
  float start_point[4] __attribute__((aligned(16))),end_point[4] __attribute__((aligned(16))),delta[4] __attribute__((aligned(16)));
  struct { float direction[4] __attribute__((aligned(16))); int owner,mode; u8 type,flags;u16 id; float distance;int enabled; } hit;
  ExtermibotVars *vars=moby->pvars;
  u8 *stuck_moby;float progress;
- moby_transform_joint_to_world((void *)vars->child_7C8,0,start_point);moby_transform_joint_to_world((void *)vars->child_7C8,1,end_point);vars->cable_progress=0;
+ moby_transform_joint_to_world(vars->child_7C8,0,start_point);moby_transform_joint_to_world(vars->child_7C8,1,end_point);vars->cable_progress=0;
  switch(vars->cable_phase) {
  /* Idle: the beam stays folded and its sound is stopped. */
  case 0:
@@ -98,7 +98,7 @@ void extermibot_beam_update(Moby *moby) {
    }
    vars->cable_frames=0;vars->cable_phase=2;
    if(!snd_is_voice_playing_for_owner(moby,vars->voice_slot))vars->voice_slot=PlayMobySound(1,4,moby);
-   if((void *)vars->target_7BC)qcopy(target,vars->target_7BC->position);else qcopy(target,vars->aim.position);
+   if(vars->target_7BC)qcopy(target,vars->target_7BC->position);else qcopy(target,vars->aim.position);
   } else vars->cable_progress=IntToFloat(vars->cable_frames)/IntToFloat(5);
   break;
  /* Shooting out toward the target point until it hits something or runs out of time. */
@@ -116,10 +116,10 @@ void extermibot_beam_update(Moby *moby) {
    hit.type=5;hit.flags=3;hit.id=(u16)moby->oclass;
    if(CollLine(vars->cable_start,vars->cable_end,0,moby,&hit)) {
     part_spawn_large_spark_smoke(vars->cable_end,15);qcopy(vars->cable_goal,vars->cable_end);vars->cable_frames=0;
-    if(g_hero_ground_hit.moby) {
-     float *point=g_hero_ground_hit.point.f;
+    if(g_collision_hit_l18.moby) {
+     float *point=g_collision_hit_l18.point.f;
      u8 *attached;
-     vars->cable_phase=3;attached=g_hero_ground_hit.moby;vars->attached=attached;
+     vars->cable_phase=3;attached=g_collision_hit_l18.moby;vars->attached=attached;
      qcopy(vars->cable_end,point);qcopy(vars->attached_position,attached+0x10);
     } else vars->cable_phase=4;
    }
@@ -130,11 +130,11 @@ void extermibot_beam_update(Moby *moby) {
   qcopy(vars->cable_start,start_point);qcopy(vars->cable_target,end_point);
   if(vars->cable_frames<51 && (stuck_moby=vars->attached) && stuck_moby[0x20]!=254 && stuck_moby[0x20]!=253) {
    FastVecSub(delta,stuck_moby+0x10,vars->attached_position);FastVecAdd(vars->cable_end,vars->cable_end,delta);
-   qcopy(vars->cable_origin,vars->cable_end);qcopy(vars->attached_position,((u8 *)vars->attached)+0x10);
-   if((g_frame_l18_counter&15)==(((int)moby>>8)&15))part_spawn_large_spark_smoke(vars->cable_end,1);
+   qcopy(vars->cable_origin,vars->cable_end);qcopy(vars->attached_position,(vars->attached)+0x10);
+   if((g_level_frame_count_l18&15)==(((int)moby>>8)&15))part_spawn_large_spark_smoke(vars->cable_end,1);
   } else {
-   DamoselBeamState *state=(DamoselBeamState *)vars;
-   state->attached=0;state->mode=4;state->timer=0;
+   ExtermibotVars *state=vars;
+   state->attached=0;state->cable_phase=4;state->cable_frames=0;
   }
   break;
  /* Pulling back. */
@@ -172,7 +172,7 @@ void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color
     int i;
     mainQuad.tex0 = GetEffectTextureDescriptor(0x2B);
     mainQuad.alpha = ((u64)(u32)flags << 32) | 0x68;
-    mainQuad.tex1 = 0xFF9000000260ULL;
+    mainQuad.tex1 = GS_TEX1_SMOOTH;
     mainQuad.colors[0] = mainQuad.colors[1] = mainQuad.colors[2] = mainQuad.colors[3] = color0;
     mainQuad.clamp = GS_CLAMP_REPEAT;
     effect_reset_record(&mainQuad);
@@ -181,7 +181,7 @@ void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color
     mainQuad.uv[2][0] = 1.0f; mainQuad.uv[2][1] = 0.0f;
     mainQuad.uv[3][0] = 1.0f; mainQuad.uv[3][1] = 1.0f;
     innerQuad.tex0 = GetEffectTextureDescriptor(0x2B);
-    innerQuad.tex1 = 0xFF9000000260ULL;
+    innerQuad.tex1 = GS_TEX1_SMOOTH;
     innerQuad.clamp = GS_CLAMP_REPEAT;
     innerQuad.alpha = ((u64)(long)(flags / 3) << 32) | 0x68;
     innerQuad.colors[0] = innerQuad.colors[1] = innerQuad.colors[2] = innerQuad.colors[3] = color1;
@@ -196,11 +196,11 @@ void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color
     template1.f[3] = 1.0f;
     template0.f[2] = width;
     template1.f[2] = width * scale;
-    FastVecSub((float *)basis, (float *)&points[1], (float *)points);
-    vec_scale_to_length((char *)basis, (char *)basis, 1.0f);
-    FastVecSub((float *)&basis[1], g_camera_l18_position, (float *)points);
+    FastVecSub(basis, &points[1], points);
+    vec_scale_to_length(basis, basis, 1.0f);
+    FastVecSub(&basis[1], g_camera_l18.pos, points);
     FastVecCross(&basis[2], &basis[1], basis);
-    vec_scale_to_length((char *)&basis[2], (char *)&basis[2], 1.0f);
+    vec_scale_to_length(&basis[2], &basis[2], 1.0f);
     FastVecCross(&basis[1], basis, &basis[2]);
     qcopy(&basis[3], points);
     qcopy(mainQuad.corners, &template0);
@@ -216,11 +216,11 @@ void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color
         FastVecScale(mainQuad.corners[3], mainQuad.corners[2], -1.0f);
         qcopy(innerQuad.corners[2], &template1);
         FastVecScale(innerQuad.corners[3], innerQuad.corners[2], -1.0f);
-        FastVecSub((float *)basis, (float *)&points[i + 1], (float *)&points[i]);
-        vec_scale_to_length((char *)basis, (char *)basis, 1.0f);
-        FastVecSub((float *)&basis[1], g_camera_l18_position, (float *)&points[i]);
+        FastVecSub(basis, (float *)&points[i + 1], &points[i]);
+        vec_scale_to_length(basis, basis, 1.0f);
+        FastVecSub(&basis[1], g_camera_l18.pos, &points[i]);
         FastVecCross(&basis[2], &basis[1], basis);
-        vec_scale_to_length((char *)&basis[2], (char *)&basis[2], 1.0f);
+        vec_scale_to_length(&basis[2], &basis[2], 1.0f);
         FastVecCross(&basis[1], basis, &basis[2]);
         qcopy(&basis[3], &points[i]);
         transform_vector(mainQuad.corners[2], mainQuad.corners[2], basis);
@@ -262,7 +262,7 @@ void part_spawn_large_spark_smoke(char *pos, int count) {
 
     *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
-    FastVecSub(direction, g_camera_l18_position, (float *)pos);
+    FastVecSub(direction, g_camera_l18.pos, pos);
     direction[2] = 0.0f;
     for (i = 0; i < count; i++) {
         size = math_random_float_range(0.5f, 2.0f);
@@ -272,7 +272,7 @@ void part_spawn_large_spark_smoke(char *pos, int count) {
         angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
         speed = math_random_float_range(0.05f, 3.0f) * (1.0f / 60.0f);
-        vec_scale_to_length((char *)velocity, (char *)velocity, speed);
+        vec_scale_to_length(velocity, velocity, speed);
         velocity[2] = math_random_float_range(1.0f, 5.0f) * (1.0f / 60.0f);
         qcopy(point, pos);
         point[0] += math_random_signed_float_range(0.0f, 0.15f);
@@ -285,9 +285,9 @@ void part_spawn_large_spark_smoke(char *pos, int count) {
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
             particle = part_spawn_ground_effect(point, 60, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
         } else {
-            FastVecSub(extra, g_camera_l18_position, point);
-            vec_scale_to_length((char *)extra, (char *)extra, speed);
-            FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
+            FastVecSub(extra, g_camera_l18.pos, point);
+            vec_scale_to_length(extra, extra, speed);
+            FastVecAdd(velocity, velocity, extra);
             particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0.002f, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
@@ -307,10 +307,10 @@ void part_spawn_glow_flash(u8 *moby) {
     size = math_random_float_range(0.5f, 0.8f);
     moby_transform_joint_to_world(moby, 0, flash_pos);
     size = size * 0.5f;
-    FastVecSub(to_camera, g_camera_l18_position, flash_pos);
+    FastVecSub(to_camera, g_camera_l18.pos, flash_pos);
     to_camera[2] = 0.0f;
-    vec_scale_to_length((char *)to_camera, (char *)to_camera, 0.2f);
-    FastVecAdd((char *)flash_pos, (char *)flash_pos, (char *)to_camera);
+    vec_scale_to_length(to_camera, to_camera, 0.2f);
+    FastVecAdd(flash_pos, flash_pos, to_camera);
     gfx_draw_aimed_effect_packet(flash_pos, 0x807070, size, math_random_int_range(0x50, 0x60), math_random_angle(), 0x31, 2);
     gfx_draw_aimed_effect_packet(flash_pos, 0x802020, 0.56f, math_random_int_range(0x16, 0x32), math_random_angle(), 0xB, 2);
 }
@@ -328,7 +328,7 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
 
     *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
-    FastVecSub(direction, g_camera_l18_position, (float *)pos);
+    FastVecSub(direction, g_camera_l18.pos, pos);
     direction[2] = 0.0f;
     for (i = 0; i < count; i++) {
         size = math_random_float_range(0.5f, 2.0f);
@@ -338,7 +338,7 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
         angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
         speed = math_random_float_range(0.05f, 3.0f) * (1.0f / 60.0f);
-        vec_scale_to_length((char *)velocity, (char *)velocity, speed);
+        vec_scale_to_length(velocity, velocity, speed);
         velocity[2] = math_random_float_range(1.0f, 5.0f) * (1.0f / 60.0f);
         qcopy(point, pos);
         point[0] += math_random_signed_float_range(0.0f, 0.15f);
@@ -351,9 +351,9 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
             particle = part_spawn_ground_effect(point, 60, size * 0.035f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0.002f, 0);
         } else {
-            FastVecSub(extra, g_camera_l18_position, point);
-            vec_scale_to_length((char *)extra, (char *)extra, speed);
-            FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
+            FastVecSub(extra, g_camera_l18.pos, point);
+            vec_scale_to_length(extra, extra, speed);
+            FastVecAdd(velocity, velocity, extra);
             particle = part_spawn_ground_effect(point, 40, size * 0.15f, size, 0x7F800000, 0, sign, velocity, 0.002f, 0);
             if (particle)
                 particle->draw_range = FloatToInt(4.0f) + 0x70;
@@ -364,7 +364,6 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
     }
 }
 
-extern int g_color_effect_freed_flag;
 
 /* A spinning target: it turns slowly, flashes and loses health when hit, and plays a sound while it is being hit. */
 void spinning_target_update(Moby *obj) {
@@ -372,7 +371,7 @@ void spinning_target_update(Moby *obj) {
     u8 *hit_flash;
     float hit_damage;
 
-    if (g_color_effect_freed_flag != 0) return;
+    if (g_level_chunks_l18.current != 0) return;
     state = obj->pvars;
     switch (obj->state) {
     case 0:
@@ -463,7 +462,7 @@ void destructible_object_update(Moby *object)
         if (hit) {
             owner = hit->source;
             excluded = 0;
-            if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xf9e /* moby class 3998 */)) excluded = 1;
+            if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == MOBY_CLASS_FIREBALL)) excluded = 1;
             if (excluded) break;
             damage = moby_update_aim_target_strength(object, hit);
             object->hit_slot = MOBY_NO_HIT;
@@ -474,7 +473,7 @@ void destructible_object_update(Moby *object)
                 PlayMobySound(0, 0, object);
                 FastVecSub(direction, object->position, g_hero.motion.pos);
                 vec_transform_and_set_height(object, direction, direction, 0, 0.0f);
-                vec_scale_to_length((char *)direction, (char *)direction, PER_SEC(6));
+                vec_scale_to_length(direction, direction, PER_SEC(6));
                 part_spawn_masked_debris(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);
                 SetDeathBits(object, 0, 3);
                 DeleteMoby(object);

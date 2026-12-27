@@ -13,8 +13,7 @@ extern void value_set_entry_by_index_pal(s32 first, s32 second);
 extern u16 g_two_step_trigger_flag;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern u32 g_two_step_trigger_step[] __attribute__((sda));
-extern u8 *g_orbiting_effect_type_table;
+extern u32 g_scene_trigger_flag_l18[] __attribute__((sda));
 
 /* Watches the hero in two steps, first for one action and then for another, and then triggers an event with a sound. (PAL: 50 Hz timings) */
 void two_step_hero_trigger_update_pal(Moby *moby) {
@@ -31,7 +30,7 @@ void two_step_hero_trigger_update_pal(Moby *moby) {
     }
     if (g_two_step_trigger_flag == 0) {
         if (g_map_overlay_flag[0] != 0) {
-            if (FastDecTimer((s16 *)&state->timer) != 0)
+            if (FastDecTimer(&state->timer) != 0)
                 subtitle_request_voice_line_pal(0xA27, 0x7E);
         }
     }
@@ -41,9 +40,9 @@ void two_step_hero_trigger_update_pal(Moby *moby) {
     substate = state->substate;
     switch (substate) {
     case 0: {
-        u8 *block = &g_hero.motion;
+        HeroMotion *block = &g_hero.motion;
         if (IsPointInCuboid(block, state->cuboid_index_00) != 0) {
-            if (*(u32 *)(block + 0x221C) == 15)
+            if (*(u32 *)((u8 *)block + 0x221C) == 15)
                 state->substate = mode;
         }
         break;
@@ -57,7 +56,7 @@ void two_step_hero_trigger_update_pal(Moby *moby) {
                 g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = substate;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
-                g_two_step_trigger_step[0] = substate;
+                g_scene_trigger_flag_l18[0] = substate;
             }
         }
         break;

@@ -30,11 +30,11 @@ void platform_init_pal(char *moby) {
     vars->unk_08 = 3;
     vars->unk_10 = 0;
     moby_ref->flags &= ~MOBY_IS_TARGET;
-    moby_set_state((u8 *)moby_ref, 2, -1);
+    moby_set_state(moby_ref, 2, -1);
     euler_vec[1] = 0;
     *(float *)&euler_vec[1] = g_platform_rotation_speed_degrees * 0.0003490659f;
     euler_vec[0] = euler_vec[1];
-    euler_rotation_basis((char *)vars->local_rotation, (char *)euler_vec);
+    euler_rotation_basis(vars->local_rotation, euler_vec);
     spin_time = 180.0f / g_platform_rotation_speed_degrees;
     moby_ref->flags |= MOBY_OWN_MATRIX;
     g_snd_emitter_cooldown = PAL_FRAMES(spin_time * 60.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_units.h"
 #include "pvars/lift_arm.h"
 #include "structs/voice.h"
@@ -10,20 +11,10 @@
 #include "game/audio.h"
 
 extern s32 func_2AF870(u8 *);
-extern f32 g_hero_l13_height_limit __attribute__((sda));
-extern u32 g_object_table_base[] __attribute__((sda));
 extern u8 g_str_rising_platform_sound[];
-extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 *g_moby_slot_table __attribute__((sda));
-extern u8 *D_L13_001B291C_2;
 extern int g_current_map_index __attribute__((sda));
 extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
-extern u8 g_str_linked_door_msg_a[];
-extern u8 g_str_linked_door_msg_b[];
-extern u16 *g_door_list_table[];
-extern s32 g_level_l13_progress_stage __attribute__((sda));
-extern u8 g_game_flag_table[];
 extern s32 func_2AF870(u8 *);
 extern u8 g_str_rising_platform_sound[];
 

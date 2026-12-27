@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -25,7 +26,7 @@ struct LaunchState {
 /* Sets up a launched object: places it on a circle around its owner, starts its timer and plays the launch animation. */
 void moby_init_launched_object_pal(Moby *moby, struct LaunchState *launch, int animation, int flags, int frames, float angle)
 {
-    int effect;
+    TargetInfo *effect;
     int active;
     launch->direction[0] = FastCos(angle) * launch->radius;
     launch->direction[1] = FastSin(angle) * launch->radius;
@@ -42,7 +43,7 @@ void moby_init_launched_object_pal(Moby *moby, struct LaunchState *launch, int a
         launch->active = active;
     }
     effect = moby_get_target_info(moby);
-    if (effect && *(float *)effect == 0.0f) {
+    if (effect && effect->health == 0.0f) {
         launch->flags |= 0x20;
         moby->collision = 0;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/voice.h"
@@ -14,7 +15,7 @@
 extern u16 g_dobbo_timer_value __attribute__((sda));
 extern int g_dobbo_path_sound __attribute__((sda));
 extern char g_str_dobbo_path_debug[];
-extern int *g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 
 extern void dobbo_update_large_release_record(char *);
 extern void dobbo_restore_saved_height(char *);
@@ -33,7 +34,7 @@ void dobbo_path_enemy_update(Moby *obj)
 {
     DobboPathEnemyVars *vars = obj->pvars;
     int state, flags, index;
-    int *path;
+    LevelPath *path;
     float length;
     float away[4];
 
@@ -87,8 +88,8 @@ void dobbo_path_enemy_update(Moby *obj)
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 20);
         }
-        path = g_path_l09_table[vars->path];
-        length = IntToFloat(*path);
+        path = g_paths_l09[vars->path];
+        length = IntToFloat(path->count);
         vars->length += length / (vars->travel_time * 60.0f);
         if (length <= vars->length) {
             vars->length = length;

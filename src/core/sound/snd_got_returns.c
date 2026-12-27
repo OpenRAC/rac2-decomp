@@ -30,7 +30,7 @@ int snd_GotReturns(void) {
     if (sif_rpc_is_handle_valid(g_sound_rpc_client) != 0)
         return 0;
     p = g_snd_rpc_reply_ptr;
-    if (p[0] == 0xFFFFFFFFu && p[1 + g_snd_reply_count] == p[0]) {
+    if (p[0] == 0xFFFFFFFF && p[1 + g_snd_reply_count] == p[0]) {
         g_snd_rpc_reply_ptr = 0;
         return 1;
     }

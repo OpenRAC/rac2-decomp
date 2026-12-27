@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pvars/sway_path.h"
 #include "structs/moby.h"
@@ -10,8 +12,8 @@
 #include "game/collision.h"
 #include "game/audio.h"
 
-extern char *g_route_polygons[];
-extern char g_zero_l02_vector[] MACRO_ADDR, g_camera_l02_position[];
+extern LevelPath *g_paths_l02[];
+extern char g_zero_vector_l02[] MACRO_ADDR, g_camera_eye_l02[];
 extern void *group_find_entity_in_state(int);
 extern void actor_reset_pose_register_child(void *,void *);
 extern void sway_apply_wobble(char *),part_spawn_spark_bursts(char *,void *);
@@ -20,7 +22,7 @@ extern void part_spawn_masked_debris(char *, int, void *, float, float, float, f
 void sway_path_update(Moby *moby) {
     float old_pos[4] __attribute__((aligned(16))), scratch[4] __attribute__((aligned(16)));
     SwayPathVars *vars = moby->pvars;
-    char *path;
+    LevelPath *path;
     float x,y,z,t;
     void *spawned;
     if ((unsigned)(moby->state-2)<3) qcopy(&old_pos,moby->position);
@@ -30,16 +32,16 @@ void sway_path_update(Moby *moby) {
         if (!vars->info.max_health) { vars->info.max_health=40; vars->info.health=40.0f; }
         moby_set_state(moby,1,-1);
         vars->sound=-1;
-        path=g_route_polygons[vars->path_2];
-        vars->path=path;
-        inv=fast_vec_dist(path+0x10,path+0x20);
+        path=(char *)g_paths_l02[vars->path_2];
+        vars->path=(char *)path;
+        inv=fast_vec_dist(path->points,&path->points[1]);
         inv=1.0f/inv;
         vars->braking=inv*0.5f;
         vars->max_speed=inv*PER_SEC_SQ(5);
         vars->acceleration=inv*PER_SEC_SQ(10);
         vars->unk_160=inv;
         vars->path_speed=0;
-        qcopy(vars->path_position,((char *)vars->path)+0x10);
+        qcopy(vars->path_position,(vars->path)+0x10);
         moby->collision=0;
         moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
         break; }
@@ -98,8 +100,8 @@ void sway_path_update(Moby *moby) {
         if(moby->state<5){FastVecSub(&scratch,moby->position,&old_pos);part_spawn_spark_bursts(moby,&scratch);}
     }
     if(moby->state>=2){
-        void *hit_moby=moby_get_hit(moby,0x10000,0); x=moby_update_aim_target_strength(moby,hit_moby);
+        Impact *hit_moby=moby_get_hit(moby,0x10000,0); x=moby_update_aim_target_strength(moby,hit_moby);
         ApproachValue(&vars->info.health,0.0f,x); moby->hit_slot=MOBY_NO_HIT;
-        if(vars->info.health==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris(moby, 0x7f7, g_zero_l02_vector, 5.0f, 10.0f, 5.0f, 10.0f, 255);FastVecSub(&scratch,g_camera_l02_position,moby->position);vec_scale_to_length(&scratch,&scratch,1.0f);part_spawn_blast_effect_moby(moby,moby->position,&scratch,0.0f);DeleteMoby(moby);}
+        if(vars->info.health==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris(moby, 0x7f7, g_zero_vector_l02, 5.0f, 10.0f, 5.0f, 10.0f, 255);FastVecSub(&scratch,g_camera_eye_l02,moby->position);vec_scale_to_length(&scratch,&scratch,1.0f);part_spawn_blast_effect_moby(moby,moby->position,&scratch,0.0f);DeleteMoby(moby);}
     }
 }

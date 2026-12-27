@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -35,8 +37,8 @@ typedef struct DrawEmitterParticlesVars {
  * otherwise. Last it draws the emitter's own six-face box. Its $gp tables need -G8,
  * so it has a unit of its own instead of its place in hero_start_turn_sway_anim.c. */
 
-extern char *g_linked_record_table;
-extern char g_camera_l04_position[];
+extern Cuboid *g_cuboids_l04;
+extern CameraSystem g_camera_l04;
 extern Vec4 g_particle_positions[];
 extern float g_particle_speeds[],g_particle_sizes[];
 extern u8 g_particle_mirror_flags[],g_particle_sprite_flags[];
@@ -71,7 +73,7 @@ void DrawEmitterParticles(Moby *moby) {
         u32 colors[4]; struct { float u,v; } uv[4]; u64 giftag[4];
     } packet;
     DrawEmitterParticlesVars *pvars=moby->pvars;
-    char *emitter_matrix=g_linked_record_table+pvars->unk_04*128;
+    Cuboid *emitter_matrix=&g_cuboids_l04[pvars->unk_04];
     u32 alpha=(u32)pvars->alpha<<24;
     u32 rgb=(pvars->rgb<<16)|(pvars->unk_5E<<8)|pvars->unk_5D;
     int end=pvars->unk_00+pvars->unk_02+pvars->unk_40;
@@ -81,7 +83,7 @@ void DrawEmitterParticles(Moby *moby) {
     qcopy(&position,moby->position);
     up.q=0;
     position.f[3]=1.0f; up.f[2]=1.0f;
-    FastVecSub(basis,g_camera_l04_position,&position);
+    FastVecSub(basis,g_camera_l04.pos,&position);
     vec_scale_to_length(basis,basis,1.0f);
     FastVecCross(&basis[1],basis,&up);
     vec_scale_to_length(&basis[1],&basis[1],1.0f);
@@ -96,7 +98,7 @@ void DrawEmitterParticles(Moby *moby) {
         qcopy(&mirrored_basis[3],&basis[3]);
     } while (0);
     packet.giftag[1]=GetEffectTextureDescriptor(pvars->unk_54+0x3F);
-    packet.giftag[2]=0xFF9000000260ULL; packet.giftag[3]=0x8000000048ULL;
+    packet.giftag[2]=GS_TEX1_SMOOTH; packet.giftag[3]=GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.giftag[0]=0;
     VU1_addGSregister(GS_REG_FBA, 0); VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     for(i=pvars->unk_00;i<end;i++) {
@@ -109,7 +111,7 @@ void DrawEmitterParticles(Moby *moby) {
         transform_vector(&transform[3],&g_particle_positions[i],emitter_matrix);
         scale_y=g_particle_speeds[i]; scale_z=g_particle_sizes[i];
         if(g_particle_sprite_flags[i]) {
-            packet.giftag[3]=0x8000000044ULL;
+            packet.giftag[3]=GS_BLEND_MIX | GS_BLEND_FIXED(128);
             for(j=2;j<4;j++) {
                 for(k=0;k<4;k++) {
                     vertex=&packet.vertices[k];
@@ -138,7 +140,7 @@ void DrawEmitterParticles(Moby *moby) {
                 if(FastDecTimer(&g_particle_delay_timers[i])) g_particle_fade_out_timers[i]=g_particle_delay_reload;
                 opacity=g_particle_base_opacity;
             }
-            packet.giftag[3]=0x8000000048ULL;
+            packet.giftag[3]=GS_BLEND_ADD | GS_BLEND_FIXED(128);
             opacity=(u32)opacity<<24;
             for(k=0;k<4;k++) {
                 vertex=&packet.vertices[k];
@@ -155,8 +157,8 @@ void DrawEmitterParticles(Moby *moby) {
         }
     }
     packet.giftag[1]=GetEffectTextureDescriptor(pvars->unk_58+0x3F);
-    packet.giftag[3]=0x8000000044ULL;
-    qcopy(&basis[3],emitter_matrix+0x30);
+    packet.giftag[3]=GS_BLEND_MIX | GS_BLEND_FIXED(128);
+    qcopy(&basis[3],emitter_matrix->position);
     basis[3].f[2]-=pvars->unk_50;
     if(!pvars->unk_42) {
         for(j=0;j<6;j++) {

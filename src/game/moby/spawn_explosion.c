@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
@@ -10,7 +11,7 @@
 
 extern void EmitExplosionParticles(char *, void *, void *, float);
 /* The camera: its position at 0x140 and the shake fields part_emit_blast_and_shake also sets. */
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 
 typedef struct {
     short time, duration, visible, pad6;
@@ -32,7 +33,7 @@ char *SpawnExplosion(Vec4A *position, int shake_camera, int puff_count, int puff
     Moby *moby;
     EffectState *pvars;
     float angle;
-    moby=CreateMoby(0x13A0 /* moby class 5024 */);
+    moby=CreateMoby(MOBY_CLASS_FOLLOW_TARGET);
     if (moby) {
         moby->update_dist=255;
         moby->state=0;
@@ -40,7 +41,7 @@ char *SpawnExplosion(Vec4A *position, int shake_camera, int puff_count, int puff
         pvars=moby->pvars;
         qcopy(moby->position,position);
         moby->position[3]=1.0f;
-        FastVecSub(&delta,(Vec4A *)g_active_camera.pos,moby->position);
+        FastVecSub(&delta,(Vec4A *)g_camera.pos,moby->position);
         vec_scale_to_length(&delta,&delta,1.0f);
         gravity_get_up_direction(moby->position,(char *)&radial,1);
         qcopy(moby->rot_rows,&delta);
@@ -69,15 +70,15 @@ char *SpawnExplosion(Vec4A *position, int shake_camera, int puff_count, int puff
         if (fast_bsphere_check(&sphere,128.0f)==1) {
             pvars->visible=10;
             pvars->fade=0.1f;
-            if (fast_vec_dist(position,(Vec4A *)g_active_camera.pos)<48.0f && shake_camera) {
-                g_active_camera.shake[0].frames_max=0;
-                g_active_camera.shake[0].frames=40;
-                g_active_camera.shake[0].amplitude=0.075f;
+            if (fast_vec_dist(position,(Vec4A *)g_camera.pos)<48.0f && shake_camera) {
+                g_camera.shake[0].frames_max=0;
+                g_camera.shake[0].frames=40;
+                g_camera.shake[0].amplitude=0.075f;
             }
             if (pvars->orient) {
-                FastVecSub(&direction,moby->position,(Vec4A *)g_active_camera.pos);
+                FastVecSub(&direction,moby->position,(Vec4A *)g_camera.pos);
                 vec_scale_to_length(&direction,&direction,1.0f);
-                angle=(PI / 2)-FastArcSin(FastVecDot(&direction,(Vec4A *)g_active_camera.matrix[0]));
+                angle=(PI / 2)-FastArcSin(FastVecDot(&direction,(Vec4A *)g_camera.matrix[0]));
                 if (angle<DEG(26)) pvars->orient=1;
                 else pvars->orient=0;
             }

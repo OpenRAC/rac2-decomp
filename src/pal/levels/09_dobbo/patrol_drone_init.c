@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -14,7 +15,7 @@ extern int track_count_entries(unsigned char *);
 extern void DeleteMoby(unsigned char *);
 extern void path_measure_start_followers(unsigned char *);
 extern unsigned char *g_patrol_drone_sound_primary __attribute__((sda));
-extern unsigned char *g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 
 /* Initializes the record channels and selects its initial track state. */
 void patrol_drone_init_pal(Moby *obj) {
@@ -35,10 +36,10 @@ void patrol_drone_init_pal(Moby *obj) {
   s->info.look_range=FloatToInt(17.0f); s->info.look_height=FloatToInt(6.0f);
   s->entry_count=track_count_entries(obj);
  } else {
-  if (s->start_path==-1 || !*(int *)g_path_l09_table[s->start_path] || s->path==-1 || !*(int *)g_path_l09_table[s->path]) {DeleteMoby(obj);return;}
+  if (s->start_path==-1 || !g_paths_l09[s->start_path]->count || s->path==-1 || !g_paths_l09[s->path]->count) {DeleteMoby(obj);return;}
   s->info.weight=3;
-  qcopy_nc(obj->position,g_path_l09_table[s->start_path]+0x10);
-  qcopy_nc(s->point,g_path_l09_table[s->path]+0x10);
+  qcopy_nc(obj->position,(unsigned char *)g_paths_l09[s->start_path]->points);
+  qcopy_nc(s->point,(unsigned char *)g_paths_l09[s->path]->points);
   path_measure_start_followers(obj);
   s->is_new=1; s->start_distance=-1.0f;
   s->wobble=s->wobble_y=s->wobble_z=

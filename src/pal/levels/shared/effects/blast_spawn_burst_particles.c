@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@
 #include "globals/blast_burst_colors_a.h"
 #include "globals/blast_burst_light.h"
 
-extern Vec4 g_camera_l00_position __attribute__((nosda));
+extern CameraSystem g_camera_l00 __attribute__((nosda));
 extern BlastBurstColorsA g_blast_burst_colors_a __attribute__((nosda));
 extern BlastBurstColorsA g_blast_burst_colors_b __attribute__((nosda));
 extern BlastBurstLight g_blast_burst_light __attribute__((nosda));
@@ -31,7 +32,7 @@ void blast_spawn_burst_particles_pal(char *object, Vec4 *position) {
     unsigned int *pa, *pb;
     rate = PAL_SPEED(PER_SEC(1));
     base = object + 0xC0;
-    FastVecSub(&delta, &g_camera_l00_position, position);
+    FastVecSub(&delta, g_camera_l00.pos, position);
     distance = FastVecLength(&delta);
     random.q = 0;
     random.f[0] = math_random_float_range(-1.0f, 1.0f);

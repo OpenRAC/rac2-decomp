@@ -1,8 +1,10 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/keyed_object.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 
@@ -42,10 +44,10 @@ void keyed_object_place(Moby *owner, VecQuad *position, s32 is_alternate) {
     VecQuad dir;
     VecQuad facing;
     Moby *obj;
-    u8 *payload;
+    KeyedObjectVars *payload;
     u8 *found;
     u8 *target;
-    u8 *hero;
+    Moby *hero;
     float dot;
     float dist;
 
@@ -66,52 +68,52 @@ void keyed_object_place(Moby *owner, VecQuad *position, s32 is_alternate) {
         }
         obj = found;
         payload = obj->pvars;
-        if (obj->oclass != 0x5F3 /* moby class 1523 */) {
+        if (obj->oclass != MOBY_CLASS_CHARGED_SHOT) {
             return;
         }
         if (g_hero_flag_a != 0) {
             target = g_charged_shot_target_moby;
             if (target == 0) {
-                *(s32 *)(payload + 0x48) = 0;
+                payload->unk_48 = 0;
             } else if ((hero = (u8 *)(u32)g_hero.moby) == 0) {
-                *(s32 *)(payload + 0x48) = 0;
+                payload->unk_48 = 0;
             } else {
                 if (is_alternate != 0) {
-                    *(u8 **)(payload + 0x44) = target;
+                    *(u8 **)(&payload->target) = target;
                 } else {
-                    *(u8 **)(payload + 0x44) = hero;
+                    *(u8 **)(&payload->target) = (unsigned char *)hero;
                 }
                 if (is_alternate != 0) {
-                    FastVecScale(&dir, *(u8 **)(payload + 0x44) + 0xE0, 4.0f);
-                    FastVecAdd(&dir, &dir, *(u8 **)(payload + 0x44) + 0x10);
+                    FastVecScale(&dir, *(u8 **)(&payload->target) + 0xE0, 4.0f);
+                    FastVecAdd(&dir, &dir, *(u8 **)(&payload->target) + 0x10);
                 } else {
-                    qcopy(&dir, *(u8 **)(payload + 0x44) + 0x10);
+                    qcopy(&dir, *(u8 **)(&payload->target) + 0x10);
                     arena_push_point_out(&dir, 2.2f);
                 }
-                FastVecSub(payload + 0x50, &dir, owner->position);
-                vec_scale_to_length(payload + 0x50, payload + 0x50, 1.0f);
+                FastVecSub(payload->direction, &dir, owner->position);
+                vec_scale_to_length(payload->direction, payload->direction, 1.0f);
                 qcopy(&facing, owner->rot_rows);
                 vec_scale_to_length(&facing, &facing, 1.0f);
-                dot = FastVecDot(payload + 0x50, &facing);
+                dot = FastVecDot(payload->direction, &facing);
                 if (is_alternate != 0) {
                     dist = fast_vec_dist(target + 0x10, g_hero.motion.pos);
                     if (dot < g_keyed_object_dot_limit) {
-                        *(s32 *)(payload + 0x44) = 0;
+                        payload->target = 0;
                     } else if (g_keyed_object_dist_limit < dist) {
-                        *(s32 *)(payload + 0x44) = 0;
+                        payload->target = 0;
                     } else {
-                        *(s16 *)(payload + 0x42) = 1;
+                        payload->active = 1;
                     }
                 } else {
-                    *(s32 *)(payload + 0x44) = 0;
+                    payload->target = 0;
                 }
-                *(s32 *)(payload + 0x48) = 0;
+                payload->unk_48 = 0;
             }
         }
-        *(s16 *)(payload + 0x40) = is_alternate;
+        payload->is_alternate = is_alternate;
     }
     obj = (u8 *)*slot;
     *(VecQuad *)obj->position = *pos;
     payload = obj->pvars;
-    *(s16 *)(payload + 0x2E) = 1;
+    payload->placed = 1;
 }

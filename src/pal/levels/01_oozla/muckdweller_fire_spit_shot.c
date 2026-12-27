@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/muckdweller.h"
 #include "vector_math.h"
@@ -37,7 +39,7 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
     vec_scale_to_length(offset, moby->rot_rows[2], 0.3f);
     FastVecAdd(pos, pos, offset);
 
-    if (state->aim.moby->oclass == 0xB1A) {
+    if (state->aim.moby->oclass == MOBY_CLASS_BURSTING_POD) {
         coll_sweep_from_object(moby, pos, 1.0f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
         return;
     }
@@ -61,7 +63,7 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
     {
         s32 i, variant, life, size, duration;
         u32 color1, color2;
-        u8 *spawned;
+        Particle *spawned;
 
         velocity[3] = 0.2f;
         acceleration[3] = 1.0f;
@@ -89,14 +91,14 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
                                     life, size, duration, -1);
             if (spawned) {
                 if (!state->particle) state->particle = spawned;
-                if (variant) spawned[3] = 0x48;
+                if (variant) spawned->blend = 0x48;
             }
         }
     }
     {
         s32 i, variant, life, size, duration;
         u32 color1, color2;
-        u8 *spawned = 0;
+        Particle *spawned = 0;
 
         velocity[3] = 0.05f;
         acceleration[3] = 0.09f;
@@ -123,7 +125,7 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
             duration = FloatToInt((math_random_float_range(100.0f, PAL_SPEED(100.0f)) * 5.0f + 2.0f) * PER_SEC(10));
             spawned = part_spawn_trail(particle_pos, velocity, acceleration, color1, color2,
                                     life, size, duration, -1);
-            if (spawned && variant) spawned[3] = 0x48;
+            if (spawned && variant) spawned->blend = 0x48;
         }
     }
 }

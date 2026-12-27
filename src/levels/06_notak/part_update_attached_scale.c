@@ -16,6 +16,6 @@ void part_update_attached_scale(unsigned char *object, unsigned int index,
         node->scale.f[1] = value;
         node->scale.f[2] = value;
     } else if (node->attached != 0) {
-        moby_detach_manipulator((char *)object, (char *)node);
+        moby_detach_manipulator(object, node);
     }
 }

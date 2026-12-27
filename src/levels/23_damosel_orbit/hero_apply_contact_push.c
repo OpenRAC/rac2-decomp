@@ -1,6 +1,7 @@
 /* Contact response (the level-23 copy of hero_handle_contact_hit's routine): pushes the hero along the contact direction. */
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -92,7 +93,7 @@ s32 hero_l23_apply_contact_push(s32 apply_push) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other = g_hero.damage_source_moby;
-        if (other != 0 && (other->oclass == 0x4EB /* moby class 1259 */ || other->oclass == 0x558 /* moby class 1368 */)) {
+        if (other != 0 && (other->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || other->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             hero_l22_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
@@ -137,7 +138,7 @@ s32 hero_l23_apply_contact_push(s32 apply_push) {
         break;
     case HERO_AS_GIANT_CLANK:
         if ((e->flags & 4) || g_hero.vehicle_hud_time <= 0) {
-            if (e->source != 0 && e->source->oclass == 0x11DF /* moby class 4575 */) {
+            if (e->source != 0 && e->source->oclass == MOBY_CLASS_SLOT_EFFECT) {
                 hero_l22_set_move_state(0x5A, 1);
             } else {
                 hero_l22_set_move_state(HERO_STATE_GIANT_CLANK_HURT, 1);

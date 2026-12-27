@@ -8,7 +8,7 @@
 #include "game/math.h"
 
 
-extern int g_frame_l03_counter;
+extern int g_level_frame_count_l03;
 extern void *part_spawn_object_following_effect(float *, u8 *, int, float, int, int, float, int, int, int);
 extern void joint_turn_set_cheat_scale(void *, float *, int, int, float);
 
@@ -24,7 +24,7 @@ void sweeper_bot_update_warning_light(Moby *entity)
     FastDecTimer((short *)(&state->timer_2D2));
     timer = entity->state_time;
     if (timer <= 0xFFFE) entity->state_time = timer + 1;
-    if (!entity->in_view && g_frame_l03_counter >= 2) return;
+    if (!entity->in_view && g_level_frame_count_l03 >= 2) return;
 
     switch (entity->behavior) {
     case 2:
@@ -40,7 +40,7 @@ void sweeper_bot_update_warning_light(Moby *entity)
         state->phase = FastAddRotations(state->phase, DEG_PER_SEC(230));
         break;
     }
-    if (g_frame_l03_counter < 2) entity->glow_color = colour;
+    if (g_level_frame_count_l03 < 2) entity->glow_color = colour;
     else entity->glow_color = FastTweenColor(entity->glow_color, colour, 0.2f);
 
     if (entity && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {

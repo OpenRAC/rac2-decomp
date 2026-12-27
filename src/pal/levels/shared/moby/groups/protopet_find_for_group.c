@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -10,12 +11,6 @@
 #include "structs/hero.h"
 typedef unsigned char BatchA_A18_u8;
 typedef int BatchA_A18_s32;
-extern BatchA_A18_s32 ref_L18_002E4090_00(BatchA_A18_s32 a0, BatchA_A18_s32 a1);
-extern BatchA_A18_s32 g_path_pointer_table[];
-extern BatchA_A18_s32 g_path_pointer_table[];
-extern BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *s);
-extern BatchA_A18_s32 path_apply_entry_to_moby(BatchA_A18_u8 *a0, BatchA_A18_s32 a1,
-                                        BatchA_A18_s32 a2, BatchA_A18_s32 a3);
 
 /* runs the 0x1E gate and, when it clears, the record query into a local buffer;
    answers whether the query found anything */

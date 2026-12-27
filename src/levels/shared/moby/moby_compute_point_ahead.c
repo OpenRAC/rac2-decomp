@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "pvars/bot.h"
@@ -9,14 +10,13 @@
 #include "game/render.h"
 
 /* Big level-side array: keep the absolute materialisation (`lui+addiu`), never $gp. */
-extern unsigned char g_hero_l03[] __attribute__((nosda));
 
 extern float g_point_ahead_distance __attribute__((sda));
 
-extern int g_frame_l03_counter;
+extern int g_level_frame_count_l03;
 extern int g_frame_moby_id_frame;
-extern int g_frame_moby_id_count;
-extern int g_moby_frame_id_list[] __attribute__((nosda));
+extern int g_aim_target_count_l03;
+extern int g_weapon_target_candidates_2_l03[] __attribute__((nosda));
 
 /* Finds a point in front of an object: its facing direction scaled by a level constant, added to its position. */
 void moby_compute_point_ahead(unsigned char *object, unsigned char *outPoint) {
@@ -27,7 +27,7 @@ void moby_compute_point_ahead(unsigned char *object, unsigned char *outPoint) {
     FastVecAdd(point, point, self->position);
 }
 
-extern int g_random_vector_frame __attribute__((sda));
+extern int g_random_vector_frame_l03 __attribute__((sda));
 
 extern float g_random_vector_table[] __attribute__((nosda));
 
@@ -36,7 +36,7 @@ void math_refresh_random_vector_table(void) {
     float *vectors;
     int i;
 
-    if (g_random_vector_frame >= g_frame_l03_counter)
+    if (g_random_vector_frame_l03 >= g_level_frame_count_l03)
         return;
     vectors = g_random_vector_table;
     for (i = 15; i >= 0; i--) {
@@ -46,18 +46,18 @@ void math_refresh_random_vector_table(void) {
         vectors[3] = 1.0f;
         vectors += 4;
     }
-    g_random_vector_frame = g_frame_l03_counter;
+    g_random_vector_frame_l03 = g_level_frame_count_l03;
 }
 
 /* Remembers an id in a list of up to 32 entries. The list starts over when the frame number changes. */
 void moby_add_id_to_frame_list(int value) {
-    if (g_frame_l03_counter != g_frame_moby_id_frame) {
-        g_frame_moby_id_frame = g_frame_l03_counter;
-        g_frame_moby_id_count = 0;
+    if (g_level_frame_count_l03 != g_frame_moby_id_frame) {
+        g_frame_moby_id_frame = g_level_frame_count_l03;
+        g_aim_target_count_l03 = 0;
     }
-    if (g_frame_moby_id_count < 0x20) {
-        g_moby_frame_id_list[g_frame_moby_id_count] = value;
-        g_frame_moby_id_count = g_frame_moby_id_count + 1;
+    if (g_aim_target_count_l03 < 0x20) {
+        g_weapon_target_candidates_2_l03[g_aim_target_count_l03] = value;
+        g_aim_target_count_l03 = g_aim_target_count_l03 + 1;
     }
 }
 
@@ -77,7 +77,7 @@ void moby_aim_body_toward_point(Moby *object, void *target) {
     float yaw;
     BotVars *vars;
 
-    if (object->oclass == 0x93C /* moby class 2364 */) {
+    if (object->oclass == MOBY_CLASS_BOT) {
         if (object->next_seq == 1)
             return;
     }
@@ -92,13 +92,13 @@ void moby_aim_body_toward_point(Moby *object, void *target) {
     case MOBY_CLASS_GADGEBOT:
         toTarget.z -= g_aim_height_offset_a;
         break;
-    case 0x93C /* moby class 2364 */:
+    case MOBY_CLASS_BOT:
         toTarget.z -= g_aim_height_offset_b;
         break;
     case MOBY_CLASS_BRIDGEBOT:
         toTarget.z -= g_aim_height_offset_c;
         break;
-    case 0xA59 /* moby class 2649 */:
+    case MOBY_CLASS_BOT_2:
         toTarget.z -= g_aim_height_offset_d;
         break;
     }
@@ -126,11 +126,11 @@ void moby_aim_body_toward_point(Moby *object, void *target) {
 
 /* The group count is read through $gp here; the group table is absolute and the entity base is
    the bare `lui`/`lw` pair (`sda` sized over 8 bytes in a -G8 unit). */
-extern int g_object_group_count __attribute__((sda));
+extern int g_moby_group_count_l03 __attribute__((sda));
 
-extern unsigned char *g_moby_record_base[3] __attribute__((sda));
+extern unsigned char *g_moby_pool_start_l03[3] __attribute__((sda));
 
-extern unsigned short *g_entity_id_lists[];
+extern unsigned short *g_moby_group_lists_l03[];
 
 /* Walks the entities of the object's group (the others of its team at +0x95, not in state 0xFE or
    0xFD), puts each one's offset from the object into the frame that faces the point a1, and
@@ -150,11 +150,11 @@ int moby_count_teammates_by_side(Moby *object, float *point) {
     angles[2] = fast_arc_tan(point[0] - object->position[0], point[1] - object->position[1]);
     euler_to_matrix(frame, angles);
     matrix_from_basis_rows(frame, frame);
-    for (entryList = g_entity_id_lists[object->group];
-         object->group != 0xFF && object->group <= g_object_group_count && entryList != 0 &&
-         ((entryList != 0 && (short)entryList[-1] >= 0) || entryList == g_entity_id_lists[object->group]);
+    for (entryList = g_moby_group_lists_l03[object->group];
+         object->group != 0xFF && object->group <= g_moby_group_count_l03 && entryList != 0 &&
+         ((entryList != 0 && (short)entryList[-1] >= 0) || entryList == g_moby_group_lists_l03[object->group]);
          entryList++) {
-        other = g_moby_record_base[0] + ((*entryList & 0x7FFF) << 8);
+        other = g_moby_pool_start_l03[0] + ((*entryList & 0x7FFF) << 8);
         if (other == 0)
             break;
         if (other->state == MOBY_FREE)
@@ -324,8 +324,8 @@ void moby_turn_toward_move_direction(Moby *object) {
     ref_L03_003C4240_02((void *)vars->route, object->position, &vars->route_start);
     target = (void *)vars->move.wall_moby;
     if (target != 0) {
-        if (target->oclass == MOBY_CLASS_BRIDGEBOT || target->oclass == 0x93C /* moby class 2364 */ ||
+        if (target->oclass == MOBY_CLASS_BRIDGEBOT || target->oclass == MOBY_CLASS_BOT ||
             target->oclass == MOBY_CLASS_GADGEBOT)
-            ref_L03_003C4240_03((void *)vars->move.wall_moby, object->position);
+            ref_L03_003C4240_03(vars->move.wall_moby, object->position);
     }
 }

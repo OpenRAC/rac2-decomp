@@ -1,13 +1,14 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/render.h"
 
 #include "structs/moby.h"
-extern int g_cutscene_l07_active_flag __attribute__((nosda));
-extern unsigned short **g_group_l07_id_lists;
-extern unsigned char *g_matrix_l07_record_table;
+extern LevelChunks g_level_chunks_l07 __attribute__((nosda));
+extern unsigned short **g_instance_groups_l07;
+extern unsigned char *g_tie_matrix_table_l07;
 extern float g_group_rotation_speeds[] SDATA(D_L07_001AEBF8);
 typedef struct {
     int groups[3];
@@ -35,7 +36,7 @@ void rotating_transform_groups_update_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (g_cutscene_l07_active_flag != 0)
+        if (g_level_chunks_l07.current != 0)
             return;
         for (i = 0; i < 3; i++) {
             if (state->groups[i] == -1) {
@@ -46,10 +47,10 @@ void rotating_transform_groups_update_pal(Moby *moby)
             angle = FastAddRotations(state->angles[i], g_group_rotation_speeds[i] * 0.0003490659f);
             state->angles[i] = angle;
             rot_euler[2] = angle;
-            for (id_ptr = g_group_l07_id_lists[state->groups[i]];
-                 id_ptr != 0 && ((short)id_ptr[-1] >= 0 || id_ptr == g_group_l07_id_lists[state->groups[i]]);
+            for (id_ptr = g_instance_groups_l07[state->groups[i]];
+                 id_ptr != 0 && ((short)id_ptr[-1] >= 0 || id_ptr == g_instance_groups_l07[state->groups[i]]);
                  id_ptr++) {
-                record = g_matrix_l07_record_table + ((*id_ptr & 0x7FFF) << 6);
+                record = g_tie_matrix_table_l07 + ((*id_ptr & 0x7FFF) << 6);
                 if (record == 0)
                     break;
                 saved = saved_pos;

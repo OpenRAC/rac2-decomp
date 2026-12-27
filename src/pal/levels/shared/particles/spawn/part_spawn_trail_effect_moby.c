@@ -1,6 +1,7 @@
 /* part_spawn_trail_effect_moby_pal, the PAL copy of part_spawn_trail_effect_moby: the same C with the 270-frame count
    becomes 225. */
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/projectile3.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -22,16 +23,16 @@ char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, Vec
                         unsigned char count_max, unsigned char interval, float damage, float unk_param, float approach_rate) {
     Moby *moby;
     Projectile3Vars *vars;
-    SpawnHeader *header;
+    Moby *header;
 
-    moby = CreateMoby(0xB5A);
+    moby = CreateMoby(MOBY_CLASS_PROJECTILE_2);
     if (moby != 0) {
         qcopy(moby->position, position);
-        header = (SpawnHeader *)moby;
-        header->rate = 0.015f;
-        header->kind = 0xFF;
-        header->flags = 0xFF;
-        header->mode = 0;
+        header = moby;
+        header->scale = 0.015f;
+        header->draw_dist = 0xFF;
+        header->update_dist = 0xFF;
+        header->state = 0;
         vars = moby->pvars;
         qcopy(vars, velocity);
         qcopy(vars->trail_points, target);

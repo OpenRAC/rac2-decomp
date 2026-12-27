@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -20,7 +21,7 @@ extern Vec4 g_sound_slot_origins[16][4];
 extern Vec4 g_sound_slot_positions[16];
 extern Vec4 g_sound_slot_target_positions[16];
 extern Vec4 g_beam_strip_buffers[][6];
-extern char g_default_particle_vec[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l09 MACRO_ADDR;
 
 /* Updates one beam link slot: moves its two end points, draws its glow effect and fades it in and out. */
 void UpdateBeamLinkStrips_pal(void *object, int slot)
@@ -28,7 +29,8 @@ void UpdateBeamLinkStrips_pal(void *object, int slot)
     Vec4 delta, origin, direction, pos;
     float length, step;
     int i, alpha, first, second;
-    char *effect, *payload;
+    Particle *effect;
+    char *payload;
     if (!level_is_resident_flag_clear()) return;
     alpha = g_sound_slot_ptrs[slot][0][0x23];
     FastVecSub(delta.f, g_sound_slot_positions[slot].f, g_sound_slot_origins[slot][0].f);
@@ -84,11 +86,11 @@ void UpdateBeamLinkStrips_pal(void *object, int slot)
         if (math_random_int_below(3)) continue;
         qcopy(&pos, g_sound_slot_ptrs[slot][first] + 0x10);
         vec_add_random_offset(&pos, 0.1f);
-        effect = part_spawn_short_lived_pal(&pos, g_default_particle_vec, alpha * 127 / 100, g_sound_slot_ptrs[slot][first]);
+        effect = part_spawn_short_lived_pal(&pos, &g_zero_vector_l09, alpha * 127 / 100, g_sound_slot_ptrs[slot][first]);
         if (effect) {
-            payload = effect + 0x20;
-            *(float *)(effect + 0xC) = 120000;
-            *(short *)(effect + 0xA) = 3;
+            payload = effect->data;
+            effect->size = 120000;
+            effect->timer = 3;
             *(float *)(payload + 0x10) = 1.0f / IntToFloat(3);
             *(int *)(payload + 0x18) = 0x7F7F7F;
             if (g_beam_slot_flag[slot] == 1) *(short *)(payload + 0x16) = 1;

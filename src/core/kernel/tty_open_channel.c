@@ -2,7 +2,7 @@
 #include "structs.h"
 #include "game/gameplay.h"
 
-extern u8 r1_D_00154B80[];
+extern u8 tty_send_packet[];
 
 struct TtyInitState {
     s32 unk0;
@@ -23,37 +23,36 @@ struct TtyMmio {
     u32 unk8;
 };
 
-extern struct TtyInitState r1_D_00154B50;
+extern struct TtyInitState tty_info;
 
-extern u8 r1_D_00154CC0[];
+extern u8 tty_receive_packet[];
 
 
-extern s32 r1_func_00119868_tty(int) __asm__("func_0011BAC8");
 
-extern s32 r1_func_00119718();
+extern s32 deci2_open_channel();
 
 extern void tty_handle_deci2_event();
 
 /* rac1-decomp src/core/00119868.c: func_00119CC8 */
 /* Opens the TTY DECI2 endpoint and initializes its uncached packet headers. */
 s32 tty_open_channel(void) {
-    struct TtyInitState *state = &r1_D_00154B50;
+    struct TtyInitState *state = &tty_info;
     struct TtyMmio *tx_block;
     struct TtyMmio *rx_block;
     u32 mask;
     s32 baud;
     s32 cmd;
 
-    r1_func_00118D80(0);
-    *(volatile s32 *)&state->unk0 = r1_func_00119718(0x210, state, &tty_handle_deci2_event);
+    FlushCache(0);
+    *(volatile s32 *)&state->unk0 = deci2_open_channel(0x210, state, &tty_handle_deci2_event);
     if (state->unk0 < 0) {
         return 0;
     }
     state->unkC = 0;
     mask = 0x20000000;
-    rx_block = (struct TtyMmio *)((u32)r1_D_00154CC0 | mask);
+    rx_block = (struct TtyMmio *)((u32)tty_receive_packet | mask);
     state->unk4 = 0;
-    tx_block = (struct TtyMmio *)((u32)r1_D_00154B80 | mask);
+    tx_block = (struct TtyMmio *)((u32)tty_send_packet | mask);
     state->unk8 = 0;
     state->unk14 = (s32)rx_block;
     state->unk10 = (s32)tx_block;
@@ -64,6 +63,6 @@ s32 tty_open_channel(void) {
     tx_block->unk6 = cmd;
     tx_block->unk7 = 0x48;
     tx_block->unk8 = 0;
-    state->unk18 = r1_func_00119868_tty(0x100);
+    state->unk18 = tty_ring_init(0x100);
     return 1;
 }

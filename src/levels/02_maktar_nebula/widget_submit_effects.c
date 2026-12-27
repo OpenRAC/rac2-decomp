@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/level_chunks.h"
+#include "moby_classes.h"
 #include "pvars/effect_spawner2724.h"
 #include "pvars/slot.h"
 #include "pvars/trigger2647.h"
@@ -56,11 +59,11 @@ void boss_rebuild_joint_widgets(char *moby) {
 
 /* The entity array's base: `sda` with a size over 8 bytes gives the bare-symbol load, which the
    assembler expands to retail's one-register `lui`/`lw` pair instead of a $gp access. */
-extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
+extern unsigned char *g_moby_pool_start_l02[3] __attribute__((sda));
 
-extern int g_group_max_index __attribute__((sda));
+extern int g_moby_group_count_l02 __attribute__((sda));
 
-extern unsigned short *g_entity_group_lists[];
+extern unsigned short *g_moby_group_lists_l02[];
 
 /* For each entity of the object's group that has class 0xAB0, sets its state byte (+0x20) from
    the first word of its private data: 1 gives 6, 2 gives 7, anything else 3. */
@@ -70,13 +73,13 @@ void group_set_moby_states_from_mode(Moby *moby) {
 
     if (moby->group == 0xFF)
         return;
-    groupEntry = g_entity_group_lists[moby->group];
-    while (moby->group != 0xFF && moby->group <= g_group_max_index && groupEntry != 0 &&
-           ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby->group])) {
-        entity = g_moby_l02_pool[0] + ((*groupEntry & 0x7FFF) << 8);
+    groupEntry = g_moby_group_lists_l02[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_moby_group_count_l02 && groupEntry != 0 &&
+           ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l02[moby->group])) {
+        entity = g_moby_pool_start_l02[0] + ((*groupEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity->oclass == 0xAB0 /* moby class 2736 */) {
+        if (entity->oclass == MOBY_CLASS_SWING_PLATFORM) {
             int kind = *((int *)entity->pvars);
 
             entity->state = (kind == 1) ? 6 : ((kind == 2) ? 7 : 3);
@@ -93,25 +96,25 @@ int group_are_mobys_settled(Moby *moby) {
 
     if (moby->group == 0xFF)
         return 1;
-    groupEntry = g_entity_group_lists[moby->group];
-    while (moby->group != 0xFF && moby->group <= g_group_max_index && groupEntry != 0 &&
-           ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby->group])) {
-        entity = g_moby_l02_pool[0] + ((*groupEntry & 0x7FFF) << 8);
+    groupEntry = g_moby_group_lists_l02[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_moby_group_count_l02 && groupEntry != 0 &&
+           ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l02[moby->group])) {
+        entity = g_moby_pool_start_l02[0] + ((*groupEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
         groupEntry++;
-        if (entity->oclass == 0xAB0 /* moby class 2736 */ && (unsigned char)(entity->state - 6) >= 2)
+        if (entity->oclass == MOBY_CLASS_SWING_PLATFORM && (unsigned char)(entity->state - 6) >= 2)
             return 0;
     }
     return 1;
 }
 
-extern int g_group_max_index __attribute__((sda));
+extern int g_moby_group_count_l02 __attribute__((sda));
 
-/* The word g_moby_l02_pool, read here through $gp; the walks above reach it as a bare symbol. */
+/* The word g_moby_pool_start_l02, read here through $gp; the walks above reach it as a bare symbol. */
 extern char *D_L02_001B359C_gp;
 
-extern unsigned short *g_entity_group_lists[];
+extern unsigned short *g_moby_group_lists_l02[];
 
 
 /* For every entity of the object's group, copies the word at +0x10 of its +0x24 record into
@@ -120,9 +123,9 @@ void group_reset_moby_hit_points(Moby *moby) {
     unsigned short *groupEntry;
     Moby *entity;
 
-    for (groupEntry = g_entity_group_lists[moby->group];
-         moby->group != 0xFF && moby->group <= g_group_max_index && groupEntry != 0 &&
-         ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby->group]);
+    for (groupEntry = g_moby_group_lists_l02[moby->group];
+         moby->group != 0xFF && moby->group <= g_moby_group_count_l02 && groupEntry != 0 &&
+         ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l02[moby->group]);
          groupEntry++) {
         entity = D_L02_001B359C_gp + ((*groupEntry & 0x7FFF) << 8);
         if (entity == 0)
@@ -131,8 +134,8 @@ void group_reset_moby_hit_points(Moby *moby) {
     }
 }
 
-/* Walks the entities of the actor's group (g_entity_group_lists[actor[0x21]], ids masked with 0x7FFF,
-   0x100-byte records at g_moby_l02_pool, the list ends after an id with bit 15 set). Each entity
+/* Walks the entities of the actor's group (g_moby_group_lists_l02[actor[0x21]], ids masked with 0x7FFF,
+   0x100-byte records at g_moby_pool_start_l02, the list ends after an id with bit 15 set). Each entity
    of class 0xAAF has its effect (moby_get_ride) handed to moby_ride_from_poses; the result says whether
    one of them is the entity g_hero tracks at +0x33C while its flag at +0x340 is set.
 
@@ -149,22 +152,22 @@ int group_update_effect_mobys(Moby *moby, void *effectArg) {
     unsigned short *groupEntry;
     Moby *entity;
 
-    for (groupEntry = g_entity_group_lists[moby->group];
-         moby->group != 0xFF && moby->group <= g_group_max_index && groupEntry != 0 &&
-         ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby->group]);
+    for (groupEntry = g_moby_group_lists_l02[moby->group];
+         moby->group != 0xFF && moby->group <= g_moby_group_count_l02 && groupEntry != 0 &&
+         ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l02[moby->group]);
          groupEntry++) {
         entity = D_L02_001B359C_gp + ((*groupEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
         if (entity->oclass == 0xAAF /* moby class 2735 */) {
-            void *effect;
+            MobyRide *effect;
 
             if (entity == g_hero.ground_moby) {
                 if (g_hero.grounded_frames != 0)
                     result = 1;
             }
             effect = (void *)moby_get_ride(entity);
-            if (effect != 0)
+            if ((void *)effect != 0)
                 moby_ride_from_poses(effect, effectArg, moby->rot, moby->rot);
         }
     }
@@ -254,16 +257,16 @@ void trigger_l02_update(Moby *moby) {
     }
 }
 
-/* g_arena_l02_active_flag is read as the first word of a larger object: cc1 then splits the address and
+/* g_level_chunks_l02 is read as the first word of a larger object: cc1 then splits the address and
    retail's `lui $v0` / `lw $v1,%lo($v0)` come out in two registers, where a one-word extern is a bare
    symbol that gas expands in one. */
-extern int g_arena_l02_active_flag[3];
+extern LevelChunks g_level_chunks_l02;
 
 extern int g_hovering_object_count;
 
 extern int g_effect_spawner_last_frame;
 
-extern int g_frame_l02_counter;
+extern int g_level_frame_count_l02;
 
 extern int g_spawner_explode_param __attribute__((sda));
 
@@ -281,8 +284,8 @@ extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
 
 /* Per-frame update for moby class 2724. One step of an actor, by its state byte (+0x20). State 0 marks the actor (+0x30), moves it to
    state 1 and lowers the counter g_hovering_object_count when its private word is set. Unless
-   g_arena_l02_active_flag is 1, state 1 registers the callback DrawRotatingObjectGroupEffects once per value of
-   g_frame_l02_counter and, when moby_get_hit finds something and the private word is clear, lowers
+   g_level_chunks_l02 is 1, state 1 registers the callback DrawRotatingObjectGroupEffects once per value of
+   g_level_frame_count_l02 and, when moby_get_hit finds something and the private word is clear, lowers
    the counter and moves to state 2; it always ends by setting the byte at +0xA8. State 2 starts
    the effects and moves to state 3, which sets the half-word at +0x7C. */
 void effect_l02_spawner_update(Moby *moby) {
@@ -297,9 +300,9 @@ void effect_l02_spawner_update(Moby *moby) {
             g_hovering_object_count--;
         break;
     case 1:
-        if (g_arena_l02_active_flag[0] != 1) {
-            if (g_effect_spawner_last_frame != g_frame_l02_counter) {
-                g_effect_spawner_last_frame = g_frame_l02_counter;
+        if (g_level_chunks_l02.current != 1) {
+            if (g_effect_spawner_last_frame != g_level_frame_count_l02) {
+                g_effect_spawner_last_frame = g_level_frame_count_l02;
                 gfx_add_draw_callback_first(DrawRotatingObjectGroupEffects, moby);
             }
             if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unbreakable == 0) {
@@ -375,7 +378,7 @@ void hero_trigger_spawn_effect(void) {
         }
     }
     if (found) {
-        moby_transform_joint_to_world(g_hero.moby, selector + 0x16, (char *)puff_pos);
+        moby_transform_joint_to_world(g_hero.moby, selector + 0x16, puff_pos);
         puff_pos[0] += FastCos(g_hero.motion.rot[2]) * 0.15f;
         puff_pos[1] += FastSin(g_hero.motion.rot[2]) * 0.15f;
         puff_pos[2] = coll_probe_ground_height_below(puff_pos, 0, 0.5f) + 0.04f;

@@ -28,8 +28,8 @@ typedef struct WanderingCreatureVars {
 } WanderingCreatureVars;
 
 extern CollisionHit g_collision_hit;
-extern int g_turret_target_moby;
-extern int g_ground_check_inhibit, g_hero_effect_inhibit;
+extern Moby *g_turret_target_moby;
+extern int g_spherical_world, g_hollow_world;
 extern void explosion_effect_update_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void MobySpringTurn(float,void *,void *,float,float,float);
@@ -69,14 +69,14 @@ void wandering_creature_update_pal(Moby *object)
             if (r>=20 && r<50) anim_start_blended_pal(object,4,0,8);
             if (r>=50 && r<100) anim_start_blended_pal(object,1,0,8);
         }
-        if (vec_distance_xy(object->position,g_hero.motion.pos)<2 && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
+        if (vec_distance_xy(object->position,g_hero.motion.pos)<2 && !g_hollow_world && !g_spherical_world) {
             moby_set_state(object,2,-1);
             anim_start_blended_pal(object,2,0,8);
             object->anim_speed=0.75f;
         }
         if (fast_dec_word_timer(&state->timer)) {
-            if (g_hero_effect_inhibit) return;
-            if (!g_ground_check_inhibit) {
+            if (g_hollow_world) return;
+            if (!g_spherical_world) {
                 if (math_random_int_below(2)) {
                     moby_set_state(object,5,-1);
                     state->timer=PAL_FRAMES(math_random_int_range(400,600));
@@ -156,13 +156,13 @@ void wandering_creature_update_pal(Moby *object)
             if (g_collision_hit.moby!=g_hero.moby) qcopy(object->position,g_collision_hit.point.f);
         }
         hit=GetCollHitMaterial();
-        if (hit>0 && hit!=10 && !g_hero_effect_inhibit) {explosion_effect_update_pal(object);return;}
+        if (hit>0 && hit!=10 && !g_hollow_world) {explosion_effect_update_pal(object);return;}
         moby_set_state(object,0,-1);
         break;
     case 3:
         break;
     }
-    if (!g_hero_effect_inhibit && !g_ground_check_inhibit) {
+    if (!g_hollow_world && !g_spherical_world) {
         qcopy(work.matrix,object->position);
         work.matrix[2]+=0.5f;
         object->position[2]=coll_probe_ground_height_below(work.matrix,0,0.5f);

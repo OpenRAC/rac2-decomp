@@ -4,24 +4,24 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "globals/scene_playback_state.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 
 #include "structs/hero.h"
 #include "globals/scene_music_state.h"
 extern unsigned int g_scene_played_bits[];
 extern char g_cutscene_scratch_d[] MACRO_ADDR;
-extern char g_cutscene_scratch_a[] MACRO_ADDR;
-extern char g_cutscene_scratch_state[];
-extern char g_cutscene_scratch_b[] MACRO_ADDR;
-extern char g_cutscene_scratch_c[] MACRO_ADDR;
+extern char g_big_head_manipulator[] MACRO_ADDR;
+extern char g_glow_records[];
+extern char g_pulsing_glow_record_default[] MACRO_ADDR;
+extern char g_pulsing_glow_record_alt[] MACRO_ADDR;
 extern int g_current_game_mode MACRO_ADDR, g_cutscene_active_flag MACRO_ADDR, g_cutscene_letterbox_progress MACRO_ADDR;
-extern float g_screen_fade MACRO_ADDR, g_cutscene_camera_scale MACRO_ADDR, g_cutscene_camera_blend MACRO_ADDR;
-extern int g_screen_flash_alpha __attribute__((sda));
+extern float g_black_fade MACRO_ADDR, g_cutscene_camera_scale MACRO_ADDR, g_cutscene_camera_blend MACRO_ADDR;
+extern int g_white_fade __attribute__((sda));
 extern void moby_spawn_model_parts(void), level_select_data_bank(void);
 extern s32 UpdateSoundVoices_pal(void);
 extern short snd_pump_music_and_disc_read_pal(int);
 extern ScenePlaybackState g_scene_playback_state;
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 typedef struct { char pad0[4]; short mode; char pad6[0x1e]; int destination, count; char pad2c[0x40]; short progress; char pad6e[4]; short state; } Transition;
 extern SceneMusicState g_scene_music_state;
 extern int scene_load_chunk_data_pal(int), sceGsSyncV(int);
@@ -49,13 +49,13 @@ void cutscene_start_scripted_pal(unsigned int id) {
  FastMemSet(g_hero.items,0,0x230);
  FastMemSet(&g_scene_playback_state,0,0x1D0);
  FastMemSet(g_cutscene_scratch_d,0,0x40);
- FastMemSet(g_cutscene_scratch_a,0,0x40);
- FastMemSet(g_cutscene_scratch_state,0,0x40);
- FastMemSet(g_cutscene_scratch_state+0x40,0,0x40);
- FastMemSet(g_cutscene_scratch_b,0,0x40);
- FastMemSet(g_cutscene_scratch_c,0,0x40);
- start=g_loader_memory.arena - 0x80000;
- dest=g_loader_memory.arena - 0x100000;
+ FastMemSet(g_big_head_manipulator,0,0x40);
+ FastMemSet(g_glow_records,0,0x40);
+ FastMemSet(g_glow_records+0x40,0,0x40);
+ FastMemSet(g_pulsing_glow_record_default,0,0x40);
+ FastMemSet(g_pulsing_glow_record_alt,0,0x40);
+ start=g_level_memory.classes - 0x80000;
+ dest=g_level_memory.classes - 0x100000;
  g_cutscene_camera_scale=1.0f;
  g_cutscene_camera_blend=0.0f;
  g_scene_playback_state.frame=0;
@@ -63,11 +63,11 @@ void cutscene_start_scripted_pal(unsigned int id) {
  g_scene_playback_state.selected=index;
  g_scene_playback_state.start=start;
  g_scene_playback_state.destination=dest;
- g_screen_fade=1.0f;
+ g_black_fade=1.0f;
  g_current_game_mode=GAME_MODE_CUTSCENE;
  g_cutscene_active_flag=1;
  g_cutscene_letterbox_progress=0x34;
- g_screen_flash_alpha=0;
+ g_white_fade=0;
  if(g_scene_music_state.mode) {
   FadeToBlack(5); snd_pump_music_and_disc_read_pal(1); scene_load_chunk_data_pal(0);
  } else { scene_load_chunk_data_pal(0); FadeToBlack(5); }

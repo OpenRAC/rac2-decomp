@@ -8,7 +8,7 @@
 #include "game/particles.h"
 
 
-extern s32 g_frame_l09_counter[];
+extern s32 g_level_frame_count_l09[];
 
 extern float math_random_float_range(char *, float, float);
 extern s32 math_random_int_range(s32, s32);
@@ -32,7 +32,7 @@ void trooper_draw_flame_sprays_pal(Moby *moby)
                 FastVecAdd(&velocity, &velocity, vars->move.velocity);
                 moby_transform_joint_to_world(vars->torso, 5, &a);
                 moby_transform_joint_to_world(vars->torso, 6, &b);
-                if (g_frame_l09_counter[0] & 1) {
+                if (g_level_frame_count_l09[0] & 1) {
                     part_spawn_scaling(&a, &velocity, 0xCF0000FF, 0xCF, PAL_FRAMES(math_random_int_range(0x12, 0x16)), 0x28, -10, 1);
                     part_spawn_scaling(&b, &velocity, 0xCF0000FF, 0xCF, PAL_FRAMES(math_random_int_range(0x12, 0x16)), 0x28, -10, 1);
                 } else {

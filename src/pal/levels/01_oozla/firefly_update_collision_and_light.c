@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/point_light.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/math.h"
@@ -11,13 +12,14 @@ extern int weapon_select_aim_target(void *, int, void *, int, float, float);
 extern void moby_update_floor_and_ceiling_heights(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void moby_release_attack_slot(void *), moby_trigger_linked_groups(void *), moby_free_glow_light(void *);
-extern u8 g_dynamic_light_table[];
+extern PointLight g_point_lights_l01[];
 extern u8 *CreateAttachedType57Effect(float, void *, unsigned int, int);
 
 /* Per-frame upkeep for the Mutant Firefly: handles hits, its glow light, glow effect and the timers that change its speed (PAL: 50 Hz timings). */
 void firefly_update_collision_and_light_pal(Moby *moby)
 {
-    u8 *state = moby->pvars, *effect, *entry;
+    u8 *state = moby->pvars, *effect;
+    PointLight *entry;
     float sphere[4] __attribute__((aligned(16)));
     float effect_position[4] __attribute__((aligned(16)));
     float *moby_position;
@@ -36,7 +38,7 @@ void firefly_update_collision_and_light_pal(Moby *moby)
             ((MutantFireflyVars *)state)->spark_effect = 0;
         }
     }
-    moby_position = (float *)moby->position;
+    moby_position = moby->position;
     qcopy(sphere, moby_position);
     active = moby->in_view;
     sphere[3] = 4.0f;
@@ -50,13 +52,13 @@ void firefly_update_collision_and_light_pal(Moby *moby)
         } else {
             ((MutantFireflyVars *)state)->glow_level += 0.012f;
             if (((MutantFireflyVars *)state)->glow_level > 1.0f) ((MutantFireflyVars *)state)->glow_level = 1.0f;
-            entry = g_dynamic_light_table + ((MutantFireflyVars *)state)->glow_slot * 32;
-            *(float *)entry = ((MutantFireflyVars *)state)->glow_level;
-            *(float *)(entry + 4) = ((MutantFireflyVars *)state)->glow_level * 0.9f;
-            *(float *)(entry + 8) = ((MutantFireflyVars *)state)->glow_level * 0.3f;
-            *(float *)(entry + 0x10) = moby->position[0];
-            *(float *)(entry + 0x14) = moby->position[1];
-            *(float *)(entry + 0x18) = moby->position[2] + 1.0f;
+            entry = (unsigned char *)&g_point_lights_l01[((MutantFireflyVars *)state)->glow_slot];
+            entry->red = ((MutantFireflyVars *)state)->glow_level;
+            entry->green = ((MutantFireflyVars *)state)->glow_level * 0.9f;
+            entry->blue = ((MutantFireflyVars *)state)->glow_level * 0.3f;
+            entry->position[0] = moby->position[0];
+            entry->position[1] = moby->position[1];
+            entry->position[2] = moby->position[2] + 1.0f;
         }
         if (((MutantFireflyVars *)state)->spark_effect == 0)
             ((MutantFireflyVars *)state)->spark_effect = CreateAttachedType57Effect(210000.0f, moby, 0x40105070, -1);

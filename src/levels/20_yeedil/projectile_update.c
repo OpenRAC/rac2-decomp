@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/projectile4850.h"
 #include "pvars/rotating_object.h"
 #include "structs/moby.h"
@@ -21,7 +22,7 @@ extern void part_l20_spawn_spark_burst(char *, int, int);
 extern void gfx_draw_projectile_trail(void);
 
 
-extern char g_spark_position[];
+extern CollisionHit g_collision_hit_l20;
 
 /* Flies a shot forward each frame, checks what it hits, and on a hit makes sparks and removes the shot. */
 void projectile_l20_update(Moby *moby) {
@@ -36,7 +37,7 @@ void projectile_l20_update(Moby *moby) {
     make_hit_descriptor(hit_info, (int)moby, 0x10001, velocity, vars->radius);
     if (CollLine(vars, position, 0, (int)moby->parent, hit_info) != 0
         || fast_dec_word_timer(&vars->life) != 0) {
-        part_l20_spawn_spark_burst(g_spark_position, 0x14, 1);
+        part_l20_spawn_spark_burst((char *)g_collision_hit_l20.point.i, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
         DeleteMoby((int)moby);
     } else {
@@ -49,11 +50,11 @@ void projectile_l20_update(Moby *moby) {
 void object_fill_settings_block(Moby *moby) {
     RotatingObjectVars *state = moby->pvars;
 
-    *(f32 *)(((char *)state->camera) + 0x0) = 8.0f;
-    *(f32 *)(((char *)state->camera) + 0x4) = 2.5f;
-    *(u8 *)(((char *)state->camera) + 0x18) = 1;
-    *(u16 *)(((char *)state->camera) + 0x1A) = 0;
-    *(u8 *)(((char *)state->camera) + 0x1E) = 1;
-    *(u8 *)(((char *)state->camera) + 0x1F) = 0;
-    *(VecQuad *)(((char *)state->camera) + 0x20) = *(VecQuad *)&state->camera_rotation;
+    *(f32 *)((state->camera) + 0x0) = 8.0f;
+    *(f32 *)((state->camera) + 0x4) = 2.5f;
+    *(u8 *)((state->camera) + 0x18) = 1;
+    *(u16 *)((state->camera) + 0x1A) = 0;
+    *(u8 *)((state->camera) + 0x1E) = 1;
+    *(u8 *)((state->camera) + 0x1F) = 0;
+    vec_copy(((state->camera) + 0x20), &state->camera_rotation);
 }

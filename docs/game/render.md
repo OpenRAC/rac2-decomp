@@ -31,7 +31,7 @@ cutscenes leave the HUD out, and the menu of a level draws the level behind it.
 6. What asked for the world list, lens flares, spots of light, all particles (`PartProc`), the overlay list, glowing
    pictures, the final list, the aim of the hero.
 7. The black bars, the HUD, the box of the subtitles, the subtitles.
-8. Colours over the screen: under water, fade to black (`g_screen_fade`), fade to white (`g_screen_flash_alpha`), stripes.
+8. Colours over the screen: under water, fade to black (`g_black_fade`), fade to white (`g_white_fade`), stripes.
 
 Then the CPU waits for part after part of the packet that is being drawn. As soon as the ground is drawn it works out the
 light on it for the next frame, then the same for ties, shrubs and mobys. It must wait, as the VU1 still reads the old

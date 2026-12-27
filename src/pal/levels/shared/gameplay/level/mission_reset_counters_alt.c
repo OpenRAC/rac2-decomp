@@ -4,12 +4,12 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/text.h"
-extern char g_mission_state[];
+extern char g_level_challenge_state_l10[];
 extern ShipItem g_ship_items_l10[];
 extern int g_selected_mission_kind __attribute__((sda));
 extern int g_mission_initialized __attribute__((sda));
 extern char *g_hud_blink_moby __attribute__((sda));
-extern int g_kind_choosing_flag __attribute__((sda));
+extern int g_feltzin_needs_reset_l10 __attribute__((sda));
 extern int g_reward_active_flag __attribute__((sda));
 extern void table_reset_working_values_pal(void);
 extern void ship_save_transform_state_pal(void);
@@ -20,12 +20,12 @@ void mission_reset_counters_alt_pal(void) {
     int i;
     entry_init_all_registered();
     hero_set_state_value_a(1);
-    state = g_mission_state;
+    state = g_level_challenge_state_l10;
     g_selected_mission_kind = -2;
     *(int *)(state + 0x10) = 0;
     *(int *)(state + 0x28) = 100;
     *(int *)(state + 0xC) = 0;
-    g_kind_choosing_flag = 1;
+    g_feltzin_needs_reset_l10 = 1;
     g_mission_initialized = 0;
     *(int *)(state + 0x14) = 0;
     *(int *)(state + 0x2C) = 1;

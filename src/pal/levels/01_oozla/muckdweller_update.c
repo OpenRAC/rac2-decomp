@@ -9,6 +9,7 @@
 #include "game/hero.h"
 /* muckdweller_update_pal, the PAL copy of muckdweller_update: the same C at 50 Hz, with its frame counts,
    rates and accelerations rescaled and the random wait in state 3 scaled by 5/6. */
+#include "moby_classes.h"
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -180,8 +181,8 @@ void muckdweller_update_pal(Moby *moby)
             moby_move_keeping_transform_pal(moby, state->target_390);
             distance = vec_distance_xy(moby->position, state->target_390);
             if (moby->anim_flags & 2) {
-                if ((state->aim.moby->oclass != 0xB1A && distance <= 3) ||
-                    (state->aim.moby->oclass == 0xB1A && distance < 1)) {
+                if ((state->aim.moby->oclass != MOBY_CLASS_BURSTING_POD && distance <= 3) ||
+                    (state->aim.moby->oclass == MOBY_CLASS_BURSTING_POD && distance < 1)) {
                     state->timer_404 = 150;
                     state->distance = 0.3f;
                     state->particle = 0;
@@ -233,7 +234,7 @@ void muckdweller_update_pal(Moby *moby)
         Moby *target;
 
         distance = moby_get_anim_value(moby);
-        target = (u8 *)state->aim.moby;
+        target = state->aim.moby;
         math_approach_target_with_direction_mode(&moby->rot[2], fast_arc_tan(target->position[0] - moby->position[0], target->position[1] - moby->position[1]),
                       state->move.turn_accel, state->move.turn_braking, state->move.max_turn_speed, &state->move.turn_velocity, 0);
         if (moby->seq == 8 && distance >= 18 && distance <= 23) {
@@ -293,7 +294,7 @@ void muckdweller_update_pal(Moby *moby)
         matrix_from_basis_rows(old_inverse, moby->rot_rows);
         {
             f32 *v;
-            u8 *target = (u8 *)state->move.ground_moby;
+            Moby *target = state->move.ground_moby;
 
             if (target && !level_has_pending_inner_flag(target)) {
                 v = pos;

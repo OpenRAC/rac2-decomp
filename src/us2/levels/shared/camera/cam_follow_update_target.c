@@ -9,7 +9,7 @@
 #include "game/math.h"
 
 extern float g_cam_target_offset[];
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 
 extern void cam_set_target_and_weight(char *, void *, float, void *);
 
@@ -44,10 +44,10 @@ int cam_follow_update_target_us2(Camera *camera_moby, Moby *target)
         if (follow_info->life <= 0) {
             *(float *)(camera + 0xAC) = FastAddRotations(*(float *)(camera + 0xAC), follow_info->camera_roll);
             follow_info->camera_roll *= 0.97f;
-            angle = FastDiffRots(fast_arc_tan(g_camera_l00_state.pos[0] - g_hero.motion.pos[0],
-                                                g_camera_l00_state.pos[1] - g_hero.motion.pos[1]),
-                                  g_camera_l00_state.rot[2]);
-            distance = vec_distance_xy(g_hero.motion.pos, (CameraSystem *)&g_camera_l00_state.pos);
+            angle = FastDiffRots(fast_arc_tan(g_camera_l00.pos[0] - g_hero.motion.pos[0],
+                                                g_camera_l00.pos[1] - g_hero.motion.pos[1]),
+                                  g_camera_l00.rot[2]);
+            distance = vec_distance_xy(g_hero.motion.pos, (CameraSystem *)&g_camera_l00.pos);
             if (distance < 0.77f) {
                 if (angle < DEG(90)) {
                     *(float *)(camera + 0x1C) -= 0.7f - distance;

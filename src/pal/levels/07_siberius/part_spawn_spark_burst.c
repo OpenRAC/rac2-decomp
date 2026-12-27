@@ -1,14 +1,10 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
-extern u8 g_flag_block __attribute__((sda));
-extern f32 g_lift_state[];
-extern u8 *g_moby_l07_array[] __attribute__((sda));
-extern s32 g_entity_group_count[] __attribute__((sda));
-extern u8 g_moby_update_inhibit_flag __attribute__((sda));
 extern char *part_spawn_drifting_2_pal(void *a, void *b, s32 c);
 extern f32 g_spark_burst_scale __attribute__((sda));
 extern f32 g_spark_burst_saved_value __attribute__((sda));

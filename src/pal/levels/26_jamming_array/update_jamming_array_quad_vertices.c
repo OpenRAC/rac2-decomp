@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "enums/level.h"
@@ -6,7 +7,7 @@
 
 #include "structs/moby.h"
 extern int g_current_map_index[] __attribute__((sda));
-extern HeroPartState g_hero_part_state;
+extern ScenePlaybackState g_scene_playback_state_l26;
 extern char g_level_scratch_buffer[];
 extern float g_hero_vertex_table[4][4] __attribute__((sda));
 
@@ -24,18 +25,18 @@ void UpdateJammingArrayQuadVertices_pal(void) {
     if (g_current_map_index[0] != LEVEL_JAMMING_ARRAY) return;
     child = 0;
     index = -1;
-    switch (g_hero_part_state.mode) {
+    switch (g_scene_playback_state_l26.selected) {
     case 0:
-        child = g_hero_part_state.parts[2];
+        child = g_scene_playback_state_l26.objects[2];
         index = 1;
         break;
     case 1:
         index = 1;
-        child = g_hero_part_state.parts[2];
+        child = g_scene_playback_state_l26.objects[2];
         break;
     }
-    if (index != -1 && child != 0 && g_hero_part_state.parts[index] != 0) {
-        g_hero_part_state.output = g_level_scratch_buffer;
+    if (index != -1 && child != 0 && g_scene_playback_state_l26.objects[index] != 0) {
+        g_scene_playback_state_l26.capture = g_level_scratch_buffer;
         out = (float *)(g_level_scratch_buffer + 0x20);
         vertex = g_hero_vertex_table[0];
         vec_fast_to_int_helper(child->cur_frame_data + 0x10, rotation);
@@ -49,7 +50,7 @@ void UpdateJammingArrayQuadVertices_pal(void) {
             FastVecAdd(out, out, child->position);
             out += 4;
         } while (--count >= 0);
-        *(char **)(g_hero_part_state.output + 0x68) = g_hero_part_state.parts[index];
+        *(char **)(g_scene_playback_state_l26.capture + 0x68) = g_scene_playback_state_l26.objects[index];
     }
-    if (g_hero_part_state.timer >= 0x4A9) g_hero_part_state.output = 0;
+    if (g_scene_playback_state_l26.frame >= 0x4A9) g_scene_playback_state_l26.capture = 0;
 }

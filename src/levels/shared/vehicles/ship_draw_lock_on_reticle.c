@@ -31,7 +31,7 @@ void ship_draw_lock_on_reticle(Moby *object)
  ShipDrawVars *state=object->pvars;
  if (state->unk_14) {
  int threshold, duration;
- gfx_convert_float_pair_bias_coords(((char *)state->unk_14)+0x10,point,&point[1],0);
+ gfx_convert_float_pair_bias_coords((state->unk_14)+0x10,point,&point[1],0);
  if (g_lock_on_reticle_enabled[0]) {threshold=g_ship_lock_threshold_alt;duration=g_ship_lock_duration_alt;}
  else {threshold=g_ship_lock_threshold_normal;duration=g_ship_lock_duration_normal;}
  if (state->unk_1C>threshold) {

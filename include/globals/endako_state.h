@@ -2,7 +2,7 @@
 #define GLOBALS_ENDAKO_STATE_H
 #include "common.h"
 
-/* The record of g_endako_state: EndakoState count objects. */
+/* The record of g_scene_playback_state_l03: EndakoState count objects. */
 typedef struct EndakoState {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 mode;

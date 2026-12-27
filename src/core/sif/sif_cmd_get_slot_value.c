@@ -3,22 +3,22 @@
 #include "game/gameplay.h"
 #include <stdarg.h>
 
-extern int r1_D_00155080[];
+extern int sif_sregs[];
 
 
-extern int r1_D_00154F54;
+extern int sif_cmd_dmac_handler_id;
 
-extern int r1_D_0012FD04;
+extern int sif_cmd_init_done;
 
-extern int r1_func_001193F8_i(int) __asm__("r1_func_001193F8");
+extern int kernel_process_queue_entry_c_i(int) __asm__("func_0011B658");
 
-extern int r1_func_00118AD0_i(int, int) __asm__("r1_func_00118AD0");
+extern int RemoveDmacHandler_i(int, int) __asm__("func_0011A950");
 
 extern void sceSifExitCmd(void);
 
-extern int r1_D_00154F64 NOT_SDA;
+extern int sif_cmd_data_sys_handlers NOT_SDA;
 
-extern int r1_D_00154F6C NOT_SDA;
+extern int sif_cmd_data_usr_handlers NOT_SDA;
 
 typedef struct {
     u32 f0 : 8;
@@ -34,12 +34,12 @@ typedef struct {
     u32 fC;
 } SifDma;
 
-extern u32 r1_D_00154F60[];
+extern u32 sif_command_dma_destination[];
 
 
-extern s32 r1_func_00118E20();
+extern s32 sceSifSetDma();
 
-extern s32 r1_func_00118E30();
+extern s32 isceSifSetDma();
 
 
 typedef signed int s32_1B4C8;
@@ -49,12 +49,12 @@ extern s32_1B4C8 sceSifSendCmd();
 /* rac1-decomp src/core/00119D88.c: func_0011A758 */
 /* Returns the value saved for one command slot. */
 int sif_cmd_get_slot_value(int slot) {
-    return r1_D_00155080[slot];
+    return sif_sregs[slot];
 }
 
-extern int r1_D_00155080[];
-extern int r1_D_0012FD04;
-extern int r1_D_00154F54;
+extern int sif_sregs[];
+extern int sif_cmd_init_done;
+extern int sif_cmd_dmac_handler_id;
 typedef struct { void (*f)(void *, void *); void *arg; } Hnd;
 typedef struct {
     void *a0;
@@ -67,97 +67,97 @@ typedef struct {
     int *a7;
 } CmdData;
 typedef struct { char pad[0xC]; int pad2; void *u10; } CmdPkt;
-extern void r1_func_00118E40(void);
-extern int r1_func_00118AB0(int, void *, int);
-extern void r1_func_00119460(int);
-extern void r1_func_0011AC48(void);
-extern unsigned char r1_D_00154E80[];
-extern unsigned char r1_D_00154F00[];
-extern CmdData r1_D_00154F58;
-extern Hnd r1_D_00154F80[];
-extern CmdPkt r1_D_00154F40;
-extern void r1_func_0011A728(void *arg0, void *arg1);
-extern int r1_func_0011A748(void *arg0, void *arg1);
-extern s32_1B4C8 r1_func_0011ABC8();
+extern void sceSifSetDChain(void);
+extern int AddDmacHandler(int, void *, int);
+extern void kernel_process_queue_entry_d(int);
+extern void sif_process_cmd_queue(void);
+extern unsigned char sif_cmd_receive_buffer[];
+extern unsigned char sif_cmd_second_buffer[];
+extern CmdData sif_cmd_data;
+extern Hnd sif_system_handlers[];
+extern CmdPkt sif_init_packet;
+extern void sif_cmd_store_value(void *arg0, void *arg1);
+extern int sif_cmd_copy_value(void *arg0, void *arg1);
+extern s32_1B4C8 sceSifSendCmd();
 
 /* rac1-decomp src/core/00119D88.c: func_0011C8D8 */
 /* Sets up the command channel to the sound/IO processor once, and tells it we are ready. */
 void sceSifInitCmd(void) {
     int i;
     unsigned recv_buffer, send_buffer;
-    r1_func_0011D960();
-    if (r1_D_0012FD04 != 0) {
-        r1_func_0011D9A8();
+    DIntr();
+    if (sif_cmd_init_done != 0) {
+        EIntr();
         return;
     }
-    r1_D_0012FD04 = 1;
-    send_buffer = (unsigned)r1_D_00154E80 | 0x20000000;
-    recv_buffer = (unsigned)r1_D_00154F00 | 0x20000000;
-    r1_D_00154F58.a0 = (void *)send_buffer;
-    r1_D_00154F58.a1 = (void *)recv_buffer;
-    r1_D_00154F58.a2 = 0;
-    r1_D_00154F58.a3 = r1_D_00154F80;
-    r1_D_00154F58.a4 = 0x20;
-    r1_D_00154F58.a5 = 0;
-    r1_D_00154F58.a6 = 0;
-    r1_D_00154F58.a7 = r1_D_00155080;
+    sif_cmd_init_done = 1;
+    send_buffer = (unsigned)sif_cmd_receive_buffer | 0x20000000;
+    recv_buffer = (unsigned)sif_cmd_second_buffer | 0x20000000;
+    sif_cmd_data.a0 = (void *)send_buffer;
+    sif_cmd_data.a1 = (void *)recv_buffer;
+    sif_cmd_data.a2 = 0;
+    sif_cmd_data.a3 = sif_system_handlers;
+    sif_cmd_data.a4 = 0x20;
+    sif_cmd_data.a5 = 0;
+    sif_cmd_data.a6 = 0;
+    sif_cmd_data.a7 = sif_sregs;
     for (i = 0; i < 32; i++) {
-        r1_D_00154F80[i].f = 0;
-        r1_D_00154F80[i].arg = 0;
+        sif_system_handlers[i].f = 0;
+        sif_system_handlers[i].arg = 0;
     }
     for (i = 0; i < 32; i++) {
-        r1_D_00155080[i] = 0;
+        sif_sregs[i] = 0;
     }
-    r1_D_00154F80[0].f = (void (*)(void *, void *))r1_func_0011A748;
-    r1_D_00154F80[1].f = (void (*)(void *, void *))r1_func_0011A728;
-    r1_D_00154F80[0].arg = &r1_D_00154F58;
-    r1_D_00154F80[1].arg = &r1_D_00154F58;
-    r1_func_0011D9A8();
-    r1_func_00118D80(0);
+    sif_system_handlers[0].f = (void (*)(void *, void *))sif_cmd_copy_value;
+    sif_system_handlers[1].f = (void (*)(void *, void *))sif_cmd_store_value;
+    sif_system_handlers[0].arg = &sif_cmd_data;
+    sif_system_handlers[1].arg = &sif_cmd_data;
+    EIntr();
+    FlushCache(0);
     if (D_STAT & 0x20) {
         D_STAT = 0x20;
     }
     if (!(D5_CHCR & 0x100)) {
-        r1_func_00118E40();
+        sceSifSetDChain();
     }
-    r1_D_00154F54 = r1_func_00118AB0(5, r1_func_0011AC48, 0);
-    r1_func_00119460(5);
-    r1_D_00154F58.a2 = ((int (*)(unsigned))r1_func_00118E70)(0x80000000);
-    if (r1_D_00154F58.a2 != 0) {
-        r1_D_00154F40.u10 = r1_D_00154E80;
-        r1_func_0011ABC8(0x80000000, (int)&r1_D_00154F40, 0x14, 0, 0, 0);
+    sif_cmd_dmac_handler_id = AddDmacHandler(5, sif_process_cmd_queue, 0);
+    kernel_process_queue_entry_d(5);
+    sif_cmd_data.a2 = ((int (*)(unsigned))sceSifGetReg)(0x80000000);
+    if (sif_cmd_data.a2 != 0) {
+        sif_init_packet.u10 = sif_cmd_receive_buffer;
+        sceSifSendCmd(0x80000000, (int)&sif_init_packet, 0x14, 0, 0, 0);
         return;
     }
     do {
-    } while (!(r1_func_00118E70(4) & 0x20000));
-    r1_D_00154F58.a2 = r1_func_00118E70(2);
-    r1_func_00118E60(0x80000000, r1_D_00154F58.a2);
-    r1_func_00118E60(0x80000001, (int)&r1_D_00154F58);
-    r1_D_00154F40.u10 = r1_D_00154E80;
-    r1_D_00154F40.pad2 = 0;
-    r1_func_0011ABC8(0x80000002, (int)&r1_D_00154F40, 0x14, 0, 0, 0);
+    } while (!(sceSifGetReg(4) & 0x20000));
+    sif_cmd_data.a2 = sceSifGetReg(2);
+    sceSifSetReg(0x80000000, sif_cmd_data.a2);
+    sceSifSetReg(0x80000001, (int)&sif_cmd_data);
+    sif_init_packet.u10 = sif_cmd_receive_buffer;
+    sif_init_packet.pad2 = 0;
+    sceSifSendCmd(0x80000002, (int)&sif_init_packet, 0x14, 0, 0, 0);
 }
 
 /* rac1-decomp src/core/00119D88.c: func_0011AA00 */
-/* r1_func_001193F8 and r1_func_00118AD0 both return int; their results decide
+/* kernel_process_queue_entry_c and RemoveDmacHandler both return int; their results decide
    which registers the globals' addresses get. */
 /* Shuts the command channel down. */
 void sceSifExitCmd(void) {
-    r1_func_001193F8_i(0x5);
-    r1_func_00118AD0_i(0x5, r1_D_00154F54);
-    r1_D_0012FD04 = 0;
+    kernel_process_queue_entry_c_i(0x5);
+    RemoveDmacHandler_i(0x5, sif_cmd_dmac_handler_id);
+    sif_cmd_init_done = 0;
 }
 
 /* rac1-decomp src/core/00119D88.c: func_0011AA38 */
-/* Sets slot arg0's two words: r1_D_00154F6C's for arg0 >= 0, r1_D_00154F64's
+/* Sets slot arg0's two words: sif_cmd_data_usr_handlers's for arg0 >= 0, sif_cmd_data_sys_handlers's
    below. In sif_cmd_remove_handler's shape: reassigning arg0 to the table is what
    puts the base in $a0, as in retail. */
 void sceSifAddCmdHandler(int cmd_id, int handler, int handler_data) {
     int offset = cmd_id << 3;
     if (cmd_id < 0) {
-        cmd_id = r1_D_00154F64;
+        cmd_id = sif_cmd_data_sys_handlers;
     } else {
-        cmd_id = r1_D_00154F6C;
+        cmd_id = sif_cmd_data_usr_handlers;
     }
     offset += cmd_id;
     *(int *)(offset + 0) = handler;
@@ -169,9 +169,9 @@ void sceSifAddCmdHandler(int cmd_id, int handler, int handler_data) {
 void sif_cmd_remove_handler(int cmd_id) {
     int offset = cmd_id << 3;
     if (cmd_id < 0) {
-        cmd_id = r1_D_00154F64;
+        cmd_id = sif_cmd_data_sys_handlers;
     } else {
-        cmd_id = r1_D_00154F6C;
+        cmd_id = sif_cmd_data_usr_handlers;
     }
     offset += cmd_id;
     *(int *)offset = 0;
@@ -199,25 +199,25 @@ s32 _sceSifSendCmd(u32 packet, s32 mode, SifCmd *cmd, s32 size, u32 src, u32 dst
         tags[0].fC = 0;
         num = 1;
         if (mode & 4) {
-            r1_func_0011AD70(src, dst_size);
+            sif_process_cmd_queue_b(src, dst_size);
         }
     } else {
         cmd->f4 = 0;
         cmd->f0_8 = 0;
     }
-    addr0 = r1_D_00154F60[0];
+    addr0 = sif_command_dma_destination[0];
     tags[num].f0 = (u32)cmd;
     tags[num].f4 = addr0;
     tags[num].f8 = size;
     cmd->f0 = size;
     cmd->f8 = packet;
     tags[num].fC = 0x44;
-    r1_func_0011AD70(cmd, size);
+    sif_process_cmd_queue_b(cmd, size);
     num++;
     if (mode & 1) {
-        return r1_func_00118E30(tags, num);
+        return isceSifSetDma(tags, num);
     }
-    return r1_func_00118E20(tags, num);
+    return sceSifSetDma(tags, num);
 }
 
 /* rac1-decomp src/core/00119D88.c: func_0011ABC8 */

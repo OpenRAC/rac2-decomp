@@ -17,78 +17,6 @@
  */
 
 /*
- * Node at +0x1E4 of a larger object. Ghidra's caller cross-reference is
- * what identified the embedding: r1_func_00113A70(parent + 0x1E4, 4, 0,
- * parent), i.e. it is constructed in place and handed a back-pointer to
- * its parent, which is what `owner` holds.
- *
- * The four function pointers at 0x20..0x2C are installed together by
- * that same constructor and always with the same four routines, so this
- * is a fixed dispatch block rather than a per-instance vtable.
- *
- * The dispatch routines themselves (r1_func_001162B8, r1_func_001163A0) fill
- * in the rest: they pass `owner` and `handle` down to the layer below,
- * accumulate into `pos`, and set/clear bit 0x1000 of `flags` to mark
- * whether that call succeeded. Note 0x1C and 0x54 are different things
- * -- 0x1C is a pointer to the node itself, 0x54 is the parent -- which
- * is only visible once the constructor and a dispatch routine are read
- * together.
- */
-typedef struct Node1E4 {
-    /* 0x00 */ int   unk00;
-    /* 0x04 */ int   unk04;
-    /* 0x08 */ int   unk08;
-    /* 0x0C */ short flags;     /* bit 0x1000: last dispatch succeeded */
-    /* 0x0E */ short handle;    /* passed down to the layer below */
-    /* 0x10 */ int   unk10;
-    /* 0x14 */ int   unk14;
-    /* 0x18 */ int   unk18;
-    /* 0x1C */ void *self;      /* points at this node */
-    /* 0x20 */ void *fn20;
-    /* 0x24 */ void *fn24;
-    /* 0x28 */ void *fn28;
-    /* 0x2C */ void *fn2C;
-    /* 0x30 */ char  unk30[0x20];
-    /* 0x50 */ int   pos;       /* accumulated by the dispatch routines */
-    /* 0x54 */ void *owner;     /* the parent object this is embedded in */
-} Node1E4;
-
-/*
- * Object handled by the func_0023Cxxx family. Recovered by reading the
- * family together rather than one function at a time: the constructor
- * (r1_func_0023C0E0) shows which fields are cleared, r1_func_0023C088 shows
- * which are handed to the layer below, and r1_func_0023C2B0/r1_func_0023C2C0
- * show which are tested.
- *
- * Only `state` is named. It is set to 0 by the constructor, set to 2
- * after the submit in r1_func_0023C088, and tested non-zero before
- * teardown in r1_func_0023C2C0 -- that is enough to call it a state. The
- * rest keep unkNN: 0x4C is rounded down to a 0x400 multiple and 0x50 is
- * compared against 0x1000, which hints at a buffer size and a fill
- * level, but hinting is not knowing and a wrong name here would
- * propagate into every caller.
- */
-typedef struct Obj23C {
-    /* 0x00 */ int  state;
-    /* 0x04 */ char unk04[0x10];
-    /* 0x14 */ int  unk14;
-    /* 0x18 */ int  unk18;
-    /* 0x1C */ char unk1C[0x14];
-    /* 0x30 */ int  unk30;
-    /* 0x34 */ int  unk34;
-    /* 0x38 */ int  unk38;
-    /* 0x3C */ int  unk3C;
-    /* 0x40 */ int  unk40;
-    /* 0x44 */ int  unk44;
-    /* 0x48 */ int  unk48;
-    /* 0x4C */ int  unk4C;
-    /* 0x50 */ int  unk50;
-    /* 0x54 */ int  unk54;
-    /* 0x58 */ int  unk58;
-    /* 0x5C */ int  unk5C;
-} Obj23C;
-
-/*
  * A 3-element array at +0x1B8 of some parent object, stride 0x10.
  *
  * The stride is not a guess from one function: func_0012FA18 walks
@@ -123,8 +51,8 @@ typedef struct Slot1B8 {
  *
  * The identification is by call site, not by pattern-matching offsets:
  * func_00130020 computes `inner = *(p + 0x40)` and then calls
- * r1_func_0012C278(inner) directly, which is what proves r1_func_0012C278's
- * argument is this object and not the wrapper. r1_func_00129C78 shares the
+ * mpeg_finish_picture(inner) directly, which is what proves mpeg_finish_picture's
+ * argument is this object and not the wrapper. mpeg_finish_reference_image shares the
  * 0x08/0xAC/0x118 field set with it, so it takes this object too.
  *
  * Nothing here is named -- the field roles are not established yet.
@@ -134,7 +62,7 @@ typedef struct Slot1B8 {
  *
  * SIZE IS NOT KNOWN. The trailing padding runs to 0x820 only because
  * that is the highest field anything decompiled so far touches
- * (r1_func_00129C78), so sizeof(Obj40) is a floor, not the real size. Do
+ * (mpeg_finish_reference_image), so sizeof(Obj40) is a floor, not the real size. Do
  * not embed this by value, allocate it, or index an array of it -- it is
  * only ever used through a pointer to memory the game already owns.
  */
@@ -154,7 +82,7 @@ typedef struct Slot1B8 {
  * The array LENGTH (0x14) is not established. It is the span between
  * +0x0C and the next known field at +0xAC, so it is an upper bound on
  * what fits, not a count anything observed. The two indexed accessors
- * take their index from the caller and never bound it. r1_func_0012CC80
+ * take their index from the caller and never bound it. mpeg_stop_dma_rac1
  * is the one place a constant index appears -- it passes +0x4C, which
  * is exactly &handlers[8] -- and that is the only direct evidence the
  * array reaches even that far.
@@ -210,7 +138,7 @@ typedef struct Obj40 {
  * object most of the func_0012Bxxx/func_0012Cxxx entry points actually
  * receive -- they immediately load ->obj and work through that, which
  * is the indirection func_00130020 makes explicit by loading it and
- * passing it straight to r1_func_0012C278.
+ * passing it straight to mpeg_finish_picture.
  */
 typedef struct Wrapper {
     /* 0x00 */ char   unk00[0x8];
@@ -218,24 +146,6 @@ typedef struct Wrapper {
     /* 0x0C */ char   unk0C[0x34];
     /* 0x40 */ Obj40 *obj;
 } Wrapper;
-
-/*
- * OPEN QUESTION -- deliberately NOT defined: the global at r1_D_0013D390.
- *
- * Two functions touch it. r1_func_00209290 gives 0xB0, 0xCC, 0xE4, 0xE8
- * and 0x20/0x3C/0x58/0x74/0x90; r1_func_00209418 gives 0x1C, 0xE4, 0xE8.
- * The 0x20..0x90 run is a clean stride-0x1C array of five elements,
- * each with a sentinel of -1 in its first word.
- *
- * The blocker is that r1_func_00209290 also indexes `(b + 0xB0) + idx *
- * 0xC0`, and a 0xC0 stride starting at 0xB0 swallows 0xCC, 0xE4 and
- * 0xE8, which the same function writes as plain fields. Those two
- * readings cannot both be siblings in one struct, and two functions is
- * not enough to say which is wrong -- 0xB0 may not be the true array
- * base, or the index may be bounded in a way neither function shows.
- * Forcing a layout here would bake in a guess, so this stays raw until
- * a third user of r1_D_0013D390 is decompiled and settles it.
- */
 
 /*
  * Memory card state machine enum (CardState).
@@ -299,14 +209,6 @@ typedef enum SaveGameBlockId {
     SAVE_BLOCK_HELP_LOG_POS             = 1011   /* Help log write cursor (int) */
 } SaveGameBlockId;
 
-typedef enum SaveLevelBlockId {
-    SAVE_LEVEL_BLOCK_VISITED            = 3001,  /* 0=unvisited, 1=visited, 2=completed (char) */
-    SAVE_LEVEL_BLOCK_GOLD_BOLTS         = 3003,  /* Gold bolts collected in level */
-    SAVE_LEVEL_BLOCK_SEGMENTS_COMPLETED = 3004,  /* Level mission segments completed */
-    SAVE_LEVEL_BLOCK_TOTAL_BOLTS        = 4000,  /* Total bolts collected on this level */
-    SAVE_LEVEL_BLOCK_TOTAL_DEATHS       = 4002   /* Total deaths on this level (int) */
-} SaveLevelBlockId;
-
 /*
  * IOP Stash subsystem structures and enums.
  * Recovered from unstripped IOPSTASH.IRX STABS debug symbols in the June 25, 2002 prototype.
@@ -324,25 +226,6 @@ typedef struct StashBlock {
     /* 0x08 */ int   comment;  /* char* debug comment / tag */
     /* 0x0C */ int   pad;
 } StashBlock;
-
-typedef struct StashFetch {
-    /* 0x00 */ int   ram;
-    /* 0x04 */ int   pad[3];
-} StashFetch;
-
-typedef struct StashGetInfo {
-    /* 0x00 */ int   base;
-    /* 0x04 */ int   size;
-    /* 0x08 */ int   pad[2];
-} StashGetInfo;
-
-typedef struct StashInfo {
-    /* 0x00 */ int   base;
-    /* 0x04 */ int   size;
-    /* 0x08 */ int   cd[10];   /* sceSifClientData (0x28 bytes) */
-    /* 0x30 */ int   free;     /* next free address in stash RAM */
-    /* 0x34 */ int   block;    /* allocated block count (max 0x40) */
-} StashInfo;
 
 /*
  * Geometry and Math structures from Insomniac STABS (.mdebug).

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
@@ -23,10 +25,9 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
-#include "structs/vector.h"
 
 extern int g_current_game_mode MACRO_ADDR;
-extern char g_default_effect_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector __attribute__((sda));
 extern char g_str_hovering_robot_debug[];
 
 extern int robot_init_check_health(char *);
@@ -85,7 +86,7 @@ void hovering_robot_update(Moby *self)
         }
         break;
     case ROBOT_WAITS_TO_DROP: {
-        Moby *hit;
+        Impact *hit;
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vars->target_near == 1 && vars->may_fight != 0 && vars->falling == 0) {
@@ -101,8 +102,8 @@ void hovering_robot_update(Moby *self)
             vars->falling = 1;
         }
         hit = moby_get_hit(vars->hit_box, 0x10000, 0);
-        if (hit != 0 && vars->info.hit_timer <= 0) {
-            vars->info.health -= hit->scale;
+        if ((Moby *)hit != 0 && vars->info.hit_timer <= 0) {
+            vars->info.health -= hit->damage;
             vars->hit_box->hit_slot = 0xFF;
             vars->info.hit_timer = 0xF;
             if (vars->falling == 0) {
@@ -333,7 +334,7 @@ void hovering_robot_update(Moby *self)
                                         target->position[1] - self->position[1]));
         }
         if (self->seq == 0x1C)
-            part_spawn_joint_hit_effects(self, g_default_effect_vector, 4, vars->flame_damage);
+            part_spawn_joint_hit_effects(self, &g_zero_vector, 4, vars->flame_damage);
         break;
     case ROBOT_ATTACKS: {
         Moby *target;

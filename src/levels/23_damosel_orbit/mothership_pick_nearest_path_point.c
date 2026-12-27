@@ -35,8 +35,8 @@ void mothership_pick_nearest_path_point(Moby *moby, s32 onlyAllowed) {
     FastVecSub(probe.b, (float *)position, g_hero.motion.pos);
     piece_ids = pvars->path_ids;
     best_distance = 30000.0f;
-    vec_scale_to_length((char *)probe.b, (char *)probe.b, 4.0f);
-    FastVecAdd((char *)&probe.a, (char *)&probe.a, (char *)probe.b);
+    vec_scale_to_length(probe.b, probe.b, 4.0f);
+    FastVecAdd((char *)&probe.a, (char *)&probe.a, probe.b);
     for (i = 0; i < 0x2F; i++) {
         int *path;
         s32 k;

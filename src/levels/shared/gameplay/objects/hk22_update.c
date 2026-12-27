@@ -18,9 +18,9 @@
 #define PAD ((PadState *)g_pad_state)
 
 extern float g_hk22_speed_scale __attribute__((sda));
-extern float g_weapon_effect_scale[];
+extern float g_beam_damping_factor_l00[];
 extern void hud_add_moby_marker(void *, float, unsigned int, int, int, float, int, float, int);
-extern char *effect_spawn_owned_moby(void *, void *, void *, void *);
+extern Moby *effect_spawn_owned_moby(void *, void *, void *, void *);
 
 /* Updates the HK-22 moby (class 3310). When the fire button is pressed and the weapon is
    ready, it fires three shots in a small spread, aimed at the locked-on target if there is
@@ -28,7 +28,8 @@ extern char *effect_spawn_owned_moby(void *, void *, void *, void *);
 void hk22_update(Moby *object) {
     Hk22Vars *state = object->pvars;
     Vec4 aim, velocity, position, direction, rotation, rotated;
-    char *spawn, *target;
+    Moby *spawn;
+    Moby *target;
     unsigned int color;
     int allowed;
     float speed;
@@ -39,7 +40,7 @@ void hk22_update(Moby *object) {
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
     object->scale = object->pclass->scale * g_hk22_speed_scale;
-    g_weapon_effect_scale[0] = 0.1f;
+    g_beam_damping_factor_l00[0] = 0.1f;
     if (g_hero.state.current == HERO_STATE_LOOK)
         hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
@@ -56,10 +57,10 @@ void hk22_update(Moby *object) {
     } else g_hero.weapon_cooldown = 0x28;
     if (fast_dec_float_timer(state) && !g_hero.item_use_locked && g_hero.items[0].ready_frames > 22 && allowed) {
         if ((g_pad_state.held & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
-            moby_transform_joint_to_world((char *)object, 0, (char *)&aim);
-            PlayMobySound(0, 0, (char *)object);
+            moby_transform_joint_to_world(object, 0, &aim);
+            PlayMobySound(0, 0, object);
             anim_start_blended_with_flags(object, 2, 0, 2, 0);
-            speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]])->shot_speed * PER_SEC(1);
+            speed = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_SEEKER_GUN]])->shot_speed * PER_SEC(1);
             if (g_hero.item_near_wall == 1) {
                 vec_scale_to_length(&velocity, object->rot_rows[1], -speed);
                 qcopy(&position, &aim);
@@ -67,34 +68,34 @@ void hk22_update(Moby *object) {
                 vec_scale_to_length(&velocity, &(*g_hero.facing), speed);
                 qcopy(&position, &aim);
                 if (g_hero.item_mode)
-                    math_compute_aim_direction((char *)&velocity, (char *)&position, speed, 32.0f, DEG(40));
+                    math_compute_aim_direction((char *)&velocity, &position, speed, 32.0f, DEG(40));
             }
             target = 0;
             if (g_hero.aim_target) {
-                vec_compute_object_to_target(g_hero.aim_target, (char *)&position, (char *)&velocity, speed);
+                vec_compute_object_to_target(g_hero.aim_target, &position, &velocity, speed);
                 target = g_hero.aim_target;
             }
             spawn = effect_spawn_owned_moby(&position, &velocity, object, target);
             if (spawn)
-                *(unsigned char **)(spawn + 0xB8) = object;
+                spawn->parent = object;
             if (g_hero.magnet_mode != 0)
                 qcopy(&direction, g_hero.moby->rot_rows[2]);
             else
-                gravity_get_up_direction(object->position, (char *)&direction, 1);
+                gravity_get_up_direction(object->position, &direction, 1);
             math_build_axis_angle_quat(&rotation, (int)&direction, -DEG(7));
             vec_rotate_by_quaternion(&rotated, &velocity, &rotation);
             spawn = effect_spawn_owned_moby(&position, &rotated, object, target);
             if (spawn)
-                *(unsigned char **)(spawn + 0xB8) = object;
+                spawn->parent = object;
             math_build_axis_angle_quat(&rotation, (int)&direction, DEG(7));
             vec_rotate_by_quaternion(&rotated, &velocity, &rotation);
             spawn = effect_spawn_owned_moby(&position, &rotated, object, target);
             if (spawn)
-                *(unsigned char **)(spawn + 0xB8) = object;
-            entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]];
+                spawn->parent = object;
+            entry = &g_weapon_table_l00[g_item_slot_to_record[ITEM_SEEKER_GUN]];
             state->cooldown_left = 1.0f / entry->shots_per_second;
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) {
-            PlayMobySound(0, 0, (char *)object);
+            PlayMobySound(0, 0, object);
         }
     }
 }

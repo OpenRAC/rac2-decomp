@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "pvars/mirrored_fragment.h"
 #include "structs/moby.h"
@@ -9,32 +10,32 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-extern CollisionHit g_collision_l12_result;
+extern CollisionHit g_collision_hit_l12;
 
 /* Mirrors its linked object, then moves and destroys the detached fragment. */
 void mirrored_fragment_update(Moby *object) {
     MirroredFragmentVars *data=object->pvars;Moby *tracked=data->tracked;
-    if(tracked && tracked->oclass==0x184 && tracked->state!=MOBY_FREE && tracked->state!=MOBY_DELETED) {
+    if(tracked && tracked->oclass==MOBY_CLASS_UNMARKED_COUNTED_TARGET && tracked->state!=MOBY_FREE && tracked->state!=MOBY_DELETED) {
         object->flags&=~(MOBY_HIDDEN | MOBY_NO_UPDATE);
-        object->flags|=*(u16 *)(((u8 *)data->tracked)+0x34)&3;
+        object->flags|=*(u16 *)((data->tracked)+0x34)&3;
         switch(object->state) {
         case 0: object->state=1; qzero_nc(data->velocity);break;
         case 1:
             tracked=data->tracked;
             object->scale=object->pclass->scale*tracked->scale / tracked->pclass->scale;
-            object->light=*(u64 *)(((u8 *)data->tracked)+0x38);break;
+            object->light=*(u64 *)((data->tracked)+0x38);break;
         case 2: return;
         default: break;
         case 3:
             FastVecAdd(object->position,object->position,data->direction);
             FastVecScale(data->direction,data->direction,0.995f);
             if(coll_test_point(object->position,0,object,2.0f)) {
-                Moby *hit=g_collision_l12_result.moby;
+                Moby *hit=g_collision_hit_l12.moby;
                 if(hit) {
                     int type=hit->oclass;
                     if(type==0x191 || type==0x184 || type==0x185 || type==0x186 || type==0x187 || type==0x188 || type==0x189 || type==0x18A || type==0x18B || type==0x18C || type==0x18F || type==0x190) goto rotate;
                 }
-                reflect_vector(data->direction,data->direction,g_collision_l12_result.normal.f);object->state=4;
+                reflect_vector(data->direction,data->direction,g_collision_hit_l12.normal.f);object->state=4;
             }
 rotate:
             object->rot[0]=FastAddRotations(object->rot[0],data->spin_x);

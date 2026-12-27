@@ -113,7 +113,7 @@ extern float g_camera_default_view_x __attribute__((sda)), g_camera_default_view
 extern unsigned short g_camera_default_angle_short __attribute__((sda));
 extern float g_camera_default_aim_c __attribute__((sda)), g_camera_default_aim_a __attribute__((sda));
 extern float g_camera_default_aim_b __attribute__((sda));
-extern int g_camera_default_tracker_word __attribute__((section(".sdata")));
+extern int g_cam_collision_mask_saved_l00 __attribute__((section(".sdata")));
 extern float g_camera_default_plane_param __attribute__((sda));
 
 /* Starts a small effect at an entry of the ring. It alternates between two choices each time it is called. */
@@ -247,7 +247,7 @@ void weapon_reset_view_state(StateOwner *object)
     aim->f3C = aim2;
     aim->f44 = aim0;
     aim->f40 = aim1;
-    aim->f48 = g_camera_default_tracker_word;
+    aim->f48 = g_cam_collision_mask_saved_l00;
     aim->h4E = 0;
 
     sway = &object->state->sway;

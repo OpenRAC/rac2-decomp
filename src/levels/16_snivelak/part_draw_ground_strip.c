@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/gs_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SnivelakPartDrawVars {
@@ -42,7 +43,7 @@ typedef struct {
 
 /* The caller supplies an unused scale in F12; the body replaces it before use. */
 /* Draws two fading, randomly tinted strips of ground effect around a hit point. */
-void part_draw_ground_strip(Moby *moby, char *hit_point, float unused_scale, int base_color, int fade_a, int fade_b) {
+void part_draw_ground_strip(Moby *moby, float *hit_point, float unused_scale, int base_color, int fade_a, int fade_b) {
     frame fr;
     SnivelakPartDrawVars *vars;
     long long texture_id;
@@ -66,8 +67,8 @@ void part_draw_ground_strip(Moby *moby, char *hit_point, float unused_scale, int
 
     texture_id = GetEffectTextureDescriptor(g_ground_strip_texture_id);
     fr.rec.r = texture_id;
-    fr.rec.s = 280993940374112LL;
-    fr.t = 0x8000000048LL;
+    fr.rec.s = GS_TEX1_SMOOTH;
+    fr.t = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     fr.rec.p[0] = base_color + fade_a;
     fr.rec.q = 0LL;
 
@@ -84,17 +85,17 @@ void part_draw_ground_strip(Moby *moby, char *hit_point, float unused_scale, int
     fr.dir[3] = 0.0f;
     euler_to_matrix(fr.mat, fr.dir);
 
-    fr.vec[0] = *(float *)hit_point;
-    fr.vec[1] = *(float *)(hit_point + 4);
-    fr.vec[2] = *(float *)(hit_point + 8);
+    fr.vec[0] = hit_point[0];
+    fr.vec[1] = hit_point[1];
+    fr.vec[2] = hit_point[2];
     fr.vec[3] = 1.0f;
-    FastVecScale(&fr.rec.v[0], &fr.rec.v[0], 1.0f);
+    FastVecScale(fr.rec.v, fr.rec.v, 1.0f);
     FastVecScale(&fr.rec.v[1], &fr.rec.v[1], 1.0f);
     FastVecScale(&fr.rec.v[2], &fr.rec.v[2], 1.0f);
     FastVecScale(&fr.rec.v[3], &fr.rec.v[3], 1.0f);
     draw_world_quad(&fr.rec, fr.mat, 0);
 
-    tv = 0x8000000044LL;
+    tv = GS_BLEND_MIX | GS_BLEND_FIXED(128);
     fr.rec.f[0] = vars->unk_18;
     fr.rec.f[1] = 0.0f;
     fr.rec.f[2] = vars->unk_18;

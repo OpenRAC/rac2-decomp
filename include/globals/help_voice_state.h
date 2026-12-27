@@ -2,7 +2,7 @@
 #define GLOBALS_HELP_VOICE_STATE_H
 #include "common.h"
 
-/* The record of g_help_voice_state: VoiceState active key. */
+/* The record of g_subtitle_state_l03: VoiceState active key. */
 typedef struct HelpVoiceState {
     /* 0x000 */ s32 active;
     /* 0x004 */ u8 pad_004[0x20];

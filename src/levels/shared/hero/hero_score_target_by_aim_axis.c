@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 
 /* Gives a target a score (lower is better) from how far off the aim line it is, and flags it if out of range. */
 float hero_score_target_by_aim_axis(Moby *object, void *axis, float range, float hlimit, float vlimit, int *blocked, void *matrix)
@@ -26,7 +26,7 @@ float hero_score_target_by_aim_axis(Moby *object, void *axis, float range, float
     horizontal=sum;
     vertical=fast_arc_tan(vec_length_xy(delta),delta[2]);
     if(g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) {
-        FastVecSub(cameraDelta,object->position,g_camera_l00_state.pos);
+        FastVecSub(cameraDelta,object->position,g_camera_l00.pos);
         transform_vector(cameraDelta,cameraDelta,matrix);
         horizontal=fast_arc_tan(cameraDelta[0],cameraDelta[1]);
         vertical=fast_arc_tan(vec_length_xy(cameraDelta),cameraDelta[2]);

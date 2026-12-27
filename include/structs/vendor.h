@@ -68,7 +68,7 @@ typedef struct VendorShipRow {
     /* 0x04 */ s32 price;
     /* 0x08 */ s32 mask; /* the bits of the part in g_equipment_bits */
     /* 0x0C */ s32 bits; /* what they become */
-    /* 0x10 */ s32 part; /* row of g_menu_reset_rows */
+    /* 0x10 */ s32 part; /* row of g_ship_items_l00 */
     /* 0x14 */ char *name;
     /* 0x18 */ s32 text; /* what it is */
 } VendorShipRow;

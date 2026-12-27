@@ -27,6 +27,6 @@ void part_spawn_sparks_around_moby_pal(void *owner, char *offset, void *filter)
         FastVecAdd(position, position, offset);
         position[2] += PAL_SPEED(PER_SEC(0.9f));
         first = PAL_FRAMES(math_random_int_range(20, 35));
-        part_spawn_scaling(vectors[i], position, 0x7000A0FFu, 255, first, 30, math_random_int_range(40, 60), 1);
+        part_spawn_scaling(vectors[i], position, 0x7000A0FF, 255, first, 30, math_random_int_range(40, 60), 1);
     }
 }

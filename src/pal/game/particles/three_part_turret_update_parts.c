@@ -23,21 +23,21 @@ void three_part_turret_update_parts_pal(Moby *object)
         state->open == 0) {
         state->angle = FastAddRotations(state->angle, DEG(18));
         if (0.00001f <= math_fabs(state->angle)) {
-            char *target;
-            target = (void *)state->target_270;
-            math_build_axis_angle_quat(axis, target + 0xE0, state->angle);
+            Moby *target;
+            target = state->target_270;
+            math_build_axis_angle_quat(axis, target->rot_rows[2], state->angle);
             { char *row = state->target_270->rot_rows;
                 vec_rotate_by_quaternion(row, row, axis); }
             { char *row = state->target_270->rot_rows[1];
                 vec_rotate_by_quaternion(row, row, axis); }
-            target = (void *)state->target_274;
-            math_build_axis_angle_quat(axis, target + 0xE0, state->angle);
+            target = state->target_274;
+            math_build_axis_angle_quat(axis, target->rot_rows[2], state->angle);
             { char *row = state->target_274->rot_rows;
                 vec_rotate_by_quaternion(row, row, axis); }
             { char *row = state->target_274->rot_rows[1];
                 vec_rotate_by_quaternion(row, row, axis); }
-            target = (void *)state->target_278;
-            math_build_axis_angle_quat(axis, target + 0xE0, state->angle);
+            target = state->target_278;
+            math_build_axis_angle_quat(axis, target->rot_rows[2], state->angle);
             { char *row = state->target_278->rot_rows;
                 vec_rotate_by_quaternion(row, row, axis); }
             { char *row = state->target_278->rot_rows[1];
@@ -57,8 +57,8 @@ void three_part_turret_update_parts_pal(Moby *object)
             qcopy_nc(axis, state->target_278->position);
             part_spawn_spark_pairs_pal(axis, 1);
         }
-        if (!snd_is_voice_playing_for_owner((void *)state->target_278, state->sound))
-            state->sound = PlayMobySound(0, 4, (void *)state->target_278);
+        if (!snd_is_voice_playing_for_owner(state->target_278, state->sound))
+            state->sound = PlayMobySound(0, 4, state->target_278);
     } else {
         int handle = state->sound;
         if (handle != -1) {

@@ -21,10 +21,10 @@ extern float g_climbing_enemy_rate_a __attribute__((sda));
 extern float g_climbing_enemy_rate_b __attribute__((sda));
 extern float g_climbing_enemy_rate_c __attribute__((sda));
 extern float g_climbing_enemy_rate_d __attribute__((sda));
-extern int g_frame_tick_counter;
-extern u8 *g_moby_l14_pool;
+extern int g_level_frame_count_l14;
+extern Moby *g_moby_pool_start_l14;
 extern int g_climbing_enemy_choices[4];
-extern char *g_climbing_enemy_moby_list[];
+extern char *g_nearby_mobys_l14[];
 
 /* Updates the prison enemy that walks, climbs up and down to ledges and attacks the player, and is removed when destroyed. */
 void climbing_enemy_update(Moby *self)
@@ -89,7 +89,7 @@ void climbing_enemy_update(Moby *self)
         }
         if (vars->linked_moby != -1)
             moby_step_at_own_position(self);
-        if ((g_frame_tick_counter & 15) == (((int)self >> 8) & 15)) {
+        if ((g_level_frame_count_l14 & 15) == (((int)self >> 8) & 15)) {
             if (vars->linked_moby == -1)
                 break;
             if (vars->is_at_top && g_hero.motion.pos[2] + 2.0f < self->position[2] &&
@@ -120,10 +120,10 @@ void climbing_enemy_update(Moby *self)
         if (flag_set_first_pending(self)) {
             if (self->next_seq != 8)
                 anim_start_blended(self, 8, 0, 20);
-            moby_l14_set_state_value(g_moby_l14_pool + vars->linked_moby * 256, 0);
+            moby_l14_set_state_value(&g_moby_pool_start_l14[vars->linked_moby], 0);
         }
-        if (moby_l01_turn_toward_target(self, g_moby_l14_pool + vars->linked_moby * 256 + 0x10) & 128) {
-            moby_l14_set_state_value(g_moby_l14_pool + vars->linked_moby * 256, 1);
+        if (moby_l01_turn_toward_target(self, g_moby_pool_start_l14[vars->linked_moby].position) & 128) {
+            moby_l14_set_state_value(&g_moby_pool_start_l14[vars->linked_moby], 1);
             vars->is_at_top = 0;
             moby_set_state(self, 1, -1);
         }
@@ -132,7 +132,7 @@ void climbing_enemy_update(Moby *self)
         if (flag_set_first_pending(self)) {
             if (self->next_seq != 8)
                 anim_start_blended(self, 8, 0, 20);
-            moby_l14_set_state_value(g_moby_l14_pool + vars->linked_moby * 256, 0);
+            moby_l14_set_state_value(&g_moby_pool_start_l14[vars->linked_moby], 0);
         }
         if (moby_l01_turn_toward_target(self, vars->goal) & 128) {
             vars->is_at_top = 1;
@@ -149,12 +149,12 @@ void climbing_enemy_update(Moby *self)
             moby_start_effect_from_entry(self, angle);
             vars->has_attacked = 1;
         } else if (anim_time <= 22.0f && vars->has_attacked) {
-            coll_sweep_from_object(self, ((char *)vars->body_parts) + 0x10, 0.57f, 1, 2.0f, 1.5f, 0, 1, 0);
-            coll_sweep_from_object(self, ((char *)vars->weapon) + 0x10, 0.57f, 1, 2.0f, 1.5f, 0, 1, 0);
+            coll_sweep_from_object(self, (vars->body_parts) + 0x10, 0.57f, 1, 2.0f, 1.5f, 0, 1, 0);
+            coll_sweep_from_object(self, (vars->weapon) + 0x10, 0.57f, 1, 2.0f, 1.5f, 0, 1, 0);
             moby_transform_joint_to_world(self, 6, scratch.pos);
             result = coll_sweep_from_object(self, scratch.pos, 0.57f, 1, 2.0f, 2.0f, 0, 1, 0);
             for (i = 0; i < result; i++)
-                if (((Moby *)g_climbing_enemy_moby_list[i])->oclass == MOBY_CLASS_GADGEBOT)
+                if (((Moby *)g_nearby_mobys_l14[i])->oclass == MOBY_CLASS_GADGEBOT)
                     vars->has_attacked = 0;
         }
         break;

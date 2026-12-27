@@ -4,52 +4,52 @@
 #include "globals/menu_reset_state.h"
 #include "globals/menu_reset_blocks.h"
 
-extern MenuResetState g_menu_reset_state;
-extern MenuResetRows g_menu_reset_rows[15];
+extern MenuResetState g_level_challenge_state_l00;
+extern MenuResetRows g_ship_items_l00[15];
 extern MenuResetBlocks g_menu_reset_blocks[128];
 extern int g_menu_state_word_a __attribute__((sda));
-extern int g_menu_state_word_b __attribute__((sda));
+extern int g_level_random_object_index __attribute__((sda));
 
 /* Resets the menu state words, rows and blocks to their defaults. */
 void menu_reset_state_pal(void) {
     int i;
 
-    g_menu_reset_state.unk_000[7] = 2;
-    g_menu_reset_state.unk_000[6] = 3;
-    g_menu_reset_state.unk_000[8] = 4;
-    g_menu_reset_state.unk_000[0] = -1;
-    g_menu_reset_state.unk_000[10] = 100;
-    g_menu_reset_state.unk_000[14] = -1;
-    g_menu_reset_state.unk_000[31] = 6;
-    g_menu_reset_state.unk_000[1] = 0;
-    g_menu_reset_state.unk_000[4] = 0;
-    g_menu_reset_state.unk_000[2] = 0;
-    g_menu_reset_state.unk_000[5] = 0;
-    g_menu_reset_state.unk_000[3] = 0;
-    g_menu_reset_state.unk_000[30] = 0;
-    g_menu_reset_state.unk_000[9] = 0;
-    g_menu_reset_state.unk_000[11] = 0;
-    g_menu_reset_state.unk_000[13] = 0;
-    g_menu_reset_state.unk_000[15] = 0;
-    g_menu_reset_state.unk_000[18] = 0;
-    g_menu_reset_state.unk_000[19] = 0;
-    g_menu_reset_state.unk_000[20] = 0;
-    g_menu_reset_state.unk_000[21] = 0;
-    g_menu_reset_state.unk_000[28] = 0;
-    g_menu_reset_state.unk_000[23] = 0;
-    g_menu_reset_state.unk_000[25] = 0;
-    g_menu_reset_state.unk_000[24] = 0;
-    g_menu_reset_state.unk_000[26] = 0;
-    g_menu_reset_state.unk_000[22] = 0;
-    g_menu_reset_state.unk_000[27] = 0;
-    g_menu_reset_state.unk_000[32] = 0;
-    g_menu_reset_state.unk_000[33] = 0;
+    g_level_challenge_state_l00.unk_000[7] = 2;
+    g_level_challenge_state_l00.unk_000[6] = 3;
+    g_level_challenge_state_l00.unk_000[8] = 4;
+    g_level_challenge_state_l00.unk_000[0] = -1;
+    g_level_challenge_state_l00.unk_000[10] = 100;
+    g_level_challenge_state_l00.unk_000[14] = -1;
+    g_level_challenge_state_l00.unk_000[31] = 6;
+    g_level_challenge_state_l00.unk_000[1] = 0;
+    g_level_challenge_state_l00.unk_000[4] = 0;
+    g_level_challenge_state_l00.unk_000[2] = 0;
+    g_level_challenge_state_l00.unk_000[5] = 0;
+    g_level_challenge_state_l00.unk_000[3] = 0;
+    g_level_challenge_state_l00.unk_000[30] = 0;
+    g_level_challenge_state_l00.unk_000[9] = 0;
+    g_level_challenge_state_l00.unk_000[11] = 0;
+    g_level_challenge_state_l00.unk_000[13] = 0;
+    g_level_challenge_state_l00.unk_000[15] = 0;
+    g_level_challenge_state_l00.unk_000[18] = 0;
+    g_level_challenge_state_l00.unk_000[19] = 0;
+    g_level_challenge_state_l00.unk_000[20] = 0;
+    g_level_challenge_state_l00.unk_000[21] = 0;
+    g_level_challenge_state_l00.unk_000[28] = 0;
+    g_level_challenge_state_l00.unk_000[23] = 0;
+    g_level_challenge_state_l00.unk_000[25] = 0;
+    g_level_challenge_state_l00.unk_000[24] = 0;
+    g_level_challenge_state_l00.unk_000[26] = 0;
+    g_level_challenge_state_l00.unk_000[22] = 0;
+    g_level_challenge_state_l00.unk_000[27] = 0;
+    g_level_challenge_state_l00.unk_000[32] = 0;
+    g_level_challenge_state_l00.unk_000[33] = 0;
     g_menu_state_word_a = 0;
-    g_menu_state_word_b = 0;
+    g_level_random_object_index = 0;
     for (i = 0; i < 15; i++)
-        g_menu_reset_rows[i].unk_000[5] = g_menu_reset_rows[i].unk_000[3];
-    g_menu_reset_rows[7].unk_000[5] = PAL_FRAMES(g_menu_reset_rows[7].unk_000[3]);
-    g_menu_reset_rows[13].unk_000[5] = PAL_FRAMES(g_menu_reset_rows[13].unk_000[3]);
+        g_ship_items_l00[i].unk_000[5] = g_ship_items_l00[i].unk_000[3];
+    g_ship_items_l00[7].unk_000[5] = PAL_FRAMES(g_ship_items_l00[7].unk_000[3]);
+    g_ship_items_l00[13].unk_000[5] = PAL_FRAMES(g_ship_items_l00[13].unk_000[3]);
     for (i = 127; i >= 0; i--)
         g_menu_reset_blocks[i].active = 0;
 }

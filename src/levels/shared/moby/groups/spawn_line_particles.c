@@ -11,7 +11,7 @@
 
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
-extern PartTexByType g_part_tex_l00_by_type;
+extern PartTexByType g_particle_texture_table_l00;
 
 /* Lays a line of grey particles from ORIGIN towards the object's position (+0x10), about
    0.4 units apart over the length at +0x18 of the object's state, each with a random spin,
@@ -59,7 +59,7 @@ void SpawnLineParticles(Moby *self, Vec4 *origin)
         part = part_spawn_cloud(position.f, velocity.f, life, alpha, color, spin, 21000.0f, size, 1.0f, 0.0f, 1.0f);
         FastVecAdd(position.f, position.f, step.f);
         if (part != 0) {
-            part->texture = *g_part_tex_l00_by_type.texture;
+            part->texture = *g_particle_texture_table_l00.texture;
             part->blend = alpha == 0x40 ? 0x48 : 0x44;
         }
     }

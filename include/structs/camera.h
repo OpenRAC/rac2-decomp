@@ -7,7 +7,7 @@ struct Moby;
 
 /*
  * The cameras. The level has a table of them (CameraDef); each has a slot (Camera) while the level runs, and the state
- * of its type in Camera.state_buf. CameraSystem is what the renderer reads: g_active_camera in the executable, and one
+ * of its type in Camera.state_buf. CameraSystem is what the renderer reads: g_camera in the executable, and one
  * for each level.
  *
  * The structs are rac1-decomp's (include/structs/camera.h, GPL-3.0). The code of RAC2 that uses them reads the same
@@ -94,7 +94,7 @@ typedef struct CameraInfo {
     /* 0x24 */ s32 rule7_index; /* rule 7; < 0 none */
 } CameraInfo;
 
-/* One row of the level's camera table (g_camera_def_table). */
+/* One row of the level's camera table (g_camera_defs_l00). */
 typedef struct CameraDef {
     /* 0x00 */ u8 pad_00[0xC];
     /* 0x0C */ u16 id; /* copied to Camera.id */

@@ -17,7 +17,7 @@ extern f32 g_turret_yaw_rate __attribute__((sda));
 extern s32 g_turret_period __attribute__((sda));
 extern Vector g_turret_l07_muzzle_offset __attribute__((sda));
 extern f32 g_turret_l07_shot_speed __attribute__((sda));
-extern s32 g_frame_l07_counter __attribute__((nosda));
+extern s32 g_level_frame_count_l07 __attribute__((nosda));
 
 /* Advances the dormant entity through initialization and its firing state. */
 void siberius_turret_update_pal(u8 *moby)
@@ -50,12 +50,12 @@ void siberius_turret_update_pal(u8 *moby)
         s32 period, tick;
         swing_update_yaw((s8 *)moby, g_turret_yaw_rate * PAL_SPEED(DEG_PER_SEC(1)));
         period = g_turret_period;
-        tick = g_frame_l07_counter;
+        tick = g_level_frame_count_l07;
         if (tick % period == 0) {
             matrix_mul_vec3(position, g_turret_l07_muzzle_offset, ((Moby *)moby)->rot_rows);
             FastVecAdd(position, position, ((Moby *)moby)->position);
             vec_scale_to_length(velocity, ((Moby *)moby)->rot_rows, g_turret_l07_shot_speed * PAL_SPEED(PER_SEC(1)));
-            PlayMobySound(0, 0, (char *)moby);
+            PlayMobySound(0, 0, moby);
             spark_shot_spawn_pal(moby, position, velocity, vars->info.damage);
         }
         break;

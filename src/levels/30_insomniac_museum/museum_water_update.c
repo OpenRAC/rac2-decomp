@@ -16,7 +16,7 @@
 #include "game/math.h"
 
 /* Reloaded at each search step in retail. */
-extern struct { char pad[0x230]; int selected; } g_menu_l30_state;
+extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l30;
 
 extern void gfx_draw_beam_quads_glows(void *, int, float, int, float, float, int, int, void *);
 extern float g_dust_puff_scale __attribute__((sda));
@@ -48,7 +48,7 @@ extern int g_museum_water_pos_col __attribute__((sda));
 extern int g_museum_water_step_col __attribute__((sda));
 extern int g_museum_water_dome_radius __attribute__((sda));
 extern float g_museum_water_dome_height __attribute__((sda));
-extern int g_museum_water_current_buffer __attribute__((sda));
+extern int g_copy_source_index_l30 __attribute__((sda));
 extern float g_museum_water_grids[][24][24];
 
 extern void museum_water_init_grid(void);
@@ -57,7 +57,7 @@ extern float math_l30_lerp_float(float, float, float);
 extern void RaiseMuseumHeightFieldDome(int, int, float, float);
 extern void DrawMuseumWaterGrid(void *);
 
-extern char *g_museum_entries __attribute__((sda));
+extern Moby *g_moby_pool_start_alt2 __attribute__((sda));
 extern void museum_info_stand_advance_state(char *);
 
 /* Updates the museum water pool (moby class 4504). It sets up the water surface, then ripples it, adds drops and draws it every frame. */
@@ -82,7 +82,7 @@ void museum_water_update(Moby *object) {
                 g_museum_water_step_row = -g_museum_water_step_row;
             if (g_museum_water_pos_col < 4 || g_museum_water_pos_col > 20)
                 g_museum_water_step_col = -g_museum_water_step_col;
-            g_museum_water_grids[g_museum_water_current_buffer][g_museum_water_pos_row][g_museum_water_pos_col] = g_museum_water_wave_height;
+            g_museum_water_grids[g_copy_source_index_l30][g_museum_water_pos_row][g_museum_water_pos_col] = g_museum_water_wave_height;
         } else {
             FloatToInt(math_l30_lerp_float(IntToFloat(g_museum_water_pos_row),
                                             IntToFloat(g_museum_water_pos_row + g_museum_water_step_row),
@@ -183,7 +183,7 @@ void museum_info_stand_update(Moby *object) {
         if (g_hero.ground_moby == object && g_hero.grounded_frames != 0) {
             TryClaimNotice(8, id, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                Moby *entry = g_museum_entries + (state->entry << 8);
+                Moby *entry = &g_moby_pool_start_alt2[state->entry];
 
                 museum_info_stand_advance_state(entry);
                 hero_reset_position_and_direction(entry->position, entry->rot, 0x6F, 1);
@@ -229,7 +229,7 @@ extern float g_museum_water_blend_t __attribute__((sda));
 extern float g_museum_water_blend_step __attribute__((sda));
 extern int g_museum_water_front_buffer __attribute__((sda));
 extern int g_museum_water_previous_buffer __attribute__((sda));
-extern int g_museum_water_source_buffer __attribute__((sda));
+extern int g_copy_dest_index_l30 __attribute__((sda));
 
 extern void StepMuseumHeightField(void);
 
@@ -238,8 +238,8 @@ void museum_water_step_shape(void) {
     if (0.95f <= g_museum_water_blend_t) {
         g_museum_water_blend_t = g_museum_water_blend_step;
         StepMuseumHeightField();
-        g_museum_water_front_buffer = g_museum_water_source_buffer;
-        g_museum_water_previous_buffer = g_museum_water_current_buffer;
+        g_museum_water_front_buffer = g_copy_dest_index_l30;
+        g_museum_water_previous_buffer = g_copy_source_index_l30;
     } else {
         int x;
         int y;
@@ -249,8 +249,8 @@ void museum_water_step_shape(void) {
         for (x = 0; x < 24; x++) {
             for (y = 0; y < 24; y++) {
                 g_museum_water_grids[g_museum_water_front_buffer][y][x] =
-                    math_l30_lerp_float(g_museum_water_grids[g_museum_water_source_buffer][y][x],
-                                      g_museum_water_grids[g_museum_water_current_buffer][y][x], g_museum_water_blend_t);
+                    math_l30_lerp_float(g_museum_water_grids[g_copy_dest_index_l30][y][x],
+                                      g_museum_water_grids[g_copy_source_index_l30][y][x], g_museum_water_blend_t);
             }
         }
     }

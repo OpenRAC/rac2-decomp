@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -32,7 +33,7 @@ typedef struct Particle_BB100 {
     ParticleMotion_BB100 motion;
 } Particle_BB100;
 extern void vec_add_along_axis(void *, void *, void *, float);
-extern float g_coll_hit_normal[];
+extern CollisionHit g_collision_hit;
 /* Returns value * scale converted to an integer. */
 static __inline__ int frac_byte(float value, float scale)
 {
@@ -63,10 +64,10 @@ void UpdateCollidingEffectParticle(Particle_BB100 *particle)
     config = motion->config;
     if ((config->flags&1) && CollLine(particle->position,next,4,particle,0)) {
         velocity[0]=motion->velocity[0]; velocity[1]=motion->velocity[1]; velocity[2]=motion->velocity[2];
-        vec_add_along_axis(temp,velocity,g_coll_hit_normal,config->bounce);
+        vec_add_along_axis(temp,velocity,g_collision_hit.normal.f,config->bounce);
         motion->velocity[0]=temp[0]; motion->velocity[1]=temp[1]; motion->velocity[2]=temp[2];
-        vec_scale_to_length(offset,g_coll_hit_normal,0.055f);
-        FastVecAdd((char *)particle->position,(char *)(g_coll_hit_normal-8),(char *)offset);
+        vec_scale_to_length(offset,g_collision_hit.normal.f,0.055f);
+        FastVecAdd(particle->position,(char *)g_collision_hit.point.i,offset);
     } else vec_copy(particle->position, next);
     if (config->flags&2) {
         r=Fe617c30b_FUN_00283CE0((*(u8 *)((u8 *)particle + 4)<<8)|motion->fractional[0])* (1.0f/65535.0f);
@@ -106,7 +107,7 @@ void UpdateCollidingEffectParticle(Particle_BB100 *particle)
             euler_to_matrix(matrix,config->owner+0xf0);
             transform_vector(temp,config,matrix);
         } else vec_copy(temp, config);
-        FastVecAdd((char *)next,(char *)next,(char *)temp);
+        FastVecAdd(next,next,temp);
         clamp_vector_length(next,next,config->damping);
         motion->velocity[0]=next[0];motion->velocity[1]=next[1];motion->velocity[2]=next[2];
     }
@@ -114,5 +115,5 @@ void UpdateCollidingEffectParticle(Particle_BB100 *particle)
     if(particle->size<config->sizeMin)particle->size=config->sizeMin;
     if(particle->size>config->sizeMax)particle->size=config->sizeMax;
     motion->spin+=config->spinStep;
-    if(motion->alpha<=0.0f || FastDecTimer(&particle->life) || particle->position[0]<config->minimum[0] || particle->position[1]<config->minimum[1] || particle->position[2]<config->minimum[2] || particle->position[0]>config->maximum[0] || particle->position[1]>config->maximum[1] || particle->position[2]>config->maximum[2]) part_kill((char *)particle);
+    if(motion->alpha<=0.0f || FastDecTimer(&particle->life) || particle->position[0]<config->minimum[0] || particle->position[1]<config->minimum[1] || particle->position[2]<config->minimum[2] || particle->position[0]>config->maximum[0] || particle->position[1]>config->maximum[1] || particle->position[2]>config->maximum[2]) part_kill(particle);
 }

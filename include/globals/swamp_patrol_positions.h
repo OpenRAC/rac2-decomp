@@ -3,7 +3,7 @@
 #include "common.h"
 #include "structs/vector.h"
 
-/* One entry of g_swamp_patrol_positions, ref_L01_003D4270_00: 0x80 byte entries. */
+/* One entry of g_cuboids_l01, ref_L01_003D4270_00: 0x80 byte entries. */
 typedef struct SwampPatrolPositions {
     /* 0x000 */ VecQuad pos;
     /* 0x010 */ u8 pad_010[0x20];

@@ -4,15 +4,16 @@
  * with pending_request_take_us2() before closing; the dialogs of modes 1, 9 and 10 close through the
  * exit helper menu_exit_overlay_us2() rather than game_mode_end(0, 0), except case 20's last close.
  * It needs its own unit: -O2 -G8 -ffunction-sections -frac2-zero-ti-por
- * (config/cflags.txt). g_camera_vector_scratch's sda declaration gives retail's repeated
+ * (config/cflags.txt). g_spherical_world_center's sda declaration gives retail's repeated
  * lui/addiu; *(unsigned char *)g_hero.vehicle_mode, g_message_panel_flags and g_save_packet_buffer need absolute addressing;
- * g_small_data_value uses an incomplete sda view for its absolute store macro.
+ * g_last_map_index uses an incomplete sda view for its absolute store macro.
  * math_step_value_toward_target returns float; hud_set_slot_contents and UpdateSoundVoices return int.
  * ref_00286738_00 is 0x1A8A44 in the boot and 0x1A8D94 in every level, where
- * visibomb_missile_watcher_update uses the name g_visibomb_watcher_flag for a different word at 0x1A8A44.
+ * visibomb_missile_watcher_update uses the name g_underwater_alt for a different word at 0x1A8A44.
  */
 
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "structs/memcard.h"
@@ -44,24 +45,15 @@ extern int g_save_menu_screen;
 extern int g_save_menu_flags;
 extern int g_menu_panel_active;
 extern int g_menu_panel_flag;
-extern int g_message_panel_flags NOT_SDA;
 extern MenuSystem g_menu_system;
-extern int *g_save_packet_buffer NOT_SDA;
 extern unsigned short g_subtitle_history[];
 extern unsigned char g_render_flag_byte;
-extern int g_modal_state_word[];
-extern int g_frontend_done_flag __attribute__((sda));
-extern int g_small_data_value[] __attribute__((sda));
+extern int g_level_is_over __attribute__((sda));
+extern int g_last_map_index[] __attribute__((sda));
 extern int g_modal_distance __attribute__((sda));
 extern float g_modal_speed_scale __attribute__((sda));
-typedef struct {
-    float position[4];
-    float angles[4];
-    char reserved20[0x210];
-    float matrix[16];
-} ModalCamera;
-extern ModalCamera g_camera_eye_state;
-extern float g_camera_vector_scratch[4] __attribute__((sda));
+extern CameraSystem g_camera;
+extern float g_spherical_world_center[4] __attribute__((sda));
 extern unsigned char g_cheat_mirrored_levels;
 extern int g_current_map_index;
 extern CameraObject *g_moby_pool_start;
@@ -132,7 +124,7 @@ void UpdateModalState_us2(void)
             --g_modal_state.input_delay;
         if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
             g_save_menu_flags &= ~0x40;
-            g_modal_state_word[0] = 0;
+            g_memcard_state.save_requests = 0;
             { level_restart_keep_progress(-1); load_data_and_setup_callback(); break; }
         }
         break;
@@ -141,7 +133,7 @@ void UpdateModalState_us2(void)
         if (g_modal_state.elapsed > 30 && g_modal_state.input_delay)
             --g_modal_state.input_delay;
         if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
-            g_modal_state_word[0] = 0;
+            g_memcard_state.save_requests = 0;
             { level_restart_keep_progress(-1); load_data_and_setup_callback(); break; }
         }
         break;
@@ -255,12 +247,12 @@ void UpdateModalState_us2(void)
             g_modal_state.result = 2;
             if (!g_menu_panel_active) {
                 if (menu_get_saved_value()) {
-                    save_load_packet(g_save_packet_buffer);
+                    save_load_packet((int *)g_menu_system.unk_0F0);
                     menu_exit_overlay_us2();
                 } else {
-                    g_modal_state_word[0] = 0;
-                    g_small_data_value[0] = -1;
-                    g_frontend_done_flag = 1;
+                    g_memcard_state.save_requests = 0;
+                    g_last_map_index[0] = -1;
+                    g_level_is_over = 1;
                 }
                 break;
             }
@@ -314,7 +306,7 @@ void UpdateModalState_us2(void)
             g_menu_system.return_page = g_modal_state.selection;
             break;
         case 12:
-            if (!g_message_panel_flags)
+            if (!g_menu_system.unk_15C[1])
                 break;
         case 3:
         case 5:
@@ -326,7 +318,7 @@ void UpdateModalState_us2(void)
             }
             break;
         case 19:
-            if (g_menu_panel_active && !g_message_panel_flags) {
+            if (g_menu_panel_active && !g_menu_system.unk_15C[1]) {
                 /* Set once, unlike a shared pointer, so alias analysis knows its
                  * base and the cancel arm's store has no tie to g_save_menu_flags. The
                  * accept body below merges with case 23's copy at jump2. */
@@ -352,8 +344,8 @@ void UpdateModalState_us2(void)
                 goto acceptReload;
             if (g_modal_state.input_delay)
                 break;
-            if (!(g_pad_state.pressed & PAD_CROSS) || g_message_panel_flags) {
-                if (!(g_pad_state.pressed & PAD_TRIANGLE) || !g_message_panel_flags)
+            if (!(g_pad_state.pressed & PAD_CROSS) || g_menu_system.unk_15C[1]) {
+                if (!(g_pad_state.pressed & PAD_TRIANGLE) || !g_menu_system.unk_15C[1])
                     break;
             }
             g_save_menu_flags &= ~2;
@@ -381,7 +373,7 @@ void UpdateModalState_us2(void)
             break;
         case 4:
             if (g_menu_panel_active) {
-                if (!g_message_panel_flags) {
+                if (!g_menu_system.unk_15C[1]) {
                     if (g_modal_state.input_delay)
                         break;
                     saveInput = (PadState *)&g_pad_state;
@@ -427,18 +419,18 @@ acceptReload:
     case 6:
         switch (g_modal_state.phase) {
         case 0:
-            qcopy(g_modal_state.camera_position, g_camera_eye_state.position);
-            qcopy(g_modal_state.camera_angles, g_camera_eye_state.angles);
+            qcopy(g_modal_state.camera_position, g_camera.pos);
+            qcopy(g_modal_state.camera_angles, g_camera.rot);
             g_modal_state.phase = 1;
             break;
         case 1:
             g_occl_fallback_mode = 3;
-            FastVecSub(delta, g_camera_eye_state.position, g_camera_vector_scratch);
+            FastVecSub(delta, g_camera.pos, g_spherical_world_center);
             distance = FastVecLength(delta);
             math_step_value_toward_target(&distance, &g_modal_state.fraction, (float)g_modal_distance,
                     PER_SEC(2.5f), PER_SEC(2.5f), PER_SEC(300));
             vec_scale_to_length(delta, delta, distance);
-            FastVecAdd(g_camera_eye_state.position, delta, g_camera_vector_scratch);
+            FastVecAdd(g_camera.pos, delta, g_spherical_world_center);
             cam_update_follow_rotation((char *)&g_modal_state.angle, 0);
             if ((float)g_modal_distance <= distance)
                 g_modal_state.phase = 2;
@@ -450,7 +442,7 @@ acceptReload:
                 target[1] = g_pad_state.analog_unmasked[2];
                 target[2] = g_pad_state.analog_unmasked[3];
                 vec_copy(delta, target);
-                matrix_mul_vec3(delta, delta, g_camera_eye_state.matrix);
+                matrix_mul_vec3(delta, delta, g_camera.matrix[0]);
                 vec_clamp_length(delta, 1.0f);
                 FastVecScale(delta, delta,
                         (float)-g_modal_distance * DEG_PER_SEC(1) * g_modal_speed_scale);
@@ -463,29 +455,29 @@ acceptReload:
             float speed;
             g_occl_fallback_mode = 3;
             speed = (float)g_modal_distance * DEG_PER_SEC(1) * g_modal_speed_scale;
-            FastVecSub(target, g_modal_state.camera_position, g_camera_vector_scratch);
+            FastVecSub(target, g_modal_state.camera_position, g_spherical_world_center);
             vec_scale_to_length(target, target, (float)g_modal_distance);
-            FastVecAdd(target, target, g_camera_vector_scratch);
-            FastVecSub(delta, target, g_camera_eye_state.position);
-            matrix_from_basis_rows(transform, g_camera_eye_state.matrix);
+            FastVecAdd(target, target, g_spherical_world_center);
+            FastVecSub(delta, target, g_camera.pos);
+            matrix_from_basis_rows(transform, g_camera.matrix[0]);
             matrix_mul_vec3(delta, delta, transform);
             delta[0] = 0.0f;
             if (delta[1] == 0.0f && delta[2] == 0.0f)
                 delta[1] = 1.0f;
             vec_clamp_length(delta, speed);
-            matrix_mul_vec3(delta, delta, g_camera_eye_state.matrix);
+            matrix_mul_vec3(delta, delta, g_camera.matrix[0]);
             cam_offset_direction((char *)delta);
             cam_update_follow_rotation((char *)&g_modal_state.angle, 1);
             if (FastVecLength(delta) < speed - 0.01f) {
                 /* The transition publishes its separate state word before capturing the return pose. */
-                { extern int g_vis_update_mode; g_vis_update_mode = 2; }
-                qcopy(g_modal_state.return_position, g_camera_eye_state.position);
+                { extern int g_occlusion_mode; g_occlusion_mode = 2; }
+                qcopy(g_modal_state.return_position, g_camera.pos);
                 if (g_cheat_mirrored_levels) {
-                    FastVecScale(g_camera_eye_state.matrix + 4, g_camera_eye_state.matrix + 4, -1.0f);
-                    mat_get_euler_angles(g_camera_eye_state.matrix, g_modal_state.return_angles);
-                    FastVecScale(g_camera_eye_state.matrix + 4, g_camera_eye_state.matrix + 4, -1.0f);
+                    FastVecScale(g_camera.matrix[1], g_camera.matrix[1], -1.0f);
+                    mat_get_euler_angles(g_camera.matrix[0], g_modal_state.return_angles);
+                    FastVecScale(g_camera.matrix[1], g_camera.matrix[1], -1.0f);
                 } else {
-                    mat_get_euler_angles(g_camera_eye_state.matrix, g_modal_state.return_angles);
+                    mat_get_euler_angles(g_camera.matrix[0], g_modal_state.return_angles);
                 }
                 g_modal_state.phase = 4;
             }
@@ -495,14 +487,14 @@ acceptReload:
             g_occl_fallback_mode = 3;
             math_step_value_toward_target(&g_modal_state.fraction, &g_modal_state.angle,
                     1.0f, PER_SEC_SQ(2), PER_SEC_SQ(2), PER_SEC(1.5f));
-            lerp_vector(g_camera_eye_state.position, g_modal_state.return_position,
+            lerp_vector(g_camera.pos, g_modal_state.return_position,
                     g_modal_state.camera_position, g_modal_state.fraction);
             mat_build_rotation_from_angles(delta, g_modal_state.return_angles);
             mat_build_rotation_from_angles(target, g_modal_state.camera_angles);
             quaternion_nlerp(transform, delta, target, g_modal_state.fraction);
-            quaternion_to_rotation_basis(transform, g_camera_eye_state.matrix);
+            quaternion_to_rotation_basis(transform, g_camera.matrix[0]);
             if (g_cheat_mirrored_levels)
-                FastVecScale(g_camera_eye_state.matrix + 4, g_camera_eye_state.matrix + 4, -1.0f);
+                FastVecScale(g_camera.matrix[1], g_camera.matrix[1], -1.0f);
             if (g_modal_state.fraction >= 1.0f)
                 game_mode_end(0, 0);
             break;

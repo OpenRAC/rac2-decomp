@@ -9,10 +9,3 @@
      0x1B26B0: the float runs through $gp, the absolute site clears it.
    A near miss of the body is in nonmatching/levels/func_L00_0037E5F0.c. */
 
-extern unsigned int g_fade_timer __attribute__((nosda));
-
-extern unsigned int D_L00_001B26B4_1;
-
-extern float D_L00_001B26B0_1;
-
-extern int g_fade_level __attribute__((nosda));

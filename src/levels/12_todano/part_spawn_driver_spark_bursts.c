@@ -6,7 +6,7 @@
 extern f32 g_driver_spark_offset_b[4] __attribute__((sda));
 extern f32 g_driver_spark_offset_a[4] __attribute__((sda));
 
-extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u32, s32);
+extern Particle *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 /* Spawns small puffs of sparks from two points on the object, three per point. */
 void part_spawn_driver_spark_bursts(Moby *self)
 {

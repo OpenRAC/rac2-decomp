@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/spinning_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -11,7 +12,7 @@ extern int g_linked_object_spawn_counter;
 
 /* Creates a moby of class 3642 linked to the owner at the given position, with a size scale; a nonzero flag gives it a staggered timer. */
 char *SpawnLinkedScaledObject(char *owner, VecQuad *pos, int staggered, f32 scale) {
-    Moby *created = (char *)CreateMoby(0xE3A /* moby class 3642 */);
+    Moby *created = (char *)CreateMoby(MOBY_CLASS_SPINNING_EFFECT);
     if (created != 0) {
         SpinningEffectVars *ctl = created->pvars;
         ctl->staggered = staggered;

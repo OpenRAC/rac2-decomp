@@ -15,7 +15,7 @@
    of the first, 83-instruction loop; taken inline, only its %hi is hoisted. */
 
 
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 extern s32 g_effect_pools[3][60];
 extern s32 g_effect_pool_counts[3] __attribute__((sda));
 extern s32 g_effect_pool_total MACRO_ADDR;
@@ -31,7 +31,7 @@ extern void part_spawn_random_row_effect(void *, int);
 void boss_update_effect_pools(char *object) {
     VecQuad loc[2];
     VecQuad *offset;
-    MothershipVars *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    MothershipVars *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     int group = 0;
     int remaining;
     int next;
@@ -87,12 +87,12 @@ void boss_update_effect_pools(char *object) {
             next = spawnGroup + 1;
             remaining = 49;
             do {
-                if (*spawnSlot && fast_vec_dist(*spawnSlot + 16, (char *)loc) < 4.0f) {
+                if (*spawnSlot && fast_vec_dist(*spawnSlot + 16, loc) < 4.0f) {
                     axis = *spawnSlot + (math_random_int_below(2) * 16 + 0xC0);
                     if (math_random_int_below(2)) scale = g_boss_effect_pool_scale;
                     else scale = -g_boss_effect_pool_scale;
-                    FastVecScale((char *)offset, axis, scale);
-                    FastVecAdd((char *)loc, (char *)loc, (char *)offset);
+                    FastVecScale(offset, axis, scale);
+                    FastVecAdd(loc, loc, offset);
                     mothership_project_point_onto_surface((char *)loc, 0.0f);
                 }
                 remaining--;

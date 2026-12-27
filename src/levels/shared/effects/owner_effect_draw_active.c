@@ -28,7 +28,7 @@ typedef struct {
 extern int weapon_add_ammo(int, int);
 extern int g_item_ammo_counts[];
 extern void part_reset_effects(int, int, int);
-extern int g_frame_l00_counter[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
 extern int g_pickup_sound_last_frame[] __attribute__((sda));
 
 #define RAC2_T_VEC16_FC936841D
@@ -39,7 +39,7 @@ typedef struct ClearedRecord {
     unsigned char suffix_4C[4];
 } ClearedRecord;
 
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 
 extern ClearedRecord g_spark_record_table[];
 
@@ -110,7 +110,7 @@ void vec_l00_scale_four(char *vectors, float scale)
    level's float table, copies the position and the scale into the record and hands it to the
    level's draw helper. The first call goes to a neighbour that has two identical copies in
    some levels, so its target is a per-level name. */
-void gfx_l00_draw_billboard_sprite(char *position, int color, float scale, char *resource, float alpha, int mode, int flag)
+void gfx_l00_draw_billboard_sprite(float *position, int color, float scale, char *resource, float alpha, int mode, int flag)
 {
     unsigned char work[0xE0];
     unsigned int rgba;
@@ -119,12 +119,12 @@ void gfx_l00_draw_billboard_sprite(char *position, int color, float scale, char 
     float second_angle;
     float distance;
 
-    ref_L00_003CC030_00((char *)work);
+    ref_L00_003CC030_00(work);
     *(long long *)(work + 0x78) = GetEffectTextureDescriptor(mode);
 
     mode_bits = ((unsigned long long)flag << 2) | 0x0000008000000040ULL;
     *(long long *)(work + 0x88) = mode_bits;
-    *(long long *)(work + 0x80) = 0x0000FF9000000260ULL;
+    *(long long *)(work + 0x80) = GS_TEX1_SMOOTH;
 
     rgba = (unsigned int)color + ((unsigned int)resource << 24);
     *(int *)(work + 0x4C) = rgba;
@@ -134,21 +134,21 @@ void gfx_l00_draw_billboard_sprite(char *position, int color, float scale, char 
     *(long long *)(work + 0x70) = 0;
 
     *(int *)(work + 0xDC) = 0;
-    first_angle = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)position,
-                                g_camera_l00_state.pos[1] - *(float *)(position + 4));
+    first_angle = fast_arc_tan(g_camera_l00.pos[0] - position[0],
+                                g_camera_l00.pos[1] - position[1]);
     *(float *)(work + 0xD8) = first_angle;
 
-    distance = vec_distance_xy(position, &g_camera_l00_state.pos[0]);
-    second_angle = fast_arc_tan(distance, g_camera_l00_state.pos[2] - *(float *)(position + 8));
+    distance = vec_distance_xy(position, g_camera_l00.pos);
+    second_angle = fast_arc_tan(distance, g_camera_l00.pos[2] - position[2]);
     *(float *)(work + 0xD0) = alpha;
     *(float *)(work + 0xD4) = -second_angle;
 
     euler_to_matrix(work + 0x90, work + 0xD0);
-    *(float *)(work + 0xC0) = *(float *)position;
-    *(float *)(work + 0xC4) = *(float *)(position + 4);
-    *(float *)(work + 0xC8) = *(float *)(position + 8);
+    *(float *)(work + 0xC0) = position[0];
+    *(float *)(work + 0xC4) = position[1];
+    *(float *)(work + 0xC8) = position[2];
     *(float *)(work + 0xCC) = 1.0f;
-    vec_l00_scale_four((char *)work, scale);
+    vec_l00_scale_four(work, scale);
     draw_world_quad(work, work + 0x90, 0);
 }
 
@@ -214,9 +214,9 @@ int pickup_check_stock_increase(Moby *object)
     if (old_count < g_item_ammo_counts[math_l00_return_argument_2(state->item)]) {
         delta = g_item_ammo_counts[math_l00_return_argument_2(state->item)] - old_count;
         if (delta == 1) {
-            sound = (short)(&g_weapon_l00_table[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_one;
+            sound = (short)(&g_weapon_table_l00[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_one;
         } else {
-            sound = (short)(&g_weapon_l00_table[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_many;
+            sound = (short)(&g_weapon_table_l00[g_item_slot_to_record[math_l00_return_argument_2(state->item)]])->ammo_text_many;
         }
         part_reset_effects(sound, delta, -1);
         if (overflow < state->limit) {
@@ -225,11 +225,11 @@ int pickup_check_stock_increase(Moby *object)
             object->state = 2;
             object->scale *= 1.2f;
             vec_clear_128(state);
-            elapsed = g_frame_l00_counter[0] - g_pickup_sound_last_frame[0];
+            elapsed = g_level_frame_count_l00[0] - g_pickup_sound_last_frame[0];
             state->fade_rate = PER_SEC(8);
             if (subtract_integer_with_clamp(elapsed) >= 11) {
                 PlayMobySound(0, 0, object);
-                g_pickup_sound_last_frame[0] = g_frame_l00_counter[0];
+                g_pickup_sound_last_frame[0] = g_level_frame_count_l00[0];
             }
         }
         result = 1;

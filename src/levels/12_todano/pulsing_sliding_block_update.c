@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -39,7 +40,7 @@ void pulsing_sliding_block_update(Moby *actor) {
         brightness = FloatToInt((FastSin(vars->angle) * 4.0f - 3.0f) * 208.0f);
         if (brightness > 208) brightness = 208;
         else if (brightness < 80) brightness = 80;
-        if (g_hero.ground_moby != 0 && g_hero.ground_moby->oclass == 0xA61 /* moby class 2657 */ && brightness >= 101) {
+        if (g_hero.ground_moby != 0 && g_hero.ground_moby->oclass == MOBY_CLASS_PROGRESS_PICKUP && brightness >= 101) {
             part_spawn_object_following_effect(&offset_vec, actor, 0x20000012, 315000.0f, -1, 0, 0.0f, 15, 0, -1);
             part_spawn_object_following_effect(&offset_vec, actor, 0x20000012, 315000.0f, -1, 1, 0.0f, 15, 0, -1);
         }
@@ -68,7 +69,7 @@ void pulsing_sliding_block_update(Moby *actor) {
             }
         }
         slide_dir = -1.0f;
-        if (actor->oclass == 0xAAC /* moby class 2732 */) slide_dir = 1.0f;
+        if (actor->oclass == MOBY_CLASS_TETHER_ANCHOR) slide_dir = 1.0f;
         vec_scale_to_length(actor->position, actor->rot_rows, slide_dir * vars->position);
         FastVecAdd(actor->position, actor->position, vars);
         break;

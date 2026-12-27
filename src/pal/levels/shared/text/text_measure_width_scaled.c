@@ -2,7 +2,6 @@
 #include "game/render.h"
 
 extern void FontPrintScaled_pal(float, float, u64, u8 *, int, float, u64, u8 *);
-extern u8 g_str_font_texture[];
 extern u8 g_font_glyph_table_scaled[];
 
 extern int text_measure_width_scaled(u8 *, int, u8 *, float);

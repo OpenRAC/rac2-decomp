@@ -18,12 +18,12 @@ void fragment_burst_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->flags |= 0x800;
-        moby_set_state((char *)moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0) {
             if (vars->has_burst == 0) {
-                moby_set_state((char *)moby, 2, -1);
+                moby_set_state(moby, 2, -1);
             }
         }
         moby->hit_slot = MOBY_NO_HIT;
@@ -31,11 +31,11 @@ void fragment_burst_update_pal(Moby *moby)
     case 2: {
         char impulse[16];
 
-        FastVecScale(impulse, (char *)moby->rot_rows[1], -PAL_SPEED(PER_SEC(2)));
-        part_spawn_debris_mask_pal((char *)moby, 3, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-        PlayMobySound(0, 0, (char *)moby);
-        part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);
-        DeleteMoby((char *)moby);
+        FastVecScale(impulse, moby->rot_rows[1], -PAL_SPEED(PER_SEC(2)));
+        part_spawn_debris_mask_pal(moby, 3, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+        PlayMobySound(0, 0, moby);
+        part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
+        DeleteMoby(moby);
         break;
     }
     }
@@ -43,7 +43,7 @@ void fragment_burst_update_pal(Moby *moby)
 
 extern void SpawnExplosionEffects_pal(void *, void *, int, int, int, int, int, int, int, int, int, int,
                           float, float, float, float, float, float, float);
-extern char *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, int, float, float);
+extern Moby *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, int, float, float);
 extern void flying_fragment_update_pal(unsigned char *);
 
 /* Looks up the object bound to the given flags; unless the hit object's own field says
@@ -52,7 +52,7 @@ extern void flying_fragment_update_pal(unsigned char *);
 void debris_burst_on_hit_pal(Moby *moby)
 {
     Impact *hit;
-    char *piece;
+    Moby *piece;
     float local[3];
     int i;
 
@@ -65,8 +65,8 @@ void debris_burst_on_hit_pal(Moby *moby)
         local[2] = math_fabs(local[2]);
         piece = cam_moby_create_pal(moby, 1, moby->oclass, 6, moby->position, moby->rot,
                           local, 1, math_random_signed_float_range(20.0f, 45.0f), 15.0f);
-        if (piece != 0) {
-            *(void (**)(void))(piece + 0x64) = (void (*)(void))flying_fragment_update_pal;
+        if ((char *)piece != 0) {
+            piece->update = (void (*)(void))flying_fragment_update_pal;
         }
         for (i = 0; i < 6; i++) {
             vec_random_direction(local, 0.120000005f, 0.24000001f);

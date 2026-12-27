@@ -6,7 +6,6 @@
 #include "structs/menu.h"
 
 typedef struct { short fields[12]; } MenuTextRectangle;
-extern char *g_active_menu_object;
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR, g_language MACRO_ADDR;
 extern void SetupGifPaging(int);
@@ -19,7 +18,7 @@ int menu_plain_list_draw(MenuList *object)
     short *row;
     int height, texture = 1, lineHeight, spacing, top;
     int count, index, selected, enabled, text;
-    int active = *(char **)(g_active_menu_object + 0xE8) == object;
+    int active = *(char **)((char *)g_menu_system.current + 0xE8) == object;
     char *font = g_font_glyphs_small;
     unsigned long textureWord;
     int colour;
@@ -54,9 +53,9 @@ int menu_plain_list_draw(MenuList *object)
     for (index = 0; (*(short **)(&object->items))[index * 6]; index++) {
         selected = active && object->selected == index;
         enabled = (*(short **)(&object->items))[index * 6 + 1] != 0;
-        if (object->flags & 2) colour = (int)0x80F0F0F0u;
-        else if (selected) colour = enabled ? (int)0x8020FFFFu : (int)0x80006060u;
-        else colour = enabled ? (int)0x80F0F0F0u : (int)0x80303030u;
+        if (object->flags & 2) colour = (int)0x80F0F0F0;
+        else if (selected) colour = enabled ? (int)0x8020FFFF : (int)0x80006060;
+        else colour = enabled ? (int)0x80F0F0F0 : (int)0x80303030;
         if (!(object->flags & 0x10000) && selected && rectangle.fields[5] < rectangle.fields[0])
             object->scroll -= 4;
         text = GetLocalizedString((*(short **)(&object->items))[index * 6]);

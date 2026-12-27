@@ -31,7 +31,7 @@ extern void ref_L00_002A6708_00(s32, void *);
 /* Goes through nine tracked slots. If a slot still points at a live entry it runs a cleanup on it, then marks the slot as empty. */
 void hero_clear_tracked_slots(void) {
     Hero *ctx = &g_hero;
-    s8 *table = &g_sound_state;
+    SoundVoices *table = &g_sound_state;
     void **owner_ptrs = ((void **)ctx->sound_slot_mobys);
     s32 *slot_ptr = ((s32 *)ctx->sound_slots);
     s32 byte_offset = 0;
@@ -50,7 +50,7 @@ void hero_clear_tracked_slots(void) {
                 *slot_ptr = none;
                 goto L_inc;
             }
-            entry = table + slot_index * 0x70;
+            entry = (signed char *)table->listener_history[slot_index * 7].i;
             if (*(s32 *)(entry + 0x88) != (s32)owner) {
                 *slot_ptr = none;
                 goto L_inc;
@@ -61,7 +61,7 @@ void hero_clear_tracked_slots(void) {
                 *slot_ptr = none;
                 goto L_inc;
             }
-            entry = table + slot_index * 0x70;
+            entry = (signed char *)table->listener_history[slot_index * 7].i;
             owner = entry;
             if (*(s32 *)(entry + 0x88) != (s32)ctx->moby) {
                 *slot_ptr = none;

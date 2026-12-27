@@ -16,9 +16,9 @@ extern int g_feltzin_challenge_active __attribute__((sda));
 extern int g_feltzin_no_challenge_flag __attribute__((sda));
 extern int g_feltzin_frame_counter __attribute__((sda));
 extern int g_feltzin_challenge_data __attribute__((sda));
-extern FeltzinChallengeState g_feltzin_challenge_state;
-extern int g_feltzin_mission_index;
-extern char *g_feltzin_target_mobys;
+extern FeltzinChallengeState g_level_challenge_state_l05;
+extern int g_level_frame_count_l05;
+extern Moby *g_moby_pool_start_l05;
 extern char g_str_feltzin_transition_src[] SDATA(D_L05_001B1380);
 extern char g_str_feltzin_transition_dest[] SDATA(D_L05_001B1370);
 extern void entry_spawn_list_objects_with_flag_pal(char *, int);
@@ -40,7 +40,7 @@ void feltzin_mission_one_update_pal(Moby *actor)
     int saved_count2;
 
     if (g_feltzin_challenge_active == 0) {
-        g_feltzin_challenge_state.pending = 0;
+        g_level_challenge_state_l05.pending = 0;
         g_feltzin_challenge_active = 1;
         music_Unpause();
         entry_init_all_registered();
@@ -67,9 +67,9 @@ void feltzin_mission_one_update_pal(Moby *actor)
             } while (--i != 0);
         }
     }
-    if (g_feltzin_challenge_state.objectives != 0 || g_feltzin_mission_index < 6)
+    if (g_level_challenge_state_l05.objectives != 0 || g_level_frame_count_l05 < 6)
         return;
-    if (g_feltzin_challenge_state.wave <= 0) {
+    if (g_level_challenge_state_l05.wave <= 0) {
         if (fast_dec_word_timer(&state->fifth) == 0)
             return;
         state->fifth = 100;
@@ -113,7 +113,7 @@ void feltzin_mission_one_update_pal(Moby *actor)
             feltzin_mission_clamp_save_counts();
             MemcardSave(0, -1);
             g_feltzin_challenge_data--;
-            moby_set_flag_bit(g_feltzin_target_mobys + (*(int *)((char *)state + 0x2C) << 8), 1);
+            moby_set_flag_bit(&g_moby_pool_start_l05[*(int *)((char *)state + 0x2C)], 1);
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
             hero_set_state_value_c(1);

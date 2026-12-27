@@ -5,11 +5,9 @@
 #include "structs/vector.h"
 extern int text_measure_width_small_scaled(u8 *, int, float);
 extern void FontPrintScaled_pal(float, float, u64, u8 *, int, float, u64, u8 *);
-extern u8 g_font_print_data[];
-extern u8 g_screen_update_index;
-extern u8 *g_moby_array __attribute__((sda));
-extern u8 *g_moby_array_end __attribute__((sda));
-extern u8 *g_moby_array __attribute__((sda));
+extern u8 g_font_glyphs_small_l08[];
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
  * the text is drawn with font texture 1. FontPrintScaled_pal is declared with its
@@ -22,9 +20,8 @@ void text_draw_centered_small_scaled(int x, int y, u64 color, u8 *text, int leng
     fx = x - (text_measure_width_small_scaled(text, length, scale) >> 1);
     fy = y;
     texture = GetEffectTextureDescriptor(1);
-    FontPrintScaled_pal(fx, fy, color, text, length, scale, texture, g_font_print_data);
+    FontPrintScaled_pal(fx, fy, color, text, length, scale, texture, g_font_glyphs_small_l08);
 }
-
 
 /* Scale that fits text into maxWidth, never below minScale and never above 1. */
 float text_calc_fit_scale(u8 *text, int length, int maxWidth, float minScale) {
@@ -62,7 +59,6 @@ void text_draw_centered_medium_scaled(int x, int y, u64 color, u8 *text, int len
     texture = GetEffectTextureDescriptor(2);
     FontPrintScaled_pal(fx, fy, color, text, length, scale, texture, g_font_glyph_table_small);
 }
-
 
 extern void FontPrintWindow_pal(float);
 

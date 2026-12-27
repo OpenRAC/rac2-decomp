@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -22,7 +23,7 @@ typedef union {
 #define VERTEX(p, i) (&(p).fields.vertex[i])
 #define COLORS(p) ((p).fields.color)
 #define UV(p) ((p).fields.uv)
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 typedef struct {
     u8 pad[0x20];
@@ -53,7 +54,7 @@ void homing_shot_draw_trail(Moby *object) {
     state->scroll += 0.1f;
     if (state->scroll >= 4.0f) state->scroll -= 4.0f;
     position = object->position;
-    FastVecSub(&camera_delta, position, g_camera_l00_position);
+    FastVecSub(&camera_delta, position, g_camera_l00.pos);
     vec_scale_to_length(&segment, &state->axis, -2.0f);
     FastVecAdd(&midpoint, position, &segment);
     FastVecCross(&normal, &camera_delta, &segment);

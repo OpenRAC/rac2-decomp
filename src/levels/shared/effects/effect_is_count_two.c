@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "pvars/hoverbomb_gun.h"
@@ -53,7 +54,7 @@ void effect_clear_slot_tables(void)
     g_effect_moby_count = 0;
 }
 
-extern int g_game_l04_mode;
+extern int g_current_game_mode_l04;
 
 extern int g_tesla_hit_counter __attribute__((sda));
 
@@ -81,7 +82,7 @@ void trail_effect_update_draw(Moby *moby)
 {
     char *vars;
 
-    if (g_game_l04_mode != GAME_MODE_PLAY)
+    if (g_current_game_mode_l04 != GAME_MODE_PLAY)
         return;
     vars = moby->pvars;
     if (weapon_can_use_held(fade_get_value()) == 0)
@@ -125,7 +126,7 @@ void moby_fire_shot(Moby *moby, char *shot)
     int mode;
     void *new_moby;
 
-    class_record = (char *)&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
+    class_record = (char *)&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     value = *(float *)(class_record + 0x50);
     speed = value * PER_SEC(1);
     mode = g_hero.item_near_wall;
@@ -134,7 +135,7 @@ void moby_fire_shot(Moby *moby, char *shot)
     else
         vec_scale_to_length(velocity, g_hero.facing, speed);
 
-    class_record2 = (char *)&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
+    class_record2 = (char *)&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     second_value = *(float *)(class_record2 + 0x70);
     part_l00_spawn_spark_shower(moby, shot, velocity);
 
@@ -161,7 +162,7 @@ extern int g_trail_color_head __attribute__((sda));
 extern int g_trail_color_tail __attribute__((sda));
 extern float g_trail_size_scale __attribute__((sda));
 extern float g_trail_param __attribute__((sda));
-extern char g_part_tex_l00_by_type[] __attribute__((nosda));
+extern char g_particle_texture_table_l00[] __attribute__((nosda));
 /* The second integer-bank input is forwarded as the axis vector pointer. */
 typedef struct {
     char prefix[8];
@@ -195,7 +196,7 @@ void effect_draw_trails(Moby *owner)
         int last, j;
         UiHistoryPoint *head, *tip;
         float length, limit;
-        UiTrailParticle *effect;
+        Particle *effect;
         g_trail_point_counts[i]++;
         if (g_trail_point_counts[i] >= 20)
             g_trail_point_counts[i] = 20;
@@ -229,7 +230,7 @@ void effect_draw_trails(Moby *owner)
         }
         effect = part_spawn_bluish_fade(tip, 2, 0, 1);
         if (effect != 0) {
-            char *tables = g_part_tex_l00_by_type;
+            char *tables = g_particle_texture_table_l00;
             effect->color = g_trail_color | state->flags;
             effect->size = g_trail_size_scale * 210000.0f;
             effect->texture = (*(char **)(tables + 0xF8))[1];

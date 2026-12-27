@@ -15,7 +15,7 @@ extern u8 g_item_slot_to_record[];
 extern WeaponRow ref_L00_003AB388_0[];
 extern char *g_collision_result_moby;
 extern char *ref_L00_003AB388_2[];
-extern void *g_active_tether_object MACRO_ADDR;
+extern void *g_turret_target_moby_l00 MACRO_ADDR;
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 
@@ -69,5 +69,5 @@ void seeker_apply_projectile_hit(Moby *moby, void *direction, void *position)
     gravity_get_up_direction(moby->position, forward, 1);
     FastVecScale(forward, forward, -1.0f);
     PlayMobySound(2, 0, moby);
-    SpawnExplosion(moby->position, 0.75f, 1, 0, 1, 0, 0x14, 0x2D, 1, 0, 1, 0, g_active_tether_object, 20.0f);
+    SpawnExplosion(moby->position, 0.75f, 1, 0, 1, 0, 0x14, 0x2D, 1, 0, 1, 0, g_turret_target_moby_l00, 20.0f);
 }

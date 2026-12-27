@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -14,7 +15,7 @@
 extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
     int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
-extern HeroPartState g_hero_part_state;
+extern ScenePlaybackState g_scene_playback_state_l26;
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_part_offset_positions[][4] SDATA(D_L26_001A9450);
 extern float g_part_acceleration_params[] __attribute__((sda));
@@ -36,7 +37,7 @@ void hero_update_part_objects_pal(void) {
     Vec4 position;
     Vec4 velocity;
     Vec4 acceleration;
-    HeroPartState *hero;
+    ScenePlaybackState *hero;
     char **slot;
     char *object;
     Particle *effect;
@@ -47,9 +48,9 @@ void hero_update_part_objects_pal(void) {
     int i;
     int j;
     anim_start_startup_animations();
-    for (i = 0; i < g_hero_part_state.count; i++) {
-        hero = &g_hero_part_state;
-        slot = &hero->parts[i];
+    for (i = 0; i < g_scene_playback_state_l26.count; i++) {
+        hero = &g_scene_playback_state_l26;
+        slot = (char * *)&hero->objects[i];
         object = *slot;
         if (object && ((Moby *)object)->oclass == 0xE29) {
             ((Moby *)object)->flags |= 0x800;
@@ -59,9 +60,9 @@ void hero_update_part_objects_pal(void) {
             math_store_angle_update_result(object, (float *)(*(char **)(object + 0x68) + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, 0.07330384f);
     }
-    if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && g_hero_part_state.mode == 0 && g_hero_part_state.timer < 217) {
-        object = g_hero_part_state.parts[3];
-        moby_transform_joint_point(object, 0, (char *)transform);
+    if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && g_scene_playback_state_l26.selected == 0 && g_scene_playback_state_l26.frame < 217) {
+        object = g_scene_playback_state_l26.objects[3];
+        moby_transform_joint_point(object, 0, transform);
         object += 0x10;
         qcopy((transform + 3), object);
         for (j = 0; j < 8; j++) {

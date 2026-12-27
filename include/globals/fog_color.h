@@ -2,7 +2,7 @@
 #define GLOBALS_FOG_COLOR_H
 #include "common.h"
 
-/* The record of g_display_config, g_fog_color: FogPresetView with rgb written. */
+/* The record of g_display_config, g_fog_color_red: FogPresetView with rgb written. */
 typedef struct FogColor {
     /* 0x000 */ u8 r;
     /* 0x001 */ u8 g;

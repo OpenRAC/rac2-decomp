@@ -9,7 +9,7 @@ typedef struct {
 } Texture;
 extern int g_vram_clut_third MACRO_ADDR;
 extern int g_vram_pixel_base MACRO_ADDR;
-extern long g_fallback_render_packet[];
+extern long g_mirror_gs_regs[];
 extern long g_fallback_render_packet_alt[];
 
 /* Fills the four A+D words of a texture's material from its header: a TEX1
@@ -75,7 +75,7 @@ void build_indexed_resident_render_packet(long *out, Texture *texture,
             out[2] = other;
         }
     } else if (mode < -1) {
-        long *fallback = g_fallback_render_packet;
+        long *fallback = g_mirror_gs_regs;
         if (mode == -3) fallback = g_fallback_render_packet_alt;
         {
             long v = (long)filter << 6;

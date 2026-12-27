@@ -16,11 +16,11 @@ extern CheckpointState g_level_l08_state;
 extern CheckpointState g_level_l08_checkpoint;
 extern char g_moby_group_flags[];
 extern char g_moby_nibble_table[];
-extern u8 g_moby_state_flags[] MACRO_ADDR;
+extern u8 g_mission_flags_l08[] MACRO_ADDR;
 extern int g_current_map_index;
 extern u16 g_orb_counter;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern int g_orb_update_flag __attribute__((sda));
+extern int g_scene_trigger_flag_l08 __attribute__((sda));
 extern float g_orb_pickup_distance __attribute__((sda)), g_orb_fly_speed_near __attribute__((sda)), g_orb_fly_speed_far __attribute__((sda));
 extern float g_orb_ease_rate __attribute__((sda)), g_orb_reset_value __attribute__((sda)), g_orb_shrink_rate __attribute__((sda));
 extern void gfx_draw_glowing_spark_rings(void *);
@@ -72,10 +72,10 @@ void orb_update_us2(Moby *object) {
             g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             snd_play_from_class_bank(3,0,object,0x96A);
             g_orb_counter++;
-            if ((*(char * *)((char *)(((char *)state))+4))) {
+            if ((*(char * *)((char *)((state))+4))) {
                 g_level_l08_state.mobys.gone[(*(short *)((char *)((state->flag_owner))+0xB2))] = (*(u8 *)((char *)((state->flag_owner))+0xB0))+2;
                 if ((*(u8 *)((char *)((state->flag_owner))+0xB0)) == 0xFF ||
-                    (!(g_moby_state_flags[(*(u8 *)((char *)((state->flag_owner))+0xB0))] & 0x80) &&
+                    (!(g_mission_flags_l08[(*(u8 *)((char *)((state->flag_owner))+0xB0))] & 0x80) &&
                      ((*(u8 *)((char *)g_moby_group_flags+((*(u8 *)((char *)((state->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
                     g_level_l08_checkpoint.mobys.gone[(*(short *)((char *)((state->flag_owner))+0xB2))] = (*(u8 *)((char *)((state->flag_owner))+0xB0))+2;
                 {
@@ -94,7 +94,7 @@ void orb_update_us2(Moby *object) {
                 g_item_enabled_flags[ITEM_MAPPER] = 1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index_us2(0x1233,-1);
-                g_orb_update_flag = 1;
+                g_scene_trigger_flag_l08 = 1;
             }
         } else gfx_draw_glowing_spark_rings(object);
         break;

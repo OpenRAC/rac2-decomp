@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -16,12 +19,12 @@ extern float g_impact_spark_scale_b __attribute__((sda));
 extern float g_impact_spark_scale_a __attribute__((sda));
 extern float g_projectile_hit_radius_alt __attribute__((sda));
 extern float g_projectile_hit_radius_normal __attribute__((sda));
-extern char *g_hit_l05_result __attribute__((nosda));
+extern CollisionHit g_collision_hit_l05 __attribute__((nosda));
 extern int coll_process_hit(void *, float, int, char *, void *);
 extern char *part_spawn_spinning_spark_pal(void *, float, float, float, float, int, void *, u32, int);
 
 /* Queues an impact request (coll_process_hit) from the object at pos, then, when the
-   object in g_hit_l05_result has class 0x956, spawns twenty spark particles there. */
+   object in g_hit_result_l05 has class 0x956, spawns twenty spark particles there. */
 void projectile_l05_impact_spawn_pal(Moby *object, Projectile4482Vars *state, float *pos)
 {
     HitInfo params;
@@ -48,7 +51,7 @@ void projectile_l05_impact_spawn_pal(Moby *object, Projectile4482Vars *state, fl
     params.source_class = (u16)object->oclass;
     coll_process_hit(pos, state->is_large ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
                   1, (char *)state->target, &params);
-    if (g_hit_l05_result && *(short *)(g_hit_l05_result + 0xAA) == 0x956) {
+    if ((char *)g_collision_hit_l05.moby && *(short *)((char *)g_collision_hit_l05.moby + 0xAA) == 0x956) {
         count = 20.0f;
         speed = 3.0f;
         spread = 2.0f;
@@ -78,12 +81,12 @@ void projectile_l05_impact_spawn_pal(Moby *object, Projectile4482Vars *state, fl
 
 extern float g_limited_blast_count __attribute__((sda));
 extern s32 g_blast_slot_used[5] MACRO_ADDR;
-extern u8 g_camera_l05_state[];
+extern CameraSystem g_camera_l05;
 extern void part_spawn_blue_explosion_pal(void *);
 
 /* spawns object 0x1193 at pos with parent's orientation, when one of the five slots is free:
    fills its vars from the arguments and, if it is in view, grades it against the reference
-   point at g_camera_l05_state + 0x140 */
+   point at g_camera_l05 + 0x140 */
 void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 vars_20, s32 vars_24, s32 vars_28,
                         s32 vars_2c, s32 vars_30, s32 vars_18, s32 vars_34, s32 vars_1c, s32 vars_38, s32 vars_48) {
     VecQuad sphere;
@@ -109,7 +112,7 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
     }
     g_limited_blast_count += 1.0f;
     g_blast_slot_used[i] = 1;
-    moby = CreateMoby(0x1193);
+    moby = CreateMoby(MOBY_CLASS_EXPANDING_EFFECT);
     if (moby != 0) {
         vars = moby->pvars;
         moby->update_dist = 0xFF;
@@ -143,16 +146,16 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
             vars->delay = 0x15;
             vars->unk_10 = 0.04761905f;
-            if (fast_vec_dist(pos, g_camera_l05_state + 0x140) < 48.0f && flag != 0) {
-                u8 *ref = g_camera_l05_state;
-                *(s32 *)(ref + 0x16C) = 0;
-                *(s32 *)(ref + 0x168) = 0x21;
-                *(float *)(ref + 0x160) = 0.075f;
+            if (fast_vec_dist(pos, g_camera_l05.pos) < 48.0f && flag != 0) {
+                CameraSystem *ref = &g_camera_l05;
+                ref->shake[0].frames_max = 0;
+                ref->shake[0].frames = 0x21;
+                ref->shake[0].amplitude = 0.075f;
             }
             if (vars->unk_18 != 0) {
-                FastVecSub(&dir, moby->position, g_camera_l05_state + 0x140);
+                FastVecSub(&dir, moby->position, g_camera_l05.pos);
                 vec_scale_to_length(&dir, &dir, 1.0f);
-                angle = FastArcSin(FastVecDot(&dir, g_camera_l05_state + 0x370));
+                angle = FastArcSin(FastVecDot(&dir, g_camera_l05.matrix[0]));
                 if ((PI / 2) - angle < DEG(26)) {
                     vars->unk_18 = 1;
                 } else {
@@ -168,7 +171,7 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
     return moby;
 }
 
-extern int g_glow_ring_draw_target_moby __attribute__((sda));
+extern Moby *g_glow_ring_draw_target_moby __attribute__((sda));
 extern int g_current_map_index;
 extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized_pal(int, int, int);
@@ -183,23 +186,23 @@ void glow_l05_ring_update_2_pal(Moby *object)
 
     if (g_glow_ring_draw_target_moby != 0) {
         char *pos = object->position;
-        char *aim;
+        MobyClass *aim;
         float scaled;
         float capped;
 
-        distance = fast_vec_dist((char *)g_glow_ring_draw_target_moby + 0x10, pos);
+        distance = fast_vec_dist(g_glow_ring_draw_target_moby->position, pos);
         if (g_current_map_index == LEVEL_YEEDIL) {
-            vec_spring_to_target(pos, (char *)g_glow_ring_draw_target_moby + 0x10, state + 0x40,
+            vec_spring_to_target(pos, g_glow_ring_draw_target_moby->position, state + 0x40,
                           0.012800001f, 0.0048f, 1.2800001f);
         } else {
             if (distance < 60.0f) {
                 aim = object->pclass;
-                scaled = *(float *)(aim + 0x24) * 0.022222222f * distance;
+                scaled = aim->scale * 0.022222222f * distance;
                 object->scale = scaled;
-                capped = *(float *)(aim + 0x24) * 0.3f;
+                capped = aim->scale * 0.3f;
                 if (capped > scaled)
                     object->scale = capped;
-                vec_spring_to_target(pos, (char *)g_glow_ring_draw_target_moby + 0x10, state + 0x40,
+                vec_spring_to_target(pos, g_glow_ring_draw_target_moby->position, state + 0x40,
                               0.008f, 0.0024f, 0.6f);
             }
         }

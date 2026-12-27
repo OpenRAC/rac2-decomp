@@ -5,9 +5,6 @@
 #include "structs/moby.h"
 
 extern void *part_spawn_hero_relative(void *, void *, unsigned int, int, int, int, float);
-extern int g_goal_score_particle_count SDATA(D_L00_001AEE68);
-extern float g_goal_score_speed_min SDATA(D_L00_001AEE70);
-extern unsigned int g_goal_score_particle_color SDATA(D_L00_001AEE6C);
 extern int g_goal_hit_state_min SDATA(D_L00_001AEE38);
 extern int g_goal_hit_state_max;
 extern int g_goal_hit_state_alt_min;

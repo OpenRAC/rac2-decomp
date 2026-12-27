@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "game/hero.h"
@@ -9,29 +10,29 @@
 #include "game/animation.h"
 
 #include "enums/hero_state.h"
-extern u8 g_anim_entry_buffer_low[], g_anim_entry_buffer_high[];
-extern s32 g_hero_vehicle_mode[] __attribute__((sda));
+extern u8 g_hero_current_anim_buffer_l20[], g_hero_next_anim_buffer_l20[];
+extern s32 g_current_game_mode_l20[] __attribute__((sda));
 extern void level_store_value_pair_us2(s32, s32);
 extern s32 hero_l20_set_move_state_us2(s32, s32);
 
 /* Apart from the leading state-1 block this is the same code as hero_detach_from_object
    (src/levels/shared/hero/hero_attach_to_object.c), and it needs the same grouped-copy profile.
    The state-1 block and the rest each take the hero block's address on their own: retail
-   rebuilds it from the %hi kept in $s2.  g_hero_vehicle_mode is declared as an sda array, as in
+   rebuilds it from the %hi kept in $s2.  g_current_game_mode_l20 is declared as an sda array, as in
    the sibling, which gives retail's lui + lw into the same register. */
 /* Takes the hero out of vehicle or ride mode and puts it back on foot (USA v2.00). */
 void hero_exit_vehicle_mode_us2(s32 keep)
 {
-    u8 *hero = (u8 *)&g_hero;
-    u8 *base;
-    u8 *vehicle_moby;
-    float *saved_value;
+    Hero *hero = &g_hero;
+    Hero *base;
+    Moby *vehicle_moby;
+    TargetInfo *saved_value;
     s32 value;
-    u8 *attached;
+    Moby *attached;
     Moby *hero_moby;
     Moby *current;
 
-    if (hero[0x22B4] == 1) {
+    if (hero->vehicle_mode == 1) {
         g_hero.health.vehicle_mode_hp = g_hero.health.hp;
         g_hero.health.hp = g_hero.health.saved_hp;
         if (g_hero.clank_pack_moby) {
@@ -43,46 +44,46 @@ void hero_exit_vehicle_mode_us2(s32 keep)
             g_hero.antenna_moby = 0;
         }
     }
-    base = (u8 *)&g_hero;
-    if (base[0x22B4] == 4) {
-        saved_value = (float *)moby_get_target_info(*(u8 **)(base + 0x2290));
-        if (saved_value) *saved_value = (float)*(s32 *)(base + 0x24CC);
-        vehicle_moby = *(u8 **)(base + 0xC18);
-        qcopy((base + 0x80), (vehicle_moby + 0x10));
-        qcopy((base + 0x90), (vehicle_moby + 0xF0));
-        *(s32 *)(base + 0x24CC) = *(s16 *)(base + 0x24D4);
+    base = &g_hero;
+    if (base->vehicle_mode == 4) {
+        saved_value = (float *)moby_get_target_info((u8 *)base->moby);
+        if (saved_value) saved_value->health = (float)base->health.hp;
+        vehicle_moby = base->own_moby;
+        qcopy(((unsigned char *)base->motion.pos), ((unsigned char *)vehicle_moby->position));
+        qcopy(((unsigned char *)base->motion.rot), ((unsigned char *)vehicle_moby->rot));
+        base->health.hp = base->health.saved_hp;
         if (!keep) level_store_value_pair_us2(0, 0);
         hero_reset_speeds_and_vectors();
-        *(s16 *)(base + 0x34E) = 1;
-        *(s32 *)(base + 0x3A4) &= ~1;
-        *(s32 *)(base + 0x3A4) &= ~2;
-        *(s32 *)(base + 0x3A0) = 0;
-        base[0x22B5] = 0;
+        base->air_frames = 1;
+        base->attach_flags &= ~1;
+        base->attach_flags &= ~2;
+        *(s32 *)&base->platform_moby = 0;
+        base->hide_hero = 0;
     }
     attachment_reset_all();
     g_hero.vehicle_mode = HERO_AS_RATCHET;
     hud_set_slot_contents(35, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
     level_run_slot_callback(3);
-    attached = (u8 *)g_hero.vehicle_moby;
-    if (attached) *(u16 *)(attached + 0x34) &= ~6;
+    attached = g_hero.vehicle_moby;
+    if (attached) attached->flags &= ~6;
     g_hero.vehicle_moby = 0;
     hero_clear_tracked_slots();
-    hero_moby = (u8 *)g_hero.own_moby;
+    hero_moby = g_hero.own_moby;
     g_hero.moby = hero_moby;
     qcopy(hero_moby->position, g_hero.motion.pos);
     hero_moby->ray_collision = 0;
     g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    current = (u8 *)g_hero.moby;
+    current = g_hero.moby;
     if (current->seq != 255) {
-        value = anim_copy_entry_data((char *)current, current->seq, current->frame, (s32)g_anim_entry_buffer_low);
+        value = anim_copy_entry_data(current, current->seq, current->frame, (s32)g_hero_current_anim_buffer_l20);
         g_hero.moby->cur_frame_data = value;
     }
-    current = (u8 *)g_hero.moby;
-    value = anim_copy_entry_data((char *)current, current->next_seq, current->next_frame, (s32)g_anim_entry_buffer_high);
+    current = g_hero.moby;
+    value = anim_copy_entry_data(current, current->next_seq, current->next_frame, (s32)g_hero_next_anim_buffer_l20);
     g_hero.moby->next_frame_data = value;
     if (g_hero.state.current == HERO_STATE_CUTSCENE) {
-        switch (g_hero_vehicle_mode[0]) {
+        switch (g_current_game_mode_l20[0]) {
         case 2:
         case 6:
             goto done;

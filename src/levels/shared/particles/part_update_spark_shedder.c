@@ -11,7 +11,7 @@
 #define CARRIED_FROM_NOW 2.0f
 
 extern Particle *part_spawn_spark(void *position, void *velocity, int color, int end_color, float size, int life, int has_trail, int texture, int blend, int position_w);
-extern int g_frame_l00_counter MACRO_ADDR;
+extern int g_level_frame_count_l00 MACRO_ADDR;
 
 /* Moves a falling spark and blends its colour over its life. One with a trail throws off a smaller spark every other
    frame; without one it slows down. */
@@ -42,7 +42,7 @@ void part_update_spark_shedder(Particle *particle)
         }
         particle->position[3] = CARRIED_FROM_NOW;
     }
-    if (spark->has_trail && (g_frame_l00_counter & 1)) {
+    if (spark->has_trail && (g_level_frame_count_l00 & 1)) {
         *(VecQuad *)direction = 0;
         direction[0] = math_random_float_range(-1.0f, 1.0f);
         direction[1] = math_random_float_range(-1.0f, 1.0f);

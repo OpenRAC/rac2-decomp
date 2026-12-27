@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -11,13 +12,13 @@
 #include "structs/moby_blocks.h"
 
 extern void swamp_monster_release_attack_slot(u8 *);
-extern u8 *g_moby_l01_table;
-extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l01;
+extern s32 g_moby_group_count_l01[] __attribute__((sda));
 extern u8 *D_L01_001B255C_base[] __asm__("D_L01_001B255C") __attribute__((sda));
-extern u16 *g_group_list_table[];
-extern u8 g_camera_l01_position[];
+extern u16 *g_moby_group_lists_l01[];
+extern CameraSystem g_camera_l01;
 extern u8 g_water_l01_height[] __attribute__((sda));
-extern f32 g_angle_limit_radians;
+extern f32 g_lancer_vertical_arc_l01;
 extern f32 moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
@@ -54,10 +55,10 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                 if (moby->group != MOBY_NO_GROUP) {
                     cls = *(u16 *)(*(u8 **)(&effect->source) + 0xAA);
                     duration = (cls == 0xCE4 || cls == 0xCE5) ? 50 : 0;
-                    for (group_entry = g_group_list_table[moby->group];
-                         moby->group != MOBY_NO_GROUP && moby->group <= g_swamp_monster_thresholds[0] && group_entry &&
-                         ((group_entry != 0 && (short)group_entry[-1] >= 0) || group_entry == g_group_list_table[moby->group]); group_entry++) {
-                        entity = g_moby_l01_table + ((*group_entry & 0x7FFF) << 8);
+                    for (group_entry = g_moby_group_lists_l01[moby->group];
+                         moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l01[0] && group_entry &&
+                         ((group_entry != 0 && (short)group_entry[-1] >= 0) || group_entry == g_moby_group_lists_l01[moby->group]); group_entry++) {
+                        entity = &g_moby_pool_start_l01[*group_entry & 0x7FFF];
                         if (!entity)
                             break;
                         record = moby_get_target_info(entity);
@@ -138,12 +139,12 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
     }
     weapon_select_aim_target(moby, state->aim_target, 0, moby->behavior < 5, 0.0f, 0.0f);
     kind = moby->in_view;
-    if (kind && fast_vec_dist(moby->position, g_camera_l01_position) < 48.0f) {
+    if (kind && fast_vec_dist(moby->position, g_camera_l01.pos) < 48.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 45;
     }
     moby->height_max = 1.0f;
     moby->height_min = 109.0f - moby->position[2];
     if (moby->behavior >= 3 && moby->behavior <= 7)
-        g_angle_limit_radians = DEG(12);
+        g_lancer_vertical_arc_l01 = DEG(12);
 }

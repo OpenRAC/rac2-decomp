@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "pvars/gravity_bomb_launcher.h"
 #include "structs/weapon_row.h"
@@ -25,7 +26,7 @@ extern float g_gravity_bomb_aim_param_b __attribute__((sda));
 extern float g_gravity_bomb_speed __attribute__((sda));
 extern float g_gravity_bomb_launch_time __attribute__((sda));
 extern int g_gravity_bomb_fire_held;
-extern unsigned char *SelectBestTargetInCone(void *, void *, void *, float, float, int, int, int, float, float, float, int, GravityBombAimConfig *);
+extern Moby *SelectBestTargetInCone(void *, void *, void *, float, float, int, int, int, float, float, float, int, GravityBombAimConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
 extern void cancel_hero_item_animation_pal(void);
@@ -37,19 +38,19 @@ extern void ref_L00_003EE4C0_00(void (*)(void *), void *);
 /* Updates the Gravity Bomb launcher held by the hero: it picks an aim target, and when fire is pressed it launches a bomb and starts the cooldown (PAL: 50 Hz). */
 void gravity_bomb_launcher_update_pal(Moby *object) {
     GravityBombLauncherVars *state = object->pvars;
-    unsigned char *target;
-    char *info;
+    Moby *target;
+    TargetInfo *info;
     Vec4 position;
     GravityBombAimConfig config;
     Vec4 scratch;
     int allowed;
-    moby_transform_joint_to_world((char *)object, 0, (char *)&position);
+    moby_transform_joint_to_world(object, 0, &position);
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
     target = 0;
     if (g_hero.lock_target && g_hero.lock_target->state != MOBY_FREE && g_hero.lock_target->state != MOBY_DELETED) {
         info = (char *)moby_get_target_info(g_hero.lock_target);
-        if (info && *(float *)info > 0.0f)
+        if (info && info->health > 0.0f)
             target = g_hero.lock_target;
     }
     allowed = 1;
@@ -83,13 +84,13 @@ void gravity_bomb_launcher_update_pal(Moby *object) {
                 state->rumble = actuator_play_waves(g_gravity_bomb_rumble_waves);
                 anim_start_blended_with_flags(object, 2, 0, 2, 0);
                 gravity_bomb_spawn_projectile_pal((int)object, (char *)&position, (char *)&config);
-                PlayMobySound(0, 0, (char *)object);
+                PlayMobySound(0, 0, object);
                 {
-                WeaponRow *tuning = (WeaponRow *)&g_weapon_l00_table[g_gravity_bomb_weapon_index[0]].is_weapon;
+                WeaponRow *tuning = (WeaponRow *)&g_weapon_table_l00[g_gravity_bomb_weapon_index[0]].is_weapon;
                 state->timer = 1.0f / tuning->shots_per_second;
             }
             } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) || g_gravity_bomb_fire_held == 1) {
-                PlayMobySound(1, 0, (char *)object);
+                PlayMobySound(1, 0, object);
                 g_gravity_bomb_fire_held = 0;
             }
             if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || !g_hero.item_anim_active) {

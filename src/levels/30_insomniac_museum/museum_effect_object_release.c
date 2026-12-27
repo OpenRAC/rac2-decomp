@@ -21,7 +21,7 @@
 
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
-extern int g_museum_tweak_menu_active __attribute__((sda));
+extern int g_cinematic_phase_flag_l30 __attribute__((sda));
 extern unsigned char g_tweak_item_types[];
 extern void *g_tweak_item_ptrs[];
 extern int g_tweak_item_ranges[][2];
@@ -41,7 +41,7 @@ extern char g_str_tweak_flag_label_a[];
 extern char g_str_tweak_flag_label_b[];
 extern char g_str_tweak_flag_label_c[];
 char *museum_explosion_spawn(void *, float, int, int, int, int, int, int, int, int, int, int);
-extern unsigned char *g_particle_l30_texture_table[];
+extern unsigned char *g_particle_texture_table_l30[];
 extern char g_str_effect_pos_x[];
 extern char g_str_effect_pos_y[];
 extern char g_str_effect_pos_z[];
@@ -77,7 +77,7 @@ void museum_effect_object_release(Moby *moby) {
 void museum_tweak_menu_update(Moby *moby) {
     MuseumTweakMenuVars *vars = moby->pvars;
     int step = 0;
-    g_museum_tweak_menu_active = 1;
+    g_cinematic_phase_flag_l30 = 1;
     g_hero.move_lock_timer = 5;
     gfx_add_draw_callback_first(museum_tweak_menu_draw, moby);
     if (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & PAD_IN_PRESSED(PAD_TRIANGLE | PAD_SQUARE)) {
@@ -171,7 +171,7 @@ void UpdateMuseumExplosionTester(Moby *moby) {
         }
         ForceClaimNotice(1, 0, 1);
         menu = *(char **)(&vars->child_2C);
-        if (!menu || menu->oclass != 0x118A /* moby class 4490 */ || menu->state == MOBY_FREE || menu->state == MOBY_DELETED) {
+        if (!menu || menu->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU || menu->state == MOBY_FREE || menu->state == MOBY_DELETED) {
             moby_set_state(moby, 1, -1);
         }
         break;
@@ -260,7 +260,7 @@ void UpdateMuseumParticleTester(Moby *moby) {
                                  vars->end_alpha, vars->position_w);
         if (particle) {
             particle->draw_range = 0xFF;
-            particle->texture = g_particle_l30_texture_table[vars->unk_40][vars->unk_44];
+            particle->texture = g_particle_texture_table_l30[vars->unk_40][vars->unk_44];
         }
     }
 }
@@ -293,7 +293,7 @@ void museum_run_follow_up_step(Moby *moby) {
 
     if (FastDecTimer(vars) == 0) {
         FastDecTimer(&vars->delay);
-        gfx_queue_draw_callback((void *)screen_flash_and_glow_draw, moby);
+        gfx_queue_draw_callback(screen_flash_and_glow_draw, moby);
     } else {
         DeleteMoby(moby);
     }

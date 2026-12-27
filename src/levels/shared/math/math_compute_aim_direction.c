@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -14,15 +16,15 @@
    the level's limit decides the near or the far branch. */
 
 
-extern VecQuad g_hero_l00_position;
+extern CollisionHit g_collision_hit_l00;
 /* The input at +0x230 and the lower vector share this measured data block. */
-extern char g_camera_l00_position[0x240];
+extern CameraSystem g_camera_l00;
 
 
 /* Works out a smooth aim direction from the level's stored vectors, bending it toward a fixed direction when it is close, or straight to it otherwise. */
 void math_compute_aim_direction(char *result, char *target, float blend, float lookAhead, float maxAngle)
 {
-    char *origin = g_camera_l00_position + 0x230;
+    char *origin = (char *)g_camera_l00.matrix[0];
     char probe[16];
     char axis[16];
     float alignment;
@@ -31,7 +33,7 @@ void math_compute_aim_direction(char *result, char *target, float blend, float l
     origin -= 0x230;
     FastVecAdd(probe, probe, origin);
     if (CollLine(origin, probe, 0, g_hero.moby, 0) != 0)
-        *(VecQuad *)probe = g_hero_l00_position;
+        vec_copy(probe, ((u8 *)&g_collision_hit_l00 + 0x20));
     FastVecSub(result, probe, target);
     vec_scale_to_length(result, result, 1.0f);
     alignment = FastVecDot(result, g_hero.facing);

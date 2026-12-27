@@ -14,13 +14,13 @@ void snivelak_copy_bones_to_children(Moby *moby)
     Moby *body = state->body;
     u8 **arms = (u8 **)&state->first_light;
     int i;
-    moby_transform_joint_to_world((char *)moby, 2, (char *)body->position);
+    moby_transform_joint_to_world(moby, 2, body->position);
     body->rot[2] = moby->rot[2];
-    *(float *)(((u8 *)state->body) + 0x48) = moby->anim_speed;
+    *(float *)((state->body) + 0x48) = moby->anim_speed;
     refresh_moby_spatial_bounds(state->body);
     for (i = 0; i < 2; i++, arms++) {
         u8 *arm;
-        moby_transform_joint_point((char *)body, i, (char *)bone);
+        moby_transform_joint_point(body, i, bone);
         copy_matrix3x4(*arms + 0xc0, bone);
         arm = *arms;
         vec_copy(arm + 0x10, bone + 0xC);

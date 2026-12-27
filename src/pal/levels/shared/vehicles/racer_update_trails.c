@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -33,7 +34,7 @@ void racer_update_trails_pal(void)
             continue;
         owner = trail->owner;
         count = trail->count;
-        if (owner->oclass == 0xbbc) {
+        if (owner->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             /* Through a pointer, as retail keeps the &g_hero base in a register. */
             floor_z = g_hero.ground_z + 0.1f;
         } else {

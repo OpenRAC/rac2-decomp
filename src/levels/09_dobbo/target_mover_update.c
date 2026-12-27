@@ -25,7 +25,7 @@ typedef struct {
     char pad40[0x30];
     float rot[4];
 } DobboPoint;
-extern DobboPoint *g_dobbo_point_table MACRO_ADDR;
+extern DobboPoint *g_cuboids_l09 MACRO_ADDR;
 
 /* The mover's own variables: where it started, which point it goes to and how far it is. */
 typedef struct {
@@ -40,7 +40,7 @@ typedef struct {
 
 /* The fields of a moby this function touches. They are written as members: a store through a
    member lets retail's later loads of the record base (a scalar global) be scheduled before it. */
-extern Moby *g_moby_record_table MACRO_ADDR; /* the level's mobys, 0x100 bytes each */
+extern Moby *g_moby_pool_start_l09 MACRO_ADDR; /* the level's mobys, 0x100 bytes each */
 
 /* A moby that glides to a target point once another moby arms it, and stays there afterwards.
    State 0 records where it starts; if it was triggered before (its flag byte, or its count in
@@ -71,8 +71,8 @@ void target_mover_update(Moby *moby) {
         if (g_level_l09_checkpoint.mobys.gone[(s16)id]
             || (bits = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)],
                 (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
-            qcopy_nc(moby->position, g_dobbo_point_table[vars->point].pos);
-            qcopy_nc(moby->rot, g_dobbo_point_table[vars->point].rot);
+            qcopy_nc(moby->position, g_cuboids_l09[vars->point].pos);
+            qcopy_nc(moby->rot, g_cuboids_l09[vars->point].rot);
             moby->flags |= 2;
             moby_set_state(moby, 3, -1);
         } else {
@@ -82,14 +82,14 @@ void target_mover_update(Moby *moby) {
     case 1:
         if (vars->trigger == -1)
             break;
-        if (g_moby_record_table[vars->trigger].state == MOBY_FREE)
+        if (g_moby_pool_start_l09[vars->trigger].state == MOBY_FREE)
             break;
-        if (g_moby_record_table[vars->trigger].state == MOBY_DELETED)
+        if (g_moby_pool_start_l09[vars->trigger].state == MOBY_DELETED)
             break;
-        if (g_moby_record_table[vars->trigger].command == 0)
+        if (g_moby_pool_start_l09[vars->trigger].command == 0)
             break;
         if (vars->link != -1)
-            g_moby_record_table[vars->link].command = moby->state;
+            g_moby_pool_start_l09[vars->link].command = moby->state;
         id2 = (u16)moby->uid;
         if (id2 & 1) {
             if (((g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] >> 4) & 7) != 7)
@@ -105,17 +105,17 @@ void target_mover_update(Moby *moby) {
         if (vars->t > 1.0f)
             vars->t = 1.0f;
         blend = (1.0f - FastCos(vars->t * PI)) * 0.5f;
-        FastVecSub(v, g_dobbo_point_table[vars->point].pos, vars->pos);
+        FastVecSub(v, g_cuboids_l09[vars->point].pos, vars->pos);
         FastVecScale(v, v, blend);
         FastVecAdd(moby->position, vars->pos, v);
-        moby->rot[2] = math_move_angle_toward_target(vars->rot[2], g_dobbo_point_table[vars->point].rot[2], blend);
-        moby->rot[1] = math_move_angle_toward_target(vars->rot[1], g_dobbo_point_table[vars->point].rot[1], blend);
-        moby->rot[0] = math_move_angle_toward_target(vars->rot[0], g_dobbo_point_table[vars->point].rot[0], blend);
+        moby->rot[2] = math_move_angle_toward_target(vars->rot[2], g_cuboids_l09[vars->point].rot[2], blend);
+        moby->rot[1] = math_move_angle_toward_target(vars->rot[1], g_cuboids_l09[vars->point].rot[1], blend);
+        moby->rot[0] = math_move_angle_toward_target(vars->rot[0], g_cuboids_l09[vars->point].rot[0], blend);
         if (vars->t >= 1.0f)
             moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (vars->link == -1 || g_moby_record_table[vars->link].command == 0)
+        if (vars->link == -1 || g_moby_pool_start_l09[vars->link].command == 0)
             moby->flags |= 2;
         break;
     }

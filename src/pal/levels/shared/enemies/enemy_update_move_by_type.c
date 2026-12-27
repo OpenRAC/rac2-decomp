@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -19,7 +20,7 @@ extern int moby_l01_turn_toward_target_pal(char *, char *);
 extern int moby_step_at_own_position_factor_pal(unsigned char *, float);
 extern int moby_step_at_own_position_pal(char *);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);
-extern VecQuad g_normalize_scratch_vec;
+extern CollisionHit g_collision_hit_l18;
 
 /* Moves an enemy for one frame by what its current animation is doing: walking, turning, jumping or flying (PAL: 50 Hz timings). */
 void enemy_update_move_by_type_pal(Moby *object)
@@ -105,7 +106,7 @@ void enemy_update_move_by_type_pal(Moby *object)
             state->bite_count++;
             position = object->position;
             FastVecAdd(position, position, state->move.last_step);
-            reflect_vector(velocity, local, &g_normalize_scratch_vec);
+            reflect_vector(velocity, local, &g_collision_hit_l18.normal.q);
             FastVecScale(velocity, velocity, 0.8f);
             FastVecAdd(position, position, velocity);
         }

@@ -1,17 +1,14 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 
-
-extern u8 g_beam_target_vec[];
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
 extern void extermibot_init_parts(u8 *moby);
 extern void extermibot_update_hits(u8 *moby);
 extern void extermibot_update_states(u8 *moby);
 extern void extermibot_aim_torso(u8 *moby);
 extern void extermibot_update_parts(u8 *moby);
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern u8 g_data_block_base[];
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
 
 /* Runs the boss each frame: sets it up in state 0, does nothing in state 1, and otherwise runs its four sub-updates. (PAL version) */
 void extermibot_update_subsystems_pal(Moby *moby) {

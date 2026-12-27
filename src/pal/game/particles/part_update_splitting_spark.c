@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -29,7 +30,7 @@ typedef struct SplitParticle {
 } SplitParticle;
 typedef struct { Vec4 v; void *f10; s32 f14; s32 f18; f32 f1C; s32 f20; char pad[0xC]; } SplitCollision;
 extern char *part_spawn_scaled_smoke_pal(void *, void *, int, void *, int, int);
-extern float g_coll_hit_normal[];
+extern CollisionHit g_collision_hit;
 extern unsigned char *g_part_tex_smoke_table;
 void part_kill(void *);
 int FastDecTimer(short *);
@@ -62,7 +63,7 @@ void part_update_splitting_spark_pal(SplitParticle *p) {
         zero = 0.0f;
         f = math_random_float_range(lo, hi);
         nsp = -sp;
-        FastVecScale((char *)v0u.f, (char *)pv, f);
+        FastVecScale(v0u.f, pv, f);
         v1u.f[0] = p->posv.f[0] + math_random_float_range(nsp, sp);
         v1u.f[1] = p->posv.f[1] + math_random_float_range(nsp, sp);
         v1u.f[2] = p->posv.f[2] + math_random_float_range(nsp, sp);
@@ -74,7 +75,7 @@ void part_update_splitting_spark_pal(SplitParticle *p) {
             r->h0A = 2;
             r->f0C = p->f0C;
         }
-        FastVecScale((char *)pv, (char *)pv, math_random_float_range(lo, hi));
+        FastVecScale(pv, pv, math_random_float_range(lo, hi));
         p->pv.x = p->pv.x + math_random_float_range(-p->pv.x * sc, p->pv.x * sc);
         pv->y = pv->y + math_random_float_range(-pv->y * sc, pv->y * sc);
         pv->z = pv->z + math_random_float_range(-pv->z * sc, zero);
@@ -85,7 +86,7 @@ void part_update_splitting_spark_pal(SplitParticle *p) {
     tab = g_part_tex_smoke_table;
     { int index = p->b02 - tab[0];
     p->b02 = tab[(p->h0A + pv->f16 + index) & 7]; }
-    FastVecAdd((char *)v0u.f, (char *)p->posv.f, (char *)pv);
+    FastVecAdd(v0u.f, p->posv.f, pv);
     hit = 0;
     k = pv->f14;
     if (2 < k) {
@@ -109,11 +110,11 @@ void part_update_splitting_spark_pal(SplitParticle *p) {
         if (!(pv->f18 & 0x10)) hit = CollLine(v1u.f, v0u.f, 0, pv->f1C, &c) != 0;
     }
     if (hit) {
-        vec_scale_to_length(v2, g_coll_hit_normal, 1.0f);
-        reflect_vector(pv, pv, g_coll_hit_normal);
-        FastVecScale((char *)pv, (char *)pv, 0.02f);
-        vec_scale_to_length(v2, g_coll_hit_normal, 0.055f);
-        FastVecAdd((char *)p->posv.f, (char *)(g_coll_hit_normal - 8), (char *)v2);
+        vec_scale_to_length(v2, g_collision_hit.normal.f, 1.0f);
+        reflect_vector(pv, pv, g_collision_hit.normal.f);
+        FastVecScale(pv, pv, 0.02f);
+        vec_scale_to_length(v2, g_collision_hit.normal.f, 0.055f);
+        FastVecAdd(p->posv.f, g_collision_hit.point.i, v2);
         if (p->f0C < 200000.0f && (pv->f18 & 8) == 0) {
             p->f0C = p->f0C + p->f0C;
         }

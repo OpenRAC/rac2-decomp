@@ -1,5 +1,8 @@
+#include "names.h"
 /* gorn_stage_hud_draw_pal, the PAL copy of DrawGornStageHud: the same C, where rename gorn_hud_draw_sprites becomes gorn_hud_draw_sprites_pal; rename math_split_time_into_parts becomes math_split_time_into_parts_pal; rename level_set_counter_plus_one becomes level_set_counter_plus_one_pal; rename module_l00_call_handler_2 becomes menu_draw_top_panel_pal. */
 #include "common.h"
+#include "structs/ui_pal.h"
+#include "moby_classes.h"
 #include "structs/ship_item.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -28,8 +31,8 @@ typedef struct {
     s32 blinkOn;
 } HudBlinkVars;
 
-extern u8 *g_gorn_hud_moby __attribute__((sda));
-extern s32 g_challenge_menu_choice __attribute__((sda));
+extern u8 *g_hud_blink_moby_l15 __attribute__((sda));
+extern s32 g_selected_mission_kind_l15 __attribute__((sda));
 extern s32 g_gorn_hud_text_x __attribute__((sda));
 extern s32 g_gorn_hud_icon_x __attribute__((sda));
 extern s32 g_gorn_weapon_slot_index __attribute__((sda));
@@ -40,15 +43,15 @@ extern void *g_label_sprite_c __attribute__((sda));
 extern void *g_label_sprite_d __attribute__((sda));
 extern void *g_label_sprite_e __attribute__((sda));
 extern void *g_label_sprite_f __attribute__((sda));
-extern u8 *g_challenge_menu_data MACRO_ADDR;
+extern UiState *g_ui_l15 MACRO_ADDR;
 extern s32 g_gorn_hud_text_y MACRO_ADDR;
 extern s32 g_gorn_hud_icon_y MACRO_ADDR;
-extern f32 g_screen_l15_scale;
-extern s32 g_screen_l15_mode MACRO_ADDR;
+extern f32 g_hud_scale_l15;
+extern s32 g_hud_mode_l15 MACRO_ADDR;
 extern s32 g_screen_width MACRO_ADDR;
 extern s32 g_gorn_course_timer MACRO_ADDR;
-extern GornChallengeVars g_gorn_challenge_vars;
-extern f32 g_label_offset_x, g_label_offset_y;
+extern GornChallengeVars g_level_challenge_state_l15;
+extern f32 g_hud_marker_x_l15, g_hud_marker_y_l15;
 extern char g_str_gorn_label_count[], g_str_gorn_label_time[], g_str_gorn_label_value[];
 extern Block g_gorn_hud_color_a, g_gorn_hud_color_b, g_gorn_hud_color_c;
 extern ShipItem g_ship_items_l15[];
@@ -65,7 +68,7 @@ extern void menu_draw_top_panel_pal(void);
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
-    f32 scaled = value * g_screen_l15_scale + 0.5f;
+    f32 scaled = value * g_hud_scale_l15 + 0.5f;
 
     if (mode == 1)
         return (s32)(scaled + offset);
@@ -78,9 +81,9 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
    which see the block they end. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_screen_l15_mode;
+    int mode = g_hud_mode_l15;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     void *copy;
 
     if (mode == active)
@@ -99,19 +102,19 @@ s32 gorn_stage_hud_draw_pal(void) {
     u32 colors[2], colors2[2];
     Block color_a, color_b, color_c;
     s32 minutes, seconds, hundredths, weapon_index, new_slot, color, text_x;
-    HudBlinkVars *data = *(HudBlinkVars **)(g_gorn_hud_moby + 0x68);
+    HudBlinkVars *data = *(HudBlinkVars **)(g_hud_blink_moby_l15 + 0x68);
     f32 x, y, ratio, bar_end, bar_start, bar_length, fill, bar_color;
     void *sprite0, *sprite2;
 
-    switch (g_challenge_menu_choice) {
+    switch (g_selected_mission_kind_l15) {
     case 0: {
         s32 text_x2;
 
         gorn_hud_draw_sprites_pal(0, 1, 0, 1);
         label = GetLocalizedString(0x10e9);
-        sprintf(text, g_str_gorn_label_count, label, group_count_alive(level_find_object_by_class_id(0x1211)));
+        sprintf(text, g_str_gorn_label_count, label, group_count_alive(level_find_object_by_class_id(MOBY_CLASS_GORN_SHIP)));
         text_x2 = g_gorn_hud_text_x - 60;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_text_y - 8, g_screen_l15_scale, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_text_y - 8, g_hud_scale_l15, 0.5f, 1), 0x80808080, text, 128);
         break;
     }
     case 1: {
@@ -119,9 +122,9 @@ s32 gorn_stage_hud_draw_pal(void) {
 
         gorn_hud_draw_sprites_pal(0, 1, 0, 1);
         label = GetLocalizedString(0x10e9);
-        sprintf(text, g_str_gorn_label_count, label, g_gorn_challenge_vars.active);
+        sprintf(text, g_str_gorn_label_count, label, g_level_challenge_state_l15.active);
         text_x2 = g_gorn_hud_text_x - 60;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_text_y - 8, g_screen_l15_scale, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_text_y - 8, g_hud_scale_l15, 0.5f, 1), 0x80808080, text, 128);
         break;
     }
     case 2: {
@@ -129,9 +132,9 @@ s32 gorn_stage_hud_draw_pal(void) {
 
         gorn_hud_draw_sprites_pal(0, 1, 0, 1);
         label = GetLocalizedString(0x10e9);
-        sprintf(text, g_str_gorn_label_count, label, CountActiveLinkedListObjects(level_find_object_by_class_id(0x1211)));
+        sprintf(text, g_str_gorn_label_count, label, CountActiveLinkedListObjects(level_find_object_by_class_id(MOBY_CLASS_GORN_SHIP)));
         text_x2 = g_gorn_hud_text_x - 60;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_text_y - 8, g_screen_l15_scale, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_text_y - 8, g_hud_scale_l15, 0.5f, 1), 0x80808080, text, 128);
         break;
     }
     case 3: {
@@ -142,25 +145,25 @@ s32 gorn_stage_hud_draw_pal(void) {
         label = GetLocalizedString(0x10ef);
         sprintf(text, g_str_gorn_label_count, label, g_gorn_course_miss_count);
         text_x = g_gorn_hud_text_x - 60;
-        text_draw_medium(text_x, label_y((void *)text_x, g_gorn_hud_text_y - 8, g_screen_l15_scale, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x, label_y((void *)text_x, g_gorn_hud_text_y - 8, g_hud_scale_l15, half, 1), 0x80808080, text, 128);
         math_split_time_into_parts_pal(g_gorn_course_timer, &minutes, &seconds, &hundredths);
         label = GetLocalizedString(0xea8);
         sprintf(text, g_str_gorn_label_time, label, minutes, seconds, hundredths);
         text_x2 = g_gorn_hud_icon_x - 80;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_icon_y - 8, g_screen_l15_scale, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_icon_y - 8, g_hud_scale_l15, half, 1), 0x80808080, text, 128);
         break;
     }
     }
 
-    if (g_challenge_menu_data) {
-        g_label_sprite_a = image_table_find(g_challenge_menu_data + 0x8710, 128);
-        g_label_sprite_b = image_table_find(g_challenge_menu_data + 0x8710, 129);
-        g_label_sprite_c = image_table_find(g_challenge_menu_data + 0x8710, 130);
-        g_label_sprite_d = image_table_find(g_challenge_menu_data + 0x8710, 131);
-        g_label_sprite_e = image_table_find(g_challenge_menu_data + 0x8710, 132);
-        g_label_sprite_f = image_table_find(g_challenge_menu_data + 0x8710, 133);
+    if (g_ui_l15) {
+        g_label_sprite_a = image_table_find(g_ui_l15->images, 128);
+        g_label_sprite_b = image_table_find(g_ui_l15->images, 129);
+        g_label_sprite_c = image_table_find(g_ui_l15->images, 130);
+        g_label_sprite_d = image_table_find(g_ui_l15->images, 131);
+        g_label_sprite_e = image_table_find(g_ui_l15->images, 132);
+        g_label_sprite_f = image_table_find(g_ui_l15->images, 133);
         x = IntToFloat(g_screen_width) * 0.5f;
-        y = screen_coord(g_screen_l15_mode, 200.0f, 4.0f);
+        y = screen_coord(g_hud_mode_l15, 200.0f, 4.0f);
         gfx_draw_scaled_object(g_label_sprite_a, x, y, 0x60442d00, 1.0f, 0.0f);
         gfx_draw_scaled_object(g_label_sprite_b, x, y, 0x55f0c070, 1.0f, 0.0f);
 
@@ -205,7 +208,7 @@ s32 gorn_stage_hud_draw_pal(void) {
         }
 
         /* Health bar: blinks below 30%. */
-        fill = g_gorn_challenge_vars.health * 0.01f;
+        fill = g_level_challenge_state_l15.health * 0.01f;
         if (fill > 0.3f) {
             data->blinkOn = 1;
         } else if (fast_dec_word_timer(&data->blinkTimer)) {
@@ -258,13 +261,13 @@ s32 gorn_stage_hud_draw_pal(void) {
     }
 
     menu_draw_top_panel_pal();
-    sprite0 = image_table_find(g_challenge_menu_data + 0x8710, 186);
+    sprite0 = image_table_find(g_ui_l15->images, 186);
     /* data, done with, holds the second sprite. */
-    data = image_table_find(g_challenge_menu_data + 0x8710, 187);
-    sprite2 = image_table_find(g_challenge_menu_data + 0x8710, 188);
-    gfx_draw_scaled_object(sprite0, g_label_offset_x + 4.0f, label_y(sprite0, g_label_offset_y + 4.0f, g_screen_l15_scale, 0.5f, 1), 0x60442d00, 0.8f, 0.0f);
-    gfx_draw_scaled_object(data, g_label_offset_x + 4.0f, label_y(data, g_label_offset_y + 4.0f, g_screen_l15_scale, 0.5f, 1), 0x60241700, 0.8f, 0.0f);
-    gfx_draw_scaled_object(sprite2, g_label_offset_x + 4.0f, label_y(sprite2, g_label_offset_y + 4.0f, g_screen_l15_scale, 0.5f, 1), 0x55f0c070, 0.8f, 0.0f);
+    data = image_table_find(g_ui_l15->images, 187);
+    sprite2 = image_table_find(g_ui_l15->images, 188);
+    gfx_draw_scaled_object(sprite0, g_hud_marker_x_l15 + 4.0f, label_y(sprite0, g_hud_marker_y_l15 + 4.0f, g_hud_scale_l15, 0.5f, 1), 0x60442d00, 0.8f, 0.0f);
+    gfx_draw_scaled_object(data, g_hud_marker_x_l15 + 4.0f, label_y(data, g_hud_marker_y_l15 + 4.0f, g_hud_scale_l15, 0.5f, 1), 0x60241700, 0.8f, 0.0f);
+    gfx_draw_scaled_object(sprite2, g_hud_marker_x_l15 + 4.0f, label_y(sprite2, g_hud_marker_y_l15 + 4.0f, g_hud_scale_l15, 0.5f, 1), 0x55f0c070, 0.8f, 0.0f);
     hud_draw_object_markers();
     return 1;
 }

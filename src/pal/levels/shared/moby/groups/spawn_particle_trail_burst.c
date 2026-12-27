@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
 #include "structs/vector.h"
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern void *part_spawn_cloud_pal(void *, void *, int, u32, int, int, float, float, float, float, float);
 extern void *part_spawn_ground_effect(float, void *, int, float, u32, int, int, void *, int, float);
 
@@ -27,7 +28,7 @@ void SpawnParticleTrailBurst_pal(float *point)
     int j;
     Particle *effect;
 
-    FastVecSub((char *)delta, g_camera_l00_position, (char *)point);
+    FastVecSub(delta, g_camera_l00.pos, point);
     base_angle = fast_arc_tan(delta[0], delta[1]);
     for (i = 0; i < 15; i++) {
         scale = math_random_float_range(0.5f, 1.25f);

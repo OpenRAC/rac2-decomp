@@ -58,12 +58,12 @@ extern int g_shop_armor_text_ids[] SDATA(D_001AD250);
 extern int g_vendor_ammo_string_ids[] MACRO_ADDR;
 extern const int g_equipment_bits[] MACRO_ADDR;
 extern short g_robot_part_ids_a[] MACRO_ADDR, g_robot_part_ids_b[] MACRO_ADDR, g_robot_part_ids_c[] MACRO_ADDR, g_robot_part_ids_d[] MACRO_ADDR, g_robot_part_ids_e[] MACRO_ADDR, g_robot_part_ids_f[] MACRO_ADDR, g_robot_part_ids_g[] MACRO_ADDR, g_robot_part_ids_h[] MACRO_ADDR;
-extern float g_cutscene_scratch_a[] MACRO_ADDR;
-extern CutsceneScratchState g_cutscene_scratch_state[];
-extern float g_preview_float_params[] MACRO_ADDR;
+extern float g_big_head_manipulator[] MACRO_ADDR;
+extern CutsceneScratchState g_glow_records[];
+extern float g_big_head_scale[] MACRO_ADDR;
 extern char g_shop_preview_position[] SDATA(D_001AD1D0);
 extern unsigned char g_display_mode_flag;
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern HeroMobyDefault g_hero_moby_default;
 extern u8 g_item_slot_to_record[];
 extern void shop_clear_preview(void);
@@ -97,7 +97,7 @@ void PrepareVendorSelectionPreview_us2(void)
                 tex_load_level_pack_us2((void *)g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor);
             shop_set_message_text(((char *)GetLocalizedString(g_shop_armor_text_ids[g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor])));
         }
-        facing = FastAddRotations(fast_arc_tan(g_active_camera.matrix[0][0], g_active_camera.matrix[0][1]), DEG(100));
+        facing = FastAddRotations(fast_arc_tan(g_camera.matrix[0][0], g_camera.matrix[0][1]), DEG(100));
         while (classes.ids[g_vendor_menu_state.model_count] >= 0) {
             moby = &g_vendor_menu_state.models[g_vendor_menu_state.model_count];
             moby_init_instance(moby, classes.ids[g_vendor_menu_state.model_count]);
@@ -120,16 +120,16 @@ void PrepareVendorSelectionPreview_us2(void)
             if (g_iop_block_table[0] >= 3 && moby->classId == 0xA73) moby->flags |= 1;
             g_vendor_menu_state.model_count++;
         }
-        FastMemSet(g_cutscene_scratch_a, 0, 0x40);
-        AttachManipulator(g_vendor_menu_state.models, 24, g_cutscene_scratch_a);
-        g_cutscene_scratch_a[10] = g_preview_float_params[0];
-        g_cutscene_scratch_a[9] = g_cutscene_scratch_a[8] = g_preview_float_params[0] * 0.97f;
+        FastMemSet(g_big_head_manipulator, 0, 0x40);
+        AttachManipulator(g_vendor_menu_state.models, 24, g_big_head_manipulator);
+        g_big_head_manipulator[10] = g_big_head_scale[0];
+        g_big_head_manipulator[9] = g_big_head_manipulator[8] = g_big_head_scale[0] * 0.97f;
         if (g_iop_block_table[0] < 3) {
             int i;
-            FastMemSet(g_cutscene_scratch_state, 0, 0x40);
-            FastMemSet(&g_cutscene_scratch_state[1], 0, 0x40);
+            FastMemSet(g_glow_records, 0, 0x40);
+            FastMemSet(&g_glow_records[1], 0, 0x40);
             for (i = 0; i < 2; i++) {
-                CutsceneScratchState *transform = &g_cutscene_scratch_state[i];
+                CutsceneScratchState *transform = &g_glow_records[i];
                 AttachManipulator(g_vendor_menu_state.models, i + 22, transform);
                 transform->unk_000[8] = 0.01f;
                 transform->unk_000[9] = 0.01f;

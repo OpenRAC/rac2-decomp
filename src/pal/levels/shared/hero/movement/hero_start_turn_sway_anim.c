@@ -6,17 +6,7 @@
 #include "game/math.h"
 
 #include "structs/hero.h"
-extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
-extern unsigned char g_contact_hit_flag MACRO_ADDR;
-extern unsigned char g_bolt_multiplier MACRO_ADDR;
-extern int g_hero_height_zone_active MACRO_ADDR;
-extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern u32 g_part_tex_sparkle;
-extern u32 g_part_tex_streak;
-extern u8 *g_part_tex_joint_follow[];
-extern f32 g_water_texture_coords[];
-extern f32 g_water_base_texture_coords[];
-extern s32 g_water_scroll_flags[];
+extern float g_disturb_grid_params_l04 MACRO_ADDR, g_surface_box_origin_y_l04 MACRO_ADDR;
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];
@@ -38,7 +28,6 @@ extern u16 g_particle_fade_out_timers[];
 extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
-extern u32 g_running_total __attribute__((sda));
 
 /* Starts the hero's turn-and-sway animation when in the matching state (PAL). */
 void hero_start_turn_sway_anim_pal(void) {
@@ -47,7 +36,6 @@ void hero_start_turn_sway_anim_pal(void) {
     moby_bob((u32)g_hero.moby, &g_hero.bob_phase, &g_hero.bob_offset,
                   0.3f, 0.13962635f, -1.0f);
 }
-
 
 /* Starts the second hero sway animation when in the matching state (PAL). */
 void hero_start_second_sway_anim_pal(void) {

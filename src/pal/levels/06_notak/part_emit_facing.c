@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -68,7 +69,7 @@ extern void part_spawn_glow_fade_effects_pal(char *,void *,int,float,int,void *,
 extern char g_debris_param_b[] SDATA(D_L06_001B1C08);
 extern char g_debris_param_c[] SDATA(D_L06_001B1C00);
 extern char g_debris_param_a[] SDATA(D_L06_001B1C10);
-extern char g_effect_vector[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l06 MACRO_ADDR;
 extern int g_debris_piece_color __attribute__((sda));
 
 /* Updates a breakable object: once hit it throws out debris and sparks, then removes itself. */
@@ -76,7 +77,7 @@ void breakable_l06_debris_update_pal(Moby *obj)
 {
     float pos[4], a[4], b[4], c[4];
     BreakableDebris4483Vars *vars = obj->pvars;
-    Moby *hit;
+    Impact *hit;
     int state = obj->state;
     int i;
 
@@ -94,8 +95,8 @@ void breakable_l06_debris_update_pal(Moby *obj)
         if (hit && !vars->unbreakable) {
             *(VecQuad *)a = 0;
             a[1] = a[0] = 3.0f;
-            hit->position[2] = 0.75f;
-            FastVecScale(b, hit->position, math_random_float_range(6.0f, 8.0f));
+            hit->push[2] = 0.75f;
+            FastVecScale(b, hit->push, math_random_float_range(6.0f, 8.0f));
             qcopy(c, b);
             FastVecSub(b, b, a);
             FastVecAdd(c, c, a);
@@ -110,7 +111,7 @@ void breakable_l06_debris_update_pal(Moby *obj)
                          65535, 0, g_debris_piece_color, 7, 62, 255, 0);
         part_spawn_scaled_bolts_pal(obj, 1, pos[2] * PER_SEC(20));
         moby_compute_local_point(obj, a, pos[0], pos[1], pos[2]);
-        SpawnExplosionEffects_pal(obj, g_effect_vector, a, 0, 0, 8, 3, 3, 0, 0, 9, 0.35f,
+        SpawnExplosionEffects_pal(obj, &g_zero_vector_l06, a, 0, 0, 8, 3, 3, 0, 0, 9, 0.35f,
                       -1, 0, 0, 0, -1, 0, 0x810001);
         for (i = 0; i < 4; i++) {
             b[0] = (i / 2 * 2 - 1) * PAL_SPEED(PER_SEC(1));

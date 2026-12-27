@@ -42,12 +42,8 @@ extern CollisionHit g_thrown_l08_coll_result;
 extern WeaponRow g_thrown_l08_weapon_table[];
 extern void ref_L08_0039DBE8_06(void *);
 extern void ref_L08_0039DBE8_05(void *, void *, void *);
-extern u8 g_font_print_data[];
-extern u8 g_screen_update_index;
-extern u8 *g_moby_array __attribute__((sda));
-extern u8 *g_moby_array_end __attribute__((sda));
-extern u8 *g_moby_array __attribute__((sda));
-extern u32 g_moby_l08_group_lists[];
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern WeaponRow g_bouncing_l08_weapon_table[];
 extern CollisionHit g_bouncing_l08_coll_result;
 
@@ -146,14 +142,13 @@ void thrown_l08_projectile_update_us2(Moby *moby) {
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
         ref_L08_0039DBE8_05(moby, &frame.velocity, &frame.normal);
     }
 }
-
 
 extern unsigned char g_bouncing_weapon_index;
 extern int g_bouncing_l08_ignored_update_func __attribute__((sda));
@@ -204,7 +199,7 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
                 if (((int)model->update) != g_bouncing_l08_ignored_update_func || model->oclass == 0x336) {
                     moby->command = 1;
                     {
-                        void *source = &g_bouncing_l08_coll_result.point;
+                        Vec4 *source = &g_bouncing_l08_coll_result.point;
                         void *dest = moby->position;
                         qcopy(dest, source);
                     }
@@ -224,7 +219,7 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);

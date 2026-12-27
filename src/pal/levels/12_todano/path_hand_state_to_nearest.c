@@ -11,15 +11,15 @@
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-extern u16 *g_moby_l12_group_lists[];
+extern u16 *g_moby_group_lists_l12[];
 
-extern u8 *D_L12_001B2E9C_base[3] __asm__("D_L12_001B2E9C") __attribute__((sda));
+extern u8 *g_moby_pool_start_l12[3] __attribute__((sda));
 
-extern s32 g_moby_l12_group_count;
+extern s32 g_moby_group_count_l12;
 
 extern s32 g_guard_cooldown_max __attribute__((sda));
 
-extern u8 *g_path_zone_table[];
+extern u8 *g_paths_l12[];
 
 /* Hands the object's path state to the nearest eligible entity of its group. */
 void path_hand_state_to_nearest_pal(Moby *moby)
@@ -34,14 +34,14 @@ void path_hand_state_to_nearest_pal(Moby *moby)
     f32 dist;
 
     if (state->woken_path != -1) {
-        vec_copy(vec, g_path_zone_table[state->woken_path] + 0x10);
+        vec_copy(vec, g_paths_l12[state->woken_path] + 0x10);
         nearest = 0;
         nearest_dist = 100000.0f;
-        for (list_entry = g_moby_l12_group_lists[moby->group];
-             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_l12_group_count && list_entry != 0 &&
-             ((list_entry != 0 && (s16)list_entry[-1] >= 0) || list_entry == g_moby_l12_group_lists[moby->group]);
+        for (list_entry = g_moby_group_lists_l12[moby->group];
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l12 && list_entry != 0 &&
+             ((list_entry != 0 && (s16)list_entry[-1] >= 0) || list_entry == g_moby_group_lists_l12[moby->group]);
              list_entry++) {
-            other = D_L12_001B2E9C_base[0] + ((*list_entry & 0x7FFF) << 8);
+            other = g_moby_pool_start_l12[0] + ((*list_entry & 0x7FFF) << 8);
             if (other == 0)
                 break;
             other_state = other->pvars;

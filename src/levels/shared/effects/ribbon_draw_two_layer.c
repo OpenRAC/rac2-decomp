@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
 
-extern float g_camera_l11_position[4];
+extern CameraSystem g_camera_l11;
 extern float g_ribbon_u_step __attribute__((sda));
 extern void ref_L11_00397E68_00(char *);
 
@@ -17,7 +18,7 @@ void ribbon_draw_two_layer(Vec4 *points, int count, int flags, u32 color0, u32 c
     int i;
     mainQuad.tex0 = GetEffectTextureDescriptor(0x2B);
     mainQuad.alpha = ((u64)(u32)flags << 32) | 0x68;
-    mainQuad.tex1 = 0xFF9000000260ULL;
+    mainQuad.tex1 = GS_TEX1_SMOOTH;
     mainQuad.clamp = GS_CLAMP_REPEAT;
     mainQuad.colors[0] = mainQuad.colors[1] = mainQuad.colors[2] = mainQuad.colors[3] = color0;
     ref_L11_00397E68_00((char *)&mainQuad);
@@ -26,7 +27,7 @@ void ribbon_draw_two_layer(Vec4 *points, int count, int flags, u32 color0, u32 c
     mainQuad.uv[2][0] = 1.0f; mainQuad.uv[2][1] = 0.0f;
     mainQuad.uv[3][0] = 1.0f; mainQuad.uv[3][1] = 1.0f;
     innerQuad.tex0 = GetEffectTextureDescriptor(0x2B);
-    innerQuad.tex1 = 0xFF9000000260ULL;
+    innerQuad.tex1 = GS_TEX1_SMOOTH;
     innerQuad.clamp = GS_CLAMP_REPEAT;
     innerQuad.alpha = ((u64)(long)(flags / 3) << 32) | 0x68;
     innerQuad.colors[0] = innerQuad.colors[1] = innerQuad.colors[2] = innerQuad.colors[3] = color1;
@@ -43,7 +44,7 @@ void ribbon_draw_two_layer(Vec4 *points, int count, int flags, u32 color0, u32 c
     template1.f[2] = width * scale;
     FastVecSub(basis, &points[1], points);
     vec_scale_to_length(basis, basis, 1.0f);
-    FastVecSub(&basis[1], g_camera_l11_position, points);
+    FastVecSub(&basis[1], g_camera_l11.pos, points);
     FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1.0f);
     FastVecCross(&basis[1], basis, &basis[2]);
@@ -63,7 +64,7 @@ void ribbon_draw_two_layer(Vec4 *points, int count, int flags, u32 color0, u32 c
         FastVecScale(innerQuad.corners[3], innerQuad.corners[2], -1.0f);
         FastVecSub(basis, &points[i + 1], &points[i]);
         vec_scale_to_length(basis, basis, 1.0f);
-        FastVecSub(&basis[1], g_camera_l11_position, &points[i]);
+        FastVecSub(&basis[1], g_camera_l11.pos, &points[i]);
         FastVecCross(&basis[2], &basis[1], basis);
         vec_scale_to_length(&basis[2], &basis[2], 1.0f);
         FastVecCross(&basis[1], basis, &basis[2]);

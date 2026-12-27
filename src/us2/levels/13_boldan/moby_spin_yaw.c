@@ -4,14 +4,6 @@
 #include "enums/level.h"
 #include "structs/mob_list.h"
 #include "structs/hero.h"
-#include "pvars/boldan_linked_door.h"
-#include "pvars/boldan_progress_flags_from_triggers.h"
-#include "pvars/cam_value_from_trigger_boxes.h"
-#include "pvars/lift_arm.h"
-#include "pvars/lift_arm_tilt_up.h"
-#include "pvars/rising_platform3826.h"
-#include "pvars/rising_platform_sound.h"
-#include "pvars/toggle_switch_trigger_boxes.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -21,7 +13,6 @@
 #include "game/moby.h"
 #include "game/animation.h"
 
-extern u8 g_str_rising_platform_sound[];
 extern s32 g_current_map_index __attribute__((sda));
 
 extern int g_current_map_index __attribute__((sda));

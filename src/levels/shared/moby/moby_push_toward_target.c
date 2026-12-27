@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "pvars/bot.h"
 #include "structs/moby.h"
@@ -14,13 +15,13 @@ void moby_push_toward_target(Moby *object, void *target)
 {
     float delta[4];
     BotVars *state;
-    u8 *attachment;
+    MobyRide *attachment;
     if (object->state != 4 && object->state != 2)
         return;
     state = object->pvars;
     if ((void *)state->move.ground_moby != 0) {
-        attachment = (u8 *)moby_get_ride((void *)state->move.ground_moby);
-        if (attachment != 0 && 0.0016666668f < math_fabs(*(float *)(attachment + 0x18)))
+        attachment = (u8 *)moby_get_ride(state->move.ground_moby);
+        if ((unsigned char *)attachment != 0 && 0.0016666668f < math_fabs(attachment->step[2]))
             return;
     }
     FastVecSub(delta, object->position, target);

@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern unsigned char *g_part_tex_joint_glow_table;
 #define SIZE   (*(float *)(p + 0xC))
 #define ALPHA  (*(float *)(q + 4))
@@ -65,7 +66,7 @@ void part_update_joint_glow_pal(char *p)
     EASE += (1.0f - EASE) * PAL_SPEED(0.175f);
     if (JOINT != -1) {
         moby_transform_joint_to_world(*(void **)q, JOINT, pos);
-        FastVecSub(delta, g_camera_eye_state, pos);
+        FastVecSub(delta, g_camera.pos, pos);
         vec_scale_to_length(delta, delta, EASE);
         FastVecAdd(p + 0x10, pos, delta);
     }

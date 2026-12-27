@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/music.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -9,9 +11,8 @@
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
 extern int g_robot_kill_counter MACRO_ADDR;
-extern int g_hero_l12_control_mode MACRO_ADDR;
-extern PathShooterState g_path_shooter_state;
-extern char *g_path_zone_table[];
+extern int g_current_game_mode_l12 MACRO_ADDR;
+extern LevelPath *g_paths_l12[];
 extern void path_enemy_init_scale_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern int enemy_claim_attack_turn(void *,int);
@@ -27,7 +28,7 @@ void path_shooter_update_pal(Moby *obj) {
     PathEnemyVars *vars=obj->pvars;
     int attack_index;
     if(g_robot_kill_counter==13) {
-        if(g_hero_l12_control_mode!=2) {
+        if(g_current_game_mode_l12!=2) {
             obj->flags=(obj->flags&0xFFBE)|0x1000;
             obj->collision=obj->pclass->collision;
         } else {
@@ -56,12 +57,12 @@ void path_shooter_update_pal(Moby *obj) {
         break;
     case 8:
         moby_step_at_own_position_factor_pal(obj,vars->back_heading);
-        if(g_path_shooter_state.unk_072==3 && g_path_shooter_state.f6_c<6000) {
+        if(g_music_state.secondary.state==3 && g_music_state.secondary.track<6000) {
             snd_resume_music_stream(); moby_set_state(obj,5,-1);
         }
         break;
     case 5:
-        if(!g_path_shooter_state.unk_068 && g_path_shooter_state.unk_024==-1) {
+        if(!(s32)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
             tourist_increment_counters(vars->group_id);
             moby_set_state(obj,6,-1);
             if(obj->next_seq) anim_start_blended_pal(obj,0,0,17);
@@ -75,7 +76,7 @@ void path_shooter_update_pal(Moby *obj) {
         break;
     case 6:
         if(AimAtPathCursorAndAdvance_pal(obj)) {
-            if(vars->stop_point==*(int *)((u8 *)(g_path_zone_table[vars->zone]))-1) {
+            if(vars->stop_point==g_paths_l12[vars->zone]->count-1) {
                 moby_set_state(obj,3,-1);
                 if(obj->next_seq!=9)anim_start_blended_pal(obj,9,0,17);
             } else {

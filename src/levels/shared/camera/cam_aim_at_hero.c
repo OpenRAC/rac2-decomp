@@ -11,7 +11,7 @@ extern char g_cam_aim_up_axis[];
 /* Turns the camera smoothly to look at the hero's position, then rebuilds the camera's other two direction vectors. */
 void cam_aim_at_hero(Camera *camera) {
     TargetCameraState *vars = camera->state_buf;
-    char *a30 = &vars->view_turn;
+    float *a30 = &vars->view_turn;
     TargetCameraFollow *a40 = &vars->follow;
     float aim_point[4] __attribute__((aligned(16)));
     float aim_dir[4] __attribute__((aligned(16)));
@@ -24,10 +24,10 @@ void cam_aim_at_hero(Camera *camera) {
     vec_scale_to_length(aim_dir, aim_dir, 1.0f);
     aim_angle = (PI / 2) - FastArcSin(FastVecDot(aim_dir, camera));
     if (g_hero.state.current == HERO_STATE_GRAPPLE_PULL) {
-        *(float *)a30 = *(float *)a30 + 0.017f;
-        if (1.0f < *(float *)a30)
-            *(float *)a30 = 1.0f;
-        scale = aim_angle * *(float *)a30;
+        *a30 = *a30 + 0.017f;
+        if (1.0f < *a30)
+            *a30 = 1.0f;
+        scale = aim_angle * *a30;
     } else {
         scale = math_step_spring_damper_stored(a30, 0.0f, aim_angle, 0.02f, 0.175f, 0.0f);
     }

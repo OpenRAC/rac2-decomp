@@ -3,7 +3,7 @@
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
 
-#define ALPHA 0x7F000000U
+#define ALPHA 0x7F000000
 
 /* KEPT: another linker name for math_random_int_below, which is part of the object. */
 /* KEPT: the floats come first; they go to registers of their own. */

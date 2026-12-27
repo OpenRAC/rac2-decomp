@@ -2,7 +2,7 @@
 #define GLOBALS_POOL_PARTICLES_H
 #include "common.h"
 
-/* One entry of g_pool_particles: 64 records. */
+/* One entry of g_glow_ring_entries_l00: 64 records. */
 typedef struct PoolParticles {
     /* 0x000 */ f32 direction[3];
     /* 0x00C */ f32 unk_0_C;

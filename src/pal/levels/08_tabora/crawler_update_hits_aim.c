@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -15,12 +18,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern u8 g_hero_position_vec[];
+extern CameraSystem g_camera_l08;
 
 extern s32 moby_apply_damage_to_object_pal(Moby *, void *, s32);
 
-extern LevelFloors g_level_l08_floors;
-extern char g_collision_aim_vector[];
+extern LevelChunks g_level_chunks_l08;
+extern CollisionHit g_collision_hit_l08;
 extern void moby_store_ground_height(void *);
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
 
@@ -35,15 +38,15 @@ void crawler_update_hits_aim_pal(Moby *object)
     float *pitch_angle, *roll_angle;
     int hit;
 
-    if (g_level_l08_floors.cuts) {
-        if (object->position[2] < g_level_l08_floors.height && g_level_l08_floors.floor == 1) return;
-        if (g_level_l08_floors.height < object->position[2] && g_level_l08_floors.floor == 0) return;
-        if (g_level_l08_floors.cuts == 2) {
-            if (g_level_l08_floors.second_height < object->position[2] && g_level_l08_floors.floor == 1) return;
-            if (object->position[2] < g_level_l08_floors.second_height && g_level_l08_floors.floor == 2) return;
+    if (g_level_chunks_l08.count) {
+        if (object->position[2] < g_level_chunks_l08.plane_points[0][2] && g_level_chunks_l08.current == 1) return;
+        if (g_level_chunks_l08.plane_points[0][2] < object->position[2] && g_level_chunks_l08.current == 0) return;
+        if (g_level_chunks_l08.count == 2) {
+            if (g_level_chunks_l08.plane_points[1][2] < object->position[2] && g_level_chunks_l08.current == 1) return;
+            if (object->position[2] < g_level_chunks_l08.plane_points[1][2] && g_level_chunks_l08.current == 2) return;
         }
     }
-    if (object->in_view && fast_vec_dist(object->position, g_hero_position_vec) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_camera_l08.pos) < 24.0f) {
         moby_update_ground_check(object);
         object->shadow_range = 22;
     }
@@ -73,7 +76,7 @@ void crawler_update_hits_aim_pal(Moby *object)
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(other, object->rot_rows);
         coll_probe_ground_height_below(object->position, 0, 0.5f);
-        vec_scale_to_length(angles, g_collision_aim_vector, 1.0f);
+        vec_scale_to_length(angles, g_collision_hit_l08.normal.i, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
         target = fast_arc_tan(angles[2], angles[0]);
         math_approach_target_with_direction_mode(pitch_angle, (char *)state + 0x460, target, PAL_ACCEL(DEG_PER_SEC(6)),
@@ -85,8 +88,8 @@ void crawler_update_hits_aim_pal(Moby *object)
     if (object->state == 8 && !object->behavior) {
         moby_transform_joint_to_world(object, 1, point);
         if (state->hit == (int)g_hero.moby) {
-            qcopy(state->search_center, (VecQuad *)g_hero.motion.pos);
-            qcopy(state->goal, (VecQuad *)g_hero.motion.near_ground_point);
+            qcopy(state->search_center, g_hero.motion.pos);
+            qcopy(state->goal, g_hero.motion.near_ground_point);
         }
         point_y = point[1];
         point_x = point[0];

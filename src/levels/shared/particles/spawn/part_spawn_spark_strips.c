@@ -1,5 +1,6 @@
 /* KEPT: built with the qcopy options (config/cflags.txt), for retail's 16-byte copies. */
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -16,12 +17,12 @@ typedef struct {
 } SparkVars;
 
 #define SPARK_TEXTURE 23
-#define SMOOTH 0xFF9000000260UL /* TEX1: bilinear filtering (documented, GS User's Manual) */
-#define ADDS 0x8000000048UL /* ALPHA: makes what is behind it brighter (the same) */
+#define SMOOTH GS_TEX1_SMOOTH /* TEX1: bilinear filtering (documented, GS User's Manual) */
+#define ADDS (GS_BLEND_ADD | GS_BLEND_FIXED(128)) /* ALPHA: makes what is behind it brighter (the same) */
 /* The two ways the inner quad is drawn, at random: with 1 it mixes with what is behind it, with 2 it adds to it. */
 #define ALPHA_MODE(mode) (((unsigned long)(mode) << 2) | 0x8000000040UL)
 
-extern Vec4 g_camera_l09_position;
+extern CameraSystem g_camera_l09;
 
 /* Draws one spark: two quads that face the camera, a bright one and a wide faint one, from start to a random point 0.25
    to 0.65 away. They get narrower to the end and turn from white to a clear orange. */
@@ -104,7 +105,7 @@ void part_spawn_spark_strips(Moby *moby, Vec4 *start)
     /* The basis: along the spark, towards the camera, and across the two. */
     FastVecSub(basis, &end, start);
     vec_scale_to_length(basis, basis, 1);
-    FastVecSub(&basis[1], &g_camera_l09_position, start);
+    FastVecSub(&basis[1], g_camera_l09.pos, start);
     FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1);
     FastVecCross(&basis[1], basis, &basis[2]);

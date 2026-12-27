@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pvars/patrol_drone.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -6,37 +7,37 @@
 
 /* Measures the two path lists' segment lengths and restarts both followers on the first list when the speed is set. */
 
-extern u32 g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 
 /* Stores each segment's length in two paths and sums each total, without the closing segment. If
    the start value at pvars+0x430 is nonzero, places two followers that fraction of the way
    along, else resets them to the start. */
 void path_measure_start_followers(Moby *moby) {
     PatrolDroneVars *pvars = moby->pvars;
-    u8 *points;
+    LevelPath *points;
     s32 i;
     f32 segment_length;
 
-    points = (u8 *)g_path_l09_table[(u32)pvars->path];
+    points = (unsigned char *)g_paths_l09[(u32)pvars->path];
     pvars->path_distance = 0.0f;
-    for (i = 0; i < *(s32 *)points; i++) {
-        segment_length = fast_vec_dist(points + (i * 0x10 + 0x10),
-                          points + (((i + 1) % *(s32 *)points) * 0x10 + 0x10));
-        *(f32 *)(points + (i * 0x10 + 0x10) + 0xC) = segment_length;
-        if (i != *(s32 *)points - 1)
+    for (i = 0; i < points->count; i++) {
+        segment_length = fast_vec_dist((unsigned char *)&points->points[i],
+                          (unsigned char *)&points->points[((i + 1) % points->count)]);
+        points->points[i].w = segment_length;
+        if (i != points->count - 1)
             pvars->path_distance = pvars->path_distance + segment_length;
     }
-    points = (u8 *)g_path_l09_table[(u32)pvars->start_path];
+    points = (unsigned char *)g_paths_l09[(u32)pvars->start_path];
     pvars->goal_distance = 0.0f;
-    for (i = 0; i < *(s32 *)points; i++) {
-        segment_length = fast_vec_dist(points + (i * 0x10 + 0x10),
-                          points + (((i + 1) % *(s32 *)points) * 0x10 + 0x10));
-        *(f32 *)(points + (i * 0x10 + 0x10) + 0xC) = segment_length;
-        if (i != *(s32 *)points - 1)
+    for (i = 0; i < points->count; i++) {
+        segment_length = fast_vec_dist((unsigned char *)&points->points[i],
+                          (unsigned char *)&points->points[((i + 1) % points->count)]);
+        points->points[i].w = segment_length;
+        if (i != points->count - 1)
             pvars->goal_distance = pvars->goal_distance + segment_length;
     }
     if (pvars->path_side != 0.0f) {
-        u8 *path = (u8 *)g_path_l09_table[(u32)pvars->path];
+        LevelPath *path = g_paths_l09[(u32)pvars->path];
         pvars->save = 0;
         pvars->keep = 0.0f;
         Spline_AdvanceByDistance((s32)path, (s32)moby->position, (s32)&pvars->save, (s32)&pvars->keep,

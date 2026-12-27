@@ -12,12 +12,12 @@ typedef struct {
 } GsGParam;
 
 
-extern void r1_func_00118ED0(void);
+extern void WaitVblankStartIntc(void);
 
-extern long r1_func_00118F60(void);
+extern long wait_vblank_csr(void);
 
 
-extern char r1_D_001532D0[];
+extern char gs_load_image_dma_timeout_message[];
 
 typedef struct {
     long q[12];
@@ -25,7 +25,7 @@ typedef struct {
 
 /* rac1-decomp src/core/001224B0.c: func_00122598 */
 /* Returns the current field, bit 13 of the GS CSR (read directly at
-   0x12001000, or through r1_func_00118F60), when the display is
+   0x12001000, or through wait_vblank_csr), when the display is
    interlaced, and 1 otherwise. In the second arm the bit is taken from
    the call's result before the interlace test, as retail does. */
 /* The libgraph interface carries a 32-bit mode argument. This retail graph011
@@ -34,17 +34,17 @@ typedef struct {
    (sceGsSyncV(u32 mode)). Only the signature is used, with no HLE code copied. */
 /* Returns which screen field is being drawn when the picture is interlaced, otherwise 1. */
 int sceGsSyncV(int unused_mode) {
-    GsGParam *g_param = r1_func_00121D08();
+    GsGParam *g_param = gfx_get_data_block_address();
     long csr;
 
     if (g_param->unk_08 == 0) {
-        r1_func_00118ED0();
+        WaitVblankStartIntc();
         if (g_param->interlace != 1) {
             return 1;
         }
         return (GS_CSR >> 13) & 1;
     }
-    csr = (r1_func_00118F60() >> 13) & 1;
+    csr = (wait_vblank_csr() >> 13) & 1;
     if (g_param->interlace != 1) {
         return 1;
     }
@@ -67,7 +67,7 @@ int sceGsExecLoadImage(GsLoadImage *src, void *dst) {
 
     while (D2_CHCR & 0x100) {
         if (poll_count++ > 0x1000000) {
-            r1_func_0011A6C8(r1_D_001532D0);
+            printf_to_deci2_console(gs_load_image_dma_timeout_message);
             return -1;
         }
     }
@@ -82,7 +82,7 @@ int sceGsExecLoadImage(GsLoadImage *src, void *dst) {
 
     while (D2_CHCR & 0x100) {
         if (poll_count++ > 0x1000000) {
-            r1_func_0011A6C8(r1_D_001532D0);
+            printf_to_deci2_console(gs_load_image_dma_timeout_message);
             return -1;
         }
     }
@@ -98,10 +98,10 @@ int sceGsExecLoadImage(GsLoadImage *src, void *dst) {
 }
 
 
-extern int r1_func_00119328(int);
-extern int r1_func_00118AA0(int, int);
-extern int r1_func_00118A90(int, void *, int);
-extern void r1_func_00119390(int);
+extern int kernel_process_queue_entry(int);
+extern int RemoveIntcHandler(int, int);
+extern int AddIntcHandler(int, void *, int);
+extern void kernel_process_queue_entry_b(int);
 
 /* rac1-decomp src/core/00123168.c: func_00123168 */
 /* sceGsSyncVCallback: install (or, called with arg0 == 0, uninstall) the
@@ -111,23 +111,23 @@ extern void r1_func_00119390(int);
    handler. */
 /* Sets or removes the handler that runs on each screen refresh and returns the old one. */
 int sceGsSyncVCallback(void *handler) {
-    char *g_param = (char *)r1_func_00121D08();
+    char *g_param = (char *)gfx_get_data_block_address();
     int intc_line = 2;
     int prev_handler = *(int *)(g_param + 8);
 
     if (handler == 0) {
-        r1_func_00119328(intc_line);
-        r1_func_00118AA0(intc_line, *(int *)(g_param + 0xC));
+        kernel_process_queue_entry(intc_line);
+        RemoveIntcHandler(intc_line, *(int *)(g_param + 0xC));
         *(int *)(g_param + 0xC) = 0;
         *(int *)(g_param + 8) = 0;
     } else {
         if (prev_handler != 0) {
-            r1_func_00119328(intc_line);
-            r1_func_00118AA0(intc_line, *(int *)(g_param + 0xC));
+            kernel_process_queue_entry(intc_line);
+            RemoveIntcHandler(intc_line, *(int *)(g_param + 0xC));
         }
         *(int *)(g_param + 8) = (int)handler;
-        *(int *)(g_param + 0xC) = r1_func_00118A90(intc_line, handler, -1);
-        r1_func_00119390(intc_line);
+        *(int *)(g_param + 0xC) = AddIntcHandler(intc_line, handler, -1);
+        kernel_process_queue_entry_b(intc_line);
     }
     return prev_handler;
 }

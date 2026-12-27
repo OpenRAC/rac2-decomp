@@ -1,5 +1,7 @@
+#include "names.h"
 /* race_update_player_progress_pal, the PAL copy of race_update_player_progress: the same C, where rename race_sort_racers_by_finish_time becomes race_sort_racers_by_finish_time_pal. */
 #include "common.h"
+#include "structs/path.h"
 #include "enums/level.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
@@ -113,8 +115,8 @@ extern u8 g_extras_unlocked_flag MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_race_best_times_primary[] __attribute__((sda));
 extern RaceChallengeEntry g_race_challenge_table[];
-extern RoutePathEntry *g_route_path_table[];
-extern RaceObject *g_moby_l04_pool;
+extern LevelPath *g_paths_l04[];
+extern RaceObject *g_moby_pool_start_l04;
 extern void racer_find_zone_slot(void *);
 extern float UpdateNearestRoutePoint(void *,void *,int *,int *,int,int);
 extern void UpdateRacerRanks(void *,int);
@@ -163,7 +165,7 @@ int race_update_player_progress_pal(RaceObject *object,RaceState *state)
             g_race_progress_counter=0;
             state->unk_31C=0;
         } else {
-            state->unk_6D0=g_route_path_table[state->unk_6E0];
+            state->unk_6D0=(RoutePathEntry *)g_paths_l04[state->unk_6E0];
             length=IntToFloat(FindNearestRoutePointIndex(object,state->unk_6D0,0))*state->unk_6D0->length;
             if (g_race_bike_mode) start=length+20.0f;
             else start=length+5.0f;
@@ -244,7 +246,7 @@ int race_update_player_progress_pal(RaceObject *object,RaceState *state)
     slot=state->unk_1E4;
     for (i=20;i>=0;i--,slot++) {
         if (*slot==empty) continue;
-        other=g_moby_l04_pool+*slot;
+        other=g_moby_pool_start_l04+*slot;
         if ((unsigned)(other->state-2)>=2) continue;
         loop_vars=other->vars;
         other_time=loop_vars->route_distance;

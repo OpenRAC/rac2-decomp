@@ -10,7 +10,6 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 extern void gfx_draw_scrolling_surface_quad(void *);
-extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
 extern void gfx_draw_scrolling_surface_quad(void *);
 
 /* Scrolling-surface effect: waits a random time in states 2 and 3, plays its looping sound, and draws its quad. (PAL: 50 Hz timings) */
@@ -39,7 +38,7 @@ void prison_scrolling_surface_update_pal(Moby *object)
             state[3] = PAL_FRAMES(math_random_int_range(state[0], state[1]));
         }
         if ((void *)g_sound_state.voices[state[16]].moby != object || !g_sound_state.voices[state[16]].state)
-            state[16] = prisonStartSound(0, 4, object);
+            state[16] = PlayMobySound(0, 4, object);
         if (fast_dec_word_timer(state + 3))
             moby_set_state(object, 1, -1);
         break;
@@ -51,7 +50,7 @@ void prison_scrolling_surface_update_pal(Moby *object)
             state[3] = PAL_FRAMES(math_random_int_range(state[0], state[1]));
         }
         if ((void *)g_sound_state.voices[state[16]].moby != object || !g_sound_state.voices[state[16]].state)
-            state[16] = prisonStartSound(1, 4, object);
+            state[16] = PlayMobySound(1, 4, object);
         if (fast_dec_word_timer(state + 3))
             moby_set_state(object, 1, -1);
         break;

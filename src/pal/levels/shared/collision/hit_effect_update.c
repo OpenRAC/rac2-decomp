@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/request_queue.h"
+#include "globals/player_stats.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/particles.h"
@@ -9,12 +11,6 @@
 #include "structs/vector.h"
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void *SpawnDirectedEffectObject_pal(void *, void *, void *, int);
-extern u8 g_cheats[] __attribute__((sda));
-extern u8 g_mystic_manipulator_data[] __attribute__((sda));
-extern u8 g_player_stats[] __attribute__((sda));
-extern u8 g_mystic_state[] __attribute__((sda));
-extern u8 g_game_flag_table[];
-extern u8 g_request_l08_queue[];
 
 /* Updates an effect object (moby class 2465): when its target is hit it plays an animation, fires a bolt and throws a burst of sparks, and it removes itself when the target is gone. */
 void hit_effect_update_pal(Moby *moby)
@@ -23,9 +19,9 @@ void hit_effect_update_pal(Moby *moby)
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float random_dir[4] __attribute__((aligned(16)));
-    u8 *target = (u8 *)((HitEffectVars *)moby->pvars)->target;
+    Moby *target = ((HitEffectVars *)moby->pvars)->target;
     int i;
-    if (!target || target[0x20] == 0xFE || target[0x20] == 0xFD) {
+    if (!target || target->state == 0xFE || target->state == 0xFD) {
         DeleteMoby(moby);
         return;
     }

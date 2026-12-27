@@ -3,7 +3,7 @@
 #include "structs/hero.h"
 #include "game/hero.h"
 
-extern WeaponRow g_weapon_l20_table[];
+extern WeaponRow g_weapon_table_l20[];
 
 
 /* Picks which animation the hero should use for its current state: standing, weapon pose, or a ride pose. */
@@ -21,7 +21,7 @@ s32 SelectHeroStateAnimation(s32 allow_weapon)
         if (g_hero.item_anim_held != 0 && g_hero.item_near_wall == 0) {
             int idx = hero_slot_item_id(0);
 
-            return (&g_weapon_l20_table[g_item_slot_to_record[idx]])->fire_anim;
+            return (&g_weapon_table_l20[g_item_slot_to_record[idx]])->fire_anim;
         }
     }
     if (g_hero.health.hp != 1)

@@ -6,7 +6,7 @@
 #include "game/moby.h"
 /* EmitSnivelakBoneParticles_pal, the PAL copy of EmitSnivelakBoneParticles: the same C, where scale math_random_int_range(18, 22); wrap math_random_int_range(10, 15) PAL_FRAMES({e}); wrap math_random_int_range(10, 15) PAL_FRAMES({e}); wrap math_random_int_range(18, 22) PAL_FRAMES({e}); wrap math_random_int_range(20, 24) PAL_FRAMES({e}); wrap math_random_int_range(20, 24) PAL_FRAMES({e}). */
 #include "structs/vector.h"
-extern unsigned int g_frame_l16_counter MACRO_ADDR;
+extern unsigned int g_level_frame_count_l16 MACRO_ADDR;
 
 /* Emits two particle layers from five bones, with velocity chosen by bone group. */
 void EmitSnivelakBoneParticles_pal(u8 *moby)
@@ -20,7 +20,7 @@ void EmitSnivelakBoneParticles_pal(u8 *moby)
         clear[2] = -(math_random_float_range(4.5f, 5.5f) * PAL_SPEED(PER_SEC(1)));
         vec_copy(velocity, clear);
         moby_transform_joint_to_world(moby, bone, position);
-        if (g_frame_l16_counter & 1) {
+        if (g_level_frame_count_l16 & 1) {
             size = PAL_FRAMES(math_random_int_range(18, 22));
             part_spawn_scaling(position, velocity, 0xcf0000ff, 0xcf, size, 180, -10, 1);
         } else {
@@ -34,7 +34,7 @@ void EmitSnivelakBoneParticles_pal(u8 *moby)
     for (bone = 3; bone < 5; bone++) {
         vec_scale_to_length(velocity, moby + 0xc0, -(math_random_float_range(4.5f, 5.5f) * PAL_SPEED(PER_SEC(1))));
         moby_transform_joint_to_world(moby, bone, position);
-        if (g_frame_l16_counter & 1) {
+        if (g_level_frame_count_l16 & 1) {
             size = PAL_FRAMES(math_random_int_range(18, 22));
             part_spawn_scaling(position, velocity, 0xcf0000ff, 0xcf, size, 50, -10, 1);
         } else {

@@ -14,17 +14,13 @@
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
 
-extern unsigned char g_miniturret_weapon_index[];
-extern int g_megaturret_shot_value __attribute__((sda));
-extern int g_miniturret_shot_value __attribute__((sda));
-
 /* Fields of objects whose layouts are not identified yet. */
 #define FIELD(type, p, off) (*(type *)((char *)(p) + (off)))
 
 extern void func_PAL_002A0F68(char *);
 extern void *sheep_board_create_child(void *, void *, void *, unsigned int);
 
-extern char g_camera_l00_position[];
+extern char g_camera_eye_l00[];
 extern float g_shot_scale_table[2] __attribute__((sda));
 extern int g_shot_light_colors[2] __attribute__((sda));
 extern float g_twin_guns_speed __attribute__((sda));
@@ -32,7 +28,7 @@ extern float g_twin_guns_velocity_length __attribute__((sda));
 extern float g_twin_guns_step_rate __attribute__((sda));
 extern int g_goal_trail_flags[2] __attribute__((sda));
 extern Vec4 g_twin_guns_source_vector SDATA(D_L00_001AEDC0);
-extern int g_frame_l00_counter;
+extern int g_level_frame_count_l00;
 
 extern PadState g_pad_device_state, g_pad_state;
 
@@ -67,8 +63,8 @@ void twin_guns_update_and_fire_pal(char *owner)
     Vec4 *source;
 
     for (i = 0; i < 2; ++i) {
-        matrix_mul_vec3(work->objects[i] + 0x10, &work->basis[i], g_camera_l00_position + 0x230);
-        FastVecAdd(work->objects[i] + 0x10, work->objects[i] + 0x10, g_camera_l00_position);
+        matrix_mul_vec3(work->objects[i] + 0x10, &work->basis[i], g_camera_eye_l00 + 0x230);
+        FastVecAdd(work->objects[i] + 0x10, work->objects[i] + 0x10, g_camera_eye_l00);
         FIELD(float, work->objects[i], 0x2C) =
             FIELD(float, FIELD(char *, work->objects[i], 0x24), 0x24) * g_shot_scale_table[i];
         moby_set_light_color(work->objects[i], g_shot_light_colors[i]);
@@ -107,7 +103,7 @@ void twin_guns_update_and_fire_pal(char *owner)
         if (fast_dec_word_timer(&g_goal_trail_flags[i])) {
             FIELD(unsigned char, work->objects[i], 0x23) = 128;
         } else {
-            phase = IntToFloat(g_frame_l00_counter % 50);
+            phase = IntToFloat(g_level_frame_count_l00 % 50);
             period = IntToFloat(50);
             phase *= (2 * PI);
             phase /= period;

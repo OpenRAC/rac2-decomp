@@ -13,7 +13,7 @@
 
 /* Watches the hero block's height (+0x88) against 420.0 and the copy of it the actor kept at
    +0x98. Crossing it downwards clears the byte at +0x24F0 and the global flag; crossing it upwards
-   sets both when the flag is clear and the hero is within 150.0 of g_arena_anchor_pos, and clears
+   sets both when the flag is clear and the hero is within 150.0 of g_spherical_world_center_l02, and clears
    both when the flag is set and the hero is farther away. While the flag is set the hero's byte
    at +0x22C2 is raised, and the first time the actor's word at +0xDC is set and handed its two
    words at +0x1C and +0x20. The height is then kept at +0x98.
@@ -53,7 +53,7 @@ extern int arena_start_announcer_message(char *, int);
    with the object's vectors at +0xC0 and +0x10 (matrix_mul_vec3, FastVecAdd) into v0, builds v1
    as a vector whose z is -math_random_float_range(g_spark_burst_speed_min, g_spark_burst_speed_max) / 60, combines it with
    A1, and hands v0 and v1 twice to part_spawn_scaling with colour words and a pick of math_random_int_range:
-   first with one of two sets chosen by bit 0 of g_frame_l02_counter, then with a third set. */
+   first with one of two sets chosen by bit 0 of g_level_frame_count_l02, then with a third set. */
 extern s32 arena_start_announcer_message(char *, s32);
 
 /* Picks the message to ask for after the entity the object is attending to (state word 0xD0),
@@ -64,15 +64,13 @@ extern s32 arena_start_announcer_message(char *, s32);
    unless the half-word at 0x1F6 (0x202) is set.  A positive pick is handed to arena_start_announcer_message. */
 extern u8 g_game_flag_table[];
 
-extern WeaponRow g_weapon_l02_table[];
-
 extern s32 arena_get_challenge_save_index(s32);
 /* Calls hero_l00_set_move_state(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
    PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
    12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
-   g_weapon_l02_table that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
+   g_weapon_table_l02 that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
    g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu
    runs; if neither test holds the callback arena_draw_info_panel is registered for the object. */
 extern const float g_actor_idle_message_time_limit __attribute__((sda));

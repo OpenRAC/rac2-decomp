@@ -2,7 +2,7 @@
 #define GLOBALS_LEVEL_RELOC_RECORD_H
 #include "common.h"
 
-/* The record of g_level_reloc_record: Reloc00618 fields set and indexed. */
+/* The record of g_instance_groups: Reloc00618 fields set and indexed. */
 typedef struct LevelRelocRecord {
     /* 0x000 */ s32 unk_000;
     /* 0x004 */ s32 unk_004;

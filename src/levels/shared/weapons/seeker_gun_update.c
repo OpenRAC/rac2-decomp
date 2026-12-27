@@ -15,7 +15,7 @@
 #include "structs/pad.h"
 #define PAD ((PadState *)g_pad_state)
 extern float g_seeker_gun_speed_scale __attribute__((sda));
-extern float g_weapon_effect_scale NOT_SDA;
+extern float g_beam_damping_factor_l00 NOT_SDA;
 extern int g_seeker_gun_fire_held;
 extern unsigned char g_seeker_weapon_index[];
 extern void hud_add_moby_marker(void *, float, unsigned int, int, int, float, int, float, int);
@@ -35,7 +35,7 @@ void seeker_gun_update(Moby *moby)
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     ReleaseDeadOrExpiredSlots(g_hero.moby);
     moby->scale = moby->pclass->scale * g_seeker_gun_speed_scale;
-    g_weapon_effect_scale = 0.1f;
+    g_beam_damping_factor_l00 = 0.1f;
     if (g_hero.state.current == HERO_STATE_LOOK)
         hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
@@ -59,7 +59,7 @@ void seeker_gun_update(Moby *moby)
         if (weapon_spend_ammo(-1, 1)) {
             char *effect;
             g_seeker_gun_fire_held = 1;
-            moby_transform_joint_to_world(moby, 0, (char *)position);
+            moby_transform_joint_to_world(moby, 0, position);
             PlayMobySound(1, 0, moby);
             anim_start_blended_with_flags(moby, 2, 0, 2, 0);
             effect = hero_fire_effect_from_facing(position, moby);
@@ -70,7 +70,7 @@ void seeker_gun_update(Moby *moby)
             g_seeker_gun_fire_held = 0;
         }
         {
-            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
+            WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_seeker_weapon_index[0]].is_weapon;
             cooldown->charge = 1.0f / entry->shots_per_second;
         }
     }

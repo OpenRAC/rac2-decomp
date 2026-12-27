@@ -1,15 +1,15 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "vector_math.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
-extern char g_camera_l00_position[];
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern void ref_L00_003E5340_00(float *, float *, int, int, int);
 #include "structs/vector.h"
 
-/* Emits ten particles at POSITION: one thrown towards g_camera_l00_position with a random spread, then
+/* Emits ten particles at POSITION: one thrown towards g_camera_eye_l00 with a random spread, then
    nine at random upward angles turned by the object's matrix, about a third of them (rand() % 3
    == 0) in mode 1. */
 void part_spawn_blast_sparks_pal(char *object, float *position)
@@ -20,7 +20,7 @@ void part_spawn_blast_sparks_pal(char *object, float *position)
     int i = 8;
     int mode;
 
-    FastVecSub((char *)delta, g_camera_l00_position, (char *)position);
+    FastVecSub(delta, g_camera_l00.pos, position);
     distance = FastVecLength(delta);
     *(VecQuad *)random = 0;
     random[0] = math_random_float_range(-1.0f, 1.0f);

@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 
 
-extern char g_camera_eye_state[];
+extern char g_camera_eye[];
 
 
 /* cam_advance_blend_pal, the PAL copy of cam_advance_blend: the same C, where both
@@ -30,12 +30,12 @@ int cam_advance_blend_pal(char *target, char *state)
     *(float *)(state + 0x40) = x + (*(float *)(target + 0x30) - x) * pos_ease;
     *(float *)(state + 0x44) = y + (*(float *)(target + 0x34) - y) * pos_ease;
     *(float *)(state + 0x48) = z + (*(float *)(target + 0x38) - z) * pos_ease;
-    vec_copy(g_camera_eye_state, state + 0x40);
+    vec_copy(g_camera_eye, state + 0x40);
     mat_transform_via_copy(&frame.vec, target);
     rot_ease = math_cosine_blend(0.0f, 1.0f, weights[0]);
     quaternion_nlerp(state + 0x50, state + 0x20, &frame.vec, rot_ease);
     quaternion_to_matrix(state + 0x50, frame.mat);
-    copy_matrix3x4(g_camera_eye_state + 0x230, frame.mat);
+    copy_matrix3x4(g_camera_eye + 0x230, frame.mat);
     weights[3] = weights[3] + weights[4] * 1.2f;
     if (weights[3] > 1.0f)
         weights[3] = 1.0f;

@@ -7,14 +7,11 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-typedef struct {
-    float vertices[4][4];
-    u8 attributes[0x50];
-} L16DrawPacket;
-extern int g_frame_l16_counter MACRO_ADDR;
-extern u16 *g_group_l16_id_lists[];
-extern u8 *g_moby_instance_table[] __attribute__((sda));
-extern int g_group_id_limit __attribute__((sda));
+#include "structs/world_quad.h"
+extern int g_level_frame_count_l16 MACRO_ADDR;
+extern u16 *g_moby_group_lists_l16[];
+extern Moby *g_moby_pool_start_l16[] __attribute__((sda));
+extern int g_moby_group_count_l16 __attribute__((sda));
 extern int g_render_quad_color_a __attribute__((sda));
 extern int g_render_quad_texture_a __attribute__((sda));
 extern float g_render_quad_uv_table[8] __attribute__((sda));
@@ -29,7 +26,7 @@ extern int g_render_quad_attr_b[] __attribute__((sda));
 void DrawRotatingGroupInstances_pal(u8 *object)
 {
     float matrices[32][16], rotation[16], local_rotation[12], sphere[4];
-    L16DrawPacket packets[2];
+    WorldQuad packets[2];
     float angles[4], projected[4], combined[12];
     u16 *list;
     Moby *other;
@@ -39,14 +36,14 @@ void DrawRotatingGroupInstances_pal(u8 *object)
     sphere[0] = 30.0f;
     sphere[3] = 1.0f;
     *(VecQuad *)projected = 0;
-    phase = IntToFloat(g_frame_l16_counter % 1000) * PER_SEC_SQ(3);
+    phase = IntToFloat(g_level_frame_count_l16 % 1000) * PER_SEC_SQ(3);
     projected[2] = (phase + phase) * PI - PI;
     vec_copy(angles, projected);
     euler_to_matrix(rotation, angles);
-    list = g_group_l16_id_lists[object[0x21]];
-    while (object[0x21] != 255 && object[0x21] <= g_group_id_limit && list &&
-            ((list && (s16)list[-1] >= 0) || list == g_group_l16_id_lists[object[0x21]])) {
-        other = g_moby_instance_table[0] + ((*list & 0x7FFF) << 8);
+    list = g_moby_group_lists_l16[object[0x21]];
+    while (object[0x21] != 255 && object[0x21] <= g_moby_group_count_l16 && list &&
+            ((list && (s16)list[-1] >= 0) || list == g_moby_group_lists_l16[object[0x21]])) {
+        other = &g_moby_pool_start_l16[0][*list & 0x7FFF];
         if (!other)
             break;
         if (other->state == 1) {
@@ -71,23 +68,23 @@ void DrawRotatingGroupInstances_pal(u8 *object)
     }
     FillQuadPacket(packets, g_render_quad_color_a, g_render_quad_texture_a, g_render_quad_uv_table, g_render_quad_matrix_a, 1);
     FillQuadPacket(&packets[1], g_render_quad_color_b[0], g_render_quad_texture_b[0], g_render_quad_uv_table, g_render_quad_matrix_b, 1);
-    *(int *)(packets[0].attributes + 12) = g_render_quad_attr_a[0];
-    *(int *)(packets[1].attributes + 12) = g_render_quad_attr_b[0];
-    *(int *)(packets[0].attributes + 4) = g_render_quad_attr_a[0];
-    *(int *)(packets[1].attributes + 4) = g_render_quad_attr_b[0];
+    *(int *)(((unsigned char *)&packets[0].colors[0]) + 12) = g_render_quad_attr_a[0];
+    *(int *)(((unsigned char *)&packets[1].colors[0]) + 12) = g_render_quad_attr_b[0];
+    *(int *)(((unsigned char *)&packets[0].colors[0]) + 4) = g_render_quad_attr_a[0];
+    *(int *)(((unsigned char *)&packets[1].colors[0]) + 4) = g_render_quad_attr_b[0];
     vec_clear_128((VecQuad *)angles);
     angles[2] = 0.3926991f;
     euler_rotation_basis(local_rotation, angles);
     for (k = 0; k < 2; k++) {
-        matrix_mul_vec3(packets[k].vertices[2], packets[k].vertices[2], local_rotation);
-        matrix_mul_vec3(packets[k].vertices[3], packets[k].vertices[3], local_rotation);
+        matrix_mul_vec3(packets[k].corners[2], packets[k].corners[2], local_rotation);
+        matrix_mul_vec3(packets[k].corners[3], packets[k].corners[3], local_rotation);
     }
     multiply_matrix3x3(combined, local_rotation, local_rotation);
     for (pass = 0; pass < 16; pass++) {
         pair = (pass & 1) ? 2 : 0;
         for (i = 0; i < 2; i++) {
-            matrix_mul_vec3(packets[i].vertices[pair], packets[i].vertices[pair], combined);
-            matrix_mul_vec3(packets[i].vertices[pair + 1], packets[i].vertices[pair + 1], combined);
+            matrix_mul_vec3(packets[i].corners[pair], packets[i].corners[pair], combined);
+            matrix_mul_vec3(packets[i].corners[pair + 1], packets[i].corners[pair + 1], combined);
             if (count > 0) {
                 float (*matrix)[16] = matrices;
                 j = count;

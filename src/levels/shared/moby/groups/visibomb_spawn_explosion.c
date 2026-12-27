@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -6,8 +7,8 @@
 #include "vector_math.h"
 #include "globals/tether_impact_palette_a.h"
 extern TetherImpactPaletteA g_tether_impact_palette_a, g_tether_impact_palette_b;
-extern char g_camera_l00_position[];
-extern float g_frame_time_used MACRO_ADDR;
+extern CameraSystem g_camera_l00;
+extern float g_frame_time_scale_l00 MACRO_ADDR;
 extern void *part_spawn_flash(void *, int, int, float, float, float, float, float);
 extern void *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 /* Emits the tether's impact smoke, distance-weighted sparks and colored fragments. */
@@ -24,7 +25,7 @@ void visibomb_spawn_explosion(Moby *actor, int fragments) {
     for (k = 0; k < 5; k++)
         part_spawn_flash(point, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
     if (!fragments) return;
-    FastVecSub(delta, g_camera_l00_position, actor->position);
+    FastVecSub(delta, g_camera_l00.pos, actor->position);
     vec_clear_128((VecQuad *)velocity);
     distance = FastVecLength(delta);
     if (distance < 8.0f) count = FloatToInt(distance) + 2;
@@ -42,7 +43,7 @@ void visibomb_spawn_explosion(Moby *actor, int fragments) {
         endLife = math_random_int_range(25, 30);
         part_spawn_firework_spark(actor->position, velocity, *firstColor, *lastColor, 400000.0f, startLife, endLife, speed, 0, 0);
     }
-    if (g_frame_time_used < 0.95f) {
+    if (g_frame_time_scale_l00 < 0.95f) {
         part_spawn_shockwave_ring(actor, actor->position, velocity, 15, 0x7F, 0x7F, 0x7F, 0x20, 3.0f);
         part_spawn_shockwave_ring(actor, actor->position, velocity, 24, 0x7F, 0x20, 0, 0x20, 2.0f);
     }

@@ -44,8 +44,8 @@ int chainblade_update_chain_throw(Moby *self, int joint) {
     int rounded;
     int timer;
     int elapsed;
-    moby_transform_joint_to_world(self, joint, (char *)origin);
-    moby_transform_joint_point(self, joint, (char *)matrix);
+    moby_transform_joint_to_world(self, joint, origin);
+    moby_transform_joint_point(self, joint, matrix);
     copy_matrix3x4(rotation, matrix);
     mat_normalize_columns(rotation);
     qcopy(direction, rotation);
@@ -72,10 +72,10 @@ int chainblade_update_chain_throw(Moby *self, int joint) {
             vec_scale_to_length(delta, direction, phase + *(float *)((char *)g_chainblade_throw_trajectory + trajectoryOffset));
             FastVecAdd(*slots + 0x10, origin, delta);
             refresh_moby_spatial_bounds_from_basis(*slots);
-            if ((void *)state->child) chainblade_free_effect_trail((void *)state->child);
+            if (state->child) chainblade_free_effect_trail((void *)state->child);
             vec_scale_to_length(offset, rotation + 8, g_chainblade_chain_offset_b);
-            FastVecAdd(origin, ((char *)state->links) + 0x10, offset);
-            qcopy(end, ((char *)state->unk_2B0) + 0x10);
+            FastVecAdd(origin, (state->links) + 0x10, offset);
+            qcopy(end, (state->unk_2B0) + 0x10);
             vec_scale_to_length(offset, rotation + 4, g_chainblade_chain_offset_a);
             FastVecAdd(origin, origin, offset);
             state->child = chainblade_spawn_effect_trail(origin, end, 0.2f);

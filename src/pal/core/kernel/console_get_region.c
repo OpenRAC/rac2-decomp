@@ -2,7 +2,7 @@
 
 /* console_get_region_pal, sceScfGetLanguage: rac1-decomp's sce_scf_get_language
    (src/core/0012CC90.c). D_PAL_001381D4 is its T10000 language byte, RAC1's
-   D_001331D4; it sits between D_00138152 (0x1381D2 here) and r1_D_001331D6. */
+   D_001331D4; it sits between D_00138152 (0x1381D2 here) and t10k_summer_time_setting. */
 extern void GetOsdConfigParam(unsigned int *);
 
 extern int console_is_tool(void);

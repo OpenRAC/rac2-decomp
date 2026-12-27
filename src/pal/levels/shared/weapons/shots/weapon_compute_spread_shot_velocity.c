@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 
@@ -6,7 +7,7 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 extern u8 g_hoverbomb_weapon_index[];
-extern u8 g_scratch_vec_secondary[];
+extern CameraSystem g_camera_l00;
 extern int g_spread_shot_count __attribute__((sda));
 extern float g_spread_shot_angle __attribute__((sda));
 extern void math_compute_aim_direction(void *, void *, float, float, float);
@@ -25,7 +26,7 @@ void weapon_compute_spread_shot_velocity_pal(u8 *obj, u8 *out, int mode, u8 *fla
 
     {
         int index = g_hoverbomb_weapon_index[0];
-        WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[index].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[index].is_weapon;
 
         factor = entry->shot_speed * PAL_SPEED(PER_SEC(1));
     }
@@ -38,7 +39,7 @@ void weapon_compute_spread_shot_velocity_pal(u8 *obj, u8 *out, int mode, u8 *fla
         qcopy(axis, g_hero.basis[2]);
         if (g_hero.item_mode != 0) {
             math_compute_aim_direction(out, flag, factor, 32.0f, DEG(40));
-            qcopy(axis, g_scratch_vec_secondary);
+            qcopy(axis, g_camera_l00.matrix[2]);
         }
     }
 

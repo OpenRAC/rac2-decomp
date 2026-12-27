@@ -5,7 +5,7 @@
 #include "game/save.h"
 #include "globals/hero_moby_default.h"
 #include "globals/scene_playback_state.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 #include "structs/disc_table.h"
 
 extern char g_hero_state_scene_view[];
@@ -38,15 +38,15 @@ void scene_reset_state_on_start_us2(void)
 
 extern void level_transition_scene_start_us2();
 #define MACRO_ADDR __attribute__((section(".sdata")))
-extern float g_screen_fade MACRO_ADDR;
-extern int g_screen_flash_alpha MACRO_ADDR;
+extern float g_black_fade MACRO_ADDR;
+extern int g_white_fade MACRO_ADDR;
 extern HeroMobyDefault g_hero_moby_default;
 extern int g_packet_buffer_size MACRO_ADDR;
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 extern ScenePlaybackState g_scene_playback_state;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
-extern int g_small_data_value MACRO_ADDR;
+extern int g_last_map_index MACRO_ADDR;
 
 /* Opens the list: rebases its range on the loaded block and, for the current program, lays
    out the first page (80 or 96 rows a page). */
@@ -54,14 +54,14 @@ void scene_init_list_us2(int level)
 {
     int base;
 
-    g_screen_fade = 1.0f;
-    g_screen_flash_alpha = 0;
+    g_black_fade = 1.0f;
+    g_white_fade = 0;
     g_hero_moby_default.mode = 0;
     g_hero_moby_default.frame = -1;
     gfx_select_packet_buffer_setup();
     base = g_packet_buffer_size - 0x60000;
-    g_scene_playback_state.start = g_loader_memory.start + base;
-    g_scene_playback_state.destination = g_loader_memory.end + base;
+    g_scene_playback_state.start = g_level_memory.draw_lists[0] + base;
+    g_scene_playback_state.destination = g_level_memory.draw_lists[1] + base;
     g_packet_buffer_size = base;
     if (g_current_map_index == level) {
         level_transition_scene_start_us2(3);
@@ -72,7 +72,7 @@ void scene_init_list_us2(int level)
         g_scene_playback_state.tick = g_scene_playback_state.frame % level;
     } else {
         MemcardSave(0, level);
-        g_small_data_value = level;
+        g_last_map_index = level;
         g_hero_moby_default.mode = 1;
         g_hero_moby_default.frame = -1;
     }

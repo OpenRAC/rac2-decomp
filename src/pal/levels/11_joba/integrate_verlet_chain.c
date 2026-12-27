@@ -43,14 +43,7 @@ typedef struct RotorState {
     /* 0x380 */ u8 disabled[10];
 } RotorState;
 
-typedef struct RotorAxis {
-    float x, y, z;
-    int w;
-} RotorAxis;
-
 extern void func_3739C0(int);
-
-extern int g_moby_l11_table __attribute__((sda));
 
 static inline void stop_owned_sound(SlidingPartVars *state, char *p)
 {
@@ -100,4 +93,4 @@ void IntegrateVerletChain_pal(void *object)
 }
 
 #define STORED_RECORD(index) \
-    ((Moby *)(((index) << 8) + g_moby_l11_table))
+    &D_L11_001B359C[index]

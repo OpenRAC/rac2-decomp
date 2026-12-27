@@ -20,7 +20,7 @@
 #include "game/particles.h"
 
 extern u8 g_hoverbomb_weapon_index[];
-extern int g_game_l00_mode;
+extern int g_current_game_mode_l00;
 extern int g_hoverbomb_fire_held;
 extern float g_hoverbomb_gun_offset[4] __attribute__((sda));
 extern int g_hoverbomb_fire_delay __attribute__((sda));
@@ -34,9 +34,7 @@ extern void start_equipped_item_animation_pal(void);
  * retail overwrites it before consumption. Original return/unused-formal
  * intent remains unqualified, but the observed call prefix is preserved. */
 extern void hud_add_moby_marker(float, float, float, void *, u32, void *, int, int, int);
-extern void CalculateAimedLaunchVelocity(float, float, float, float, void *, void *, void *, void *);
 struct RumbleWave;
-extern struct RumbleWave g_bouncer_rumble_waves;
 
 /* hoverbomb_l00_gun_update_pal, the PAL copy of hoverbomb_gun_update: the same C, where 10, 40 and 23 frames
  * become 8, 33 and 19, and the two int timers are scaled to 50 Hz as they are stored.
@@ -74,7 +72,7 @@ void hoverbomb_l00_gun_update_pal(Moby *object) {
     } else g_hero.weapon_cooldown = 33;
     phase = (u8)object->state;
     if (phase == 1) {
-        if (g_game_l00_mode != GAME_MODE_PLAY || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
+        if (g_current_game_mode_l00 != GAME_MODE_PLAY || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
             (u8)object->seq > 1 || !(g_pad_state.held & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 19 || !allowed) return;
         if (get_ammo(-1)) {
             weapon_spend_ammo(-1, 1);
@@ -89,7 +87,7 @@ void hoverbomb_l00_gun_update_pal(Moby *object) {
             PlayMobySound(1, 0, object);
             g_hoverbomb_fire_held = 0;
         }
-        entry = (WeaponRow *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
+        entry = (WeaponRow *)&g_weapon_table_l00[g_hoverbomb_weapon_index[0]].is_weapon;
         state->timer = 1.0f / entry->shots_per_second;
     } else if (phase == 2) {
         if (!FastDecTimer(&state->delay)) return;

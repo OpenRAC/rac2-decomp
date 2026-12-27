@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -82,7 +83,8 @@ void UpdateAranosButtonLift_pal(LiftMoby *obj) {
         Vec4 old, rotation, delta, offset;
     } frame;
     LiftContext *ctx = obj->ctx;
-    LiftMoby *child, *made;
+    LiftMoby *child;
+    Moby *made;
     unsigned int colour;
     int value, handle;
 
@@ -105,12 +107,12 @@ void UpdateAranosButtonLift_pal(LiftMoby *obj) {
         ctx->travelFrames = 0;
         ctx->soundHandle = -1;
         made = CreateMoby(0xC16);
-        ctx->child = made;
+        ctx->child = (LiftMoby *)made;
         if (!made) {
             DeleteMoby(obj);
             return;
         }
-        made->f30 = obj->f30;
+        made->update_dist = obj->f30;
         ctx->child->f32 = obj->f32;
         ctx->child->f31 = 1;
         ctx->child->f38 = obj->f38;

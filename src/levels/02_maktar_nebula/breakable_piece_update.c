@@ -20,7 +20,7 @@ extern float D_L02_001B2020_1[8] __attribute__((sda));
 extern float g_breakable_piece_size_min __attribute__((sda));
 extern float D_L02_001B2040_1[4] __attribute__((sda));
 
-extern char *cam_moby_create(char *, int, int, int, char *, char *, float *, int, float, float);
+extern Moby *cam_moby_create(char *, int, int, int, char *, char *, float *, int, float, float);
 extern void SpawnTintedEffects(char *, char *, float, int, int, char *, float, float, int, float, int);
 extern void part_throw_spark_burst(u8 *, float, float);
 

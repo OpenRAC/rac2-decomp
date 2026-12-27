@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "pvars/randomized_object.h"
 #include "game/moby.h"
 
 /* Measured object flags are a 16-bit field at +0x34. */
@@ -17,7 +18,7 @@ extern float g_l11_duration_max __attribute__((sda));
 void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, float blend)
 {
     Moby *moby = obj;
-    char *pvars;
+    RandomizedObjectVars *pvars;
     float min_rotation;
     float max_rotation;
     float spin_rate;
@@ -29,14 +30,14 @@ void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, 
     moby->in_view = 1;
     pvars = moby->pvars;
     moby_set_state(moby, 3, 0);
-    *(float *)(pvars + 0x20) = (float)*(short *)(pvars + 0x24);
+    pvars->health = (float)pvars->max_health;
     moby->hit_slot = MOBY_NO_HIT;
-    *(unsigned char *)(pvars + 0x2E) = 1;
-    vec_copy(pvars + 0x2A0, velocity);
+    pvars->targetable = 1;
+    vec_copy(pvars->velocity, velocity);
     min_rotation = 0.0f;
     max_rotation = PI;
-    *(float *)(pvars + 0x2AC) = gravity;
-    *(short *)(pvars + 0x2EC) = 0;
+    pvars->velocity[3] = gravity;
+    pvars->bounces = 0;
     moby->rot[0] = math_random_float_range(min_rotation, max_rotation);
     moby->rot[1] = math_random_float_range(min_rotation, max_rotation);
     moby->rot[2] = math_random_float_range(min_rotation, max_rotation);
@@ -44,11 +45,11 @@ void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, 
     spin_rate = spin_rate * DEG(1);
     if (math_random_int_below(2) != 0)
         spin_rate = -spin_rate;
-    *(float *)(pvars + 0x2D4) = spin_rate;
+    pvars->spin_rate = spin_rate;
     moby->hit_slot = MOBY_NO_HIT;
     ((InitObjectFlags *)moby)->flags &= 0xFEFF;
     limit = g_l11_limit_min + (g_l11_limit_max - g_l11_limit_min) * blend;
     duration = g_l11_duration_min + (g_l11_duration_max - g_l11_duration_min) * blend;
-    *(float *)(pvars + 0x2E0) = limit;
-    *(int *)(pvars + 0x2E4) = FloatToInt(duration);
+    pvars->limit = limit;
+    pvars->frames = FloatToInt(duration);
 }

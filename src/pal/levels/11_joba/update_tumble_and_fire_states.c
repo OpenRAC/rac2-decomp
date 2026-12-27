@@ -53,7 +53,7 @@ void UpdateTumbleAndFireStates_pal(Moby *object)
             *(int *)object->rot = 0;
             object->rot[1] = 0;
             frames = projectile_compute_flight_time(height,
-                *(float *)((arena_get_center_point((void *)object->parent)) + 8),
+                *(float *)((arena_get_center_point(object->parent)) + 8),
                 state->unk_2A0[2], state->unk_2A0[3]);
             *(float *)((char *)state + 0x2B0) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
             *(float *)((char *)state + 0x2B4) = (math_random_int_below(g_l11_enemy_spin_random_range) + 1) * 6.2831855f / frames;
@@ -61,7 +61,7 @@ void UpdateTumbleAndFireStates_pal(Moby *object)
         }
         height = object->position[2];
         height -= g_l11_enemy_height_step;
-        if (height >= *(float *)((arena_get_center_point((void *)object->parent)) + 8)) {
+        if (height >= *(float *)((arena_get_center_point(object->parent)) + 8)) {
             FastVecAdd(pos, pos, state->unk_2A0);
             state->unk_2A0[2] -= state->unk_2A0[3];
             matrix_mul_vec3(before, g_l11_enemy_local_offset, object->rot_rows);

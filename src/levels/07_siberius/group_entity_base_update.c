@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/siberius_group_entity.h"
 #include "structs/voice.h"
@@ -16,11 +17,11 @@ extern int weapon_select_aim_target(char *, int, float, float, void *, int);
 /* Two tuning values: the first scaled by 1/3600, the second by 1/60. */
 extern float g_group_entity_accel_step __attribute__((sda));
 extern float g_group_entity_speed_limit __attribute__((sda));
-extern char g_hero_position_block[];
+extern CameraSystem g_camera_l07;
 /* The sound slots, 0x70 bytes each. */
 
 /* In state 0, set up the object's state block (offsets in ascending order, with +0x98 first and
-   +0x30 last, as retail's store schedule requires). Then: within 24 units of g_hero_position_block while
+   +0x30 last, as retail's store schedule requires). Then: within 24 units of g_camera_eye_l07 while
    +0x31 is set, call moby_update_ground_check; restart the sound when its slot no longer belongs to the
    object; run entity_set_group_alert_a and entity_handle_death_or_respawn on a moby_apply_damage_to_object count of two or more or
    when +0x2E is 2; and follow the platform at +0x260 unless the state byte is 8. */
@@ -64,7 +65,7 @@ void group_entity_base_update(Moby *moby)
             moby_set_state(moby, 8, 4);
         }
     }
-    if (moby->in_view && fast_vec_dist(moby->position, g_hero_position_block) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l07.pos) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }

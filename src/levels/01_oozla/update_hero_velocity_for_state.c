@@ -9,9 +9,9 @@
 #include "game/math.h"
 #include "structs/camera.h"
 
-extern int g_hero_input_lock MACRO_ADDR;
+extern int g_spherical_world_l01 MACRO_ADDR;
 extern float g_hero_l01_speed_threshold MACRO_ADDR;
-extern CameraSystem g_camera_l01_state;
+extern CameraSystem g_camera_l01;
 
 /* Update directional movement for the active player locomotion state. */
 void UpdateHeroVelocityForState(void)
@@ -106,15 +106,15 @@ void UpdateHeroVelocityForState(void)
             }
         }
         g_hero.ground_speed = g_hero.motion.flat_speed;
-    } else if (state == HERO_STATE_BOUNCE_JUMP && g_hero_input_lock == 0) {
+    } else if (state == HERO_STATE_BOUNCE_JUMP && g_spherical_world_l01 == 0) {
         hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
         g_hero.ground_speed = 0.0f;
     } else {
         oldHeading = g_hero.motion.move_yaw;
         qcopy(&local, (VecQuad *)g_hero.motion.move_dir);
         if (g_hero.locked_on != 0) {
-            g_hero.motion.move_yaw = g_camera_l01_state.rot[2];
-            qcopy((VecQuad *)g_hero.motion.move_dir, g_camera_l01_state.matrix[0]);
+            g_hero.motion.move_yaw = g_camera_l01.rot[2];
+            qcopy((VecQuad *)g_hero.motion.move_dir, g_camera_l01.matrix[0]);
         }
         hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
         if (g_hero.locked_on != 0) {

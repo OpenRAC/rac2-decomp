@@ -1,3 +1,4 @@
+#include "names.h"
 /* racer_update_bike_animation_pal, the PAL copy of racer_update_bike_animation: the same C, where the 60 Hz
  * times and rates become their 50 Hz values and the calls take PAL's own callees.
  * It needs -G8 and -g (the line labels give the nop pair before its div.s), so it has a
@@ -5,6 +6,7 @@
 #include "common.h"
 #include "pal_units.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "enums/cheat.h"
 #include "structs/moby.h"
@@ -15,10 +17,9 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "pvars/hoverbike_racer.h"
-typedef struct { char pad0[0x24]; float scale; } Model1006;
 
 extern int g_race_bike_mode __attribute__((sda));
-extern char *g_moby_l04_pool;
+extern Moby *g_moby_pool_start_l04;
 /* Read as g_cheats[1]: an sda array at a nonzero offset is one unsplit lui+lbu pair. */
 extern unsigned char g_cheats[] __attribute__((sda));
 extern unsigned char g_bike_variant_flag NOT_SDA;
@@ -56,7 +57,7 @@ void racer_update_bike_animation_pal(Moby *moby,HoverbikeRacerVars *s) {
   if(moby->state!=3 && g_hero.stick_magnitude<0.2f) target=0;
  }
  math_approach_with_velocity(moby->rot,target,&s->unk_300,scale*PAL_ACCEL(0.035f),0.648f,scale*DEG(1.9f),0);
- obj=(Moby *)(g_moby_l04_pool+(s->linked_moby<<8));
+ obj=&g_moby_pool_start_l04[s->linked_moby];
  if(obj) {
   obj->scale=obj->pclass->scale*0.25f;
   obj->draw_dist=127; obj->in_view=1;
@@ -95,7 +96,7 @@ void racer_update_bike_animation_pal(Moby *moby,HoverbikeRacerVars *s) {
   if(g_cheats[CHEAT_BIG_HEAD_RATCHET]) *(float *)((u8 *)s + 0x430)=2.5f; else *(float *)((u8 *)s + 0x430)=1.0f;
   joint_turn_update(obj,s->pad_3C0,0,PAL_ACCEL(0.08f),0.72f);
   if(!g_race_bike_child_moby) {
-   if(g_bike_variant_flag) g_race_bike_child_moby=CreateMoby(0x12df); else g_race_bike_child_moby=CreateMoby(0x50a);
+   if(g_bike_variant_flag) g_race_bike_child_moby=CreateMoby(0x12df); else g_race_bike_child_moby=CreateMoby(MOBY_CLASS_PILOTS_HELMET);
    if(g_race_bike_child_moby) {
     moby_init_child_from_parent(g_race_bike_child_moby,obj);
     g_race_bike_child_moby->scale=g_race_bike_child_moby->pclass->scale*0.25f;

@@ -19,7 +19,7 @@ typedef struct DobboWeaponFindVars {
 extern int g_hero_flag_a;
 extern int g_hero_flag_b __attribute__((sda));
 extern float g_aim_l22_cone_angle_deg __attribute__((sda)),g_aim_l22_max_distance __attribute__((sda));
-extern char *g_nearby_l22_moby_list[];
+extern Moby *g_nearby_l22_moby_list[];
 extern Vec4 g_spawn_point;
 extern CollisionHit g_collision_l22_result;
 
@@ -29,7 +29,7 @@ char *weapon_l22_find_best_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *p
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
     DobboWeaponFindVars *ctx=obj->pvars;
-    char *selected;
+    Moby *selected;
     Moby *candidate;
     TargetInfo *definition;
     Moby *hit;
@@ -105,9 +105,9 @@ char *weapon_l22_find_best_aim_target(Moby *obj,Vec4 *origin,float *yaw,float *p
                 }
                 visible=0; break;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==ctx->unk_10) return selected; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==ctx->unk_10) return (char *)selected; }
         }
     }
     for(i=0;i<n;++i) { Moby *m=frame.disabled[i]; m->collision=m->pclass->collision; }
-    return selected;
+    return (char *)selected;
 }

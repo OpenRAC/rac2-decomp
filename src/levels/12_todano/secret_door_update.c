@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/secret_door.h"
 #include "structs/moby.h"
@@ -9,11 +10,11 @@
 #include "game/moby.h"
 
 
-extern u8 *g_moby_list_start MACRO_ADDR;
+extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 
-extern char g_hero_prev_position[];
+extern CameraSystem g_camera_l12;
 extern float vec_distance_xy(void *, void *);
 extern void FastVecScale(void *, void *, float);
 
@@ -31,11 +32,11 @@ void secret_door_update(Moby *self)
         self->update_dist = 0x7F;
         break;
     case 1:
-        if (vec_distance_xy(self->position, g_moby_list_start + (vars->linked_moby << 8) + 0x10) < 5.0f) {
+        if (vec_distance_xy(self->position, g_moby_pool_start_l12[vars->linked_moby].position) < 5.0f) {
             vars->closes_behind = state;
             vars->open_delay = 0x3C;
         } else if ((IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) && vars->closes_behind != 0) ||
-                   (IsPointInCuboid(g_hero_prev_position, vars->cuboid_index) && vars->closes_behind != 0)) {
+                   (IsPointInCuboid((char *)g_camera_l12.pos, vars->cuboid_index) && vars->closes_behind != 0)) {
             vars->open_delay = 0x3C;
         }
         if (fast_dec_word_timer(&vars->open_delay))

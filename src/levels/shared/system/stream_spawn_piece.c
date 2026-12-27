@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
@@ -19,7 +20,7 @@ extern int g_screen_offset_x __attribute__((sda));
 
 extern int g_screen_offset_y __attribute__((sda));
 
-extern char *g_hero_l05_moby;
+extern CameraSystem g_camera_l05;
 
 /* The call target and the callback it registers are not the same function in
    every level this unit is placed in, so neither name may state an address. */
@@ -27,34 +28,12 @@ extern void ref_L05_0042E4E8_00(void);
 
 extern int ref_L05_0042E4E8_01(void *, void *);
 
-#ifndef RAC2_T_VEC16_FC936841D
-#define RAC2_T_VEC16_FC936841D
-#endif
-
-extern int g_ship_encounter_flag;
-
-extern int g_current_map_index;
-
-extern char *g_ship_encounter_table;
-
-extern char *g_moby_pool_base;
-
-extern char g_moby_group_flags[];
-
-extern char g_unused_byte_buffer[];
-
-extern char g_unused_data_block[];
-
-#ifndef RAC2_T_TI128_15C4FA
-#define RAC2_T_TI128_15C4FA
-#endif
-
 /* Creates a stream piece (moby 0x1226) at position with the given rotation, scales its class
    size by scale and stores phase in its pvars. Returns the moby, or zero if none could be
    created. */
 char *stream_spawn_piece(char *position, char *rotation, float scale, float phase)
 {
-    Moby *moby = CreateMoby((char *)0x1226);
+    Moby *moby = CreateMoby(0x1226);
 
     if (moby != 0) {
         PartL16SpawnExplosionBurstVars *vars;
@@ -123,11 +102,11 @@ void gfx_l05_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)frame.row, (char *)(g_stream_billboard_camera_block + 0x140), (char *)&frame.position);
-    vec_scale_to_length((char *)frame.row, (char *)frame.row, 1.0f);
-    FastVecCross((char *)&frame.row[1], (char *)frame.row, g_hero.gravity_dir);
-    vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
-    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)frame.row);
+    FastVecSub(frame.row, (char *)(g_stream_billboard_camera_block + 0x140), &frame.position);
+    vec_scale_to_length(frame.row, frame.row, 1.0f);
+    FastVecCross((char *)&frame.row[1], frame.row, g_hero.gravity_dir);
+    vec_scale_to_length((char *)&frame.row[1], &frame.row[1], 1.0f);
+    FastVecCross((char *)&frame.row[2], &frame.row[1], frame.row);
     if (roll != 0.0f) {
         scratch.angles.q = 0;
         scratch.angles.f[0] = roll;
@@ -168,7 +147,7 @@ void gfx_l05_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
         }
         FastVecScale(&scratch.u.projection.center, &scratch.u.projection.center, 0.25f);
         for (i = 0; i < 4; ++i) {
-            FastVecSub((char *)&scratch.u.projection.point, (char *)packet.corners[i],
+            FastVecSub((char *)&scratch.u.projection.point, packet.corners[i],
                           (char *)&scratch.u.projection.center);
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
@@ -225,7 +204,7 @@ void gfx_convert_float_pair_bias_coords(char *position, int *screen_x, int *scre
     float projected[2];
     float bias;
 
-    gfx_project_world_point_to_screen((char *)projected, position);
+    gfx_project_world_point_to_screen(projected, position);
     bias = (float)g_screen_offset_x;
     *screen_x = FloatToInt((projected[0] - bias) * 0.0625f);
     bias = (float)g_screen_offset_y;
@@ -237,18 +216,18 @@ void gfx_convert_float_pair_bias_coords(char *position, int *screen_x, int *scre
    the pointer at +0x70, offset +0xD8, is non-zero. */
 int hero_is_state_flag_set(void)
 {
-    char *base = g_hero_l05_moby;
+    Camera *base = g_camera_l05.current;
 
-    if (*(short *)(base + 0x86) != 0x19)
+    if (base->id != 0x19)
         return 0;
-    return *(short *)(*(char **)(base + 0x70) + 0xD8) != 0;
+    return *(short *)((char *)base->state_buf + 0xD8) != 0;
 }
 
 typedef struct { char data[256]; } ModelRecord;
 typedef struct { char data[128]; } InstanceRecord;
-extern PathEntryEntryData *g_path_l05_entry_table MACRO_ADDR;
-extern ModelRecord *g_feltzin_target_mobys MACRO_ADDR;
-extern InstanceRecord *g_linked_point_table MACRO_ADDR;
+extern PathEntryEntryData *g_camera_defs_l05 MACRO_ADDR;
+extern ModelRecord *g_moby_pool_start_l05 MACRO_ADDR;
+extern InstanceRecord *g_cuboids_l05 MACRO_ADDR;
 /* Returns 1 if the camera position or its target moby lies in one of the path entry's twelve
    linked cuboids whose first axis has a positive dot product with the camera's first vector,
    else 0. */
@@ -261,15 +240,15 @@ int path_is_touching_linked_point(void *arg)
     int count;
     float min_dot = 0.0f;
 
-    entry = g_path_l05_entry_table[*(short *)(camera + 0x84)].entry;
+    entry = g_camera_defs_l05[*(short *)(camera + 0x84)].entry;
     cuboid_id = entry + 0x24;
-    target_moby = g_feltzin_target_mobys[*(int *)(entry + 0x20)].data;
+    target_moby = g_moby_pool_start_l05[*(int *)(entry + 0x20)].data;
 
     for (count = 0; count < 12; count++, cuboid_id += 4) {
         if (*(int *)cuboid_id < 0)
             continue;
         if (IsPointInCuboid(camera + 0x30, *(int *)cuboid_id) || IsPointInCuboid(target_moby + 0x10, *(int *)cuboid_id)) {
-            if (FastVecDot(g_linked_point_table[*(int *)cuboid_id].data, camera) > min_dot)
+            if (FastVecDot(g_cuboids_l05[*(int *)cuboid_id].data, camera) > min_dot)
                 return 1;
         }
     }

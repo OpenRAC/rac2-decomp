@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "pvars/endako_breakable.h"
 #include "structs/moby.h"
@@ -9,7 +10,7 @@
 
 extern void *part_spawn_object_following_effect(void *, void *, u32, float, int, int, float, int, int, int);
 extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, u32, int);
+extern Impact *moby_get_hit(void *, u32, int);
 extern void moby_compute_local_point(void *, void *, float, float, float);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);

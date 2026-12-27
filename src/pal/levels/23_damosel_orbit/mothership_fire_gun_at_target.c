@@ -23,7 +23,7 @@ extern char g_gun_aim_offset[16] __attribute__((sda));
 
 extern int g_gun_trail_effect_a;
 
-extern char *g_mothership_crowd_mobys[];
+extern Moby *g_mothership_crowd_mobys[];
 
 
 extern int g_boss_part_index __attribute__((sda));
@@ -63,17 +63,17 @@ void mothership_fire_gun_at_target_pal(Moby *gun_moby) {
         state->timer_598 = PAL_FRAMES(g_gun_state_value_a);
     state->held_object = (int)part;
     state->unk_590 = state->unk_590 - 1;
-    moby_transform_joint_to_world(gun_moby, state->joint_index + 0x1E, (char *)joint_pos);
+    moby_transform_joint_to_world(gun_moby, state->joint_index + 0x1E, joint_pos);
     g_gun_joint_position = *(VecQuad *)joint_pos;
-    moby_transform_joint_point(gun_moby, state->joint_index + 0x1E, (char *)joint_matrix);
-    FastVecScale((char *)aim_offset, (char *)(joint_matrix + 8), -16.0f);
+    moby_transform_joint_point(gun_moby, state->joint_index + 0x1E, joint_matrix);
+    FastVecScale(aim_offset, (char *)(joint_matrix + 8), -16.0f);
     vec_copy(surface_point, joint_pos);
     mothership_project_point_onto_surface((char *)surface_point, 0.0f);
     part_pos = part->position;
-    FastVecSub((char *)surface_delta, (char *)surface_point, state->aim_start);
-    FastVecScale((char *)surface_delta, (char *)surface_delta, 2.2f);
-    FastVecAdd((char *)aim_offset, (char *)aim_offset, (char *)surface_delta);
-    FastVecAdd((char *)joint_pos, (char *)joint_pos, (char *)aim_offset);
+    FastVecSub(surface_delta, surface_point, state->aim_start);
+    FastVecScale(surface_delta, surface_delta, 2.2f);
+    FastVecAdd(aim_offset, aim_offset, surface_delta);
+    FastVecAdd(joint_pos, joint_pos, aim_offset);
     if (part->state != 2) {
         vec_copy(part->rot_rows, gun_moby->rot_rows);
         vec_copy(part->rot_rows[1], gun_moby->rot_rows[1]);

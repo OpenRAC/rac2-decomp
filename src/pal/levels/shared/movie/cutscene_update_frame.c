@@ -1,4 +1,8 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "globals/request_queue.h"
+#include "globals/player_stats.h"
+#include "structs/music.h"
 #include "pal_units.h"
 #include "game/gameplay.h"
 #include "game/save.h"
@@ -15,11 +19,10 @@
 #include "structs/pad.h"
 #include "structs/moby.h"
 typedef struct { char prefix[0x3C]; int abort; } SequencePlayback;
-extern SequencePlayback g_request_l00_queue;
-extern float g_level_black_fade __attribute__((sda));
-extern int g_player_stats[] __attribute__((sda));
+extern RequestQueue g_request_queue_l00;
+extern float g_black_fade_l00 __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern int g_loader_state_word __attribute__((sda)), g_current_map_index __attribute__((sda)), g_is_pal_video __attribute__((sda));
-extern short g_sequence_active_flag;
 extern void req_flush_queue(void *);
 extern void tutorial_probe_points_update_pal(void);
 extern void hero_l00_update_frame_2_pal(void);
@@ -28,20 +31,11 @@ extern void render_environment_mapped_object_pal(void *);
 extern void level_setup_glow_effects_pal(void *, int);
 extern void update_moby_pulsing_glow_effects_pal(void *);
 extern void tutorial_scene_objects_update_pal(void);
-extern TutorialProbeContext g_tutorial_probe_context;
+extern ScenePlaybackState g_scene_playback_state_l00;
 extern s16 snd_pump_music_and_disc_read_pal(int);
 extern int load_queue_level_data_chunk_pal(int);
 extern s32 UpdateSoundVoices_pal(void);
 extern void game_update_idle_frame_counters_pal(void);
-typedef struct {
-    char prefix[0x34];
-    int time, frame, chunk;
-    short end_time, pad42, count, pad46, fade_time;
-    char pad4a[14];
-    int done;
-    char pad5c[0x130];
-    unsigned char *actors[0];
-} SequenceState;
 
 void cutscene_update_frame_pal(void) {
     float first[4];
@@ -54,10 +48,10 @@ void cutscene_update_frame_pal(void) {
     int complete;
     int i;
     short id;
-    if (((SequenceState *)&g_tutorial_probe_context)->done) return;
-    if (((SequenceState *)&g_tutorial_probe_context)->end_time == 0) {
-        req_flush_queue(&g_request_l00_queue);
-        ((SequenceState *)&g_tutorial_probe_context)->done = 1;
+    if (g_scene_playback_state_l00.done) return;
+    if (g_scene_playback_state_l00.end == 0) {
+        req_flush_queue((SequencePlayback *)&g_request_queue_l00);
+        g_scene_playback_state_l00.done = 1;
         game_mode_end(0, 0);
         return;
     }
@@ -67,44 +61,44 @@ void cutscene_update_frame_pal(void) {
     snd_run_callbacks();
     hero_l00_update_frame_2_pal();
     part_update_all();
-    { int t; ++((SequenceState *)&g_tutorial_probe_context)->frame; t = ++g_tutorial_probe_context.timer; if (t < 15) {
-        ApproachValue(&g_level_black_fade, 0.0f, PAL_SPEED(PER_SEC(10)));
-        if (g_level_black_fade > 1.0f) g_level_black_fade = 1.0f;
+    { int t; ++g_scene_playback_state_l00.tick; t = ++g_scene_playback_state_l00.frame; if (t < 15) {
+        ApproachValue(&g_black_fade_l00, 0.0f, PAL_SPEED(PER_SEC(10)));
+        if (g_black_fade_l00 > 1.0f) g_black_fade_l00 = 1.0f;
     }
     }
-    if (((SequenceState *)&g_tutorial_probe_context)->fade_time <= g_tutorial_probe_context.timer) snd_resume_music_stream();
-    ended = g_tutorial_probe_context.timer >= ((SequenceState *)&g_tutorial_probe_context)->end_time;
+    if (g_scene_playback_state_l00.wait <= g_scene_playback_state_l00.frame) snd_resume_music_stream();
+    ended = g_scene_playback_state_l00.frame >= g_scene_playback_state_l00.end;
     abort = 0;
-    if (g_tutorial_probe_context.timer > 14 && g_level_black_fade == 0.0f) {
-        if (!(((g_player_stats[2] & 0xFFFF0000) == 0) && g_loader_state_word == 0 && g_current_map_index > 0) && (g_pad_state.pressed & PAD_START)) abort = 1;
+    if (g_scene_playback_state_l00.frame > 14 && g_black_fade_l00 == 0.0f) {
+        if (!(((*(int *)&g_player_stats.unk_000[8] & 0xFFFF0000) == 0) && g_loader_state_word == 0 && g_current_map_index > 0) && (g_pad_state.pressed & PAD_START)) abort = 1;
         else { unsigned long long v = (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x8000000000FULL) ^ 0x8000000000FULL; abort = 1; if (v) abort = 0; }
     }
     if (abort) {
-        g_request_l00_queue.abort = 1;
-        req_flush_queue(&g_request_l00_queue);
-        ((SequenceState *)&g_tutorial_probe_context)->done = 1;
+        g_request_queue_l00.unk_03C = 1;
+        req_flush_queue((SequencePlayback *)&g_request_queue_l00);
+        g_scene_playback_state_l00.done = 1;
         game_mode_end(0, 0);
     } else {
         if (ended) {
-            ((SequenceState *)&g_tutorial_probe_context)->done = 1;
-            if (!req_launch_queued(&g_request_l00_queue)) game_mode_end(0, 0);
+            g_scene_playback_state_l00.done = 1;
+            if (!req_launch_queued((SequencePlayback *)&g_request_queue_l00)) game_mode_end(0, 0);
         } else {
             threshold = g_is_pal_video ? 80 : 96;
-            if (((SequenceState *)&g_tutorial_probe_context)->frame >= threshold) {
-                ++((SequenceState *)&g_tutorial_probe_context)->chunk;
-                if (g_sequence_active_flag) snd_pump_music_and_disc_read_pal(1);
+            if (g_scene_playback_state_l00.tick >= threshold) {
+                ++g_scene_playback_state_l00.chunk;
+                if (g_music_state.read_state) snd_pump_music_and_disc_read_pal(1);
                 load_relocate_world_object_parts();
-                load_queue_level_data_chunk_pal(((SequenceState *)&g_tutorial_probe_context)->chunk + 1);
+                load_queue_level_data_chunk_pal(g_scene_playback_state_l00.chunk + 1);
             }
             complete = cutscene_apply_camera_key_pal();
-            for (i = 0; i < g_tutorial_probe_context.count; i++) {
-                object = g_tutorial_probe_context.objects[i];
-                { int frame = ((SequenceState *)&g_tutorial_probe_context)->frame >> 1;
+            for (i = 0; i < g_scene_playback_state_l00.count; i++) {
+                object = (void *)g_scene_playback_state_l00.objects[i];
+                { int frame = g_scene_playback_state_l00.tick >> 1;
                 object->next_frame = frame + 1;
                 object->frame = frame; }
                 update_moby_animation_state(object);
-                object->anim_time = IntToFloat(((SequenceState *)&g_tutorial_probe_context)->frame & 1) * 0.5f;
-                if (complete && (((SequenceState *)&g_tutorial_probe_context)->frame & 1)) object->anim_time = 1.0f;
+                object->anim_time = IntToFloat(g_scene_playback_state_l00.tick & 1) * 0.5f;
+                if (complete && (g_scene_playback_state_l00.tick & 1)) object->anim_time = 1.0f;
                 path = object->pvars;
                 FastVecScale(first, path + object->frame * 16, 1.0f - object->anim_time);
                 FastVecScale(second, path + object->next_frame * 16, object->anim_time);
@@ -114,9 +108,9 @@ void cutscene_update_frame_pal(void) {
                 if (object->oclass == 0xD54) gfx_register_overlay_draw_callback(render_environment_mapped_object_pal, object);
                 if (object->shadow_range) moby_update_ground_check(object);
                 id = object->oclass;
-                if (id == 0 || id == 0xF6B) level_setup_glow_effects_pal(object, 0);
+                if (id == MOBY_CLASS_RATCHET || id == 0xF6B) level_setup_glow_effects_pal(object, 0);
                 id = object->oclass;
-                if (id == 10 || id == 0x1159 || id == MOBY_CLASS_CLANK || id == 0xD6B) update_moby_pulsing_glow_effects_pal(object);
+                if (id == MOBY_CLASS_CLANK_2 || id == 0x1159 || id == MOBY_CLASS_CLANK || id == 0xD6B) update_moby_pulsing_glow_effects_pal(object);
             }
         }
     }

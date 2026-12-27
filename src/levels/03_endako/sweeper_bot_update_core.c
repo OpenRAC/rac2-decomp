@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -21,9 +22,9 @@ extern float g_sweeper_bot_rate_b __attribute__((sda));
 extern float g_sweeper_bot_slow_rate __attribute__((sda));
 extern float g_sweeper_bot_fast_rate __attribute__((sda));
 extern float g_sweeper_bot_local_offset[4] SDATA(D_L03_001B1BB0) __attribute__((sda));
-extern u8 g_camera_pose_buffer[];
-extern u8 g_effect_descriptor_default[] MACRO_ADDR;
-extern int g_bot_hit_count, g_bot_unused_word, g_bot_hit_flag;
+extern CameraSystem g_camera_l03;
+extern Vec4 g_zero_vector_l03 MACRO_ADDR;
+extern int g_bot_hit_count, g_bot_unused_word, g_scene_trigger_flag_l03;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,u8);
 extern void sweeper_bot_mark_stream(void *);
@@ -92,14 +93,14 @@ void sweeper_bot_update_core(Moby *moby) {
         FastVecSub(&push_direction,moby->position,g_hero.motion.pos);
         push_direction.f[2]=0;
         vec_scale_to_length(&push_direction,&push_direction,PER_SEC(6));
-        part_spawn_masked_debris(moby,31,g_effect_descriptor_default,3,6,3,6,255);
+        part_spawn_masked_debris(moby,31,&g_zero_vector_l03,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
             g_bot_hit_count++;
             if(g_bot_hit_count>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
                 g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
                 snd_play_from_global_bank(1,0,0);
                 msg_box_show_short_text_id(0x1233,-1);
-                g_bot_hit_flag=1;
+                g_scene_trigger_flag_l03=1;
             }
         }
         PlayMobySound(2,0,moby);
@@ -108,7 +109,7 @@ void sweeper_bot_update_core(Moby *moby) {
         DeleteMoby(moby);
         return;
     }
-    if(moby->in_view && fast_vec_dist(moby->position,g_camera_pose_buffer)<24) {
+    if(moby->in_view && fast_vec_dist(moby->position,(unsigned char *)g_camera_l03.pos)<24) {
         moby_update_ground_check(moby);
         moby->shadow_range=22;
     }

@@ -3,7 +3,7 @@
 #include "game/render.h"
 
 extern char g_str_sky_scroll_data[];
-extern int g_sky_scroll_value __attribute__((sda));
+extern int g_sky_shell_heights_l03 __attribute__((sda));
 extern int g_vram_zbuffer_address;
 extern int g_sky_scroll_base;
 
@@ -12,7 +12,7 @@ void sky_update_scroll_pal(void) {
     float *scroll;
 
     gfx_resident_table_reset();
-    g_sky_scroll_value = (int)g_str_sky_scroll_data;
+    g_sky_shell_heights_l03 = (int)g_str_sky_scroll_data;
     gfx_update_all_view_transforms();
     gfx_link_packet_chain();
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);

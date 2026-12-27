@@ -6,16 +6,10 @@
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/sliding_gate.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern s32 arena_get_fighter_count(s32 arg0);
-extern s32 g_joba_max_fighter_count __attribute__((sda));
-extern s32 g_joba_attack_random_range __attribute__((sda));
-extern f32 g_l11_unused_float;
-extern s32 weapon_select_aim_target(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5);
-extern f32 g_joba_damage_threshold __attribute__((sda));
-extern s32 g_enemy_damage_accum[];
 extern void enemy_init_state_pal(u8 *a0, s32 a1, s32 a2);
 extern void security_robot_init_pal(u8 *a0, s32 a1, s32 a2);
 extern void smasher_robot_init_pal(u8 *a0, s32 a1, s32 a2);
@@ -79,23 +73,23 @@ void joba_place_child_mobys_pal(u8 *moby) {
         child->rot[3] = 0;
         euler_rotation_basis(child->rot_rows, child->rot);
         switch (child->oclass) {
-        case 0xD98:
+        case MOBY_CLASS_SECURITY_ROBOT:
             security_robot_init_pal(child, delay, 0);
             break;
-        case 0xDCF:
+        case MOBY_CLASS_SMASHER_ROBOT:
             smasher_robot_init_pal(child, delay, 0);
             break;
-        case 0xDF4:
+        case MOBY_CLASS_FLAMETHROWER_ROBOT:
             flamethrower_robot_init_pal(child, delay, 0);
             break;
-        case 0xDF7:
+        case MOBY_CLASS_DRONE:
             child->position[2] += 0.5f;
             drone_init_state_pal(child, FloatToInt((f32)delay * PER_SEC(10)), 0);
             break;
-        case 0xDF9:
+        case MOBY_CLASS_JOBA_COMBAT_ACTOR:
             path_mover_reset_pal(child, delay);
             break;
-        case 0xD37:
+        case MOBY_CLASS_FLYING_ENEMY_2:
             enemy_init_state_pal(child, delay, 0);
             break;
         }

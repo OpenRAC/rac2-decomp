@@ -9,6 +9,7 @@
  * unreduced; locals holding the bounds are strength-reduced.  The scene timer is read before the
  * table address so that the hoisted state address comes first. */
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -21,11 +22,11 @@
 #include "globals/moby_table_end.h"
 #include "globals/explosion_spots.h"
 
-extern SceneMovablesState g_scene_movables_state;
+extern ScenePlaybackState g_scene_playback_state_l18;
 extern int g_current_map_index __attribute__((sda));
-extern MobyTableEnd *g_moby_l18_table MACRO_ADDR;
-extern MobyTableEnd *g_moby_l18_table_end MACRO_ADDR;
-extern CameraSystem g_camera_l18_state;
+extern MobyTableEnd *g_moby_pool_start_l18 MACRO_ADDR;
+extern MobyTableEnd *g_moby_pool_end_l18 MACRO_ADDR;
+extern CameraSystem g_camera_l18;
 extern ExplosionSpots g_explosion_spots[];
 
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
@@ -41,8 +42,8 @@ void UpdateDamoselTimedExplosions(void)
     ExplosionSpots *spot;
 
     anim_start_startup_animations();
-    for (i = 0; i < g_scene_movables_state.count; i++) {
-        object = g_scene_movables_state.objects[i];
+    for (i = 0; i < g_scene_playback_state_l18.count; i++) {
+        object = (u8 *)g_scene_playback_state_l18.objects[i];
         if (object && object->oclass == 0xE29 /* moby class 3625 */) {
             object->flags |= 0x800;
         }
@@ -56,31 +57,31 @@ void UpdateDamoselTimedExplosions(void)
             }
         }
     }
-    if (g_current_map_index != LEVEL_DAMOSEL || g_scene_movables_state.mode != 4) {
+    if (g_current_map_index != LEVEL_DAMOSEL || g_scene_playback_state_l18.selected != 4) {
         return;
     }
-    if (g_scene_movables_state.timer == 1) {
-        for (k = 0; &g_moby_l18_table[k] < g_moby_l18_table_end; k++) {
-            moby = &g_moby_l18_table[k];
+    if (g_scene_playback_state_l18.frame == 1) {
+        for (k = 0; &g_moby_pool_start_l18[k] < g_moby_pool_end_l18; k++) {
+            moby = &g_moby_pool_start_l18[k];
             moby->flags |= 0x41;
         }
     }
     for (j = 0; j < 13; j++) {
-        timer = g_scene_movables_state.timer;
+        timer = g_scene_playback_state_l18.frame;
         spot = &g_explosion_spots[j];
         if (timer == spot->time) {
             qcopy(position, spot->position);
             if (spot->camera_relative) {
-                matrix_mul_vec3(position, position, ((float *)g_camera_l18_state.matrix[0]));
-                FastVecAdd(position, position, g_camera_l18_state.pos);
+                matrix_mul_vec3(position, position, ((float *)g_camera_l18.matrix[0]));
+                FastVecAdd(position, position, g_camera_l18.pos);
             }
             SpawnExplosion(position, spot->scale, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
             if (spot->shake > 0.0f) {
-                g_camera_l18_state.shake[0].frames = 55;
-                g_camera_l18_state.shake[2].frames = 70;
-                g_camera_l18_state.shake[0].frames_max = 0;
-                g_camera_l18_state.shake[0].amplitude = spot->shake * 0.08f;
-                g_camera_l18_state.shake[2].amplitude = spot->shake * 0.07f;
+                g_camera_l18.shake[0].frames = 55;
+                g_camera_l18.shake[2].frames = 70;
+                g_camera_l18.shake[0].frames_max = 0;
+                g_camera_l18.shake[0].amplitude = spot->shake * 0.08f;
+                g_camera_l18.shake[2].amplitude = spot->shake * 0.07f;
             }
         }
     }

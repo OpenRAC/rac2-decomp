@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+#include "moby_classes.h"
 #include "pvars/spark_particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -11,7 +12,7 @@
 /* Creates a small spinning debris effect at a position, moving in the given direction for a given time (PAL copy). */
 unsigned char *part_spawn_spinning_debris_pal(char *position, char *vector, int count, int mode, int flag)
 {
-    Moby *moby = CreateMoby(0x7A);
+    Moby *moby = CreateMoby(MOBY_CLASS_FALLING_SPARK);
     SparkParticleVars *state;
     float lo;
     float hi;

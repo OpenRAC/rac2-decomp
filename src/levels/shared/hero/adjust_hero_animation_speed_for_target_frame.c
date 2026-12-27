@@ -1,6 +1,7 @@
 /* Source-shape reference: OpenRAC/rac1-decomp (GPL-3.0),
  * src/overlays/shared/hero_idle_and_animation.c. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/math.h"
 
@@ -29,9 +30,9 @@ float AdjustHeroAnimationSpeedForTargetFrame(float frame, float duration, float 
         if (g_hero.anim_changing == 0)
             rate = 0.5f / g_hero.anim_frame_rate;
         {
-            AnimationOwner *owner = g_hero.moby;
-            int index = owner->index;
-            AnimationEntry *entry = owner->table->entries[index];
+            Moby *owner = g_hero.moby;
+            int index = owner->next_seq;
+            AnimationEntry *entry = ((AnimationTable *)owner->pclass)->entries[index];
             int count = entry->count;
             step = frame + (rate * (float)count - threshold);
         }

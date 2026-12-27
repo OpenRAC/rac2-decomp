@@ -20,11 +20,11 @@ extern int g_hud_marker_u __attribute__((sda));
 extern int g_marker_quad_v_end __attribute__((sda));
 extern float g_marker_default_radius __attribute__((sda));
 extern int g_marker_texture_id __attribute__((sda));
-extern float g_screen_l05_scale[] MACRO_ADDR;
+extern float g_hud_scale_l05[] MACRO_ADDR;
 extern u8 *g_level_object_list[] NOT_SDA;
-extern u16 *g_spawn_list_table[];
-extern u8 *g_feltzin_target_mobys[] MACRO_ADDR;
-extern CameraSystem g_camera_l05_position;
+extern u16 *g_moby_group_lists_l05[];
+extern Moby *g_moby_pool_start_l05[] MACRO_ADDR;
+extern CameraSystem g_camera_l05;
 extern int g_label_mode;
 /* The HUD label idiom, as in src/levels/15_gorn/gorn_hud_draw_sprites.c. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
@@ -75,19 +75,19 @@ void hud_draw_object_markers(void)
     u16 *list,*nextList;
     int i,alpha,c,ty;
     u8 *entry;
-    y = (float)hud_coord(g_hud_marker_y, g_screen_l05_scale[0], 0.5f);
+    y = (float)hud_coord(g_hud_marker_y, g_hud_scale_l05[0], 0.5f);
     texture = GetEffectTextureDescriptor(g_marker_texture_id);
     AppendSubpixelTexturedScreenQuad(g_hud_marker_x,y,g_hud_marker_size,g_hud_marker_height,0,0,g_hud_marker_u,g_marker_quad_v_end,0x80808080ULL,texture);
     for (i=0;i<level_get_saved_value();i++) {
         entry = g_level_object_list[i];
-        nextList = g_spawn_list_table[entry[0x21]];
+        nextList = g_moby_group_lists_l05[entry[0x21]];
         if (!nextList) continue;
         list = nextList;
         do {
-            object = g_feltzin_target_mobys[0]+((*list&0x7FFF)<<8);
+            object = &g_moby_pool_start_l05[0][*list&0x7FFF];
             state = moby_get_motion_data(object);
             if (state->is_active && state->shows_marker) {
-                distance = fast_vec_dist(g_camera_l05_position.to_view[0],object->position);
+                distance = fast_vec_dist(g_camera_l05.pos,object->position);
                 if (distance <= 128.0f) {
                     radius = g_marker_default_radius;
                     radius *= 0.0078125f;
@@ -95,9 +95,9 @@ void hud_draw_object_markers(void)
                     rotation[2] = PI / 2;
                     scale = distance*radius;
                     euler_rotation_basis(rotate,rotation);
-                    FastVecSub(offset,object->position,g_camera_l05_position.to_view[0]);
+                    FastVecSub(offset,object->position,g_camera_l05.pos);
                     vec_scale_to_length(offset,offset,scale);
-                    invert_rotation_matrix(view,((float *)g_camera_l05_position.follow.hero_delta_up));
+                    invert_rotation_matrix(view,(g_camera_l05.matrix[0]));
                     matrix_mul_vec3(offset,offset,view);
                     matrix_mul_vec3(offset,offset,rotate);
                     alpha = FloatToInt(math_ease_out_quad(1.0f-distance*0.0078125f)*128.0f);
@@ -106,7 +106,7 @@ void hud_draw_object_markers(void)
                     if (distance > g_hud_marker_size+g_hud_marker_size) distance=g_hud_marker_size+g_hud_marker_size;
                     else if (distance < 0.0f) distance=0.0f;
                     x = offset[0]+g_hud_marker_x;
-                    ty = label_y((void *)alpha, g_hud_marker_y-offset[1], g_screen_l05_scale[0], 0.5f, 1);
+                    ty = label_y((void *)alpha, g_hud_marker_y-offset[1], g_hud_scale_l05[0], 0.5f, 1);
                     y = (float)ty;
                     c = state->marker_value;
                     c |= alpha<<24;
@@ -118,9 +118,9 @@ void hud_draw_object_markers(void)
                     rotation[2] = PI / 2;
                     y = g_marker_default_radius;
                     euler_rotation_basis(rotate,rotation);
-                    FastVecSub(offset,object->position,g_camera_l05_position.to_view[0]);
+                    FastVecSub(offset,object->position,g_camera_l05.pos);
                     vec_scale_to_length(offset,offset,y);
-                    invert_rotation_matrix(view,((float *)g_camera_l05_position.follow.hero_delta_up));
+                    invert_rotation_matrix(view,(g_camera_l05.matrix[0]));
                     matrix_mul_vec3(offset,offset,view);
                     matrix_mul_vec3(offset,offset,rotate);
                     alpha=128;
@@ -128,7 +128,7 @@ void hud_draw_object_markers(void)
                     if (distance > g_hud_marker_size+g_hud_marker_size) distance=g_hud_marker_size+g_hud_marker_size;
                     else if (distance < 0.0f) distance=0.0f;
                     x = offset[0]+g_hud_marker_x;
-                    ty = label_y(state, g_hud_marker_y-offset[1], g_screen_l05_scale[0], 0.5f, 1);
+                    ty = label_y(state, g_hud_marker_y-offset[1], g_hud_scale_l05[0], 0.5f, 1);
                     y = (float)ty;
                     c = state->marker_value;
                     c |= alpha<<24;

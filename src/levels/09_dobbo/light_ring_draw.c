@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -23,7 +24,7 @@ typedef struct LightRingVars {
 } LightRingVars;
 
 extern void beam_draw_tip_glow(char *);
-extern char g_camera_l09_position[];
+extern CameraSystem g_camera_l09;
 extern int g_light_ring_point_count __attribute__((sda));
 extern float g_light_ring_points[][3];
 extern u32 g_color_pulse_colors[];
@@ -43,7 +44,7 @@ void light_ring_draw(Moby *moby) {
 
     beam_draw_tip_glow(moby);
     qcopy(frame.mat[0], vars->unk_340);
-    FastVecSub(frame.mat[2], vars->unk_370, g_camera_l09_position);
+    FastVecSub(frame.mat[2], vars->unk_370, g_camera_l09.pos);
     FastVecCross(frame.mat[1], frame.mat[0], frame.mat[2]);
     vec_scale_to_length(frame.mat[1], frame.mat[1], 1.0f);
     FastVecCross(frame.mat[2], frame.mat[1], frame.mat[0]);

@@ -13,8 +13,8 @@
 
 extern char *part_spawn_fading_particle(void *, void *, int, int, int, int, int, int, float, float, float);
 extern char *part_spawn_spinning_spark_pal(void *, int, void *, int, float, float, float, float, int);
-extern CameraSystem g_camera_l05_state;
-extern unsigned char *g_part_tex_l05_by_type[];
+extern CameraSystem g_camera_l05;
+extern unsigned char *g_particle_texture_table_l05[];
 typedef struct {
     int v[2];
 } __attribute__((packed)) ParticleColors99268;
@@ -58,7 +58,7 @@ void emit_scaled_particle_burst_pal(Moby *obj)
         part_spawn_fading_particle(pos, vel, PAL_FRAMES(life), 0x8FFF, type, 127, 127, 5, scale * 210000.0f, vars->spread * 2100.0f, 0.00584f);
     }
 
-    angle = fast_arc_tan(g_camera_l05_state.pos[0] - obj->position[0], g_camera_l05_state.pos[1] - obj->position[1]);
+    angle = fast_arc_tan(g_camera_l05.pos[0] - obj->position[0], g_camera_l05.pos[1] - obj->position[1]);
     sign = 1;
     for (k = 0; (float)k < (float)vars->c2c * 3.0f + (float)(vars->is_bright * 10); k++) {
         float scale, a, b;
@@ -89,9 +89,9 @@ void emit_scaled_particle_burst_pal(Moby *obj)
             d[0xA] = math_random_int_range(64, 128);
             d[0xB] = p[0xA];
             if (math_random_int_below(4) != 0)
-                p[2] = g_part_tex_l05_by_type[34][0];
+                p[2] = g_particle_texture_table_l05[34][0];
             else
-                p[2] = g_part_tex_l05_by_type[105][0];
+                p[2] = g_particle_texture_table_l05[105][0];
         }
     }
 }

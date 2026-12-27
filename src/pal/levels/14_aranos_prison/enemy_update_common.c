@@ -1,5 +1,6 @@
 /* enemy_update_common_pal, the PAL copy of enemy_update_common: the same C, with the rates scaled for 50 Hz. */
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "pvars/climbing_enemy.h"
@@ -28,8 +29,8 @@ extern void moby_init_with_callback(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void climbing_enemy_die_pal(void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
-extern char g_tether_l14_origin_vec[];
-extern int g_moby_l14_pool __attribute__((sda));
+extern CameraSystem g_camera_l14;
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 extern float g_enemy_turn_degrees __attribute__((sda));
 extern int g_enemy_u16_param_a __attribute__((sda));
 extern int g_enemy_u16_params[] __attribute__((sda));
@@ -75,9 +76,9 @@ int enemy_update_common_pal(Moby *moby)
             if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 0);
         }
         if (((ClimbingEnemyVars *)vars)->linked_moby != -1)
-            moby_init_with_callback((char *)g_moby_l14_pool + ((ClimbingEnemyVars *)vars)->linked_moby * 256);
+            moby_init_with_callback(&g_moby_pool_start_l14[((ClimbingEnemyVars *)vars)->linked_moby]);
     }
-    if (moby->in_view && fast_vec_dist(moby->position, g_tether_l14_origin_vec) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l14.pos) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }

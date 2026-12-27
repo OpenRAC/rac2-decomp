@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/weapon_row.h"
@@ -75,14 +76,14 @@ struct Object {
 };
 typedef struct { char pad[0x74]; u8 active; char gap[0x13]; Object *owner; } Slot;
 
-extern int g_game_l00_mode __attribute__((sda));
+extern int g_current_game_mode_l00 __attribute__((sda));
 extern int g_synthenoid_fade_frames __attribute__((sda));
 extern int g_synthenoid_state_value __attribute__((sda));
 extern unsigned char g_kilonoid_weapon_index[];
 extern char g_sound_state[];
 extern int g_current_map_index __attribute__((sda));
-extern int g_hero_locked_flag[] MACRO_ADDR;
-extern int g_active_tether_object __attribute__((sda));
+extern int g_spherical_world_l00[] MACRO_ADDR;
+extern int g_turret_target_moby_l00 __attribute__((sda));
 extern int g_synthenoid_slots[4] __attribute__((sda));
 extern int g_synthenoid_id_min __attribute__((sda)), g_synthenoid_id_max __attribute__((sda));
 extern float g_synthenoid_random_offset __attribute__((sda)), g_synthenoid_scale_min __attribute__((sda));
@@ -105,7 +106,7 @@ void synthenoid_update(Object *object)
     Vec4 vector, matrix;
     State *state;
     Slot *entry;
-    Object *camera;
+    Moby *camera;
     float angle;
 
     if (!object)
@@ -113,14 +114,14 @@ void synthenoid_update(Object *object)
     state = object->state;
     if (!state)
         return;
-    if (g_game_l00_mode) {
+    if (g_current_game_mode_l00) {
         state->disabled = 1;
         object->flags |= 0x41;
         return;
     }
     if (state->disabled == 1)
         object->flags &= 0xFFBE;
-    if (g_weapon_l00_table[g_kilonoid_weapon_index[0]].level &&
+    if (g_weapon_table_l00[g_kilonoid_weapon_index[0]].level &&
         object->mode != 2 && kilonoid_spawn(g_hero.moby, &object->position)) {
         qzero(&state->velocity);
         state->timer = g_synthenoid_fade_frames;
@@ -277,7 +278,7 @@ void synthenoid_update(Object *object)
         break;
     }
     if (object->mode) {
-        if (!g_active_tether_object) {
+        if (!g_turret_target_moby_l00) {
             if (g_hero.state.current == HERO_STATE_GRIND) {
                 FastVecAdd(&object->position, &object->position, g_hero.motion.resolved_velocity);
             } else {
@@ -287,17 +288,17 @@ void synthenoid_update(Object *object)
             }
         }
         vec_transform_or_copy(&object->position, &object->position);
-        if (!g_hero_locked_flag[0])
+        if (!g_spherical_world_l00[0])
             part_queue_ground_shadow(object, 0.3f);
         synthenoid_emit_exhaust(object, state);
     }
     camera = g_hero.moby;
-    qcopy(&object->axis_x, &camera->axis_x);
-    qcopy(&object->axis_y, &camera->axis_y);
-    qcopy(&object->axis_z, &camera->axis_z);
+    qcopy(&object->axis_x, camera->rot_rows[0]);
+    qcopy(&object->axis_y, camera->rot_rows[1]);
+    qcopy(&object->axis_z, camera->rot_rows[2]);
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        qcopy(&object->axis_x, &camera->axis_y);
-        FastVecScale(&object->axis_y, &camera->axis_x, -1.0f);
+        qcopy(&object->axis_x, camera->rot_rows[1]);
+        FastVecScale(&object->axis_y, camera->rot_rows[0], -1.0f);
     }
     angle = object->angle_z;
     if (math_fabs(angle) > 0.00001f) {

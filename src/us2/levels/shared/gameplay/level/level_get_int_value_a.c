@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern int g_menu_mode __attribute__((sda));
-
 extern int g_level_int_value_a __attribute__((sda));
 
 /* Returns a level-wide integer value. */

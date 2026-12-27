@@ -7,7 +7,7 @@ extern float g_effect_slot_state __attribute__((sda));
 extern char *g_spawned_effect_mobys[] MACRO_ADDR;
 extern int g_spawned_effect_times[] MACRO_ADDR;
 extern int g_glow_effect_blends[] MACRO_ADDR;
-extern int g_feltzin_mission_index MACRO_ADDR;
+extern int g_level_frame_count_l05 MACRO_ADDR;
 
 /* Spawns a 0x986 object into the first free one of five slots, passing VALUE and its slot in its
    state. The slot table is reset on first use (count -1); when all five are taken and EVICT is
@@ -31,7 +31,7 @@ unsigned char *space_explosion_allocate_slot(void *position, int value, int evic
     }
     if (g_effect_slot_state >= 5.0f) {
         if (evict) {
-            now = g_feltzin_mission_index;
+            now = g_level_frame_count_l05;
             oldest = 0;
             selected = -1;
             for (i = 0; i < 5; i++) {
@@ -63,7 +63,7 @@ unsigned char *space_explosion_allocate_slot(void *position, int value, int evic
         state->slot = i;
         qcopy(object->position, position);
         g_spawned_effect_mobys[i] = (char *)object;
-        g_spawned_effect_times[i] = g_feltzin_mission_index;
+        g_spawned_effect_times[i] = g_level_frame_count_l05;
         g_effect_slot_state += 1.0f;
     }
     return object;

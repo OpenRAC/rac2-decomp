@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/ship_item.h"
@@ -10,22 +11,21 @@
 #include "game/math.h"
 #include "globals/hud_state_data.h"
 
-extern HudStateData g_hud_l25_state __attribute__((nosda));
+extern HudStateData g_level_challenge_state_l25 __attribute__((nosda));
 extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_l25_hud_ammo_format[] __attribute__((nosda));
 extern char *g_mission_moby __attribute__((sda));
 extern char *g_hud_icon_a __attribute__((sda)), *g_hud_icon_b __attribute__((sda));
 extern char *g_hud_icon_c __attribute__((sda));
-extern char *g_hud_l25_resource_base MACRO_ADDR;
-extern float g_hud_screen_scale MACRO_ADDR;
-#define I(p,o) (*(int *)((char *)(p)+(o)))
+extern UiState *g_ui_l25 MACRO_ADDR;
+extern float g_hud_scale_l25 MACRO_ADDR;
 
 extern char *g_hud_fill_icon_a __attribute__((sda)), *g_hud_fill_icon_b __attribute__((sda));
 extern char *g_hud_fill_icon_c __attribute__((sda));
 extern int g_hud_selected_weapon __attribute__((sda));
 extern int g_hud_text_x_left __attribute__((sda)), g_hud_text_x_right __attribute__((sda));
 extern int g_hud_text_y_left MACRO_ADDR, g_hud_text_y_right MACRO_ADDR;
-extern int g_hud_l25_layout_mode MACRO_ADDR;
-extern float g_hud_sprite_origin_x MACRO_ADDR, g_hud_sprite_origin_y MACRO_ADDR;
+extern int g_hud_mode_l25 MACRO_ADDR;
+extern float g_hud_marker_x_l25 MACRO_ADDR, g_hud_marker_y_l25 MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR;
 extern ShipItem g_ship_items_l25[] __attribute__((nosda));
 typedef struct { u8 r, g, b, a; } Rgba;
@@ -43,9 +43,9 @@ typedef struct { char pad[0x10]; int count1, count2; char pad2[0x10]; int health
    allocation, as with scaled_coord in src/levels/02_maktar_nebula/arena_draw_info_panel.c. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_hud_l25_layout_mode;
+    int mode = g_hud_mode_l25;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     void *copy;
 
     if (mode == active)
@@ -62,7 +62,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
    (the same shape as scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c). */
 static __inline__ int hud_coord(int mode, float value, float half, float offset, int active)
 {
-    float scaled = value * g_hud_screen_scale + half;
+    float scaled = value * g_hud_scale_l25 + half;
     if (mode == active)
         return (int)(scaled + offset);
     return (int)scaled;
@@ -79,27 +79,27 @@ int DrawWupashCombatHud(void)
     int selection=1, color, result;
     char *message;
     float edge, ammoCount, ammoStart, ammoWidth;
-    HudState *hud=(HudState *)&g_hud_l25_state;
+    HudStateData *hud=&g_level_challenge_state_l25;
     char *fmt;
     int textX, textX2;
     hud_draw_fading_icon_pairs(0,selection,selection,selection);
     message=GetLocalizedString(0x31d1);
-    sprintf(text,fmt=g_str_hud_message_format,message,hud->count1);
+    sprintf(text,fmt=g_str_hud_message_format,message,hud->paused);
     textX=g_hud_text_x_left-60;
-    text_draw_medium(textX,label_y((void *)textX,g_hud_text_y_left-8,g_hud_screen_scale,0.5f,1),0x80808080,text,128);
+    text_draw_medium(textX,label_y((void *)textX,g_hud_text_y_left-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
     message=GetLocalizedString(0x31d2);
-    sprintf(text,fmt,message,hud->count2+1);
+    sprintf(text,fmt,message,hud->completed+1);
     textX2=g_hud_text_x_right-60;
-    text_draw_medium(textX2,label_y((void *)textX2,g_hud_text_y_right-8,g_hud_screen_scale,0.5f,1),0x80808080,text,128);
-    if (g_hud_l25_resource_base) {
-        g_hud_icon_a=image_table_find(g_hud_l25_resource_base+0x8710,128);
-        g_hud_icon_b=image_table_find(g_hud_l25_resource_base+0x8710,129);
-        g_hud_icon_c=image_table_find(g_hud_l25_resource_base+0x8710,130);
-        g_hud_fill_icon_a=image_table_find(g_hud_l25_resource_base+0x8710,131);
-        g_hud_fill_icon_b=image_table_find(g_hud_l25_resource_base+0x8710,132);
-        g_hud_fill_icon_c=image_table_find(g_hud_l25_resource_base+0x8710,133);
+    text_draw_medium(textX2,label_y((void *)textX2,g_hud_text_y_right-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
+    if (g_ui_l25) {
+        g_hud_icon_a=image_table_find((char *)g_ui_l25->images,128);
+        g_hud_icon_b=image_table_find((char *)g_ui_l25->images,129);
+        g_hud_icon_c=image_table_find((char *)g_ui_l25->images,130);
+        g_hud_fill_icon_a=image_table_find((char *)g_ui_l25->images,131);
+        g_hud_fill_icon_b=image_table_find((char *)g_ui_l25->images,132);
+        g_hud_fill_icon_c=image_table_find((char *)g_ui_l25->images,133);
         icon_x=IntToFloat(g_screen_width)*0.5f;
-        icon_y=(float)hud_coord(g_hud_l25_layout_mode,200.0f,0.5f,4.0f,selection);
+        icon_y=(float)hud_coord(g_hud_mode_l25,200.0f,0.5f,4.0f,selection);
         gfx_draw_scaled_object(g_hud_icon_a,icon_x,icon_y,0x60442d00,1.0f,0.0f);
         gfx_draw_scaled_object(g_hud_icon_b,icon_x,icon_y,0x55f0c070,1.0f,0.0f);
         selection=ship_item_get_owned_level(SHIP_ITEM_SHIELD);
@@ -133,16 +133,16 @@ int DrawWupashCombatHud(void)
             }
             break;
         }
-        fill=(float)((HudState *)&g_hud_l25_state)->health*0.01f;
+        fill=(float)((HudState *)&g_level_challenge_state_l25)->health*0.01f;
         if(fill>0.3f) {
-            I(state,0x28)=1;
+            *(int *)((u8 *)state + 0x28)=1;
         } else if(fast_dec_word_timer(state+0x24)) {
-            I(state,0x24)=5; I(state,0x28)^=1;
+            *(int *)((u8 *)state + 0x24)=5; *(int *)((u8 *)state + 0x28)^=1;
         }
         health_colors[1]=FastTweenColor(0x800000ff,0x8000ff00,fill);
         health_colors[0]=0x800000ff;
         edge=fill*200.0f+156.0f;
-        if(I(state,0x28)) gfx_draw_screen_rectangle(156,14,(int)edge,27,1,health_colors);
+        if(*(int *)((u8 *)state + 0x28)) gfx_draw_screen_rectangle(156,14,(int)edge,27,1,health_colors);
         selection=ship_item_get_owned_level(SHIP_ITEM_BOOST);
         ammoCount=IntToFloat(g_ship_items_l25[selection].ammo);
         fill=ammoCount/IntToFloat(g_ship_items_l25[selection].max_ammo);
@@ -182,17 +182,17 @@ int DrawWupashCombatHud(void)
     char *dark_sprite, *light_sprite;
     int sprite_y;
     float sprite_x;
-    dark_sprite=image_table_find(g_hud_l25_resource_base+0x8710,186);
-    state=image_table_find(g_hud_l25_resource_base+0x8710,187);   /* the second texture reuses state */
-    light_sprite=image_table_find(g_hud_l25_resource_base+0x8710,188);
-    sprite_x=g_hud_sprite_origin_x+4.0f;
-    sprite_y=label_y(dark_sprite,g_hud_sprite_origin_y+4.0f,g_hud_screen_scale,0.5f,1);
+    dark_sprite=image_table_find((char *)g_ui_l25->images,186);
+    state=image_table_find((char *)g_ui_l25->images,187);   /* the second texture reuses state */
+    light_sprite=image_table_find((char *)g_ui_l25->images,188);
+    sprite_x=g_hud_marker_x_l25+4.0f;
+    sprite_y=label_y(dark_sprite,g_hud_marker_y_l25+4.0f,g_hud_scale_l25,0.5f,1);
     gfx_draw_scaled_object(dark_sprite,sprite_x,(float)sprite_y,0x60442d00,0.8f,0.0f);
-    sprite_x=g_hud_sprite_origin_x+4.0f;
-    sprite_y=label_y(state,g_hud_sprite_origin_y+4.0f,g_hud_screen_scale,0.5f,1);
+    sprite_x=g_hud_marker_x_l25+4.0f;
+    sprite_y=label_y(state,g_hud_marker_y_l25+4.0f,g_hud_scale_l25,0.5f,1);
     gfx_draw_scaled_object(state,sprite_x,(float)sprite_y,0x60241700,0.8f,0.0f);
-    sprite_x=g_hud_sprite_origin_x+4.0f;
-    sprite_y=label_y(light_sprite,g_hud_sprite_origin_y+4.0f,g_hud_screen_scale,0.5f,1);
+    sprite_x=g_hud_marker_x_l25+4.0f;
+    sprite_y=label_y(light_sprite,g_hud_marker_y_l25+4.0f,g_hud_scale_l25,0.5f,1);
     gfx_draw_scaled_object(light_sprite,sprite_x,(float)sprite_y,0x55f0c070,0.8f,0.0f);
     }
     hud_draw_object_markers();

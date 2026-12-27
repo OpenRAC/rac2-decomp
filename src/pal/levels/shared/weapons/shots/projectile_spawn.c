@@ -1,6 +1,7 @@
 /* projectile_l09_spawn_pal, the PAL copy of projectile_l09_spawn: the same C, where scale FloatToInt(ticks). */
 #include "common.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -33,7 +34,7 @@ extern void projectile_init_direction(char *);
 char *projectile_l09_spawn_pal(void *pos, char *owner, float f, float range, float c, void *dir, int a,
                         int b, float d)
 {
-    Moby *obj = CreateMoby(0x5DE /* moby class 1502 */);
+    Moby *obj = CreateMoby(MOBY_CLASS_SHOT);
 
     if (obj) {
         float length, ticks, factor;

@@ -4,20 +4,7 @@
 
 #include "structs/moby.h"
 #include "pvars/gold_bolt4688.h"
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-    u8 pad1[0x60 - 0x1C];
-    f32 f60;
-    f32 f64;
-    f32 f68;
-} State;
 extern void part_spawn_sparkle_drift_pal(Moby *a0);
-extern float g_collectible_height_scale __attribute__((sda));
-extern float g_bob_base_height __attribute__((sda));
-extern float g_bob_l01_amplitude __attribute__((sda));
-extern float g_bolt_bob_spin_speed __attribute__((sda));
-extern int g_sparkle_chance __attribute__((sda));
 extern void gfx_draw_glow_rings_pal(Moby *);
 
 extern float g_class_float_scale __attribute__((sda));

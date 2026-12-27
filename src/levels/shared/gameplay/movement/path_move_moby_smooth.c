@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "structs/moby.h"
 #include "game/math.h"
 
@@ -30,7 +31,7 @@ typedef struct {
 } Vars;
 
 
-extern Path *g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 
 
 /* Moves the object smoothly toward a point on its path that depends on how far along it should be. */
@@ -39,17 +40,17 @@ void path_move_moby_smooth(Moby *self) {
     s32 index;
     f32 offset;
     Vars *vars = self->pvars;
-    Path *path = g_path_l09_table[vars->path];
+    LevelPath *path = g_paths_l09[vars->path];
     f32 total = 0.0f;
     s32 i;
 
     for (i = 0; i < vars->count; i++) {
-        total += path->seg[i].len;
+        total += path->points[i].w;
     }
     total += vars->extra;
     index = 0;
     offset = 0.0f;
-    Spline_AdvanceByDistance(g_path_l09_table[vars->dest], out, &index, &offset, vars->wrap, total / vars->speed * vars->scale);
+    Spline_AdvanceByDistance((Path *)g_paths_l09[vars->dest], out, &index, &offset, vars->wrap, total / vars->speed * vars->scale);
     math_spring_float_to_goal(self->position, vars->vel, out[0], 0.02f, 0.2f, 0.0f);
     math_spring_float_to_goal(&self->position[1], &vars->vel[1], out[1], 0.02f, 0.2f, 0.0f);
     math_spring_float_to_goal(&self->position[2], &vars->vel[2], out[2], 0.02f, 0.2f, 0.0f);

@@ -1,15 +1,14 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "globals/eight_entry_flag_targets.h"
 
-extern MenuSystem g_menu_system;
 extern int g_eight_entry_cursor __attribute__((sda));
 extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
 extern int g_arena_state_flag __attribute__((sda));
-extern short g_sequence_active_flag[];
 extern EightEntryFlagTargets *g_eight_entry_flag_targets[];
 extern MenuGrid g_eight_entry_menu_fields;
 extern int g_current_level MACRO_ADDR;
@@ -70,7 +69,7 @@ cont:
             menu->right = g_eight_entry_cursor;
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 if (old == g_eight_entry_cursor) {
-                    if (g_sequence_active_flag[0] == 0) {
+                    if (g_music_state.read_state == 0) {
                         if (menu->down == old && menu->cols == 2) {
                             g_eight_entry_flag_targets[0]->flags &= -5;
                         } else if (menu->left == old && menu->cols == 4) {

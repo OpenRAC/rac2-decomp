@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
@@ -44,8 +45,8 @@ extern float g_thrown_object_speed __attribute__((sda)), g_vehicle_probe_lift __
 extern int g_hud_timer_a_state __attribute__((sda)), g_thrown_object_timer_init __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
 extern UiState *g_ui[] MACRO_ADDR;
-extern char *g_turret_target_moby[] MACRO_ADDR;
-extern char *g_camera_state_ptr[];
+extern Moby *g_turret_target_moby[] MACRO_ADDR;
+extern CameraSystem g_camera;
 extern char g_coll_hit_normal[], g_collision_hit[];
 extern float g_random_angle_pairs[][2];
 extern void cam_clear_moby_in_view(void), moby_set_linked_flag(void);
@@ -248,7 +249,7 @@ void thrown_object_update(Moby *object)
     }
     case 8: {
         if (g_hero.state.current == HERO_STATE_VISIBOMB) stub_empty_8(0, 1);
-        if (*(short *)(g_camera_state_ptr[0] + 0x86) == 27) cam_clear_moby_in_view();
+        if (*(short *)((char *)g_camera.current + 0x86) == 27) cam_clear_moby_in_view();
         g_hud_timer_a_state = 0;
         level_store_value_pair(0, 0);
         effect_slot_free((int)g_effect_direction_ptrs_gp);

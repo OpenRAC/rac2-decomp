@@ -15,8 +15,8 @@ extern s32 g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern s32 D_L01_001AEC38_1 __asm__("D_L01_001AEC38");
 extern s32 g_breakable_count SDATA(D_L01_001B3468);
 extern s32 D_L01_001B3468_1 __asm__("D_L01_001B3468");
-extern float g_breakable_alpha_check_a __attribute__((sda));
-extern float g_breakable_alpha_check_b __attribute__((sda));
+extern float g_draw_frame_time_ratio_l01 __attribute__((sda));
+extern float g_frame_time_scale_l01 __attribute__((sda));
 extern s32 g_breakable_active_limit NOT_SDA;
 extern float g_breakable_piece_params_a[] SDATA(D_L01_001B1600);
 extern float g_breakable_piece_params_b[] SDATA(D_L01_001B15F8);
@@ -24,7 +24,7 @@ extern float g_breakable_piece_params_c[] SDATA(D_L01_001B15F0);
 extern float g_breakable_effect_offset_x __attribute__((sda));
 extern float g_breakable_effect_offset_y NOT_SDA;
 extern float g_breakable_effect_offset_z NOT_SDA;
-extern char g_zero_l01_vector[] NOT_SDA;
+extern Vec4 g_zero_vector_l01 NOT_SDA;
 
 extern void part_spawn_masked_debris(char *, s32, char *, float, float, float, float, s32);
 extern void part_spawn_scaled_bolts(char *, s32, float);
@@ -50,7 +50,7 @@ void breakable_l01_debris_update_2(Moby *obj)
         obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        if (obj->in_view != 0 && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f
+        if (obj->in_view != 0 && g_draw_frame_time_ratio_l01 < 0.9f && g_frame_time_scale_l01 < 0.9f
             && g_breakable_count < g_breakable_active_limit) {
             part_explode_object_into_pieces(obj, g_breakable_piece_params_a, g_breakable_piece_params_b, g_breakable_piece_params_c,
                 65535, 0, 0, 6, 65535, 255, 0);
@@ -68,7 +68,7 @@ void breakable_l01_debris_update_2(Moby *obj)
             part_l01_spawn_spark_burst(0.0066666673f, 1.0f, 1.03f, &position, &jitter, 10, 0x80808080, 0);
             moby_set_state(obj, 3, -1);
         } else {
-            part_spawn_masked_debris(obj, 17, g_zero_l01_vector, 1.0f, 3.0f, 2.0f, 5.0f, 255);
+            part_spawn_masked_debris(obj, 17, &g_zero_vector_l01, 1.0f, 3.0f, 2.0f, 5.0f, 255);
             part_spawn_scaled_bolts(obj, 1, 0.0f);
             PlayMobySound(0, 0, obj);
         }

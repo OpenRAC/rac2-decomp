@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "game/particles.h"
@@ -8,21 +9,15 @@
 #include "game/math.h"
 #include "game/collision.h"
 
-extern u8 g_explosion_effect_desc[] __attribute__((sda));
-extern u8 *g_particle_template_table[];
-extern u8 *fireball_spawn(void *, void *, void *, int, float, float);
 extern void gfx_update_color_fade_pal(u8 *arg0, u8 *arg1);
 extern void value_set_and_smooth_pal(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, float arg4);
-extern u8 g_beam_target_vec[];
-extern u16 *g_condition_target_lists[];
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern s32 g_max_l18_group_index[] __attribute__((sda));
-extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
-extern u16 *g_condition_target_lists[];
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern s32 g_max_l18_group_index[] __attribute__((sda));
-extern u8 g_data_block_base[];
+extern Vec4 g_camera_eye_alt4;
+extern u16 *g_moby_group_lists_l18[];
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
+extern s32 g_moby_group_count_l18[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l18[];
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
+extern s32 g_moby_group_count_l18[] __attribute__((sda));
 
 /* Updates the enemy's body each frame: runs its animation helpers, clears its hit flags, and switches it to a new state when the hero's spot is close. (PAL version) */
 void enemy_update_body_parts_pal(u8 *moby) {
@@ -34,14 +29,14 @@ void enemy_update_body_parts_pal(u8 *moby) {
     joint_turn_update(obj, vars + 0x600, 0, 0.0432f,
                   PAL_ACCEL(0.3f));
     value_set_and_smooth_pal(obj, vars + 0x770, 2, 1, 2.5f);
-    if (obj->state_time <= 0xFFFEu) {
+    if (obj->state_time <= 0xFFFE) {
         obj->state_time = obj->state_time + 1;
     }
     *(u16 *)(vars + 0x766) = 0;
     *(u16 *)(vars + 0x768) = 0;
     *(u16 *)(vars + 0x76A) = 0;
     if (obj->in_view != 0) {
-        if (fast_vec_dist(obj->position, g_beam_target_vec) < 24.0f) {
+        if (fast_vec_dist(obj->position, &g_camera_eye_alt4) < 24.0f) {
             moby_update_ground_check(obj);
             obj->shadow_range = 0x16;
         }

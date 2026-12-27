@@ -3,7 +3,6 @@
 #include "enums/hero_state.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
-#include "pvars/placement_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"

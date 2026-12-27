@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
@@ -20,7 +21,7 @@ extern void moby_store_ground_height(void *);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
-extern LevelFloors g_level_l08_floors;
+extern LevelChunks g_level_chunks_l08;
 typedef struct {
     u8 pad0[0xB0];
     u8 unk_B0;
@@ -28,7 +29,7 @@ typedef struct {
     u16 unk_B2;
     u8 tail[0x4C];
 } InitEntry;
-extern u32 g_moby_array __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern void *g_path_segment_list __attribute__((section(".data")));
 
 typedef struct {
@@ -120,22 +121,22 @@ void herd_animal_init_pal(Moby *object)
     state->unk_48 = FloatToInt(15.0f);
     state->unk_4A = FloatToInt(9.6f);
     state->unk_29 = 1;
-    if (g_level_l08_floors.cuts) {
-        if (object->position[2] < g_level_l08_floors.height && g_level_l08_floors.floor == 1)
+    if (g_level_chunks_l08.count) {
+        if (object->position[2] < g_level_chunks_l08.plane_points[0][2] && g_level_chunks_l08.current == 1)
             return;
-        if (object->position[2] > g_level_l08_floors.height && g_level_l08_floors.floor == 0)
+        if (object->position[2] > g_level_chunks_l08.plane_points[0][2] && g_level_chunks_l08.current == 0)
             return;
-        if (g_level_l08_floors.cuts == 2) {
-            if (object->position[2] > g_level_l08_floors.second_height && g_level_l08_floors.floor == 1)
+        if (g_level_chunks_l08.count == 2) {
+            if (object->position[2] > g_level_chunks_l08.plane_points[1][2] && g_level_chunks_l08.current == 1)
                 return;
-            if (object->position[2] < g_level_l08_floors.second_height && g_level_l08_floors.floor == 2)
+            if (object->position[2] < g_level_chunks_l08.plane_points[1][2] && g_level_chunks_l08.current == 2)
                 return;
         }
     }
     handle = state->unk_404;
     if (handle != -1) {
         /* Entries are 0x100 bytes; the global holds their base address. */
-        handle = g_moby_array + (handle << 8);
+        handle = &g_moby_pool_start_l08[handle];
         if (((InitEntry *)handle)->unk_B0 != 255) {
             flag = ((InitEntry *)handle)->unk_B2;
             if (g_level_l08_checkpoint.mobys.gone[(short)flag] ||

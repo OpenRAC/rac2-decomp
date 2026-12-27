@@ -22,7 +22,7 @@ extern int cam_hook_return_minus_one(void *owner);
 extern int cam_is_mode_active(void);
 extern int cam_is_trigger_ready(int index);
 extern void cam_lock_entry(int index);
-extern void *cam_moby_create(void *, int, int, int, void *, void *, void *, int, float, float);
+extern struct Moby *cam_moby_create(void *, int, int, int, void *, void *, void *, int, float, float);
 extern int cam_moby_update(struct Moby *);
 extern void cam_mode_noop(void *);
 extern void cam_offset_point_by_side_direction(void *out, void *in, float scale);

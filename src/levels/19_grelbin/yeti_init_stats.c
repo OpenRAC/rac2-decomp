@@ -8,7 +8,7 @@
 #include "game/animation.h"
 
 extern int g_active_yeti_count __attribute__((sda));
-extern int g_frame_l19_counter;
+extern int g_level_frame_count_l19;
 extern void group_mark_entities(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 
@@ -60,7 +60,7 @@ int yeti_init_stats(Moby *moby)
         return 1;
     }
     if (moby_apply_damage_to_object(moby, &vars->reaction.fade.timer, 0)) group_mark_entities(moby);
-    if (g_frame_l19_counter >= 6) {
+    if (g_level_frame_count_l19 >= 6) {
         vars->sees_target = weapon_select_aim_target(moby, vars->aim_target_2, vars->far_range, 10.0f, vars->range, 0);
         vars->sees_target_2 = weapon_select_aim_target(moby, vars->aim_target, vars->near_range, 10.0f, vars->range, 0);
     }

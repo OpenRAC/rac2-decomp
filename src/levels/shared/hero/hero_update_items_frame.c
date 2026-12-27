@@ -1,4 +1,7 @@
 #include "common.h"
+#include "globals/player_stats.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -33,16 +36,9 @@ extern void update_hero_held_items_and_orientation(void);
 
 extern void hero_update_status_icon_overlay(void);
 
-#ifndef RAC2_T_ROW_F3392E4BC
-#define RAC2_T_ROW_F3392E4BC
 typedef float MatrixRow[4];
-#endif
 
 extern char g_hero_state_slot_chars[];
-
-#ifndef RAC2_T_V4_FA012328C
-#define RAC2_T_V4_FA012328C
-#endif
 
 extern char g_hero_vector_block[];
 
@@ -58,26 +54,15 @@ extern u8 g_hero_state_byte_view[];
 
 typedef struct { u8 prefix[0xc38]; f32 plane; f32 depth; } GornFloatInterval64;
 
-#ifndef RAC2_T_V4_F6B9E759F
-#define RAC2_T_V4_F6B9E759F
-#endif
-
-#ifndef RAC2_T_M4_F6B9E759F
-#define RAC2_T_M4_F6B9E759F
 typedef struct {
     Vec4f r[4];
 } M4;
-#endif
 
 extern Vec4f g_hero_position_vectors[];
 
 extern void func_L00_002B3DC0_1(float, float, float);
 
 extern char g_hero_steer_block[];
-
-#ifndef RAC2_T_V4S_F31E44309
-#define RAC2_T_V4S_F31E44309
-#endif
 
 extern Vec4f g_hero_state_vectors[];
 
@@ -119,10 +104,10 @@ typedef struct {
 } HeroItemsCreateState;
 extern HeroItemsCreateState D_00189E20_items;
 extern unsigned char g_item_slot_to_record[];
-extern unsigned char g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern int g_menu_choice_table[] __attribute__((sda));
 extern int g_item_ammo_counts[];
-extern int g_ring_animation_counter[] __attribute__((sda)), g_frame_l00_counter[] __attribute__((sda));
+extern int g_play_frame_count_l00[] __attribute__((sda)), g_level_frame_count_l00[] __attribute__((sda));
 extern HeroItemEaseEntry g_hero_item_eases[];
 typedef struct {
     char pad0[0x14];
@@ -133,7 +118,7 @@ typedef struct {
     unsigned short ammo;
     char pad2[0x50];
 } HeroItemDefinition;
-extern HeroItemDefinition g_weapon_l00_table[];
+extern HeroItemDefinition g_weapon_table_l00[];
 extern char *tether_create_holder(int);
 
 /* calls three measured no-argument functions in sequence */
@@ -144,7 +129,7 @@ void hero_update_items_frame(void) {
  hero_update_status_icon_overlay();
 }
 
-#define ITEM_DEF(id) (&g_weapon_l00_table[g_item_slot_to_record[id]])
+#define ITEM_DEF(id) (&D_L00_00262570[g_item_slot_to_record[id]])
 #define HERO_ITEMS (&D_00189E20_items)
 
 /* Spawns the mobys for the hero's equipped item slots, releasing disabled slots. */
@@ -153,13 +138,13 @@ void SpawnHeroItemMobies(void)
     Moby *moby;
     int disabled;
 
-    if (!HERO_ITEMS->slots[0].moby && g_ring_animation_counter[0] > HERO_ITEMS->slots[0].respawnFrame &&
+    if (!HERO_ITEMS->slots[0].moby && g_play_frame_count_l00[0] > HERO_ITEMS->slots[0].respawnFrame &&
         (!HERO_ITEMS->pendingItem || HERO_ITEMS->pendingItem == HERO_ITEMS->selectedItem0)) {
         int id = HERO_ITEMS->selectedItem0;
         int saved, i;
 
         if (!id) {
-            if (g_player_stats[8] || (saved = g_menu_choice_table[0]) == 0)
+            if (g_player_stats.unk_000[8] || (saved = g_menu_choice_table[0]) == 0)
                 id = 10;
             else
                 id = saved;
@@ -199,7 +184,7 @@ void SpawnHeroItemMobies(void)
         if (!id) {
             id = g_menu_choice_table[3];
             if (!id || id == 8 || id == 4) {
-                id = g_player_stats[0x9] ? 3 : 2;
+                id = g_player_stats.unk_000[9] ? 3 : 2;
                 if (id)
                     g_menu_choice_table[3] = id;
             }
@@ -239,8 +224,8 @@ void SpawnHeroItemMobies(void)
     }
 
     disabled = 0;
-    if (*(short *)(g_player_stats + 0x18) == 4 || g_player_stats[0x49]
-        || g_player_stats[0x42] || g_player_stats[0x4B] || g_player_stats[0x4A])
+    if (*(short *)((u8 *)&g_player_stats + 0x18) == 4 || *(unsigned char *)((u8 *)&g_player_stats + 0x49)
+        || *(unsigned char *)((u8 *)&g_player_stats + 0x42) || *(unsigned char *)((u8 *)&g_player_stats + 0x4B) || *(unsigned char *)((u8 *)&g_player_stats + 0x4A))
         disabled = 1;
     if (HERO_ITEMS->slots[2].moby && disabled) {
         DeleteMoby(HERO_ITEMS->slots[2].moby);
@@ -269,8 +254,8 @@ void SpawnHeroItemMobies(void)
     }
 
     disabled = 0;
-    if (*(short *)(g_player_stats + 0x18) == 4 || g_player_stats[0x49]
-        || g_player_stats[0x42] || g_player_stats[0x4B] || g_player_stats[0x4A])
+    if (*(short *)((u8 *)&g_player_stats + 0x18) == 4 || *(unsigned char *)((u8 *)&g_player_stats + 0x49)
+        || *(unsigned char *)((u8 *)&g_player_stats + 0x42) || *(unsigned char *)((u8 *)&g_player_stats + 0x4B) || *(unsigned char *)((u8 *)&g_player_stats + 0x4A))
         disabled = 1;
     if (disabled) {
         if (HERO_ITEMS->slots[1].moby) {
@@ -283,8 +268,8 @@ void SpawnHeroItemMobies(void)
         }
     }
     if (!HERO_ITEMS->slots[1].moby && !disabled) {
-        if (g_frame_l00_counter[0] < 3)
-            HERO_ITEMS->slots[1].id = g_menu_choice_table[1] = (*(short *)(g_player_stats + 0x24));
+        if (g_level_frame_count_l00[0] < 3)
+            HERO_ITEMS->slots[1].id = g_menu_choice_table[1] = (*(short *)((u8 *)&g_player_stats + 0x24));
         else
             HERO_ITEMS->slots[1].id = g_menu_choice_table[1];
         if (!HERO_ITEMS->slots[1].id)
@@ -313,7 +298,7 @@ void SpawnHeroItemMobies(void)
         }
     }
 
-    if (!HERO_ITEMS->slots[4].moby && g_player_stats[0xFD]) {
+    if (!HERO_ITEMS->slots[4].moby && *(unsigned char *)((u8 *)&g_player_stats + 0xFD)) {
         Moby *slotMoby;
 
         slotMoby = CreateMoby(ITEM_DEF(5)->object);
@@ -328,7 +313,7 @@ void SpawnHeroItemMobies(void)
             HERO_ITEMS->slots[4].state = 2;
         }
     }
-    if (!HERO_ITEMS->slots[4].other && g_player_stats[0x12A]) {
+    if (!HERO_ITEMS->slots[4].other && *(unsigned char *)((u8 *)&g_player_stats + 0x12A)) {
         Moby *slotMoby;
 
         slotMoby = CreateMoby(ITEM_DEF(50)->object);
@@ -341,7 +326,7 @@ void SpawnHeroItemMobies(void)
             HERO_ITEMS->slots[4].state = 2;
         }
     }
-    if (!HERO_ITEMS->slots[4].extra && g_player_stats[0xFF]) {
+    if (!HERO_ITEMS->slots[4].extra && *(unsigned char *)((u8 *)&g_player_stats + 0xFF)) {
         Moby *slotMoby;
 
         slotMoby = CreateMoby(ITEM_DEF(7)->object);
@@ -415,32 +400,6 @@ void hero_release_item_slot(int slot, int value)
     }
 }
 
-typedef struct {
-    u8 pad0[0x98];
-    f32 f98;
-    u8 pad1[0x1A0 - 0x9C];
-    f32 f1A0;
-    f32 f1A4;
-    f32 f1A8;
-    u8 pad2[0x1B0 - 0x1AC];
-    f32 target_speed;
-    f32 current_speed;
-    u8 pad3[0x1FC - 0x1B8];
-    short a;
-    u8 pad4[0xA70 - 0x1FE];
-    f32 fA70;
-    f32 fA74;
-    f32 fA78;
-    u8 pad4b[0x1FB0 - 0xA7C];
-    f32 f1FB0;
-    f32 f1FB4;
-    u8 pad5[0x22C3 - 0x1FB8];
-    u8 flag;
-    u8 pad6[0x24F4 - 0x22C4];
-    short b;
-} HeroStateView;
-
-
 /* The level's own dispatch table: 31 absolute code addresses, five of them (the cases
  * 14, 26, 27, 43 and 44) pointing at the arm that writes the two shorts and the rest at
  * the return.  It lives in the level's data, so it is named by its address. */
@@ -468,7 +427,7 @@ void hero_start_timed_state_for_mode(int mode)
 extern void ApplyHeroEquipmentRequest(int);
 /* Read through its macro symbol: the copy reorg puts in a branch delay slot assembles
  * $gp-relative, the one in ordinary flow as lui/lw. */
-extern int g_ring_animation_counter[] __attribute__((sda));
+extern int g_play_frame_count_l00[] __attribute__((sda));
 
 /* Per-frame pass over the seven 80-byte slots at +0x1220: an empty slot is released; in
  * state 2 a slot counts a tick, is released and, for a flagged entry whose animation set
@@ -498,7 +457,7 @@ void UpdateHeroSlotCallbacks(void)
             case 3:
                 ++slot[0x123B];
                 if ((entry->anim_flags & 2) || i == 1 || i == 0)
-                    hero_release_item_slot(i, g_ring_animation_counter[0] + 2);
+                    hero_release_item_slot(i, g_play_frame_count_l00[0] + 2);
                 break;
             }
             {
@@ -609,15 +568,6 @@ void hero_flatten_push_vector(int vec, int useAlternate, float unusedScale, floa
     }
 }
 
-typedef struct {
-    u8 pad0[0x2294];
-    int mode;
-    u8 pad2298[0x22C1 - 0x2298];
-    u8 visited;
-    u8 pad22C2[0x22C6 - 0x22C2];
-    u8 slot;
-} HeroSlotState;
-
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_play_counter_total[] __attribute__((sda));
 extern int g_slot_play_counters[] __attribute__((sda));
@@ -627,7 +577,7 @@ extern int g_play_counters[][16];
 extern void level_clear_entry_top_bits(void);
 
 /* Bumps the current level's counter and a global total, runs a helper, then for a valid slot at 0x22C6 bumps a
- * per-level per-slot counter (only once the counter at g_frame_l00_counter reaches 900, or 1800 in modes 0x74 and 0x79,
+ * per-level per-slot counter (only once the counter at g_level_frame_count_l00 reaches 900, or 1800 in modes 0x74 and 0x79,
  * and while the slot's 0x80 flag is clear) and a 16-entry counter; always bumps the per-slot counter, calls
  * FadeToBlack(0x10) and sets the byte at 0x22C1. */
 /* Adds one to the play counters for the current level and slot, and marks the hero as having visited. */
@@ -639,36 +589,33 @@ void hero_record_play_counters(void)
     g_map_play_counts[g_current_map_index[0]]++;
     g_play_counter_total[0]++;
     level_clear_entry_top_bits();
-    if (((HeroSlotState *)g_hero_state_byte_view)->slot != 0xFF) {
-        mode = ((HeroSlotState *)g_hero_state_byte_view)->mode;
+    if (((Hero *)g_hero_state_byte_view)->last_area_mission != 0xFF) {
+        mode = ((Hero *)g_hero_state_byte_view)->state.current;
         if (mode == 0x74 || mode == 0x79)
             threshold = 0x708;
         else
             threshold = 0x384;
-        if (g_frame_l00_counter[0] >= threshold) {
+        if (g_level_frame_count_l00[0] >= threshold) {
             int level = g_current_map_index[0];
-            int slot = ((HeroSlotState *)g_hero_state_byte_view)->slot;
+            int slot = ((Hero *)g_hero_state_byte_view)->last_area_mission;
             if ((g_moby_group_flags[level][slot] & 0x80) == 0)
                 g_play_counters[level][slot & 0xF]++;
         }
-        g_slot_play_counters[((HeroSlotState *)g_hero_state_byte_view)->slot & 0xF]++;
+        g_slot_play_counters[((Hero *)g_hero_state_byte_view)->last_area_mission & 0xF]++;
     }
-    g_slot_play_counters[((HeroSlotState *)g_hero_state_byte_view)->slot]++;
+    g_slot_play_counters[((Hero *)g_hero_state_byte_view)->last_area_mission]++;
     FadeToBlack(0x10);
-    ((HeroSlotState *)g_hero_state_byte_view)->visited = 1;
+    ((Hero *)g_hero_state_byte_view)->fall_fade_pending = 1;
 }
 
 /* tests the signed short identifier at offset 0xaa of a nonnull object against 71 */
 /* Tells whether a game object exists and is of class 71. */
 s32 moby_is_class_71(Moby *object) {
  if(object==0) return 0;
- return object->oclass==71 /* moby class 71 */;
+ return object->oclass==MOBY_CLASS_WRENCH;
 }
 
-
-extern char g_cam_follow_matrix[];
-
-extern float g_camera_target_rotation;
+extern CameraSystem g_camera_l00;
 
 extern float hero_get_direction_angle_delta(char *, int);
 
@@ -678,9 +625,9 @@ int hero_is_turned_past_angle(float minAngle) {
 
     if ((g_pad_state.held & (PAD_L2 | PAD_R2)) != 0) {
         if (g_hero.gravity_mode != 0)
-            angle = math_fabs(hero_get_direction_angle_delta(g_cam_follow_matrix, 0));
+            angle = math_fabs(hero_get_direction_angle_delta((char *)g_camera_l00.matrix[0], 0));
         else
-            angle = FastDiffRots(g_hero.motion.rot[2], g_camera_target_rotation);
+            angle = FastDiffRots(g_hero.motion.rot[2], g_camera_l00.rot[2]);
         if (angle < minAngle)
             return 0;
         return 1;
@@ -764,7 +711,7 @@ void hero_steer_heading(int index, float first, float second, float third) {
     if (g_hero.gravity_mode != 0)
         hero_steer_heading_special(index, first, second, third);
     else
-        g_hero.motion.yaw_error = math_approach_with_velocity(&g_hero.motion.rot[2], g_hero.motion.move_yaw, (char *)&g_hero.motion.yaw_rate, first, second, third, index);
+        g_hero.motion.yaw_error = math_approach_with_velocity(&g_hero.motion.rot[2], g_hero.motion.move_yaw, &g_hero.motion.yaw_rate, first, second, third, index);
 }
 
 /* Moves the hero current speed toward the wanted speed, faster when speeding up than when slowing down. */

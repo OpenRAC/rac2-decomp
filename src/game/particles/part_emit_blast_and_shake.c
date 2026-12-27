@@ -1,5 +1,6 @@
 /* KEPT: built with -G8 for the settings below and with -g, which gives retail's order of the loops. */
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -16,16 +17,14 @@
 #define QUARTER_TURN DEG(90)
 #define SMOKE_TEXTURE_OFFSET 0xD4 /* entry 53 of the texture tables */
 
-extern CameraSystem g_active_camera;
-extern char g_part_tex_l00_by_type[];
-extern char g_default_effect_vector[] __attribute__((sda));
+extern CameraSystem g_camera;
+extern char g_particle_texture_table_l00[];
+extern Vec4 g_zero_vector __attribute__((sda));
 extern void cam_set_zoom_effect(float distance);
 extern Particle *SpawnSpinningSparkParticle(void *position, float unk_a, float unk_b, float size_factor, int spin_speed, void *velocity, float size, int color, int unk_c);
 extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, int color, int spin_speed, int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int position_w);
 /* KEPT: the two spawners again, by other names and with their arguments in another order: retail sets up the float and
    the integer arguments in turns. The first is part_spawn_gravity_fade, the second SpawnSpinningSparkParticle. */
-extern Particle *func_002C65A0_layer(void *, void *, int, int, int, int, int,
-                                   float, float, float, int) __asm__("func_002C65A0");
 extern Particle *func_002BDCE8_smoke(void *, float, float, float, int, float,
                                    void *, int, int) __asm__("func_002BDCE8");
 extern float g_blast_delta_length __attribute__((sda));
@@ -63,19 +62,19 @@ void part_emit_blast_and_shake(Moby *moby)
     qcopy(sphere, moby->position);
     sphere[3] = 2;
     if (fast_bsphere_check(sphere, 48) == 1) {
-        cam_set_zoom_effect(fast_vec_dist(moby->position, g_active_camera.pos));
-        g_active_camera.shake[0].frames_max = 0;
-        g_active_camera.shake[0].frames = 40;
-        g_active_camera.shake[0].amplitude = 0.1f;
+        cam_set_zoom_effect(fast_vec_dist(moby->position, g_camera.pos));
+        g_camera.shake[0].frames_max = 0;
+        g_camera.shake[0].frames = 40;
+        g_camera.shake[0].amplitude = 0.1f;
     }
-    eye = g_active_camera.pos;
-    SpawnExplosionEffects(moby, g_default_effect_vector, moby->position, 0, 0, 0, 0, 0, 0, 0, 9, 0, -1, 20, 0, 0, -1, 0, 0x810001);
+    eye = g_camera.pos;
+    SpawnExplosionEffects(moby, &g_zero_vector, moby->position, 0, 0, 0, 0, 0, 0, 0, 9, 0, -1, 20, 0, 0, -1, 0, 0x810001);
     /* The moby itself moves towards the camera, so that it is in front of what it stands in. */
     FastVecSub(to_camera, eye, moby->position);
     vec_scale_to_length(to_camera, to_camera, g_blast_delta_length);
     FastVecAdd(center, moby->position, to_camera);
     qcopy(moby->position, center);
-    angle = fast_arc_tan(g_active_camera.pos[0] - moby->position[0], g_active_camera.pos[1] - moby->position[1]);
+    angle = fast_arc_tan(g_camera.pos[0] - moby->position[0], g_camera.pos[1] - moby->position[1]);
 
     /* Sparks, towards the camera's side. */
     spin_speed = 1;
@@ -109,7 +108,7 @@ void part_emit_blast_and_shake(Moby *moby)
         float size, speed, yaw, particle_size;
         int spin, life;
         Particle *particle;
-        int definitions = (int)g_part_tex_l00_by_type;
+        int definitions = (int)g_particle_texture_table_l00;
 
         spin = FloatToInt(math_random_signed_float_range(2, 5));
         life = math_random_int_range(g_blast_kind_min, g_blast_kind_max);
@@ -128,7 +127,7 @@ void part_emit_blast_and_shake(Moby *moby)
         other[0] = position[0] + math_random_signed_float_range(0, 0.01f);
         other[1] = position[1] + math_random_signed_float_range(0, 0.01f);
         other[2] = position[2] + math_random_signed_float_range(0, 0.01f);
-        func_002C65A0_layer(other, velocity, life, 0x7F7F7F, -spin, 127, 127, particle_size, 2100, g_blast_fade_life_scale * PER_FRAME_TWICE, 1);
+        part_spawn_gravity_fade(other, velocity, life, 0x7F7F7F, -spin, 127, 127, particle_size, 2100, g_blast_fade_life_scale * PER_FRAME_TWICE, 1);
         particle = part_spawn_gravity_fade(position, velocity, life, 0x202080, -(spin << 1), 48, 48, size * 1260000 /* 6 * PARTICLE_SIZE_ONE */, 4200, g_blast_fade_life_scale * PER_FRAME_TWICE, 1);
         if (particle) {
             particle->texture = **(char **)(definitions + SMOKE_TEXTURE_OFFSET);
@@ -136,7 +135,7 @@ void part_emit_blast_and_shake(Moby *moby)
     }
 
     /* Smoke, from a point one unit nearer to the camera. */
-    FastVecSub(position, g_active_camera.pos, center);
+    FastVecSub(position, g_camera.pos, center);
     vec_scale_to_length(position, position, 1);
     FastVecAdd(center, center, position);
     {

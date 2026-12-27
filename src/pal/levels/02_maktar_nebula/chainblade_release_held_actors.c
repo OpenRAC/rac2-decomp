@@ -27,22 +27,22 @@ void chainblade_release_held_actors_pal(Moby *self) {
     matrix_mul_vec3(anchor, anchor, self->rot_rows);
     FastVecAdd(anchor, anchor, self->position);
     if (state->actor_10 != 0) {
-        *(float *)(((char *)state->actor_10) + 0x10) = anchor[0] - 2.0f;
-        *(float *)(((char *)state->actor_10) + 0x14) = anchor[1];
-        *(float *)(((char *)state->actor_10) + 0x18) = anchor[2];
-        *(float *)(((char *)state->actor_10) + 0x1C) = anchor[3];
+        *(float *)((state->actor_10) + 0x10) = anchor[0] - 2.0f;
+        *(float *)((state->actor_10) + 0x14) = anchor[1];
+        *(float *)((state->actor_10) + 0x18) = anchor[2];
+        *(float *)((state->actor_10) + 0x1C) = anchor[3];
     }
     if (state->actor_14 != 0) {
-        *(float *)(((char *)state->actor_14) + 0x10) = anchor[0];
-        *(float *)(((char *)state->actor_14) + 0x14) = anchor[1] + 1.0f;
-        *(float *)(((char *)state->actor_14) + 0x18) = anchor[2];
-        *(float *)(((char *)state->actor_14) + 0x1C) = anchor[3];
+        *(float *)((state->actor_14) + 0x10) = anchor[0];
+        *(float *)((state->actor_14) + 0x14) = anchor[1] + 1.0f;
+        *(float *)((state->actor_14) + 0x18) = anchor[2];
+        *(float *)((state->actor_14) + 0x1C) = anchor[3];
     }
     if (state->actor_18 != 0) {
-        *(float *)(((char *)state->actor_18) + 0x10) = anchor[0];
-        *(float *)(((char *)state->actor_18) + 0x14) = anchor[1] - 1.0f;
-        *(float *)(((char *)state->actor_18) + 0x18) = anchor[2];
-        *(float *)(((char *)state->actor_18) + 0x1C) = anchor[3];
+        *(float *)((state->actor_18) + 0x10) = anchor[0];
+        *(float *)((state->actor_18) + 0x14) = anchor[1] - 1.0f;
+        *(float *)((state->actor_18) + 0x18) = anchor[2];
+        *(float *)((state->actor_18) + 0x1C) = anchor[3];
     }
     held = state->actor_10;
     for (count = 0, i = 0; i < 3; i++) {

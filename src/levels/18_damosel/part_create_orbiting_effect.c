@@ -21,7 +21,7 @@
 extern u16 g_two_step_trigger_flag;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern u32 g_two_step_trigger_step[] __attribute__((sda));
+extern u32 g_scene_trigger_flag_l18[] __attribute__((sda));
 
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
 extern char g_robot_draw_callback[];
@@ -50,17 +50,17 @@ char *part_create_orbiting_effect(char *center, float radius, float angle, float
         record->draw_range = FloatToInt(1.0f) + 0x40;
         record->color = owner;
         record->size = scale_a * 210000.0f;
-        *(u32 *)((char *)orbit) = center;
+        *(u32 *)(orbit) = center;
         orbit->segment_dist = radius;
         orbit->path_length = angle;
         orbit->look_path_length = angle_step;
         orbit->stage = frame_step;
         orbit->dist = scale_b * 210000.0f;
-        record->position[0] = *(float *)(*(char **)((char *)orbit)) +
+        record->position[0] = *(float *)(*(char **)(orbit)) +
                                 orbit->segment_dist * FastCos(angle);
-        record->position[2] = *(float *)(*(char **)((char *)orbit) + 8) +
+        record->position[2] = *(float *)(*(char **)(orbit) + 8) +
                                 orbit->segment_dist * FastSin(orbit->path_length);
-        record->position[1] = *(float *)(*(char **)((char *)orbit) + 4);
+        record->position[1] = *(float *)(*(char **)(orbit) + 4);
     }
     return record;
 }
@@ -99,7 +99,7 @@ void two_step_hero_trigger_update(Moby *moby) {
     }
     if (g_two_step_trigger_flag == 0) {
         if (g_map_overlay_flag[0] != 0) {
-            if (FastDecTimer((s16 *)&vars->timer) != 0)
+            if (FastDecTimer(&vars->timer) != 0)
                 subtitle_request_voice_line(0xA27, 0x7E);
         }
     }
@@ -109,9 +109,9 @@ void two_step_hero_trigger_update(Moby *moby) {
     step = vars->substate;
     switch (step) {
     case 0: {
-        u8 *hero = &g_hero.motion;
+        HeroMotion *hero = &g_hero.motion;
         if (IsPointInCuboid(hero, vars->cuboid_index_00) != 0) {
-            if (*(u32 *)(hero + 0x221C) == 15)
+            if (*(u32 *)((u8 *)hero + 0x221C) == 15)
                 vars->substate = state_byte;
         }
         break;
@@ -125,7 +125,7 @@ void two_step_hero_trigger_update(Moby *moby) {
                 g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = step;
                 snd_play_from_global_bank(1, 0, 0);
                 msg_box_show_short_text_id(0x1233, -1);
-                g_two_step_trigger_step[0] = step;
+                g_scene_trigger_flag_l18[0] = step;
             }
         }
         break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@ extern short g_jitter_trail_timers[] MACRO_ADDR;
 extern short g_jitter_trail_alphas[] MACRO_ADDR;
 extern Vec4 g_trail_points[][5];    /* trail points: [trail][point] */
 extern Vec4 D_L00_0023D9E0_1[][5];  /* the same table: the name each point's predecessor is read through */
-extern Vec4 g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 extern float g_jitter_effect_speed __attribute__((sda));
 
 /* Four five-point trails: one whose timer runs out is re-aimed from the object's position with
@@ -36,7 +37,7 @@ void UpdateJitterTrails(unsigned char *object)
             qcopy(g_trail_points[i], &position);
             sign = 1.0f;
             for (j = 1; j < 5; j++) {
-                FastVecSub(&axis, &D_L00_0023D9E0_1[i][j - 1], &g_camera_l00_position);
+                FastVecSub(&axis, &D_L00_0023D9E0_1[i][j - 1], g_camera_l00.pos);
                 angle = math_random_float_range(DEG(10), DEG(45)) * sign;
                 sign = -sign;
                 math_apply_axis_rotation_to_quat(&direction, &direction, &axis, angle);

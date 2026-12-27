@@ -8,23 +8,18 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 
-extern u8 *g_moby_record_base __attribute__((sda));
-extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
-extern u32 g_endako_boss_initial_timer __attribute__((sda));
+extern Moby *g_moby_pool_start_l03 __attribute__((sda));
 extern u8 *part_spawn_spinning_spark_pal(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
 extern void value_set_and_smooth_pal(void *entity, float *target, float f, int a, int b);
 extern float g_particle_fire_blend_scale __attribute__((sda));
-extern f32 g_robot_speed_scale __attribute__((sda));
-extern f32 g_robot_turn_scale __attribute__((sda));
 typedef struct {
     s32 a;
     s32 b;
     f32 c;
     f32 d;
 } ParticleSetup;
-extern u8 *g_entity_id_lists[];
-extern s32 g_game_l03_mode __attribute__((sda));
+extern u8 *g_moby_group_lists_l03[];
 
 /* Sets the entity's two blend channels up, then fires two particles: the engine builds
  * each one from the state's direction, a random count and a colour, and the caller fills
@@ -91,27 +86,24 @@ void part_fire_blend_particles_pal(Moby *moby) {
         value_set_and_smooth_pal(moby, (float *)(&state->joint5_turn), 2.5f, 5, 1);
 }
 
-extern u8 *SpawnSpinningSparkParticle(void *cursor, float f0, float f1, float f2, int z, void *local,
-                         float f3, int v, int t);
-
 /* Same walk as sweeper_bot_mark_stream after seeding two state halfwords. */
 void rivet_bot_mark_stream_pal(Moby *moby) {
     EndakoPathActorVars *state = moby->pvars;
     u8 *id_list;
     u8 *cursor;
-    u8 *record_base;
+    Moby *record_base;
 
     state->was_hit = 1;
     state->look_delay = 0xC8;
     if (moby->group == MOBY_NO_GROUP)
         return;
-    id_list = g_entity_id_lists[moby->group];
+    id_list = g_moby_group_lists_l03[moby->group];
     if (id_list == 0)
         return;
     cursor = id_list;
-    record_base = g_moby_record_base;
+    record_base = g_moby_pool_start_l03;
     for (;;) {
-        Moby *record = record_base + ((*(unsigned short *)cursor & 0x7FFF) << 8);
+        Moby *record = (unsigned char *)&record_base->bsphere[((*(unsigned short *)cursor & 0x7FFF)) * 64];
 
         if ((signed char)record->state >= 0) {
             if (record->oclass == MOBY_CLASS_MEGACORP_RIVET_BOT) {

@@ -16,7 +16,7 @@ typedef struct {
 } ExhaustTail;
 
 /* The integer and FP argument banks retain their independent EE ABI order. */
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 extern float g_exhaust_angle_a __attribute__((sda));
 extern float g_exhaust_angle_b __attribute__((sda));
 extern float g_exhaust_rate_a __attribute__((sda));
@@ -29,7 +29,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
         Vec4 velocity, forward, position, up, side;
     } frame;
     PairedSparkEmitterVars *ctx = obj->pvars;
-    char *first;
+    Particle *first;
     Particle *second;
     Particle *child;
     if ((unsigned char)obj->state == 0) {
@@ -56,23 +56,23 @@ void UpdatePairedSparkEmitter(Moby *obj) {
             first = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (first) {
-                ExhaustTail *tail = (ExhaustTail *)(first + 0x20);
-                *(short *)(first + 0xA) = 20;
-                first[9] = FloatToInt(4.0f) + 112;
+                ExhaustTail *tail = (ExhaustTail *)first->data;
+                first->timer = 20;
+                first->draw_range = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
             second = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (second) {
                 ExhaustTail *tail = (ExhaustTail *)second->data;
                 /* Retail updates the first particle's header again here. */
-                *(short *)(first + 0xA) = 20;
-                first[9] = FloatToInt(4.0f) + 112;
+                first->timer = 20;
+                first->draw_range = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
             child = SpawnSpinningSparkParticle(&frame.position, 0.05f, 1.0f, 0.97f,
                 16, &frame.velocity, 60000.0f, 0xDFFFFFFF, 0);
@@ -85,7 +85,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 child->spin = math_random_int_below(255);
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
             angle = math_random_int_below(16);
             if (math_random_int_below(2)) angle = -angle;
@@ -94,23 +94,23 @@ void UpdatePairedSparkEmitter(Moby *obj) {
             first = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (first) {
-                ExhaustTail *tail = (ExhaustTail *)(first + 0x20);
-                *(short *)(first + 0xA) = 20;
-                first[9] = FloatToInt(4.0f) + 112;
+                ExhaustTail *tail = (ExhaustTail *)first->data;
+                first->timer = 20;
+                first->draw_range = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
             second = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (second) {
                 ExhaustTail *tail = (ExhaustTail *)second->data;
                 /* Retail updates the first particle's header again here. */
-                *(short *)(first + 0xA) = 20;
-                first[9] = FloatToInt(4.0f) + 112;
+                first->timer = 20;
+                first->draw_range = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
             child = SpawnSpinningSparkParticle(&frame.position, 0.05f, 1.0f, 0.97f,
                 16, &frame.velocity, 60000.0f, 0xDFFFFFFF, 0);
@@ -123,7 +123,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 child->spin = math_random_int_below(255);
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
         }
     }
@@ -148,23 +148,23 @@ void UpdatePairedSparkEmitter(Moby *obj) {
             first = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (first) {
-                ExhaustTail *tail = (ExhaustTail *)(first + 0x20);
-                *(short *)(first + 0xA) = 20;
-                first[9] = FloatToInt(4.0f) + 112;
+                ExhaustTail *tail = (ExhaustTail *)first->data;
+                first->timer = 20;
+                first->draw_range = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
             second = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (second) {
                 ExhaustTail *tail = (ExhaustTail *)second->data;
                 /* Retail updates the first particle's header again here. */
-                *(short *)(first + 0xA) = 20;
-                first[9] = FloatToInt(4.0f) + 112;
+                first->timer = 20;
+                first->draw_range = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
             child = SpawnSpinningSparkParticle(&frame.position, 0.05f, 1.0f, 0.97f,
                 16, &frame.velocity, 60000.0f, 0xDFFFFFFF, 0);
@@ -177,7 +177,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 child->spin = math_random_int_below(255);
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
             angle = math_random_int_below(16);
             if (math_random_int_below(2)) angle = -angle;
@@ -186,23 +186,23 @@ void UpdatePairedSparkEmitter(Moby *obj) {
             first = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (first) {
-                ExhaustTail *tail = (ExhaustTail *)(first + 0x20);
-                *(short *)(first + 0xA) = 20;
-                first[9] = FloatToInt(4.0f) + 112;
+                ExhaustTail *tail = (ExhaustTail *)first->data;
+                first->timer = 20;
+                first->draw_range = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
             second = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
             if (second) {
                 ExhaustTail *tail = (ExhaustTail *)second->data;
                 /* Retail updates the first particle's header again here. */
-                *(short *)(first + 0xA) = 20;
-                first[9] = FloatToInt(4.0f) + 112;
+                first->timer = 20;
+                first->draw_range = FloatToInt(4.0f) + 112;
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
             child = SpawnSpinningSparkParticle(&frame.position, 0.05f, 1.0f, 0.97f,
                 16, &frame.velocity, 60000.0f, 0xDFFFFFFF, 0);
@@ -215,7 +215,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
                 child->spin = math_random_int_below(255);
                 tail->mode = 2;
                 tail->alpha = 0xDF;
-                tail->brightness = (unsigned char)first[10];
+                tail->brightness = (unsigned char)*(char *)&first->timer;
             }
         }
     }

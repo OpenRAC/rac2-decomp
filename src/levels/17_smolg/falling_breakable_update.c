@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "pvars/falling_breakable.h"
 #include "structs/moby.h"
@@ -10,9 +11,9 @@
 #include "game/math.h"
 
 extern float g_falling_breakable_rate __attribute__((sda));
-extern int g_aim_hit_result NOT_SDA;
+extern CollisionHit g_collision_hit_l17 NOT_SDA;
 extern unsigned char g_breakable_model_index[];
-extern char *g_breakable_model_table[];
+extern char *g_moby_classes_l17[];
 /* Updates an object that falls to the ground. When it is hit it turns into its next form and
    later disappears. */
 void falling_breakable_update(Moby *moby) {
@@ -25,7 +26,7 @@ void falling_breakable_update(Moby *moby) {
     case 0:
         if (vars->respawn_group != -1) {
             ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-            vars->hit_moby = g_aim_hit_result;
+            vars->hit_moby = g_collision_hit_l17.moby;
             if (ground < moby->position[2]) {
                 vars->fall_speed += g_falling_breakable_rate * PER_SEC_SQ(1);
                 moby->position[2] -= vars->fall_speed;
@@ -40,7 +41,7 @@ void falling_breakable_update(Moby *moby) {
             moby->oclass = 0x921;
             model_index = g_breakable_model_index[0];
             moby->class_slot = model_index;
-            moby->pclass = g_breakable_model_table[moby->class_slot];
+            moby->pclass = g_moby_classes_l17[moby->class_slot];
             moby->collision = moby->pclass->collision;
             anim_start_immediate(moby, 0, 0);
             moby->state = 2;

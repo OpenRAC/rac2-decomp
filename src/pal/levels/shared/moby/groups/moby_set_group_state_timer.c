@@ -2,12 +2,12 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-extern char *g_moby_l02_pool __attribute__((sda));
-extern char *g_entity_group_lists[];
-extern int g_group_max_index __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
+extern char *g_moby_group_lists_l02[];
+extern int g_moby_group_count_l02 __attribute__((sda));
 typedef int L02Word;
-extern L02Word g_group_max_index __attribute__((sda));
-extern int g_group_max_index __attribute__((sda));
+extern L02Word g_moby_group_count_l02 __attribute__((sda));
+extern int g_moby_group_count_l02 __attribute__((sda));
 
 /* Sets every entity of the object's group to state 1 with a 0xB4 timer. */
 void moby_set_group_state_timer_pal(unsigned char *owner) {
@@ -16,22 +16,22 @@ void moby_set_group_state_timer_pal(unsigned char *owner) {
 
     if (owner[0x21] == 0xFF)
         return;
-    q = (unsigned short *)g_entity_group_lists[owner[0x21]];
-    while (owner[0x21] != 0xFF && owner[0x21] <= g_group_max_index && q != 0 &&
-           ((q != 0 && (short)q[-1] >= 0) || q == (unsigned short *)g_entity_group_lists[owner[0x21]])) {
+    q = (unsigned short *)g_moby_group_lists_l02[owner[0x21]];
+    while (owner[0x21] != 0xFF && owner[0x21] <= g_moby_group_count_l02 && q != 0 &&
+           ((q != 0 && (short)q[-1] >= 0) || q == (unsigned short *)g_moby_group_lists_l02[owner[0x21]])) {
         char *o;
 
-        e = g_moby_l02_pool + ((*q & 0x7FFF) << 8);
+        e = &g_moby_pool_start_l02[*q & 0x7FFF];
         if (e == 0)
             break;
-        o = *(char **)(&e->pvars);
+        o = e->pvars;
         *(unsigned short *)(o + 0x382) = 1;
         *(unsigned short *)(o + 0x386) = 0x96;
         q++;
     }
 }
 
-extern int g_tether_lock_active __attribute__((sda));
+extern int g_spherical_world_l02 __attribute__((sda));
 
 /* Runs the kind's entry hook: the first when the level flag is set, the second when the third
    argument is clear, the third with the object's own angle otherwise. */
@@ -39,7 +39,7 @@ int moby_run_entry_hook_by_mode_pal(Moby *a0, char *a1, int a2) {
     char *p = a0->pvars;
     int result;
 
-    if (g_tether_lock_active)
+    if (g_spherical_world_l02)
         result = moby_aim_at_target_offset(a0, a1);
     else if (a2 == 0)
         result = moby_l01_turn_toward_target(a0, a1);

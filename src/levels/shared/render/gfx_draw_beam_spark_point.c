@@ -17,7 +17,7 @@ typedef struct GfxDraw7Vars {
 
 extern void ref_L02_00422D68_00(char *);
 extern void gfx_draw_spark_streak(u8 *,void *);
-extern CameraSystem g_camera_l02_state __attribute__((nosda));
+extern CameraSystem g_camera_l02 __attribute__((nosda));
 extern u32 g_beam_spark_color __attribute__((sda));
 extern u32 g_spark_streak_inner_color __attribute__((sda));
 
@@ -38,7 +38,7 @@ void gfx_draw_beam_spark_point(Moby *object)
     position[1]+=math_random_float_range(-0.1f,0.1f)*state->unk_60;
     position[2]+=math_random_float_range(-0.1f,0.1f)*state->unk_60;
     packet.tex0=GetEffectTextureDescriptor(11);
-    packet.tex1=0xFF9000000260ULL;
+    packet.tex1=GS_TEX1_SMOOTH;
     packet.clamp=0;
     packet.alpha=0x8000000040ULL | ((u64)(rand()%2+1)<<2);
     alpha=math_random_int_range(64,127);
@@ -47,8 +47,8 @@ void gfx_draw_beam_spark_point(Moby *object)
     color+=alpha<<24;
     packet.colors[3]=color; packet.colors[2]=color; packet.colors[1]=color; packet.colors[0]=color;
     rotation[3]=0;
-    rotation[2]=fast_arc_tan(g_camera_l02_state.pos[0]-position[0],g_camera_l02_state.pos[1]-position[1]);
-    rotation[1]=-fast_arc_tan(vec_distance_xy(position,g_camera_l02_state.pos),g_camera_l02_state.pos[2]-position[2]);
+    rotation[2]=fast_arc_tan(g_camera_l02.pos[0]-position[0],g_camera_l02.pos[1]-position[1]);
+    rotation[1]=-fast_arc_tan(vec_distance_xy(position,g_camera_l02.pos),g_camera_l02.pos[2]-position[2]);
     rotation[0]=math_random_angle();
     euler_to_matrix(transform,rotation);
     transform[12]=position[0];transform[13]=position[1];transform[14]=position[2];transform[15]=1;

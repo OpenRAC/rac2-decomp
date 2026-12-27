@@ -1,4 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/moby_blocks.h"
+#include "structs/cuboid.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -8,7 +12,7 @@
 #include "game/particles.h"
 
 extern void DeleteMoby(void *object);
-extern void *moby_get_target_info(struct Moby *moby);
+extern TargetInfo *moby_get_target_info(struct Moby *moby);
 /* yeedil_boss_explode_death_pal, the PAL copy of yeedil_boss_explode_death: the same C, where the acceleration factor
  * 1/60 becomes 0.02, the two lifetimes c and d are scaled to 50 Hz and 60 becomes 50.
  * Built with -frac2-sticky-volatile-refs: qzero_nc's volatile asm keeps the delay-slot search of
@@ -17,19 +21,17 @@ extern void *moby_get_target_info(struct Moby *moby);
  * float argument fourth: the bank-preserving typed interleaving AGENTS.md permits (integer bank
  * a0-t0 and $f12 unchanged). With the float last both calls schedule the $f12 move into the jal slot;
  * computing the arguments into locals first changes nothing (v3767). */
-#include "structs/moby.h"
 #include "structs/hero.h"
-#include "structs/vector.h"
 #include "pvars/yeedil_boss.h"
 
-extern unsigned short **g_yeedil_death_lists __attribute__((section(".sdata")));
-extern unsigned short *g_group_l20_id_lists[] __attribute__((nosda));
-extern char *g_part_info_table __attribute__((section(".sdata")));
-extern char *g_group_l20_member_table __attribute__((section(".sdata")));
-extern char *g_linked_moby_table __attribute__((section(".sdata")));
-extern char *g_moby_l20_list_end __attribute__((section(".sdata")));
-extern char g_effect_color_table[] __attribute__((section(".sdata")));
-extern int g_group_count __attribute__((sda));
+extern unsigned short **g_instance_groups_l20 __attribute__((section(".sdata")));
+extern unsigned short *g_moby_group_lists_l20[] __attribute__((nosda));
+extern char *g_tie_table_l20 __attribute__((section(".sdata")));
+extern Moby *g_moby_pool_start_l20 __attribute__((section(".sdata")));
+extern Cuboid *g_cuboids_l20 __attribute__((section(".sdata")));
+extern char *g_moby_pool_end_l20 __attribute__((section(".sdata")));
+extern Vec4 g_zero_vector_l20 __attribute__((section(".sdata")));
+extern int g_moby_group_count_l20 __attribute__((sda));
 extern int g_yeedil_death_blast_count __attribute__((sda));
 extern int g_yeedil_death_color_table[] MACRO_ADDR;
 extern int g_yeedil_death_color_table_gp SDATA(D_L20_001B2210);
@@ -41,24 +43,10 @@ extern float g_yeedil_death_accel_range[] MACRO_ADDR;
 extern float g_yeedil_death_accel_range_gp[] SDATA(D_L20_001B2240);
 extern int g_yeedil_death_trail_count __attribute__((sda));
 extern float g_yeedil_death_accel_range_b[] MACRO_ADDR;
-extern float g_yeedil_death_accel_range_b_gp SDATA(D_L20_001B2250);
-extern float g_level_shared_float __attribute__((sda));
+extern float g_death_height_l20 __attribute__((sda));
 
 extern void moby_queue_hit(char *object, int kind, int bits, float strength, void *position, void *vector);
 extern char *debris_l20_spawn_piece_pal(char *, char *, char *, char *);
-
-
-typedef struct {
-    char pad0[0x21C];
-    int damage_group_0; /* 0x21C */
-    char pad220[4];
-    int groups[3]; /* 0x224 */
-    int matrix_index; /* 0x230 */
-    char pad234[8];
-    int damage_group_1; /* 0x23C */
-    char pad240[0x1618];
-    int group_index; /* 0x1858 */
-} State;
 
 /* Runs the big enemy death. It stops its sounds, removes nearby leftovers, damages everything in its two groups and bursts out sparks and debris. (PAL: 50 Hz timings) */
 void yeedil_boss_explode_death_pal(Moby *self) {
@@ -78,11 +66,11 @@ void yeedil_boss_explode_death_pal(Moby *self) {
 
     PlayMobySound(17, 0, self);
     {
-        unsigned short *list = g_yeedil_death_lists[s->groups[s->group_index_1858]];
+        unsigned short *list = g_instance_groups_l20[s->groups[s->group_index_1858]];
 
         if (list != 0) {
             do {
-                char *info = g_part_info_table + ((*list & 0x7FFF) << 5);
+                char *info = g_tie_table_l20 + ((*list & 0x7FFF) << 5);
 
                 if (info == 0) {
                     break;
@@ -92,13 +80,13 @@ void yeedil_boss_explode_death_pal(Moby *self) {
                 if (list == 0) {
                     break;
                 }
-            } while (*(short *)(list - 1) >= 0 || list == g_yeedil_death_lists[s->groups[s->group_index_1858]]);
+            } while (*(short *)(list - 1) >= 0 || list == g_instance_groups_l20[s->groups[s->group_index_1858]]);
         }
     }
     s->group_index_1858++;
     self_pos = self->position;
-    obj = g_group_l20_member_table;
-    if (obj <= g_moby_l20_list_end && (unsigned char)obj[0x20] != 255) {
+    obj = g_moby_pool_start_l20;
+    if (obj <= g_moby_pool_end_l20 && (unsigned char)obj[0x20] != 255) {
         char *bound;
 
         for (;;) {
@@ -107,16 +95,16 @@ void yeedil_boss_explode_death_pal(Moby *self) {
             if ((unsigned short)(type - 0x1233) >= 2 && (short)type != 0x1231) {
                 if ((short)type != 0x1232) {
                     if ((short)type != 0x1357) {
-                        bound = g_moby_l20_list_end;
+                        bound = g_moby_pool_end_l20;
                         goto next_object;
                     }
                 }
             }
             if (!(math_fabs(self->position[2] - *(float *)((u8 *)obj + 0x18)) < 10.0f)) {
-                bound = g_moby_l20_list_end;
+                bound = g_moby_pool_end_l20;
             } else {
                 DeleteMoby(obj);
-                bound = g_moby_l20_list_end;
+                bound = g_moby_pool_end_l20;
             }
         next_object:
             obj += 256;
@@ -134,25 +122,25 @@ objects_done:
         unsigned short *list;
         float damage = 0.0f;
 
-        for (list = g_group_l20_id_lists[s->group_21C];
-             (s->group_21C & 0xFF) != 0xFF && s->group_21C <= g_group_count && list != 0 &&
-             ((list != 0 && (short)list[-1] >= 0) || list == g_group_l20_id_lists[s->group_21C]);
+        for (list = g_moby_group_lists_l20[s->group_21C];
+             (s->group_21C & 0xFF) != 0xFF && s->group_21C <= g_moby_group_count_l20 && list != 0 &&
+             ((list != 0 && (short)list[-1] >= 0) || list == g_moby_group_lists_l20[s->group_21C]);
              list++) {
-            char *member = g_group_l20_member_table + ((*list & 0x7FFF) << 8);
+            Moby *member = &g_moby_pool_start_l20[*list & 0x7FFF];
 
             if (member == 0) {
                 break;
             }
-            if ((*(unsigned short *)(member + 0x34) ^ 1) & 1) {
+            if ((member->flags ^ 1) & 1) {
                 if (damage == 0.0f) {
-                    char *info = moby_get_target_info(member);
+                    TargetInfo *info = moby_get_target_info(member);
 
                     if (info == 0) {
                         continue;
                     }
-                    damage = (float)*(short *)(info + 4) * 0.25f;
+                    damage = (float)info->max_health * 0.25f;
                 }
-                moby_queue_hit(member, (int)g_hero.moby, 0x10000, damage, member + 0x10, g_effect_color_table);
+                moby_queue_hit(member, (int)g_hero.moby, 0x10000, damage, member->position, &g_zero_vector_l20);
             }
         }
     }
@@ -160,31 +148,31 @@ objects_done:
         unsigned short *list;
         float damage = 0.0f;
 
-        for (list = g_group_l20_id_lists[s->group_23C];
-             (s->group_23C & 0xFF) != 0xFF && s->group_23C <= g_group_count && list != 0 &&
-             ((list != 0 && (short)list[-1] >= 0) || list == g_group_l20_id_lists[s->group_23C]);
+        for (list = g_moby_group_lists_l20[s->group_23C];
+             (s->group_23C & 0xFF) != 0xFF && s->group_23C <= g_moby_group_count_l20 && list != 0 &&
+             ((list != 0 && (short)list[-1] >= 0) || list == g_moby_group_lists_l20[s->group_23C]);
              list++) {
-            char *member = g_group_l20_member_table + ((*list & 0x7FFF) << 8);
+            Moby *member = &g_moby_pool_start_l20[*list & 0x7FFF];
 
             if (member == 0) {
                 break;
             }
-            if ((*(unsigned short *)(member + 0x34) ^ 1) & 1) {
+            if ((member->flags ^ 1) & 1) {
                 if (damage == 0.0f) {
-                    char *info = moby_get_target_info(member);
+                    TargetInfo *info = moby_get_target_info(member);
 
                     if (info == 0) {
                         continue;
                     }
-                    damage = (float)*(short *)(info + 4) * 0.25f;
+                    damage = (float)info->max_health * 0.25f;
                 }
-                moby_queue_hit(member, (int)g_hero.moby, 0x10000, damage, member + 0x10, g_effect_color_table);
+                moby_queue_hit(member, (int)g_hero.moby, 0x10000, damage, member->position, &g_zero_vector_l20);
             }
         }
     }
     sample = coll_probe_ground_height_below(self_pos, 0, 0.5f) - 2.0f;
     height = self->position[2] - 0.5f;
-    g_level_shared_float = sample;
+    g_death_height_l20 = sample;
     {
         int i;
 
@@ -192,7 +180,7 @@ objects_done:
             vec_store_helper(&pos);
             pos.f[0] = math_random_float_range(-1.0f, 1.0f);
             pos.f[1] = math_random_float_range(-1.0f, 1.0f);
-            transform_vector(&pos, &pos, g_linked_moby_table + s->path_index * 128);
+            transform_vector(&pos, &pos, &g_cuboids_l20[s->path_index]);
             pos.f[2] = height + math_random_float_range(-0.5f, 0.5f);
             sample = math_random_float_range(0.0f, 1.0f);
             color_start = FastTweenColor(g_yeedil_death_color_table_gp, g_yeedil_death_color_table[1], sample);
@@ -216,7 +204,7 @@ objects_done:
             vec_store_helper(&pos);
             pos.f[0] = math_random_float_range(-1.0f, 1.0f);
             pos.f[1] = math_random_float_range(-1.0f, 1.0f);
-            transform_vector(&pos, &pos, g_linked_moby_table + s->path_index * 128);
+            transform_vector(&pos, &pos, &g_cuboids_l20[s->path_index]);
             pos.f[2] = height + math_random_float_range(-0.5f, 0.5f);
             qzero_nc(&vel);
             vel.f[2] = math_random_angle();

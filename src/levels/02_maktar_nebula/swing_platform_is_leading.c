@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,9 +11,9 @@
    state's +0x3C float follows the 16-byte clear at once, as retail has it. */
 
 
-extern u16 *g_entity_group_lists[];
+extern u16 *g_moby_group_lists_l02[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
-extern int g_group_max_index __attribute__((sda));
+extern int g_moby_group_count_l02 __attribute__((sda));
 
 
 /* Checks that no other waiting platform of the group sits farther along its
@@ -37,14 +38,14 @@ int swing_platform_is_leading(Moby *actor) {
     FastVecSub(offset, state->unk_30, actor->position);
     matrix_mul_vec3(offset, offset, inverse);
     limit = math_fabs(offset[1]);
-    for (listEntry = g_entity_group_lists[actor->group];
-         actor->group != MOBY_NO_GROUP && actor->group <= g_group_max_index && listEntry != 0 &&
-         ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_entity_group_lists[actor->group]);
+    for (listEntry = g_moby_group_lists_l02[actor->group];
+         actor->group != MOBY_NO_GROUP && actor->group <= g_moby_group_count_l02 && listEntry != 0 &&
+         ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_moby_group_lists_l02[actor->group]);
          listEntry++) {
         entity = D_L02_001B359C_1[0] + ((*listEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity != (u8 *)actor && entity->oclass == 0xAB0 /* moby class 2736 */ && entity->state == 3) {
+        if (entity != (u8 *)actor && entity->oclass == MOBY_CLASS_SWING_PLATFORM && entity->state == 3) {
             FastVecSub(otherOffset, (float *)(entity->pvars + 0x30), entity->position);
             matrix_mul_vec3(otherOffset, otherOffset, inverse);
             if (limit < math_fabs(otherOffset[1]))

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/hit_info.h"
@@ -19,10 +20,10 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 extern void tracked_moby_set_state(int use_first_state, int slot_value);
 
 typedef struct { VecQuad beam; HitInfo request; VecQuad closest; } LaserWorkspace;
-extern char *g_aim_target_moby;
-extern char *g_sweeping_laser_target_a MACRO_ADDR;
+extern CollisionHit g_collision_hit_l16;
+extern char *g_hud_timer_a_state_l16 MACRO_ADDR;
 extern char *g_sweeping_laser_target_b MACRO_ADDR;
-extern ParticleTemplate g_particle_template MACRO_ADDR;
+extern Vec4 g_zero_vector_l16 MACRO_ADDR;
 extern void DrawBeamQuads(void *);
 extern void make_hit_descriptor(char *, int, int, ParticleTemplate *, float);
 /* Swings a laser beam between two points, plays its sound, and hurts whatever the beam touches. */
@@ -49,41 +50,41 @@ void sweeping_laser_update(Moby *object)
         break;
     case 1:
         sound4=VOICE_ROW(state->sound);
-        if(((char *)sound4->voice.moby)!=object || sound4->voice.state==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
+        if((sound4->voice.moby)!=object || sound4->voice.state==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
         vec_spring_to_target(object->position,state->target,&state->velocity,PER_SEC_SQ(4),PER_SEC_SQ(8),PER_SEC(4));
         if(vec_distance_xy(object->position,state->target)<PER_SEC(2)) moby_set_state((unsigned char *)object,2,-1);
         break;
     case 2:
         sound2=VOICE_ROW(state->sound);
-        if(((char *)sound2->voice.moby)!=object || sound2->voice.state==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
+        if((sound2->voice.moby)!=object || sound2->voice.state==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
         vec_spring_to_target(object->position,state,&state->velocity,PER_SEC_SQ(4),PER_SEC_SQ(8),PER_SEC(4));
         if(vec_distance_xy(object->position,state)<PER_SEC(2)) moby_set_state((unsigned char *)object,1,-1);
         break;
     }
     gfx_add_draw_callback_first(DrawBeamQuads,object);
-    make_hit_descriptor((char *)&local.request, (int)object, 1, &g_particle_template, 4.0f);
+    make_hit_descriptor((char *)&local.request, (int)object, 1, (ParticleTemplate *)&g_zero_vector_l16, 4.0f);
     local.request.source_class=(u16)object->oclass;
     ((float *)&local.beam)[0]=FastCos(object->rot[2])*25.0f;
     ((float *)&local.beam)[1]=FastSin(object->rot[2])*25.0f;
     ((float *)&local.beam)[2]=0.0f;
     FastVecAdd(((float *)&local.beam),object->position,((float *)&local.beam));
-    if(CollLine(object->position,((float *)&local.beam),0,object,&local.request)!=0 && g_aim_target_moby==g_hero.moby) {
+    if(CollLine(object->position,((float *)&local.beam),0,object,&local.request)!=0 && (char *)g_collision_hit_l16.moby==g_hero.moby) {
         handle=state->handle;
         if(handle!=-1) {
             sound=VOICE_ROW(handle);
-            if(((char *)sound->voice.moby)==object && sound->voice.state!=VOICE_FREE) goto sound_ready;
+            if((sound->voice.moby)==object && sound->voice.state!=VOICE_FREE) goto sound_ready;
         }
         state->handle=snd_play_from_class_bank(1,0,object,0x113a);
     }
 sound_ready:
-    target=g_sweeping_laser_target_a;
+    target=g_hud_timer_a_state_l16;
     if(target==0) target=g_sweeping_laser_target_b;
     if(target!=0) {
         math_closest_point_on_segment(&local.closest,object->position,((float *)&local.beam),target->position);
         if(vec_distance_xy(&local.closest,target->position)<0.15f) {
             if(target->oclass==MOBY_CLASS_SPIDER_BOT) {
                 if(target->state!=5) tracked_moby_set_state(1,2);
-            } else if(target->state!=5) global_object_start((char *)1,2);
+            } else if(target->state!=5) global_object_start(1,2);
         }
     }
 }

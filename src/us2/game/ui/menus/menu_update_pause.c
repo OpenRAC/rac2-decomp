@@ -49,7 +49,7 @@ typedef struct {
 #define COUNT_MAX 32000 /* where update_count stops */
 
 extern int g_save_menu_flags __attribute__((sda));
-extern int g_load_progress_counter __attribute__((sda));
+extern int g_level_loop_count __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
 extern void process_unlock_code_input_us2(void);
 extern void menu_enter_pause_mode_two(void);
@@ -74,7 +74,7 @@ void menu_update_pause_us2(void)
         g_menu_system.card_idle_frames = 0;
     }
     process_unlock_code_input_us2();
-    if ((g_save_menu_flags & 1) && (g_menu_system.state == MENU_IS_OPEN) && (g_load_progress_counter >= 8)) {
+    if ((g_save_menu_flags & 1) && (g_menu_system.state == MENU_IS_OPEN) && (g_level_loop_count >= 8)) {
         if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0)) {
             return;
         }

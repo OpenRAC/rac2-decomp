@@ -16,14 +16,14 @@ extern int arena_get_challenge_name_text(int), arena_get_challenge_save_index(in
 extern int sprintf(char *,char *,...);
 extern int language_at_least_two_us2(void);
 extern unsigned char g_language MACRO_ADDR;
-extern float g_hud_label_scale;
+extern float g_hud_scale_l02;
 extern int g_arena_panel_box_y;
 extern int g_arena_panel_window_left;
 extern int g_arena_panel_window_top;
 extern char g_str_arena_panel_format[], g_str_arena_value_format[];
 extern unsigned char g_game_flag_table[], g_item_slot_to_record[];
 extern int *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
-extern WeaponRow g_weapon_l02_table[];
+extern WeaponRow g_weapon_table_l02[];
 extern int g_arena_panel_title_color __attribute__((sda));
 extern int g_arena_panel_window_height __attribute__((sda));
 extern int g_arena_panel_box_height __attribute__((sda));
@@ -93,9 +93,9 @@ void arena_draw_menu_panel_us2(Moby *object) {
     arena_draw_menu_help_prompts(object,1);
     state=object->pvars;
     text=((char *)GetLocalizedString(arena_get_challenge_name_text(SEL)));
-    bx=hud_coord((float)g_arena_panel_box_x, g_hud_label_scale, 0.5f);
-    by=hud_coord((float)g_arena_panel_box_y, g_hud_label_scale, 0.5f);
-    bh=hud_coord((float)g_arena_panel_box_height, g_hud_label_scale, 0.5f);
+    bx=hud_coord((float)g_arena_panel_box_x, g_hud_scale_l02, 0.5f);
+    by=hud_coord((float)g_arena_panel_box_y, g_hud_scale_l02, 0.5f);
+    bh=hud_coord((float)g_arena_panel_box_height, g_hud_scale_l02, 0.5f);
     FontSetWindow(box,bx,by,g_arena_panel_window_left,g_arena_panel_window_top,g_arena_panel_window_height,bh,g_arena_panel_window_flags,3);
     if(language_at_least_two_us2()) { c1=g_arena_panel_title_color; text_draw_window_small(box,c1,text,strlen(text)); }
     else { c1=g_arena_panel_title_color; text_draw_window_large(box,c1,text,strlen(text)); }
@@ -104,24 +104,24 @@ void arena_draw_menu_panel_us2(Moby *object) {
             text=((char *)GetLocalizedString(0x2dda)); unit=((char *)GetLocalizedString(0x2df4)); value=moby_compute_scaled_entry_value(SEL);
             if(value<10000) { sprintf(buffer,g_str_arena_panel_format,text,(u64)value,unit); str=buffer; }
             else { sprintf(buffer,g_str_arena_value_format,text,(u64)value); str=buffer; }
-            y2=hud_coord((float)g_arena_panel_line_y, g_hud_label_scale, 0.5f); c2=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,y2,c2,str,strlen(str));
+            y2=hud_coord((float)g_arena_panel_line_y, g_hud_scale_l02, 0.5f); c2=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,y2,c2,str,strlen(str));
         }
     }
     if(g_game_flag_table[arena_get_challenge_save_index(SEL)]) {
         text=((char *)GetLocalizedString(0x2dd4));
         sprintf(buffer,g_str_arena_value_format,text,g_game_flag_table[arena_get_challenge_save_index(SEL)]); str=buffer;
-        y3=(int)((float)g_arena_panel_value_y * g_hud_label_scale + 0.5f); do { c3=g_arena_panel_value_color; } while(0); text_draw_medium(g_arena_panel_value_x,y3,c3,str,strlen(str));
+        y3=(int)((float)g_arena_panel_value_y * g_hud_scale_l02 + 0.5f); do { c3=g_arena_panel_value_color; } while(0); text_draw_medium(g_arena_panel_value_x,y3,c3,str,strlen(str));
     }
-    if(SEL!=0) { text=((char *)GetLocalizedString(0x2dd6)); h=0.5f; y4=hud_coord((float)g_arena_panel_hint_y, g_hud_label_scale, h); c4=g_arena_panel_hint_color; text_draw_small(g_arena_panel_hint_x,y4,c4,text,strlen(text)); }
+    if(SEL!=0) { text=((char *)GetLocalizedString(0x2dd6)); h=0.5f; y4=hud_coord((float)g_arena_panel_hint_y, g_hud_scale_l02, h); c4=g_arena_panel_hint_color; text_draw_small(g_arena_panel_hint_x,y4,c4,text,strlen(text)); }
     for(i=SEL+1;i<14;i++) {
         if(!g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i][2])]) continue;
         if(i>=12 && !flag_is_byte_set()) continue;
-        if(i==7 && !(&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
-        if(i==8 && !(&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;
-        text=((char *)GetLocalizedString(0x2dd7)); x5=&g_arena_panel_note_x[g_language]; h=0.5f; y5=hud_coord((float)g_arena_panel_note_y, g_hud_label_scale, h); c5=g_arena_panel_note_color; text_draw_small(*x5,y5,c5,text,strlen(text)); break;
+        if(i==7 && !(&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
+        if(i==8 && !(&g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;
+        text=((char *)GetLocalizedString(0x2dd7)); x5=&g_arena_panel_note_x[g_language]; h=0.5f; y5=hud_coord((float)g_arena_panel_note_y, g_hud_scale_l02, h); c5=g_arena_panel_note_color; text_draw_small(*x5,y5,c5,text,strlen(text)); break;
     }
     half=0.5f;
-    text=((char *)GetLocalizedString(0x2dd5)); y6=hud_coord((float)g_arena_panel_label_y, g_hud_label_scale, half); c6=g_arena_panel_label_color; text_draw_small(g_arena_panel_label_x,y6,c6,text,strlen(text));
-    text=((char *)GetLocalizedString(0x2dd8)); x7=&g_arena_panel_footer_x[g_language]; y7=label_y(x7, (float)g_arena_panel_footer_y, g_hud_label_scale, half, 1); c7=g_arena_panel_footer_color; text_draw_small(*x7,y7,c7,text,strlen(text));
-    text=((char *)GetLocalizedString(0x2dd9)); x8=&g_arena_panel_extra_x[g_language]; y8=hud_coord((float)g_arena_panel_extra_y, g_hud_label_scale, half); c8=g_arena_panel_extra_color; text_draw_small(*x8,y8,c8,text,strlen(text));
+    text=((char *)GetLocalizedString(0x2dd5)); y6=hud_coord((float)g_arena_panel_label_y, g_hud_scale_l02, half); c6=g_arena_panel_label_color; text_draw_small(g_arena_panel_label_x,y6,c6,text,strlen(text));
+    text=((char *)GetLocalizedString(0x2dd8)); x7=&g_arena_panel_footer_x[g_language]; y7=label_y(x7, (float)g_arena_panel_footer_y, g_hud_scale_l02, half, 1); c7=g_arena_panel_footer_color; text_draw_small(*x7,y7,c7,text,strlen(text));
+    text=((char *)GetLocalizedString(0x2dd9)); x8=&g_arena_panel_extra_x[g_language]; y8=hud_coord((float)g_arena_panel_extra_y, g_hud_scale_l02, half); c8=g_arena_panel_extra_color; text_draw_small(*x8,y8,c8,text,strlen(text));
 }

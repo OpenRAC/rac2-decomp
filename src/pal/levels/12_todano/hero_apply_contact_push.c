@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -11,8 +12,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-extern Impact g_impact_l12_queue[];
-extern s32 g_hero_l12_control_mode __attribute__((sda));
+extern Impact g_impact_queue_l12[];
+extern s32 g_current_game_mode_l12 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern float fade_reduce_value_pal(float);
@@ -37,7 +38,7 @@ s32 hero_l12_apply_contact_push_pal(s32 apply_push) {
     if (g_hero.invulnerable_frames != 0) {
         return 0;
     }
-    if (g_hero_l12_control_mode != 0) {
+    if (g_current_game_mode_l12 != 0) {
         return 0;
     }
     g_hero.damage_source_moby = 0;
@@ -45,7 +46,7 @@ s32 hero_l12_apply_contact_push_pal(s32 apply_push) {
     if (moby->hit_slot == MOBY_NO_HIT) {
         return 0;
     }
-    entry = &g_impact_l12_queue[moby->hit_slot];
+    entry = &g_impact_queue_l12[moby->hit_slot];
     if (entry->target != moby) {
         return 0;
     }
@@ -81,7 +82,7 @@ s32 hero_l12_apply_contact_push_pal(s32 apply_push) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         hit_moby = g_hero.damage_source_moby;
-        if (hit_moby != 0 && (hit_moby->oclass == 0x4EB || hit_moby->oclass == 0x558)) {
+        if (hit_moby != 0 && (hit_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || hit_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             hero_l12_set_move_state_pal(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }

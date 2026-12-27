@@ -1,5 +1,6 @@
 /* lightning_strands_update_pal, the PAL copy of lightning_strands_update: the same C, where scale g_strand_periods[g]. */
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -8,21 +9,8 @@
 #include "game/math.h"
 #include "globals/setting_slot_entry.h"
 
-typedef struct {
-    float amount;
-    float scale;
-    int kind;
-    float multiplier;
-} SettingRow;
-
-typedef struct { SettingRow rows[238]; } SettingsBank;
-
-extern SettingSlotEntry g_setting_slot_table[30];
-extern SettingsBank g_shot_settings_bank;
-
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
     /* camera position */
     /* collision hit point */
 /* Spawns a projectile (moby 0xED7) from owner at position, aimed at target or along the view. */

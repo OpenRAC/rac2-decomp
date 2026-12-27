@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pvars/carried_marker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,8 +15,8 @@ extern float g_carried_marker_override_x __attribute__((sda));
 extern float g_carried_marker_override_x_alt __attribute__((sda));
 extern float g_carried_marker_override_w __attribute__((sda));
 extern float g_carried_marker_override_z __attribute__((sda));
-extern int g_carried_marker_state;
-extern char g_hero_origin_vec[];
+extern int g_occl_fallback_mode_l19;
+extern CameraSystem g_camera_l19;
 
 
 /* Per-frame update of the carried-object marker: arms it, tracks markerOffset linked flag, and while the hero is in state 0x31 places and sizes the marker from the grabbed object's bounds. */
@@ -34,10 +35,10 @@ void carried_marker_update(Moby *obj) {
         return;
     case 1:
         if (vars->cuboid_index != -1) {
-            if (IsPointInCuboid(g_hero_origin_vec, vars->cuboid_index) != 0) {
-                g_carried_marker_state = 2;
-            } else if (g_carried_marker_state == 2) {
-                g_carried_marker_state = 0;
+            if (IsPointInCuboid((char *)g_camera_l19.pos, vars->cuboid_index) != 0) {
+                g_occl_fallback_mode_l19 = 2;
+            } else if (g_occl_fallback_mode_l19 == 2) {
+                g_occl_fallback_mode_l19 = 0;
             }
         }
         break;
@@ -63,7 +64,7 @@ void carried_marker_update(Moby *obj) {
             FLD(g_carried_marker_cam_slot, float, 8) = g_carried_marker_override_z;
         }
         FLD(g_carried_marker_cam_slot, u8, 0x1F) = 1;
-        FastVecSub(g_carried_marker_cam_slot + 0x20, marker_pos, g_hero_origin_vec);
+        FastVecSub(g_carried_marker_cam_slot + 0x20, marker_pos, g_camera_l19.pos);
         return;
     }
     if (g_carried_marker_cam_slot != 0) {

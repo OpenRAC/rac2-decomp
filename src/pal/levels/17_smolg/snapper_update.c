@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "pvars/snapper.h"
@@ -17,7 +20,6 @@
  * become literals or (x * 5 + 2) / 6, rates per frame are multiplied by 6/5. It has a unit of its
  * own for the template's two flags (config/cflags.txt). The scaled limit at vars + 0x738 no longer
  * lets the jump thread past the second test, so the template's goto is gone here. */
-typedef union { u8 b[0x2000]; s8 c[0x2000]; s16 h[0x1000]; u16 uh[0x1000]; s32 i[0x800]; u32 u[0x800]; f32 f[0x800]; void *p[0x800]; } UView;
 extern void STUB_printf(const char *, ...);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -33,12 +35,12 @@ extern void grulch_release_slot(u8 *);
 extern int grulch_pick_random_path_point(u8 *);
 extern int grulch_is_target_reachable(u8 *);
 extern void snapper_init_state_check_hits_pal(void);
-extern u8 *g_moby_l17_pool[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l17[] __attribute__((sda));
 extern int g_snapper_joint_index[] __attribute__((sda));
-extern u8 *g_group_l17_member_table[];
-extern u8 *g_path_l17_table[];
-extern Vec4 g_tether_origin_pos;
-extern Vec4 g_aim_origin_vec;
+extern u8 *g_moby_group_lists_l17[];
+extern LevelPath *g_paths_l17[];
+extern CameraSystem g_camera_l17;
+extern CollisionHit g_collision_hit_l17;
 extern char g_str_snapper_debug_a[], g_str_snapper_state_change[], g_str_snapper_debug_b[], g_str_snapper_debug_c[];
 extern float g_snapper_min_value __attribute__((sda));
 extern float g_snapper_chase_distance __attribute__((sda));
@@ -66,13 +68,13 @@ extern float g_snapper_hit_radius __attribute__((sda));
 /* Updates the two-headed Smolgian snapper (PAL: 50 Hz timings): it sets itself up, walks along its path, chases the player, bites when close, and is removed if it falls out of the level. */
 void snapper_update_pal(Moby *self) {
     HitInfo hit_info;
-    SnapperVars *vars = ((u8 *)self->pvars);
+    SnapperVars *vars = (self->pvars);
     float dist, ang, anim_progress, anim_speed, attack_progress, chase_scale, bite_progress, turn_angle, height, idle_progress;
     Vec4 target_point, probe_point, probe_end;
     float path_cost;
     int attached_index, damage_type, hit_flags, point_index;
     int leader_index, attached_index2;
-    u8 *leader;
+    Moby *leader;
     int attempts, move_flags, near_ground, move_flags13;
     float fallback_distance;
     Moby *moby_pool;
@@ -82,24 +84,24 @@ void snapper_update_pal(Moby *self) {
     ang = fast_arc_tan(vars->aim.position[0] - self->position[0], vars->aim.position[1] - self->position[1]);
     attached_index = vars->platform_index;
     if (attached_index != -1) {
-        if (((Moby *)g_moby_l17_pool[0])[attached_index].oclass != 0x929) {
+        if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[attached_index].oclass != 0x929) {
             STUB_printf(g_str_snapper_debug_a);
         } else {
-            platform_set_path_index((u8 *)&((Moby *)g_moby_l17_pool[0])[attached_index], self);
+            platform_set_path_index((u8 *)&((Moby *)(u8 *)g_moby_pool_start_l17[0])[attached_index], self);
         }
     }
     switch (self->behavior) {
     case 5:
-        moby_transform_point_and_rotation_by_parent(self, g_moby_l17_pool[0] + (vars->platform_index << 8), self->position, self->rot, self->position, self->rot);
+        moby_transform_point_and_rotation_by_parent(self, &g_moby_pool_start_l17[0][vars->platform_index], self->position, self->rot, self->position, self->rot);
         leader_index = vars->leader_index;
-        if (leader_index == -1 || (leader = g_moby_l17_pool[0] + (leader_index << 8)) == self || leader == 0 || leader[0x20] == 0xFE || leader[0x20] == 0xFD) {
+        if (leader_index == -1 || (leader = &g_moby_pool_start_l17[0][leader_index]) == self || leader == 0 || leader->state == 0xFE || leader->state == 0xFD) {
             attached_index2 = vars->platform_index;
             if (attached_index2 != -1) {
-                if (vars->sees_target == 1 && ride_platform_can_start(g_moby_l17_pool[0] + (attached_index2 << 8))) {
-                    ride_platform_start(g_moby_l17_pool[0] + (vars->platform_index << 8));
-                    if (((Moby *)g_moby_l17_pool[0])[vars->platform_index].oclass == 0x929) {
+                if (vars->sees_target == 1 && ride_platform_can_start(&g_moby_pool_start_l17[0][attached_index2])) {
+                    ride_platform_start(&g_moby_pool_start_l17[0][vars->platform_index]);
+                    if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[vars->platform_index].oclass == 0x929) {
                         if (self->state != 6) moby_set_state(self, 6, -1);
-                        moby_pool = (Moby *)g_moby_l17_pool[0];
+                        moby_pool = g_moby_pool_start_l17[0];
                         self->flags = self->flags & 0xFFBE;
                         self->collision = self->pclass->collision;
                         self->rot[2] = moby_pool[vars->platform_index].rot[2];
@@ -115,7 +117,7 @@ void snapper_update_pal(Moby *self) {
     case 0:
     case0:
         if (vars->sees_target == 1) {
-            if (vars->is_awake == 0 || g_group_l17_member_table[self->group] == 0 || ClaimNearestObjectSlot(self) != 0) {
+            if (vars->is_awake == 0 || g_moby_group_lists_l17[self->group] == 0 || ClaimNearestObjectSlot(self) != 0) {
                 moby_set_state(self, 0xF, 2);
             } else {
                 moby_set_state(self, 7, 6);
@@ -242,12 +244,12 @@ b62:
             do {
                 point_index = grulch_pick_random_path_point(self);
                 qcopy(&target_point, self->position);
-                qcopy(&probe_point, &((Vec4 *)g_path_l17_table[vars->path])[point_index + 1]);
+                qcopy(&probe_point, &g_paths_l17[vars->path]->points[point_index].x);
                 target_point.f[2] = target_point.f[2] + 1.0f;
                 probe_point.f[2] = target_point.f[2];
                 if (CollLine(&target_point, &probe_point, 0, self, 0) != 0) {
-                    if (!(vec_distance_xy(self->position, &g_aim_origin_vec) < 2.0f)) {
-                        qcopy(vars->goal, &g_aim_origin_vec);
+                    if (!(vec_distance_xy(self->position, g_collision_hit_l17.point.i) < 2.0f)) {
+                        qcopy(vars->goal, g_collision_hit_l17.point.i);
                         break;
                     }
                 } else {
@@ -272,7 +274,7 @@ b62:
         break;
     case 6:
         if (flag_set_first_pending(self) != 0) {
-            if (((Moby *)g_moby_l17_pool[0])[vars->platform_index].oclass != 0x929) {
+            if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[vars->platform_index].oclass != 0x929) {
                 if (self->next_seq != 1) anim_start_blended_pal(self, 1, 0, PAL_FRAMES(g_snapper_anim_blend_frames));
                 moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * PAL_ACCEL(PER_SEC_SQ(1)), g_snapper_speed_a * PAL_SPEED(PER_SEC(1)), PAL_SPEED(PER_SEC(DEG(360))), PAL_SPEED(PER_SEC(DEG(360))));
             } else {
@@ -305,7 +307,7 @@ s6_159:
             self->position[2] = coll_probe_ground_height_below(self->position, 0, 0.5f);
             moby_l01_turn_toward_target_pal(self, &probe_point);
             if (!(vec_distance_xy(self->position, vars->last_position) > 4.9f)) {
-            } else if (vars->is_awake == 0 || g_group_l17_member_table[self->group] == 0 || (self->anim_speed = 1.0f, ClaimNearestObjectSlot(self) != 0)) {
+            } else if (vars->is_awake == 0 || g_moby_group_lists_l17[self->group] == 0 || (self->anim_speed = 1.0f, ClaimNearestObjectSlot(self) != 0)) {
                 moby_set_state(self, 0xB, 2);
             } else {
                 moby_set_state(self, 7, 6);
@@ -324,13 +326,13 @@ s6_159:
         }
         if (self->seq == 0xA) {
             if (dist < g_snapper_attack_distance) {
-                qcopy((&target_point), &g_tether_origin_pos);
+                qcopy((&target_point), g_camera_l17.pos);
                 if (vec_distance_xy((&target_point), self->position) < g_snapper_arrive_distance) {
                     if (vars->stuck_frames < PAL_FRAMES(g_snapper_timer_limit)) {
                         (&target_point)->f[2] = vars->aim.position[2];
                         FastVecSub((&target_point), vars->aim.position, (&target_point));
                         vec_scale_to_length((&target_point), (&target_point), 2.0f * g_snapper_arrive_distance);
-                        FastVecAdd((&target_point), &g_tether_origin_pos, (&target_point));
+                        FastVecAdd((&target_point), g_camera_l17.pos, (&target_point));
                         probe_point.q = *(VecQuad *)self->position;
                         path_clamp_move_to_area(&probe_point, (&target_point), (&target_point), vars->path, 3.0f);
                         fallback_distance = vec_distance_xy(self->position, (&target_point));
@@ -388,7 +390,7 @@ s6_159:
             damage_type = self->seq == 4 ? g_snapper_damage_type_bite : g_snapper_damage_type_move;
             coll_test_hit_at_bone(g_snapper_hit_radius, vars->hit_damage, 1.0f, self, damage_type, 0x10001, 0, 1, 0);
         }
-        if ((u32)(self->seq - 4) < 2U && g_snapper_bite_end_progress <= bite_progress) moby_set_state(self, 0xD, -1);
+        if ((u32)(self->seq - 4) < 2 && g_snapper_bite_end_progress <= bite_progress) moby_set_state(self, 0xD, -1);
         break;
     case 4:
         if (fast_dec_word_timer(&vars->bite_delay) != 0) {
@@ -413,7 +415,7 @@ s6_159:
             probe_point.f[2] += 0.5f;
             qcopy(&probe_end, (&target_point));
             probe_end.f[2] += 0.5f;
-            if (CollLine(&probe_point, &probe_end, 2, 0, 0) != 0) qcopy((&target_point), &g_aim_origin_vec);
+            if (CollLine(&probe_point, &probe_end, 2, 0, 0) != 0) qcopy((&target_point), g_collision_hit_l17.point.i);
             qcopy(vars->goal, (&target_point));
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
             if (self->next_seq != 0xA) anim_start_blended_pal(self, 0xA, 0, PAL_FRAMES(g_snapper_anim_blend_frames));

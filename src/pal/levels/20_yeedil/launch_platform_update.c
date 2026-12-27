@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -14,7 +15,7 @@
    Own unit, flags -O2 -G16 -ffunction-sections -Wa,-G16 (the -g16 precedent rows in
    config/cflags.txt): the two 16-byte vectors g_launch_platform_spawn_offset/g_launch_platform_direction are reached
    through $gp (addiu $aN,$gp,..), which -G8 does not give a 16-byte object.
-   g_effect_color_table is MACRO_ADDR, so its address is one `la` macro that the assembler
+   g_zero_vector_l20 is MACRO_ADDR, so its address is one `la` macro that the assembler
    expands to an adjacent lui/addiu, after the other argument moves as in retail (with a
    split address the lui is scheduled first). */
 #include "structs/voice.h"
@@ -34,7 +35,7 @@ extern int g_launch_platform_spawn_min __attribute__((sda));
 extern int g_launch_platform_spawn_max __attribute__((sda));
 extern float g_launch_platform_spawn_offset[4] __attribute__((sda));
 extern float g_launch_platform_direction[4] __attribute__((sda));
-extern u8 g_effect_color_table[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l20 MACRO_ADDR;
 
 typedef struct {
     u8 pad00[0x20];
@@ -161,7 +162,7 @@ void launch_platform_update_pal(Moby *self) {
             vars->spawn_timer = PAL_FRAMES(math_random_int_range(g_launch_platform_spawn_min, g_launch_platform_spawn_max));
         }
         SpawnExplosion(self->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
-        part_spawn_masked_debris(self, 0x1FF, g_effect_color_table, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+        part_spawn_masked_debris(self, 0x1FF, &g_zero_vector_l20, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         PlayMobySound(1, 0, self);
         SetDeathBits(self, 0, 3);
         DeleteMoby(self);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "game/render.h"
@@ -9,7 +10,6 @@ extern DiscTable g_disc_table;
 extern Table2 g_load_slots;
 extern void load_class_into_cache_slot(int, int);
 
-extern short g_sequence_active_flag;
 extern int g_menu_choice_table __attribute__((sda));
 extern int g_current_item_slot __attribute__((sda));
 
@@ -20,7 +20,7 @@ void LoadClassIntoFreeCacheSlot(int value)
 
     if (load_is_class_cached(value))
         return;
-    if (g_sequence_active_flag)
+    if (g_music_state.read_state)
         return;
     i = 0;
     {

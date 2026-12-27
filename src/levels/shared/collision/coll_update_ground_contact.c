@@ -6,7 +6,7 @@
 #include "structs/moby.h"
 
 extern void coll_probe_ground_ahead(void *, void *);
-extern u8 g_arena_anchor_pos[] MACRO_ADDR;
+extern u8 g_spherical_world_center_l02[] MACRO_ADDR;
 extern float math_facing_angle_from_vector(void *, void *, const void *);
 extern int coll_is_object_well_above_ground(void *, void *);
 
@@ -37,7 +37,7 @@ void coll_update_ground_contact(Moby *self, Ctl *ctl, void *target, void *newpos
 
     changed = 0;
     coll_probe_ground_ahead(self, ctl);
-    dist = fast_vec_dist(self->position, g_arena_anchor_pos);
+    dist = fast_vec_dist(self->position, g_spherical_world_center_l02);
     if (dist < ctl->f90 - ctl->f08) {
         changed = 1;
         ctl->flags94 |= 2;
@@ -58,7 +58,7 @@ void coll_update_ground_contact(Moby *self, Ctl *ctl, void *target, void *newpos
     if (changed) {
         vec_copy(position, newpos);
         coll_probe_ground_ahead(self, ctl);
-        dist = fast_vec_dist(position, g_arena_anchor_pos);
+        dist = fast_vec_dist(position, g_spherical_world_center_l02);
     }
     if (dist <= ctl->f90 + 0.005f) {
         vec_get_vertical_offset(self, ctl->vA0, 0);

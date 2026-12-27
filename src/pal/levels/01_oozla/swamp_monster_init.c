@@ -1,6 +1,7 @@
 /* swamp_monster_init_pal, the PAL copy of swamp_monster_init: the same C, where the f7c-f8c tuning
    values rise for 50 Hz (x1.2 for f7c and f80, x36/25 for f84-f8c) and the scale constants change. */
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -79,7 +80,7 @@ typedef struct {
 } State;
 
 extern void *hit_relay_create(void *, void *, int, float, float);
-extern char *g_path_l01_table[];
+extern LevelPath *g_paths_l01[];
 extern float g_swamp_monster_init_param __attribute__((sda));
 extern float g_swamp_monster_range_near __attribute__((sda));
 extern float g_swamp_monster_limit_speed_a __attribute__((sda));
@@ -139,13 +140,13 @@ void swamp_monster_init_pal(Moby *moby)
     state->f28 = 3;
     moby->command = 0;
     if (state->f2c8 != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[state->f2c8]);
+        path_l01_compute_segment_lengths(g_paths_l01[state->f2c8]);
     }
     if (state->f2c4 != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[state->f2c4]);
+        path_l01_compute_segment_lengths(g_paths_l01[state->f2c4]);
     }
     if (state->f2c0 != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[state->f2c0]);
+        path_l01_compute_segment_lengths(g_paths_l01[state->f2c0]);
     }
     hit_relay_create(moby, moby->position, 11, 1.2f, 2.0f);
     state->f2e1 = 1;

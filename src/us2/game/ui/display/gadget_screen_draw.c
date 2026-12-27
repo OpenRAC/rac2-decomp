@@ -3,13 +3,11 @@
 #include "game/ui.h"
 #include "game/particles.h"
 
-
 extern void Fd1c2476b_FUN_00336320(char *p);
 extern void Fd1c2476b_FUN_00336A78(char *p);
 extern void Fd1c2476b_FUN_003462A8(char *p);
 extern void Fd1c2476b_FUN_003463C8(char *p);
 extern void Fd1c2476b_FUN_003464D0(char *p);
-
 
 /* Draws the large menu screen: its parts and three item grid pages, when it is active (USA v2.00 copy). */
 void gadget_screen_draw_us2(char *menu)
@@ -31,12 +29,6 @@ void gadget_screen_draw_us2(char *menu)
     Fd1c2476b_FUN_00336A78(menu + 960);
     Fd1c2476b_FUN_00336A78(menu + 1048);
 }
-
-
-extern void *F449e2f67_FUN_003361A8(char *p);
-extern char *F449e2f67_FUN_00336968(char *p);
-extern void *F449e2f67_FUN_003366D0(char *p);
-
 
 /* Constructs the parts of the large menu screen (USA v2.00 copy). */
 char *weapon_screen_construct_us2(UiWeaponScreen *menu)

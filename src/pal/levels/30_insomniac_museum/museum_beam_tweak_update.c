@@ -73,8 +73,8 @@ extern int g_beam_alpha_c[] __attribute__((sda));
 extern int g_beam_spin_speed[] __attribute__((sda));
 extern int g_beam_back_offset_a[] __attribute__((sda));
 extern int g_beam_back_offset_b[] __attribute__((sda));
-extern int g_beam_packet_texture_a[] __attribute__((sda));
-extern int g_beam_packet_texture_b[] __attribute__((sda));
+extern int g_sign_sparkle_flags_a_l30[] __attribute__((sda));
+extern int g_sign_sparkle_flags_b_l30[] __attribute__((sda));
 extern int g_beam_start_color_red[] __attribute__((sda));
 extern int g_beam_start_color_green[] __attribute__((sda));
 extern int g_beam_start_color_blue[] __attribute__((sda));
@@ -131,11 +131,11 @@ void museum_beam_tweak_update_pal(Moby *obj) {
             MuseumTweakMenuAddItem(vars->child, g_beam_back_offset_a, g_str_museum_tweak_label_g, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_back_offset_b, g_str_museum_tweak_label_h, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_l30_quad_texture, g_str_museum_tweak_label_i, 0, 0, 60);
-            MuseumTweakMenuAddItem(vars->child, g_beam_packet_texture_a, g_str_museum_tweak_label_j, 0, 0, 60);
-            MuseumTweakMenuAddItem(vars->child, g_beam_packet_texture_b, g_str_museum_tweak_label_k, 0, 0, 60);
+            MuseumTweakMenuAddItem(vars->child, g_sign_sparkle_flags_a_l30, g_str_museum_tweak_label_j, 0, 0, 60);
+            MuseumTweakMenuAddItem(vars->child, g_sign_sparkle_flags_b_l30, g_str_museum_tweak_label_k, 0, 0, 60);
         }
         ForceClaimNotice(1,0,1);
-        if (!vars->child || *(short *)(((char *)vars->child)+0xaa) != 0x118a || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
+        if (!vars->child || *(short *)((vars->child)+0xaa) != 0x118a || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
             moby_set_state(obj,1,-1);
         break;
     case 3:
@@ -165,7 +165,7 @@ void museum_beam_tweak_update_pal(Moby *obj) {
             MuseumTweakMenuAddItem(vars->child, g_beam_color_blue, g_str_beam_color_blue, 0, 0, 255);
         }
         ForceClaimNotice(1,0,1);
-        if (!vars->child || *(short *)(((char *)vars->child)+0xaa) != 0x118a || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
+        if (!vars->child || *(short *)((vars->child)+0xaa) != 0x118a || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
             moby_set_state(obj,1,-1);
         break;
     }

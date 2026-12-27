@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "enums/level.h"
@@ -7,13 +8,13 @@
 
 extern int g_current_map_index;
 extern IntroFrameTable g_intro_frame_table;
-extern float g_intro_overlay_value;
-extern MobList g_mob_list;
+extern float g_white_fade_l02;
+extern ScenePlaybackState g_scene_playback_state_l02;
 extern char g_intro_overlay_quad[8] __attribute__((sda));
 
 /* The callback level_update_moby_list_effects queues while the game state is 2. It reads the frame counter at +0x34
-   of g_mob_list (read afresh in every test, as retail does) and
-   - for frames 0x10B-0x114, sets g_intro_overlay_value to that frame's entry of the ten-float table;
+   of g_scene_playback_state_l02 (read afresh in every test, as retail does) and
+   - for frames 0x10B-0x114, sets g_white_fade_l02 to that frame's entry of the ten-float table;
    - picks the overlay ids and the alpha for the frame's window: 1-0x136 id 0x46, cross-fading into id 0x47
      (alpha = (frame - 0x10E) / 40 * 127 of the new one, the rest for the old one) from frame 0x10F on;
      0x137-0x17C id 0x47; 0x17D-0x18F id 0x49 with a random extra in 0-2; 0x191-0x1B4 id 0x48, fading out
@@ -34,19 +35,19 @@ void cutscene_draw_intro_overlays_pal(void *unused) {
         int first_end = 0x102, second_end = 0x13D, third_end = 0x14D;
 
         frame_table = g_intro_frame_table;
-        if (g_mob_list.frame >= 0xDE) {
-            if (g_mob_list.frame < 0xE8) {
-                entry = g_mob_list.frame - 0xDE;
+        if (g_scene_playback_state_l02.frame >= 0xDE) {
+            if (g_scene_playback_state_l02.frame < 0xE8) {
+                entry = g_scene_playback_state_l02.frame - 0xDE;
                 if (entry < 10)
-                    g_intro_overlay_value = frame_table.values[entry];
+                    g_white_fade_l02 = frame_table.values[entry];
             }
         }
         overlay_id = -1;
         old_overlay_id = -1;
         alpha = 0x80;
         extra = 0;
-        if (g_mob_list.frame > 0 && g_mob_list.frame <= first_end) {
-            fade_frames = g_mob_list.frame - 0xE1;
+        if (g_scene_playback_state_l02.frame > 0 && g_scene_playback_state_l02.frame <= first_end) {
+            fade_frames = g_scene_playback_state_l02.frame - 0xE1;
             overlay_id = 0x46;
             if (fade_frames > 0) {
                 overlay_id = 0x47;
@@ -55,13 +56,13 @@ void cutscene_draw_intro_overlays_pal(void *unused) {
                 old_overlay_id = 0x46;
                 alpha = FloatToInt(frac * 127.0f);
             }
-        } else if (g_mob_list.frame > first_end && g_mob_list.frame <= second_end) {
+        } else if (g_scene_playback_state_l02.frame > first_end && g_scene_playback_state_l02.frame <= second_end) {
             overlay_id = 0x47;
-        } else if (g_mob_list.frame > second_end && g_mob_list.frame < third_end) {
+        } else if (g_scene_playback_state_l02.frame > second_end && g_scene_playback_state_l02.frame < third_end) {
             extra = math_random_int_range(0, 3);
             overlay_id = 0x49;
-        } else if (g_mob_list.frame > third_end && g_mob_list.frame < 0x16C) {
-            fade_frames = g_mob_list.frame - 0x15C;
+        } else if (g_scene_playback_state_l02.frame > third_end && g_scene_playback_state_l02.frame < 0x16C) {
+            fade_frames = g_scene_playback_state_l02.frame - 0x15C;
             overlay_id = 0x48;
             if (fade_frames > 0) {
                 frac = IntToFloat(fade_frames);

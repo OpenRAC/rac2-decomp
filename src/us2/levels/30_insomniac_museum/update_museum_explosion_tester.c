@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "pvars/museum_explosion_tester.h"
@@ -46,23 +47,23 @@ void UpdateMuseumExplosionTester_us2(Moby *obj) {
     case 2:
         if (flag_set_first_pending(obj)) {
             st->child_2C = museum_tweak_menu_spawn(obj);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->unk_04, g_str_tweak_toggle_label, 1, 0, 1);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->unk_0C, g_str_tweak_value_label_a, 0, 0, 50);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->unk_10, g_str_tweak_value_label_b, 0, 0, 50);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->unk_14, g_str_tweak_value_label_c, 0, 0, 50);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->unk_18, g_str_tweak_value_label_d, 0, 0, 50);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->unk_1C, g_str_tweak_value_label_e, 0, 0, 50);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->unk_20, g_str_tweak_color_label_a, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->unk_24, g_str_tweak_color_label_b, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->unk_28, g_str_tweak_color_label_c, 0, 0, 255);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->sound, g_str_tweak_flag_label_a, 0, 0, 1);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->unk_34, g_str_tweak_flag_label_b, 0, 0, 1);
-            MuseumTweakMenuAddItem((void *)st->child_2C, &st->shake, g_str_tweak_flag_label_c, 0, 0, 1);
+            MuseumTweakMenuAddItem(st->child_2C, &st->unk_04, g_str_tweak_toggle_label, 1, 0, 1);
+            MuseumTweakMenuAddItem(st->child_2C, &st->unk_0C, g_str_tweak_value_label_a, 0, 0, 50);
+            MuseumTweakMenuAddItem(st->child_2C, &st->unk_10, g_str_tweak_value_label_b, 0, 0, 50);
+            MuseumTweakMenuAddItem(st->child_2C, &st->unk_14, g_str_tweak_value_label_c, 0, 0, 50);
+            MuseumTweakMenuAddItem(st->child_2C, &st->unk_18, g_str_tweak_value_label_d, 0, 0, 50);
+            MuseumTweakMenuAddItem(st->child_2C, &st->unk_1C, g_str_tweak_value_label_e, 0, 0, 50);
+            MuseumTweakMenuAddItem(st->child_2C, &st->unk_20, g_str_tweak_color_label_a, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child_2C, &st->unk_24, g_str_tweak_color_label_b, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child_2C, &st->unk_28, g_str_tweak_color_label_c, 0, 0, 255);
+            MuseumTweakMenuAddItem(st->child_2C, &st->sound, g_str_tweak_flag_label_a, 0, 0, 1);
+            MuseumTweakMenuAddItem(st->child_2C, &st->unk_34, g_str_tweak_flag_label_b, 0, 0, 1);
+            MuseumTweakMenuAddItem(st->child_2C, &st->shake, g_str_tweak_flag_label_c, 0, 0, 1);
 
         }
         ForceClaimNotice(1, 0, 1);
         menu = (char *)st->child_2C;
-        if (!menu || menu->oclass != 0x118A || menu->state == MOBY_FREE || menu->state == MOBY_DELETED) {
+        if (!menu || menu->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU || menu->state == MOBY_FREE || menu->state == MOBY_DELETED) {
             moby_set_state(obj, 1, -1);
         }
         break;

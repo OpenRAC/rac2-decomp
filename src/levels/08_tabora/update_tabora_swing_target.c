@@ -7,7 +7,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 
-extern char *g_moby_array[] MACRO_ADDR;
+extern Moby *g_moby_pool_start_l08[] MACRO_ADDR;
 
 /* A swinging camera target: unless it is still easing in, it either holds its rest
    point, follows the hero, or jumps to a random point on its anchor's ring. */
@@ -31,7 +31,7 @@ void UpdateTaboraSwingTarget(Moby *obj)
             r = 3.0f;
             vars->wander_point[0] = FastCos(math_random_float_range(lo, hi)) * r;
             c = FastSin(math_random_float_range(lo, hi));
-            anchor = g_moby_array[0] + (vars->handle_1E8 << 8) + 0x10;
+            anchor = g_moby_pool_start_l08[0][vars->handle_1E8].position;
             vars->wander_point[1] = c * r;
             vars->wander_point[2] = 0.0f;
             FastVecAdd(vars->wander_point, vars->wander_point, anchor);

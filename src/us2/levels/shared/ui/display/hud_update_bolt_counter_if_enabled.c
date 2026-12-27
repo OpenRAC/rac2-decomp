@@ -1,12 +1,12 @@
 #include "common.h"
-extern int g_bolt_counter_base;
+#include "structs/ui_us2.h"
+extern UiState *g_ui_l00;
 extern void UpdateBoltCounter(int);
-extern int g_bolt_counter_base;
 
 /* Updates the bolt counter when the counter base is set. */
 void hud_update_bolt_counter_if_enabled_us2(int argument)
 {
-    if (g_bolt_counter_base != 0) {
+    if ((int)g_ui_l00 != 0) {
         UpdateBoltCounter(argument);
     }
 }

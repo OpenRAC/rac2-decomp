@@ -3,8 +3,8 @@
 #include "structs/hero.h"
 #include "pvars/maktar_nebula_arena.h"
 
-extern char *g_moby_l02_pool __attribute__((sda));
-extern u32 g_entity_group_lists[];
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
+extern u32 g_moby_group_lists_l02[];
 extern u16 g_arena_tally_reload_time __attribute__((sda));
 
 /* Accumulate the active group entries and reset their current report state. */
@@ -15,21 +15,21 @@ void arena_start_enemy_tally(Moby *object)
     u32 index = state->crowd_list;
     u32 entry;
     short *cursor;
-    char *table;
+    Moby *table;
     Moby *record;
 
     state->alive_count = 0;
     state->health_sum = 0;
     if (index == 0xFF)
         return;
-    entry = g_entity_group_lists[index];
+    entry = g_moby_group_lists_l02[index];
     if (entry == 0)
         return;
     cursor = (short *)entry;
-    table = g_moby_l02_pool;
+    table = g_moby_pool_start_l02;
     do {
         short type;
-        record = table + ((*(u16 *)cursor & 0x7FFF) << 8);
+        record = (char *)&table->bsphere[((*(u16 *)cursor & 0x7FFF)) * 64];
         if (record == 0)
             continue;
         if ((u8)(s8)record->state == MOBY_FREE)

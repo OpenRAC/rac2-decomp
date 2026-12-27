@@ -12,8 +12,8 @@ typedef struct {
     unsigned char pad0[0x18]; int contact; int count;
     unsigned char pad20[0x20]; Vec4f normal;
 } ContactView;
-extern CollisionHit g_collision_contact;
-#define CONTACT ((ContactView *)&g_collision_contact)
+extern CollisionHit g_collision_hit_l20;
+#define CONTACT ((ContactView *)&D_L20_001C0400)
 extern void hero_build_relative_point(float *, float, float, int, float);
 /* Checks for a wall in front of the hero and slides the hero along it instead of into it. (PAL version) */
 void hero_slide_along_wall_pal(int force)

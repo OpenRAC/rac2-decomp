@@ -1,7 +1,9 @@
+#include "names.h"
 /* UpdateHeroAimAndTransitions_pal, the PAL copy of UpdateHeroAimAndTransitions: the same C, where rename hero_get_camera_params becomes hero_get_camera_params_pal; rename hero_update_camera_block becomes hero_update_camera_block_pal; rename UpdateHeroHeldObject becomes UpdateHeroHeldObject_pal; scale g_hero_aim_min_timer. */
 #include "common.h"
 #include "pal_units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -12,10 +14,9 @@
 #include "game/hero.h"
 #include "structs/camera.h"
 #include "structs/collision.h"
-extern CollisionHit g_collision_result;
-extern CameraSystem g_camera_l00_state;
-extern char g_cam_follow_matrix[];
-extern int g_invert_aim_option, g_hero_locked_flag;
+extern CollisionHit g_collision_hit_l00;
+extern CameraSystem g_camera_l00;
+extern int g_invert_aim_option, g_spherical_world_l00;
 extern int g_hero_aim_min_timer __attribute__((sda));
 extern float g_look_sensitivity_a __attribute__((sda)), g_look_sensitivity_b __attribute__((sda));
 extern float g_look_rate_scale_a __attribute__((sda)), g_look_rate_scale_b __attribute__((sda));
@@ -54,13 +55,13 @@ void UpdateHeroAimAndTransitions_pal(void)
             math_approach_target_with_braking(value, (float *)(aim + 0x14), probe_rate, probe_rate, probe_limit);
         } else {
             distance = 0.0f;
-            vec_scale_to_length(direction, g_cam_follow_matrix, 30.0f);
+            vec_scale_to_length(direction, g_camera_l00.matrix[0], 30.0f);
             hit = 0;
-            FastVecAdd(direction, direction, g_cam_follow_matrix - 0x230);
-            if (CollLine(g_cam_follow_matrix - 0x230, direction, 1, ((int)hero->moby), 0)) {
-                char *probe_object = g_collision_result.moby;
+            FastVecAdd(direction, direction, g_camera_l00.pos);
+            if (CollLine((char *)g_camera_l00.pos, direction, 1, ((int)hero->moby), 0)) {
+                char *probe_object = g_collision_hit_l00.moby;
                 if (probe_object && *(short *)(*(char **)(probe_object + 0x24) + 0x46) == 5) {
-                    distance = fast_vec_dist(g_cam_follow_matrix - 0x230, g_collision_result.point.f);
+                    distance = fast_vec_dist((char *)g_camera_l00.pos, g_collision_hit_l00.point.f);
                     hit = 1;
                 }
             }
@@ -77,7 +78,7 @@ void UpdateHeroAimAndTransitions_pal(void)
                 float cap = g_look_sensitivity_b * PAL_SPEED(DEG_PER_SEC(1));
                 cam_set_view_space_height(local, g_hero.motion.resolved_velocity, 0.0f);
                 if (math_fabs(g_pad_state.analog[0]) < 1.0f) {
-                    float correction = FastVecDot(local, g_cam_follow_matrix + 0x10);
+                    float correction = FastVecDot(local, g_camera_l00.matrix[1]);
                     correction = -(correction / distance) * g_aim_correction_scale;
                     if (correction > cap) correction = cap;
                     else if (correction < -cap) correction = -cap;
@@ -85,7 +86,7 @@ void UpdateHeroAimAndTransitions_pal(void)
                     else { limit -= correction; limit *= g_aim_damping_scale; limit += correction; }
                 }
                 if (math_fabs(g_pad_state.analog[1]) < 1.0f) {
-                    float correction = FastVecDot(local, g_cam_follow_matrix + 0x20);
+                    float correction = FastVecDot(local, g_camera_l00.matrix[2]);
                     correction = (correction / distance) * g_aim_correction_scale;
                     if (correction > cap) correction = cap;
                     else if (correction < -cap) correction = -cap;
@@ -106,7 +107,7 @@ void UpdateHeroAimAndTransitions_pal(void)
         }
         yaw = FastAddRotations(yaw, g_hero.view_yaw_rate);
         pitch = FastAddRotations(pitch, g_hero.view_pitch_rate);
-        if (!g_hero_locked_flag) yaw = FastAddRotations(yaw, g_hero.motion.platform_carry[3]);
+        if (!g_spherical_world_l00) yaw = FastAddRotations(yaw, g_hero.motion.platform_carry[3]);
         pitch_bound = DEG(85);
         if (pitch > pitch_bound) { pitch = pitch_bound; g_hero.view_pitch_rate = 0; }
         else if (pitch < -pitch_bound) { g_hero.view_pitch_rate = 0; pitch = -pitch_bound; }
@@ -116,7 +117,7 @@ void UpdateHeroAimAndTransitions_pal(void)
         if (g_hero.gravity_dir[2] > -0.99f) matrix_mul_vec3(aim, aim, hero);
         hero_update_camera_block_pal();
         if (!hero_get_camera_params_pal(0, 0, 0)) {
-            CameraSystem *camera = &g_camera_l00_state;
+            CameraSystem *camera = (CameraSystem *)&g_camera_l00;
             hero->locked_on = 2;
             hero->motion.move_yaw = camera->rot[2];
             camera = (CameraSystem *)camera->matrix[0];
@@ -128,7 +129,7 @@ void UpdateHeroAimAndTransitions_pal(void)
     if (hero_is_action_allowed() || ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= PAL_FRAMES(g_hero_aim_min_timer))) {
         if (!g_hero.item_mode) {
             object = g_hero.items[0].moby;
-            if (object && object->oclass != 0x47) {
+            if (object && object->oclass != MOBY_CLASS_WRENCH) {
                 FastVecSub(g_hero.view_offset, object->position, g_hero.motion.pos);
                 matrix_mul_vec3(g_hero.view_offset, g_hero.view_offset, g_hero.inv_rot_matrix);
                 mat_build_rotation_from_angles(g_hero.view_start_quat, object->rot);
@@ -143,7 +144,7 @@ void UpdateHeroAimAndTransitions_pal(void)
         if (!g_hero.item_mode) return;
         UpdateHeroHeldObject_pal();
         old_object = g_hero.items[0].moby;
-        if (old_object && old_object->oclass != 0x47) {
+        if (old_object && old_object->oclass != MOBY_CLASS_WRENCH) {
             FastVecSub(g_hero.view_offset, old_object->position, g_hero.motion.pos);
             matrix_mul_vec3(g_hero.view_offset, g_hero.view_offset, g_hero.inv_rot_matrix);
             g_hero.item_mode_blend_vel = 0;

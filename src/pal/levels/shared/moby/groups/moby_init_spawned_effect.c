@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/flight_motion.h"
+#include "structs/cuboid.h"
 #include "game/moby.h"
 #include "vector_math.h"
 
@@ -17,8 +19,8 @@ typedef struct MobyInitSpawnedEffectVars {
     /* 0x1C8 */ s32 unk_1C8;
 } MobyInitSpawnedEffectVars;
 
-extern char *g_feltzin_enemy_table __attribute__((sda));
-extern FeltzinChallengeState g_feltzin_challenge_state;
+extern Cuboid *g_spheres_l05 __attribute__((sda));
+extern FeltzinChallengeState g_level_challenge_state_l05;
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
 
 /* Spawns the object's effect: marks the object, takes one record of the shared
@@ -26,23 +28,23 @@ extern void moby_init_spawned_sub_object_pal(char *object, int flag);
 void moby_init_spawned_effect_pal(Moby *object)
 {
     MobyInitSpawnedEffectVars *sub = object->pvars;
-    char *table;
+    Cuboid *table;
     float radius, yaw, pitch;
 
     object->state = 1;
     object->flags = object->flags | MOBY_OWN_MATRIX;
-    *(int *)(moby_get_motion_data(object) + 0x148) = 1;
+    moby_get_motion_data(object)->max_health = 1;
     moby_init_spawned_sub_object_pal(object, 1);
-    table = g_feltzin_enemy_table + g_feltzin_challenge_state.count * 128;
+    table = &g_spheres_l05[g_level_challenge_state_l05.count];
     sub->unk_1C8 = 0x64;
     sub->unk_1C0 = -1;
     sub->unk_1C4 = -1;
     sub->unk_180 = 1.0f;
-    radius = math_random_float_range(0.0f, *(float *)table);
+    radius = math_random_float_range(0.0f, table->axes[0][0]);
     yaw = math_random_angle();
     pitch = math_random_angle();
     vec_build_spherical_offset(object->position, radius, yaw, pitch);
-    FastVecAdd(object->position, table + 0x30, object->position);
+    FastVecAdd(object->position, table->position, object->position);
     sub->unk_1B8 = 0;
     object->scale = 0.02f;
 }

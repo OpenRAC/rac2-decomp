@@ -3,9 +3,9 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 extern int g_vram_display_address[] __attribute__((sda));
 extern int sceGsSyncV(int);
 
@@ -15,11 +15,11 @@ void ShowSplashImage(int arg)
     int *data;
     int count;
 
-    fast_decompress(arg, g_loader_memory.unk_014);
+    fast_decompress(arg, g_level_memory.work);
     FlushCache(0);
     for (count = 0x80; count >= 0; count -= 2) {
         VU1_initChain();
-        data = g_loader_memory.unk_014;
+        data = g_level_memory.work;
         tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
         ResetGsRegisters();
         gfx_set_clear_color_packet(0, 0, 0, count);

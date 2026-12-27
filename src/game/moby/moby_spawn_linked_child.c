@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -11,7 +12,7 @@ u8 *moby_spawn_linked_child(Moby *owner, int type) {
     NanotechBallVars *data;
     if ((signed char)owner->state < 0)
         return 0;
-    object = CreateMoby(0x326 /* moby class 806 */);
+    object = CreateMoby(MOBY_CLASS_NANOTECH_BALL);
     if (object) {
         data = object->pvars;
         object->update_dist = 0x40;

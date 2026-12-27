@@ -13,7 +13,7 @@ typedef struct AranosPrisonGuardVars {
     /* 0x050 */ HitReaction reaction;
     /* 0x100 */ MoveController move;
     /* 0x1F0 */ AimTarget aim;
-    /* 0x210 */ s32 entry; /* its row in g_guard_entry_tables */
+    /* 0x210 */ s32 entry; /* its row in g_areas_l14 */
     /* 0x214 */ s32 starts_inside; /* it waits without collision in state 13 */
     /* 0x218 */ s32 path;
     /* 0x21C */ u8 pad_21C[0x4];

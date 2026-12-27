@@ -10,7 +10,7 @@
 
 extern unsigned char g_trail_slot_head __attribute__((sda));
 extern unsigned char g_trail_slot_tail __attribute__((sda));
-extern int g_frame_l00_counter MACRO_ADDR;
+extern int g_level_frame_count_l00 MACRO_ADDR;
 extern void node_free_slot(int);
 extern EffectPathNodeEntry g_effect_path_node_table[];
 extern u8 g_effect_path_node_buffer[];
@@ -47,7 +47,7 @@ char *RecordHeroTrailNode(void *unused)
         if (gap < g_chain_min_gap) return 0;
     }
     node = &g_effect_path_node_table[g_trail_slot_head];
-    node->used = g_frame_l00_counter;
+    node->used = g_level_frame_count_l00;
     node->pos[0] = g_hero.motion.pos[0];
     node->pos[1] = g_hero.motion.pos[1];
     node->pos[2] = g_hero.motion.pos[2];

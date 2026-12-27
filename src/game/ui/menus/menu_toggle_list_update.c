@@ -10,7 +10,7 @@
    file is compiled at -G32 (config/cflags.txt). g_render_flag_byte is read absolute and written through
    $gp, so it has a plain name and an sda name (as g_loader_state_word in menu_handle_extras_page_input.c). */
 extern MenuSystem g_menu_system;
-extern float g_screen_fade __attribute__((sda));
+extern float g_black_fade __attribute__((sda));
 extern unsigned char D_001B1F10_sda __attribute__((sda));
 extern unsigned char g_render_flag_byte;
 
@@ -23,21 +23,21 @@ int menu_toggle_list_update(MenuOptionList *list)
 
     if (list->fade_timer != 0) {
         int t = --list->fade_timer;
-        g_screen_fade = (float)(t < 5 ? t : 4) * 0.25f;
+        g_black_fade = (float)(t < 5 ? t : 4) * 0.25f;
         return 0;
     }
     if (!active)
         return 0;
     {
-        int *state = (int *)&g_pad_state;
-        if (state[0x1C4 / 4] & 0x900) {
+        PadState *state = &g_pad_state;
+        if ((int)state->pressed_unmasked & 0x900) {
             if (g_menu_system.close_locked == 0)
                 return 1;
         }
     }
     {
-        int *state = (int *)&g_pad_state;
-        flags = state[0x1C4 / 4];
+        PadState *state = &g_pad_state;
+        flags = state->pressed_unmasked;
     }
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();

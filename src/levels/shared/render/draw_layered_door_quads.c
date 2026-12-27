@@ -17,10 +17,9 @@ extern float g_flare_x_scale __attribute__((sda));
 extern float g_flare_quad_size __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
 extern int g_flare_quad_count __attribute__((sda));
-extern int g_frame_l08_counter;
-extern CameraSystem g_camera_l08_state;
+extern int g_level_frame_count_l08;
+extern CameraSystem g_camera_l08;
 extern float g_normalize_length_vec[4][4] MACRO_ADDR;
-extern float g_hero_position_vec[4] NOT_SDA;
 extern u8 *g_moby_pointer_table[];
 
 /* Draws the tiled door overlay and the collected doors' layered quads.
@@ -38,7 +37,7 @@ void DrawLayeredDoorQuads(Moby *moby)
     float side_sign;
     int i, j;
     {
-        int is_below = moby->position[2] < g_camera_l08_state.pos[2];
+        int is_below = moby->position[2] < g_camera_l08.pos[2];
         side_sign = is_below ? -1.0f : 1.0f;
     }
 
@@ -52,7 +51,7 @@ void DrawLayeredDoorQuads(Moby *moby)
         g_effect_quad_packets_c[0].tex0 = GetEffectTextureDescriptor(-1);
         g_effect_quad_packets_c[0].colors[0] = g_effect_quad_packets_c[0].colors[1] = g_effect_quad_packets_c[0].colors[2] =
             g_effect_quad_packets_c[0].colors[3] = *(u32 *)(vars + 0x20);
-        wave = IntToFloat(g_frame_l08_counter) * g_flare_time_scale;
+        wave = IntToFloat(g_level_frame_count_l08) * g_flare_time_scale;
         wave = math_wrap_angle_to_pi(wave);
         wave = FastSin(wave);
         y = moby->position[1] - radius + wave * g_flare_y_scale;
@@ -103,7 +102,7 @@ void DrawLayeredDoorQuads(Moby *moby)
         quad_z = moby->position[2] + g_flare_z_offset;
         vars = moby->pvars;
         {
-            int is_below = moby->position[2] < g_camera_l08_state.pos[2];
+            int is_below = moby->position[2] < g_camera_l08.pos[2];
             position = moby->position;
             side_sign = is_below ? -1.0f : 1.0f;
         }
@@ -128,7 +127,7 @@ void DrawLayeredDoorQuads(Moby *moby)
         quad_z = moby->position[2] + g_flare_z_offset;
         vars = moby->pvars;
         {
-            int is_below = moby->position[2] < g_camera_l08_state.pos[2];
+            int is_below = moby->position[2] < g_camera_l08.pos[2];
             position = moby->position;
             side_sign = is_below ? -1.0f : 1.0f;
         }
@@ -182,7 +181,7 @@ void DrawLayeredDoorQuads(Moby *moby)
         g_effect_quad_packets_b[0].colors[0] = g_effect_quad_packets_b[0].colors[1] = g_effect_quad_packets_b[0].colors[2] =
             g_effect_quad_packets_b[0].colors[3] = *(u32 *)(vars + 0x1C);
         for (j = 0; j < 4; j++) {
-            FastVecSub(from_hero, g_effect_quad_packets_b[0].corners[j], g_hero_position_vec);
+            FastVecSub(from_hero, g_effect_quad_packets_b[0].corners[j], g_camera_l08.pos);
             reflect_vector(view_dir, from_hero, g_normalize_length_vec);
             vec_scale_to_length(view_dir, view_dir, 1.0f);
             g_effect_quad_packets_b[0].uv[0][j * 2] = view_dir[0];

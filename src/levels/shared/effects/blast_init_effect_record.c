@@ -28,12 +28,12 @@ void blast_init_effect_record(Moby *owner, int kind, void *target_pos, void *sta
             qcopy(rec, start_vec);
             qcopy(rec->target, target_pos);
             rec->target[2] = owner->position[2];
-            vec_scale_to_length((char *)&local, (char *)start_vec, 2.0f);
-            FastVecAdd((char *)&local, (char *)&local, (char *)rec->target);
-            FastVecCross((char *)&rec->dir, (char *)rec->target, (char *)&local);
+            vec_scale_to_length((char *)&local, start_vec, 2.0f);
+            FastVecAdd((char *)&local, (char *)&local, rec->target);
+            FastVecCross((char *)&rec->dir, rec->target, (char *)&local);
             v = math_random_angle();
             for (j = 47; j >= 0; j--) {
-                AllocateOwnedEffectParticle((char *)rec, 2, v, 0.0f, 0);
+                AllocateOwnedEffectParticle(rec, 2, v, 0.0f, 0);
                 v = FastAddRotations(v, 0.1336848f);
             }
             rec->state = 0;

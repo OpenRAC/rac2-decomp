@@ -1,17 +1,19 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 extern void *moby_spawn_bolt_pickup_pal(void *, void *, void *, int, int, int);
 extern int g_hit_spark_init_flag __attribute__((sda));
 extern char g_hit_spark_piece_params_c[8] __attribute__((sda)), g_hit_spark_piece_params_b[8] __attribute__((sda)), g_hit_spark_piece_params_a[8] __attribute__((sda));
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern float g_hit_spark_threshold;
-extern char g_camera_pose_buffer[];
-extern int g_hero_allowed_mode, g_hit_spark_timer;
+extern float g_black_fade_l03;
+extern CameraSystem g_camera_l03;
+extern int g_notice_owner_l03, g_notice_style_l03;
 
 /* Updates the hit spark: waits to be struck, then throws sparks, pieces and an explosion, or starts a countdown and spawns a camera object. (PAL) */
 void hit_spark_update_pal(Moby *moby)
@@ -62,14 +64,14 @@ void hit_spark_update_pal(Moby *moby)
     }
     case 3:
         if (flag_set_first_pending(moby)) timer_start_countdown(1, 15);
-        if (g_hit_spark_threshold >= 1) {
-            flash = CreateMoby(0x1335);
+        if (g_black_fade_l03 >= 1) {
+            flash = CreateMoby(MOBY_CLASS_GOAL_CONTROLLER);
             if (flash) {
-                qcopy(flash->position, g_camera_pose_buffer);
+                qcopy(flash->position, g_camera_l03.pos);
                 flash->update_dist = 255;
             }
-            g_hero_allowed_mode = 2;
-            g_hit_spark_timer = 12;
+            g_notice_owner_l03 = 2;
+            g_notice_style_l03 = 12;
             moby_set_state(moby, 1, -1);
         } else {
             unsigned int count = moby->state_time;

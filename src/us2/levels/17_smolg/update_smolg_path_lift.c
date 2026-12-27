@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/cam_override_slots.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "structs/hero.h"
@@ -38,7 +40,7 @@ typedef struct {
     u8 padDC[0xE0 - 0xDC];
     Vec4 velocity;                
 } LiftVars;
-extern LiftPath *g_path_l17_table[];
+extern LevelPath *g_paths_l17[];
 extern float g_lift_speed __attribute__((sda));
 extern float g_lift_record_value_a __attribute__((sda));
 extern float g_lift_record_value_b __attribute__((sda));
@@ -55,13 +57,13 @@ void UpdateSmolgPathLift_us2(Moby *moby)
     VecQuad old;
     VecQuad delta;
     LiftVars *vars = moby->pvars;
-    LiftPath *path;
+    LevelPath *path;
     int sound;
     int point;
     Vec4 *velocity;
 
     qcopy(&old, moby->position);
-    path = g_path_l17_table[vars->path];
+    path = g_paths_l17[vars->path];
     switch (moby->state) {
     case 0:
         /* Waiting at one end. */
@@ -82,7 +84,7 @@ void UpdateSmolgPathLift_us2(Moby *moby)
                     velocity = &vars->velocity;
                     point = path->count - 2;
                     vars->point = point;
-                    FastVecSub(velocity, &path->points[point], &path->points[point + 1]);
+                    FastVecSub(velocity, &path->points[point], (Vec4 *)&path->points[point + 1]);
                     vec_scale_to_length(velocity, velocity, g_lift_speed * PER_SEC(1));
                 }
                 break;
@@ -92,7 +94,7 @@ void UpdateSmolgPathLift_us2(Moby *moby)
             qcopy(moby->position, path->points);
             vars->at_last = 0;
         } else if (g_hero.moby->position[2] < moby->position[2] - 10.0f && !vars->at_last) {
-            qcopy(moby->position, &path->points[path->count - 1]);
+            qcopy(moby->position, (Vec4 *)&path->points[path->count - 1]);
             vars->at_last = 1;
             moby->position[2] += 0.2f;
         }
@@ -131,13 +133,13 @@ void UpdateSmolgPathLift_us2(Moby *moby)
             g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
             if (!vars->has_record) {
-                float *record = cam_alloc_override_slot(5);
+                CamOverrideSlots *record = cam_alloc_override_slot(5);
                 float value;
 
                 vars->record = record;
                 if (record) {
                     vars->has_record = 1;
-                    record[0] = g_lift_record_value_a;
+                    record->unk_000 = g_lift_record_value_a;
                     value = g_lift_record_value_b;
                     vars->record[1] = value;
                     vars->record[3] = g_lift_record_value_c;
@@ -145,8 +147,8 @@ void UpdateSmolgPathLift_us2(Moby *moby)
             }
         }
         math_step_value_toward_target(&moby->position[2], &vars->vertical_speed,
-                      path->points[path->count - 1].f[2], PER_SEC_SQ(7), PER_SEC_SQ(14), 0.5f);
-        if (math_fabs(moby->position[2] - path->points[path->count - 1].f[2]) < 0.2f) {
+                      path->points[path->count - 1].z, PER_SEC_SQ(7), PER_SEC_SQ(14), 0.5f);
+        if (math_fabs(moby->position[2] - path->points[path->count - 1].z) < 0.2f) {
             moby_set_state(moby, 0, -1);
             sound = vars->sound;
             if (sound != -1) {
@@ -179,7 +181,7 @@ void UpdateSmolgPathLift_us2(Moby *moby)
             velocity = &vars->velocity;
             point = vars->point - 1;
             vars->point = point;
-            FastVecSub(velocity, &path->points[point], &path->points[point + 1]);
+            FastVecSub(velocity, &path->points[point], (Vec4 *)&path->points[point + 1]);
             vec_scale_to_length(velocity, velocity, g_lift_speed * PER_SEC(1));
         }
         break;
@@ -199,13 +201,13 @@ void UpdateSmolgPathLift_us2(Moby *moby)
             g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
             if (!vars->has_record) {
-                float *record = cam_alloc_override_slot(5);
+                CamOverrideSlots *record = cam_alloc_override_slot(5);
                 float value;
 
-                vars->record = record;
+                vars->record = (float *)record;
                 if (record) {
                     vars->has_record = 1;
-                    record[0] = g_lift_record_value_a;
+                    record->unk_000 = g_lift_record_value_a;
                     value = g_lift_record_value_b;
                     vars->record[1] = value;
                     vars->record[3] = g_lift_record_value_c;
@@ -213,8 +215,8 @@ void UpdateSmolgPathLift_us2(Moby *moby)
             }
         }
         math_step_value_toward_target(&moby->position[2], &vars->vertical_speed,
-                      path->points[0].f[2], PER_SEC_SQ(7), PER_SEC_SQ(14), 0.5f);
-        if (math_fabs(moby->position[2] - path->points[0].f[2]) < 0.2f) {
+                      path->points[0].z, PER_SEC_SQ(7), PER_SEC_SQ(14), 0.5f);
+        if (math_fabs(moby->position[2] - path->points[0].z) < 0.2f) {
             vars->at_last = 0;
             moby_set_state(moby, 0, -1);
             if (vars->has_record) {

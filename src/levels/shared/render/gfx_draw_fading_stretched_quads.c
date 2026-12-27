@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -20,8 +21,8 @@ typedef struct GfxDraw9Vars {
     /* 0x48 */ s32 font_id;
 } GfxDraw9Vars;
 
-extern char g_default_vector[] MACRO_ADDR;
-extern char g_scratch_vec_pair[];
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
+extern CameraSystem g_camera_l00;
 
 /* Debug line labels reproduce the measured assembler division padding. */
 /* Draws a stretched square many times along a line, with each copy fainter than the one before. */
@@ -51,12 +52,12 @@ void gfx_draw_fading_stretched_quads(Moby *moby)
     VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
     VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
     VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
-    FastVecSub(&corner_step0, g_default_vector, g_scratch_vec_pair);
-    FastVecSub(&corner_step0, &corner_step0, g_scratch_vec_pair + 0x10);
-    FastVecSub(&corner_step1, g_scratch_vec_pair + 0x10, g_scratch_vec_pair);
-    FastVecSub(&corner_step2, g_scratch_vec_pair, g_scratch_vec_pair + 0x10);
-    FastVecAdd(&corner_step3, g_scratch_vec_pair, g_scratch_vec_pair + 0x10);
-    FastVecSub(&center, g_scratch_vec_pair - 0x240, vars);
+    FastVecSub(&corner_step0, &g_zero_vector_l00, g_camera_l00.matrix[1]);
+    FastVecSub(&corner_step0, &corner_step0, g_camera_l00.matrix[2]);
+    FastVecSub(&corner_step1, g_camera_l00.matrix[2], g_camera_l00.matrix[1]);
+    FastVecSub(&corner_step2, g_camera_l00.matrix[1], g_camera_l00.matrix[2]);
+    FastVecAdd(&corner_step3, g_camera_l00.matrix[1], g_camera_l00.matrix[2]);
+    FastVecSub(&center, g_camera_l00.pos, vars);
     vec_scale_to_length(&center, &center, 0.75f);
     FastVecAdd(&center, vars, &center);
     FastVecScale(&scaled, &corner_step0, vars->unk_0C);

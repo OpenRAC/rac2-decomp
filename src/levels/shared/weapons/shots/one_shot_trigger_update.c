@@ -13,7 +13,7 @@
 extern int g_destroyed_target_count __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_one_shot_trigger_done __attribute__((nosda));
-extern int g_one_shot_flag __attribute__((sda));
+extern int g_scene_trigger_flag_l02 __attribute__((sda));
 
 
 struct TriggerState {
@@ -38,5 +38,5 @@ void one_shot_trigger_update(struct TriggerState *self) {
     g_one_shot_trigger_done = 1;
     snd_play_from_global_bank(1, 0, 0);
     msg_box_show_short_text_id(0x1233, -1);
-    g_one_shot_flag = 1;
+    g_scene_trigger_flag_l02 = 1;
 }

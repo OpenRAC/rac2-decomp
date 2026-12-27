@@ -7,11 +7,11 @@
 #include "game/moby.h"
 #include "game/collision.h"
 
-extern int g_frame_l03_counter MACRO_ADDR;
+extern int g_level_frame_count_l03 MACRO_ADDR;
 extern Vec4 g_laser_bot_beam_origin __attribute__((sda));
 extern Vec4 g_laser_bot_beam_end __attribute__((sda));
-extern u8 g_effect_descriptor_default[] MACRO_ADDR;
-extern u8 g_collision_direction[];
+extern Vec4 g_zero_vector_l03 MACRO_ADDR;
+extern u8 g_coll_hit_normal_l03[];
 extern Vec4 g_shared_trace_point MACRO_ADDR;
 extern void laser_bot_emit_beam_particles(u8 *, Vec4 *, Vec4 *, int);
 
@@ -22,7 +22,7 @@ void laser_bot_trace_beam(Moby *self) {
     LaserBotVars *st = self->pvars;
     int enabled;
 
-    if (g_frame_l03_counter & 1) {
+    if (g_level_frame_count_l03 & 1) {
         st->trail_slot = (st->trail_slot + 1) % 4;
         if (st->shots < 3)
             ++st->shots;
@@ -33,9 +33,9 @@ void laser_bot_trace_beam(Moby *self) {
         matrix_mul_vec3(&to, &g_laser_bot_beam_end, self->rot_rows);
         FastVecAdd(&to, &to, self->position);
         make_hit_descriptor(hit, self, self->behavior == 2 ? 0x10001 : 1,
-                     g_effect_descriptor_default, (float)st->info.damage);
+                     &g_zero_vector_l03, (float)st->info.damage);
         if (CollLine(&from, &to, 0, self, hit)) {
-            u8 *direction = g_collision_direction;
+            u8 *direction = g_coll_hit_normal_l03;
             u8 *ctx = direction - 0x40;
             if (fast_arc_tan(vec_length_xy(direction), *(float *)(ctx + 0x48)) > DEG(80))
                 enabled = 1;
@@ -46,7 +46,7 @@ void laser_bot_trace_beam(Moby *self) {
                 if (type >= 0x1F4) {
                     if (type < 0x209) {
                         {
-                            make_hit_descriptor(hit, self, 0x10000, g_effect_descriptor_default, (float)st->info.damage);
+                            make_hit_descriptor(hit, self, 0x10000, &g_zero_vector_l03, (float)st->info.damage);
                             QueueMobyImpact(*(u8 **)(ctx + 0x18), hit);
                         }
                     }

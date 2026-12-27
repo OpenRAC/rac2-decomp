@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
 
@@ -22,7 +23,7 @@ typedef struct {
     unsigned long tag, tex, alpha, test;
 } Beam;
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 /* Draws a camera-facing beam from `start` through a path of points as two layers of quads: an
    inner one and a fainter outer one 1.5 times as wide. The width shrinks to 0.75 of itself at
@@ -61,7 +62,7 @@ void DrawTaperedBeam(Vec4 *start, Vec4 *points, unsigned int color, int index, f
         outer_beam.uv[4] = u_step + u_offset; outer_beam.uv[5] = 1; outer_beam.uv[6] = u_step + u_offset; outer_beam.uv[7] = 0;
     }
     FastVecSub(basis, points, origin_ptr); vec_scale_to_length(basis, basis, 1);
-    FastVecSub(&basis[1], g_camera_l00_position, origin_ptr); FastVecCross(&basis[2], &basis[1], basis);
+    FastVecSub(&basis[1], g_camera_l00.pos, origin_ptr); FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);
     qcopy(&basis[3], origin_ptr);
     qcopy(inner_beam.point, &inner_edge); qcopy(outer_beam.point, &outer_edge);
@@ -73,7 +74,7 @@ void DrawTaperedBeam(Vec4 *start, Vec4 *points, unsigned int color, int index, f
         Vec4 *to = &points[index + 1], *from = &points[index];
         Beam *inner_quad = &inner_beam, *outer_quad = &outer_beam;
         FastVecSub(basis, to, from); vec_scale_to_length(basis, basis, 1);
-        FastVecSub(&basis[1], g_camera_l00_position, from); FastVecCross(&basis[2], &basis[1], basis);
+        FastVecSub(&basis[1], g_camera_l00.pos, from); FastVecCross(&basis[2], &basis[1], basis);
         vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);
         qcopy(&basis[3], from);
         inner_edge.f[2] *= 0.75f; outer_edge.f[2] = inner_edge.f[2] * 1.5f;

@@ -44,7 +44,7 @@ void extermibot_init_parts_pal(Moby *moby) {
         ((u8 *)s->target_7C0)[0x30] = moby->update_dist;
         s->target_7C0->draw_dist = (unsigned short)moby->draw_dist;
         s->target_7C0->light = moby->light;
-        refresh_moby_spatial_bounds((u8 *)s->target_7C0);
+        refresh_moby_spatial_bounds(s->target_7C0);
         s->target_7C0->collision = 0;
         moby_transform_joint_to_world((int)moby, 0, pos);
         qcopy_nc(s->target_7C0->position, pos);
@@ -68,7 +68,7 @@ void extermibot_init_parts_pal(Moby *moby) {
             ((u8 *)s->child_7C8)[0x30] = moby->update_dist;
             s->child_7C8->draw_dist = (unsigned short)moby->draw_dist;
             s->child_7C8->light = moby->light;
-            refresh_moby_spatial_bounds((u8 *)s->child_7C8);
+            refresh_moby_spatial_bounds(s->child_7C8);
             s->child_7C8->collision = 0;
 
             if (!s->cable_state) {
@@ -110,19 +110,19 @@ spawned:
         moby_set_state(moby, 1, 0);
         moby->collision = 0;
         moby->flags = (moby->flags & 0xEFFF) | 0x43;
-        if ((u8 *)s->target_7C0) {
+        if (s->target_7C0) {
             s->target_7C0->flags |= 0x41;
             s->target_7C0->flags &= 0xEFFF;
             s->target_7C0->collision = 0;
             s->target_7C0->flags |= 2;
         }
-        if ((u8 *)s->child_7C4) {
+        if (s->child_7C4) {
             s->child_7C4->flags |= 0x41;
             s->child_7C4->flags &= 0xEFFF;
             s->child_7C4->collision = 0;
             s->child_7C4->flags |= 2;
         }
-        if ((u8 *)s->child_7C8) {
+        if (s->child_7C8) {
             s->child_7C8->flags |= 0x41;
             s->child_7C8->flags &= 0xEFFF;
             s->child_7C8->collision = 0;
@@ -134,10 +134,10 @@ spawned:
         s->barrel_scale = 1.5f;
     }
     moby->scale = moby->pclass->scale * s->barrel_scale;
-    if ((u8 *)s->target_7C0)
+    if (s->target_7C0)
         s->target_7C0->scale = *(float *)(*(u8 **)((u8 *)s->target_7C0 + 0x24) + 0x24) * s->barrel_scale;
-    if ((u8 *)s->child_7C8)
+    if (s->child_7C8)
         s->child_7C8->scale = *(float *)(*(u8 **)((u8 *)s->child_7C8 + 0x24) + 0x24) * s->barrel_scale;
-    if ((u8 *)s->child_7C4)
+    if (s->child_7C4)
         s->child_7C4->scale = *(float *)(*(u8 **)((u8 *)s->child_7C4 + 0x24) + 0x24) * s->barrel_scale;
 }

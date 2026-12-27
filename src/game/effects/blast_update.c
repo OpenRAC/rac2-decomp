@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/point_light.h"
 #include "vector_math.h"
@@ -20,13 +22,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct {
     int done;
     int timer;
-    char *first;
-    char *second;
+    struct Moby *first;
+    struct Moby *second;
     int light_index;
     float radius;
 } BlastState;
@@ -40,8 +41,9 @@ typedef struct {
 } Blast;
 
 extern TexCoord g_blast_uv_angles[];
-extern char g_coll_hit_position[], g_camera_eye_state[];
-extern PointLight g_dynamic_lights[];
+extern CollisionHit g_collision_hit;
+extern CameraSystem g_camera;
+extern PointLight g_point_lights[];
 extern int g_nearby_mobys[];
 extern int g_blast_state_flag __attribute__((sda));
 extern int coll_process_hit(void *, float, int, void *, int);
@@ -94,7 +96,7 @@ void blast_update(Blast *blast)
             vec_build_spherical_offset(scratch, pvars->radius, yaw, pitch);
             FastVecAdd(scratch, scratch, g_hero.motion.body_center);
             if (CollLine(g_hero.motion.body_center, scratch, 0, g_hero.moby, 0))
-                qcopy(scratch, g_coll_hit_position);
+                qcopy(scratch, g_collision_hit.point.i);
             part_claim_lightning_bolt(blast, scratch, 10);
         }
         if (pvars->timer < 10 && !(pvars->timer & 7))
@@ -115,13 +117,13 @@ void blast_update(Blast *blast)
                         vec_scale_to_length(scratch, scratch, 1.0f);
                         vec_scale_to_length(hit_info, hit_info, 1.0f);
                         make_hit_descriptor(hit_info, blast, 0x830000, scratch, 30.0f);
-                        *(Quad *)hit.direction = *(Quad *)scratch;
+                        vec_copy(hit.direction, scratch);
                         hit.enabled = 1;
                         hit.direction[3] = 5627.925f;
                         hit.kind = 5;
                         hit.mode = 3;
                         hit.classid = *(short *)((char *)list[i] + 0xAA);
-                        QueueMobyImpact((char *)list[i], hit_info);
+                        QueueMobyImpact(list[i], hit_info);
                     }
                 }
             }
@@ -157,27 +159,27 @@ void blast_update(Blast *blast)
     pulse = (FastCos(phase - PI) + 1.0f) * 0.5f;
     if (pvars->first) {
         i = FloatToInt(pulse * 32.0f);
-        **(int **)(pvars->first + 0x68) = i;
-        *(float *)(pvars->first + 0xF8) = FastAddRotations(*(float *)(pvars->first + 0xF8), 0.052359886f);
-        euler_rotation_basis(pvars->first + 0xC0, pvars->first + 0xF0);
-        *(float *)(pvars->first + 0xC0) *= 0.5f;
-        *(float *)(pvars->first + 0xD4) *= 0.5f;
-        *(float *)(pvars->first + 0xE8) = pulse * 1.5f;
-        qcopy(pvars->first + 0x10, g_hero.moby->position);
+        *((int **)pvars->first->pvars) = i;
+        pvars->first->rot[2] = FastAddRotations(pvars->first->rot[2], 0.052359886f);
+        euler_rotation_basis(pvars->first->rot_rows, pvars->first->rot);
+        pvars->first->rot_rows[0][0] *= 0.5f;
+        pvars->first->rot_rows[1][1] *= 0.5f;
+        pvars->first->rot_rows[2][2] = pulse * 1.5f;
+        qcopy(pvars->first->position, g_hero.moby->position);
     }
     if (pvars->second) {
         i = FloatToInt(pulse * 32.0f);
-        **(int **)(pvars->second + 0x68) = i;
-        *(float *)(pvars->second + 0xF8) = fast_subtract_rotations(*(float *)(pvars->second + 0xF8), 0.052359886f);
-        euler_rotation_basis(pvars->second + 0xC0, pvars->second + 0xF0);
-        *(float *)(pvars->second + 0xE8) = pulse;
-        qcopy(pvars->second + 0x10, g_hero.moby->position);
+        *((int **)pvars->second->pvars) = i;
+        pvars->second->rot[2] = fast_subtract_rotations(pvars->second->rot[2], 0.052359886f);
+        euler_rotation_basis(pvars->second->rot_rows, pvars->second->rot);
+        pvars->second->rot_rows[2][2] = pulse;
+        qcopy(pvars->second->position, g_hero.moby->position);
     }
     if (pvars->light_index != -1) {
-        light = &g_dynamic_lights[pvars->light_index];
+        light = &g_point_lights[pvars->light_index];
         vec_scale_to_length(scratch, g_hero.ground_normal, 0.5f);
         FastVecAdd(&light->position, g_hero.moby->position, scratch);
-        FastVecSub(scratch, g_camera_eye_state, &light->position);
+        FastVecSub(scratch, g_camera.pos, &light->position);
         vec_scale_to_length(scratch, scratch, 0.15f);
         FastVecAdd(&light->position, &light->position, scratch);
         light->blue = pulse;

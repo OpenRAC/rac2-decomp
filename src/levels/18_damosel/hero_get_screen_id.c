@@ -4,7 +4,7 @@
 #include "structs/weapon_row.h"
 
 extern u8 g_item_slot_to_record[];
-extern char g_weapon_records[];
+extern WeaponRow g_weapon_table_alt2[];
 
 /* Screen-id lookup: a finished player mode wins, then a running screen whose two
    gates are clear returns the armed item's word, otherwise the health/state pair
@@ -17,7 +17,7 @@ int hero_get_screen_id(Hero *hero)
         return 0xD;
     if (hero != 0 && g_hero.item_anim_held != 0 && g_hero.item_near_wall == 0) {
         int weaponIndex = hero_slot_item_id(0);
-        return ((WeaponRow *)(g_weapon_records + g_item_slot_to_record[weaponIndex] * 224))->fire_anim;
+        return (&g_weapon_table_alt2[g_item_slot_to_record[weaponIndex]])->fire_anim;
     }
     hero = &g_hero;
     if (hero->health.hp != 1)

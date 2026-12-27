@@ -3,7 +3,7 @@
 #include "structs/pad.h"
 #include "game/math.h"
 
-extern int g_input_block_flag __attribute__((section(".sdata")));
+extern int g_notice_owner_l00 __attribute__((section(".sdata")));
 extern void level_set_flag_d_true(void);
 
 /* Counts down the hero's button-hold timers and starts the special action when the button is pressed again in time. */
@@ -20,7 +20,7 @@ void hero_update_button_hold_timers(void)
         return;
     if (hero->item_use_locked != 0)
         return;
-    if (g_input_block_flag != 0)
+    if (g_notice_owner_l00 != 0)
         return;
     pad = (char *)&g_pad_state;
     if (pad->pressed & PAD_TRIANGLE)

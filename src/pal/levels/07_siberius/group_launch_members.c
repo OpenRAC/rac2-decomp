@@ -6,7 +6,6 @@
 #include "game/animation.h"
 #include "game/moby.h"
 
-typedef int Q128 __attribute__((mode(TI)));
 extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
 extern void turret_start_swinging(char *);
 extern char *group_pick_random_active_entity(int);
@@ -21,7 +20,7 @@ void group_launch_members_pal(Moby *moby)
     Moby *member;
 
     moby_transform_joint_to_world(moby, 0, origin);
-    *(Q128 *)extra = 0;
+    *(VecQuad *)extra = 0;
     extra[2] = 5.0f;
     vec_scale_to_length(velocity, moby->rot_rows, 2.0f);
     for (;;) {
@@ -31,12 +30,6 @@ void group_launch_members_pal(Moby *moby)
         level_build_spawn_record(member, origin, velocity, member->position, extra, member->rot, 0x4B, 0, 0);
     }
 }
-
-
-extern u8 g_flag_block __attribute__((sda));
-extern u8 *g_moby_l07_array[] __attribute__((sda));
-extern s32 g_entity_group_count[] __attribute__((sda));
-extern u8 g_moby_update_inhibit_flag __attribute__((sda));
 
 /* Picks the boss's idle animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
 void boss_select_idle_anim_pal(Moby *moby)

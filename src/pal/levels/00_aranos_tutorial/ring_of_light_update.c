@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -12,7 +13,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern Vec4 g_hero_l00_position;
+extern CollisionHit g_collision_hit_l00;
 extern void gfx_draw_scrolling_rings(void *);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
 
@@ -81,7 +82,7 @@ void ring_of_light_update_pal(Moby *moby) {
             if (!snd_is_voice_playing_for_owner(g_hero.moby, vars->handle)) {
                 vars->handle = snd_start_in_slot(0x18, 4, g_hero.moby);
             }
-            qcopy(&frame.position, &g_hero_l00_position);
+            qcopy(&frame.position, g_collision_hit_l00.point.i);
             particle_count = 0;
             do {
                 size = math_random_float_range(1.0f, 2.0f);

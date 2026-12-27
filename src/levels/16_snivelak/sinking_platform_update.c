@@ -47,7 +47,7 @@ void sinking_l16_platform_update(Moby *moby) {
         frame = moby->state_time + 1;
         frame_low = frame & 0xFFFF;
         moby->state_time = frame;
-        still_running = (u32) frame_low < 0x3CU;
+        still_running = (u32) frame_low < 0x3C;
         moby->position[2] = new_height;
         if (still_running == 0) {
             moby->state = 2;

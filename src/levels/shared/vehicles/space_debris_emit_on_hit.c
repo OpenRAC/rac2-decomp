@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -14,9 +17,9 @@ extern float g_burst_speed_size __attribute__((sda));
 extern float g_burst_offset_length __attribute__((sda));
 extern float g_burst_angle_rate __attribute__((sda));
 extern float g_burst_spread_scale __attribute__((sda));
-extern char g_camera_l05_position[];
+extern CameraSystem g_camera_l05;
 extern char *space_debris_spawn_piece(char *, void *, int);
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 /* Spawns three particle bursts at obj when moby_get_hit returns a record, unless the record is
    type 1 and obj is class 0x956. Returns 1 if it spawned them. */
 /* Spawns flying pieces and sparks when the object is hit, and tells if a hit happened. */
@@ -35,7 +38,7 @@ int space_debris_emit_on_hit(Moby *moby)
     if (hit_record) {
         unsigned short id = (u16)moby->oclass;
 
-        if ((unsigned char)hit_record->kind != 1 || (short)id != 0x956) {
+        if ((unsigned char)hit_record->kind != 1 || (short)id != MOBY_CLASS_SPACE_DEBRIS_PIECE_3) {
             kind_index = moby_class_id_to_table_index((short)id);
             {
                 int piece_class = g_burst_kind_table[kind_index];
@@ -46,8 +49,8 @@ int space_debris_emit_on_hit(Moby *moby)
                     piece_speed *= 3.0f;
                 vec_scale_to_length(base_velocity, hit_record->push, piece_speed);
                 if ((unsigned char)hit_record->kind != 0 && math_random_int_below(4) == 0) {
-                    FastVecSub(deflection, moby->position, g_camera_l05_position);
-                    FastVecCross(offset_vector, deflection, g_camera_l05_position + 0x250);
+                    FastVecSub(deflection, moby->position, g_camera_l05.pos);
+                    FastVecCross(offset_vector, deflection, g_camera_l05.matrix[2]);
                     math_apply_axis_rotation_to_quat(deflection, offset_vector, deflection, math_random_angle());
                     vec_scale_to_length(deflection, deflection, g_burst_offset_length * PER_SEC(1));
                     FastVecAdd(base_velocity, base_velocity, deflection);
@@ -76,7 +79,7 @@ int space_debris_emit_on_hit(Moby *moby)
                 int piece_class = 0x955;
 
                 scatter_speed = g_burst_speed_size * PER_SEC_SQ(30);
-                if (moby->oclass == 0x956) {
+                if (moby->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE_3) {
                     scatter_speed += scatter_speed;
                     piece_class = 0x971;
                 }
@@ -106,11 +109,11 @@ int space_debris_emit_on_hit(Moby *moby)
             spark_count = (float)g_burst_particle_count_table[kind_index];
             qcopy(offset_vector, moby->position);
             if ((unsigned char)hit_record->kind == 0) {
-                vec_scale_to_length(base_velocity, g_camera_l05_position + 0x230, piece_speed * 0.5f);
-                vec_scale_to_length(spark_velocity, g_camera_l05_position + 0x230, 0.5f);
+                vec_scale_to_length(base_velocity, g_camera_l05.matrix[0], piece_speed * 0.5f);
+                vec_scale_to_length(spark_velocity, g_camera_l05.matrix[0], 0.5f);
                 FastVecAdd(offset_vector, offset_vector, spark_velocity);
                 spark_speed = PER_SEC(3);
-                if (moby->oclass == 0x955) {
+                if (moby->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE_2) {
                     spark_count = 40.0f;
                     spread_radius = 0.1f;
                     spark_speed = PER_SEC(2);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -36,8 +37,8 @@ extern int path_advance(void *, void *, int, void *, int, float);
 extern void actor_aim_at_target(void *, void *);
 extern int actor_group_has_active_non_tourist(void *);
 
-extern char *g_moby_l14_pool;
-extern char *g_platform_projection_table;
+extern Moby *g_moby_pool_start_l14;
+extern Cuboid *g_cuboids_l14;
 extern int g_enemy_random_timer_max __attribute__((sda));
 extern int g_enemy_random_timer_period __attribute__((sda));
 extern int g_enemy_random_chance_range __attribute__((sda));
@@ -78,9 +79,9 @@ void UpdatePrisonActorState(Moby *self)
             self->command = 0;
             self->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
         } else {
-            qcopy_nc(target, (void *)((state->unk_748 << 8) + (unsigned int)g_moby_l14_pool + 0x10));
+            qcopy_nc(target, (void *)g_moby_pool_start_l14[state->unk_748].position);
             target[2] += 0.3f;
-            actor_aim_at_target(self, g_moby_l14_pool + (state->unk_748 << 8) + 0x10);
+            actor_aim_at_target(self, g_moby_pool_start_l14[state->unk_748].position);
             if (self->command == 0 && self->state_time > g_enemy_random_timer_max) {
                 self->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
                 if (math_random_int_below(5) != 0 && self->next_seq != 5)
@@ -104,7 +105,7 @@ void UpdatePrisonActorState(Moby *self)
             }
         }
         if (state->unk_764 != -1)
-            actor_aim_at_target(self, g_platform_projection_table + (state->unk_764 << 7) + 0x30);
+            actor_aim_at_target(self, g_cuboids_l14[state->unk_764].position);
         if (self->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(self, 5, 2);
         break;

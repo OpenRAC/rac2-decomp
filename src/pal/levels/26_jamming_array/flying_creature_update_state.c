@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -15,7 +16,7 @@
 extern float g_flying_creature_turn_degrees __attribute__((sda));
 extern int g_flying_creature_value_a __attribute__((sda));
 extern int g_flying_creature_value_b;
-extern float g_hero_l26_origin[4];
+extern CameraSystem g_camera_l26;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void moby_l26_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
@@ -40,9 +41,9 @@ int flying_creature_update_state_pal(Moby *object) {
             int flip = math_random_int_below(2);
             float angle = turn;
             if (flip) angle = -angle;
-            *(float *)((char *)((u8 *)private) + 0x1DC) = angle;
+            *(float *)((char *)(private) + 0x1DC) = angle;
         }
-        *(unsigned short *)((char *)((u8 *)private) + 0x1E2) = ((s32)(g_flying_creature_value_a) * 5 + 2) / 6;
+        *(unsigned short *)((char *)(private) + 0x1E2) = ((s32)(g_flying_creature_value_a) * 5 + 2) / 6;
         private->move.weave_max_frames = PAL_FRAMES(g_flying_creature_value_b);
         ((char *)private)[0x2E] = 1;
         object->flags |= MOBY_OWN_MATRIX;
@@ -50,11 +51,11 @@ int flying_creature_update_state_pal(Moby *object) {
             private->info.max_health = 3;
             private->info.health = 3.0f;
         }
-        enemy_spawn_child_parts((char *)object, (char **)private->wobble_270, 0, 2);
+        enemy_spawn_child_parts(object, (char **)private->wobble_270, 0, 2);
         moby_set_state(object, 1, 0);
         if (object->next_seq) anim_start_blended_pal(object, 0, 0, 0);
     }
-    if (object->in_view && fast_vec_dist(object->position, g_hero_l26_origin) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_camera_l26.pos) < 24.0f) {
         moby_update_ground_check(object);
         object->shadow_range = 0x16;
     }
@@ -63,7 +64,7 @@ int flying_creature_update_state_pal(Moby *object) {
     matrix_from_basis_rows(private->plane_out, object->rot_rows);
     gravity_get_up_direction(object->position, &private->pad_240[32], 0);
     if ((unsigned char)((char *)private)[0x2E] == 2) {
-        group_destroy_attached_parts((char *)object, private->wobble_270);
+        group_destroy_attached_parts(object, private->wobble_270);
         return 1;
     }
     return 0;

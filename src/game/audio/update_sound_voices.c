@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
@@ -23,12 +24,12 @@
 #include "structs/moby.h"
 #include "structs/voice.h"
 
-extern s32 g_underwater_flag[] NOT_SDA;
-extern u8 g_camera_l00_position[];
+extern CameraSystem g_camera NOT_SDA;
+extern CameraSystem g_camera_l00;
 
 extern s32 g_current_game_mode MACRO_ADDR;
 extern s32 g_menu_panel_active MACRO_ADDR;
-extern s32 g_game_time MACRO_ADDR;
+extern s32 g_level_frame_count MACRO_ADDR;
 extern short g_transition_mode;
 extern int g_sound_fade_mode MACRO_ADDR;
 
@@ -85,7 +86,7 @@ s32 UpdateSoundVoices(void) {
     s32 handle;
     s32 command_flags;
 
-    underwater = g_underwater_flag[0];
+    underwater = g_camera.in_water;
     water_height = 0.0f;
     if (underwater != 0) {
         water_height = g_hero.water_surface_z;
@@ -110,7 +111,7 @@ s32 UpdateSoundVoices(void) {
     history_index = g_sound_state.listener_history_position + 1;
     history_index %= 4;
     g_sound_state.listener_history_position = history_index;
-    qcopy(&g_sound_state.listener_history[history_index], g_camera_l00_position);
+    qcopy(&g_sound_state.listener_history[history_index], g_camera_l00.pos);
 
     listener_speed = FastVecLength(g_hero.motion.platform_carry);
     listener_sample_count = 0;
@@ -261,7 +262,7 @@ s32 UpdateSoundVoices(void) {
             qzero_nc(&relative_velocity);
         }
         FastVecSub(&relative_velocity, &relative_velocity, &listener_velocity);
-        FastVecSub(&direction, g_camera_l00_position, &g_sound_state.voices[slot_index].position);
+        FastVecSub(&direction, g_camera_l00.pos, &g_sound_state.voices[slot_index].position);
         vec_scale_to_length(&direction, &direction, 1.0f);
         radial_velocities[slot_index] = FastVecDot(&direction, &relative_velocity);
 
@@ -314,7 +315,7 @@ s32 UpdateSoundVoices(void) {
                     continue;
                 }
                 occluded_samples = 0;
-                if (g_game_time != g_sound_state.occlusion_frame) {
+                if (g_level_frame_count != g_sound_state.occlusion_frame) {
                     {
                         s32 i;
                         Vec4 *sample = g_sound_state.occlusion_samples;
@@ -322,7 +323,7 @@ s32 UpdateSoundVoices(void) {
                             snd_probe_listener_occlusion_point(sample);
                         }
                     }
-                    g_sound_state.occlusion_frame = g_game_time;
+                    g_sound_state.occlusion_frame = g_level_frame_count;
                 }
                 for (history_offset = 0, sample_index = 0; history_offset < 36;
                      history_offset += 6, sample_index++) {
@@ -353,9 +354,9 @@ s32 UpdateSoundVoices(void) {
                         (g_sound_state.voices[slot_index].occlusion_history_position + 1) % 36;
                     /* Active sources test every other frame; other voices every fourth. */
                     {
-                        s32 test_now = (slot_index ^ g_game_time) & 1;
+                        s32 test_now = (slot_index ^ g_level_frame_count) & 1;
                         if (!(g_sound_state.voices[slot_index].flags & VOICE_LOOPS)) {
-                            test_now = (slot_index & 3) == (g_game_time & 3);
+                            test_now = (slot_index & 3) == (g_level_frame_count & 3);
                         }
                         if (test_now) {
                             g_sound_state.voices[slot_index].occlusion_history[g_sound_state.voices[slot_index].occlusion_history_position] =

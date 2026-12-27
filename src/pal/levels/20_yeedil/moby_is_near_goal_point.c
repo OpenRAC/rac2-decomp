@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/path.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
 #include "structs/moby.h"
-extern f32 func_00303270(f32, f32);
-extern char *g_path_point_tables[];
+extern LevelPath *g_paths_l20[];
 
 /* Tells whether this object is done or close enough to its goal point. */
 s32 moby_is_near_goal_point_pal(char *moby_arg, s32 path_arg) {
@@ -19,7 +19,7 @@ s32 moby_is_near_goal_point_pal(char *moby_arg, s32 path_arg) {
     if (result == 0) {
         if (path_index != -1) {
             distance = vec_distance_xy(moby->position,
-                               g_path_point_tables[path_index] + ((*(s16 *)(state + 0x1CA) << 4) + 0x10));
+                               (char *)&g_paths_l20[path_index]->points[*(s16 *)(state + 0x1CA)].x);
             if (!(*(f32 *)(state + 0x134) > distance)) {
             } else {
                 result = 1;

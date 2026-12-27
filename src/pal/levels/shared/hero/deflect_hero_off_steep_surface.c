@@ -8,7 +8,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
-extern CollisionHit g_collision_result;
+extern CollisionHit g_collision_hit_l00;
 extern void hero_build_relative_point(Vec4f *, float, float, float, int);
 /* While the hero moves, casts two short rays ahead of it (along its velocity, or along
  * the direction at +0x0 when nearly still or when forced): one from a point at the mode's
@@ -51,19 +51,19 @@ void DeflectHeroOffSteepSurface_pal(int force)
     type = -1;
     FastVecAdd(&upperEnd, &upperEnd, &upper);
     FastVecAdd(&lowerEnd, &lowerEnd, &lower);
-    if (CollLine(&lower, &lowerEnd, 2, (s32)g_hero.moby, 0) && g_collision_result.surface > 0)
+    if (CollLine(&lower, &lowerEnd, 2, (s32)g_hero.moby, 0) && g_collision_hit_l00.surface > 0)
         type = GetCollHitMaterial();
     slope = 0.0f;
-    if (CollLine(&upper, &upperEnd, 2, (s32)g_hero.moby, 0) && g_collision_result.surface > 0)
-        slope = cam_get_view_space_angle((Vec4f *)&g_collision_result.normal);
+    if (CollLine(&upper, &upperEnd, 2, (s32)g_hero.moby, 0) && g_collision_hit_l00.surface > 0)
+        slope = cam_get_view_space_angle((Vec4f *)&g_collision_hit_l00.normal);
     if (slope >= DEG(50) || type == 8 || type == 12) {
-        g_hero.moby_ahead = g_collision_result.moby;
-        cam_set_view_space_height((Vec4f *)&g_collision_result.normal, (Vec4f *)&g_collision_result.normal, 0.0f);
-        vec_scale_to_length((Vec4f *)&g_collision_result.normal, (Vec4f *)&g_collision_result.normal, 1.0f);
-        dot = FastVecDot((Vec4f *)&g_collision_result.normal, (Vec4f *)g_hero.motion.velocity);
+        g_hero.moby_ahead = g_collision_hit_l00.moby;
+        cam_set_view_space_height((Vec4f *)&g_collision_hit_l00.normal, (Vec4f *)&g_collision_hit_l00.normal, 0.0f);
+        vec_scale_to_length((Vec4f *)&g_collision_hit_l00.normal, (Vec4f *)&g_collision_hit_l00.normal, 1.0f);
+        dot = FastVecDot((Vec4f *)&g_collision_hit_l00.normal, (Vec4f *)g_hero.motion.velocity);
         if (dot < 0.0f) {
-            FastVecScale((Vec4f *)&g_collision_result.normal, (Vec4f *)&g_collision_result.normal, -dot);
-            FastVecAdd((Vec4f *)g_hero.motion.velocity, (Vec4f *)g_hero.motion.velocity, (Vec4f *)&g_collision_result.normal);
+            FastVecScale((Vec4f *)&g_collision_hit_l00.normal, (Vec4f *)&g_collision_hit_l00.normal, -dot);
+            FastVecAdd((Vec4f *)g_hero.motion.velocity, (Vec4f *)g_hero.motion.velocity, (Vec4f *)&g_collision_hit_l00.normal);
         }
     }
 }

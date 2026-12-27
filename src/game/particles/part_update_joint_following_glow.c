@@ -1,3 +1,5 @@
+#include "common.h"
+#include "structs/camera.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -15,7 +17,7 @@ typedef struct {
 
 #define GLOW_SIZE 159600.0f
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern u8 *g_part_tex_following_glow_table;
 
 /* Updates an animated glow on a joint of a moby: it goes to its normal size, and its alpha rises to a limit and falls
@@ -76,7 +78,7 @@ void part_update_joint_following_glow(Particle *particle)
     particle->color = (particle->color & PARTICLE_RGB) + (FloatToInt(glow->alpha * 256.0f) << 24);
     glow->to_camera += (1.0f - glow->to_camera) * 0.175f;
     moby_transform_joint_to_world(glow->moby, glow->joint, joint_position);
-    FastVecSub(to_camera, g_camera_eye_state, joint_position);
+    FastVecSub(to_camera, g_camera.pos, joint_position);
     vec_scale_to_length(to_camera, to_camera, glow->to_camera);
     FastVecAdd(particle->position, joint_position, to_camera);
 }

@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* The bound of the object bank, read through $gp in the third test's delay slot. */
-extern u32 g_moby_l20_list_end __attribute__((sda));
+extern u32 g_moby_pool_end_l20 __attribute__((sda));
 
 /* The same bound, read absolutely (the retail materialises it with lui/lw). */
 extern u32 D_L20_001B2FA0_abs __attribute__((nosda));
@@ -25,7 +25,7 @@ void yeedil_boss_disable_hazards(void) {
 
         if ((u16)(id - 0x1233 /* moby classes 4659, 4660 */) >= 2 && (s16)id != 0x1231) {
             if ((s16)id != 0x1232 /* moby class 4658 */) {
-                bound = g_moby_l20_list_end;
+                bound = g_moby_pool_end_l20;
                 goto next;
             }
         }

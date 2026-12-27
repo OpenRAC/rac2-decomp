@@ -1,4 +1,8 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "pvars/crawler.h"
 #include "structs/gs_packet.h"
@@ -27,14 +31,14 @@ extern struct Particle *part_l01_spawn_glow(void *position, int start_color, int
 extern struct Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
     int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
-extern CollisionHit g_collision_l08_result;
+extern CollisionHit g_collision_hit_l08;
 
 typedef struct {
     Moby *moby; s32 state; f32 intensity; s32 pad_c;
     s16 alpha[16]; s16 tex[16]; s32 color[16]; f32 dist[16]; f32 scale[16];
 } LensFlare;
-extern LensFlare g_lens_flare_2;
-extern u8 g_hero_position_vec[];
+extern LensFlare g_lens_flare_state_l08;
+extern CameraSystem g_camera_l08;
 extern int g_lens_l08_flare_base_size;
 extern ScreenWidth g_screen_width __attribute__((sda));
 
@@ -92,14 +96,8 @@ typedef struct {
 
 /* the 16-byte block at Ent+0x10 the driver works on */
 
-/* a sub-object hung off Ent::f24 */
-typedef struct {
-    u8  pad00[0x24];
-    f32 f24;
-} Sub24;
 
 extern void sandfly_pick_flight_target(Moby *);
-extern f32 g_ground_height_result;
 
 extern void vehicle_compute_height_limits(Moby *);
 extern void sandfly_release_sounds(Moby *);
@@ -179,7 +177,7 @@ void crawler_tick_timers(Moby *moby)
         if (fast_dec_word_timer(&vars->f448)) vars->f40E = 3;
     }
     age = moby->state_time;
-    if (age <= 0xFFFDu) moby->state_time = age + 1;
+    if (age <= 0xFFFD) moby->state_time = age + 1;
     if (moby->state == 8) {
         if (moby->behavior == 0) fast_dec_word_timer(&vars->f48C);
     }
@@ -187,8 +185,7 @@ void crawler_tick_timers(Moby *moby)
     fast_dec_word_timer(&vars->f44C);
 }
 
-extern LevelFloors g_level_l08_floors;
-extern char g_collision_aim_vector[];
+extern LevelChunks g_level_chunks_l08;
 extern void moby_store_ground_height(void *);
 /* EE ABI interleaving of (f32 *, f32 *, s32, f32, f32, f32, f32): each bank keeps its order. */
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
@@ -203,15 +200,15 @@ void crawler_update_hits_aim(Moby *object)
     float *pitchAngle, *rollAngle;
     int hit;
 
-    if (g_level_l08_floors.cuts) {
-        if (object->position[2] < g_level_l08_floors.height && g_level_l08_floors.floor == 1) return;
-        if (g_level_l08_floors.height < object->position[2] && g_level_l08_floors.floor == 0) return;
-        if (g_level_l08_floors.cuts == 2) {
-            if (g_level_l08_floors.second_height < object->position[2] && g_level_l08_floors.floor == 1) return;
-            if (object->position[2] < g_level_l08_floors.second_height && g_level_l08_floors.floor == 2) return;
+    if (g_level_chunks_l08.count) {
+        if (object->position[2] < g_level_chunks_l08.plane_points[0][2] && g_level_chunks_l08.current == 1) return;
+        if (g_level_chunks_l08.plane_points[0][2] < object->position[2] && g_level_chunks_l08.current == 0) return;
+        if (g_level_chunks_l08.count == 2) {
+            if (g_level_chunks_l08.plane_points[1][2] < object->position[2] && g_level_chunks_l08.current == 1) return;
+            if (object->position[2] < g_level_chunks_l08.plane_points[1][2] && g_level_chunks_l08.current == 2) return;
         }
     }
-    if (object->in_view && fast_vec_dist(object->position, g_hero_position_vec) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_camera_l08.pos) < 24.0f) {
         moby_update_ground_check(object);
         object->shadow_range = 22;
     }
@@ -225,15 +222,15 @@ void crawler_update_hits_aim(Moby *object)
     }
     object->scale +=
         (object->pclass->scale * 1.7f - object->scale) * 0.05f;
-    hit = moby_apply_damage_to_object((Moby *)object, state + 0x50, 0);
+    hit = moby_apply_damage_to_object(object, state + 0x50, 0);
     if (hit) {
         if (hit == 5) *(int *)(state + 0xE0) = 0;
         *(int *)(state + 0x48C) = 240;
-        crawler_release_sounds((Moby *)object);
+        crawler_release_sounds(object);
     }
     if (object->state < 9 && object->state != 4) {
         pitchAngle = (float *)((char *)object + 0xF4);
-        rollAngle = (float *)object->rot;
+        rollAngle = object->rot;
         *(VecQuad *)angles = 0;
         angles[2] = object->rot[2];
         vec_copy(point, angles);
@@ -241,7 +238,7 @@ void crawler_update_hits_aim(Moby *object)
         matrix_from_basis_rows(inverse, matrix);
         matrix_from_basis_rows(other, object->rot_rows[0]);
         coll_probe_ground_height_below(object->position, 0, 0.5f);
-        vec_scale_to_length(angles, g_collision_aim_vector, 1.0f);
+        vec_scale_to_length(angles, g_collision_hit_l08.normal.i, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
         target = fast_arc_tan(angles[2], angles[0]);
         math_approach_target_with_direction_mode(pitchAngle, target, state + 0x460, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
@@ -287,7 +284,8 @@ void crawler_spawn_spit_effect(Moby *object)
 {
     float origin[4], end[4], start[4], step[4], matrix[12], point[4];
     float velocity[4], accel[4], position[4];
-    char *state = object->pvars, *particle;
+    char *state = object->pvars;
+    Particle *particle;
     float heading, angle;
     int fade_in, hold, fade_out;
     coll_test_hit_at_bone(object, 1, 0.5f, (float)*(u8 *)(state+0x34), 1, 1.0f, 0, 1, 0);
@@ -336,7 +334,7 @@ void crawler_spawn_spit_effect(Moby *object)
         hold=FloatToInt(math_random_float_range(12,14.400001f));
         fade_out=FloatToInt(math_random_float_range(200,PER_SEC(14400)));
         particle=part_spawn_trail(position,velocity,accel,0x40101080,0x10101080,fade_in,hold,fade_out,-1);
-        if(particle && (rand()&1)) particle[3]=0x48;
+        if(particle && (rand()&1)) particle->blend=0x48;
     }
     }
     velocity[3]=0.05f; accel[3]=0.07f;
@@ -359,12 +357,10 @@ void crawler_spawn_spit_effect(Moby *object)
         hold=FloatToInt(math_random_float_range(20,24));
         fade_out=FloatToInt(math_random_float_range(200,PER_SEC(14400)));
         particle=part_spawn_trail(position,velocity,accel,0x801010FF,0x801010FF,fade_in,hold,fade_out,-1);
-        if(particle && (rand()&1)) particle[3]=0x48;
+        if(particle && (rand()&1)) particle->blend=0x48;
     }
     }
 }
-
-extern u32 g_far_target_flag;
 
 /* 128-bit copies reach lq/sq only through TImode. */
 
@@ -380,13 +376,13 @@ void gfx_l08_draw_lens_flare(Moby *object) {
     long long tex;
     int *base_size;
 
-    if (g_lens_flare_2.state != 1 || (g_lens_flare_2.moby->state & 0x80)) {
-        g_lens_flare_2.state = 0;
+    if (g_lens_flare_state_l08.state != 1 || (g_lens_flare_state_l08.moby->state & 0x80)) {
+        g_lens_flare_state_l08.state = 0;
         return;
     }
-    if (g_lens_flare_2.intensity <= 0.0f)
+    if (g_lens_flare_state_l08.intensity <= 0.0f)
         return;
-    dist = fast_vec_dist(g_hero_position_vec, vars + 0x10);
+    dist = fast_vec_dist(g_camera_l08.pos, vars + 0x10);
     screen_center[0] = IntToFloat(g_screen_width.half_width);
     screen_center[1] = IntToFloat(g_screen_width.half_height);
     base_size = &g_lens_l08_flare_base_size;
@@ -396,9 +392,9 @@ void gfx_l08_draw_lens_flare(Moby *object) {
     to_center[0] = screen_center[0] - screen_position[0];
     to_center[1] = screen_center[1] - screen_position[1];
     for (i = 0; i < 12; i++) {
-        tex = GetEffectTextureDescriptor(g_lens_flare_2.tex[i] + 0x45);
-        off[0] = to_center[0] * g_lens_flare_2.dist[i];
-        off[1] = to_center[1] * g_lens_flare_2.dist[i];
+        tex = GetEffectTextureDescriptor(g_lens_flare_state_l08.tex[i] + 0x45);
+        off[0] = to_center[0] * g_lens_flare_state_l08.dist[i];
+        off[1] = to_center[1] * g_lens_flare_state_l08.dist[i];
         at[0] = screen_center[0] + off[0];
         at[1] = screen_center[1] + off[1];
         fade = dist - 5.0f;
@@ -416,23 +412,23 @@ void gfx_l08_draw_lens_flare(Moby *object) {
             fy = 1.0f;
         else if (fy < 0.0f)
             fy = 0.0f;
-        fade *= fx * fy * g_lens_flare_2.intensity;
-        rgba = (FloatToInt(fade * g_lens_flare_2.alpha[i]) << 24) | (g_lens_flare_2.color[i] & 0xFFFFFF);
-        size = FloatToInt(*base_size * g_lens_flare_2.scale[i]);
+        fade *= fx * fy * g_lens_flare_state_l08.intensity;
+        rgba = (FloatToInt(fade * g_lens_flare_state_l08.alpha[i]) << 24) | (g_lens_flare_state_l08.color[i] & 0xFFFFFF);
+        size = FloatToInt(*base_size * g_lens_flare_state_l08.scale[i]);
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
         half = size >> 1;
         x = FloatToInt(at[0] - half);
         y = FloatToInt(at[1] - half);
         DrawTexturedQuad(x, y, size, size, 0, 0, 0x40, 0x40, rgba, tex);
     }
-    g_lens_flare_2.intensity = 0.0f;
+    g_lens_flare_state_l08.intensity = 0.0f;
 }
 
 extern u8 g_inventory_have_flags[] __attribute__((sda));
-extern u8 g_request_l08_queue[];
-extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
+extern RequestQueue g_request_queue_l08;
+extern s32 g_current_game_mode_l08[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
-extern u8 *g_collision_box_table[] __attribute__((sda));
+extern Cuboid *g_cuboids_l08[] __attribute__((sda));
 extern void part_spawn_sparkles_and_glow_rings(u8 *);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself. */
@@ -453,8 +449,8 @@ void glider_update(Moby *self) {
     case 1:
         self->rot[2] = FastAddRotations(self->rot[2], DEG_PER_SEC(270));
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
-            if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
-                req_launch_queued(g_request_l08_queue);
+            if (req_push_queue(&g_request_queue_l08, 0x5B) != 0) {
+                req_launch_queued(&g_request_queue_l08);
                 self->state = 2;
             }
         }
@@ -463,7 +459,7 @@ void glider_update(Moby *self) {
         break;
     case 2:
         g_glider_flag_table[10] = 1;
-        if (g_cutscene_l08_active_flag[0] == 2) {
+        if (g_current_game_mode_l08[0] == 2) {
             self->in_view = 0;
             self->flags |= 1;
         }
@@ -471,7 +467,7 @@ void glider_update(Moby *self) {
             break;
         g_glider_flag_table[10] = 0;
         self->in_view = 1;
-        entry = g_collision_box_table[0];
+        entry = g_cuboids_l08[0];
         self->flags &= 0xFFFE;
         entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
@@ -492,19 +488,19 @@ void thrown_l08_object_update(Moby *object)
     int hit;
 
     FastVecAdd(position, object->position, state);
-    hit = CollLine(object->position, position, 0, (void *)state->owner, 0);
+    hit = CollLine(object->position, position, 0, state->owner, 0);
     if (!hit) {
         position[2] += 0.3f;
-        hit = coll_test_point(position, 0, (void *)state->owner, 0.3f);
+        hit = coll_test_point(position, 0, state->owner, 0.3f);
         position[2] -= 0.3f;
     } else {
-        qcopy(g_collision_l08_result.pushed.f, g_collision_l08_result.point.f);
-        g_collision_l08_result.pushed.f[2] += 0.3f;
+        qcopy(g_collision_hit_l08.pushed.f, g_collision_hit_l08.point.f);
+        g_collision_hit_l08.pushed.f[2] += 0.3f;
     }
     if (hit) {
-        qcopy(object->position, g_collision_l08_result.pushed.f);
+        qcopy(object->position, g_collision_hit_l08.pushed.f);
         object->position[2] -= 0.3f;
-        reflect_vector(state, state, g_collision_l08_result.normal.f);
+        reflect_vector(state, state, g_collision_hit_l08.normal.f);
         FastVecScale(state, state, 0.75f);
         if (FastVecLength(state) < 0.01f) {
             DeleteMoby(object);
@@ -623,9 +619,8 @@ void snd_stop_queued(Moby *moby)
     }
 }
 
-extern char g_collision_l08_hit_point[];
 extern char *g_path_segment_list;
-extern char *g_moby_array[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l08[] __attribute__((sda));
 
 /* Picks the next point the sandfly flies to: near a friend or the hero, or at random, pushed away from walls. */
 void sandfly_pick_flight_target(Moby *object) {
@@ -640,7 +635,7 @@ void sandfly_pick_flight_target(Moby *object) {
                 {
                     float y = FastSin(math_random_float_range(-PI, PI)) * 3.0f;
                     int handle = *(int *)(state + 0x184);
-                    char *entry = g_moby_array[0];
+                    char *entry = g_moby_pool_start_l08[0];
                     *(float *)(state + 0x168) = 0;
                     *(float *)(state + 0x164) = y;
                     FastVecAdd(state + 0x160, state + 0x160, entry + (handle << 8) + 0x10);
@@ -669,9 +664,9 @@ void sandfly_pick_flight_target(Moby *object) {
         math_closest_point_on_polygon_edge(state + 0x160, state + 0x160, g_path_segment_list + 0x10, *(int *)g_path_segment_list);
     }
     if (CollLine((char *)object + 0x10, state + 0x160, 2, object, 0)) {
-        FastVecSub(state + 0x160, g_collision_l08_hit_point, state + 0x160);
+        FastVecSub(state + 0x160, g_collision_hit_l08.point.i, state + 0x160);
         vec_scale_to_length(state + 0x160, state + 0x160, 2.0f);
-        FastVecAdd(state + 0x160, state + 0x160, g_collision_l08_hit_point);
+        FastVecAdd(state + 0x160, state + 0x160, g_collision_hit_l08.point.i);
     }
     *(float *)(state + 0x168) = coll_probe_ground_height_below(state + 0x160, 0, 4.0f) + 1.7f;
 }
@@ -707,14 +702,14 @@ void sandfly_pick_random_target(Moby *moby)
 void sandfly_check_hit(Moby *moby)
 {
     CrawlerData *vars = moby->pvars;
-    Sub24 *sub;
+    MobyClass *sub;
     f32 half_size;
     s32 hit_result;
 
     joint_turn_set_cheat_scale(moby, vars->f1E0, 2, 1, 2.5f);
     vehicle_compute_height_limits(moby);
     sub = moby->pclass;
-    half_size = sub->f24 * 0.5f;
+    half_size = sub->scale * 0.5f;
     moby->scale = half_size;
     hit_result = moby_apply_damage_to_object(moby, vars->f50, 0);
     if (hit_result != 0) {

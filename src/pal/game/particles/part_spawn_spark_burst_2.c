@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
-#include "structs/vector.h"
-extern f32 g_default_effect_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector __attribute__((sda));
 extern unsigned char *g_particle_texture_table[];
 extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
 extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
@@ -32,10 +32,10 @@ void part_spawn_spark_burst_2_pal(VecQuad *position, void *direction)
         pos[1] = base.f[1] + math_random_signed_float_range(0.0f, 0.1f);
         pos[2] = base.f[2] + math_random_signed_float_range(0.0f, 0.1f);
         rnd = math_random_int_below(0xFF);
-        p = part_spawn_gravity_fade(pos, g_default_effect_vector, 8, 0x407FFF, rnd, 0x7F, 0, size, size, 0.0f, 1);
+        p = part_spawn_gravity_fade(pos, &g_zero_vector, 8, 0x407FFF, rnd, 0x7F, 0, size, size, 0.0f, 1);
         if (p != 0)
             p->texture = g_particle_texture_table[92][5];
-        p = part_spawn_gravity_fade(pos, g_default_effect_vector, 8, 0x406080, rnd, 0x7F, 0, size, size, 0.0f, 1);
+        p = part_spawn_gravity_fade(pos, &g_zero_vector, 8, 0x406080, rnd, 0x7F, 0, size, size, 0.0f, 1);
         if (p != 0)
             p->texture = g_particle_texture_table[53][0];
     } while (i >= 0);
@@ -56,9 +56,9 @@ void part_spawn_flash_puffs_pal(f32 *pos, f32 scale)
     v[0] = pos[0] + math_random_signed_float_range(0.0f, 0.04f);
     v[1] = pos[1] + math_random_signed_float_range(0.0f, 0.04f);
     v[2] = pos[2] + math_random_signed_float_range(0.0f, 0.04f);
-    part_spawn_cloud_pal(v, g_default_effect_vector, 12, 0x5F, 0x7F7F7F, FloatToInt(math_random_signed_float_range(1.0f, 3.0f)), size, 500.0f, 1.0f, 0.0f, 0.0f);
+    part_spawn_cloud_pal(v, (float *)&g_zero_vector, 12, 0x5F, 0x7F7F7F, FloatToInt(math_random_signed_float_range(1.0f, 3.0f)), size, 500.0f, 1.0f, 0.0f, 0.0f);
     }
-    effect = part_spawn_cloud_pal(v, g_default_effect_vector, 12, 0x7F, 0x407FFF, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), size * 0.8f, 500.0f, 1.0f, 0.0f, 0.0f);
+    effect = part_spawn_cloud_pal(v, (float *)&g_zero_vector, 12, 0x7F, 0x407FFF, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), size * 0.8f, 500.0f, 1.0f, 0.0f, 0.0f);
     if (effect != 0) {
         effect->texture = g_part_tex_flash_puffs_table[5];
     }

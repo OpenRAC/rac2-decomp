@@ -65,5 +65,5 @@ extern int text_measure_width_scaled(void *a0, s32 a1, void *a2, f32 a3);
 /* Draws the element's text using its stored data and scale. */
 int label_get_width(UiLabel *obj)
 {
-    return text_measure_width_scaled(obj->text, -1, obj->font, *(f32 *)(void *)obj->base.scale);
+    return text_measure_width_scaled(obj->text, -1, obj->font, *(f32 *)obj->base.scale);
 }

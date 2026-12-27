@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
 extern void gfx_init_small_sprite_packet_c(void *);
 extern float g_joba_beam_uv_step __attribute__((sda));
-extern float g_camera_l11_position[];
+extern CameraSystem g_camera_l11;
 
 /* Draws a glowing beam as two overlapping textured strips that follow a list of points. */
 void DrawDualQuadStrip(float (*points)[4], int count, int blend, int color1, int color2, float width, float scale) {
@@ -21,7 +22,7 @@ void DrawDualQuadStrip(float (*points)[4], int count, int blend, int color1, int
     int i;
     float u, next;
     first.tex0 = GetEffectTextureDescriptor(43);
-    first.tex1 = 0xFF9000000260L;
+    first.tex1 = GS_TEX1_SMOOTH;
     first.alpha = ((long)blend << 32) | 0x68;
     first.clamp = GS_CLAMP_REPEAT;
     first.colors[3] = color1;
@@ -38,7 +39,7 @@ void DrawDualQuadStrip(float (*points)[4], int count, int blend, int color1, int
     first.uv[3][0] = 1;
     first.uv[3][1] = 1;
     second.tex0 = GetEffectTextureDescriptor(43);
-    second.tex1 = 0xFF9000000260L;
+    second.tex1 = GS_TEX1_SMOOTH;
     second.clamp = GS_CLAMP_REPEAT;
     second.alpha = ((long)(blend/3)<<32)|0x68;
     second.colors[3] = color2;
@@ -62,7 +63,7 @@ void DrawDualQuadStrip(float (*points)[4], int count, int blend, int color1, int
     vertical[2] = horizontal[2]*scale;
     FastVecSub(direction, initialNext, points);
     vec_scale_to_length(direction, direction, 1.0f);
-    FastVecSub(facing, g_camera_l11_position, points);
+    FastVecSub(facing, g_camera_l11.pos, points);
     FastVecCross(side, facing, direction);
     vec_scale_to_length(side, side, 1.0f);
     FastVecCross(facing, direction, side);
@@ -82,7 +83,7 @@ void DrawDualQuadStrip(float (*points)[4], int count, int blend, int color1, int
         FastVecScale(second.corners[3], second.corners[2], -1.0f);
         FastVecSub(direction, points[i+1], points[i]);
         vec_scale_to_length(direction, direction, 1.0f);
-        FastVecSub(facing, g_camera_l11_position, points[i]);
+        FastVecSub(facing, g_camera_l11.pos, points[i]);
         FastVecCross(side, facing, direction);
         vec_scale_to_length(side, side, 1.0f);
         FastVecCross(facing, direction, side);

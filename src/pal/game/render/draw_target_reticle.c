@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -8,7 +9,7 @@
 
 #include "structs/hero.h"
 #include "structs/moby_blocks.h"
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern float g_target_scale_factor SDATA(D_001A85C0);
 extern float g_target_scale_max SDATA(D_001A85C4);
@@ -97,7 +98,7 @@ void DrawTargetReticle_pal(void)
     if (radius > 2.0f) {
         radius = 2.0f;
     }
-    scale = fast_arc_tan(fast_vec_dist(g_camera_eye_state, obj->position), radius) * g_target_scale_factor;
+    scale = fast_arc_tan(fast_vec_dist((char *)g_camera.pos, obj->position), radius) * g_target_scale_factor;
     if (scale > g_target_scale_max) {
         scale = g_target_scale_max;
     } else if (scale < g_target_scale_min) {

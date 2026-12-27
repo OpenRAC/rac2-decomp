@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "game/gameplay.h"
@@ -17,9 +18,9 @@ extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 extern struct { char pad[0x64]; int word; unsigned char bytes[3]; } g_sound_state;
 extern MusicStreamState g_music_state;
-extern int g_map_mode;
-extern unsigned char g_fog_color MACRO_ADDR, g_fog_color_green MACRO_ADDR, g_fog_color_blue MACRO_ADDR;
-extern float g_checkpoint_float_a MACRO_ADDR, g_checkpoint_float_b MACRO_ADDR, g_checkpoint_float_c MACRO_ADDR, g_checkpoint_float_d MACRO_ADDR;
+extern LevelChunks g_level_chunks;
+extern unsigned char g_fog_color_red MACRO_ADDR, g_fog_color_green MACRO_ADDR, g_fog_color_blue MACRO_ADDR;
+extern float g_fog_near MACRO_ADDR, g_fog_far MACRO_ADDR, g_fog_near_intensity MACRO_ADDR, g_fog_far_intensity MACRO_ADDR;
 
 /* Takes a snapshot of the map progress, two positions and several game values so they can be restored later. */
 void level_capture_checkpoint_state(void *vec_a, void *vec_b) {
@@ -69,13 +70,13 @@ void level_capture_checkpoint_state(void *vec_a, void *vec_b) {
         g_level_checkpoint.reverb[1] = g_sound_state.bytes[1];
         g_level_checkpoint.reverb[2] = g_sound_state.bytes[2];
         g_level_checkpoint.music_track = g_music_state.primary.track;
-        g_level_checkpoint.map_mode = g_map_mode;
-        g_level_checkpoint.fog_color[0] = g_fog_color;
+        g_level_checkpoint.map_mode = g_level_chunks.current;
+        g_level_checkpoint.fog_color[0] = g_fog_color_red;
         g_level_checkpoint.fog_color[1] = g_fog_color_green;
         g_level_checkpoint.fog_color[2] = g_fog_color_blue;
-        g_level_checkpoint.fog[0] = g_checkpoint_float_a;
-        g_level_checkpoint.fog[1] = g_checkpoint_float_b;
-        g_level_checkpoint.fog[2] = g_checkpoint_float_c;
-        g_level_checkpoint.fog[3] = g_checkpoint_float_d;
+        g_level_checkpoint.fog[0] = g_fog_near;
+        g_level_checkpoint.fog[1] = g_fog_far;
+        g_level_checkpoint.fog[2] = g_fog_near_intensity;
+        g_level_checkpoint.fog[3] = g_fog_far_intensity;
     }
 }

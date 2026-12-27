@@ -10,13 +10,13 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-extern int g_frame_l20_counter;
+extern int g_level_frame_count_l20;
 
 
-extern unsigned char *g_moby_target_lists[];
+extern Moby *g_target_list_l20[];
 extern unsigned char g_hero_l20_timer_records[];
-extern int g_hero_vehicle_mode_abs __asm__("D_L20_001A8F00");
-extern float g_hero_timer_trigger_a, g_hero_timer_trigger_b;
+extern int g_current_game_mode_l20;
+extern float g_black_fade_l20, g_white_fade_l20;
 /* The equipment flag at 0x1A7AFF: a small-data object at a nonzero offset, length 2 for reorg. */
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
 
@@ -27,7 +27,8 @@ extern unsigned char g_hero_event_flags[] __attribute__((sda));
  * src/overlays/shared/hero_vehicle_and_collision.c. */
 /* Counts up the hero frame timers each frame, ticks down cooldowns and updates the hero reach distance. */
 void hero_l20_update_timers(void) {
-    Moby *m, *pos, *hero;
+    Moby *m, *pos;
+    HeroMotion *hero;
     float sum[4], delta[4];
     int i, count, history_index, first_index, second_index;
     if (!g_hero.tilt_disabled) hero_ease_lean_to_upright();
@@ -91,32 +92,32 @@ void hero_l20_update_timers(void) {
     if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.0016666668f && g_hero.motion.platform_speed<0.0016666668f) qcopy(g_hero.motion.pos, g_hero.saved_pos);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
     else g_hero.not_locked_on_frames++;
-    if (g_hero.health.hp && !g_hero_vehicle_mode_abs && g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
+    if (g_hero.health.hp && !g_current_game_mode_l20 && g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&PAD_TRIANGLE)) {
         g_hero.move_lock_timer = 0;
         g_hero.health.hp = 0;
         hero_l20_set_move_state(HERO_STATE_RECEIVER_BOT_DYING, 1);
     }
-    if (!g_hero_vehicle_mode_abs) {
-        if (g_hero_timer_trigger_a>0) g_hero.black_fade_frames++;
+    if (!g_current_game_mode_l20) {
+        if (g_black_fade_l20>0) g_hero.black_fade_frames++;
         else g_hero.black_fade_frames = 0;
         if (g_hero.black_fade_frames>120) {
-            g_hero_timer_trigger_a = 0;
+            g_black_fade_l20 = 0;
             g_hero.black_fade_frames = 0;
         }
-        if (g_hero_timer_trigger_b>0) g_hero.white_fade_frames++;
+        if (g_white_fade_l20>0) g_hero.white_fade_frames++;
         else g_hero.white_fade_frames = 0;
         if (g_hero.white_fade_frames>120) {
             g_hero.white_fade_frames = 0;
-            g_hero_timer_trigger_b = 0;
+            g_white_fade_l20 = 0;
         }
     }
     if (g_hero.charge_hit_timer) {
-        for (i = 0;(m = g_moby_target_lists[i]) != 0;i++) {
+        for (i = 0;(m = g_target_list_l20[i]) != 0;i++) {
             if (moby_is_in_special_class_range(m) || (m && m->pclass && m->pclass->type == 22)) {
-                if ((g_frame_l20_counter&7) == (((int)m>>8)&7) || !math_random_int_below(4)) {
+                if ((g_level_frame_count_l20&7) == (((int)m>>8)&7) || !math_random_int_below(4)) {
                     hero = &g_hero.motion;
                     pos = m->position;
-                    if (fast_vec_dist(hero, pos)<15.37f) {
+                    if (fast_vec_dist((Moby *)hero, pos)<15.37f) {
                         FastVecSub(sum, pos, hero);
                         vec_scale_to_length(sum, sum, 1.7f);
                         moby_queue_hit(m, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);
@@ -159,7 +160,7 @@ history_done:
         hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 0.7f);
         break;
     }
-    if (!(g_frame_l20_counter&3)) {
+    if (!(g_level_frame_count_l20&3)) {
         switch (g_hero.vehicle_mode) {
         case HERO_AS_CLANK:
             g_hero.reach_distance = 2.125f;

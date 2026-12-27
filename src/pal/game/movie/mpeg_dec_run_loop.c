@@ -47,7 +47,7 @@ int mpeg_dec_run_loop_pal(void *decoder)
     int i;
 
     while (mpeg_read_indirect_word(object) == 0) {
-        if (videoDecGetState((u8 *)object) == 1) {
+        if (videoDecGetState(object) == 1) {
             result = -1;
             STUB_printf(g_str_mpeg_dec_loop_message);
             break;

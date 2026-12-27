@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
@@ -11,15 +12,15 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-extern char *g_moby_base;
+extern Moby *g_moby_pool_start_l15;
 typedef struct { char pad[0x270]; int id; } GornData;
-extern int g_challenge_mode MACRO_ADDR;
-extern int g_challenge_menu_data __attribute__((sda));
-extern int g_gorn_stage_finished_flag __attribute__((sda));
-extern int g_challenge_completed_a[4] __attribute__((sda));
+extern int g_current_game_mode_l15 MACRO_ADDR;
+extern UiState *g_ui_l15 __attribute__((sda));
+extern int g_reward_active_flag_l15 __attribute__((sda));
+extern int g_feltzin_challenge_data_l15[4] __attribute__((sda));
 extern int g_gorn_reward_table[4][3] __attribute__((sda));
-extern int g_gorn_challenge_active_flag __attribute__((sda)), g_challenge_menu_loaded __attribute__((sda));
-extern int g_gorn_selected_challenge __attribute__((sda)), g_gorn_cutscene_started_flag __attribute__((sda));
+extern int g_feltzin_menu_opened_l15 __attribute__((sda)), g_feltzin_intro_done_l15 __attribute__((sda));
+extern int g_feltzin_selected_entry_l15 __attribute__((sda)), g_gorn_cutscene_started_flag __attribute__((sda));
 extern int g_gorn_finished_stage_num, g_player_bolts;
 extern unsigned char g_extras_unlocked_flag;
 extern int D_L15_001B1520_4[] MACRO_ADDR;
@@ -32,7 +33,7 @@ extern void ResetGornStageCounters(void *);
 void gorn_finish_challenge_stage_pal(Moby *self, int stage)
 {
     GornControllerVars *state = self->pvars;
-    Moby *owner = g_moby_base + (state->linked_moby << 8);
+    Moby *owner = &g_moby_pool_start_l15[state->linked_moby];
     GornData *data = owner->pvars;
     int voice_id = data->id;
     if (voice_id != -1) {
@@ -41,24 +42,24 @@ void gorn_finish_challenge_stage_pal(Moby *self, int stage)
             snd_stop_voice(voice_id);
     }
     data->id = -1;
-    if (g_challenge_mode == 2) {
+    if (g_current_game_mode_l15 == 2) {
         return;
     }
     if (!fast_dec_word_timer(&state->timer_6C)) {
         return;
     }
-    if (g_challenge_menu_data && !g_gorn_stage_finished_flag) {
+    if (g_ui_l15 && !g_reward_active_flag_l15) {
         int count, reward;
         FadeToBlack(25);
         level_store_value_pair_pal(0, gorn_reward_panel_draw_pal);
-        count = g_challenge_completed_a[stage];
+        count = g_feltzin_challenge_data_l15[stage];
         reward = g_gorn_reward_table[stage][count < 3 ? count : 2];
-        g_gorn_stage_finished_flag = 1;
+        g_reward_active_flag_l15 = 1;
         g_gorn_finished_stage_num = stage;
-        g_gorn_challenge_active_flag = 0;
-        g_challenge_menu_loaded = 0;
+        g_feltzin_menu_opened_l15 = 0;
+        g_feltzin_intro_done_l15 = 0;
         if (g_extras_unlocked_flag) reward *= 10;
-        g_challenge_completed_a[stage] = count + 1;
+        g_feltzin_challenge_data_l15[stage] = count + 1;
         g_player_bolts = g_player_bolts + reward;
         snd_clamp_copy_volumes();
         MemcardSave(0, -1);
@@ -66,19 +67,19 @@ void gorn_finish_challenge_stage_pal(Moby *self, int stage)
     hero_set_state_value_c(1);
     if (!fast_dec_word_timer(&state->timer_50)) {
         if (g_pad_state.pressed & PAD_CROSS) {
-            g_gorn_stage_finished_flag = 0;
+            g_reward_active_flag_l15 = 0;
             state->timer_50 = 4500;
             FadeToBlack(25);
             hero_set_state_value_c(0);
             state->timer_6C = 100;
-            if (g_challenge_completed_a[0]) {
+            if (g_feltzin_challenge_data_l15[0]) {
                 if (D_L15_001B1520_4[1] && D_L15_001B1520_4[2]) {
-                    g_gorn_selected_challenge = 3;
-                } else if (g_challenge_completed_a[0]) {
+                    g_feltzin_selected_entry_l15 = 3;
+                } else if (g_feltzin_challenge_data_l15[0]) {
                     if (D_L15_001B1520_4[1]) {
-                        g_gorn_selected_challenge = 2;
+                        g_feltzin_selected_entry_l15 = 2;
                     } else {
-                        g_gorn_selected_challenge = 1;
+                        g_feltzin_selected_entry_l15 = 1;
                     }
                 }
             }

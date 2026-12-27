@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
@@ -40,7 +41,7 @@ int moby_tick_death_timer(Moby *objectMoby, int flag)
             gfx_start_color_fade(objectMoby, effectLink);
         }
         *timerPtr = *timerPtr - frameInfo->damage;
-        if (objectMoby->oclass != 0xB73 /* moby class 2931 */) {
+        if (objectMoby->oclass != MOBY_CLASS_JOBA_SLIDING_DOOR_2) {
             snd_play_from_class_bank(2, 0, objectMoby, 0x957);
         }
         if (*timerPtr <= 0.0f) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/hero_state.h"
 #include "structs/hero.h"
@@ -30,7 +31,7 @@ int hero_get_camera_params(float *height_out, float *pitch_out, float *yaw_out)
     return 0;
 }
 
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 /* Eases the camera height behind the hero and copies the hero camera data into the level camera block. */
 void hero_update_camera_block(void) {
     char *camera_block;
@@ -45,7 +46,7 @@ void hero_update_camera_block(void) {
         float min_height = g_hero.sink_surface_z + 0.75f;
         if (g_hero.view_pos[2] < min_height) g_hero.view_pos[2] = min_height;
     }
-    camera_block = g_camera_l00_position;
+    camera_block = (char *)g_camera_l00.pos;
     qcopy(camera_block, g_hero.view_pos);
     qcopy(camera_block + 0x230, g_hero.view_dir);
     FastVecCross(camera_block + 0x240, camera_block + 0x230, ((char *)&g_hero + 0x14D0) - 0x14B0);

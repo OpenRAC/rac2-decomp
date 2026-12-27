@@ -2,7 +2,7 @@
 #define GLOBALS_GORN_CHALLENGE_VARS_H
 #include "common.h"
 
-/* The record of g_gorn_challenge_vars: struct of fields. */
+/* The record of g_level_challenge_state_l15: struct of fields. */
 typedef struct GornChallengeVars {
     /* 0x000 */ s32 initial;
     /* 0x004 */ u8 pad_004[0xC];

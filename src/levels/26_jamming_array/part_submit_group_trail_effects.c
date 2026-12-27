@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/orbiting_moby.h"
 #include "structs/moby.h"
@@ -11,15 +12,12 @@
 #include "pvars/flying_creature.h"
 #include "game/particles.h"
 
-
-extern u8 *g_entity_base __attribute__((sda));
-
-extern u16 *g_trail_group_id_lists[];
+extern u16 *g_moby_group_lists_l26[];
 
 /* The walk below reads the group count and one word through $gp; the group table of id lists is
    absolute, and the entity base (g_entity_base above, through $gp) is the bare `lui`/`lw` pair
    here, a second name sized over 8 bytes with `sda` in this -G8 unit. */
-extern int g_trail_group_count __attribute__((sda));
+extern int g_moby_group_count_l26 __attribute__((sda));
 
 extern u8 *D_L26_001B1C1C_1[3] __attribute__((sda));
 
@@ -28,7 +26,6 @@ extern char g_trail_ribbon_template[];
 extern int g_trail_effect_word_a __attribute__((sda));
 
 extern int g_trail_effect_word_b;
-
 
 /* For every entity of the object's group, hands six slots of its private state (+0x80 and +0x100,
    the words at +0x190 and +0x194 and the float at +0x198) to the resident effect scheduler,
@@ -39,9 +36,9 @@ void part_submit_group_trail_effects(Moby *object) {
     Moby *entity;
     OrbitingMobyVars *state;
 
-    for (groupIds = g_trail_group_id_lists[object->group];
-         object->group != 0xFF && object->group <= g_trail_group_count && groupIds != 0 &&
-         ((groupIds != 0 && (short)groupIds[-1] >= 0) || groupIds == g_trail_group_id_lists[object->group]);
+    for (groupIds = g_moby_group_lists_l26[object->group];
+         object->group != 0xFF && object->group <= g_moby_group_count_l26 && groupIds != 0 &&
+         ((groupIds != 0 && (short)groupIds[-1] >= 0) || groupIds == g_moby_group_lists_l26[object->group]);
          groupIds++) {
         entity = D_L26_001B1C1C_1[0] + ((*groupIds & 0x7FFF) << 8);
         if (entity == 0)
@@ -55,13 +52,13 @@ void part_submit_group_trail_effects(Moby *object) {
 /* Walks the record's live list and flags every entry whose id matches. */
 /* flying_creature_update_state: while object[0x20] is 0 it seeds the private state (constants, the
    gravity_get_center_distance sample of the position minus 1.5, and g_flying_creature_turn_degrees degrees as radians with a
-   random sign); then, when fast_vec_dist(position, g_hero_l26_origin) is below 24, it calls
+   random sign); then, when fast_vec_dist(position, g_camera_eye_l26) is below 24, it calls
    moby_update_ground_check and sets object[0x6F] to 0x16, runs its per-frame helpers and returns 1 once the
    private byte +0x2E is 2. */
 extern float g_flying_creature_turn_degrees __attribute__((sda));
 extern unsigned short g_flying_creature_value_a __attribute__((sda));
 extern unsigned short g_flying_creature_value_b;
-extern float g_hero_l26_origin[4];
+extern CameraSystem g_camera_l26;
 extern void moby_l26_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 
@@ -87,9 +84,9 @@ int flying_creature_update_state(Moby *object) {
             int flip = math_random_int_below(2);
             float angle = turn;
             if (flip) angle = -angle;
-            *(float *)((char *)((u8 *)private) + 0x1DC) = angle;
+            *(float *)((char *)(private) + 0x1DC) = angle;
         }
-        *(unsigned short *)((char *)((u8 *)private) + 0x1E2) = g_flying_creature_value_a;
+        *(unsigned short *)((char *)(private) + 0x1E2) = g_flying_creature_value_a;
         private->move.weave_max_frames = g_flying_creature_value_b;
         ((char *)private)[0x2E] = 1;
         object->flags |= 0x100;
@@ -97,11 +94,11 @@ int flying_creature_update_state(Moby *object) {
             private->info.max_health = 3;
             private->info.health = 3.0f;
         }
-        enemy_spawn_child_parts((char *)object, (char **)private->wobble_270, 0, 2);
+        enemy_spawn_child_parts(object, (char **)private->wobble_270, 0, 2);
         moby_set_state(object, 1, 0);
         if (object->next_seq) anim_start_blended(object, 0, 0, 0);
     }
-    if (object->in_view && fast_vec_dist(object->position, g_hero_l26_origin) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_camera_l26.pos) < 24.0f) {
         moby_update_ground_check(object);
         object->shadow_range = 0x16;
     }
@@ -110,7 +107,7 @@ int flying_creature_update_state(Moby *object) {
     matrix_from_basis_rows(private->plane_out, object->rot_rows);
     gravity_get_up_direction(object->position, &private->pad_240[32], 0);
     if ((unsigned char)((char *)private)[0x2E] == 2) {
-        group_destroy_attached_parts((char *)object, private->wobble_270);
+        group_destroy_attached_parts(object, private->wobble_270);
         return 1;
     }
     return 0;

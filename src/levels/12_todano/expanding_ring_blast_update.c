@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
@@ -12,7 +13,7 @@
 #include "game/render.h"
 
 extern void global_object_start(void *, int value);
-extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern Impact *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
 extern void tracked_moby_set_state(int use_first_state, int slot_value);
 
 typedef struct {
@@ -27,9 +28,9 @@ typedef struct {
     f32 age;
 } Vars;
 
-extern u8 *g_tracked_object_ptr;
+extern u8 *g_hud_timer_a_state_l12;
 extern u8 *g_second_tracked_object MACRO_ADDR;
-extern Vec4A g_zero_l12_vec MACRO_ADDR;
+extern Vec4 g_zero_vector_l12 MACRO_ADDR;
 extern f32 g_ring_blast_start_radius __attribute__((sda));
 extern f32 g_ring_blast_hero_range __attribute__((sda));
 extern f32 g_ring_blast_max_radius __attribute__((sda));
@@ -60,14 +61,14 @@ void expanding_ring_blast_update(Moby *self)
 
     switch (self->state) {
     case 0:
-        qcopy(&vars->origin, (Vec4A *)self->position);
+        qcopy(&vars->origin, self->position);
         self->state = 1;
         break;
     case 1: {
         f32 distance;
         distance = 100000;
         if (tracked_object_is_open())
-            distance = fast_vec_dist((Vec4A *)self->position, g_tracked_object_ptr + 0x10);
+            distance = fast_vec_dist((Vec4A *)self->position, g_hud_timer_a_state_l12 + 0x10);
         else if (second_tracked_object_is_open())
             distance = fast_vec_dist((Vec4A *)self->position, g_second_tracked_object + 0x10);
         if (vec_distance_xy((Vec4A *)self->position, ((Vec4A *)g_hero.motion.pos)) < g_ring_blast_hero_range ||
@@ -128,7 +129,7 @@ void expanding_ring_blast_update(Moby *self)
             }
             vec_random_direction(&vec, PER_SEC(1), PER_SEC(2));
             vec.z = math_random_float_range(5, 8) * PER_SEC(1);
-            part_spawn_flying_fragment(self, 0xFF6, (Vec4A *)self->position, self->rot, 0, 0, &vec, &g_zero_l12_vec, &g_zero_l12_vec, 0);
+            part_spawn_flying_fragment(self, 0xFF6, self->position, self->rot, 0, 0, &vec, &g_zero_vector_l12, &g_zero_vector_l12, 0);
         }
         break;
     }
@@ -152,23 +153,23 @@ void expanding_ring_blast_update(Moby *self)
         step = g_ring_blast_expand_speed * PER_SEC(1);
         vars->radius += step;
         vars->age += step;
-        make_hit_descriptor(damage, self, 0x10001, &g_zero_l12_vec, (f32)vars->damage);
+        make_hit_descriptor(damage, self, 0x10001, &g_zero_vector_l12, (f32)vars->damage);
         angle = 0;
         vec.x = FastCos(angle) * vars->radius;
         vec.y = FastSin(angle) * vars->radius;
         vec.z = 0;
-        FastVecAdd(&vec, &vec, (Vec4A *)self->position);
+        FastVecAdd(&vec, &vec, self->position);
         angle = DEG(30);
         for (i = 11; i >= 0; i--) {
             next.x = FastCos(angle) * vars->radius;
             next.y = FastSin(angle) * vars->radius;
             next.z = 0;
-            FastVecAdd(&next, &next, (Vec4A *)self->position);
+            FastVecAdd(&next, &next, self->position);
             CollLine(&next, &vec, 9, self, damage);
             angle = FastAddRotations(angle, DEG(30));
             qcopy(&vec, &next);
         }
-        if (tracked_object_is_open() && fast_vec_dist((Vec4A *)self->position, g_tracked_object_ptr + 0x10) < vars->radius)
+        if (tracked_object_is_open() && fast_vec_dist((Vec4A *)self->position, g_hud_timer_a_state_l12 + 0x10) < vars->radius)
             tracked_moby_set_state(1, 0);
         if (second_tracked_object_is_open() && fast_vec_dist((Vec4A *)self->position, g_second_tracked_object + 0x10) < vars->radius)
             global_object_start(1, 0);

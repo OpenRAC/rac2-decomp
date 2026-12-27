@@ -6,17 +6,9 @@
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern u8  *g_moby_record_base;
-extern u8   g_clank_scene_done_flag;
 extern void hero_reset_position_and_direction_pal(char *a0, char *a1, s32 a2, s32 a3);
 extern u8   g_remote_view_done_flag;
-extern u8   g_barlow_hint_inside_flag;
-extern u8   g_unused_byte_c;
-extern u8   g_unused_byte_a;
-extern u8   g_unused_byte_d;
-extern u8   g_unused_byte_b;
-extern u8   g_unused_byte_e;
-extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
+extern u8 *g_moby_pool_start_l03[] __attribute__((sda));
 
 /* Cleans up after the remote view: resets the hero and carried objects, marks the linked mobys as
    spawned, queues the follow-up script request and saves the game. */
@@ -43,7 +35,7 @@ void console_remote_view_cleanup_pal(char *moby)
     if (linked != 0) {
         DeleteMoby(linked);
     }
-    DeleteMoby(D_L03_001B2A1C_tbl[0] + (*(s32 *)vars << 8));
+    DeleteMoby(g_moby_pool_start_l03[0] + (*(s32 *)vars << 8));
     obj->glow_color = 0x80468CDC;
     script_queue_keyed_request(*(s32 *)(vars + 0x24), -1);
     level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);

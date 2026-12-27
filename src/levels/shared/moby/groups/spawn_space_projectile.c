@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/flight_motion.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -19,7 +20,7 @@ void SpawnSpaceProjectile(u8 *object, int color, int mode, float rate, int effec
     ProjectileEntry *base = g_projectile_table;
     u8 *position = object + 0x10;
     ProjectileEntry *p;
-    u8 *state;
+    FlightMotion *state;
     int i;
 
     for (i = 0; i < 128; i++) {
@@ -36,9 +37,9 @@ void SpawnSpaceProjectile(u8 *object, int color, int mode, float rate, int effec
         } else {
             vec_copy(p->target, position);
         }
-        vec_copy(direction, *(u8 **)(state + 0x120) + 0xC0);
+        vec_copy(direction, (u8 *)state->target + 0xC0);
         vec_scale_to_length(direction, direction, speed);
-        FastVecAdd(p->origin, *(u8 **)(state + 0x120) + 0x10, direction);
+        FastVecAdd(p->origin, (u8 *)state->target + 0x10, direction);
         vec_copy(p->previous, p->target);
         FastVecSub(p->velocity, p->origin, p->target);
         vec_scale_to_length(p->velocity, p->velocity, 2.0f);

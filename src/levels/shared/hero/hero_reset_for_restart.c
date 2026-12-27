@@ -7,7 +7,7 @@
 #include "game/ui.h"
 #include "game/animation.h"
 
-extern s32 g_hero_mode_state[] __attribute__((sda));
+extern s32 g_current_game_mode_alt[] __attribute__((sda));
 
 extern char g_str_hud_slot_text_c[];
 extern char g_str_hud_slot_text_b[];
@@ -19,7 +19,7 @@ extern char g_hero_anim_buffer_lower[];
 void hero_reset_for_restart(void)
 {
     Moby *moby;
-    char *from;
+    HeroMotion *from;
     s32 mode;
 
     if (g_hero.vehicle_mode == HERO_AS_CLANK) {
@@ -58,6 +58,6 @@ void hero_reset_for_restart(void)
     if (g_hero.moby->seq != 0xFF)
         g_hero.moby->cur_frame_data = anim_copy_entry_data(g_hero.moby, g_hero.moby->seq, g_hero.moby->frame, g_hero_anim_buffer_upper);
     g_hero.moby->next_frame_data = anim_copy_entry_data(g_hero.moby, g_hero.moby->next_seq, g_hero.moby->next_frame, g_hero_anim_buffer_lower);
-    if (g_hero.state.current != HERO_STATE_CUTSCENE || ((mode = g_hero_mode_state[0]) != 2 && mode != 6))
+    if (g_hero.state.current != HERO_STATE_CUTSCENE || ((mode = g_current_game_mode_alt[0]) != 2 && mode != 6))
         hero_l22_set_move_state(HERO_STATE_IDLE, 1);
 }

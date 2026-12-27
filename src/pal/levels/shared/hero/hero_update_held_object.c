@@ -6,7 +6,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern u8 g_attachment_records[];
 extern void anim_start_blended_pal(u8 *, s32, s32, s32);
 typedef struct {
     float matrix[4][4];
@@ -26,8 +25,8 @@ void hero_update_held_object_pal(void) {
             return;
         }
         p = obj->position;
-        qcopy(p, (VecQuad *)g_hero.motion.pos);
-        qcopy(obj->rot, (VecQuad *)g_hero.motion.rot);
+        qcopy(p, g_hero.motion.pos);
+        qcopy(obj->rot, g_hero.motion.rot);
         obj->draw_dist = 0x40;
         g_hero.clank_pack_moby->in_view = 1;
         g_hero.clank_pack_moby->update_dist = 0;
@@ -38,10 +37,10 @@ void hero_update_held_object_pal(void) {
         }
     }
     {
-        u8 *held;
+        Moby *held;
         moby_transform_joint_point(g_hero.moby, 5, s.matrix);
         held = g_hero.clank_pack_moby;
-        qcopy(held + 0x10, s.matrix[3]);
+        qcopy((unsigned char *)held->position, s.matrix[3]);
         refresh_moby_spatial_bounds(held);
         vec_clear_128(s.euler);
         s.euler[2] = -((float *)(VecQuad *)g_hero.motion.rot)[2];

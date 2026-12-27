@@ -8,9 +8,9 @@
 #include "structs/moby.h"
 extern int g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern int counter_abs __asm__("D_L01_001AEC38");
-extern int active_abs __asm__("D_L01_001B3468");
-extern float g_breakable_alpha_check_b __attribute__((sda));
-extern float g_breakable_alpha_check_a __attribute__((sda));
+extern int g_breakable_count;
+extern float g_frame_time_scale_l01 __attribute__((sda));
+extern float g_draw_frame_time_ratio_l01 __attribute__((sda));
 extern int g_breakable_active_limit __attribute__((nosda));
 extern int g_breakable_count SDATA(D_L01_001B3468);
 extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, float, float, int);
@@ -37,9 +37,9 @@ void breakable_object_update_timed_pal(Moby *arg)
         moby->hit_slot = MOBY_NO_HIT;
         return;
     case 2:
-        FastVecScale((char *)velocity, moby->rot_rows[1], -0.120000005f);
-        if (moby->in_view != 0 && g_breakable_alpha_check_a < 0.9f &&
-            g_breakable_alpha_check_b < 0.9f && (active_count = g_breakable_count, active_count < g_breakable_active_limit)) {
+        FastVecScale(velocity, moby->rot_rows[1], -0.120000005f);
+        if (moby->in_view != 0 && g_draw_frame_time_ratio_l01 < 0.9f &&
+            g_frame_time_scale_l01 < 0.9f && (active_count = g_breakable_count, active_count < g_breakable_active_limit)) {
             part_spawn_masked_debris_pal(moby, 0x3FF, velocity, 1.0f, 3.0f, 2.0f, 4.0f, 0xFF);
         } else {
             part_spawn_masked_debris_pal(moby, 0xF, velocity, 1.0f, 3.0f, 2.0f, 4.0f, 0xFF);
@@ -55,10 +55,10 @@ void breakable_object_update_timed_pal(Moby *arg)
             int count;
             retiring->in_view = 0;
             retiring->collision = 0;
-            count = active_abs;
+            count = g_breakable_count;
             retiring->flags = flags | 1;
             vars->unk_04 = 0x64;
-            active_abs = count + 1;
+            g_breakable_count = count + 1;
         }
         if (fast_dec_word_timer(&vars->unk_04) != 0) {
             g_breakable_count = g_breakable_count - 1;

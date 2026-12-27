@@ -11,7 +11,7 @@
 #include "pvars/homing_pickup.h"
 #include "structs/moby.h"
 extern PlayerBolts g_player_bolts __attribute__((sda));
-extern int g_homing_pickup_target __attribute__((sda));
+extern Moby *g_homing_pickup_target __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned short g_map_flag_word __attribute__((nosda));
 extern void glow_l05_ring_draw_2(char *);
@@ -26,23 +26,23 @@ void UpdateHomingPickup_us2(Moby *object)
     float scale;
 
     if (g_homing_pickup_target != 0) {
-        scale = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object->position);
+        scale = fast_vec_dist((void *)g_homing_pickup_target->position, object->position);
 
         if (g_current_map_index[0] == LEVEL_YEEDIL) {
-            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
+            vec_spring_to_target(object->position, g_homing_pickup_target->position, state->velocity,
                          PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (scale < 60.0f) {
-            float *class_data = object->pclass;
-            float scaled = class_data[9] * PER_SEC_SQ(80) * scale;
+            MobyClass *class_data = object->pclass;
+            float scaled = class_data->scale * PER_SEC_SQ(80) * scale;
 
             object->scale = scaled;
             {
-                float cap = class_data[9] * 0.3f;
+                float cap = class_data->scale * 0.3f;
 
                 if (scaled < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->velocity,
+            vec_spring_to_target(object->position, g_homing_pickup_target->position, state->velocity,
                          PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (scale < 0.5f) {

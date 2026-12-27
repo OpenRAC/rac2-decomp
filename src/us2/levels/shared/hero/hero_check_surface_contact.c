@@ -1,9 +1,9 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/mob_list.h"
 #include "structs/collision.h"
 #include "structs/impact.h"
-#include "pvars/particle_emitter.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -24,24 +24,15 @@ extern void cam_scale_view_space_height(void *dst, void *src, float k);
 #include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct FallingDebris2Vars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 timer;
-    /* 0x1C */ s32 unk_1C;
-} FallingDebris2Vars;
 
-
-extern void ripple_emit_sub_block(int, int);
-
-extern int g_hero_mode_state[] __attribute__((sda));
+extern int g_current_game_mode_alt[] __attribute__((sda));
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
-extern char g_surface_table[];
+extern char g_impact_queue_l04[];
 extern void hero_clear_tracked_slots(void);
 extern void hero_build_relative_point(void *,int,float,float,float);
 extern s32 hero_l04_set_move_state_us2(int,int);
-extern char *moby_get_hit(void *,int,int);
+extern Impact *moby_get_hit(void *,int,int);
 extern void AdjustPlayerHealth_us2(int);
 extern int hero_play_sound(int,int);
 extern void hero_flatten_push_vector(void *,int,float,float);
@@ -52,13 +43,6 @@ typedef union {
     float f[0x940];
     char *p[0x940];
 } GroundHero;
-
-
-extern u32 FastDecTimer(u8 *);
-extern void part_kill(void *);
-
-extern int CollLine(void *, void *, int, void *, void *);
-
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
 int hero_check_surface_contact_us2(int update) {
@@ -72,11 +56,11 @@ int hero_check_surface_contact_us2(int update) {
     if ((*(GroundHero *)((Hero *)&g_hero)).i[0x229C / 4] == 7) return 0;
     if ((*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 0x31) return 0;
     if ((*(GroundHero *)((Hero *)&g_hero)).h[0x1DC / 2]) return 0;
-    if (g_hero_mode_state[0]) return 0;
+    if (g_current_game_mode_alt[0]) return 0;
     (*(GroundHero *)((Hero *)&g_hero)).i[0x249C / 4] = 0;
     surface_moby = (*(GroundHero *)((Hero *)&g_hero)).p[0x2290 / 4];
     if (surface_moby->hit_slot == 255) return 0;
-    surface_entry = g_surface_table + surface_moby->hit_slot * 64;
+    surface_entry = g_impact_queue_l04 + surface_moby->hit_slot * 64;
     if (surface_entry->target != surface_moby) return 0;
     if (!(surface_entry->flags & 9)) return 0;
     if (surface_entry->damage != 0.0f) {
@@ -102,15 +86,15 @@ int hero_check_surface_contact_us2(int update) {
     }
     if (!(*(GroundHero *)((Hero *)&g_hero)).b[0x22B4]) {
         Moby *surface_moby = (*(GroundHero *)((Hero *)&g_hero)).p[0x249C / 4];
-        if (surface_moby && (surface_moby->oclass == 0x4EB /* moby class 1259 */ || surface_moby->oclass == 0x558 /* moby class 1368 */)) {
+        if (surface_moby && (surface_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || surface_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             hero_l04_set_move_state_us2(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
         if (((*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 1 ||
              (*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 0x1D || (*(GroundHero *)((Hero *)&g_hero)).i[0x1500 / 4]) &&
             !(surface_entry->flags & 8)) {
-            Moby *surface_moby = moby_get_hit((*(GroundHero *)((Hero *)&g_hero)).p[0x2290 / 4], 1, 0);
-            if (surface_moby) AdjustPlayerHealth_us2(FloatToInt(surface_moby->scale));
+            Impact *surface_moby = moby_get_hit((*(GroundHero *)((Hero *)&g_hero)).p[0x2290 / 4], 1, 0);
+            if (surface_moby) AdjustPlayerHealth_us2(FloatToInt(surface_moby->damage));
             if (!(*(GroundHero *)((Hero *)&g_hero)).i[0x24CC / 4]) hero_l04_set_move_state_us2(HERO_STATE_HURT, 1);
             (*(GroundHero *)((Hero *)&g_hero)).h[0x1DC / 2] = 0x4D;
             if (!(*(GroundHero *)((Hero *)&g_hero)).h[0x21C / 2]) (*(GroundHero *)((Hero *)&g_hero)).h[0x21C / 2] = 0x12;

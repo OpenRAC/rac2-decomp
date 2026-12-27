@@ -2,7 +2,7 @@
 #define GLOBALS_PARTICLE_EFFECT_SLOTS_H
 #include "common.h"
 
-/* One entry of g_particle_l01_effect_slots: ParticleEffectSlot array. */
+/* One entry of g_health_drain_slots_l01: ParticleEffectSlot array. */
 typedef struct ParticleEffectSlots {
     /* 0x000 */ s8 unk_000[24];
     /* 0x018 */ char *target;

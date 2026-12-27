@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "pvars/projectile5.h"
 #include "structs/moby.h"
@@ -19,7 +20,7 @@ extern int coll_process_hit(void *, float, int, void *, void *);
 extern char *part_create_flash(float,char *,int,int,int,int,int,int,int,int,int);
 extern void ref_L16_004051A8_00(void *);
 extern void ref_L16_004051A8_01(void (*)(void *),void *);
-extern char *g_aim_target_moby __attribute__((nosda));
+extern CollisionHit g_collision_hit_l16 __attribute__((nosda));
 extern float g_projectile_spin_degrees __attribute__((sda));
 /* Projectile update: expires after 240 frames, moves along its velocity and, on a
  * hit, unless the object hit is the one its state records at +0x10, sends a blast
@@ -42,8 +43,8 @@ void projectile_l16_update(Moby *object)
         make_hit_descriptor((char *)&local.move, (int)object, 3, (Quad16 *)state, state->speed);
         local.move.source_class=(u16)object->oclass;
         if (CollLine(object->position,&local.next,0,object,&local.move)!=0 || coll_test_point(object->position,0,object,0.3f)!=0) {
-            if (g_aim_target_moby!=0) {
-                if (g_aim_target_moby!=(void *)state->owner) {
+            if ((char *)g_collision_hit_l16.moby!=0) {
+                if ((char *)g_collision_hit_l16.moby!=(void *)state->owner) {
                     qcopy(&local.direction,state);
                     FastVecScale(&local.direction,&local.direction,1.5f);
                     ((float *)&local.direction)[2]=1.0f;

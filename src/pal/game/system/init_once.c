@@ -1,14 +1,15 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "structs/disc_table.h"
-#include "globals/loader_memory.h"
+#include "structs/level_memory.h"
 #include "globals/hero_moby_default.h"
 
 /* func_PAL_002914E0, the PAL copy of func_00290C60 (RAC1's InitOnce): the same C, where D_001A7B90 is
    set to 1 and a switch on sceScfGetLanguage's result picks the game language first, as in RAC1. */
-extern LoaderMemory g_loader_memory;
+extern LevelMemory g_level_memory;
 extern char g_ram_end[];
 extern char g_free_memory_start[];
 extern int iop_send_block(int source, int destination, int length);
@@ -55,7 +56,7 @@ extern char g_str_loaded_irx_modules[];   /* "loaded irx modules" */
 extern char g_str_stub_printf[];   /* "Unsupported language" */
 extern char g_iop_send_dma_block[];
 extern char g_gs_transfer_buffer[];
-extern char g_loader_movie[];
+extern RequestQueue g_request_queue;
 extern int g_widescreen_flag[] __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
@@ -71,7 +72,7 @@ void InitOnce_pal(void)
     char buffer[2048];
     char *image;
     char *scratch;
-    int *state;
+    LevelMemory *memory;
     int handle;
     int mode;
     int lang;
@@ -135,7 +136,7 @@ void InitOnce_pal(void)
     iop_init_remote_buffer_server();
     sce_cd_disk_ready(0);
     pad_init_ports();
-    state = (int *)&g_loader_memory;
+    memory = &g_level_memory;
     g_iop_block_table[0] = -1;
     g_iop_block_table[12] = -1;
     g_vram_iop_offset = 0;
@@ -145,7 +146,7 @@ void InitOnce_pal(void)
     g_iop_block_table[30] = 0x140000;
     g_iop_block_table[31] = 0x1D0000;
     g_iop_block_table[32] = 0x1E0000;
-    g_iop_block_table[1] = state[0x78 / 4];
+    g_iop_block_table[1] = memory->armor_class;
     g_hero_moby_default.audio = -1;
     g_hero_moby_default.format = -1;
     sce_cd_disk_ready(0);
@@ -196,7 +197,7 @@ void InitOnce_pal(void)
     tex_load_pif_from_disc_table_pal();
     T1_MODE = 0x82;
     T1_COUNT = 0;
-    req_reset_queue(g_loader_movie);
+    req_reset_queue(&g_request_queue);
 }
 
 void gfx_call_sync_helper(void);

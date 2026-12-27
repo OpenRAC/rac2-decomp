@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -10,7 +12,6 @@ extern void DeleteMoby(void *object);
 /* projectile_update_trail_impact_pal, the PAL copy of projectile_update_trail_impact: the same C, where rename part_spawn_cloud becomes part_spawn_cloud_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal. */
 #include "pvars/projectile_trail_impact.h"
 #include "structs/moby.h"
-#include "structs/vector.h"
 #include "structs/hit_info.h"
 
 /* The level's resident spawn counters, in small data. */
@@ -19,9 +20,9 @@ extern void DeleteMoby(void *object);
 /* Small data: the query range, drop and radius are read $gp-relative; the two level weights
    and the toggle word are plain absolute loads (a weight load the scheduler moves into a delay
    slot comes out $gp-relative). */
-extern float g_hero_busy_amount_b MACRO_ADDR;
-extern float g_hero_busy_amount_a MACRO_ADDR;
-extern int g_frame_l09_counter MACRO_ADDR;
+extern float g_draw_frame_time_ratio_l09 MACRO_ADDR;
+extern float g_frame_time_scale_l09 MACRO_ADDR;
+extern int g_level_frame_count_l09 MACRO_ADDR;
 
 /* For joints 5 to 7: queries near g_hero_position when close enough, then spawns falling particles
    (two colours by the toggle word, then a third). While neither level weight is above 0.95
@@ -29,7 +30,7 @@ extern int g_frame_l09_counter MACRO_ADDR;
 /* Steps the run: refreshes the object's frame, drops the record it still points at when
    the resident mode word says 9, and rebuilds the effect. */
 /* The walks below read the group count through $gp; the group table of id lists is absolute
-   and the entity base (the level's record table, g_moby_record_table above through $gp) is the bare
+   and the entity base (the level's record table, g_moby_pool_start_l09 above through $gp) is the bare
    `lui`/`lw` pair here, a second name sized over 8 bytes with `sda` in this -G8 unit. */
 /* Counts the class-0xD0F entities of the object's group whose private state has bit 0 of its
    byte at +0x302 clear and the word a1 at +0x420; -1 when a1 is 0. */
@@ -41,8 +42,8 @@ extern int g_frame_l09_counter MACRO_ADDR;
    direction copied from its last argument). */
 
 
-extern u8 *g_collision_hit_object NOT_SDA;
-extern float g_default_particle_vec[] MACRO_ADDR;
+extern CollisionHit g_collision_hit_l09 NOT_SDA;
+extern Vec4 g_zero_vector_l09 MACRO_ADDR;
 extern void *part_spawn_cloud_pal(void *position, void *velocity, int a2, int a3, int color, int t1,
                            float f12, float f13, float f14, float f15, float f16);
 extern void make_hit_descriptor(void *impact, int attacker, int flags, float damage, void *direction);
@@ -79,8 +80,8 @@ void projectile_update_trail_impact_pal(Moby *object)
         return;
     object->rot[0] = FastAddRotations(object->rot[0], 0.12566373f);
     FastVecAdd(frame.predicted, object->position, state);
-    busy = g_hero_busy_amount_a > 0.9f || g_hero_busy_amount_b > 0.9f;
-    if (!busy || !(g_frame_l09_counter & 1)) {
+    busy = g_frame_time_scale_l09 > 0.9f || g_draw_frame_time_ratio_l09 > 0.9f;
+    if (!busy || !(g_level_frame_count_l09 & 1)) {
         length = FastVecLength(state);
         frame.payload.effects.axis.q = 0;
         frame.payload.effects.axis.f[0] = math_random_float_range(-1.0f, 1.0f);
@@ -116,7 +117,7 @@ void projectile_update_trail_impact_pal(Moby *object)
     collision = CollLine(object->position, frame.predicted, 0, object, &frame.payload.impact);
     if (collision || coll_test_point(object->position, 1, object, 0.3f)
         || fast_dec_word_timer(&((ProjectileTrailImpactVars *)state)->unk_38)) {
-        hit = g_collision_hit_object;
+        hit = (Moby *)g_collision_hit_l09.moby;
         if (hit) {
             if (hit == ((ProjectileTrailImpactVars *)state)->owner) {
                 qcopy(object->position, frame.predicted);
@@ -126,12 +127,12 @@ void projectile_update_trail_impact_pal(Moby *object)
                 coll_process_hit(object->position, 0, ((ProjectileTrailImpactVars *)state)->owner, &frame.payload.impact, 0.5f);
             /* The calls are written out per arm: a call ending a block that falls into a label
                gets a (use 0) from flow, which stops jump2 from cross-jumping the tails. */
-            SpawnExplosionEffects_pal(object, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f,
+            SpawnExplosionEffects_pal(object, &g_zero_vector_l09, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f,
                           0.666f, -1, 0.0f, 0, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, object);
             DeleteMoby(object);
         } else {
-            SpawnExplosionEffects_pal(object, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 8, 0.0f, 0.0f, 9.0f,
+            SpawnExplosionEffects_pal(object, &g_zero_vector_l09, 0, 0.0f, 0.0f, 0, 2, 8, 0.0f, 0.0f, 9.0f,
                           0.5f, -1, 0.0f, 0, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, object);
             DeleteMoby(object);

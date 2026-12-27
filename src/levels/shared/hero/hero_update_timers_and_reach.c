@@ -13,9 +13,9 @@
 extern int g_frame_l22_counter;
 
 
-extern unsigned char *g_nearby_l22_moby_list[];
+extern Moby *g_nearby_l22_moby_list[];
 extern unsigned char g_hero_l22_timer_records[];
-extern int g_hero_l22_mode_state_abs __asm__("D_L22_001A8F00");
+extern int g_game_l22_mode;
 extern float g_hero_reach_timer_left, g_hero_reach_timer_right;
 /* The equipment flag at 0x1A7AFF: a small-data object at a nonzero offset, length 2 for reorg. */
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
@@ -24,7 +24,8 @@ extern unsigned char g_hero_event_flags[] __attribute__((sda));
  * src/overlays/shared/hero_vehicle_and_collision.c. */
 /* Counts up the hero's frame timers every frame, tracks how long the hero has been standing still, and sets how far the hero can reach for objects. */
 void hero_update_timers_and_reach(void) {
-    Moby *nearby_moby, *moby_pos, *hero;
+    Moby *nearby_moby, *moby_pos;
+    HeroMotion *hero;
     float sum[4], delta[4];
     int i, count, history_index, first_index, second_index;
     if (!g_hero.tilt_disabled) hero_ease_lean_to_upright();
@@ -88,7 +89,7 @@ void hero_update_timers_and_reach(void) {
     if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.0016666668f && g_hero.motion.platform_speed<0.0016666668f) qcopy(g_hero.motion.pos, g_hero.saved_pos);
     if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
     else g_hero.not_locked_on_frames++;
-    if (!g_hero_l22_mode_state_abs) {
+    if (!g_game_l22_mode) {
         if (g_hero_reach_timer_left>0) g_hero.black_fade_frames++;
         else g_hero.black_fade_frames = 0;
         if (g_hero.black_fade_frames>120) {
@@ -108,7 +109,7 @@ void hero_update_timers_and_reach(void) {
                 if ((g_frame_l22_counter&7) == (((int)nearby_moby>>8)&7) || !math_random_int_below(4)) {
                     hero = &g_hero.motion;
                     moby_pos = nearby_moby->position;
-                    if (fast_vec_dist(hero, moby_pos)<15.37f) {
+                    if (fast_vec_dist((Moby *)hero, moby_pos)<15.37f) {
                         FastVecSub(sum, moby_pos, hero);
                         vec_scale_to_length(sum, sum, 1.7f);
                         moby_queue_hit(nearby_moby, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);

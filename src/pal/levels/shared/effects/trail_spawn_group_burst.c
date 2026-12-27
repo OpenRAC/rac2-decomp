@@ -1,6 +1,8 @@
+#include "names.h"
 /* trail_spawn_group_burst_pal, the PAL copy of trail_spawn_group_burst: the same C, where expr 0.033333335f becomes 0.040000003f; expr 0.016666668f becomes 0.020000001f. */
 /* trail_store_sample: store a fresh trail sample in the source's slot (flags in config/cflags.txt). */
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -12,9 +14,9 @@
 #include "globals/burst_effect_a.h"
 
 extern u8 g_item_slot_to_record[] __attribute__((nosda));
-extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
-extern char g_area_hit_targets[] __attribute__((nosda));
-extern char g_camera_l00_position[] __attribute__((nosda));
+extern WeaponRow g_weapon_table_l00[] __attribute__((nosda));
+extern char g_nearby_mobys_l00[] __attribute__((nosda));
+extern CameraSystem g_camera_l00 __attribute__((nosda));
 extern BurstEffectA g_burst_effect_a __attribute__((nosda));
 extern BurstEffectA g_burst_effect_b __attribute__((nosda));
 
@@ -41,10 +43,10 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
     position.z = z;
     n = coll_process_hit(&position, 16, (int)g_hero.moby, 0, 3.0f);
     one = 1.0f;
-    moby_queue_knockback_for_nodes((int)g_hero.moby, &position, g_area_hit_targets, n, 0, 0x830000, 2, 1, 8.0f, one, one);
+    moby_queue_knockback_for_nodes((int)g_hero.moby, &position, g_nearby_mobys_l00, n, 0, 0x830000, 2, 1, 8.0f, one, one);
     *(VecQuad *)&velocity = 0;
     velocity.z = 0.040000003f;
-    FastVecSub(&delta, g_camera_l00_position, &position);
+    FastVecSub(&delta, g_camera_l00.pos, &position);
     distance = FastVecLength(&delta);
     n = distance < 6.0f ? FloatToInt(distance) + 1 : 4;
     fade = 0.0f;
@@ -59,10 +61,10 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
             colors_b = g_burst_effect_b;
             {
                 int choice = math_random_int_below(6);
-                WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
+                WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
                 ca = gfx_swap_packed_color_channels(colors_a.colors[choice], entry->level != 0);
                 choice = math_random_int_below(6);
-                entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
+                entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].is_weapon;
                 cb = gfx_swap_packed_color_channels(colors_b.colors[choice], entry->level != 0);
             }
             t0 = math_random_int_range(12, 17);
@@ -75,22 +77,22 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
         r = 127;
         g = 32;
         blue = 0;
-        swap_color_channel_words(&r, &g, &blue, g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
+        swap_color_channel_words(&r, &g, &blue, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
         part_create_explosion((int)g_hero.moby, &position, &velocity, 20, r, g, blue, 32, one * 4.0f);
     }
     c0 = 127;
     c1 = 63;
     c2 = 0;
-    swap_color_channel_words(&c0, &c1, &c2, g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
+    swap_color_channel_words(&c0, &c1, &c2, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
     part_create_explosion((int)g_hero.moby, &position, &velocity, 17, c0, c1, c2, 48, one * 4.0f);
     c0 = 96;
     c1 = 16;
     c2 = 0;
-    swap_color_channel_words(&c0, &c1, &c2, g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
+    swap_color_channel_words(&c0, &c1, &c2, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
     part_create_explosion((int)g_hero.moby, &position, &velocity, 22, c0, c1, c2, 64, one * 3.5f);
     c0 = 32;
     c1 = 0;
     c2 = 0;
-    swap_color_channel_words(&c0, &c1, &c2, g_weapon_l00_table[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
+    swap_color_channel_words(&c0, &c1, &c2, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
     part_create_explosion((int)g_hero.moby, &position, &velocity, 24, c0, c1, c2, 32, one * 3.0f);
 }

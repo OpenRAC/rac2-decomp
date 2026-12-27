@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
@@ -12,7 +13,7 @@
 #include "game/gameplay.h"
 
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
-extern u8 *g_moby_l18_table;
+extern Moby *g_moby_pool_start_l18;
 extern void extermibot_destroy_piece_and_parts(u8 *);
 extern void extermibot_shrink_piece_and_parts(u8 *, int);
 extern void extermibot_advance_piece_to_state(u8 *);
@@ -20,7 +21,7 @@ extern void leader_start_moving(u8 *);
 extern void leader_steer(u8 *, int, int);
 extern int path_step_along_point(u8 *, void *, int, void *, int, float);
 extern void part_spawn_masked_debris(u8 *, int, void *, float, float, float, float, int);
-extern int *g_path_l18_table[];
+extern LevelPath *g_paths_l18[];
 
 typedef struct {
     u8 pad00[0x20];
@@ -76,7 +77,7 @@ void leader_update(Moby *moby) {
             SpawnExplosion(moby->position, 1.0f, 1, 0x19, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
             for (i = 0; i < 6; i++) {
                 if (vars->piece_ids[i] != -1)
-                    extermibot_destroy_piece_and_parts(g_moby_l18_table + (vars->piece_ids[i] << 8));
+                    extermibot_destroy_piece_and_parts(&g_moby_pool_start_l18[vars->piece_ids[i]]);
             }
             if (snd_is_voice_playing_for_owner(moby, vars->voice))
                 ReleaseVoice(moby, vars);
@@ -91,7 +92,7 @@ void leader_update(Moby *moby) {
     case 0: {
         int i;
         int all_gone;
-        u8 *mobys;
+        Moby *mobys;
         anim_start_blended(moby, 1, 0, 0);
         moby->anim_speed = 0;
         moby->collision = 0;
@@ -99,14 +100,14 @@ void leader_update(Moby *moby) {
         moby_set_state(moby, 1, -1);
         vars->state = 1;
         ReleaseVoice(moby, vars);
-        mobys = g_moby_l18_table;
+        mobys = g_moby_pool_start_l18;
         moby->flags |= 0x1000;
         all_gone = 1;
         for (i = 0; i < 6; i++) {
             u8 *piece;
             if (vars->piece_ids[i] == -1)
                 continue;
-            piece = mobys + (vars->piece_ids[i] << 8);
+            piece = (unsigned char *)&mobys->bsphere[(vars->piece_ids[i]) * 64];
             if (piece == 0)
                 continue;
             if (piece[0x20] == 0xFE)
@@ -134,7 +135,7 @@ void leader_update(Moby *moby) {
             moby->anim_speed = 1.0f;
             for (i = 0; i < 6; i++) {
                 if (vars->piece_ids[i] != -1)
-                    extermibot_shrink_piece_and_parts(g_moby_l18_table + (vars->piece_ids[i] << 8), (int)moby);
+                    extermibot_shrink_piece_and_parts(&g_moby_pool_start_l18[vars->piece_ids[i]], (int)moby);
             }
         } else if (moby->command == 0) {
             leader_steer(moby, 1, 1);
@@ -143,7 +144,7 @@ void leader_update(Moby *moby) {
                 moby->command = 1;
                 for (i = 0; i < 6; i++) {
                     if (vars->piece_ids[i] != -1 && vars->piece_stages[i] == vars->stage) {
-                        extermibot_advance_piece_to_state(g_moby_l18_table + (vars->piece_ids[i] << 8));
+                        extermibot_advance_piece_to_state(&g_moby_pool_start_l18[vars->piece_ids[i]]);
                         vars->piece_ids[i] = -1;
                     }
                 }
@@ -172,7 +173,7 @@ void leader_update(Moby *moby) {
         } else {
             int path_id = vars->paths[vars->stage];
             float speed = 5.0f;
-            if (vars->waypoint == g_path_l18_table[path_id][0] - 1)
+            if (vars->waypoint == g_paths_l18[path_id]->count - 1)
                 speed = 0.3f;
             if (!path_step_along_point(moby, vars->movement, path_id, &vars->waypoint, 0, speed)) {
                 if (vars->stage <= 0 && vars->paths[1] != -1)

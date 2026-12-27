@@ -28,9 +28,9 @@ typedef struct TossedDebrisVars {
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l01_model_id __attribute__((sda));
-extern int g_debris_ripple_x __attribute__((sda)), g_debris_ripple_y __attribute__((sda));
-extern CollisionHit g_collision_l01_hit;
-extern WeaponRow g_weapon_l01_table[];
+extern int g_ripple_surfaces_l01 __attribute__((sda)), g_ripple_surface_count_l01 __attribute__((sda));
+extern CollisionHit g_collision_hit_l01;
+extern WeaponRow g_weapon_table_l01[];
 
 /* Moves a tossed bit of debris through the air, bounces it off the ground or walls, and makes a splash and sparks when it lands in water. */
 void tossed_debris_update(Moby *object) {
@@ -61,7 +61,7 @@ void tossed_debris_update(Moby *object) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_weapon_l01_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_table_l01[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -73,14 +73,14 @@ void tossed_debris_update(Moby *object) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_debris_ripple_x, g_debris_ripple_y, 1,
+            RippleDisturb(g_ripple_surfaces_l01, g_ripple_surface_count_l01, 1,
                 object->position[0], object->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
             vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = object->position[0];
             frame.position.f[1] = object->position[1];
-            frame.position.f[2] = g_collision_l01_hit.point.f[2];
+            frame.position.f[2] = g_collision_hit_l01.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
                 effect[0x23] = 0x70;
@@ -97,30 +97,30 @@ void tossed_debris_update(Moby *object) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the &g_collision_l01_hit record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_hit_l01 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Moby *model;
             Moby *hit;
-            hit = g_collision_l01_hit.moby;
+            hit = g_collision_hit_l01.moby;
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    model = g_collision_l01_hit.moby;
+                    model = g_collision_hit_l01.moby;
                     if (((int)model->update) != g_debris_l01_model_id || model->oclass == 0x336) {
                         object->command = 1;
-                        qcopy(object->position, &g_collision_l01_hit.point);
-                        reflect_vector(&frame.velocity, vars, &g_collision_l01_hit.normal);
+                        qcopy(object->position, &g_collision_hit_l01.point);
+                        reflect_vector(&frame.velocity, vars, &g_collision_hit_l01.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                        vec_scale_to_length(&frame.normal, &g_collision_l01_hit.normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_hit_l01.normal, 1.0f);
                     }
                 }
             } else {
-                if (g_collision_l01_hit.surface >= 1) {
+                if (g_collision_hit_l01.surface >= 1) {
                     object->command = 1;
-                    qcopy(object->position, &g_collision_l01_hit.point);
-                    reflect_vector(&frame.velocity, vars, &g_collision_l01_hit.normal);
+                    qcopy(object->position, &g_collision_hit_l01.point);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l01.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_l01_hit.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l01.normal, 1.0f);
                 }
             }
         }

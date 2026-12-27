@@ -3,6 +3,7 @@
 #include "vector_math.h"
 /* projectile_spawn_with_target_pal and projectile_l05_spawn_pal, the PAL copies of projectile_spawn_with_target and projectile_l05_spawn:
  * the same C at 50 Hz, where 1/60 becomes 0.02 and the frame count at 0x28 is scaled by 5/6. */
+#include "moby_classes.h"
 #include "pvars/projectile4482.h"
 #include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
@@ -21,7 +22,7 @@ extern float g_projectile_travel_time_alt __attribute__((sda));
 /* Spawns a ship shot (class 0x1182) at pos heading along vec, with its flight time and speed taken from the upgrade flag (PAL: 50 Hz). */
 char *projectile_spawn_with_target_pal(char *pos, char *vec, int value_10, char *owner, int flag, int value_2c)
 {
-    Moby *obj = CreateMoby(0x1182);
+    Moby *obj = CreateMoby(MOBY_CLASS_PROJECTILE_4);
 
     if (obj != 0) {
         Projectile4482Vars *vars = obj->pvars;
@@ -60,7 +61,7 @@ char *projectile_spawn_with_target_pal(char *pos, char *vec, int value_10, char 
 /* Spawns a level 5 ship projectile (class 0x1191) at pos heading along vec, the same set-up as the other shot spawner (PAL: 50 Hz). */
 char *projectile_l05_spawn_pal(char *pos, char *vec, int value_10, char *owner, int flag)
 {
-    Moby *obj = CreateMoby(0x1191);
+    Moby *obj = CreateMoby(MOBY_CLASS_TRAILING_PROJECTILE);
 
     if (obj != 0) {
         TrailingProjectileVars *vars = obj->pvars;

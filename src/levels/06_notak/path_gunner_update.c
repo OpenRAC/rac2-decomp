@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/notak_path_gunner.h"
 #include "structs/voice.h"
@@ -20,7 +23,7 @@ extern int follower_init_and_check_hits(char *);
 /* Callers set a mode in $a1 after the four floats; each EE register bank keeps its order. */
 extern int actor_move_toward_goal(char *, float, float, float, float, int);
 extern char g_str_path_gunner_debug[];
-extern char *g_path_list[];
+extern LevelPath *g_paths_l06[];
 
 extern void DrawPath(void *, int, unsigned int, int, int, float);
 extern int vec_find_point_nearest_wanted_distance(void *, void *, float);
@@ -29,17 +32,11 @@ extern int actor_move_local_axes(char *, int, void *, void *, float, float, floa
 extern void moby_fade_out_update(void);
 extern void actor_tick_timers_spawn_dust(void *);
 extern char g_up_vector[] MACRO_ADDR;
-extern char g_hero_l06_position[];
-extern char g_effect_vector[] MACRO_ADDR;
-extern char *g_region_table MACRO_ADDR;
-extern int g_game_l06_frame_counter MACRO_ADDR;
+extern CameraSystem g_camera_l06;
+extern Vec4 g_zero_vector_l06 MACRO_ADDR;
+extern Cuboid *g_cuboids_l06 MACRO_ADDR;
+extern int g_level_frame_count_l06 MACRO_ADDR;
 
-/* A level path: a count in the first quadword, then the points. */
-typedef struct {
-    int count;
-    int pad[3];
-    float points[1][4];
-} L06Path;
 
 /* A path or object basis: three axes and the inverse computed from them. */
 typedef struct {
@@ -120,21 +117,21 @@ void path_gunner_update(Moby *moby)
             STUB_printf(g_str_path_gunner_debug);
             break;
         case 2: {
-            char *path;
+            LevelPath *path;
             if (actor_move_toward_goal(moby, 12.0f, 12.0f,
                                  fast_arc_tan(vars->goal[0] - moby->position[0],
                                              vars->goal[1] - moby->position[1]),
                                  0.0f, 0)) {
-                path = g_path_list[vars->current_path];
+                path = g_paths_l06[vars->current_path];
                 ++vars->desired;
-                if (vars->desired >= *(int *)path) {
+                if (vars->desired >= path->count) {
                     if (vars->cuboid == -1) {
                         vars->desired = 0;
-                        qcopy(vars->goal, g_path_list[vars->path] + 0x10);
+                        qcopy(vars->goal, g_paths_l06[vars->path]->points);
                         qcopy(vars->path_goal, vars->goal);
                         moby_set_state(moby, 3, -1);
                     } else moby_set_state(moby, 4, -1);
-                } else qcopy(vars->goal, ((L06Path *)path)->points[vars->desired]);
+                } else qcopy(vars->goal, &path->points[vars->desired]);
             }
             break;
         }
@@ -146,21 +143,22 @@ void path_gunner_update(Moby *moby)
                 L06Basis basis2;
                 int index;
                 float fraction, distance, yaw;
-                char *path, *up;
+                LevelPath *path;
+                char *up;
                 int node;
                 DrawPath(moby, vars->path, 0x80808080, 4, 1, 0.75f);
-                path = g_path_list[vars->path];
+                path = g_paths_l06[vars->path];
                 node = vec_find_point_nearest_wanted_distance(vars->point, path, 0.0f);
                 if (node > 0)
-                    FastVecSub(basis.direction, path + ((node << 4) + 0x10), path + (node << 4));
+                    FastVecSub(basis.direction, &path->points[node], (char *)((u8 *)path + (node) * 16));
                 else
-                    FastVecSub(basis.direction, path + ((node << 4) + 0x20), path + ((node << 4) + 0x10));
+                    FastVecSub(basis.direction, (char *)&path->points[node + 1], &path->points[node]);
                 up = g_up_vector;
                 vec_scale_to_length(basis.direction, basis.direction, 1.0f);
                 qcopy(basis.up, up);
                 FastVecCross(basis.side, basis.direction, basis.up);
                 matrix_from_basis_rows(basis.inverse, basis.direction);
-                FastVecSub(offset, vars->point, path + ((node << 4) + 0x10));
+                FastVecSub(offset, vars->point, &path->points[node]);
                 transform_vector(offset, offset, basis.inverse);
                 qcopy(target, g_hero.motion.pos);
                 target[2] += 2.0f;
@@ -172,17 +170,17 @@ void path_gunner_update(Moby *moby)
                 qcopy(test, target);
                 test[2] += offset[2];
                 index = node;
-                while (index > 0 && vec_distance_xy(vars->point, path + ((index << 4) + 0x10)) < 6.0f)
+                while (index > 0 && vec_distance_xy(vars->point, &path->points[index]) < 6.0f)
                     --index;
-                distance = vec_distance_xy(vars->point, path + ((index << 4) + 0x10)) - 6.0f;
+                distance = vec_distance_xy(vars->point, &path->points[index]) - 6.0f;
                 fraction = 0.0f;
-                effect_create_timed(path + ((index << 4) + 0x10), moby, 2, 0x80000080, 0x7F, 20, 255, 0.33f);
+                effect_create_timed(&path->points[index], moby, 2, 0x80000080, 0x7F, 20, 255, 0.33f);
                 Spline_AdvanceByDistance(path, target, &index, &fraction, 0, distance);
                 effect_create_timed(target, moby, 3, 0x80008000, 0x7F, 20, 255, 1.0f);
                 yaw = fast_arc_tan(vars->point[0] - moby->position[0],
                                    vars->point[1] - moby->position[1]);
                 if (vec_distance_xy(moby->position, vars->point) > 8.0f)
-                    yaw = FastAddRotations(yaw, FastSin(math_wrap_angle_to_pi(IntToFloat(g_game_l06_frame_counter) * 0.02f)) * DEG(45));
+                    yaw = FastAddRotations(yaw, FastSin(math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l06) * 0.02f)) * DEG(45));
                 index = vec_find_point_nearest_wanted_distance(target, path, 0.0f);
                 if (actor_move_toward_goal(moby, 12.0f, 6.0f, yaw, 0.0f, 1)) {
                     int desired = index;
@@ -191,24 +189,24 @@ void path_gunner_update(Moby *moby)
                     if (desired < 0) desired = 0;
                     if (desired < vars->desired) {
                         --vars->desired;
-                        qcopy(vars->path_goal, ((L06Path *)path)->points[vars->desired]);
+                        qcopy(vars->path_goal, &path->points[vars->desired]);
                     } else if (desired > vars->desired) {
                         ++vars->desired;
-                        qcopy(vars->path_goal, ((L06Path *)path)->points[vars->desired]);
+                        qcopy(vars->path_goal, &path->points[vars->desired]);
                     } else {
                         qcopy(vars->path_goal, target);
                         vars->desired = desired;
                     }
-                    if (vars->desired > *(int *)path - 1)
-                        vars->desired = *(int *)path - 1;
+                    if (vars->desired > path->count - 1)
+                        vars->desired = path->count - 1;
                     else if (vars->desired < 0)
                         vars->desired = 0;
                 }
                 node = vars->desired;
                 if (node > 0)
-                    FastVecSub(basis2.direction, path + ((node << 4) + 0x10), path + (node << 4));
+                    FastVecSub(basis2.direction, &path->points[node], (char *)((u8 *)path + (node) * 16));
                 else
-                    FastVecSub(basis2.direction, path + ((node << 4) + 0x20), path + ((node << 4) + 0x10));
+                    FastVecSub(basis2.direction, (char *)&path->points[node + 1], &path->points[node]);
                 vec_scale_to_length(basis2.direction, basis2.direction, 1.0f);
                 qcopy(basis2.up, g_up_vector);
                 FastVecCross(basis2.side, basis2.direction, basis2.up);
@@ -230,34 +228,34 @@ void path_gunner_update(Moby *moby)
                 L06Basis basis;
                 float target[4], offset[4], velocity[4], acceleration[4], shot[4], joint[4];
                 float width, height, distance, phase;
-                char *record = g_region_table + (vars->cuboid << 7);
-                FastVecSub(local, vars->aim.position, record + 0x30);
-                euler_rotation_basis(basis.direction, record + 0x70);
+                Cuboid *record = &g_cuboids_l06[vars->cuboid];
+                FastVecSub(local, vars->aim.position, record->position);
+                euler_rotation_basis(basis.direction, record->rotation);
                 matrix_from_basis_rows(basis.inverse, basis.direction);
                 transform_vector(local, local, basis.inverse);
                 local[0] -= 6.0f;
                 width = FastVecLength(record);
-                height = FastVecLength(record + 0x10);
+                height = FastVecLength(record->axes[1]);
                 if (local[0] > width) local[0] = width;
                 else if (local[0] < -width) local[0] = -width;
                 if (local[1] > height) local[1] = height;
                 else if (local[1] < -height) local[1] = -height;
                 local[2] = 0.0f;
                 matrix_mul_vec3(local, local, basis.direction);
-                FastVecAdd(vars->goal, record + 0x30, local);
+                FastVecAdd(vars->goal, record->position, local);
                 if (vars->start_behavior == 0) {
-                    char *path = g_path_list[vars->current_path];
-                    qcopy(vars->goal, ((L06Path *)path)->points[*(int *)path - 1]);
+                    LevelPath *path = g_paths_l06[vars->current_path];
+                    qcopy(vars->goal, &path->points[path->count - 1]);
                 }
                 if (vec_distance_xy(moby->position, vars->aim.moby->position) < 13.0f) {
-                    target[0] = FastCos(*(float *)(record + 0x78)) * 8.0f;
-                    target[1] = FastSin(*(float *)(record + 0x78)) * 8.0f;
+                    target[0] = FastCos(record->rotation[2]) * 8.0f;
+                    target[1] = FastSin(record->rotation[2]) * 8.0f;
                     target[2] = 0.0f;
                     FastVecAdd(target, moby->position, target);
                     vec_copy(vars->goal, target);
                 }
                 if (vars->holds_position) qcopy(vars->goal, moby->position);
-                vars->goal[2] = *(float *)(record + 0x38) + 1.0f;
+                vars->goal[2] = record->position[2] + 1.0f;
                 if ((unsigned char)(s8)moby->state == 6)
                     fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                 vars->aim.position[1] - moby->position[1]);
@@ -310,10 +308,10 @@ void path_gunner_update(Moby *moby)
         case 8: {
             float local[4], direction[4], velocity[4];
             VoicePoolRow *rec;
-            char *effect;
+            Moby *effect;
             int i;
             /* Retail reads sp+0x10 here without initializing it on this path. */
-            FastVecSub(direction, g_hero_l06_position, local);
+            FastVecSub(direction, g_camera_l06.pos, local);
             vec_scale_to_length(direction, direction, 1.0f);
             part_spawn_blast_effect_moby(moby, moby->position, direction, 5.0f);
             PlayMobySound(3, 0, moby);
@@ -326,9 +324,9 @@ void path_gunner_update(Moby *moby)
             for (i = 0; i < 6; ++i) {
                 vec_random_direction(velocity, PER_SEC(8), PER_SEC(12));
                 velocity[2] = math_fabs(velocity[2]) * 2.5f;
-                FastVecAdd(velocity, velocity, g_effect_vector);
+                FastVecAdd(velocity, velocity, &g_zero_vector_l06);
                 effect = cam_moby_create(moby, 1, moby->oclass, i, moby->position, moby->rot, velocity, 255, 30.0f, 15.0f);
-                *(void (**)(void))(effect + 0x64) = moby_fade_out_update;
+                effect->update = moby_fade_out_update;
             }
             SetDeathBits(moby, 0, 3);
             DeleteMoby(moby);

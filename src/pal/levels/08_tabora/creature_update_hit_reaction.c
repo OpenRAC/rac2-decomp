@@ -5,13 +5,8 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
-extern s32 g_moby_array __attribute__((sda));
 extern void moby_update_ground_probe(char *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
-extern s32 g_beam_slot_state[];
-extern s32 g_beam_start_light_ids[];
-extern s32 g_beam_end_light_ids[];
-extern s32 g_beam_slot_key[];
 
 /* The record's whole per-frame pass: the sibling step, the aim vector copied out of the
    sub-object, the shared sprite pass, then the dispatch the shared tag call returns. */

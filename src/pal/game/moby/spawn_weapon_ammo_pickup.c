@@ -19,9 +19,9 @@ typedef struct {
     float ground_z;
 } AmmoSpawnData;
 extern unsigned int stub_empty_19(int);
-extern int g_ground_check_inhibit;
+extern int g_spherical_world;
 extern unsigned char g_extras_unlocked_flag;
-extern char *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, unsigned char, float, float);
+extern Moby *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void UpdateWeaponAmmoPickup_pal(void *);
 
 /* Spawns an ammo pickup (class 0xCDB, updated by UpdateWeaponAmmoPickup_pal) for a weapon at a position;
@@ -44,7 +44,7 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
     *(VecQuad *)velocity = 0;
     velocity[2] = math_random_angle();
     vec_copy(rotation, velocity);
-    if (g_ground_check_inhibit) {
+    if (g_spherical_world) {
         gravity_get_up_direction(position, velocity, 1);
         rotation[1] = fast_arc_tan(velocity[2], vec_length_xy(velocity));
         rotation[2] = fast_arc_tan(velocity[0], velocity[1]);
@@ -70,7 +70,7 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
         data->weapon = weapon;
         data->unk_6C = (float)extra;
         data->unk_70 = 13;
-        if (g_ground_check_inhibit)
+        if (g_spherical_world)
             data->ground_z = gravity_get_center_distance(spawn->position);
         else
             data->ground_z = spawn->position[2];

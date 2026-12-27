@@ -1,3 +1,4 @@
+#include "names.h"
 /* hopping_enemy_update_pal, the PAL copy of hopping_enemy_update: the same C, with the rates and speeds
  * rescaled for 50 Hz and the random timers written with the 5/6 scale. */
 #include "common.h"
@@ -20,7 +21,7 @@ extern float g_hopping_enemy_alt_hop_rate __attribute__((sda));
  * $gp lower bound. */
 extern float g_hopping_enemy_random_range[] __attribute__((sda));
 extern float g_hopping_enemy_random_range_gp[] SDATA(D_L12_001B21C8);
-extern int g_frame_l12_counter[] __attribute__((sda));
+extern int g_level_frame_count_l12[] __attribute__((sda));
 extern void hopping_enemy_init_react_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void hopping_enemy_play_death_blast_pal(void *);
@@ -204,7 +205,7 @@ void hopping_enemy_update_pal(Moby *obj) {
     case HOPPING_ENEMY_KNOCKED:
         if (flag_set_first_pending(obj)) {
             if (obj->next_seq!=10) anim_start_blended_pal(obj,10,0,5);
-            vars->move.last_frame=g_frame_l12_counter[0];
+            vars->move.last_frame=g_level_frame_count_l12[0];
         }
         vec_scale_to_length(&vec,vars->move.velocity,1.0f);
         moby_step_shared_movement_pal(obj,&vec,0);

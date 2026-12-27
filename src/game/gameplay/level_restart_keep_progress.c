@@ -36,6 +36,7 @@ typedef struct PlayerProgressState {
 extern PlayerProgressState g_player_bolts MACRO_ADDR;
 extern int g_equipment_bits MACRO_ADDR;
 extern int g_equipment_bits_gp SDATA(D_001A7AF0);
+extern char g_save_packet_scratch[];
 extern unsigned char g_subtitle_history[];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_help_entry_state[];
@@ -49,7 +50,6 @@ extern unsigned char g_game_flag_table[];
 extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern unsigned char g_subtitles_option[] MACRO_ADDR;
 extern unsigned char g_status_flag_b MACRO_ADDR;
-extern char g_save_packet_scratch[];
 
 /* Resets the game for a fresh run but keeps the collected items, weapon records and unlocks. Then it can start saving into a slot. */
 void level_restart_keep_progress(int selected)

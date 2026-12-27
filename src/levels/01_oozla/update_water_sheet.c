@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "pvars/water_sheet2583.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,8 +11,8 @@
 
 extern float g_frame_delta_scale;
 extern VecQuad g_ocean_origin_quad SDATA(D_L01_001B2FC0);
-extern Vec4 g_camera_l01_position;
-extern u8 *g_swamp_patrol_positions;
+extern CameraSystem g_camera_l01;
+extern Cuboid *g_cuboids_l01;
 /* Bounded views of the two accessed layers, not whole-global extent claims. */
 
 extern TexCoord g_water_uv_offsets[] MACRO_ADDR;
@@ -24,7 +26,7 @@ extern float g_water_l01_base_height __attribute__((sda));
 
 /* Leading part of the ocean state: two contact moby ids at 0x30. */
 typedef struct { char pad0[0x30]; int contacts[2]; } OceanContacts;
-extern int g_oozla_intro_stage;
+extern int g_level_frame_count_l01;
 extern float *g_ocean_float_ptr;
 extern void DrawWaterSheet(void *);
 /*
@@ -48,7 +50,7 @@ void UpdateWaterSheet(Moby *moby)
         state->color_c=0x50106060; state->color_d=0x106060;
         state->unk_28=224.0f;
         for(i=0;i<2;i++) { g_water_uv_offsets[i].u=0.0f; g_water_uv_offsets[i].v=0.0f; }
-        qcopy(&g_ocean_origin_quad, (u8 *)&g_camera_l01_position);
+        qcopy(&g_ocean_origin_quad, g_camera_l01.pos);
         g_water_l01_base_height=state->base_height;
         return;
     }
@@ -56,7 +58,7 @@ void UpdateWaterSheet(Moby *moby)
     for(i=0;i<2;i++) {
         id=((OceanContacts *)state)->contacts[i];
         if(id!=-1) {
-            if(g_hero.state.current==HERO_STATE_VISIBOMB && IsPointInCuboid((u8 *)&g_camera_l01_position,id)) {
+            if(g_hero.state.current==HERO_STATE_VISIBOMB && IsPointInCuboid((unsigned char *)g_camera_l01.pos,id)) {
                 g_hero.dive_lockout=0;
                 blocked=1; break;
             }
@@ -71,19 +73,19 @@ void UpdateWaterSheet(Moby *moby)
     regions=(int *)state->regions;
     for(i=0;i<8;i++) {
         if(regions[i]==-1) continue;
-        if(g_hero.state.current==HERO_STATE_VISIBOMB && IsPointInCuboid((u8 *)&g_camera_l01_position,regions[i])) {
-            g_water_l01_base_height=*(float *)((g_swamp_patrol_positions+regions[i]*128) + 0x38)+0.15f;
+        if(g_hero.state.current==HERO_STATE_VISIBOMB && IsPointInCuboid((unsigned char *)g_camera_l01.pos,regions[i])) {
+            g_water_l01_base_height=g_cuboids_l01[regions[i]].position[2]+0.15f;
             break;
         }
         if(IsPointInCuboid(g_hero.motion.pos,regions[i])) {
-            g_water_l01_base_height=*(float *)((g_swamp_patrol_positions+regions[i]*128) + 0x38)+0.15f;
+            g_water_l01_base_height=g_cuboids_l01[regions[i]].position[2]+0.15f;
             break;
         }
     }
     g_hero.dive_lockout=2;
-    FastVecSub(delta,(u8 *)&g_camera_l01_position,&g_ocean_origin_quad);
-    qcopy(&g_ocean_origin_quad, (u8 *)&g_camera_l01_position);
-    if(!(state->lowest_camera_z<g_camera_l01_position.f[2])) return;
+    FastVecSub(delta,(unsigned char *)g_camera_l01.pos,&g_ocean_origin_quad);
+    qcopy(&g_ocean_origin_quad, g_camera_l01.pos);
+    if(!(state->lowest_camera_z<g_camera_l01.pos[2])) return;
     for(i=0;i<2;i++) {
         rate=g_wave_layer_uv_scales.speed[i]+g_wave_layer_uv_scales.speed[i];
         divisor=state->wave_size*5.0f;
@@ -98,7 +100,7 @@ void UpdateWaterSheet(Moby *moby)
         if(1.0f<g_water_uv_offsets[i].v) g_water_uv_offsets[i].v-=1.0f;
         if(g_water_uv_offsets[i].v<-1.0f) g_water_uv_offsets[i].v+=1.0f;
     }
-    g_water_l01_height=g_water_l01_base_height+FastSin(IntToFloat(g_oozla_intro_stage%360)*0.017444445f-3.14f)*0.1f;
+    g_water_l01_height=g_water_l01_base_height+FastSin(IntToFloat(g_level_frame_count_l01%360)*0.017444445f-3.14f)*0.1f;
     g_ocean_float_ptr=&g_water_l01_height;
     for(i=0;i<2;i++) {
         float sum=g_water_uv_offsets[i].u+g_wave_layer_uv_speeds_gp[i].u*g_frame_delta_scale;

@@ -1,4 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/path.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -14,17 +18,13 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
     float maximum);
 
 #include "structs/voice.h"
-#include "structs/moby.h"
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
-#include "structs/vector.h"
 
-extern int g_spark_slot_pool MACRO_ADDR;
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void moby_set_state(void *, int, int), anim_start_blended_pal(void *, int, int, int);
-extern float g_coll_ground_height;
-extern char g_default_effect_vector[16] MACRO_ADDR;
-extern u8 *g_moby_pool_start MACRO_ADDR;
+extern CollisionHit g_collision_hit;
+extern Vec4 g_zero_vector MACRO_ADDR;
 
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
@@ -45,7 +45,7 @@ extern int moby_is_target_outside_turn_limit(char *, float);
 extern void moby_turn_toward_target(char *);
 extern void *part_spawn_spinning_effect_moby_pal(char *, void *, void *, int, int, float);
 extern void moby_wobble(float, float, char *, char *, float, char *);
-extern char *g_path_table[];
+extern LevelPath *g_paths[];
 extern int moby_dispatch_action_by_kind_pal(char *, char *);
 
 /* hover_enemy_update_pal, the PAL copy of hover_enemy_update: the same C, with the 50 Hz values and scales. */
@@ -57,11 +57,11 @@ void hover_enemy_update_pal(Moby *obj)
     f32 axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
     HoverEnemyVars *pv = obj->pvars;
-    char *tgt13;
+    Moby *tgt13;
     Moby *tgt10;
     Moby *tgt16;
     f32 *pos;
-    s32 *path;
+    LevelPath *path;
     int id;
     int mode0, mode2, flags, state_now;
     float h13, h12, floor12, y12, diff12, h5, diff5, dist10, dot, dist11, dist16, sx, sy, sz;
@@ -181,7 +181,7 @@ void hover_enemy_update_pal(Moby *obj)
     case HOVER_ENEMY_DROPS:
         tgt13 = pv->aim.moby;
         pv->air_frames += 1;
-        if (tgt13 != 0) {
+        if ((char *)tgt13 != 0) {
             moby_turn_toward_position(obj, tgt13, &pv->turn_velocity, 0.001f, 0.01f, 0.1f);
             math_spring_float_to_goal(&obj->rot[1], 0.0f, &pv->tilt_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
             math_spring_float_to_goal(obj->rot, 0.0f, &pv->tilt_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
@@ -289,7 +289,7 @@ void hover_enemy_update_pal(Moby *obj)
                 moby_set_state(obj, HOVER_ENEMY_TURNS, -1);
                 if (obj->next_seq != 7)
                     anim_start_blended_pal(obj, 7, 0, 5);
-            } else if (g_hero.damage_source_moby == (u8 *)obj || math_random_int_below(6) == 1) {
+            } else if (g_hero.damage_source_moby == obj || math_random_int_below(6) == 1) {
                 moby_set_state(obj, HOVER_ENEMY_CLAWS, -1);
                 if (obj->next_seq != 0x10)
                     anim_start_blended_pal(obj, 0x10, 0, 6);
@@ -311,7 +311,7 @@ void hover_enemy_update_pal(Moby *obj)
             }
             if (moby_is_target_outside_turn_limit(obj, 10.0f) != 0) {
                 FastVecSub(to_target, pos, muzzle_pos);
-                qcopy(aim_dir, g_default_effect_vector);
+                qcopy(aim_dir, &g_zero_vector);
                 aim_dir[0] = 1.0f;
                 matrix_mul_vec3(aim_dir, aim_dir, obj->rot_rows);
                 FastVecCross(axis, aim_dir, to_target);
@@ -358,11 +358,11 @@ void hover_enemy_update_pal(Moby *obj)
             if (IsPointInCuboid(g_hero.motion.pos, pv->start_area) != 0)
                 pv->launched = 1;
         } else {
-            path = (s32 *)g_path_table[pv->launch_path];
-            math_step_value_toward_target(&pv->path_position, &pv->path_velocity, (f32)(*path - 1), PAL_SPEED(PER_SEC(1)), 0.002f, PAL_SPEED(PER_SEC(20)));
-            path_sample_position(path, 0, obj->position, obj->rot, 0, pv->path_position);
+            path = g_paths[pv->launch_path];
+            math_step_value_toward_target(&pv->path_position, &pv->path_velocity, (f32)(path->count - 1), PAL_SPEED(PER_SEC(1)), 0.002f, PAL_SPEED(PER_SEC(20)));
+            path_sample_position((int *)path, 0, obj->position, obj->rot, 0, pv->path_position);
             euler_rotation_basis(obj->rot_rows, obj->rot);
-            if ((f32)(*path - 1) <= pv->path_position)
+            if ((f32)(path->count - 1) <= pv->path_position)
                 moby_set_state(obj, HOVER_ENEMY_SHOOTS, HOVER_ENEMY_FIGHTS);
         }
         break;
@@ -404,7 +404,7 @@ void hover_enemy_update_pal(Moby *obj)
             sx = math_random_float_range(1.0f, 1.5f) * 210000.0f;
             sy = math_random_float_range(0.2f, 0.4f) * 210000.0f;
             sz = math_random_signed_float_range(0.0f, 0.1f);
-            part_spawn_gravity_fade(muzzle_pos, g_default_effect_vector, 3, 0x808080, 9, 0x4F, 0, 0, sx, sy, sz);
+            part_spawn_gravity_fade(muzzle_pos, &g_zero_vector, 3, 0x808080, 9, 0x4F, 0, 0, sx, sy, sz);
         }
         break;
     }
@@ -484,7 +484,7 @@ void hover_enemy_init_pal(Moby *self)
     qcopy(data->joint_0,&data->unk_2E4[12]);
     *(f32 *)&data->unk_2E4[20]+=20.0f;
     if (CollLine(data->joint_0,&data->unk_2E4[12],0,self,0))
-        *(f32 *)&data->unk_2E4[20]=g_coll_ground_height;
+        *(f32 *)&data->unk_2E4[20]=g_collision_hit.point.f[2];
     data->move.flags|=4;
     self->flags|=MOBY_OWN_MATRIX;
     data->move.max_slope=DEG(720);

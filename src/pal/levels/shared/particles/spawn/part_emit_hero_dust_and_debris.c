@@ -14,9 +14,9 @@ void part_emit_hero_dust_and_debris_pal(int dust, int debris, int model) {
     float angle, radius, size;
     int kind, life;
     if (model) {
-        unsigned char *origin = &g_hero.motion;
-        velocity.q = *(VecQuad *)origin;
-        velocity.f[2] = *(float *)(origin + 0x2B0);
+        HeroMotion *origin = &g_hero.motion;
+        velocity.q = *(VecQuad *)origin->pos;
+        velocity.f[2] = *(float *)((u8 *)origin + 0x2B0);
         moby_spawn_scaled_effect(&velocity, 2.25f);
     }
     if (dust > 0) {

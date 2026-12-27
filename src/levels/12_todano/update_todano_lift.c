@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "pvars/todano_lift.h"
@@ -13,7 +14,7 @@
 #include "game/audio.h"
 
 /* Position snapshots, height interpolation and the attached movement sound. */
-extern u8 *g_path_waypoint_table MACRO_ADDR;
+extern Cuboid *g_cuboids_l12 MACRO_ADDR;
 
 /* Moves a lift between two heights and plays a sound while it moves. It carries the hero standing on it. */
 void UpdateTodanoLift(Moby *object)
@@ -35,11 +36,11 @@ void UpdateTodanoLift(Moby *object)
     case 1:
         if (!flag_is_third_pending_set(object)) break;
         if (data->direction)
-            target = *(float *)(g_path_waypoint_table + data->cuboid_index * 128 + 0x38);
+            target = g_cuboids_l12[data->cuboid_index].position[2];
         else
             target = data->start_position[2];
         if (math_fabs(target - object->position[2]) < 2.0f) {
-            reference = *(float *)(g_path_waypoint_table + data->cuboid_index * 128 + 0x38);
+            reference = g_cuboids_l12[data->cuboid_index].position[2];
             if (g_hero.ground_moby == object && g_hero.grounded_frames) {
                 TryClaimNotice(8, 0x279a, 1);
                 if (g_pad_state.pressed & PAD_TRIANGLE)
@@ -76,7 +77,7 @@ void UpdateTodanoLift(Moby *object)
         } else {
             VoicePoolRow *sound = VOICE_ROW(data->sound);
             if ((u8 *)sound->voice.moby != object || sound->voice.state == VOICE_FREE)
-                data->sound = PlayMobySound(0, 4, (char *)object);
+                data->sound = PlayMobySound(0, 4, object);
         }
     }
     FastVecSub(&displacement, object->position, &oldPosition);

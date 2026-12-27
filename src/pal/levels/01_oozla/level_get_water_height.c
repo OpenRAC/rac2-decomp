@@ -9,6 +9,3 @@ float level_get_water_height_pal(void) {
     return g_water_l01_height;
 }
 
-extern int g_current_map_index MACRO_ADDR;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern int g_oozla_intro_stage MACRO_ADDR;

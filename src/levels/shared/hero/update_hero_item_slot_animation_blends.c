@@ -26,21 +26,6 @@ typedef struct PlayerAED68 {
  unsigned char ids[2], modes[2];
  float progress;
 } PlayerAED68;
-typedef struct StateAED68 {
- char pad0[3116];
- int fc2c;
- char padc30[608];
- ItemAnimSlot *slots[2];
- int fe98;
- char pade9c[8];
- int fea4;
- char padea8[5096];
- PlayerAED68 *moby;
- char pad2294[39];
- unsigned char f22bb;
- char pad22bc[3];
- unsigned char f22bf;
-} StateAED68;
 extern struct {
  char pad0[1508];
  float f5e4;
@@ -54,8 +39,8 @@ extern struct {
  float f6d8;
 } g_hero_joint_eases;
 extern int g_hero_item_anim_ids[2] __attribute__((sda));
-extern unsigned char g_class_slot_indices[];
-extern int g_sound_bank_table[];
+extern unsigned char g_moby_class_slots_l00[];
+extern int g_moby_classes_l00[];
 extern ItemLargeAnimBuffers g_item_large_anim_buffers[];
 extern ItemSmallAnimBuffers g_item_small_anim_buffers[];
 extern int hero_get_item_aim_adjustment(int,float *);
@@ -67,38 +52,38 @@ void update_hero_item_slot_animation_blends(void)
 {
  int i,j,enabled,moby_blending,needs_aim_adjustment; struct { short v; } transition; float aim_adjustment;
  for(i=0;i<2;i++) {
-  StateAED68 *state=((StateAED68 *)&g_hero);
+  Hero *state=((Hero *)&g_hero);
   ItemAnimSlot *old_slot=((ItemAnimSlot **)g_hero.hand_anim_slot)[i];
   if(old_slot && old_slot->destroy) {
    if(ApproachValue(&old_slot->opacity,0.0f,0.1f)==0.0f)
-    release_moby_animation_slot(state->moby,&((StateAED68 *)&g_hero)->slots[i]);
+    release_moby_animation_slot(state->moby,&g_hero.hand_anim_slot[i]);
   } else {
    enabled=0;
-   if(state->f22bb && (i==0 || state->f22bb==2)) enabled=1;
-   { StateAED68 *k=((StateAED68 *)&g_hero);
-   if(k->f22bf) {
+   if(state->item_hands && (i==0 || state->item_hands==2)) enabled=1;
+   { Hero *k=((Hero *)&g_hero);
+   if(k->hide_item) {
     enabled=0;
     if(((ItemAnimSlot **)g_hero.hand_anim_slot)[i]) ((ItemAnimSlot **)g_hero.hand_anim_slot)[i]->destroy=1;
    } }
    if(enabled) {
-    StateAED68 *hero=((StateAED68 *)&g_hero);
+    Hero *hero=((Hero *)&g_hero);
     if(!((ItemAnimSlot **)g_hero.hand_anim_slot)[i]) {
      ((ItemAnimSlot **)g_hero.hand_anim_slot)[i]=allocate_moby_animation_slot(hero->moby,g_hero_item_anim_ids[i]);
      ((ItemAnimSlot **)g_hero.hand_anim_slot)[i]->opacity=0.0f;
-     ((ItemAnimSlot **)g_hero.hand_anim_slot)[i]->icon=g_sound_bank_table[g_class_slot_indices[i+1]];
+     ((ItemAnimSlot **)g_hero.hand_anim_slot)[i]->icon=g_moby_classes_l00[g_moby_class_slots_l00[i+1]];
     }
    } else {
-    StateAED68 *hero=((StateAED68 *)&g_hero);
+    Hero *hero=((Hero *)&g_hero);
     if(!((ItemAnimSlot **)g_hero.hand_anim_slot)[i]) continue;
-    if(ApproachValue(&((StateAED68 *)&g_hero)->slots[i]->opacity,0.0f,0.15f)==0.0f)
-     release_moby_animation_slot(hero->moby,&((StateAED68 *)&g_hero)->slots[i]);
+    if(ApproachValue(&((ItemAnimSlot *)g_hero.hand_anim_slot[i])->opacity,0.0f,0.15f)==0.0f)
+     release_moby_animation_slot(hero->moby,&g_hero.hand_anim_slot[i]);
    }
   }
   {
-  StateAED68 *hero=((StateAED68 *)&g_hero);
+  Hero *hero=((Hero *)&g_hero);
   ItemAnimSlot *slot=((ItemAnimSlot **)g_hero.hand_anim_slot)[i]; if(!slot) continue;
-  moby_blending=hero->moby->modes[0]!=hero->moby->modes[1];
-  if(hero->fe98 && !hero->fea4)
+  moby_blending=((PlayerAED68 *)hero->moby)->modes[0]!=((PlayerAED68 *)hero->moby)->modes[1];
+  if((int)hero->held_item_anim_blend[0] && !hero->item_anim_fade)
    ApproachValue(&slot->opacity,0.0f,0.15f);
   else if(!slot->destroy) ApproachValue(&slot->opacity,1.0f,0.25f);
   transition.v=0;
@@ -106,7 +91,7 @@ void update_hero_item_slot_animation_blends(void)
      math_l00_return_argument(slot->modes[1])!=math_l00_return_argument((((PlayerAED68 *)g_hero.moby))->modes[1]))
    transition.v=slot->modes[0]!=slot->modes[1];
   slot->transition=transition.v;
-  needs_aim_adjustment=hero_get_item_aim_adjustment(state->moby->modes[1],&aim_adjustment);
+  needs_aim_adjustment=hero_get_item_aim_adjustment(((PlayerAED68 *)state->moby)->modes[1],&aim_adjustment);
   if(needs_aim_adjustment || slot->active) {
    if(aim_adjustment!=0.0f) {
     g_hero_joint_eases.f6d4=0.05f; g_hero_joint_eases.f6d8=0.3f;
@@ -120,7 +105,7 @@ void update_hero_item_slot_animation_blends(void)
    }
    if(!needs_aim_adjustment) {
     if(!slot->fading) {
-     slot->modes[1]=hero_get_value_or_default(state->moby,state->moby->modes[1]);
+     slot->modes[1]=hero_get_value_or_default(state->moby,((PlayerAED68 *)state->moby)->modes[1]);
      slot->ids[1]=0; slot->fading=1; slot->progress=0; slot->scale=0;
     } else {
      slot->progress+=0.1f; if(slot->progress>1.0f) slot->progress=1.0f;
@@ -144,12 +129,12 @@ void update_hero_item_slot_animation_blends(void)
     if(slot->progress>=1.0f) { slot->modes[0]=slot->modes[1]; slot->ids[0]=slot->ids[1]; slot->transition=0; }
    } else {
     if(!moby_blending) {
-     slot->ids[0]=state->moby->ids[0];
-     slot->ids[1]=state->moby->ids[1];
-     slot->progress=state->moby->progress;
+     slot->ids[0]=((PlayerAED68 *)state->moby)->ids[0];
+     slot->ids[1]=((PlayerAED68 *)state->moby)->ids[1];
+     slot->progress=((PlayerAED68 *)state->moby)->progress;
     } else {
-     slot->ids[1]=state->moby->ids[1];
-     slot->progress=state->moby->progress;
+     slot->ids[1]=((PlayerAED68 *)state->moby)->ids[1];
+     slot->progress=((PlayerAED68 *)state->moby)->progress;
     }
    }
    { int buffer_index;

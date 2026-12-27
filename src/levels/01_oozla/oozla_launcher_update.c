@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -16,8 +17,8 @@ typedef struct {
 } PoolRecord64;
 extern void STUB_printf(const char *, ...);
 extern unsigned char *moby_l01_spawn_child(unsigned char *, Vec4 *, Vec4 *, int, int);
-extern unsigned char *g_moby_l01_table __attribute__((sda));
-extern unsigned char *g_swamp_patrol_positions __attribute__((sda));
+extern Moby *g_moby_pool_start_l01 __attribute__((sda));
+extern Cuboid *g_cuboids_l01 __attribute__((sda));
 extern char g_str_launcher_debug_format[], g_str_launcher_debug_format_alt[];
 extern int g_launcher_command_table[];
 typedef struct { int delay, startId, endId, unused; int first[2], second[2]; int p20, p24, timer, duration; short selection, mode; PoolRecord64 *pool; int event, command; } LaunchState;
@@ -47,7 +48,7 @@ void oozla_launcher_update(Moby *moby)
         break;
     case 1:
         if (moby->command) {
-            g_moby_l01_table[*(int *)(data + 4) * 256 + 0xbc] = 1;
+            g_moby_pool_start_l01[*(int *)(data + 4)].command = 1;
             *(int *)(data + 0x28) = 0;
             moby->command = 0;
             *(int *)(data + 0x3c) = 0;
@@ -64,27 +65,27 @@ void oozla_launcher_update(Moby *moby)
             case 2: *(short *)(data + 0x32) = 1; *(short *)(data + 0x30) = 0; break;
             }
             {
-                unsigned char *base = g_swamp_patrol_positions;
+                Cuboid *base = g_cuboids_l01;
                 int index;
                 int selection = *(short *)(data + 0x30);
                 (*(int *)(data + 0x3c))++;
                 index = state->second[selection];
-                qcopy_nc(&point, base + index * 128 + 0x30);
-                qcopy_nc(&target, base + index * 128 + 0x70);
+                qcopy_nc(&point, (unsigned char *)&base->position[index * 32]);
+                qcopy_nc(&target, (unsigned char *)&base->rotation[index * 32]);
                 moby_l01_spawn_child(moby, &point, &target, *(short *)(data + 0x32) + 0xa9e /* moby class 2718 */, *(short *)(data + 0x30));
             }
             {
                 int triggerIndex = *(int *)(data + 8);
                 state->timer = *(int *)data;
-                g_moby_l01_table[triggerIndex * 256 + 0xbc] = 1;
+                g_moby_pool_start_l01[triggerIndex].command = 1;
             }
         }
         if (*(int *)(data + 0x28) < *(int *)data - 40)
-            g_moby_l01_table[*(int *)(data + 8) * 256 + 0xbc] = 0;
+            g_moby_pool_start_l01[*(int *)(data + 8)].command = 0;
         if (fast_dec_word_timer((int *)(data + 0x2c))) moby_set_state(moby, 3, -1);
         break;
     case 3:
-        g_moby_l01_table[*(int *)(data + 4) * 256 + 0xbc] = 0;
+        g_moby_pool_start_l01[*(int *)(data + 4)].command = 0;
         moby_set_byte_on_group(moby->group, 0);
         moby_set_state(moby, 1, -1);
         break;

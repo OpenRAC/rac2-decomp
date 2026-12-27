@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -10,7 +11,7 @@
 
 /* The button's instance data. */
 typedef struct {
-    int path;                   /* 0x00: index into g_launch_path_table, -1 for none */
+    int path;                   /* 0x00: index into g_paths_l00, -1 for none */
     float tag;                  /* 0x04: the button clears the path points tagged with it */
     int byMission;              /* 0x08: also pressed once the moby's mission is complete */
     float phase;                /* 0x0C: glow pulse angle */
@@ -32,7 +33,7 @@ extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[][16];
 extern CheckpointState g_level_l00_checkpoint;
 extern int g_current_map_index __attribute__((sda));       /* the current level */
-extern PathSlot *g_launch_path_table[];                /* the level's paths */
+extern LevelPath *g_paths_l00[];                /* the level's paths */
 
 /* Clears the tag of each point of the button's path that carries the button's tag. */
 static __inline__ void ClearPathTags(ButtonVars *vars)
@@ -44,14 +45,14 @@ static __inline__ void ClearPathTags(ButtonVars *vars)
     list = vars->path;
     if (list != -1) {
         i = 0;
-        if (g_launch_path_table[list]->count > 0) {
+        if (g_paths_l00[list]->count > 0) {
             do {
-                slot = g_launch_path_table[list] + i;
+                slot = (PathSlot *)((u8 *)g_paths_l00[list] + (i) * 16);
                 if (slot[1].point.tag == vars->tag)
                     slot[1].point.tag = 0.0f;
                 list = vars->path;
                 ++i;
-            } while (i < g_launch_path_table[list]->count);
+            } while (i < g_paths_l00[list]->count);
         }
     }
 }

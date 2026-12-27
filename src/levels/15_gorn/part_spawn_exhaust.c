@@ -5,7 +5,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-extern int g_challenge_mode;
+extern int g_current_game_mode_l15;
 extern s32 g_gorn_exhaust_particle_a __attribute__((sda));
 extern s32 g_gorn_exhaust_particle_b __attribute__((sda));
 extern s32 g_gorn_exhaust_particle_c __attribute__((sda));
@@ -17,7 +17,7 @@ void part_l15_spawn_exhaust(Moby *obj)
     Vec4 dir, drift, tail, mark1, mark2, mark3, dir2, dir3, dir4;
     float k;
 
-    if (g_challenge_mode == 2) return;
+    if (g_current_game_mode_l15 == 2) return;
     dir.q = 0;
     dir.f[0] = -15.0f;
     dir.f[2] = 4.6f;

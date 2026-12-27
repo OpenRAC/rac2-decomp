@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern char g_camera_move_state[] NOT_SDA;
+extern CameraSystem g_camera_l00 NOT_SDA;
 extern float g_cam_vehicle_turn_divisor __attribute__((sda));
 
 
@@ -27,7 +27,7 @@ void follow_camera_build_view(Camera *cam)
     float dot, flat_length, eye_height, height_drop, length, pitch, pitch_target, ratio, smoothed_pitch, up_speed, speed;
     float v0[4], v1[4], v2[4], v3[4], v4[4];
 
-    view = g_camera_move_state;
+    view = (char *)g_camera_l00.follow.pos;
     vars = cam->state_buf;
     follow = &vars->target;
     look_state = &vars->view;

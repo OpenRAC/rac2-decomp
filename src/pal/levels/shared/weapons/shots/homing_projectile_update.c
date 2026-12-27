@@ -1,7 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/homing_projectile4467.h"
-#include "pvars/space_debris.h"
-#include "pvars/space_enemy_and.h"
 #include "structs/moby.h"
 #include "structs/camera_view.h"
 #include "structs/hit_info.h"
@@ -15,8 +14,7 @@
 /* The hit record coll_process_hit submits (SubmitFlightStateHitRecord builds the same one). */
 
 extern EffectEntry g_effect_records[24];
-extern char g_projectile_target_pos[];
-extern char g_projectile_pos_scratch[];
+extern CollisionHit g_collision_hit_l05;
 extern float g_homing_hit_value_b __attribute__((sda));
 extern float g_homing_hit_value_a __attribute__((sda));
 extern float g_homing_speed_alt __attribute__((sda));
@@ -77,7 +75,7 @@ void homing_l05_projectile_update_pal(Moby *moby)
         vec_build_spherical_offset(target_point, 21.0f, math_random_angle(), math_random_angle());
         FastVecAdd(target_point, target_point, moby->position);
         if (CollLine(moby->position, target_point, 0, moby, 0))
-            qcopy(target_point, g_projectile_target_pos);
+            qcopy(target_point, g_collision_hit_l05.point.i);
         record_claim_effect_slot_pal(moby, target_point, 1);
         record_animate_owned(moby);
         gfx_add_draw_callback_third(record_update_owned_effects, moby);
@@ -106,10 +104,10 @@ void homing_l05_projectile_update_pal(Moby *moby)
         hit_point_found = 0;
         if (coll_test_point(moby->position, 1.0f, 16, pvars->owner)) {
             hit_point_found = 1;
-            qcopy(moby->position, g_projectile_pos_scratch);
+            qcopy(moby->position, g_collision_hit_l05.pushed.i);
         }
         if (hit_point_found || CollLine(previous_position, moby->position, 16, pvars->owner, 0)) {
-            qcopy(moby->position, g_projectile_target_pos);
+            qcopy(moby->position, g_collision_hit_l05.point.i);
             SubmitFlightStateHitRecord(moby, pvars, moby->position);
             if (pvars->is_fast)
                 moby_spawn_large_explosion_pal(moby->position, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);

@@ -1,14 +1,10 @@
 #include "common.h"
+#include "structs/path.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
-extern char *g_path_table[];
+extern LevelPath *g_paths[];
 
-typedef struct {
-    int count;
-    char pad04[12];
-    Vec4f points[1];
-} Path;
 
 /* Pushes a point away from the walls of a path so it stays at least radius away. Returns 1 if the point was moved. */
 int path_push_point_away(int index, float *point, float *out, float radius)
@@ -17,13 +13,13 @@ int path_push_point_away(int index, float *point, float *out, float radius)
     int found = 0, i, offset, next;
     float length, dot;
     qcopy_nc(position, point);
-    for (i = 0; i < *(int *)g_path_table[index] - 1; i++) {
+    for (i = 0; i < g_paths[index]->count - 1; i++) {
         offset = i * 16 + 16;
         next = i * 16 + 32;
-        if (((Path *)g_path_table[index])->points[i].w == 0) continue;
-        FastVecSub(delta, position, (float *)(g_path_table[index] + offset));
+        if (g_paths[index]->points[i].w == 0) continue;
+        FastVecSub(delta, position, (float *)((u8 *)g_paths[index] + offset));
         delta[2] = 0;
-        FastVecSub(edge, (float *)(g_path_table[index] + next), (float *)(g_path_table[index] + offset));
+        FastVecSub(edge, (float *)((u8 *)g_paths[index] + next), (float *)((u8 *)g_paths[index] + offset));
         edge[2] = 0;
         vec_scale_to_length(unit, edge, 1.0f);
         FastVecCross(cross, delta, unit);
@@ -34,7 +30,7 @@ int path_push_point_away(int index, float *point, float *out, float radius)
             if (FastVecLength(delta) < radius) {
                 vec_scale_to_length(adjustment, delta, radius);
                 found = 1;
-                FastVecAdd(position, adjustment, (float *)(g_path_table[index] + offset));
+                FastVecAdd(position, adjustment, (float *)((u8 *)g_paths[index] + offset));
                 position[2] = point[2];
             }
         } else {
@@ -43,7 +39,7 @@ int path_push_point_away(int index, float *point, float *out, float radius)
             FastVecSub(adjustment, delta, projection);
             vec_scale_to_length(adjustment, adjustment, radius);
             FastVecAdd(adjustment, adjustment, projection);
-            FastVecAdd(position, adjustment, (float *)(g_path_table[index] + offset));
+            FastVecAdd(position, adjustment, (float *)((u8 *)g_paths[index] + offset));
             position[2] = point[2];
         }
     }

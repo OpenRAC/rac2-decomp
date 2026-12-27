@@ -4,8 +4,12 @@
    blends the instance's colors and vectors from the state timer, steps the timer, and
    handles the hero hit loop and the sound slots. Needs -g and -ffast-math (min/max). */
 #include "common.h"
+#include "structs/path.h"
+#include "globals/player_stats.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -55,12 +59,12 @@ typedef struct {
 } PvVars;
 
 
-extern int g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
-extern char g_camera_l18_position[];
-extern char *g_path_l18_table[];
-extern Moby *g_moby_l18_table[] __attribute__((sda));
-extern char *g_nearby_hit_targets[];
+extern CameraSystem g_camera_l18;
+extern LevelPath *g_paths_l18[];
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
+extern char *g_nearby_mobys_l18[];
 extern f32 g_train_l18_value_mid[] __attribute__((sda));
 extern f32 g_train_l18_value_high[] __attribute__((sda));
 extern f32 g_train_sink_rate __attribute__((sda));
@@ -87,7 +91,7 @@ extern f32 g_train_offset_vector_c[4] __attribute__((sda));
 extern f32 g_train_offset_vector_d[4] __attribute__((sda));
 extern f32 g_train_l18_value_low __attribute__((sda));
 extern int g_train_color_table[] __attribute__((sda));
-extern int g_frame_l18_counter __attribute__((sda));
+extern int g_level_frame_count_l18 __attribute__((sda));
 extern char g_train_draw_callback_b[];
 extern char g_train_draw_callback_a[];
 extern char g_train_draw_callback_first[];
@@ -117,8 +121,8 @@ void train_l18_update_pal(Moby *moby)
     f32 rot[4] __attribute__((aligned(16)));
     f32 vm[3][4] __attribute__((aligned(16)));
     PvVars *vars;
-    char *path;
-    char *rec;
+    LevelPath *path;
+    MobyClass *rec;
     Moby *table;
     Moby *table2;
     char *src;
@@ -137,7 +141,7 @@ void train_l18_update_pal(Moby *moby)
     vars = moby->pvars;
     qcopy(pos, moby->position);
     qcopy(rot, moby->rot);
-    if (vars->iD4 != -1 && coll_point_inside_region(g_camera_l18_position, vars->iD4) != 0) {
+    if (vars->iD4 != -1 && coll_point_inside_region((char *)g_camera_l18.pos, vars->iD4) != 0) {
         protopet_start_enter_anim(moby, 0);
     }
     if (vars->iE0 > 0) {
@@ -152,18 +156,18 @@ void train_l18_update_pal(Moby *moby)
         qcopy(vars->v70, moby->rot);
         if (vars->iB0 != -1) {
             vars->fD8 = 0.0f;
-            path = g_path_l18_table[vars->iB0];
-            ratio = 1.0f / fast_vec_dist(path + 0x10, path + 0x20);
+            path = g_paths_l18[vars->iB0];
+            ratio = 1.0f / fast_vec_dist((char *)path->points, &path->points[1]);
             vars->fDC = ratio * (PAL_SPEED(PER_SEC(1)) * vars->fD0);
-            qcopy(moby->position, path + 0x10);
+            qcopy(moby->position, path->points);
             vars->iE0 = -1;
         }
-        if (moby->oclass != MOBY_CLASS_TRAIN && moby->oclass != 0x11CF) {
+        if (moby->oclass != MOBY_CLASS_TRAIN && moby->oclass != MOBY_CLASS_TRAIN_3) {
             vars->i8 = 0;
         }
         if (vars->iC8 != -1) {
-            FastVecSub(vars->vA0, moby->position, g_moby_l18_table[0][vars->iC8].position);
-            invert_rotation_matrix(vm[0], (float *)g_moby_l18_table[0][vars->iC8].rot_rows);
+            FastVecSub(vars->vA0, moby->position, g_moby_pool_start_l18[0][vars->iC8].position);
+            invert_rotation_matrix(vm[0], g_moby_pool_start_l18[0][vars->iC8].rot_rows);
             matrix_mul_vec3(vars->vA0, vars->vA0, vm[0]);
         }
         if (vars->iB4 != -1) {
@@ -192,14 +196,14 @@ void train_l18_update_pal(Moby *moby)
             vec_scale_to_length(vars->v80, moby->rot_rows, vars->fD0 * PAL_SPEED(PER_SEC(1)));
         }
         if (vars->iB0 != -1) {
-            path_sample_position(g_path_l18_table[vars->iB0], 0, moby->position, moby->rot, 0, vars->fD8);
+            path_sample_position(g_paths_l18[vars->iB0], 0, moby->position, moby->rot, 0, vars->fD8);
             vars->fD8 = vars->fD8 + vars->fDC;
         } else {
             if (vars->iC8 != -1) {
-                table = g_moby_l18_table[0];
+                table = g_moby_pool_start_l18[0];
                 moby->flags = table[vars->iC8].flags;
                 moby->alpha = table[vars->iC8].alpha;
-                table2 = g_moby_l18_table[0];
+                table2 = g_moby_pool_start_l18[0];
                 moby->flags = table2[vars->iC8].flags;
                 moby->collision = table2[vars->iC8].collision;
                 record_index = vars->iC8;
@@ -207,7 +211,7 @@ void train_l18_update_pal(Moby *moby)
                     qcopy((char *)moby + 0xC0 + k * 16, table2[record_index].rot_rows[k]);
                 }
                 matrix_mul_vec3(vm[0], vars->vA0, moby->rot_rows);
-                FastVecAdd(moby->position, vm[0], g_moby_l18_table[0][vars->iC8].position);
+                FastVecAdd(moby->position, vm[0], g_moby_pool_start_l18[0][vars->iC8].position);
             } else {
                 FastVecAdd(moby->position, moby->position, vars->v80);
             }
@@ -224,7 +228,7 @@ void train_l18_update_pal(Moby *moby)
                     }
                 }
                 vars->iE4 = -1;
-                if (moby->oclass == MOBY_CLASS_TRAIN || moby->oclass == 0x11CF) {
+                if (moby->oclass == MOBY_CLASS_TRAIN || moby->oclass == MOBY_CLASS_TRAIN_3) {
                     moby_set_state(moby, 5, -1);
                 } else {
                     moby_set_state(moby, 6, -1);
@@ -237,13 +241,13 @@ void train_l18_update_pal(Moby *moby)
             hit_count = coll_process_hit(g_train_l18_hit_radius, vm[0], 0, moby, 0);
             if (hit_count != 0) {
                 for (j = 0; j < hit_count; j++) {
-                    target = g_nearby_hit_targets[j];
+                    target = g_nearby_mobys_l18[j];
                     if (target == g_hero.moby) {
                         FastVecScale(vm[1], moby->rot_rows, -g_train_push_speed_back);
                         vm[1][2] = g_train_push_speed_back * 4.0f;
                         vm[1][3] = HIT_PUSH_MARK;
                         hero_l18_set_move_state(HERO_STATE_IDLE, 1);
-                        damage = (f32)g_player_stats[0] * 30.0f;
+                        damage = (f32)*(int *)g_player_stats.unk_000 * 30.0f;
                         moby_queue_hit(target, moby, 0x10001, g_hero.motion.pos, vm[1], damage > 100.0f ? damage : 100.0f);
                         vars->iE0 = PAL_FRAMES(g_train_timer_start);
                         SpawnExplosion(g_hero.motion.pos, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
@@ -256,7 +260,7 @@ void train_l18_update_pal(Moby *moby)
                 }
             }
             part_spawn_upward(moby);
-            if (moby->in_view != 0 && (g_frame_l18_counter & 0xF) == (((int)moby >> 8) & 0xF)) {
+            if (moby->in_view != 0 && (g_level_frame_count_l18 & 0xF) == (((int)moby >> 8) & 0xF)) {
                 for (i = 0; i < g_train_flash_count; i++) {
                     matrix_mul_vec3(vm[1], g_train_offset_vector_b, moby->rot_rows);
                     FastVecAdd(vm[1], vm[1], moby->position);
@@ -376,12 +380,12 @@ void train_l18_update_pal(Moby *moby)
         FastVecAdd(moby->position, moby->position, vars->v80);
         break;
     case 2:
-        if (vars->iD4 != -1 && coll_point_inside_region(g_camera_l18_position, vars->iD4) == 0) {
+        if (vars->iD4 != -1 && coll_point_inside_region((char *)g_camera_l18.pos, vars->iD4) == 0) {
             rec = moby->pclass;
             saved_state = moby->prev_state;
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->collision = *(int *)(rec + 0x10);
-            moby->collision = *(int *)(rec + 0x10);
+            moby->collision = rec->collision;
+            moby->collision = rec->collision;
             moby->state = saved_state;
         }
         break;

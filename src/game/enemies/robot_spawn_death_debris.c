@@ -30,14 +30,14 @@
 #include "structs/vector.h"
 
 extern void part_update_fading_debris(void);
-extern s32 g_ground_check_inhibit;
+extern s32 g_spherical_world;
 
 /* Throws out eight pieces of debris in random directions when the robot enemy is destroyed. */
 void robot_spawn_death_debris(Moby *moby) {
     Vec4f direction;
     Vec3f velocity;
     HoveringRobotVars *vars;
-    void *piece;
+    Moby *piece;
     f32 angle;
     f32 speed;
     f32 value;
@@ -55,7 +55,7 @@ void robot_spawn_death_debris(Moby *moby) {
             velocity.z = 0.0f;
             velocity.y = value;
             velocity.z = math_random_float_range(3.0f, 5.0f) * PER_SEC(1);
-            if (g_ground_check_inhibit != 0) {
+            if (g_spherical_world != 0) {
                 matrix_mul_vec3(&velocity, &velocity, moby->rot_rows);
             }
             FastVecAdd(&velocity, &velocity, &direction);
@@ -63,7 +63,7 @@ void robot_spawn_death_debris(Moby *moby) {
             value = math_random_float_range(10.0f, 20.0f);
             piece = cam_moby_create(moby, 2, moby->oclass, i, moby->position, moby->rot, &velocity, 0xFF, spin_time, value);
             if ((*(s32 *)((s8 *)vars + 0x2B4)) != 0 && piece != 0) {
-                (*(s32 *)((s8 *)piece + 0x64)) = (s32)part_update_fading_debris;
+                ((s32)piece->update) = part_update_fading_debris;
             }
         }
     }

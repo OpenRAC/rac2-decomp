@@ -13,8 +13,8 @@
 #include "pvars/dark_sheep.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern int g_turret_target_moby;
-extern int g_ground_check_inhibit, g_hero_effect_inhibit;
+extern Moby *g_turret_target_moby;
+extern int g_spherical_world, g_hollow_world;
 extern CollisionHit g_collision_hit;
 extern void moby_explode_and_hurt_nearby_pal(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -51,24 +51,24 @@ void dark_sheep_update_pal(Moby *object)
             if (choice>=0.0f && choice<25.0f) anim_start_blended_pal(object,0,0,8);
             if (choice>=25.0f && choice<50.0f) anim_start_blended_pal(object,4,0,8);
             if (choice>=50.0f && choice<75.0f) anim_start_blended_pal(object,1,0,8);
-            if (choice>=75.0f && choice<100.0f && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
+            if (choice>=75.0f && choice<100.0f && !g_hollow_world && !g_spherical_world) {
                 vec_copy(scratch, object->position);
                 state->target=FindBestTargetByReach(scratch,DEG(90),999.0f,-1.0f,-1.0f);
-                if ((char *)state->target) {
+                if (state->target) {
                     moby_set_state(object,8,-1);
                     anim_start_blended_pal(object,5,0,1);
                     object->anim_speed=1.7f;
                 }
             }
         }
-        if (vec_distance_xy(object->position,g_hero.motion.pos)<2.0f && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
+        if (vec_distance_xy(object->position,g_hero.motion.pos)<2.0f && !g_hollow_world && !g_spherical_world) {
             moby_set_state(object,2,-1);
             anim_start_blended_pal(object,5,0,1);
             object->anim_speed=1.7f;
         }
         if (fast_dec_word_timer(&state->idle_delay)) {
-            if (g_hero_effect_inhibit) return;
-            if (!g_ground_check_inhibit) {
+            if (g_hollow_world) return;
+            if (!g_spherical_world) {
                 if (math_random_int_below(2)) {
                     moby_set_state(object,5,-1);
                     state->idle_delay=PAL_FRAMES(math_random_int_range(400,600));
@@ -141,11 +141,11 @@ void dark_sheep_update_pal(Moby *object)
             if (g_collision_hit.moby!=g_hero.moby) qcopy(object->position,g_collision_hit.point.f);
         }
         hit=GetCollHitMaterial();
-        if (hit>0 && hit!=10 && !g_hero_effect_inhibit) {moby_explode_and_hurt_nearby_pal(object);return;}
+        if (hit>0 && hit!=10 && !g_hollow_world) {moby_explode_and_hurt_nearby_pal(object);return;}
         moby_set_state(object,1,-1);
         break;
     }
-    if (!g_hero_effect_inhibit && !g_ground_check_inhibit) {
+    if (!g_hollow_world && !g_spherical_world) {
         qcopy(scratch,object->position);
         scratch[2]+=0.5f;
         object->position[2]=coll_probe_ground_height_below(scratch,0,0.5f);

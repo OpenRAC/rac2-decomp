@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/math.h"
 #include "vector_math.h"
 
 #include "structs/hero.h"
-extern char g_active_camera[];
+extern CameraSystem g_camera;
 extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
 extern void cam_update_black_fade(void);
 extern void cam_update_white_fade(void);
@@ -19,31 +20,31 @@ extern void cam_update_fov_transition(void);
 
 /* Updates the camera state each frame: copies the target object's vectors into it and rebuilds its derived vectors. */
 void cam_update_state_us2(void) {
-    char *cam = g_active_camera;
-    char *target;
+    CameraSystem *cam = &g_camera;
+    Camera *target;
     char *p;
     char *q;
     char *r;
 
-    *(int *)(cam + 0x404) = *(int *)(cam + 0x404) + 1;
+    cam->water_frames = cam->water_frames + 1;
     cam_update_black_fade();
     cam_update_white_fade();
     cam_select_coll_masks();
     cam_update_follow_hero();
     cam_update_active();
-    target = *(char **)(cam + 0x190);
-    if ((unsigned)(*(unsigned short *)(cam + 0x290) - 1) < 2)
-        cam_begin_mode_change(*(void **)(cam + 0x194));
-    if (*(short *)(cam + 0x290) == 3) {
+    target = cam->current;
+    if ((unsigned)((unsigned short)cam->blend.phase - 1) < 2)
+        cam_begin_mode_change((void *)cam->previous);
+    if (cam->blend.phase == 3) {
         moby_test_and_snapshot(target);
     } else {
-        qcopy(cam + 0x140, target + 0x30);
-        qcopy(cam + 0x370, target);
-        qcopy(cam + 0x380, target + 0x10);
-        qcopy(cam + 0x390, target + 0x20);
+        qcopy((char *)cam->pos, target->pos);
+        qcopy((char *)cam->matrix[0], target);
+        qcopy((char *)cam->matrix[1], target->basis[1]);
+        qcopy((char *)cam->matrix[2], target->basis[2]);
     }
     if (stub_empty_21()) {
-        p = g_active_camera + 0x140;
+        p = g_camera.pos;
         qcopy(p, g_hero.view_pos);
         qcopy(p + 0x230, g_hero.view_dir);
         FastVecCross(p + 0x240, p + 0x230, ((char *)&g_hero + 0x14D0) - 0x14B0);
@@ -51,7 +52,7 @@ void cam_update_state_us2(void) {
         FastVecCross(p + 0x250, p + 0x240, p + 0x230);
         vec_scale_to_length(p + 0x250, p + 0x250, 1.0f);
     }
-    q = g_active_camera + 0x370;
+    q = (char *)g_camera.matrix[0];
     mat_get_euler_angles(q, q - 0x220);
     cam_update_shake(q - 0x210, 0);
     cam_update_shake(q - 0x200, 1);

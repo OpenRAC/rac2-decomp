@@ -1,5 +1,6 @@
 /* eased_mover_moby_update_pal, the PAL copy of UpdateEasedMoverMoby: the same C, where rename glow_flicker_update becomes glow_flicker_update_pal; scale state- becomes returnWait; scale state- becomes returnWait; wrap state- becomes nextWait PAL_FRAMES({e}). */
 #include "common.h"
+#include "structs/voice.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -45,35 +46,34 @@ typedef struct MoverState {
     u8 tailAC[1];
 } MoverState;
 
-extern u8 g_sound_state[];
-extern SwampPatrolPositions *g_swamp_patrol_positions __attribute__((sda));
+extern SwampPatrolPositions *g_cuboids_l01 __attribute__((sda));
 extern void glow_flicker_update_pal(void *, void *, int);
 
 #define CLEAR_SOUND() { \
     int id = state->sound; \
     if (id != -1) { \
-        u8 *slot = g_sound_state + id * 0x70; \
-        if (*(MoverObject **)(slot + 0x88) == moby && slot[0x74]) \
+ \
+        if (g_sound_state.voices[id].moby == moby && g_sound_state.voices[id].state) \
             snd_stop_voice(id); \
     } \
     state->sound = -1; \
 }
 
 #define KEEP_SOUND() { \
-    u8 *slot = g_sound_state + state->sound * 0x70; \
-    if (*(MoverObject **)(slot + 0x88) != moby || !slot[0x74]) \
+ \
+    if (g_sound_state.voices[state->sound].moby != moby || !g_sound_state.voices[state->sound].state) \
         state->sound = snd_play_from_class_bank(0, 4, moby, 0x9EA); \
 }
 
 #define INTERPOLATE() { \
     weight = 1.0f - FastCos(state->t * 3.1415927f); \
     weight *= 0.5f; \
-    FastVecSub(delta, g_swamp_patrol_positions[state->target].position, state->homePos); \
+    FastVecSub(delta, D_L01_001B264C[state->target].position, state->homePos); \
     FastVecScale(delta, delta, weight); \
     FastVecAdd(moby->pos, state->homePos, delta); \
-    moby->rot[2] = math_move_angle_toward_target(state->homeRot[2], g_swamp_patrol_positions[state->target].inverse[3].f[2], weight); \
-    moby->rot[1] = math_move_angle_toward_target(state->homeRot[1], g_swamp_patrol_positions[state->target].inverse[3].f[1], weight); \
-    moby->rot[0] = math_move_angle_toward_target(state->homeRot[0], g_swamp_patrol_positions[state->target].inverse[3].f[0], weight); \
+    moby->rot[2] = math_move_angle_toward_target(state->homeRot[2], D_L01_001B264C[state->target].inverse[3].f[2], weight); \
+    moby->rot[1] = math_move_angle_toward_target(state->homeRot[1], D_L01_001B264C[state->target].inverse[3].f[1], weight); \
+    moby->rot[0] = math_move_angle_toward_target(state->homeRot[0], D_L01_001B264C[state->target].inverse[3].f[0], weight); \
 }
 
 /* Moves a platform between its home spot and a target spot. It waits, glides there, waits again and glides back, with a sound while it moves (PAL: 50 Hz timings). */

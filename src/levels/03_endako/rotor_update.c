@@ -8,11 +8,11 @@
 #include "game/math.h"
 /* State update: advances the spin and two wobble angles, fades out on its trigger and keeps the sound slot. */
 #include "structs/moby.h"
+#include "structs/voice.h"
 
 extern f32 g_rotor_spin_speed __attribute__((sda));
 extern f32 g_rotor_roll_speed __attribute__((sda));
 extern f32 g_rotor_speed_table[2] __attribute__((sda));
-extern char g_sound_l03_slot_table[];
 typedef struct { f32 scale; f32 spin; f32 wobble[2]; f32 roll; f32 fade; s32 slot; } SpinState;
 extern void rotor_draw(void);
 
@@ -55,17 +55,15 @@ void rotor_update(char *moby)
     }
     }
     if (self->state == 1) {
-        char *sound_slot = g_sound_l03_slot_table + state->slot * 0x70;
 
-        if (*(char **)(sound_slot + 0x88) != self || *(u8 *)(sound_slot + 0x74) == 0)
+        if (g_sound_state.voices[state->slot].moby != self || g_sound_state.voices[state->slot].state == 0)
             state->slot = PlayMobySound(0, 4, self);
     } else {
         s32 slot_index = state->slot;
 
         if (slot_index != -1) {
-            char *sound_slot = g_sound_l03_slot_table + slot_index * 0x70;
 
-            if (*(char **)(sound_slot + 0x88) == self && *(u8 *)(sound_slot + 0x74) != 0)
+            if (g_sound_state.voices[slot_index].moby == self && g_sound_state.voices[slot_index].state != 0)
                 snd_stop_voice(slot_index);
         }
         state->slot = -1;

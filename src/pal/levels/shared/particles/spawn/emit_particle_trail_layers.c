@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -8,8 +9,8 @@ extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
 
 #include "pvars/lancer.h"
 #include "structs/moby.h"
-extern PartTexByType g_part_tex_l00_by_type;
-extern char g_default_vector[] __attribute__((sda));
+extern PartTexByType g_particle_texture_table_l00;
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
 
 /* Emit the two layers of a short particle trail. */
 void EmitParticleTrailLayers_pal(Moby *moby)
@@ -34,12 +35,12 @@ void EmitParticleTrailLayers_pal(Moby *moby)
         jitter[1] = point[1] + math_random_signed_float_range(0.0f, 0.1f);
         jitter[2] = point[2] + math_random_signed_float_range(0.0f, 0.1f);
         rotation = math_random_int_below(255);
-        part_spawn_gravity_fade(jitter, g_default_vector, 3, 0x808080, rotation, 127, 127,
+        part_spawn_gravity_fade(jitter, &g_zero_vector_l00, 3, 0x808080, rotation, 127, 127,
                       size * 210000.0f, size * 210000.0f, 0.0f, 1);
-        particle = part_spawn_gravity_fade(point, g_default_vector, 3, 0x203080, rotation, 16, 16,
+        particle = part_spawn_gravity_fade(point, &g_zero_vector_l00, 3, 0x203080, rotation, 16, 16,
                                  262500.0f, 262500.0f, 0.0f, 1);
         if (particle)
-            particle->texture = *g_part_tex_l00_by_type.spark_colors;
+            particle->texture = *g_particle_texture_table_l00.spark_colors;
         FastVecAdd(point, point, step);
     }
 }

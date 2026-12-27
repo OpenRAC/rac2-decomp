@@ -3,7 +3,7 @@
 #include "structs/dma_regs.h"
 
 extern int DIntr(void);
-extern void SignalSema(int);
+extern int SignalSema(int);
 extern int WaitSema(int);
 
 extern s32 sceCdRead(s32, s32, u8 *, u8 *);

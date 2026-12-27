@@ -17,9 +17,9 @@ extern f32 g_moby_hit_radius_scale __attribute__((sda));
 /* Moves a thrown piece: it falls, spins, and is removed when its timer runs out. */
 void entity_l03_age_and_blend_pal(Moby *moby) {
     EntityL03AgeAndBlendVars *vars = moby->pvars;
-    u8 *class_data = moby->pclass;
+    MobyClass *class_data = moby->pclass;
 
-    moby->scale = *(f32 *)(class_data + 0x24) * g_moby_hit_radius_scale;
+    moby->scale = class_data->scale * g_moby_hit_radius_scale;
     vars->unk_08 = vars->unk_08 - 0.006f;
     FastVecAdd(moby->position, moby->position, vars);
     FastVecAdd(moby->rot, moby->rot, vars->unk_10);

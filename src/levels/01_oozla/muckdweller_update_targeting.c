@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,9 +7,9 @@
 #include "game/moby.h"
 #include "vector_math.h"
 
-extern Vec4 g_camera_l01_position;
-extern int g_oozla_intro_stage __attribute__((sda));
-extern char *g_moby_l01_table __attribute__((sda));
+extern CameraSystem g_camera_l01;
+extern int g_level_frame_count_l01 __attribute__((sda));
+extern Moby *g_moby_pool_start_l01 __attribute__((sda));
 extern float level_get_water_height(void);
 extern void muckdweller_alert_group(int), part_spawn_moving_bubbles(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
@@ -21,7 +22,7 @@ void muckdweller_update_targeting(Moby *object)
     Moby *cursor;
     float nearest, distance, floor;
     object->scale = object->pclass->scale * 1.5f;
-    if (object->in_view && fast_vec_dist(object->position, &g_camera_l01_position) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_camera_l01.pos) < 24.0f) {
         moby_update_ground_check(object);
         object->shadow_range = 0x16;
     }
@@ -31,7 +32,7 @@ void muckdweller_update_targeting(Moby *object)
     }
     weapon_select_aim_target(object, state->aim_target, 0, 0, 0, 0);
     if (state->linked_moby != -1) {
-        linked = g_moby_l01_table + (state->linked_moby << 8);
+        linked = &g_moby_pool_start_l01[state->linked_moby];
         if (linked && linked->state != 0xfe && linked->state != 0xfd)
             state->aim.moby = linked;
     }
@@ -40,8 +41,8 @@ void muckdweller_update_targeting(Moby *object)
         if (state->chase_path != -1) state->move.area_path = state->chase_path;
         *(VecQuad *)state->target_390 = ((Vec4 *)(state->aim.moby->position))->q;
     }
-    if (object->group != MOBY_NO_GROUP && *((int *)state->group_stage) != g_oozla_intro_stage) {
-        if (*((int *)state->target_uid) == -1 || g_oozla_intro_stage - 10 > *((int *)state->group_stage)) {
+    if (object->group != MOBY_NO_GROUP && *((int *)state->group_stage) != g_level_frame_count_l01) {
+        if (*((int *)state->target_uid) == -1 || g_level_frame_count_l01 - 10 > *((int *)state->group_stage)) {
             *(s32 *)state->target_uid = -1;
             nearest = 100000.0f;
             GetFirstMobyInGroup(&cursor, object->group, 0, 0);
@@ -55,7 +56,7 @@ void muckdweller_update_targeting(Moby *object)
                 }
                 GetNextMobyInGroup(&cursor, cursor, 0, 0);
             }
-            *(s32 *)state->group_stage = g_oozla_intro_stage;
+            *(s32 *)state->group_stage = g_level_frame_count_l01;
         }
     }
     if (object->in_view) {

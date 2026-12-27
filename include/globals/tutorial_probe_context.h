@@ -2,7 +2,7 @@
 #define GLOBALS_TUTORIAL_PROBE_CONTEXT_H
 #include "common.h"
 
-/* The record of g_tutorial_probe_context: Context state timer objects. */
+/* The record of g_scene_playback_state_l00: Context state timer objects. */
 typedef struct TutorialProbeContext {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 state;

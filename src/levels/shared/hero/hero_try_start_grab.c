@@ -7,7 +7,7 @@
 
 
 extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
+extern WeaponRow g_weapon_table_l00[];
 
 /* Tries to start the hero's grab onto the nearby object, and returns 1 when it started. */
 int hero_try_start_grab(void)
@@ -21,7 +21,7 @@ int hero_try_start_grab(void)
         cancel_hero_item_animation();
         return 0;
     }
-    moby = (g_weapon_l00_table + g_item_slot_to_record[idx])->fire_anim;
+    moby = (g_weapon_table_l00 + g_item_slot_to_record[idx])->fire_anim;
     if (hero_l00_set_move_state(HERO_STATE_IDLE, 0) == 0)
         return 0;
     vec_clamp_length(g_hero.motion.momentum, PER_SEC(1.5f));

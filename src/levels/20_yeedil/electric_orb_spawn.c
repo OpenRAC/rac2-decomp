@@ -12,6 +12,7 @@
      g_orb_alpha_scale are incomplete `sda` arrays: the compiler emits `la`/`lw`/`sw` macros,
      which the assembler expands into absolute lui forms. The loop counters are separate.
    - The 6.0f scale g_electric_basis_length is a sized `sda` float, read through $gp. */
+#include "moby_classes.h"
 #include "pvars/electric_orb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -26,7 +27,7 @@ extern Vec4 g_electric_orb_basis_vectors[8];
 
 /* Creates the electric orb at a position and sets up the directions of its eight arms. */
 unsigned char *electric_orb_spawn(unsigned char *owner, const Vec4 *position) {
-    Moby *object = CreateMoby(0x1316 /* moby class 4886 */);
+    Moby *object = CreateMoby(MOBY_CLASS_ELECTRIC_ORB);
     ElectricOrbVars *state;
     Vec4 *x, *y, *z;
     int i, j, k;

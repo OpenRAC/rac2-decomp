@@ -4,19 +4,18 @@
 #include "game/gameplay.h"
 
 
-extern int r1_func_0012AB60(void *arg0, int arg1);
+extern int mpeg_get_bits_from_stream(void *arg0, int arg1);
 
 extern int mpeg_skip_system_header();
 
-extern void r1_func_0012C468_a(void *, void *) __asm__("func_00130288");
 
-extern void r1_func_0012ABB0(void *arg0);
+extern void mpeg_get_bit_from_stream(void *arg0);
 
-extern void r1_func_0012ABF8(void *arg0, int n);
+extern void mpeg_skip_bit_stream_bytes(void *arg0, int n);
 
-extern char r1_D_00153AC8[];
+extern char pes_header_skip_bit_counts[];
 
-extern char r1_D_00153AD8[];
+extern char invalid_pack_header_field_message[];
 
 typedef struct PES_BS {
     unsigned char pad_0[0x18];
@@ -41,14 +40,13 @@ struct PES_TBL {
 extern void mpeg_report_error(void *, void *);
 
 
-extern void r1_func_0012D068(void);
+extern void sceIpuInit(void);
 
 
 /* memset returns its pointer: the unused return moves the first temporary
    after the call from $v0 to $v1. */
-extern void *r1_func_001153FC_p(void *, int, unsigned int) __asm__("r1_func_001153FC");
 
-extern char r1_D_00153B10[];
+extern char mpeg_work_area_too_small_message[];
 
 extern void mpeg_init_counters(void *, int, int);
 
@@ -62,17 +60,17 @@ extern int mpeg_clear_buffer_flags(void *);
 
 extern void mpeg_copy_counter(void *);
 
-extern void r1_func_0012CC70(void);
+extern void mpeg_stop_ipu_dma(void);
 
-extern void r1_func_0012CC80(void);
+extern void mpeg_stop_dma_rac1(void);
 
 /* rac1-decomp src/core/0012AC80.c: func_0012B250 */
 /* Skips the system header of a movie stream. Returns 1. */
 int mpeg_skip_system_header(void *stream) {
-    r1_func_0012AB60(stream, 0x38);
-    r1_func_0012AB60(stream, 0x28);
-    while (r1_func_0012AAA8(stream, 1) == 1) {
-        r1_func_0012AB60(stream, 0x18);
+    mpeg_get_bits_from_stream(stream, 0x38);
+    mpeg_get_bits_from_stream(stream, 0x28);
+    while (mpeg_peek_top_bits64(stream, 1) == 1) {
+        mpeg_get_bits_from_stream(stream, 0x18);
     }
     return 1;
 }
@@ -93,13 +91,13 @@ int mpeg_read_pes_packet_header(int mpeg, PES_BS *bs, PES_HDR *hdr) {
     int extension_flag;          /* PES_extension_flag */
 
     mpeg_ctx = mpeg;
-    hdr->start_position = (int)bs->bit_position;
-    skip_bits_table = *(struct PES_TBL *)r1_D_00153AC8;
-    r1_func_0012AB60(bs, 0x18);
+    hdr->start_position = bs->bit_position;
+    skip_bits_table = *(struct PES_TBL *)pes_header_skip_bit_counts;
+    mpeg_get_bits_from_stream(bs, 0x18);
     /* The stream id is kept in the upper half; a private stream (0xBD) later gets its first four
        payload bytes in the lower half. */
-    hdr->start_code = (long)r1_func_0012AB60(bs, 8) << 0x20;
-    hdr->packet_length = r1_func_0012AB60(bs, 0x10);
+    hdr->start_code = (long)mpeg_get_bits_from_stream(bs, 8) << 0x20;
+    hdr->packet_length = mpeg_get_bits_from_stream(bs, 0x10);
     hdr->dts = -1;
     hdr->pts = -1;
     if (hdr->start_code != ((unsigned long)0xBC00 << 0x18) &&
@@ -110,42 +108,42 @@ int mpeg_read_pes_packet_header(int mpeg, PES_BS *bs, PES_HDR *hdr) {
         hdr->start_code != ((unsigned long)0xFF00 << 0x18) &&
         hdr->start_code != ((unsigned long)0xF200 << 0x18) &&
         hdr->start_code != ((unsigned long)0xF800 << 0x18)) {
-        r1_func_0012AB60(bs, 2);
-        hdr->scrambling_control = r1_func_0012AB60(bs, 2);
-        r1_func_0012AB60(bs, 4);
-        pts_dts_flags = r1_func_0012AB60(bs, 2);
-        escr_flag = r1_func_0012AB60(bs, 1);
-        other_flags = r1_func_0012AB60(bs, 4);
-        extension_flag = r1_func_0012AB60(bs, 1);
-        header_length = r1_func_0012AB60(bs, 8);
+        mpeg_get_bits_from_stream(bs, 2);
+        hdr->scrambling_control = mpeg_get_bits_from_stream(bs, 2);
+        mpeg_get_bits_from_stream(bs, 4);
+        pts_dts_flags = mpeg_get_bits_from_stream(bs, 2);
+        escr_flag = mpeg_get_bits_from_stream(bs, 1);
+        other_flags = mpeg_get_bits_from_stream(bs, 4);
+        extension_flag = mpeg_get_bits_from_stream(bs, 1);
+        header_length = mpeg_get_bits_from_stream(bs, 8);
         header_start = bs->bit_position;
         if (pts_dts_flags & 2) {
             unsigned int time_high, time_middle, time_low;
-            r1_func_0012AB60(bs, 4);
-            time_high = r1_func_0012AB60(bs, 3);
-            r1_func_0012ABB0(bs);
-            time_middle = r1_func_0012AB60(bs, 0xF);
-            r1_func_0012ABB0(bs);
-            time_low = r1_func_0012AB60(bs, 0xF);
-            r1_func_0012ABB0(bs);
+            mpeg_get_bits_from_stream(bs, 4);
+            time_high = mpeg_get_bits_from_stream(bs, 3);
+            mpeg_get_bit_from_stream(bs);
+            time_middle = mpeg_get_bits_from_stream(bs, 0xF);
+            mpeg_get_bit_from_stream(bs);
+            time_low = mpeg_get_bits_from_stream(bs, 0xF);
+            mpeg_get_bit_from_stream(bs);
             hdr->pts = ((long)((time_high >> 2) & 1) << 0x20) | (long)(unsigned int)(time_high << 30 | time_middle << 15 | time_low);
         }
         if (pts_dts_flags == 3) {
             unsigned int time_high, time_middle, time_low;
-            r1_func_0012AB60(bs, 4);
-            time_high = r1_func_0012AB60(bs, 3);
-            r1_func_0012ABB0(bs);
-            time_middle = r1_func_0012AB60(bs, 0xF);
-            r1_func_0012ABB0(bs);
-            time_low = r1_func_0012AB60(bs, 0xF);
-            r1_func_0012ABB0(bs);
+            mpeg_get_bits_from_stream(bs, 4);
+            time_high = mpeg_get_bits_from_stream(bs, 3);
+            mpeg_get_bit_from_stream(bs);
+            time_middle = mpeg_get_bits_from_stream(bs, 0xF);
+            mpeg_get_bit_from_stream(bs);
+            time_low = mpeg_get_bits_from_stream(bs, 0xF);
+            mpeg_get_bit_from_stream(bs);
             hdr->dts = ((long)((time_high >> 2) & 1) << 0x20) | (long)(unsigned int)(time_high << 30 | time_middle << 15 | time_low);
         }
         if (escr_flag == 1) {
-            r1_func_0012AB60(bs, 0x30);
+            mpeg_get_bits_from_stream(bs, 0x30);
         }
         if (other_flags != 0) {
-            r1_func_0012AB60(bs, skip_bits_table.v[other_flags]);
+            mpeg_get_bits_from_stream(bs, skip_bits_table.v[other_flags]);
         }
         if (extension_flag == 1) {
             int private_data_flag;
@@ -153,34 +151,34 @@ int mpeg_read_pes_packet_header(int mpeg, PES_BS *bs, PES_HDR *hdr) {
             int sequence_counter_flag;
             int buffer_size_flag;
             int extension2_flag;
-            private_data_flag = r1_func_0012AB60(bs, 1);
-            pack_header_flag = r1_func_0012AB60(bs, 1);
-            sequence_counter_flag = r1_func_0012AB60(bs, 1);
-            buffer_size_flag = r1_func_0012AB60(bs, 1);
-            r1_func_0012AB60(bs, 3);
-            extension2_flag = r1_func_0012AB60(bs, 1);
+            private_data_flag = mpeg_get_bits_from_stream(bs, 1);
+            pack_header_flag = mpeg_get_bits_from_stream(bs, 1);
+            sequence_counter_flag = mpeg_get_bits_from_stream(bs, 1);
+            buffer_size_flag = mpeg_get_bits_from_stream(bs, 1);
+            mpeg_get_bits_from_stream(bs, 3);
+            extension2_flag = mpeg_get_bits_from_stream(bs, 1);
             if (private_data_flag == extension_flag) {
-                r1_func_0012AB60(bs, 0x30);
-                r1_func_0012AB60(bs, 0x30);
-                r1_func_0012AB60(bs, 0x20);
+                mpeg_get_bits_from_stream(bs, 0x30);
+                mpeg_get_bits_from_stream(bs, 0x30);
+                mpeg_get_bits_from_stream(bs, 0x20);
             }
             if (pack_header_flag == extension_flag) {
-                r1_func_0012C468_a(mpeg_ctx, r1_D_00153AD8);
+                mpeg_report_error(mpeg_ctx, invalid_pack_header_field_message);
                 return 0;
             }
             if (sequence_counter_flag == extension_flag) {
-                r1_func_0012AB60(bs, 0x10);
+                mpeg_get_bits_from_stream(bs, 0x10);
             }
             if (buffer_size_flag == extension_flag) {
-                r1_func_0012AB60(bs, 0x10);
+                mpeg_get_bits_from_stream(bs, 0x10);
             }
             if (extension2_flag == extension_flag) {
                 unsigned int i;
                 unsigned int n;
-                r1_func_0012ABB0(bs);
-                n = r1_func_0012AB60(bs, 7);
+                mpeg_get_bit_from_stream(bs);
+                n = mpeg_get_bits_from_stream(bs, 7);
                 for (i = 0; i < n; i++) {
-                    r1_func_0012AB60(bs, 8);
+                    mpeg_get_bits_from_stream(bs, 8);
                 }
             }
         }
@@ -188,22 +186,22 @@ int mpeg_read_pes_packet_header(int mpeg, PES_BS *bs, PES_HDR *hdr) {
         {
         int delta = header_length - (int)((header_end - header_start) >> 3);
         if (delta != 0) {
-            r1_func_0012ABF8(bs, delta);
+            mpeg_skip_bit_stream_bytes(bs, delta);
         }
         }
         {
         int n = hdr->packet_length - header_length;
         int m;
         hdr->payload_length = n - 3;
-        hdr->payload_position = (int)bs->bit_position;
+        hdr->payload_position = bs->bit_position;
         if (hdr->start_code == ((unsigned long)0xBD00 << 0x18)) {
-            hdr->start_code |= (unsigned long)(unsigned int)r1_func_0012AB60(bs, 0x20);
+            hdr->start_code |= (unsigned long)(unsigned int)mpeg_get_bits_from_stream(bs, 0x20);
             m = n - 7;
         } else {
             m = n - 3;
         }
         if (m != 0) {
-            r1_func_0012ABF8(bs, m);
+            mpeg_skip_bit_stream_bytes(bs, m);
         }
         }
     } else if (hdr->start_code == ((unsigned long)0xBC00 << 0x18) ||
@@ -216,14 +214,14 @@ int mpeg_read_pes_packet_header(int mpeg, PES_BS *bs, PES_HDR *hdr) {
         int n = hdr->packet_length;
         if (hdr->start_code == ((unsigned long)0xBF00 << 0x18)) {
             n -= 4;
-            hdr->start_code |= (unsigned long)(unsigned int)r1_func_0012AB60(bs, 0x20);
+            hdr->start_code |= (unsigned long)(unsigned int)mpeg_get_bits_from_stream(bs, 0x20);
         }
         if (n != 0) {
-            r1_func_0012ABF8(bs, n);
+            mpeg_skip_bit_stream_bytes(bs, n);
         }
     } else if (hdr->start_code == ((unsigned long)0xBE00 << 0x18)) {
         if (hdr->packet_length != 0) {
-            r1_func_0012ABF8(bs, hdr->packet_length);
+            mpeg_skip_bit_stream_bytes(bs, hdr->packet_length);
         }
     }
     return 1;
@@ -232,16 +230,16 @@ int mpeg_read_pes_packet_header(int mpeg, PES_BS *bs, PES_HDR *hdr) {
 /* rac1-decomp src/core/0012AC80.c: func_0012B870 */
 /*
  * sceMpegInit (libmpeg.a:mpeg.o): one-time IOP/EE SIF hardware bring-up.
- * r1_func_0011D960 presumably queries the DMA/SIF state, gating whether
- * r1_func_0011D9A8 (a kick) runs; the SIF flag register at 0x1000F590 is set
+ * DIntr presumably queries the DMA/SIF state, gating whether
+ * EIntr (a kick) runs; the SIF flag register at 0x1000F590 is set
  * then cleared (bit 0x10000, re-reading 0x1000F520 fresh each time), two
  * DMA channel control registers (0x1000B000/0x1000B400) have bit 0x100
  * masked off, and two more (0x1000B020/0x1000B420) are zeroed before the
- * tail call into r1_func_0012D068.
+ * tail call into sceIpuInit.
  */
 /* Starts up the movie player by resetting its DMA channels. */
 void sceMpegInit(void) {
-    int intr_state = r1_func_0011D960();
+    int intr_state = DIntr();
 
     D_ENABLEW =
         D_ENABLER | 0x10000;
@@ -251,12 +249,12 @@ void sceMpegInit(void) {
         D_ENABLER & ~0x10000;
 
     if (intr_state != 0) {
-        r1_func_0011D9A8();
+        EIntr();
     }
 
     D3_QWC = 0;
     D4_QWC = 0;
-    r1_func_0012D068();
+    sceIpuInit();
 }
 
 /* rac1-decomp src/core/0012AC80.c: func_0012B918 */
@@ -268,7 +266,7 @@ void sceMpegInit(void) {
  * (mpeg_init_counters) covers the space past 0x10C0; the fields are reset
  * (-1 "unset" sentinels or 0); 0x600 bytes are allocated from that heap
  * (mpeg_alloc_aligned) into +0x44; handler slots +0x1C/+0x24 get the two
- * callback trampolines (r1_func_0012CC70/r1_func_0012CC80); mpeg_set_scratchpad_buffers,
+ * callback trampolines (mpeg_stop_ipu_dma/mpeg_stop_dma_rac1); mpeg_set_scratchpad_buffers,
  * sceMpegReset (sceMpegReset) and mpeg_clear_buffer_flags run; the three 0x10-byte
  * entries at +0x1B8 get pointers into nine 0x68-byte regions; and
  * mpeg_copy_counter closes the heap. Success falls off the end (retail
@@ -280,20 +278,20 @@ void sceMpegInit(void) {
  */
 /* Sets up a movie player in a work area. Returns 0 if the area is too small. */
 int sceMpegCreate(void *mpeg, void *workarea, int size) {
-    char *mpeg_ptr = (char *)mpeg;
+    char *mpeg_ptr = mpeg;
     unsigned int work_addr = (unsigned int)workarea;
     MpegDecoder *decoder;
-    char *heap;
+    MpegWorkArea *heap;
     unsigned int avail_bytes;
     int unset;
 
-    r1_func_001153FC_p(workarea, 0, size);
+    memset(workarea, 0, size);
 
     decoder = (char *)(((work_addr + 3) >> 2) << 2);
     avail_bytes = (unsigned int)size - ((unsigned int)decoder - work_addr);
 
     if (avail_bytes < 0x10C0) {
-        mpeg_report_error(decoder, r1_D_00153B10);
+        mpeg_report_error(decoder, mpeg_work_area_too_small_message);
         return 0;
     }
 
@@ -334,8 +332,8 @@ int sceMpegCreate(void *mpeg, void *workarea, int size) {
     decoder->handlers[5].func = 0;
     decoder->handlers[6].func = 0;
     *(long *)((char *)decoder + 0xF0) = -1;
-    *(int *)&decoder->handlers[2].func = (int)r1_func_0012CC70;
-    *(int *)&decoder->handlers[3].func = (int)r1_func_0012CC80;
+    *(int *)&decoder->handlers[2].func = (int)mpeg_stop_ipu_dma;
+    *(int *)&decoder->handlers[3].func = (int)mpeg_stop_dma_rac1;
 
     *(int *)&decoder->str_callbacks = (int)mpeg_alloc_aligned(decoder, heap, 0x600, 8);
 

@@ -1,6 +1,8 @@
+#include "names.h"
 /* KEPT: built with -G64 (config/cflags.txt): retail reaches the joints and offsets as small data, which is why the
-   arrays have sizes, and the table of 80 bytes and g_entity_id_lists by their address. */
+   arrays have sizes, and the table of 80 bytes and g_moby_group_lists_l03 by their address. */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -10,9 +12,9 @@
 
 #define GLOW_SIZE_IN_W 3 /* w of an offset is the size of the glow */
 
-extern int g_object_group_count __attribute__((sda));
-extern Moby *g_moby_record_base MACRO_ADDR; /* the mobys of the level */
-extern unsigned short *g_entity_id_lists[]; /* each entry: the number of a moby, the last one with the top bit set */
+extern int g_moby_group_count_l03 __attribute__((sda));
+extern Moby *g_moby_pool_start_l03 MACRO_ADDR; /* the mobys of the level */
+extern unsigned short *g_moby_group_lists_l03[]; /* each entry: the number of a moby, the last one with the top bit set */
 
 
 extern int g_attachment_bone_ids_a[6] __attribute__((sda));
@@ -39,11 +41,11 @@ void part_spawn_at_attachment_points(Moby *moby)
     float point[4] __attribute__((aligned(16)));
 
     /* The first entry has none before it to look at. */
-    for (id_list = g_entity_id_lists[moby->group];
-         (moby->group != MOBY_NO_GROUP) && (moby->group <= g_object_group_count) && (id_list != 0) &&
-         (((id_list != 0) && ((short)id_list[-1] >= 0)) || (id_list == g_entity_id_lists[moby->group]));
+    for (id_list = g_moby_group_lists_l03[moby->group];
+         (moby->group != MOBY_NO_GROUP) && (moby->group <= g_moby_group_count_l03) && (id_list != 0) &&
+         (((id_list != 0) && ((short)id_list[-1] >= 0)) || (id_list == g_moby_group_lists_l03[moby->group]));
          id_list++) {
-        member = g_moby_record_base + (*id_list & 0x7FFF);
+        member = g_moby_pool_start_l03 + (*id_list & 0x7FFF);
         if (member == 0) {
             break;
         }
@@ -62,7 +64,7 @@ void part_spawn_at_attachment_points(Moby *moby)
             offsets = g_attachment_offsets_b;
             count = 3;
             break;
-        case 0x93C: /* moby class 2364 */
+        case MOBY_CLASS_BOT: /* moby class 2364 */
             joints = g_attachment_bone_ids_b;
             offsets = g_attachment_offsets_a;
             count = 3;
@@ -79,7 +81,7 @@ void part_spawn_at_attachment_points(Moby *moby)
             break;
         }
         for (j = 0; j < count; j++) {
-            moby_transform_joint_point((char *)member, joints[j], (char *)matrix);
+            moby_transform_joint_point(member, joints[j], matrix);
             qcopy(point, &offsets[j]);
             size = point[GLOW_SIZE_IN_W];
             point[3] = 1.0f;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/notak_trail_projectile.h"
 #include "structs/moby.h"
 extern int g_child_slot_used[];
@@ -10,7 +11,7 @@ extern int g_child_slot_light_ids[];
    in the child's state and clears its handle. */
 char *moby_spawn_child_in_slot_pal(Moby *object, char *direction, char *position, int index, float speed)
 {
-    Moby *child = CreateMoby(0xFE5);
+    Moby *child = CreateMoby(MOBY_CLASS_TRAIL_PROJECTILE_2);
     NotakTrailProjectileVars *child_vars;
     float flat_length;
 

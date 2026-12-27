@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/voice.h"
@@ -20,8 +21,8 @@ extern int math_is_value_within_step(struct Moby *moby, float mark);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
 
-extern char g_default_vector[16] MACRO_ADDR;
-extern char *g_launch_path_table[];
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
+extern LevelPath *g_paths_l00[];
 extern char g_str_shooting_enemy_debug[];
 extern void STUB_printf(const char *, ...);
 extern void DeleteMoby(void *);
@@ -52,11 +53,11 @@ void shooting_enemy_update_pal(Moby *moby)
     f32 cross_axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
     HoverEnemyVars *vars = moby->pvars;
-    char *tgt13;
+    Moby *tgt13;
     Moby *tgt10;
     Moby *tgt16;
     f32 *pos;
-    s32 *path;
+    LevelPath *path;
     int id;
     int mode0, mode2, flags, st;
     float h13, h12, floor12, y12, diff12, h5, diff5, dist10, dot, dist11, dist16, sx, sy, sz;
@@ -176,7 +177,7 @@ void shooting_enemy_update_pal(Moby *moby)
     case HOVER_ENEMY_DROPS:
         tgt13 = vars->aim.moby;
         vars->air_frames += 1;
-        if (tgt13 != 0) {
+        if ((char *)tgt13 != 0) {
             moby_turn_toward_position(moby, tgt13, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
             math_spring_float_to_goal(&moby->rot[1], 0.0f, &vars->tilt_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
             math_spring_float_to_goal(moby->rot, 0.0f, &vars->tilt_velocity, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
@@ -284,7 +285,7 @@ void shooting_enemy_update_pal(Moby *moby)
                 moby_set_state(moby, HOVER_ENEMY_TURNS, -1);
                 if (moby->next_seq != 7)
                     anim_start_blended(moby, 7, 0, 5);
-            } else if (g_hero.damage_source_moby == (u8 *)moby || math_random_int_below(6) == 1) {
+            } else if (g_hero.damage_source_moby == moby || math_random_int_below(6) == 1) {
                 moby_set_state(moby, HOVER_ENEMY_CLAWS, -1);
                 if (moby->next_seq != 0x10)
                     anim_start_blended(moby, 0x10, 0, 6);
@@ -306,7 +307,7 @@ void shooting_enemy_update_pal(Moby *moby)
             }
             if (moby_is_target_outside_turn_limit(moby, 10.0f) != 0) {
                 FastVecSub(to_target, pos, joint_pos);
-                qcopy(aim_dir, g_default_vector);
+                qcopy(aim_dir, &g_zero_vector_l00);
                 aim_dir[0] = 1.0f;
                 matrix_mul_vec3(aim_dir, aim_dir, moby->rot_rows);
                 FastVecCross(cross_axis, aim_dir, to_target);
@@ -353,11 +354,11 @@ void shooting_enemy_update_pal(Moby *moby)
             if (IsPointInCuboid(g_hero.motion.pos, vars->start_area) != 0)
                 vars->launched = 1;
         } else {
-            path = (s32 *)g_launch_path_table[vars->launch_path];
-            math_step_value_toward_target(&vars->path_position, &vars->path_velocity, (f32)(*path - 1), PAL_ACCEL(PER_SEC_SQ(50)), PAL_ACCEL(PER_SEC_SQ(5)), PAL_SPEED(PER_SEC(20)));
-            path_sample_position(path, 0, moby->position, moby->rot, 0, vars->path_position);
+            path = g_paths_l00[vars->launch_path];
+            math_step_value_toward_target(&vars->path_position, &vars->path_velocity, (f32)(path->count - 1), PAL_ACCEL(PER_SEC_SQ(50)), PAL_ACCEL(PER_SEC_SQ(5)), PAL_SPEED(PER_SEC(20)));
+            path_sample_position((int *)path, 0, moby->position, moby->rot, 0, vars->path_position);
             euler_rotation_basis(moby->rot_rows, moby->rot);
-            if ((f32)(*path - 1) <= vars->path_position)
+            if ((f32)(path->count - 1) <= vars->path_position)
                 moby_set_state(moby, HOVER_ENEMY_SHOOTS, HOVER_ENEMY_FIGHTS);
         }
         break;
@@ -399,7 +400,7 @@ void shooting_enemy_update_pal(Moby *moby)
             sx = math_random_float_range(1.0f, 1.5f) * 210000.0f;
             sy = math_random_float_range(0.2f, 0.4f) * 210000.0f;
             sz = math_random_signed_float_range(0.0f, 0.1f);
-            part_spawn_gravity_fade(joint_pos, g_default_vector, 3, 0x808080, 9, 0x4F, 0, 0, sx, sy, sz);
+            part_spawn_gravity_fade(joint_pos, &g_zero_vector_l00, 3, 0x808080, 9, 0x4F, 0, 0, sx, sy, sz);
         }
         break;
     }

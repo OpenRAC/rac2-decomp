@@ -11,9 +11,8 @@
    follows retail; the record is a struct view. */
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 extern void part_l00_draw_camera_facing_flash_2(void *,Vec4 *);
-extern Vec4 g_camera_position_vec;
+extern Vec4 g_camera_eye_alt;
 /* Draws two glowing beam ribbons from the object out to a random point in front of it. */
 void gfx_l00_draw_twin_beam_ribbons_2(Moby *object)
 {
@@ -29,20 +28,20 @@ void gfx_l00_draw_twin_beam_ribbons_2(Moby *object)
     part_l00_draw_camera_facing_flash_2(object,&start);
     first.tex0=GetEffectTextureDescriptor(23);
     first.clamp=0;
-    first.tex1=0xFF9000000260UL;
+    first.tex1=GS_TEX1_SMOOTH;
     first.colors[0]=first.colors[1]=0x7F103080;
-    first.alpha=0x8000000048UL;
+    first.alpha=GS_BLEND_ADD | GS_BLEND_FIXED(128);
     first.colors[2]=first.colors[3]=0x103080;
     second.tex0=GetEffectTextureDescriptor(23);
     nearSize.q=0;
     farSize.q=0;
-    second.alpha=0x8000000048UL;
+    second.alpha=GS_BLEND_ADD | GS_BLEND_FIXED(128);
     second.clamp=0;
     second.colors[2]=second.colors[3]=0x103080;
     second.colors[0]=second.colors[1]=0x3F103080;
     nearSize.f[3]=1;
     farSize.f[3]=1;
-    second.tex1=0xFF9000000260UL;
+    second.tex1=GS_TEX1_SMOOTH;
     width=math_random_float_range(0.1f,0.3f);nearSize.f[2]=width;farSize.f[2]=width+width;
     gfx_l00_init_default_block_2((char *)&first);gfx_l00_init_default_block_2((char *)&second);
     if(!(rand()&1)) {
@@ -57,7 +56,7 @@ void gfx_l00_draw_twin_beam_ribbons_2(Moby *object)
         second.uv[2][0]=1;second.uv[2][1]=1;second.uv[3][0]=1;second.uv[3][1]=0;
     }
     FastVecSub(basis,&end,&start);vec_scale_to_length(basis,basis,1);
-    FastVecSub(&basis[1],&g_camera_position_vec,&start);FastVecCross(&basis[2],&basis[1],basis);
+    FastVecSub(&basis[1],&g_camera_eye_alt,&start);FastVecCross(&basis[2],&basis[1],basis);
     vec_scale_to_length(&basis[2],&basis[2],1);FastVecCross(&basis[1],basis,&basis[2]);
     basis[3].q=(VecQuad)start.q;
     *(VecQuad *)first.corners[0]=(VecQuad)nearSize.q;*(VecQuad *)second.corners[0]=(VecQuad)farSize.q;

@@ -1,15 +1,17 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "game/math.h"
 typedef struct { int unused, timer, remaining, cooldown; int index[4]; char *child[4]; } SwitchState;
-extern char *g_moby_array_base;
+extern Moby *g_moby_pool_start_l00;
 extern int g_switch_activator_timer __attribute__((sda)), g_switch_activator_cooldown __attribute__((sda));
 /* Activates one waiting child at a time and expires after three trigger contacts. */
 void switch_child_activator_update(Moby *actor) {
     SwitchState *state = actor->pvars;
-    char *contact, **slot;
+    Impact *contact;
+    char **slot;
     Moby *child;
     int i;
     switch (actor->state) {
@@ -17,10 +19,10 @@ void switch_child_activator_update(Moby *actor) {
         actor->state = 1;
         state->timer = g_switch_activator_timer;
         state->remaining = 3;
-        state->child[0] = g_moby_array_base + state->index[0] * 0x100;
-        state->child[1] = g_moby_array_base + state->index[1] * 0x100;
-        state->child[2] = g_moby_array_base + state->index[2] * 0x100;
-        state->child[3] = g_moby_array_base + state->index[3] * 0x100;
+        state->child[0] = &g_moby_pool_start_l00[state->index[0]];
+        state->child[1] = &g_moby_pool_start_l00[state->index[1]];
+        state->child[2] = &g_moby_pool_start_l00[state->index[2]];
+        state->child[3] = &g_moby_pool_start_l00[state->index[3]];
         break;
     case 1:
         contact = moby_get_hit(actor, 0x10000, 0);

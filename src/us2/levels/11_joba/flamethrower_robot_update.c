@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -37,8 +39,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern FlamethrowerPalette g_flamethrower_palette;
-extern s32 g_hero_l11_input_blocked __attribute__((sda));
+extern FlamethrowerPalette g_particle_texture_table_l11;
+extern s32 g_hollow_world_l11 __attribute__((sda));
 extern float g_flamethrower_range_min __attribute__((sda));
 extern float g_flamethrower_range_max __attribute__((sda));
 extern s32 g_flamethrower_fire_chance __attribute__((sda));
@@ -48,8 +50,8 @@ extern float g_flamethrower_attack_range __attribute__((sda));
 extern float g_flamethrower_far_range __attribute__((sda));
 extern float g_flamethrower_near_range __attribute__((sda));
 extern float g_flamethrower_min_range __attribute__((sda));
-extern u8 *g_hit_l11_result[];
-extern char g_identity_l11_matrix[] MACRO_ADDR;
+extern CollisionHit g_collision_hit_l11;
+extern Vec4 g_zero_vector_l11 MACRO_ADDR;
 
 extern void turret_enemy_update_b(u8 *);
 extern void moby_set_state(u8 *, s32, s32);
@@ -103,10 +105,10 @@ void flamethrower_l11_robot_update_us2(Moby *object)
     float range;
 
     state = object->pvars;
-    if (object->state == 1 || (state->active && !g_hero_l11_input_blocked && object->state != 12 && object->state != 11))
+    if (object->state == 1 || (state->active && !g_hollow_world_l11 && object->state != 12 && object->state != 11))
         return;
     turret_enemy_update_b(object);
-    if (object->state == 1 || (state->active && !g_hero_l11_input_blocked))
+    if (object->state == 1 || (state->active && !g_hollow_world_l11))
         return;
     if (state->was_hit == 0 && object->behavior == 3) {
         moby_set_state(object, 4, 2);
@@ -117,7 +119,7 @@ void flamethrower_l11_robot_update_us2(Moby *object)
             anim_start_blended(object, 3, 0, 10);
     }
     if (state->target)
-        target.q = *(VecQuad *)(((u8 *)state->target) + 0x10);
+        target.q = *(VecQuad *)((state->target) + 0x10);
     else
         target.q = *(VecQuad *)&g_hero.motion;
     if (state->active) {
@@ -213,7 +215,7 @@ void flamethrower_l11_robot_update_us2(Moby *object)
                 Moby *other;
                 s16 id;
                 if (!CollLine(pos, &target, 1, object, 0) ||
-                    ((other = g_hit_l11_result[0]) != 0 && (id = other->oclass) != 0xD98 && id != 0xDCF &&
+                    ((other = (u8 *)g_collision_hit_l11.moby) != 0 && (id = other->oclass) != MOBY_CLASS_SECURITY_ROBOT && id != 0xDCF &&
                      id != 0xDF4 && id != 0xDF7 && id != 0xDF9 && id != 0xD37)) {
                     moby_set_state(object, 9, -1);
                     state->timer = g_flamethrower_timer;
@@ -277,7 +279,7 @@ void flamethrower_l11_robot_update_us2(Moby *object)
                     Particle *part = part_spawn_cloud(&near_point, tmpl, 15, 60, 0x606060, 3,
                         105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
                     if (part) {
-                        part->texture = *g_flamethrower_palette.ids;
+                        part->texture = *g_particle_texture_table_l11.ids;
                         part->blend = 0x44;
                         if (math_random_int_range(0, 1)) {
                             u8 *tail;
@@ -317,7 +319,7 @@ void flamethrower_l11_robot_update_us2(Moby *object)
                 work[2].f[2] = 1.0f;
                 moby_transform_joint_to_world(object, 4, work);
                 if (state->target)
-                    matrix_mul_vec3(&work[2], &work[2], ((u8 *)state->target) + 0xC0);
+                    matrix_mul_vec3(&work[2], &work[2], (state->target) + 0xC0);
                 else
                     matrix_mul_vec3(&work[2], &work[2], g_hero.moby->rot_rows);
                 FastVecAdd(&work[2], &work[2], &target);
@@ -330,7 +332,7 @@ void flamethrower_l11_robot_update_us2(Moby *object)
                 moby_transform_joint_to_world(object, 4, work);
                 first = math_random_float_range(1.0f, 1.5f) * 210000.0f;
                 second = math_random_float_range(0.2f, 0.4f) * 210000.0f;
-                part_spawn_gravity_fade(work, g_identity_l11_matrix, 4, 0x808080, 9, 0x4F, 0, first, second, math_random_signed_float_range(0.0f, 0.1f), 0);
+                part_spawn_gravity_fade(work, &g_zero_vector_l11, 4, 0x808080, 9, 0x4F, 0, first, second, math_random_signed_float_range(0.0f, 0.1f), 0);
             }
             if (object->anim_flags & 2) {
                 if (g_hero.damage_source_moby == object || !math_random_int_below(6))

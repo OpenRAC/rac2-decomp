@@ -8,7 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern int g_moby_l11_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l11 __attribute__((sda));
 /* Stops the object's sound if its slot still belongs to it, then forgets the slot. */
 static inline void stop_owned_sound(SlidingPartVars *state, char *moby)
 {
@@ -30,7 +30,7 @@ static inline void stop_owned_sound(SlidingPartVars *state, char *moby)
 void sliding_part_update_pal(Moby *moby)
 {
     SlidingPartVars *state = moby->pvars;
-    Moby *parent = (char *)(g_moby_l11_table + (state->linked_moby << 8));
+    Moby *parent = &g_moby_pool_start_l11[state->linked_moby];
     float offset[4];
 
     switch (moby->state) {
@@ -60,8 +60,8 @@ void sliding_part_update_pal(Moby *moby)
             stop_owned_sound(state, moby);
             moby->state = 3;
         } else {
-            vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
-            FastVecAdd(moby->position, (char *)offset, state->home);
+            vec_scale_to_length(offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
+            FastVecAdd(moby->position, offset, state->home);
         }
         break;
     case 3:
@@ -86,8 +86,8 @@ void sliding_part_update_pal(Moby *moby)
                 state->phase = 0;
                 qcopy(moby->position, state->home);
             } else {
-                vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
-                FastVecAdd(moby->position, (char *)offset, state->home);
+                vec_scale_to_length(offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
+                FastVecAdd(moby->position, offset, state->home);
             }
         }
         break;

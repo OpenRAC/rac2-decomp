@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
@@ -31,23 +32,23 @@ typedef struct L19Thing {
     s16 kind;
 } L19Thing;
 
-extern s32 g_game_l19_mode[] __attribute__((sda));
+extern s32 g_current_game_mode_l19[] __attribute__((sda));
 extern u8 g_cheats[] MACRO_ADDR;
 
 extern int text_sum_subtitle_lengths(void);
 extern void text_print_localized_formatted(int, ...);
 extern int subtitle_request_voice_line(int, int);
 
-extern int g_frame_l19_counter[] __attribute__((sda));
-extern int g_glow_state_flags[] __attribute__((sda));
-extern u8 *g_moby_l19_array __attribute__((sda));
+extern int g_level_frame_count_l19[] __attribute__((sda));
+extern int g_weapon_wheel_slot_seven_l19[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern int g_subtitle_total_length[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_price_flags[] __attribute__((sda));
 extern GameFlagTable g_game_flag_table;
 extern u32 g_glow_class_flags;
-extern int g_item_l19_price_table[];
-extern u8 g_request_l19_queue[];
+extern int g_mystic_prices_l19[];
+extern RequestQueue g_request_queue_l19;
 
 extern void moby_glow_all_same_class(L19Thing *a0);
 extern int moby_scan_award_when_cleared_us2(void);
@@ -63,7 +64,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
     int remaining;
 
     moby_glow_all_same_class((L19Thing *)moby);
-    if (g_frame_l19_counter[0] == 5)
+    if (g_level_frame_count_l19[0] == 5)
         text_sum_subtitle_lengths();
     switch (moby->state) {
     case 0:
@@ -79,7 +80,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
                     moby_set_state(moby, 7, -1);
                 else
                     moby_set_state(moby, 8, -1);
-            } else if (g_player_bolts[9] < (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16]))
+            } else if (g_player_bolts[9] < (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]))
                 moby_set_state(moby, 4, -1);
             else
                 moby_set_state(moby, 5, -1);
@@ -88,7 +89,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
             text_sum_subtitle_lengths();
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
             moby->collision = moby->pclass->collision;
-            if (g_player_bolts[9] < (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]))
+            if (g_player_bolts[9] < (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]))
                 moby_set_state(moby, 1, -1);
             else
                 moby_set_state(moby, 2, -1);
@@ -98,85 +99,85 @@ void two_item_trader_npc_update_us2(Moby *moby)
         }
         break;
     case 1:
-        if (g_player_bolts[9] >= (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]))
+        if (g_player_bolts[9] >= (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]))
             moby_set_state(moby, 2, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            text_print_localized_formatted(0x132E, (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]), -1);
+            text_print_localized_formatted(0x132E, (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]), -1);
             level_apply_index_for_key(moby);
         }
         break;
     case 2:
-        if (g_player_bolts[9] < (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]))
+        if (g_player_bolts[9] < (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]))
             moby_set_state(moby, 1, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            text_print_localized_formatted(0x132F, (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]), -1);
+            text_print_localized_formatted(0x132F, (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]), -1);
             level_apply_index_for_key(moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                req_push_queue(g_request_l19_queue, 0x9A);
-                req_launch_queued(g_request_l19_queue);
+                req_push_queue(&g_request_queue_l19, 0x9A);
+                req_launch_queued(&g_request_queue_l19);
                 moby_set_state(moby, 3, -1);
             }
         }
         break;
     case 3:
-        g_glow_state_flags[1] = 1;
-        if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_seven_l19[1] = 1;
+        if (g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
-        if (vars->unk_80 != -1 && g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
-            companion = g_moby_l19_array;
+        if (vars->unk_80 != -1 && g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
+            companion = g_moby_pool_start_l19;
             *(u16 *)((u8 *)(companion + vars->unk_80 * 0x100) + 0x34) |= 1;
             (companion + vars->unk_80 * 0x100)[0x31] = 0;
         }
         if (!game_is_either_mode_two()) {
-            g_glow_state_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l19[1] = 0;
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
-            g_player_bolts[9] -= (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]);
+            g_player_bolts[9] -= (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]);
             if (moby->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(moby->group, 1);
             if (vars->unk_80 != -1) {
-                DeleteMoby(g_moby_l19_array + vars->unk_80 * 0x100);
+                DeleteMoby(&g_moby_pool_start_l19[vars->unk_80]);
                 vars->unk_80 = -1;
             }
             MemcardSave(0, -1);
-            if ((u32)g_player_bolts[9] <= (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16]))
+            if ((u32)g_player_bolts[9] <= (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]))
                 moby_set_state(moby, 4, -1);
             else
                 moby_set_state(moby, 5, -1);
         }
         break;
     case 4:
-        if (g_player_bolts[9] >= (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16]))
+        if (g_player_bolts[9] >= (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]))
             moby_set_state(moby, 5, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            text_print_localized_formatted(0x1330, (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16]), -1);
+            text_print_localized_formatted(0x1330, (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]), -1);
             level_apply_index_for_key(moby);
         }
         break;
     case 5:
-        if (g_player_bolts[9] < (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16]))
+        if (g_player_bolts[9] < (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]))
             moby_set_state(moby, 4, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            text_print_localized_formatted(0x1331, (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16]), -1);
+            text_print_localized_formatted(0x1331, (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]), -1);
             level_apply_index_for_key(moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                req_push_queue(g_request_l19_queue, 0x99);
-                req_launch_queued(g_request_l19_queue);
+                req_push_queue(&g_request_queue_l19, 0x99);
+                req_launch_queued(&g_request_queue_l19);
                 moby_set_state(moby, 6, -1);
             }
         }
         break;
     case 6:
-        g_glow_state_flags[1] = 1;
-        if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_seven_l19[1] = 1;
+        if (g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            g_player_bolts[9] -= (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16]);
-            g_glow_state_flags[1] = 0;
+            g_player_bolts[9] -= (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]);
+            g_weapon_wheel_slot_seven_l19[1] = 0;
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
             if (moby->group != MOBY_NO_GROUP)
@@ -222,7 +223,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
                     g_player_bolts[0] += g_player_bolts[9] * 30000;
                     g_player_bolts[9] = 0;
                     module_call_table_handler(180);
-                    snd_play_from_class_bank(0, 0, (char *)moby, math_random_int_range(13, 17));
+                    snd_play_from_class_bank(0, 0, moby, math_random_int_range(13, 17));
                     moby_set_state(moby, 9, -1);
                 }
             } else {
@@ -243,7 +244,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
         if (moby->state_time > 0x7FF8)
             moby->state_time = 0x7FF8;
         if (moby->state_time > 40 && moby->state_time < 90 && moby->state_time % 4 == 0)
-            snd_play_from_class_bank(0, 0, (char *)moby, math_random_int_range(13, 17));
+            snd_play_from_class_bank(0, 0, moby, math_random_int_range(13, 17));
         if (hero_is_reachable_for_count(moby, 10, 2.5f))
             text_print_localized_formatted(0x1334, g_subtitle_total_length[0], -1);
         else

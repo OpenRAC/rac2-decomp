@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/glow_rings.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,7 +11,6 @@
 /* Glow ring: four pulsing sprites along the actor's facing, each faded in. */
 extern unsigned char g_glow_ring_camera_eye_position[];
 
-typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
 
 /* Draws a glow ring of four pulsing sprites above the object. */
 void glow_l05_ring_draw_4(Moby *object)
@@ -31,7 +31,7 @@ void glow_l05_ring_draw_4(Moby *object)
     for (i = 0; i < 4; i++) {
         float v = glow->phase[i] + glow->rate[i];
         void *color;
-        Sprite *sprite;
+        Particle *sprite;
         glow->phase[i] = v;
         if (v >= 255.0f)
             glow->phase[i] = v - 255.0f;
@@ -43,7 +43,7 @@ void glow_l05_ring_draw_4(Moby *object)
         color = FastTweenColor(0x50204FFF, 0x10204FFF, v);
         sprite = part_spawn_fading(center, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
         if (sprite)
-            sprite->fade = FloatToInt(1.0f) + 0x60;
+            sprite->draw_range = FloatToInt(1.0f) + 0x60;
         FastVecAdd(center, center, step);
     }
 }

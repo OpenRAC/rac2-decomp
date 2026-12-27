@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "vector_math.h"
@@ -11,8 +12,8 @@ typedef struct {
     unsigned char pad0[4]; int colour; unsigned char ticks, pad9; short timer;
     float size; VecQuad position; State_BE400 state;
 } Particle_BE400;
-extern Vec4 g_coll_hit_position;
-extern int g_ground_check_inhibit __attribute__((sda));
+extern CollisionHit g_collision_hit;
+extern int g_spherical_world __attribute__((sda));
 
 /* Updates a hot colliding particle: it moves, stops on hitting a wall, cools its colour toward black and dies when faded out (PAL: 50 Hz timings). */
 void part_update_colliding_pal(Particle_BE400 *particle)
@@ -41,15 +42,15 @@ void part_update_colliding_pal(Particle_BE400 *particle)
     collisionPosition = position;
     if (state->motion.f[0] != 0.0f || state->motion.f[1] != 0.0f || state->motion.f[2] != 0.0f) {
         if (CollLine(collisionPosition, &next, 2, (int)g_hero.moby, 0)) {
-            particle->position = *(VecQuad *)&g_coll_hit_position;
+            particle->position = *(VecQuad *)((u8 *)&g_collision_hit + 0x20);
             vec_clear_128(&state->motion);
             particle->size += particle->size;
         } else {
             particle->position = *(VecQuad *)&next;
-            if (g_ground_check_inhibit) {
+            if (g_spherical_world) {
                 float scale;
                 direction = &correction;
-                gravity_get_up_direction((char *)collisionPosition, (char *)direction, 0);
+                gravity_get_up_direction(collisionPosition, direction, 0);
                 scale = state->motion.f[3];
                 if (scale != 0.0f) scale = -scale;
                 else scale = 0.009072f;

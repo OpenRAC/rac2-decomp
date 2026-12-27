@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -17,7 +18,7 @@ extern int g_mesh_effect_texture __attribute__((sda)), g_glint_effect_texture_a 
 extern u32 g_mesh_alpha_bits __attribute__((sda));
 extern int D_L00_001AF998_1[] __attribute__((sda)), D_L00_001AF9D0_1[] __attribute__((sda));
 extern signed char D_L00_001AF9E8_1[] __attribute__((sda));
-extern Vec4 g_camera_l00_position NOT_SDA;
+extern CameraSystem g_camera_l00 NOT_SDA;
 extern float g_effect_mesh_vertices_a[][3], g_effect_mesh_vertices_b[][3];
 extern float g_effect_mesh_uvs_a[][2], g_effect_mesh_uvs_b[][2];
 extern u32 g_effect_mesh_colors_a[], g_effect_mesh_colors_b[];
@@ -46,7 +47,7 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
     VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
     font_queue_vu_state();
-    FastVecSub(transform,&g_camera_l00_position,origin);
+    FastVecSub(transform,(Vec4 *)g_camera_l00.pos,origin);
     vec_scale_to_length(transform,transform,1.0f);
     FastVecCross(&transform[1],transform,g_hero.gravity_dir);
     vec_scale_to_length(&transform[1],&transform[1],-1.0f);

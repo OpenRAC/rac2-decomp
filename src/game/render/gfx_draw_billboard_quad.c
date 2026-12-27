@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -7,8 +8,8 @@
 #include "game/math.h"
 
 typedef struct { WorldQuad packet; Vec4 basis[3]; Vec4 position; Vec4 euler; Vec4 rotation[3]; } DrawFrame;
-extern u8 g_camera_eye_state[];
-extern f32 g_billboard_quad_corners[][4];
+extern CameraSystem g_camera;
+extern f32 g_billboard_corners[][4];
 
 /* Draws a camera-facing textured square at a position, with size, offset and an optional spin. */
 void gfx_draw_billboard_quad(void *position, s32 texture, u32 color, s32 kind,
@@ -30,7 +31,7 @@ void gfx_draw_billboard_quad(void *position, s32 texture, u32 color, s32 kind,
     frame.packet.uv[3][0] = 1.0f;
     frame.packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub(frame.basis, g_camera_eye_state, &frame.position);
+    FastVecSub(frame.basis, g_camera.pos, &frame.position);
     vec_scale_to_length(frame.basis, frame.basis, 1.0f);
     FastVecCross(&frame.basis[1], frame.basis, g_hero.gravity_dir);
     vec_scale_to_length(&frame.basis[1], &frame.basis[1], 1.0f);
@@ -45,7 +46,7 @@ void gfx_draw_billboard_quad(void *position, s32 texture, u32 color, s32 kind,
     FastVecAdd(&frame.position, &frame.position, &frame.euler);
     for (i = 3; i >= 0; i--) {
         s32 row = 3 - i;
-        FastVecScale(((float *)frame.packet.corners[0]) + row * 4, g_billboard_quad_corners[row], scale);
+        FastVecScale(((float *)frame.packet.corners[0]) + row * 4, g_billboard_corners[row], scale);
         transform_vector(((float *)frame.packet.corners[0]) + row * 4, ((float *)frame.packet.corners[0]) + row * 4, frame.basis);
     }
     draw_world_quad(&frame.packet, 0, 0);

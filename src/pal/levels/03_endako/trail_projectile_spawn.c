@@ -2,6 +2,7 @@
 #include "game/moby.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/endako_trail_projectile.h"
 #include "structs/moby.h"
 extern f32 g_trail_projectile_scale __attribute__((sda));
@@ -10,7 +11,7 @@ extern f32 g_trail_projectile_scale __attribute__((sda));
    and damage, aimed along its velocity. Returns the new moby or 0. */
 char *trail_projectile_spawn_pal(char *parent, char *position, f32 *velocity, s32 damage)
 {
-    Moby *moby = CreateMoby(0xA02);
+    Moby *moby = CreateMoby(MOBY_CLASS_TRAIL_PROJECTILE);
     EndakoTrailProjectileVars *vars;
 
     if (moby != 0) {

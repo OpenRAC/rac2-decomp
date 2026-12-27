@@ -6,14 +6,8 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "globals/camera_override_slot.h"
-extern f32  g_fan_rotation_rate __attribute__((sda));
-extern f32 g_fan_float_table[] __attribute__((sda));
-extern f32 g_trail_projectile_scale __attribute__((sda));
 extern CameraOverrideSlot *g_camera_override_slot __attribute__((sda));
 extern u32 g_shared_record_pending;
-extern u8  *g_moby_record_base;
-extern s32  g_ant_bridge_divisor __attribute__((sda));
-extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 
 /* case 0 spawns the object and points the actor at it; case 1 clears the
    object while the state word still reads zero, and clears the word otherwise */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -15,8 +16,8 @@ extern void water_fill_grid_points(void *);
 extern void water_scroll_texture_coords(void *);
 extern u64 GetEffectTextureDescriptor(int);
 extern void water_cull_and_submit_tile(void *,int,int);
-extern char g_camera_l04_position[];
-extern union { u32 *words; char *bytes; } g_water_dma_packet_ptr MACRO_ADDR;
+extern CameraSystem g_camera_l04;
+extern union { u32 *words; char *bytes; } g_dma_packet_cursor_l04 MACRO_ADDR;
 extern int g_water_color_a __attribute__((sda));
 extern int g_water_color_b __attribute__((sda));
 extern int g_water_tween_color __attribute__((sda));
@@ -25,7 +26,7 @@ extern int g_water_texture_id __attribute__((sda));
 extern int g_water_second_texture_id __attribute__((sda));
 extern int g_water_l04_second_alpha __attribute__((sda));
 extern int g_water_alpha_index __attribute__((sda));
-extern float g_water_tile_half_x, g_water_tile_half_y;
+extern float g_disturb_grid_params_l04, g_surface_box_origin_y_l04;
 typedef struct {
     f32 position[3];
     u8 pad0C[8];
@@ -87,11 +88,11 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
         water_grid->uv2 = uv2;
         water_grid->uv3 = uv3;
         g_water_tween_color=FastTweenColor(g_water_color_a,g_water_color_b,blend);
-        x_offset = water_grid->position[0] + g_water_tile_half_x;
-        x_end = water_grid->position[0] - g_water_tile_half_x;
+        x_offset = water_grid->position[0] + g_disturb_grid_params_l04;
+        x_end = water_grid->position[0] - g_disturb_grid_params_l04;
         corners[0][0] = x_offset;
-        y_offset = water_grid->position[1] + g_water_tile_half_y;
-        y_end = water_grid->position[1] - g_water_tile_half_y;
+        y_offset = water_grid->position[1] + g_surface_box_origin_y_l04;
+        y_end = water_grid->position[1] - g_surface_box_origin_y_l04;
         corners[0][1] = y_offset;
         z = water_grid->position[2];
         corners[0][2] = z;
@@ -111,11 +112,11 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
         near_bits = 0;
         far_bits = 0;
         for (j = 0; j < 4; j++) {
-            FastVecSub(near_clip, corners[j], g_camera_l04_position);
+            FastVecSub(near_clip, corners[j], g_camera_l04.pos);
             FastVecScale(far_clip, near_clip, 1024.0f);
             FastVecScale(near_clip, near_clip, 1024.0f);
-            transform_vector(far_clip, far_clip, g_camera_l04_position - 0x80);
-            transform_vector(near_clip, near_clip, g_camera_l04_position - 0x40);
+            transform_vector(far_clip, far_clip, g_camera_l04.clip_matrix[0]);
+            transform_vector(near_clip, near_clip, g_camera_l04.screen_matrix[0]);
             far_bits = (far_bits << 8) | is_vector_outside_clip(far_clip);
             near_bits = (near_bits << 8) | is_vector_outside_clip(near_clip);
         }
@@ -155,19 +156,19 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
         interpolated_alpha = alpha + (v-alpha)*blend;
         lower = 1.0f-twice;
         upper = twice-1.0f;
-        g_water_dma_packet_ptr.words[0] = DMA_CNT(5);
-        g_water_dma_packet_ptr.words[1] = 0;
-        g_water_dma_packet_ptr.words[2] = 0x11000000;
-        g_water_dma_packet_ptr.words[3] = VIF_DIRECT(5);
+        g_dma_packet_cursor_l04.words[0] = DMA_CNT(5);
+        g_dma_packet_cursor_l04.words[1] = 0;
+        g_dma_packet_cursor_l04.words[2] = 0x11000000;
+        g_dma_packet_cursor_l04.words[3] = VIF_DIRECT(5);
         reverse = water_grid->reverse;
-        g_water_dma_packet_ptr.bytes += 16;
+        g_dma_packet_cursor_l04.bytes += 16;
         if (reverse) {
             if (twice<=1.0f) { g_water_second_blend_state.b=1; g_water_second_blend_state.alpha=FloatToInt(lower*70.0f); }
             else { g_water_second_blend_state.b=2; g_water_second_blend_state.alpha=FloatToInt(upper*170.5f); }
         } else if (twice>=1.0f) { n=2; g_water_second_blend_state.b=n; g_water_second_blend_state.alpha=FloatToInt(upper*170.0f); }
         else { g_water_second_blend_state.b=1; g_water_second_blend_state.alpha=FloatToInt(lower*70.0f); }
         alpha_index=FloatToInt(interpolated_alpha);
-        data = (u64 *)g_water_dma_packet_ptr.words;
+        data = (u64 *)g_dma_packet_cursor_l04.words;
         data[0] = 0x4000000000008001ULL;
         data[1] = 0xeeee;
         state0 = (u64)g_water_first_blend_state.a;
@@ -191,7 +192,7 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
         {
             u32 texture_id = water_grid->texture0;
             u32 second_texture_id = water_grid->texture1;
-            g_water_dma_packet_ptr.words = (u32 *)(data + 10);
+            g_dma_packet_cursor_l04.words = (u32 *)(data + 10);
             g_water_texture_id = texture_id;
             g_water_second_texture_id = second_texture_id;
         }
@@ -204,11 +205,11 @@ next_entity:
         i++;
         water_grid++;
     } while (i < count);
-    g_water_dma_packet_ptr.words[0] = DMA_CNT(0);
-    g_water_dma_packet_ptr.words[1] = 0;
-    g_water_dma_packet_ptr.words[2] = 0x13000000;
-    g_water_dma_packet_ptr.words[3] = 0;
-    g_water_dma_packet_ptr.bytes += 16;
+    g_dma_packet_cursor_l04.words[0] = DMA_CNT(0);
+    g_dma_packet_cursor_l04.words[1] = 0;
+    g_dma_packet_cursor_l04.words[2] = 0x13000000;
+    g_dma_packet_cursor_l04.words[3] = 0;
+    g_dma_packet_cursor_l04.bytes += 16;
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     VU1_addGSregister(0x48,0x5360B);
 }

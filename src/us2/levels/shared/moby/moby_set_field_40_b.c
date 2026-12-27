@@ -7,7 +7,7 @@
 
 #define SDA_OBJ __attribute__((section(".sdata")))
 
-extern char *g_camera_def_table SDA_OBJ;
+extern char *g_camera_defs_l00 SDA_OBJ;
 
 /* runs a fixed sequence of seven callees on one object handle, passing the address of two stack floats to the third callee and then their values to the fourth */
 /* selects one of three scale factors from a flag byte in a fixed global table, builds two 16-byte stack values through two callees, then applies two transforms rooted at object+48 against two fixed global tables */
@@ -30,9 +30,9 @@ extern char *g_camera_def_table SDA_OBJ;
 /* When the global identity differs from the signed owner identity at offset 0x86 and the global mode is not 6, clear the owner byte at offset 0x7D and write signed short value 3 at offset 0x7E. */
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-extern char * r1_D_L10_0015F050 MACRO_ADDR;
+extern char * level_camera_defs MACRO_ADDR;
 
-extern char *r1_D_L10_0015F050 MACRO_ADDR;
+extern char *level_camera_defs MACRO_ADDR;
 
 /* rac1-decomp src/overlays/shared/vendor_00299AF0.c: func_L10_002F6E10 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay_vendor_002e3de8.c, FUN_L10_002f5a50. */

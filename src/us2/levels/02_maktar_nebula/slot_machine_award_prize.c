@@ -14,10 +14,9 @@ extern u8 *moby_create_effect_at_position(float *, int);
 extern void STUB_printf(const char *, ...);
 extern char g_str_slot_award[];
 extern int g_hovering_object_count __attribute__((sda));
-extern int g_one_shot_flag __attribute__((sda));
+extern int g_scene_trigger_flag_l02 __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
-extern u8 g_actor_match_key;
 
 /* Re-arms the actor (moby_set_state with 1), builds a random point near it (a, from
    moby_compute_local_point, plus the offset b from math_random_planar_offset) and acts on the mode at +0x5C of
@@ -25,7 +24,7 @@ extern u8 g_actor_match_key;
    an effect (part_spawn_bolt_pickups). Mode 2 sets the word at +0xA4, decrements g_hovering_object_count and
    changes the actor's state to 5. Mode 3 scales by 0.35 the state of the object SpawnWeaponAmmoPickup
    makes at the point. Mode 4 calls moby_create_effect_at_position and prints g_str_slot_award. Mode 5 runs a
-   one-shot (the flag at g_player_stats + 0x79, snd_play_from_global_bank, msg_box_show_short_text_id and g_one_shot_flag) and
+   one-shot (the flag at g_player_stats + 0x79, snd_play_from_global_bank, msg_box_show_short_text_id and g_scene_trigger_flag_l02) and
    adds 300 to g_player_bolts. Modes 1, 3, 4 and 5 call PlayMobySound with 2 first, any other mode
    with 3. */
 void slot_machine_award_prize_us2(Moby *moby) {
@@ -68,7 +67,7 @@ void slot_machine_award_prize_us2(Moby *moby) {
             g_player_stats.once = 1;
             snd_play_from_global_bank(1, 0, 0);
             msg_box_show_short_text_id(0x1233, -1);
-            g_one_shot_flag = 1;
+            g_scene_trigger_flag_l02 = 1;
         }
         g_player_bolts += 300;
         return;

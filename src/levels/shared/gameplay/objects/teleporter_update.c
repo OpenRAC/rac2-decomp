@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -21,10 +22,10 @@ extern void moby_increment_saved_switch_counter(char *), moby_hide_with_linked_p
 extern unsigned char g_moby_group_flags[];
 extern PlayerStats g_player_stats __attribute__((sda));
 extern int CarryLevelIndex SDATA(D_001A79F0);
-extern int g_teleporter_timer MACRO_ADDR;
+extern int g_notice_owner_l01 MACRO_ADDR;
 extern int CarryMode SDATA(D_L01_001A8FF4) __attribute__((sda));
-extern int g_teleporter_mode SDATA(D_L01_001A8FF0);
-extern char *g_moby_l01_table MACRO_ADDR;
+extern int g_notice_style_l01 SDATA(D_L01_001A8FF0);
+extern Moby *g_moby_pool_start_l01 MACRO_ADDR;
 extern float g_teleporter_step_rate_a SDATA(D_L01_001AF588);
 extern float g_teleporter_step_rate_b SDATA(D_L01_001AF58C);
 extern float g_teleporter_step_rate_c SDATA(D_L01_001AF590);
@@ -79,7 +80,7 @@ flags_checked:
   moby->update_dist=255;
   for(i=0;i<3;i++) {
    char **p=vars->children+i;
-   *p=CreateMoby(0x13B /* moby class 315 */);
+   *p=CreateMoby(MOBY_CLASS_TELEPORTER_PART);
    if(*p) {
     *(u16 *)(*p+0x32)=0x40; *(u8 *)(*p+0x31)=1;
     *(u64 *)(*p+0x38)=g_hero.moby->light;
@@ -107,7 +108,7 @@ flags_checked:
   if(vars->target==-1 || g_hero.vehicle_mode==HERO_AS_GIANT_CLANK || g_hero.ground_moby!=moby || g_hero.air_frames) break;
   if(vars->x50) {
    vars->x50=!g_hero.state.current;
-   g_teleporter_timer=4; g_teleporter_mode=2;
+   g_notice_owner_l01=4; g_notice_style_l01=2;
   } else level_apply_table_entry(moby);
   if(!(g_pad_state.pressed&PAD_TRIANGLE)) break;
   PlayMobySound(0,0,moby); moby_set_state(moby,2,-1);
@@ -147,7 +148,7 @@ flags_checked:
   if(vars->x34!=0) {
    gfx_add_draw_callback_first(DrawShrinkingMobyRings,moby); ApproachValue(&vars->x34,0.0f,PER_SEC(4)); break;
   } else {
-   Moby *linked_moby=g_moby_l01_table+(vars->target<<8);
+   Moby *linked_moby=&g_moby_pool_start_l01[vars->target];
    CarryData *linked_vars=linked_moby->pvars;
    qcopy_nc(v, linked_moby->position); v[2]+=0.2f;
    if(vars->x4C!=-1) load_scene_chunk(vars->x4C,linked_vars->x40);

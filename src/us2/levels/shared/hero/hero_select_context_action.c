@@ -99,7 +99,7 @@ typedef struct {
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_button_hold_timer __attribute__((sda));
-extern HeroAttack g_hero_l00_action_table[];
+extern HeroAttack g_hero_state_params[];
 extern s32 hero_l00_set_move_state_us2(int, int);
 extern void hero_find_swingshot_node_in_front(void);
 extern int hero_find_active_swingshot_node(void);
@@ -183,7 +183,7 @@ int hero_select_context_action_us2(void)
     }
 ranged_attack:
     if (g_hero.state.control_mode == HERO_MODE_ATTACK) {
-        range = &g_hero_l00_action_table[g_hero.attack_record];
+        range = &g_hero_state_params[g_hero.attack_record];
         if (g_hero.state.current == HERO_STATE_WRENCH_THROW && g_hero.state_timer >= 31) {
             if (!g_hero.items[0].thrown) {
                 if (g_hero.anim_changing) goto clear_action;
@@ -230,7 +230,7 @@ clear_action:
         break;
     }
     if (g_pad_state.pressed & PAD_CIRCLE) {
-        WeaponRow *effect = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[state]].is_weapon;
+        WeaponRow *effect = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[state]].is_weapon;
         snd_play_from_class_bank(0, 0, g_hero.moby, effect->moby_class[0]);
     }
     break;

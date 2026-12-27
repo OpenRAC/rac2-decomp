@@ -31,8 +31,8 @@ void gfx_l11_draw_beam_strips(Moby *moby)
     Vec4 basis[4];
     Vec4 middle_offset,outer_offset,inner_offset;
     JobaGfxDraw2Vars *pvars=moby->pvars;
-    u64 setup=0xFF9000000260ULL;
-    u64 state=0x8000000048ULL;
+    u64 setup=GS_TEX1_SMOOTH;
+    u64 state=GS_BLEND_ADD | GS_BLEND_FIXED(128);
     middle_strip.tex0=GetEffectTextureDescriptor(16);
     middle_strip.tex1=setup;
     middle_strip.clamp=0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 
@@ -24,7 +25,7 @@ extern float g_dust_pair_speed_max __attribute__((sda));
 extern float g_dust_pair_rise_min __attribute__((sda));
 extern float g_dust_pair_rise_max __attribute__((sda));
 extern float g_dust_pair_gravity __attribute__((sda));
-extern float g_camera_l02_position[];
+extern CameraSystem g_camera_l02;
 extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size, int color, int turn, int spin_speed, void *velocity, float gravity, int carry);
 
 /* Throws count pairs of green sparks up and towards the camera, a large one and a smaller one that spins the other way.
@@ -40,7 +41,7 @@ void part_spawn_dust_pairs(float *position, int count)
     int i, side;
     Particle *particle;
 
-    FastVecSub(to_camera, g_camera_l02_position, position);
+    FastVecSub(to_camera, g_camera_l02.pos, position);
     vec_scale_to_length(offset, to_camera, 0.3f);
     to_camera[2] = 0.0f;
     axis[0] = 0.0f;

@@ -1,7 +1,7 @@
 /* brawler_legs_update: level 02 only.
  * PROXY is pointer arithmetic on an array of 0x100-byte actors: a field access expands with
  * the shift first in the addu, a direct argument keeps the global first.
- * g_zero_l02_vector goes through the assembler's address macro (MACRO_ADDR). Its unsplit la is
+ * g_zero_vector_l02 goes through the assembler's address macro (MACRO_ADDR). Its unsplit la is
  * one insn shorter in flow, so the launch-vector pseudo outranks state for $s2 in global-alloc.
  * SpawnExplosion and part_spawn_masked_debris use integer/FP interleavings: each register bank, stack
  * argument and return contract is that of their definitions, and the declared order sets the
@@ -9,6 +9,7 @@
  */
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -84,15 +85,13 @@ struct Actor {
     float rot[4];
     u8 pad100[0];
 };
-extern u8 g_camera_l02_position[];
-extern CameraSystem g_camera_l02_state;
-#define EFFECT ((CameraSystem *)&g_camera_l02_state)
-extern int g_one_shot_flag;
+extern CameraSystem g_camera_l02;
+extern int g_scene_trigger_flag_l02;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern Actor *g_moby_l02_pool;
+extern Actor *g_moby_pool_start_l02;
 extern float g_brawler_target_position[4] __attribute__((sda));
 extern float g_brawler_home_position[4] __attribute__((sda));
-extern float g_zero_l02_vector[4] MACRO_ADDR;
+extern Vec4 g_zero_vector_l02 MACRO_ADDR;
 extern void arena_set_current_boss(Actor *, Actor *);
 extern void walker_boss_update_damage(Actor *);
 extern float *arena_get_camera_point(Actor *);
@@ -107,7 +106,7 @@ extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
 extern void part_spawn_masked_debris(Actor *, int, float *, float, float, float, float, unsigned char);
 extern void brawler_switch_off_actor(Actor *);
 extern void turret_update_linked_object(Actor *);
-#define PROXY (g_moby_l02_pool + self->state->proxy)
+#define PROXY (D_L02_001B359C + self->state->proxy)
 
 /* Drive this actor's emergence, movement, attacks and destruction. */
 /* Per-frame update of the B2 Brawler Legs moby (class 2628): the walking legs of the boss. */
@@ -132,11 +131,11 @@ void brawler_legs_update(Actor *self)
     distance = vec_distance_xy(self->position, target);
     yaw = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     frame = moby_get_anim_value(self);
-    damageKind = 0;
+    damageKind = MOBY_CLASS_RATCHET;
     if (g_hero.damage_source_moby) {
         damageKind = g_hero.damage_source_moby->oclass;
     }
-    if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.damage_source_moby == self || damageKind == 0xD08) {
+    if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.damage_source_moby == self || damageKind == MOBY_CLASS_BEAM_ENDPOINT_AND_PARTICLES) {
         state->forced = 1;
     }
     switch (self->mode) {
@@ -203,9 +202,9 @@ void brawler_legs_update(Actor *self)
                 PlayMobySound(0, 0, self);
             }
             if (self->x60 & 2) {
-                EFFECT->shake[0].amplitude = 0.35f;
-                EFFECT->shake[0].frames = 25;
-                EFFECT->shake[0].frames_max = 0;
+                g_camera_l02.shake[0].amplitude = 0.35f;
+                g_camera_l02.shake[0].frames = 25;
+                g_camera_l02.shake[0].frames_max = 0;
                 vec_clear_128(&state->xF0);
                 if (self->anim) {
                     anim_start_blended(self, 0, 0, 0);
@@ -493,18 +492,18 @@ void brawler_legs_update(Actor *self)
                 g_item_enabled_flags[ITEM_GRAVITY_BOOTS] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 msg_box_show_short_text_id(0x1233, -1);
-                g_one_shot_flag = 1;
+                g_scene_trigger_flag_l02 = 1;
             }
             self->x48 = 0.0f;
             PROXY->x48 = 0.0f;
             self->stateTime = 0;
-            FastVecSub(direction, g_camera_l02_position, PROXY->position);
+            FastVecSub(direction, g_camera_l02.pos, PROXY->position);
             vec_scale_to_length(direction, direction, math_random_float_range(PER_SEC(5), PER_SEC(7)));
             direction[2] += PER_SEC(4);
             if (self->state->launcher) {
                 part_spawn_flying_fragment(self->state->launcher, 0xA4C /* moby class 2636 */, self->state->launcher->position, self->state->launcher->rot, 300, 0, direction,
-                        g_zero_l02_vector, g_zero_l02_vector, PER_SEC_SQ(5));
-                part_spawn_green_glitter(self, g_zero_l02_vector);
+                        (float *)&g_zero_vector_l02, &g_zero_vector_l02, PER_SEC_SQ(5));
+                part_spawn_green_glitter(self, &g_zero_vector_l02);
                 DeleteMoby(self->state->launcher);
                 self->state->launcher = 0;
                 snd_play_from_class_bank(5, 0, self, 0xA44);

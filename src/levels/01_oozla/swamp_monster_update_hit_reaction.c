@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -24,8 +25,8 @@ typedef struct {
 } C0s;
 
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
-extern char *g_moby_l01_table __attribute__((sda));
-extern char *g_swamp_patrol_positions __attribute__((sda));
+extern Moby *g_moby_pool_start_l01 __attribute__((sda));
+extern Cuboid *g_cuboids_l01 __attribute__((sda));
 extern float g_swamp_monster_hit_angle __attribute__((sda));
 extern float g_swamp_monster_hit_value_a __attribute__((sda));
 extern float g_swamp_monster_hit_value_b __attribute__((sda));
@@ -51,14 +52,14 @@ void swamp_monster_update_hit_reaction(Moby *moby)
                 moby->state = 99;
             }
             if (vars->f2f8 != -1) {
-                g_moby_l01_table[vars->f2f8 * 256 + 0xbc] = 1;
+                g_moby_pool_start_l01[vars->f2f8].command = 1;
                 if (vars->f2fc != -1) {
                     int index = vars->f2fc;
-                    char *base = g_swamp_patrol_positions;
+                    Cuboid *base = g_cuboids_l01;
 
                     /* Copying position leaves the separate transform row intact. */
-                    qcopy_nc(moby->position, base + index * 128 + 0x30);
-                    qcopy(moby->rot, base + index * 128 + 0x70);
+                    qcopy_nc(moby->position, (char *)&base->position[index * 32]);
+                    qcopy(moby->rot, (char *)&base->rotation[index * 32]);
                 }
             }
         }

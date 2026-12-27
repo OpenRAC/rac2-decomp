@@ -35,7 +35,7 @@ void part_emit_hero_radial_particles_pal(void)
         angle = math_random_angle();
         elevation = math_random_float_range(DEG(20), 1.3962636f);
         radius = math_random_float_range(0.05f, state->f264 + 0.2f);
-        vec_build_spherical_offset((char *)vec, speed, angle, elevation);
+        vec_build_spherical_offset(vec, speed, angle, elevation);
         pos[0] += FastCos(angle) * radius;
         pos[1] += FastSin(angle) * radius;
         part_spawn_scaling(pos, vec, 0x7000c0f0, 0x70f0, 33, life, fade, 1);

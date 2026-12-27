@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/vector.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -7,15 +9,13 @@
 extern struct Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
 /* timed_particle_emitter_update_pal, the PAL copy of UpdateTimedParticleEmitter: the same C, with its timers and
  * per-frame rates scaled to 50 Hz and each spark id local to its own loop. */
-#include "structs/vector.h"
-#include "structs/particle.h"
 
 extern void cam_update_screen_fade_pal(void);
 extern void gfx_register_final_draw_callback(void *, void *);
 extern void draw_moby_glow_sprites_pal(void);
 extern void *part_spawn_spinning_particle(void *, void *, unsigned, unsigned, float, int, int, int, int, int, float);
-extern char *SpawnSpinningSparkParticle(float, float, void *, int, void *, unsigned, int, float, float);
-extern char g_default_vector[] __attribute__((sda));
+extern Particle *SpawnSpinningSparkParticle(float, float, void *, int, void *, unsigned, int, float, float);
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern float g_effect_spin_speed_a __attribute__((sda));
 extern float g_effect_spin_speed_b __attribute__((sda));
 extern float g_effect_spin_speed_c __attribute__((sda));
@@ -83,7 +83,7 @@ void timed_particle_emitter_update_pal(Emitter *self)
         return;
     }
 
-    gfx_register_final_draw_callback((void *)draw_moby_glow_sprites_pal, self);
+    gfx_register_final_draw_callback(draw_moby_glow_sprites_pal, self);
 
     if (state->timer2 >= PAL_FRAMES(g_effect_timer_limit - 6)) {
         for (i = 0; i < 20; i++) {
@@ -152,7 +152,7 @@ void timed_particle_emitter_update_pal(Emitter *self)
             if (math_random_int_below(2))
                 id = -id;
             speed = math_random_float_range(0.2f, 1.5f) * 210000.0f;
-            spark = SpawnSpinningSparkParticle(0.3f, 1.0f, vec_d, id, g_default_vector, 0x7F204080, 1, 0.9f, speed);
+            spark = SpawnSpinningSparkParticle(0.3f, 1.0f, vec_d, id, &g_zero_vector_l00, 0x7F204080, 1, 0.9f, speed);
             FastVecAdd(vec_d, vec_d, vec_f);
             if (spark) {
                 char *ext = spark->data;

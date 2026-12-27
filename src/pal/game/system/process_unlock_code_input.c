@@ -10,7 +10,7 @@ extern u8 g_help_unlocked_flags[] MACRO_ADDR;
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern int g_unlock_code_entered MACRO_ADDR;
+extern int g_scene_trigger_flag MACRO_ADDR;
 extern void value_set_entry_by_index_pal(int, int);
 
 /* Corresponds to RAC1 process_unlock_code_input. */
@@ -65,7 +65,7 @@ void process_unlock_code_input_pal(void) {
                 g_item_enabled_flags[enable_index] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
-                g_unlock_code_entered = 1;
+                g_scene_trigger_flag = 1;
             }
         }
     } else {

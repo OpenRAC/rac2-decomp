@@ -23,7 +23,7 @@ extern int g_frame_counter;
 
 /* The counter the level publishes in its literal pool: read absolutely in the
    first block and through $gp in the second, so it needs two names. */
-extern int g_hero_frozen_flag;
+extern int g_target_lock_disabled_l18;
 extern int D_L18_001AFBB0_sda __attribute__((sda));
 
 /* The resident counter, likewise read absolutely once and through $gp once. */
@@ -55,7 +55,7 @@ void hero_l18_update_frame(void)
     ref_L18_002C41F0_00();
 
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
-        if (g_hero_frozen_flag == 0) {
+        if (g_target_lock_disabled_l18 == 0) {
             if (g_hero.move_lock_timer == 0) {
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                     if (FastDecTimer(((int)g_hero.moby->pvars) + 0x3BC) != 0) {
@@ -104,9 +104,9 @@ void hero_l18_update_frame(void)
 
 /* The group id lists and the entity bank base are read absolutely, the resident group count
    through $gp. */
-extern unsigned int g_condition_target_lists[];
-extern char *g_moby_l18_table;
-extern int g_max_l18_group_index __attribute__((sda));
+extern unsigned int g_moby_group_lists_l18[];
+extern Moby *g_moby_pool_start_l18;
+extern int g_moby_group_count_l18 __attribute__((sda));
 extern void protopet_choose_anim_if_active(unsigned char *a0);
 
 /* Walks the id list of the object's group and hands every entity it names to
@@ -116,14 +116,14 @@ extern void protopet_choose_anim_if_active(unsigned char *a0);
 void group_update_members(Moby *object)
 {
     unsigned short *idList;
-    unsigned char *member;
+    Moby *member;
 
     if (object->group == 0xFF)
         return;
-    idList = (unsigned short *)g_condition_target_lists[object->group];
-    while (object->group != 0xFF && object->group <= g_max_l18_group_index && idList != 0 &&
-           ((idList != 0 && (short)idList[-1] >= 0) || idList == (unsigned short *)g_condition_target_lists[object->group])) {
-        member = (unsigned char *)(g_moby_l18_table + ((*idList & 0x7FFF) << 8));
+    idList = (unsigned short *)g_moby_group_lists_l18[object->group];
+    while (object->group != 0xFF && object->group <= g_moby_group_count_l18 && idList != 0 &&
+           ((idList != 0 && (short)idList[-1] >= 0) || idList == (unsigned short *)g_moby_group_lists_l18[object->group])) {
+        member = &g_moby_pool_start_l18[*idList & 0x7FFF];
         if (member == 0)
             break;
         protopet_choose_anim_if_active(member);

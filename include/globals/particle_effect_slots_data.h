@@ -2,7 +2,7 @@
 #define GLOBALS_PARTICLE_EFFECT_SLOTS_DATA_H
 #include "common.h"
 
-/* One entry of g_particle_l00_effect_slots: 0x20-byte effect slots. */
+/* One entry of g_glow_table_l00: 0x20-byte effect slots. */
 typedef struct ParticleEffectSlotsData {
     /* 0x000 */ u8 pad_000[0x10];
     /* 0x010 */ u16 frames;

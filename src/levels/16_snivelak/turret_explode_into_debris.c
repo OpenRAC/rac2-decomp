@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "pvars/rotation_cycle.h"
 #include "structs/moby.h"
@@ -11,7 +13,7 @@
 #include "game/camera.h"
 #include "game/audio.h"
 
-extern char g_turret_debris_vectors[];
+extern Vec4 g_camera_eye_alt2;
 
 /* lays the object's ten measurement points out along a ring and asks the engine to arm them */
 void turret_explode_into_debris(Moby *moby) {
@@ -22,7 +24,7 @@ void turret_explode_into_debris(Moby *moby) {
     s16 classId;
     s32 i;
 
-    FastVecSub(buf0, g_turret_debris_vectors, moby->position);
+    FastVecSub(buf0, &g_camera_eye_alt2, moby->position);
     vec_scale_to_length(buf0, buf0, 1.0f);
     part_spawn_blast_effect_moby(moby, moby->position, buf0, 0.0f);
     PlayMobySound(0, 0, moby);
@@ -48,9 +50,6 @@ s32 turret_get_model_index(Moby *moby) {
     SnivelakTurretVars *vars = moby->pvars;
     return vars->target_index;
 }
-
-extern void func_00315728(char *, char *, s32, char *, f32);
-extern void func_00315948(char *, char *);
 
 extern void gfx_submit_subobject_angle_scale(char *);
 
@@ -113,7 +112,7 @@ extern void *part_spawn_hero_relative(char *, char *, u32, f32, u32, u32, u32);
 void part_spawn_score_particle(Moby *moby) {
     char buf[0x10];
     char *vars = moby->pvars;
-    char *particle;
+    Particle *particle;
     s32 color;
     s32 alpha;
 
@@ -121,7 +120,7 @@ void part_spawn_score_particle(Moby *moby) {
     color = math_random_int_range(3, 7) & 0xFF;
     alpha = math_random_int_below(0xFF) & 0xFF;
     particle = (char *)part_spawn_hero_relative(buf, vars, 0x60006080, 2.5f, color, alpha, 0);
-    if (particle == 0)
+    if ((char *)particle == 0)
         return;
-    particle[9] = (u8)(FloatToInt(4.0f) - 16);
+    particle->draw_range = (u8)(FloatToInt(4.0f) - 16);
 }

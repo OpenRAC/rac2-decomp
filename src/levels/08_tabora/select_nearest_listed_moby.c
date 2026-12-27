@@ -10,8 +10,8 @@
 
 /* A moby index list (count in element 0) and the moby array base: retail reads both
    through the absolute macro form, and the count through $gp in one delay slot. */
-extern short g_active_moby_indices[] __attribute__((sda));
-extern char *g_moby_array[] __attribute__((sda));
+extern short g_decoy_moby_index_list_l08[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l08[] __attribute__((sda));
 
 
 /* Picks the listed moby of class 0xCB, 0x76C or 0xEB0 in state 3 nearest to input+0x10
@@ -37,8 +37,8 @@ int SelectNearestListedMoby(Moby *center, char *out_data, int plane_list_index, 
             result = 2;
         }
     }
-    for (i = 1; i <= g_active_moby_indices[0]; i++) {
-        Moby *object = g_moby_array[0] + (g_active_moby_indices[i] << 8);
+    for (i = 1; i <= g_decoy_moby_index_list_l08[0]; i++) {
+        Moby *object = &g_moby_pool_start_l08[0][g_decoy_moby_index_list_l08[i]];
         if (object && (object->oclass == MOBY_CLASS_DECOY || object->oclass == 0x76C /* moby class 1900 */ ||
                        object->oclass == MOBY_CLASS_DARK_SHEEP) &&
             object->state != MOBY_FREE && object->state != MOBY_DELETED &&

@@ -12,7 +12,7 @@ void twin_trail_effect_update_pal(Moby *self)
 {
     Vec4 offset_a;
     Vec4 offset_b;
-    char *vars;
+    MobyClass *vars;
     float scale;
     float fade_step;
     float lifetime_scale;
@@ -26,7 +26,7 @@ void twin_trail_effect_update_pal(Moby *self)
         return;
     }
     vars = self->pclass;
-    scale = self->scale / *(float *)(vars + 0x24);
+    scale = self->scale / vars->scale;
     lifetime_scale = 243600.0f;
     fade_step = 0.1f;
     angle = FastAddRotations(self->rot[1], PAL_SPEED(PER_SEC(DEG(180))));

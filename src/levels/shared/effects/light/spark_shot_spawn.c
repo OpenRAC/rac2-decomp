@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -16,7 +17,7 @@ extern f32 g_spark_shot_speed_scale __attribute__((sda));
 /* Creates a shot (moby class 2674) at a position, aimed along a direction, owned by another object. */
 u8 *spark_shot_spawn(u8 *owner, void *position, f32 *velocity, s32 value)
 {
-    Moby *object = CreateMoby(0xA72 /* moby class 2674 */);
+    Moby *object = CreateMoby(MOBY_CLASS_SPARK_SHOT);
     SpawnVars *vars;
     if (object != 0) {
         vars = object->pvars;

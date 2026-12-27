@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/lightning_bolt.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
 
 
-extern char g_zero_l00_vector[];
 
 
 /* Updates an owner's lightning bolts: they start at the hero, shoot out to their targets while their curves twist,
@@ -15,7 +15,7 @@ void part_update_lightning_bolts(char *owner)
     float to_target[4];
     int i;
     LightningBolt *pieces = g_lightning_bolts;
-    char *origin = g_zero_l00_vector;
+    char *origin = (char *)g_hero.motion.body_center;
 
     for (i = 0; i < LIGHTNING_BOLT_COUNT; i++) {
         LightningBolt *piece = pieces + i;

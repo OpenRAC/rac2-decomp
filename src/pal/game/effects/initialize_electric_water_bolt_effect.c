@@ -41,7 +41,7 @@ void initialize_electric_water_bolt_effect_pal(Moby *obj) {
         g_beam_halo_color = 0x7F2020;
         FastVecSub(&delta, state + 1, state);
         vec_scale_to_length(&step, &delta, g_tether_reach * 0.05f);
-        qcopy(&g_tether_chain_positions[0], state);
+        qcopy(g_tether_chain_positions, state);
         for (i = 1; i < 20; i++) {
             FastVecAdd(&g_tether_chain_positions[i], &g_tether_chain_steps[i], &step);
             g_tether_chain_heights[i] = 0;

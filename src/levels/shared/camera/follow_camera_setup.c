@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "globals/camera_control_ptr.h"
@@ -12,9 +13,9 @@ extern int g_camera_setup_state_a SDATA(D_L00_001B1580), g_camera_setup_state_b 
 extern unsigned short g_camera_default_angle_short SDATA(D_L00_001B1514), g_camera_default_frame_count SDATA(D_L00_001B1518);
 extern float g_camera_default_view_x SDATA(D_L00_001B14A0), g_camera_default_view_y SDATA(D_L00_001B14A4);
 extern float g_camera_default_plane_param SDATA(D_L00_001B1510), g_camera_default_aim_a SDATA(D_L00_001B14D4), g_camera_default_aim_b SDATA(D_L00_001B14D8), g_camera_default_aim_c SDATA(D_L00_001B14DC);
-extern float g_follow_cam_lerp_factor, g_cam_rotation_param;
-extern int g_camera_default_tracker_word;
-extern CameraControlPtr *g_camera_control_ptr[];
+extern float g_follow_cam_lerp_factor_l00, g_cam_rotation_param;
+extern int g_cam_collision_mask_saved_l00;
+extern CameraSystem g_camera_l00;
 
 extern void cam_follow_init_from_hero(unsigned char *);
 extern void cam_init_state_vectors(char *);
@@ -118,7 +119,7 @@ void follow_camera_setup(CameraOwner *owner)
     root->h12 = 0;
     root->h14 = 0;
     root->h16 = 0;
-    g_follow_cam_lerp_factor = 0.85f;
+    g_follow_cam_lerp_factor_l00 = 0.85f;
     orientation = &owner->state->orientation;
     orientation->h0 = 0;
     orientation->f20 = 0.2f;
@@ -162,12 +163,12 @@ void follow_camera_setup(CameraOwner *owner)
     tracker->f44 = g_camera_default_aim_a;
     tracker->f3C = g_camera_default_aim_c;
     tracker->f40 = g_camera_default_aim_b;
-    tracker->i48 = g_camera_default_tracker_word;
+    tracker->i48 = g_cam_collision_mask_saved_l00;
     vec_clear_128(tracker->direction);
     if (owner->handoff == 2) {
         cam_follow_init_from_hero((unsigned char *)owner);
         vec_copy(owner->previous, owner);
-        if (g_camera_control_ptr[0]->mode == 7 && hero->frames_off_ground == 0)
+        if (((CameraControlPtr *)g_camera_l00.previous)->mode == 7 && hero->frames_off_ground == 0)
             orientation->h0 = 0;
         else {
             orientation->h0 = g_camera_default_frame_count;

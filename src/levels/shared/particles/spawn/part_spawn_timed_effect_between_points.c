@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -21,7 +22,7 @@ extern short g_part_channel_reload_values[] __attribute__((sda));
 /* Creates an effect between two points (moby class 4522) that lasts a random time. Returns the moby, or 0. */
 Moby *part_spawn_timed_effect_between_points(void *start, void *end)
 {
-    Moby *moby = CreateMoby(0x11AA /* moby class 4522 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_GORN_ARMED);
     int i;
 
     if (moby != 0) {

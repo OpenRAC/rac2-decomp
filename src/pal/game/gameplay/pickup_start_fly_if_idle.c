@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -26,19 +27,12 @@ typedef struct {
     u32 field20;
 } NativeCompactHeader;
 
-    extern int g_hit_break_count;
-
-extern Vec4f g_surface_grid_built_points[];
 extern void moby_sort_entries_by_distance(void *);
 
 extern void projectile_move_owner_entries(void *);
 
-extern int g_hit_break_count;
-
 extern void moby_sort_entries_by_distance(void *);
 
-extern CameraSystem g_active_camera;
-extern Vec4f g_surface_grid_height_points[];
 /* Relocates serialized header offsets and compacts each row in its original storage. */
 
 #ifndef RAC2_T_V4_F213135AA
@@ -75,13 +69,9 @@ int pickup_start_fly_if_idle_pal(Moby *obj, char *obj2)
 /* Walks the table of objects and lets every entry the owner owns move it. */
 void projectile_move_owner_entries(void *owner);
 
-extern CameraSystem g_facing_glow_camera;
-
 /* Draw three shrinking, independently colored layers facing the camera. */
-extern CameraSystem g_small_glow_camera;
 /* Packet initialization has distinct boot and level catalogue identities. */
 /* Draw three shrinking, independently colored layers facing the camera. */
 /* The same as moby_follow_attached_motion: the retail holds the two copies byte for byte the same. */
-extern CameraSystem g_facing_glow_2_camera;
 
 /* Draw three shrinking, independently colored layers facing the camera. */

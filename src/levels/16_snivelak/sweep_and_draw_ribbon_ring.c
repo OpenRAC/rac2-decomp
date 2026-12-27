@@ -26,7 +26,7 @@ extern s32 g_ribbon_l16_param_b[] MACRO_ADDR;
 extern f32 g_ribbon_inner_uv_end[] MACRO_ADDR;
 extern f32 g_ribbon_outer_uv_start[] MACRO_ADDR;
 extern f32 g_ribbon_outer_uv_end[] MACRO_ADDR;
-extern ParticleTemplate g_particle_template MACRO_ADDR;
+extern Vec4 g_zero_vector_l16 MACRO_ADDR;
 /* Integer-bank order: request, owner, flags, vector; independent f12: distance. */
 
 /* Constructs and clips the expanding ring, then draws its two surfaces. */
@@ -45,12 +45,12 @@ void SweepAndDrawRibbonRing(Moby *self) {
         point->v.x = FastCos(angle) * st->unk_2C;
         point->v.y = FastSin(angle) * st->unk_2C;
         point->v.z = 0;
-        FastVecAdd((char *)point, (char *)point, self->position);
+        FastVecAdd(point, point, self->position);
         point->v.w = g_ribbon_inner_uv_start;
     }
     qcopy(&points[32], points);
     for (j = 0; j < 32; j++) {
-        make_hit_descriptor(collision, self, 1, (char *)(RingPoint *)&g_particle_template, st->unk_28);
+        make_hit_descriptor(collision, self, 1, &g_zero_vector_l16, st->unk_28);
         collision[24] = 0;
         collision[25] = 1;
         *(u16 *)(collision + 0x1A) = (u16)self->oclass;
@@ -58,9 +58,9 @@ void SweepAndDrawRibbonRing(Moby *self) {
     }
     inner = FastTweenColor(g_ribbon_l16_inner_color & 0xFFFFFF, g_ribbon_l16_inner_color, st->unk_30);
     outer = FastTweenColor(g_ribbon_l16_outer_color[0] & 0xFFFFFF, g_ribbon_l16_outer_color[0], st->unk_30);
-    DrawTwoLayerPolylineRibbon((char *)points, g_ribbon_l16_param_a, g_ribbon_l16_param_b[0], 33, inner, outer,
+    DrawTwoLayerPolylineRibbon(points, g_ribbon_l16_param_a, g_ribbon_l16_param_b[0], 33, inner, outer,
                       g_ribbon_inner_uv_start, g_ribbon_inner_uv_end[0], st->unk_34);
     for (k = 31; k >= 0; k--) points[k].v.w = g_ribbon_outer_uv_start[0];
-    DrawTwoLayerPolylineRibbon((char *)points, g_ribbon_l16_param_a, g_ribbon_l16_param_b[0], 33, inner, outer,
+    DrawTwoLayerPolylineRibbon(points, g_ribbon_l16_param_a, g_ribbon_l16_param_b[0], 33, inner, outer,
                       g_ribbon_outer_uv_start[0], g_ribbon_outer_uv_end[0], -st->unk_34);
 }

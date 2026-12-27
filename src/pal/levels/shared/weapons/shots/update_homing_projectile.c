@@ -19,7 +19,7 @@ extern void vec_transform_or_copy(void *dest, void *source);
 #include "structs/hero.h"
 #include "structs/collision.h"
 
-extern CollisionHit g_collision_result __attribute__((aligned(16)));
+extern CollisionHit g_collision_hit_l00 __attribute__((aligned(16)));
 extern int FastDecTimer(void *);
 extern char *SelectBestTargetInCone(void *, void *, int *, float, float, void *, int, int, float, float, float, int, int);
 extern char *pair_choose_owner_for_key(char *, char **, int, int *, int);
@@ -49,10 +49,10 @@ void UpdateHomingProjectile_pal(Moby *moby)
 
     vec_transform_or_copy(moby->position, moby->position);
     qcopy(work.saved, moby->position);
-    if (!(void *)state->target) {
+    if (!state->target) {
         work.phase.search.count = 0;
         FastMemZero16(work.phase.search.list, 0x80);
-        if ((void *)state->preset_target) {
+        if (state->preset_target) {
             if (fast_dec_word_timer(&state->mode)) {
                 state->target = (void *)state->preset_target;
                 state->preset_target = 0;
@@ -68,7 +68,7 @@ void UpdateHomingProjectile_pal(Moby *moby)
             if (work.phase.search.found)
                 KeyOwnerTableInsert(g_hero.moby, target, 0x11);
         }
-        if ((void *)state->target) {
+        if (state->target) {
             moby->state = 1;
             anim_start_blended_pal(moby, 0, 0, 8);
             qcopy(state->drift, state);
@@ -87,7 +87,7 @@ acquired:
         FastVecScale(work.phase.flight.b, work.phase.flight.dir, 0.5f);
         FastVecSub(work.phase.flight.c, moby->position, work.phase.flight.b);
         if (CollLine(work.phase.flight.a, work.phase.flight.c, 0x12, g_hero.moby, 0)) {
-            FastVecSub(work.phase.flight.d, moby->position, g_collision_result.point.f);
+            FastVecSub(work.phase.flight.d, moby->position, g_collision_hit_l00.point.f);
             step = 0.5f - FastVecLength(work.phase.flight.d);
             if (step > PAL_SPEED(PER_SEC(4)))
                 step = PAL_SPEED(PER_SEC(4));
@@ -108,7 +108,7 @@ acquired:
         if (!snd_is_voice_playing_for_owner(moby, state->sound))
             state->sound = PlayMobySound(0, 4, moby);
         if (FastDecTimer(&state->lifetime_ticks)) {
-            g_collision_result.moby = 0;
+            g_collision_hit_l00.moby = 0;
             seeker_apply_projectile_hit_pal(moby, state, moby->position);
             effect_slot_free(state->effect_slot);
             DeleteMoby(moby);
@@ -119,7 +119,7 @@ acquired:
     case 3: {
         Moby *target;
         if (FastDecTimer(&state->timer_54)) {
-            g_collision_result.moby = 0;
+            g_collision_hit_l00.moby = 0;
             seeker_apply_projectile_hit_pal(moby, state, moby->position);
             effect_slot_free(state->effect_slot);
             DeleteMoby(moby);
@@ -157,7 +157,7 @@ acquired:
             float ratio = now / total;
             state->glow = math_cosine_blend(1.5f, 0.5f, ratio);
         }
-        if ((void *)state->target) {
+        if (state->target) {
             FastVecSub(work.phase.flight.a, moby->position, state->target->position);
             vec_scale_to_length(work.phase.flight.a, work.phase.flight.a, PAL_SPEED(PER_SEC(5)));
             FastVecAdd(moby->position, moby->position, work.phase.flight.a);
@@ -171,7 +171,7 @@ acquired:
         if (ratio < 0.0f)
             ratio = 0.0f;
         scale = ratio * PAL_SPEED(PER_SEC(5));
-        if ((void *)state->target) {
+        if (state->target) {
             FastVecSub(work.phase.flight.a, moby->position, state->target->position);
             vec_scale_to_length(work.phase.flight.a, work.phase.flight.a, scale);
             FastVecAdd(moby->position, moby->position, work.phase.flight.a);
@@ -179,10 +179,10 @@ acquired:
         if (FastDecTimer(&state->timer_56)) {
             moby->state = 3;
             vec_scale_to_length(state, state, 1.2f);
-            if ((void *)state->target) {
+            if (state->target) {
                 float targetScale;
                 gravity_get_up_direction(moby->position, work.phase.flight.a, 1);
-                targetScale = moby_get_target_info(((char *)(void *)state->target))[4];
+                targetScale = moby_get_target_info(((char *)state->target))[4];
                 FastVecScale(work.phase.flight.b, work.phase.flight.a, targetScale);
                 FastVecAdd(work.phase.flight.c, state->target->position, work.phase.flight.b);
                 state->timer_54 = PAL_FRAMES(FloatToInt(fast_vec_dist(work.phase.flight.c, moby->position) * PAL_TO_USA_SPEED(1.0f) + 5.0f));
@@ -211,10 +211,10 @@ acquired:
     FastVecAdd(work.phase.flight.b, moby->position, work.phase.flight.b);
     if (CollLine(work.phase.flight.a, work.phase.flight.b, 0x12, moby, 0)) {
         float length, limit;
-        FastVecSub(work.phase.flight.c, work.phase.flight.a, g_collision_result.point.f);
+        FastVecSub(work.phase.flight.c, work.phase.flight.a, g_collision_hit_l00.point.f);
         length = FastVecLength(work.phase.flight.c);
         if (length < 0.0001f) {
-            g_collision_result.moby = 0;
+            g_collision_hit_l00.moby = 0;
             seeker_apply_projectile_hit_pal(moby, state, moby->position);
             effect_slot_free(state->effect_slot);
             DeleteMoby(moby);
@@ -222,7 +222,7 @@ acquired:
         }
         limit = 0.030000001f;
         FastVecScale(work.phase.flight.c, work.phase.flight.c, 1.0f / length);
-        FastVecAdd(work.phase.flight.d, g_collision_result.point.f, work.phase.flight.c);
+        FastVecAdd(work.phase.flight.d, g_collision_hit_l00.point.f, work.phase.flight.c);
         FastVecSub(work.phase.flight.e, work.phase.flight.d, moby->position);
         if (FastVecDot(work.phase.flight.e, work.phase.flight.dir) > 0.0f) {
             float distance = FastVecLength(work.phase.flight.e);
@@ -260,17 +260,17 @@ acquired:
     if (CollLine(work.saved, moby->position, 0x10, g_hero.moby, 0)) {
         work.hitPlayer = 1;
     } else if (moby->state == 3) {
-        FastVecScale(work.phase.flight.c, work.phase.flight.dir, moby_get_target_info(((char *)(void *)state->target))[4]);
+        FastVecScale(work.phase.flight.c, work.phase.flight.dir, moby_get_target_info(((char *)state->target))[4]);
         FastVecAdd(work.phase.flight.d, state->target->position, work.phase.flight.c);
         coll_project_point_on_segment(work.phase.flight.e, work.saved, moby->position, work.phase.flight.d);
         if (fast_vec_dist(work.phase.flight.e, work.phase.flight.d) <= 0.5f) {
             moved = 1;
             qcopy(moby->position, work.phase.flight.e);
-            *(char **)&g_collision_result.moby = (void *)state->target;
+            *(char **)&g_collision_hit_l00.moby = (void *)state->target;
         }
     } else if (coll_test_point(moby->position, 0x10, g_hero.moby, 0.2f)) {
         moved = 1;
-        qcopy(moby->position, g_collision_result.pushed.f);
+        qcopy(moby->position, g_collision_hit_l00.pushed.f);
     }
     if (moved || work.hitPlayer) {
         seeker_apply_projectile_hit_pal(moby, state, moby->position);

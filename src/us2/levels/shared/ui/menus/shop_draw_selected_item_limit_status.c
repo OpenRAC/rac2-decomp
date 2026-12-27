@@ -3,7 +3,7 @@
 #include "game/save.h"
 #include "structs/vendor.h"
 
-extern VendorState g_level_vendor_state;
+extern VendorState g_vendor_menu_state_l00;
 extern int g_menu_title_x __attribute__((sda));
 extern int g_menu_title_y;
 
@@ -14,10 +14,10 @@ void shop_draw_selected_item_limit_status_us2(void)
     int limit;
     int r;
 
-    if (g_level_vendor_state.buy_step == 0)
+    if (g_vendor_menu_state_l00.buy_step == 0)
         return;
-    index = g_level_vendor_state.selected;
-    limit = g_level_vendor_state.rows.mods[index].price;
+    index = g_vendor_menu_state_l00.selected;
+    limit = g_vendor_menu_state_l00.rows.mods[index].price;
     r = save_count_items_above_baseline();
     if (r >= limit)
         text_draw_centered_medium(g_menu_title_x, g_menu_title_y, 0x80F0F0F0, GetLocalizedString(0x31B5), -1);

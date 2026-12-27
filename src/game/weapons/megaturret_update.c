@@ -14,7 +14,6 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "globals/megaturret_list.h"
-typedef Moby ProjectileObject;
 typedef struct {
     Vec4f velocity, initial, previous, next;
     int timer40, field44, effect48;
@@ -30,8 +29,8 @@ typedef struct { Vec4f from,to,velocity; Moby *object; int *filter; int mode; fl
 extern int g_megaturret_slot_counter;
 extern float g_megaturret_speed __attribute__((sda)), g_megaturret_sweep_step __attribute__((sda));
 extern Moby *g_turret_target_moby;
-extern int g_surface_height_tiles __attribute__((sda));
-extern int g_surface_box_count;
+extern int g_ripple_surfaces __attribute__((sda));
+extern int g_ripple_surface_count;
 extern MegaturretList g_megaturret_list;
 extern Moby *g_megaturret_ride_mobys[];
 extern Vec3f g_megaturret_ride_offsets[];
@@ -115,7 +114,7 @@ void megaturret_update(Moby *self)
                 vars->velocity.z = -PER_SEC(1.5f);
                 self->state = 7;
                 if (!sweep.surface) {
-                    RippleDisturb(g_surface_height_tiles, g_surface_box_count, 1, self->position[0], self->position[1], 0.5f, -0.35f);
+                    RippleDisturb(g_ripple_surfaces, g_ripple_surface_count, 1, self->position[0], self->position[1], 0.5f, -0.35f);
                     hit = moby_spawn_scaled_effect((Vec4f *)self->position, 2.0f);
                     if (hit)
                         hit->alpha = 0x70;

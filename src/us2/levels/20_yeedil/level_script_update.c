@@ -1,6 +1,7 @@
 /* level_script_update_us2, the USA v2.00 copy of level_script_update: the same C,
  * where the 0xFA0 objects also skip the call while g_current_map_index is 0x33. */
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -14,43 +15,21 @@
 #include "game/render.h"
 #include "structs/camera.h"
 /* Measured level-state prefix; no full allocation size is inferred. */
-typedef struct {
-    u8 before_mode[0x30];
-    int mode, state;
-    u8 before_count[0xC];
-    s16 count;
-    u8 before_objects[0x146];
-    union {
-        void *objects[0];
-        struct {
-            u8 before_target[0xC];
-            void *target;
-            int owner;
-            u8 before_alternate[8];
-            void *alternate;
-            u8 before_secondary_owner[8];
-            int secondary_owner;
-            void *secondary_target;
-        } named;
-    } refs;
-} YeedilStatePrefix;
-extern YeedilStatePrefix g_yeedil_state_prefix;
+extern ScenePlaybackState g_scene_playback_state_l20;
 extern u32 g_current_map_index;
-extern u8 g_hero_matrix[];
 typedef struct {
     Vec4 origin, point;
     float unknown20, scale;
 } YeedilCameraPrefix;
-extern YeedilCameraPrefix g_yeedil_camera_prefix;
-extern u8 g_level_script_matrix[];
-extern CameraSystem g_camera_l20_state;
+extern YeedilCameraPrefix g_beam_level_params_second_l20;
+extern CameraSystem g_camera_l20;
 extern int g_level_script_state_limit __attribute__((sda));
 extern int g_level_script_lower_a __attribute__((sda));
 extern int g_level_script_upper_a __attribute__((sda));
 extern int g_level_script_lower_b __attribute__((sda));
 extern int g_level_script_upper_b __attribute__((sda));
 extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
-extern int g_level_script_flags[] __attribute__((sda));
+extern int g_beam_reset_flag_l20[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
 extern void EmitScaledObjectParticles(void);
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
@@ -66,9 +45,9 @@ void level_script_update_us2(void *incoming)
     anim_start_startup_animations(incoming);
     {
         int i;
-        for (i = 0; i < g_yeedil_state_prefix.count; ++i) {
+        for (i = 0; i < g_scene_playback_state_l20.count; ++i) {
             Moby *object;
-            object = g_yeedil_state_prefix.refs.objects[i];
+            object = (void *)g_scene_playback_state_l20.objects[i];
             if (object && object->oclass == 0xE29)
                 object->flags |= 0x800;
             if (object->oclass == 0xD54)
@@ -78,20 +57,20 @@ void level_script_update_us2(void *incoming)
                  * this constant out in its first pass, ahead of the object pointer. */
                 int wanted = MOBY_CLASS_TV_SCREENS;
                 if (object->oclass == wanted && g_current_map_index != 0x33 && object->pvars)
-                    math_store_angle_update_result((char *)object,(float *)(object->pvars+0xC),
+                    math_store_angle_update_result(object,(float *)(object->pvars+0xC),
                                       0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
             }
         }
     }
     if (g_current_map_index != LEVEL_YEEDIL) return;
-    if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
+    if ((u32)(g_scene_playback_state_l20.selected-4) < 2) {
         {
             Hero *hero = ((Hero *)&g_hero);
-            int owner = g_yeedil_state_prefix.refs.named.owner;
+            int owner = (int)g_scene_playback_state_l20.objects[4];
             hero->lock_moby = owner;
-            if (g_yeedil_state_prefix.mode == 4) {
-                hero->lock_moby = g_yeedil_state_prefix.refs.named.secondary_owner;
-                target = g_yeedil_state_prefix.refs.named.secondary_target;
+            if (g_scene_playback_state_l20.selected == 4) {
+                hero->lock_moby = (int)g_scene_playback_state_l20.objects[10];
+                target = (void *)g_scene_playback_state_l20.objects[11];
                 lower = g_level_script_lower_a;
                 upper = g_level_script_upper_a;
             } else {
@@ -99,36 +78,36 @@ void level_script_update_us2(void *incoming)
                 /* Same value as the store above. It leaves no instruction of its
                  * own, but it keeps owner live into this arm. */
                 hero->lock_moby = owner;
-                target = g_yeedil_state_prefix.refs.named.alternate;
+                target = (void *)g_scene_playback_state_l20.objects[7];
                 upper = g_level_script_upper_b;
             }
             {
-                YeedilCameraPrefix *camera = &g_yeedil_camera_prefix;
-                if (g_yeedil_state_prefix.state == lower) {
+                YeedilCameraPrefix *camera = &g_beam_level_params_second_l20;
+                if (g_scene_playback_state_l20.frame == lower) {
                     FastMemSet(camera,0,0x50);
-                    g_level_script_flags[0] = 1;
+                    g_beam_reset_flag_l20[0] = 1;
                     camera->scale = 0.8f;
                 }
-                if (lower < g_yeedil_state_prefix.state && g_yeedil_state_prefix.state < upper) {
+                if (lower < g_scene_playback_state_l20.frame && g_scene_playback_state_l20.frame < upper) {
                     moby_transform_joint_point(target,0,matrix);
-                    copy_matrix3x4(g_hero_matrix,matrix);
+                    copy_matrix3x4((unsigned char *)g_hero.basis[0],matrix);
                     value = camera->scale;
                     value += (12.0f-value)*0.07f;
                     camera->scale = value;
                     moby_transform_joint_to_world(target,0,camera);
-                    vec_scale_to_length(&camera->point,g_hero_matrix,camera->scale);
+                    vec_scale_to_length(&camera->point,(unsigned char *)g_hero.basis[0],camera->scale);
                     FastVecAdd(&camera->point,camera,&camera->point);
                     InitializeBoltPointChain(target);
                     beam_update_chain_points(target);
                     gfx_add_draw_callback_third(beam_draw_ribbons_level,target);
-                    if (g_yeedil_state_prefix.mode == 5 && g_yeedil_state_prefix.state == upper-1) {
+                    if (g_scene_playback_state_l20.selected == 5 && g_scene_playback_state_l20.frame == upper-1) {
                         offset.q = 0;
                         offset.f[0] = 18.0f; offset.f[1] = -2.5f; offset.f[2] = 1.0f;
-                        matrix_mul_vec3(&offset,&offset,g_level_script_matrix);
-                        FastVecAdd(&offset,&offset,g_level_script_matrix-0x230);
-                        FastVecSub(&work,g_level_script_matrix-0x230,&offset);
+                        matrix_mul_vec3(&offset,&offset,(unsigned char *)g_camera_l20.matrix[0]);
+                        FastVecAdd(&offset,&offset,(unsigned char *)g_camera_l20.pos);
+                        FastVecSub(&work,(unsigned char *)g_camera_l20.pos,&offset);
                         vec_scale_to_length(&work,&work,1.0f);
-                        part_spawn_blast_effect_moby(*(void **)(g_hero_matrix-0x170),&offset,&work,0.0f);
+                        part_spawn_blast_effect_moby((void *)g_hero.lock_moby,&offset,&work,0.0f);
                     }
                 } else g_hero.lock_moby = 0;
             }
@@ -137,27 +116,27 @@ void level_script_update_us2(void *incoming)
     {
         int i;
         Moby *object;
-        if ((u32)(g_yeedil_state_prefix.mode-2) < 3) {
-            for (i = 0; i < g_yeedil_state_prefix.count; ++i) {
+        if ((u32)(g_scene_playback_state_l20.selected-2) < 3) {
+            for (i = 0; i < g_scene_playback_state_l20.count; ++i) {
                 u16 word;
-                object = g_yeedil_state_prefix.refs.objects[i];
+                object = (void *)g_scene_playback_state_l20.objects[i];
                 word = object->oclass;
                 if ((u32)(word-MOBY_CLASS_MEGACORP_TROOPER_TORSO) < 2) {
                     object->parts_left = word = (s16)word == MOBY_CLASS_MEGACORP_TROOPER_LEGS ? 15 : 0x3FF;
                 }
-                if (object->oclass == 0xCE0 && (g_yeedil_state_prefix.mode != 3 || g_yeedil_state_prefix.state < g_level_script_state_limit))
+                if (object->oclass == 0xCE0 && (g_scene_playback_state_l20.selected != 3 || g_scene_playback_state_l20.frame < g_level_script_state_limit))
                     EmitScaledObjectParticles();
             }
         }
-        if (g_yeedil_state_prefix.mode == 3 && g_yeedil_state_prefix.state == g_level_script_state_limit) {
-            qcopy(matrix,(u8 *)g_yeedil_state_prefix.refs.named.target+0x10);
+        if (g_scene_playback_state_l20.selected == 3 && g_scene_playback_state_l20.frame == g_level_script_state_limit) {
+            qcopy(matrix,(u8 *)(void *)g_scene_playback_state_l20.objects[3]+0x10);
             FastVecAdd(matrix,matrix,&g_level_script_offset_vec);
             SpawnExplosion(matrix,0,0x19,0x14,0x14,0x14,0x2D,1,1.0f,20.0f,1,1,0,0);
-            g_camera_l20_state.shake[0].amplitude = 0.09f;
-            g_camera_l20_state.shake[0].frames = 0x37;
-            g_camera_l20_state.shake[2].amplitude = 0.08f;
-            g_camera_l20_state.shake[2].frames = 0x46;
-            g_camera_l20_state.shake[0].frames_max = 0;
+            g_camera_l20.shake[0].amplitude = 0.09f;
+            g_camera_l20.shake[0].frames = 0x37;
+            g_camera_l20.shake[2].amplitude = 0.08f;
+            g_camera_l20.shake[2].frames = 0x46;
+            g_camera_l20.shake[0].frames_max = 0;
         }
     }
 }

@@ -40,7 +40,7 @@ int MemcardRestoreData(unsigned char *save_packet, int slot, RestoreEntry *resto
     int copySize;
     unsigned char *slot_destination;
 
-    if (save_verify_block_checksum((char *)save_packet) == 0) {
+    if (save_verify_block_checksum(save_packet) == 0) {
         return 1;
     }
     save_packet += 8;

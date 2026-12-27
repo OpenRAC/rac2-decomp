@@ -22,7 +22,6 @@ typedef struct {
     f32 f38;
     f32 f3C;
 } V_4198;
-extern s32 stub_empty_29(s32);
 extern void draw_joint_aligned_beam_effect_pal(void), beam_spawn_trail_particles_pal(void *);
 extern s32 ref_PAL_0030A560_00(s32);
 

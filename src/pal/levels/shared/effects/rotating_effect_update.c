@@ -8,8 +8,8 @@
 #include "pvars/rotating_effect.h"
 #include "structs/vector.h"
 typedef struct { unsigned char b[256]; } EffectSlot;
-extern EffectSlot *g_moby_l04_pool;
-extern int g_game_tick_counter __attribute__((section(".data")));
+extern EffectSlot *g_moby_pool_start_l04;
+extern int g_level_frame_count_l04 __attribute__((section(".data")));
 extern void glow_l04_ring_init_pal(unsigned char *);
 extern void *moby_create_at_parent_pose(unsigned char *,void *,float);
 extern void glow_ring_update_pal(void *);
@@ -20,7 +20,7 @@ void rotating_effect_update_pal(Moby *moby) {
     float delta=0;
     int tick;
     if(vars->trigger_index!=-1) {
-        if ((unsigned)(g_moby_l04_pool[vars->trigger_index].b[0x20]-2)>=2) return;
+        if ((unsigned)(g_moby_pool_start_l04[vars->trigger_index].b[0x20]-2)>=2) return;
     }
     if(moby->state==0) {
         moby->position[2]+=0.5f; vars->phase=0; vars->frames=0;
@@ -35,7 +35,7 @@ void rotating_effect_update_pal(Moby *moby) {
     if(!vars->first_child||!vars->second_child||!vars->third_child)return;
     moby->rot[2]=FastAddRotations(moby->rot[2],PAL_SPEED(PER_SEC(DEG(180))));
     moby_bob(moby,&vars->phase,&delta,0.01f,PAL_SPEED(PER_SEC(DEG(360))),vars->base_height);
-    tick=g_game_tick_counter;
+    tick=g_level_frame_count_l04;
     vec_copy(vars->first_child + 0x10, moby->position);
     vec_copy(vars->second_child + 0x10, moby->position);
     vec_copy(vars->third_child + 0x10, moby->position);

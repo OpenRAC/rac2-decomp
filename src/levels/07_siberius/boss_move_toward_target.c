@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -25,19 +26,19 @@ void boss_move_toward_target(Moby *obj,f32 limit)
 {
  f32 target[4],delta[4],move[4],accel[4];
  SiberiusBossVars *vars=obj->pvars;
- u8 *platform_root;
+ MobyRide *platform_root;
  f32 rate,speed,distance,step_length,angle,bank,turnRate,turnSpeed;
  f32 *yaw;
  flyer_steer(obj);
  if(!obj->behavior) {
   matrix_mul_vec3(target,vars->move_goal,vars->target->rot_rows);
   FastVecAdd(target,target,vars->target->position);
-  platform_root=moby_get_ride((void *)vars->target);
+  platform_root=moby_get_ride(vars->target);
   if(limit>=0.0f) {
-   qcopy(delta,platform_root+0x10);
+   qcopy(delta,platform_root->step);
    vec_clamp_length(delta,limit);
    FastVecAdd(obj->position,obj->position,delta);
-  } else FastVecAdd(obj->position,obj->position,platform_root+0x10);
+  } else FastVecAdd(obj->position,obj->position,platform_root->step);
   obj->rot[2]=FastAddRotations(vars->target->rot[2],PI);
  } else {
   qcopy(target,vars->move_goal);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -35,13 +36,13 @@ typedef struct State {
     u8 *target;         /* 0x1FB0 */
 } State;
 
-extern s32 g_tutorial_points __attribute__((nosda));
+extern LevelChunks g_level_chunks_l00 __attribute__((nosda));
 extern s32 g_current_map_index[] __attribute__((sda));
-extern u16 **g_level_reloc_record;
-extern u16 *g_turn_state_table[];
-extern u8 *g_moby_array_base;
-extern u8 *g_tie_matrix_table;
-extern u8 *g_tie_table;
+extern u16 **g_instance_groups;
+extern u16 *g_moby_group_lists_l00[];
+extern u8 *g_moby_pool_start_l00;
+extern u8 *g_tie_matrix_table_l00;
+extern u8 *g_tie_table_l00;
 extern s16 g_tie_class_ids[];
 extern FollowerColorVec g_follower_color_table[] __attribute__((sda));
 extern FollowerColorVec g_follower_color_vec __attribute__((sda));
@@ -71,7 +72,7 @@ void target_l00_follower_update(Moby *self)
     s32 moby_id;
     s32 i;
 
-    if (st->gate >= 0 && g_tutorial_points != st->gate)
+    if (st->gate >= 0 && g_level_chunks_l00.current != st->gate)
         return;
     switch (self->state) {
     case 0:
@@ -92,21 +93,21 @@ void target_l00_follower_update(Moby *self)
         }
         BuildObjectAttachmentTransforms(self, st->track, 100, st->group_b, st->group, st->x18, 8, 0);
         if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && st->group_b != -1) {
-            moby_ids = g_turn_state_table[st->group_b];
+            moby_ids = g_moby_group_lists_l00[st->group_b];
             do {
                 moby_id = *moby_ids & 0x7FFF;
-                level_set_record_payload_by_key(st->track, 0, moby_id, *(u8 **)(g_moby_array_base + (moby_id << 8) + 0x68) + 0x50);
+                level_set_record_payload_by_key(st->track, 0, moby_id, *(u8 **)(g_moby_pool_start_l00 + (moby_id << 8) + 0x68) + 0x50);
             } while ((s16)*moby_ids++ >= 0);
         }
         if (st->moby != 0) {
             vec_clear_128(st->moby + 0xF0);
             st->target = 0;
-            for (scan_id = g_level_reloc_record[st->group];
-                 scan_id != 0 && ((s16)scan_id[-1] >= 0 || scan_id == g_level_reloc_record[st->group]); scan_id++) {
-                entry = g_tie_matrix_table + ((*scan_id & 0x7FFF) << 6);
+            for (scan_id = g_instance_groups[st->group];
+                 scan_id != 0 && ((s16)scan_id[-1] >= 0 || scan_id == g_instance_groups[st->group]); scan_id++) {
+                entry = g_tie_matrix_table_l00 + ((*scan_id & 0x7FFF) << 6);
                 if (entry == 0)
                     break;
-                marker = g_tie_table + ((*scan_id & 0x7FFF) << 5);
+                marker = g_tie_table_l00 + ((*scan_id & 0x7FFF) << 5);
                 if (g_tie_class_ids[marker[0x1D]] == 0xAB6 /* moby class 2742 */) {
                     st->target = entry;
                     break;
@@ -135,18 +136,18 @@ void target_l00_follower_update(Moby *self)
                 part_spawn_bolt_pickups(st->moby, 30, 50, 2, -1, math_random_int_range(3, 5), 0.0f);
                 snd_play_from_class_bank(0, 0, st->moby, 0xE9B /* moby class 3739 */);
                 here = *(FollowerColorVec *)self->position;
-                part_spawn_random_spark_rays((char *)st->moby, (char *)&here, 1.5f, PER_SEC(7));
+                part_spawn_random_spark_rays(st->moby, (char *)&here, 1.5f, PER_SEC(7));
                 SpawnExplosion(st->moby + 0x10, 0.85f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);
-                for (clear_ids = g_level_reloc_record[st->group];
-                     clear_ids != 0 && ((s16)clear_ids[-1] >= 0 || clear_ids == g_level_reloc_record[st->group]); clear_ids++) {
-                    marker_b = g_tie_table + ((*clear_ids & 0x7FFF) << 5);
+                for (clear_ids = g_instance_groups[st->group];
+                     clear_ids != 0 && ((s16)clear_ids[-1] >= 0 || clear_ids == g_instance_groups[st->group]); clear_ids++) {
+                    marker_b = g_tie_table_l00 + ((*clear_ids & 0x7FFF) << 5);
                     if (marker_b == 0)
                         break;
                     marker_b[0x1C] = 0;
                 }
-                for (zero_ids = g_level_reloc_record[st->group];
-                     zero_ids != 0 && ((s16)zero_ids[-1] >= 0 || zero_ids == g_level_reloc_record[st->group]); zero_ids++) {
-                    zero_entry = g_tie_matrix_table + ((*zero_ids & 0x7FFF) << 6);
+                for (zero_ids = g_instance_groups[st->group];
+                     zero_ids != 0 && ((s16)zero_ids[-1] >= 0 || zero_ids == g_instance_groups[st->group]); zero_ids++) {
+                    zero_entry = g_tie_matrix_table_l00 + ((*zero_ids & 0x7FFF) << 6);
                     if (zero_entry == 0)
                         break;
                     for (i = 0; i < 3; i++) {

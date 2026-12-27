@@ -25,7 +25,7 @@ extern float g_hovering_object_spin_range_b[] __attribute__((sda));
 extern float g_hovering_object_tilt_x_amplitude __attribute__((sda));
 extern float g_hovering_object_tilt_y_amplitude __attribute__((sda));
 extern float g_hovering_object_sway_radius __attribute__((sda));
-extern u8 g_zero_l02_vector[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l02 MACRO_ADDR;
 extern float clamp_float(float,float,float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, u8);
 extern void moby_pick_evasive_anim_state(void *);
@@ -114,7 +114,7 @@ void hovering_object_update(Moby *object)
         break;
     case 3:
         if(effect->is_blocked) vec_clear_128(effect->origin);
-        SpawnExplosionEffects(object,g_zero_l02_vector,object->position,0.0f,0.0f,10,5,15,0.0f,0.0f,9.0f,object->scale*10.0f,-1,0.0f,0,0,-1,0,0x810001);
+        SpawnExplosionEffects(object,&g_zero_vector_l02,object->position,0.0f,0.0f,10,5,15,0.0f,0.0f,9.0f,object->scale*10.0f,-1,0.0f,0,0,-1,0,0x810001);
         part_spawn_masked_debris((char *)object, 0x3FFF, effect->origin, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         part_spawn_scaled_bolts(object,3,0.0f);
         PlayMobySound(1,0,object);

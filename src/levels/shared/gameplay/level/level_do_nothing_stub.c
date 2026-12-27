@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "structs/level_chunks.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -86,13 +88,13 @@ typedef struct {
 } ShrubRenderClass_04340;
 extern ShrubRenderClass_04340 *g_shrub_l00_class_table[64];
 extern s16 g_shrub_class_ids[64];
-extern u8 g_shrub_slot_by_class[0x400];
-extern s32 g_shrub_fixed_thresholds[64];
-extern MaterialMap_04340 g_shrub_material_maps[64];
+extern u8 g_shrub_slot_by_class_l00[0x400];
+extern s32 g_shrub_fixed_thresholds_l00[64];
+extern MaterialMap_04340 g_shrub_material_maps_l00[64];
 extern s32 g_class_slot_counter __attribute__((sda));
 /* Keep the absolute allocation-base loads in their measured form in this G0 unit. */
 extern s32 g_vram_clut_third __attribute__((sda));
-extern u64 g_gs_register_packet[0x30];
+extern u64 g_tex_draw_packets_l00[0x30];
 extern s32 log2dim(s32);
 extern char g_str_table_entry_format[];
 extern double __extendsfdf2(float);
@@ -137,25 +139,9 @@ typedef struct LvlSlotCtx {
 
 extern int load_start_disc_read(int value, char *target);
 
-extern int g_tutorial_probe_context[];
+extern ScenePlaybackState g_scene_playback_state_l00;
 
 extern DiscTable g_disc_table;
-
-extern u32 g_save_menu_flags;
-
-extern int g_save_menu_screen_alias_1;
-
-extern u32 g_save_menu_flags_word;
-
-extern int g_save_menu_screen_alias_2;
-
-extern u32 g_save_menu_flags_alias_2;
-
-extern int g_save_menu_screen_alias_3;
-
-extern u32 g_save_menu_flags_alias_3;
-
-extern int g_save_menu_screen_alias_4;
 
 extern int D_L00_001A904C_1 __attribute__((sda));
 
@@ -187,15 +173,15 @@ extern int msg_box_init_long(int a, int b, int c);
 
 extern void level_clear_pending_pointer(int);
 
-extern unsigned char *g_record_pool_start __attribute__((sda));
+extern unsigned char *g_moby_pool_end_l05 __attribute__((sda));
 
-extern unsigned char *g_record_pool_end __attribute__((sda));
+extern unsigned char *g_moby_pool_last_l05 __attribute__((sda));
 
-extern unsigned int g_feltzin_mission_index __attribute__((sda));
+extern unsigned int g_level_frame_count_l05 __attribute__((sda));
 
 extern unsigned int g_active_record_count __attribute__((sda));
 
-extern Slot08 g_moby_animation_slots[6];
+extern Slot08 g_moby_animation_slots_l03[6];
 
 extern unsigned char g_moby_animation_buffers[];
 
@@ -209,13 +195,13 @@ extern void CreatePointLight(unsigned long long);
 
 extern void remove_light_from_tfrags(void *, void *, int);
 
-extern unsigned char g_effect_slot_records[] __attribute__((nosda));
+extern unsigned char g_point_light_states_l00[] __attribute__((nosda));
 
-extern int r1_D_0015EE84_m __asm__("r1_D_0015EE84") MACRO_ADDR;
+extern int g_current_map_index MACRO_ADDR;
 
-extern int r1_D_L00_001C47B8[];
+extern int level_point_starts[];
 
-extern int r1_D_L00_001792B8[];
+extern int level_point_mobys[];
 
 extern void choice_list_draw(int);
 
@@ -289,7 +275,7 @@ void level_send_value_to_two_helpers(unsigned long long argument)
    them */
 void level_flush_table_entry_offsets(void)
 {
-    unsigned char *entry = g_effect_slot_records;
+    unsigned char *entry = g_point_light_states_l00;
     int i;
     int base;
     short first;
@@ -330,9 +316,9 @@ typedef struct ObjectRenderPacket_FF6A8 {
 extern s32 g_render_class_slot_count __attribute__((sda));
 extern TieClassEntry *g_tie_class_table[];
 extern s16 g_tie_class_ids[];
-extern u8 g_tie_slot_by_class[];
-extern s32 g_tie_fixed_thresholds[];
-extern MaterialMap_04340 g_tie_material_maps[];
+extern u8 g_tie_slot_by_class_l00[];
+extern s32 g_tie_fixed_thresholds_l00[];
+extern MaterialMap_04340 g_tie_material_maps_l00[];
 
 /* Registers an object (TIE) render class: slot and id tables, its fixed distance threshold,
  * relocates its LOD tables and packets, copies its material map and rewrites each packet's
@@ -351,13 +337,13 @@ void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextur
     ObjectRenderPacket_FF6A8 *packet, *packets;
 
     g_tie_class_ids[g_render_class_slot_count] = class_id;
-    g_tie_slot_by_class[class_id] = g_render_class_slot_count;
+    g_tie_slot_by_class_l00[class_id] = g_render_class_slot_count;
     g_tie_class_table[g_render_class_slot_count] = render_class;
     render_class->class_slot = g_render_class_slot_count;
     fixed_threshold = FloatToInt(render_class->scale_048 * 1024.0f);
     slot = g_render_class_slot_count;
     g_render_class_slot_count = slot + 1;
-    g_tie_fixed_thresholds[slot] = fixed_threshold;
+    g_tie_fixed_thresholds_l00[slot] = fixed_threshold;
     render_class->first_instance = 0;
     render_class->instance_count = 0;
     for (lod = 0; lod < 3; lod++) {
@@ -375,7 +361,7 @@ void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextur
     render_class->unk_034 = (u8 *)((s32)render_class->unk_034 + (s32)render_class);
     packets = render_class->rows = (ObjectRenderPacket_FF6A8 *)((s32)render_class->rows + (s32)render_class);
     render_class->table = 0;
-    slot_materials = (u8 *)&g_tie_material_maps[g_tie_slot_by_class[class_id]];
+    slot_materials = (u8 *)&g_tie_material_maps_l00[g_tie_slot_by_class_l00[class_id]];
     qcopy(slot_materials, material_map);
     packet = packets;
     for (packet_index = 0; packet_index < render_class->count; packet_index++, packet++) {
@@ -413,9 +399,9 @@ void RegisterObjectRenderClass(TieClassEntry *render_class, ResidentRenderTextur
             packet->miptbp1 = mip_word;
             packet->clamp.d = clamp_word;
         } else {
-            u64 template_tex0 = g_gs_register_packet[material_index * 3];
-            u64 template_tex1 = g_gs_register_packet[material_index * 3 + 1];
-            u64 template_mip = g_gs_register_packet[material_index * 3 + 2];
+            u64 template_tex0 = g_tex_draw_packets_l00[material_index * 3];
+            u64 template_tex1 = g_tex_draw_packets_l00[material_index * 3 + 1];
+            u64 template_mip = g_tex_draw_packets_l00[material_index * 3 + 2];
             u64 draw_bits = ((u64)draw_shift << 6) | 0x20;
             u64 template_draw_word = (template_tex1 & 0x1C) | draw_bits | ((u64)draw_high << 32);
             u64 template_clamp_word = (u64)clamp_low | ((u64)clamp_shift << 2) | ((u64)material_index << 24);
@@ -443,12 +429,12 @@ void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRend
     ShrubRenderGroupHeader_04340 *group_header;
     ShrubRenderPacket_04340 *packet;
 
-    g_shrub_slot_by_class[class_id] = g_class_slot_counter;
+    g_shrub_slot_by_class_l00[class_id] = g_class_slot_counter;
     g_shrub_class_ids[g_class_slot_counter] = class_id;
     g_shrub_l00_class_table[g_class_slot_counter] = render_class;
     render_class->class_slot = g_class_slot_counter;
     fixed_threshold = FloatToInt(render_class->scale * 1024.0f);
-    g_shrub_fixed_thresholds[g_class_slot_counter] = fixed_threshold;
+    g_shrub_fixed_thresholds_l00[g_class_slot_counter] = fixed_threshold;
     g_class_slot_counter++;
     render_class->first_instance = 0;
     render_class->instance_count = 0;
@@ -518,12 +504,12 @@ void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRend
             u64 draw_bits;
             u64 template_draw_word;
 
-            for (template_index = 0; g_gs_register_packet[(template_index + 1) * 3] != 0; template_index++) {
+            for (template_index = 0; g_tex_draw_packets_l00[(template_index + 1) * 3] != 0; template_index++) {
             }
-            template_tex0 = g_gs_register_packet[template_index * 3];
+            template_tex0 = g_tex_draw_packets_l00[template_index * 3];
             template_slot = template_index * 3;
-            template_tex1 = g_gs_register_packet[template_slot + 1];
-            template_mip = g_gs_register_packet[template_slot + 2];
+            template_tex1 = g_tex_draw_packets_l00[template_slot + 1];
+            template_mip = g_tex_draw_packets_l00[template_slot + 2];
             draw_bits = ((u64)material_shift << 6) | 0x20;
             template_draw_word = (template_tex1 & 0x1C) | draw_bits | ((u64)material_base << 32);
             mip_packet->tex0.d = template_tex0;
@@ -531,7 +517,7 @@ void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRend
             mip_packet->tex1.d = template_draw_word;
         }
     }
-    slot_materials = &g_shrub_material_maps[g_shrub_slot_by_class[class_id]];
+    slot_materials = &g_shrub_material_maps_l00[g_shrub_slot_by_class_l00[class_id]];
     qcopy(slot_materials, material_map);
     for (group_index = 0; group_index < render_class->group_count; group_index++) {
         group_header = &render_class->groups[group_index].group->group_header;
@@ -598,10 +584,10 @@ void RegisterShrubRenderClass(ShrubRenderClass_04340 *render_class, ResidentRend
                 u64 template_draw_word;
                 u64 template_clamp_word;
 
-                template_tex0 = g_gs_register_packet[material_index * 3];
+                template_tex0 = g_tex_draw_packets_l00[material_index * 3];
                 template_index = material_index * 3;
-                template_tex1 = g_gs_register_packet[template_index + 1];
-                template_mip = g_gs_register_packet[template_index + 2];
+                template_tex1 = g_tex_draw_packets_l00[template_index + 1];
+                template_mip = g_tex_draw_packets_l00[template_index + 2];
                 draw_bits = ((u64)draw_shift << 6) | 0x20;
                 template_draw_word = (template_tex1 & 0x1C) | draw_bits | ((u64)draw_high << 32);
                 template_clamp_word = (u64)material_base | ((u64)material_shift << 2) | ((u64)material_index << 24);
@@ -665,7 +651,7 @@ void level_do_nothing_stub_b(void)
 {
 }
 
-extern unsigned char g_tutorial_points[];
+extern LevelChunks g_level_chunks_l00;
 
 extern int vec_fast_helper_f(void *, void *, void *);
 
@@ -673,11 +659,11 @@ extern int vec_fast_helper_f(void *, void *, void *);
    index of the first entry the shared test accepts, zero when none does. */
 int level_find_first_accepted_entry(unsigned char *object)
 {
-    unsigned char *data = g_tutorial_points;
-    int i = *(int *)(data + 0xC) - 1;
+    LevelChunks *data = &g_level_chunks_l00;
+    int i = data->count - 1;
 
     if (i >= 0) {
-        unsigned char *table = data + 0x20;
+        unsigned char *table = (unsigned char *)data->plane_points[0];
         unsigned char *p = table + (i << 4);
         unsigned char *q = table + ((i << 4) + 0x20);
 
@@ -697,11 +683,11 @@ int level_find_first_accepted_entry(unsigned char *object)
 int load_queue_level_data_chunk(int index)
 {
     int next_index = index + 1;
-    int *context = g_tutorial_probe_context;
+    ScenePlaybackState *context = &g_scene_playback_state_l00;
     DiscTable *disc = &g_disc_table;
     int *chunk_offsets = disc->level_scenes[0].chunks;
-    int n = context[12] * 332;
-    int dest_buffer = context[28];
+    int n = context->selected * 332;
+    int dest_buffer = context->destination;
     int next_byte_offset = next_index * 4;
     int start_sector = *(int *)((char *)chunk_offsets + (n + index * 4));
     int end_sector = *(int *)((char *)chunk_offsets + (next_byte_offset + n));
@@ -716,8 +702,8 @@ int load_queue_level_data_chunk(int index)
     return 1;
 }
 
-extern int r1_func_L00_0024A798(int);
-extern struct { int a, b, c; char *p; } r1_D_L07_001842F0;
+extern int level_lookup_cache_entry(int);
+extern struct { int a, b, c; char *p; } level_map_menu_state;
 
 /* rac1-decomp src/overlays/l07_umbris/menu_cache_entry.c: func_L00_00308408 */
 /* Clears each set bit in a rectangle of a per-row bit grid, notifying for each. */
@@ -727,12 +713,12 @@ void level_clear_grid_bits_in_rect(int left, int top, int width, int height) {
         int block_row_base = (row >> 5) << 4;
         int column;
         for (column = left; column < left + width; column++) {
-            unsigned char *cell_byte = (unsigned char *)r1_D_L07_001842F0.p + (row << 6) + column / 8;
+            unsigned char *cell_byte = (unsigned char *)level_map_menu_state.p + (row << 6) + column / 8;
             if (*cell_byte != 0) {
                 int bit_mask = 1 << (column & 7);
                 if (*cell_byte & bit_mask) {
                     /* The notification is per block of 32 by 32 cells, 16 blocks to a row. */
-                    r1_func_L00_0024A798((column >> 5) + block_row_base);
+                    level_lookup_cache_entry((column >> 5) + block_row_base);
                     *cell_byte = *cell_byte & ~bit_mask;
                 }
             }
@@ -759,8 +745,8 @@ typedef struct {
     Ent e[8];
 } Cache;
 
-extern Cache g_format_root;
-extern int g_ring_animation_counter[] __attribute__((sda));
+extern Cache g_map_overlay_state_l00;
+extern int g_play_frame_count_l00[] __attribute__((sda));
 extern void decode_map_rle_row(unsigned char *, int, unsigned char *, short *);
 
 /* Looks for a key in a small cache of eight entries. If it is missing, it loads it over the oldest entry. Then it moves the entry to the front and returns 1 if it had to load it. */
@@ -770,25 +756,25 @@ int level_lookup_cache_entry(int key)
     int oldest;
     int i;
 
-    if (g_format_root.active == 0)
+    if (g_map_overlay_state_l00.active == 0)
         return 0;
     do {
         loaded = 0;
         oldest = 0;
         for (i = 0; i < 8; ++i) {
-            if (g_format_root.e[i].s.key == key)
+            if (g_map_overlay_state_l00.e[i].s.key == key)
                 break;
-            if (g_format_root.e[i].s.age < *(int *)((unsigned char *)&g_format_root + 0x34 + oldest * 16))
+            if (g_map_overlay_state_l00.e[i].s.age < *(int *)((unsigned char *)&g_map_overlay_state_l00 + 0x34 + oldest * 16))
                 oldest = i;
         }
         do {
             if (i == 8) {
-                Cache *cache = &g_format_root;
+                Cache *cache = &g_map_overlay_state_l00;
                 unsigned char **data_slots = &cache->e[0].s.data;
                 Ent *entry;
                 Ent *entries;
                 int entry_offset = oldest << 4;
-                decode_map_rle_row(*(unsigned char **)((char *)data_slots + entry_offset), key, g_format_root.base, cache->info);
+                decode_map_rle_row(*(unsigned char **)((char *)data_slots + entry_offset), key, g_map_overlay_state_l00.base, cache->info);
                 entries = cache->e;
                 entry = (Ent *)((char *)entries + entry_offset);
                 entry->s.key = key;
@@ -797,24 +783,24 @@ int level_lookup_cache_entry(int key)
             }
         } while (0);
         if (i != 0) {
-            Ent *front = g_format_root.e;
+            Ent *front = g_map_overlay_state_l00.e;
             Ent *hit = front + i;
             VecQuad saved_entry = hit->q;
             hit->q = front->q;
             front->q = saved_entry;
         }
     } while (0);
-    g_format_root.e[0].s.age = g_ring_animation_counter[0];
+    g_map_overlay_state_l00.e[0].s.age = g_play_frame_count_l00[0];
     return loaded;
 }
 
 /* rac1-decomp src/overlays/shared/menu_00249720.c: func_L00_0024B1B0 */
 /* stores a value into a table slot chosen by the current index */
 void level_store_value_in_table_slot(int value, int slot_index) {
-    int i = r1_D_0015EE84_m;
+    int i = g_current_map_index;
     if (i < 19) {
-        slot_index += r1_D_L00_001C47B8[i];
-        r1_D_L00_001792B8[slot_index] = value;
+        slot_index += level_point_starts[i];
+        level_point_mobys[slot_index] = value;
     }
 }
 
@@ -1459,8 +1445,8 @@ void level_count_active_records(void)
     int seen = 0;
 
     g_active_record_count = 0;
-    for (p = g_record_pool_start; p < g_record_pool_end; p += 256) {
-        if ((p[32] >= 254 && *(unsigned int *)(p + 0xA0) <= g_feltzin_mission_index) || seen) {
+    for (p = g_moby_pool_end_l05; p < g_moby_pool_last_l05; p += 256) {
+        if ((p[32] >= 254 && *(unsigned int *)(p + 0xA0) <= g_level_frame_count_l05) || seen) {
             g_active_record_count++;
             if (p[32] == 0xff)
                 seen = 1;
@@ -1489,12 +1475,12 @@ Slot08 *allocate_moby_animation_slot(Ctx *ctx, int index)
     unsigned char *p;
 
     for (i = 0; i < 6; i++) {
-        if (g_moby_animation_slots[i].f04 == 0) {
+        if (g_moby_animation_slots_l03[i].f04 == 0) {
             break;
         }
     }
     /* BUG: when all six are used this is the memory behind the last one. */
-    slot = &g_moby_animation_slots[i];
+    slot = &g_moby_animation_slots_l03[i];
     slot->f04 = 1;
     slot->f00 = index;
     slot->f10 = (int)(g_moby_animation_buffers + i * 5376);

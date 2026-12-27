@@ -19,7 +19,7 @@ extern int flag_set_first_pending(struct Moby *moby);
 #define H(p,o) (*(unsigned short *)((char *)(p)+(o)))
 typedef struct { char pad[10]; unsigned short offset; char pad2[4]; } PaletteRow;
 extern PadState g_pad_state;
-extern int g_museum_effect_mode __attribute__((sda));
+extern int g_current_game_mode_l30 __attribute__((sda));
 extern unsigned char g_vehicle_hit_timer_reset __attribute__((sda));
 extern float g_vehicle_damage_scale __attribute__((sda));
 extern float g_vehicle_max_health __attribute__((sda));
@@ -32,17 +32,16 @@ extern float g_vehicle_pitch_rate __attribute__((sda));
 extern float g_vehicle_throttle_decay __attribute__((sda));
 extern float g_vehicle_throttle_gain __attribute__((sda));
 extern float g_vehicle_hero_height_offset __attribute__((sda));
-extern float g_vehicle_turn_speed __attribute__((sda));
 extern int g_effect_texture_offset __attribute__((sda));
 extern int g_gauge_palette_loaded __attribute__((sda));
 extern int g_vehicle_animation_id __attribute__((sda));
 extern int g_vehicle_prev_animation_id __attribute__((sda));
 extern char *g_vehicle_joint_index __attribute__((sda));
 extern char *g_gauge_palette_ptr __attribute__((sda));
-extern char *g_class_palette_data;
+extern char *g_effect_texture_data_l30;
 extern void DrawMuseumStatusGauge(char *);
 extern unsigned short g_palette_row_table[][8];
-extern char g_palette_copy[], g_camera_l30_position[];
+extern char g_palette_copy[], g_camera_eye_l30[];
 extern void UpdateHoverVehicleMotion(char *,int), moby_mark_in_range(char *);
 extern void *memcpy(void *,const void *,unsigned int);
 typedef struct {
@@ -58,7 +57,7 @@ typedef struct {
 static __inline__ float initial_health(void)
 {
     float health;
-    if (g_museum_effect_mode)
+    if (g_current_game_mode_l30)
         health = 1.0f;
     health = g_vehicle_max_health;
     return health;
@@ -98,7 +97,7 @@ void MuseumVehicleUpdate(Moby *moby) {
     switch (moby->state) {
     case 0: {
         char *class_palette; int palette_loaded;
-        class_palette=g_class_palette_data+((PaletteRow *)((vars->classIndex+g_effect_texture_offset)*16+(char *)g_palette_row_table))->offset*16;
+        class_palette=g_effect_texture_data_l30+((PaletteRow *)((vars->classIndex+g_effect_texture_offset)*16+(char *)g_palette_row_table))->offset*16;
         g_gauge_palette_ptr=class_palette;palette_loaded=g_gauge_palette_loaded;
         vars->gauge_fill=255; vars->gauge_health=0;
         if (!palette_loaded) memcpy(g_palette_copy,class_palette,0x400);
@@ -113,8 +112,8 @@ void MuseumVehicleUpdate(Moby *moby) {
         if (g_hero.state.current==HERO_STATE_VISIBOMB || g_hero.state.current==HERO_STATE_HURT || g_hero.state.current==HERO_STATE_DYING || g_hero.state.current==HERO_STATE_STAND_STILL ||
             g_hero.state.control_mode==HERO_MODE_FALL || g_hero.state.control_mode==HERO_MODE_JUMP || g_hero.state.control_mode==HERO_MODE_LEDGE || g_hero.state.control_mode>=13 ||
             g_hero.state.control_mode==HERO_MODE_HURT || g_hero.state.control_mode==HERO_MODE_PUSHBACK || g_hero.state.control_mode==HERO_MODE_SLIDE || g_hero.state.control_mode==HERO_MODE_GLIDE || g_hero.state.current==HERO_STATE_APPROACH_TARGET_POSE ||
-            g_hero.health.hp<=0 || g_museum_effect_mode || !g_hero.grounded_frames) break;
-        if (g_hero.ground_moby && (g_hero.ground_moby->oclass==0x13E || g_hero.ground_moby->oclass==MOBY_CLASS_TELEPORTER)) break;
+            g_hero.health.hp<=0 || g_current_game_mode_l30 || !g_hero.grounded_frames) break;
+        if (g_hero.ground_moby && (g_hero.ground_moby->oclass==MOBY_CLASS_TELEPORTER_3 || g_hero.ground_moby->oclass==MOBY_CLASS_TELEPORTER)) break;
         if (moby_bounds_distance(moby,g_hero.moby)<g_vehicle_near_distance && g_hero.state.current!=HERO_STATE_RIDE) {
             int claimed=TryClaimNotice(7,0x2798,1)!=0;
             if (g_pad_state.pressed&PAD_TRIANGLE) activate=claimed;
@@ -169,5 +168,5 @@ void MuseumVehicleUpdate(Moby *moby) {
     if (moby->state==3) {moby_transform_joint_to_world(moby,(int)g_vehicle_joint_index,g_hero.motion.pos);{g_hero.motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(g_hero.motion.rot,moby->rot);
         gfx_add_draw_callback_third(DrawMuseumStatusGauge,moby);
     }
-    if (moby->in_view && fast_vec_dist(moby->position,g_camera_l30_position)<64.0f) {moby_update_ground_check(moby);moby->shadow_range=60;}
+    if (moby->in_view && fast_vec_dist(moby->position,g_camera_eye_l30)<64.0f) {moby_update_ground_check(moby);moby->shadow_range=60;}
 }

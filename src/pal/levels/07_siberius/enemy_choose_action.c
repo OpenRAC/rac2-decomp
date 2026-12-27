@@ -17,21 +17,6 @@ extern s32 g_boss_l07_joint_attack_timer_frames __attribute__((sda));
 extern s32 g_boss_l07_beam_attack_timer_frames __attribute__((sda));
 extern s32 g_boss_l07_bomb_attack_timer_frames __attribute__((sda));
 
-typedef struct {
-    u8 pad0[0x180];
-    s32 x180;
-    u8 pad184[0x41C - 0x184];
-    s32 x41C;
-    s32 x420;
-    u8 pad424[0x438 - 0x424];
-    s32 x438;
-    u8 pad43C[0x444 - 0x43C];
-    s32 x444;
-    s32 x448;
-    u8 pad44C[0x458 - 0x44C];
-    s32 x458;
-} Vars;
-
 /* Picks the enemy's next action from its current phase and a random roll, and sets up the timer and handlers for it. Returns the chosen action number (PAL: 50 Hz timings). */
 s32 enemy_choose_action_pal(Moby *moby) {
     s32 one = 1;

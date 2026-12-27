@@ -5,11 +5,11 @@
 
 #include "structs/moby.h"
 extern int g_last_explode_frame __attribute__((sda));
-extern int g_frame_l00_counter;
+extern int g_level_frame_count_l00;
 extern int g_explode_piece_counter;
 extern int ref_L00_0032A258_00 __attribute__((sda));
 extern void part_spawn_scaled_bolts_pal(void *,int,float);
-extern void *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
+extern Moby *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
 extern void STUB_printf(void *);
 extern char g_str_explode_debug[];
 
@@ -18,9 +18,9 @@ void part_explode_object_into_pieces_pal(Moby *object,float *range,float *scale,
 {
     float velocity[4], life, size;
     int first,count,i;
-    unsigned char *particle;
-    if(g_last_explode_frame != g_frame_l00_counter) {
-        g_last_explode_frame=g_frame_l00_counter;
+    Moby *particle;
+    if(g_last_explode_frame != g_level_frame_count_l00) {
+        g_last_explode_frame=g_level_frame_count_l00;
         g_explode_piece_counter=0;
     }
     ref_L00_0032A258_00=g_explode_piece_counter+1;
@@ -45,7 +45,7 @@ void part_explode_object_into_pieces_pal(Moby *object,float *range,float *scale,
         if((kinds>>i)&1)
             particle=cam_moby_create_pal(object,2,object->oclass,i,object->position,object->rot,velocity,alpha,size,life);
         else particle=cam_moby_create_pal(object,1,object->oclass,i,object->position,object->rot,velocity,alpha,size,life);
-        if(particle) { if(callback) *(void **)(particle+0x64)=callback; }
+        if(particle) { if(callback) particle->update=callback; }
         else STUB_printf(g_str_explode_debug);
     }
 }

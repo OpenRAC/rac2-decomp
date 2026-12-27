@@ -24,9 +24,9 @@ void moby_ground_snapped_update(Moby *object)
         moby_set_state(object, 5, -1);
         return;
     }
-    if ((void *)data->target) {
+    if (data->target) {
         qzero_nc(scratch);
-        coll_apply_push_to_object(object, (void *)data->target, data->push_position,
+        coll_apply_push_to_object(object, data->target, data->push_position,
                        scratch, object->position, scratch);
     }
     qcopy(start, object->position);
@@ -56,7 +56,7 @@ void moby_ground_snapped_update(Moby *object)
             } else if (!(void *)data->target && moby_get_ride(contact->target)) {
                 char *target = contact->target;
                 data->target = target;
-                moby_get_attachment_rotation_angles((char *)object, target, object->position,
+                moby_get_attachment_rotation_angles(object, target, object->position,
                                object->rot, data->push_position, scratch);
             }
         }
@@ -67,7 +67,7 @@ void moby_ground_snapped_update(Moby *object)
         data->gravity = 0;
     } else {
         object->command = 1;
-        if ((void *)data->target)
+        if (data->target)
             data->push_position[2] -= data->gravity;
         else
             object->position[2] -= data->gravity;

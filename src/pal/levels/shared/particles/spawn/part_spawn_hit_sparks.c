@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -10,8 +11,8 @@
 /* part_l00_spawn_hit_sparks_pal, the PAL copy of part_l00_spawn_hit_sparks: the same C, where the particle life 60 becomes 50,
  * 1/60 becomes 0.02 and the last argument of both particle calls gains * 1.44f. */
 
-extern char g_camera_l00_position[];
-extern int g_hero_locked_flag MACRO_ADDR;
+extern CameraSystem g_camera_l00;
+extern int g_spherical_world_l00 MACRO_ADDR;
 extern float g_hit_l00_sparks_size_min __attribute__((sda)), g_hit_l00_sparks_size_max __attribute__((sda));
 extern float g_hit_l00_sparks_speed_min __attribute__((sda)), g_hit_l00_sparks_speed_max __attribute__((sda));
 extern float g_hit_l00_sparks_velocity_z_min __attribute__((sda)), g_hit_l00_sparks_velocity_z_max __attribute__((sda)), g_hit_l00_sparks_gravity __attribute__((sda));
@@ -30,8 +31,8 @@ void part_l00_spawn_hit_sparks_pal(float *origin, int count, int mode)
     unsigned int color;
     Particle *particle;
 
-    FastVecSub(difference, g_camera_l00_position, origin);
-    if (g_hero_locked_flag == 0) {
+    FastVecSub(difference, g_camera_l00.pos, origin);
+    if (g_spherical_world_l00 == 0) {
         difference[2] = 0.0f;
         axis[0] = 0.0f;
         axis[1] = 0.0f;
@@ -58,7 +59,7 @@ void part_l00_spawn_hit_sparks_pal(float *origin, int count, int mode)
         origin[0] += math_random_signed_float_range(0.0f, 0.15f);
         origin[1] += math_random_signed_float_range(0.0f, 0.15f);
         origin[2] += math_random_signed_float_range(0.0f, 0.15f);
-        if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level)
+        if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level)
             color = mode ? 0x802080 : 0x802020;
         else
             color = 0x202080;

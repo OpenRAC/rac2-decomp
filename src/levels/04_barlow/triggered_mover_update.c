@@ -8,7 +8,7 @@
 #include "game/math.h"
 
 typedef struct { char data[256]; } L04MoverTrigger;
-extern L04MoverTrigger *g_moby_l04_pool[] __attribute__((sda));
+extern L04MoverTrigger *g_moby_pool_start_l04[] __attribute__((sda));
 /* Moves the object to a target point when triggered, plays a sound while it moves, then moves it back to where it started. */
 void triggered_l04_mover_update(Moby *moby)
 {
@@ -16,7 +16,7 @@ void triggered_l04_mover_update(Moby *moby)
     TriggeredMoverVars *vars = moby->pvars;
     switch ((unsigned char)(s8)moby->state) {
     case 0:
-        vars->target = (char *)&g_moby_l04_pool[0][vars->first_target];
+        vars->target = (char *)&g_moby_pool_start_l04[0][vars->first_target];
         moby->state = 1;
         qcopy(vars->start_position,moby->position);
         vars->last_goal=340.57f;
@@ -27,7 +27,7 @@ void triggered_l04_mover_update(Moby *moby)
     case 1:
         if (flag_is_third_pending_set(vars->target) && fast_dec_word_timer((char *)vars+8)) {
             moby->state=3;
-            vars->target=(char *)&g_moby_l04_pool[0][vars->second_target];
+            vars->target=(char *)&g_moby_pool_start_l04[0][vars->second_target];
         }
         break;
     case 3: {

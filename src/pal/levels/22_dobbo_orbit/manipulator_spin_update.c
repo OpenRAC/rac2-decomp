@@ -8,10 +8,6 @@
 #include "pvars/flying_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern s32 g_trigger_event_list_head __attribute__((sda));
-extern u8 g_unused_level_byte __attribute__((sda));
-extern s32 g_trigger_event_flag __attribute__((sda));
-extern s32 g_unused_l22_level_word __attribute__((sda));
 extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
 extern f32 g_space_ship_param_y __attribute__((sda));
 
@@ -29,7 +25,6 @@ void l22_manipulator_spin_update_pal(s32 moby_arg) {
     build_axis_rotation_quaternion((s32)vars + 0x220, 2, vars->rotor_angle);
     vars->rotor_angle = fast_subtract_rotations(vars->rotor_angle, 0.49916422f);
 }
-
 
 /* Fires two trail effects from the ship's joints 2 and 3 toward a target point. */
 void ship_fire_trail_effects_pal(u8 *ship, f32 *target_pos, f32 scale_arg) {
@@ -52,7 +47,6 @@ void ship_fire_trail_effects_pal(u8 *ship, f32 *target_pos, f32 scale_arg) {
     vec_scale_to_length(dir, dir, 0.8000001f);
     part_spawn_trail_effect_pal(joint_pos, dir, &scale);
 }
-
 
 /* Steers a moby toward a target point, optionally keeping the step inside the arena. */
 void moby_steer_toward_point_pal(s32 moby, s32 target, s32 push_out, f32 speed_arg) {

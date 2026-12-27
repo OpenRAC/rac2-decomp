@@ -1,6 +1,7 @@
 /* UpdateTodanoRotatingLift_pal, the PAL copy of UpdateTodanoRotatingLift: the same C, where template us2 UpdateTodanoRotatingLift_us2; rename hero_set_move_state_by_speed becomes hero_set_move_state_by_speed_pal; lit 0.0028000001f becomes 0.6f; lit 0.5f becomes 0.6f; lit 0.6f becomes 0.0028000001f. */
 
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_units.h"
 #include "structs/pad.h"
 #include "structs/voice.h"
@@ -24,7 +25,7 @@ typedef struct {
     f32 targetAngle;
     s32 timer;
 } LiftVars;
-extern u8 *g_path_waypoint_table MACRO_ADDR;
+extern Cuboid *g_cuboids_l12 MACRO_ADDR;
 extern void hero_set_move_state_by_speed_pal(void);
 extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
 
@@ -48,11 +49,11 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
         break;
     case 2:
         vars->targetHeight = vars->destination ?
-            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38) : vars->origin[2];
+            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38) : vars->origin[2];
         vars->targetAngle = vars->destination ?
-            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x78),
+            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x78),
                           DEG(270)) : vars->origin[3];
-        node_height = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38);
+        node_height = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38);
         if (g_hero.ground_moby == self && g_hero.grounded_frames) {
             TryClaimNotice(8, 0x12EC, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
@@ -89,9 +90,9 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
             vars->speed = 0;
         }
         vars->targetHeight = vars->destination ?
-            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x38) : vars->origin[2];
+            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38) : vars->origin[2];
         vars->targetAngle = vars->destination ?
-            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_path_waypoint_table)) + 0x78),
+            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x78),
                           DEG(270)) : vars->origin[3];
         target = vars->targetHeight;
         max_speed = PAL_ACCEL(PER_SEC_SQ(14));

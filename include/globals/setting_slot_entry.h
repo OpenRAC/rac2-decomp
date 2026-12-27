@@ -2,7 +2,7 @@
 #define GLOBALS_SETTING_SLOT_ENTRY_H
 #include "common.h"
 
-/* One entry of g_setting_slot_table: SettingSlot[30] active. */
+/* One entry of g_health_drain_slots_l00: SettingSlot[30] active. */
 typedef struct SettingSlotEntry {
     /* 0x000 */ u8 pad_000[0x18];
     /* 0x018 */ s32 active;

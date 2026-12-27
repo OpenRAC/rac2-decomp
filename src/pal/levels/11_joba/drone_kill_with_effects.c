@@ -11,7 +11,6 @@ extern void func_PAL_002A0F68(char *);
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void func_PAL_002A0F68(char *);
-extern void drone_kill_with_effects(char *);
 extern void part_spawn_masked_debris_pal(char *self, int mask, float *arg2, unsigned char arg3,
                            float f0, float f1, float f2, float f3);
 

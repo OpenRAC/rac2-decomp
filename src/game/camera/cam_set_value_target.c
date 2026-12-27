@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 
 /* SPDX-License-Identifier: MIT
@@ -25,7 +26,7 @@
  * SOFTWARE.
  */
 
-extern s8 g_active_camera[];
+extern CameraSystem g_camera;
 
 /* Sets a camera value: snaps it to the target, or eases to it over a number of frames. */
 void cam_set_value_target(s32 frames, s32 mode, f32 target, f32 extra1, f32 extra2, f32 extra3) {
@@ -33,39 +34,39 @@ void cam_set_value_target(s32 frames, s32 mode, f32 target, f32 extra1, f32 extr
 
     switch (mode) {
     case 0: {
-        s8 *camera = g_active_camera;
-        (*(s8 *)((char *)camera + 0x3E9)) = 1;
-        (*(f32 *)((char *)camera + 0x3D4)) = target;
-        (*(s8 *)((char *)camera + 0x3E8)) = 0;
+        CameraSystem *camera = &g_camera;
+        ((s8)camera->active) = 1;
+        (camera->unk_3D4) = target;
+        ((s8)camera->mode) = 0;
         return;
     }
     case 1:
     case 2:
         if (frames == 0) {
-            s8 *camera = g_active_camera;
-            (*(f32 *)((char *)camera + 0x3D4)) = target;
-            (*(s8 *)((char *)camera + 0x3E8)) = 0;
+            CameraSystem *camera = &g_camera;
+            (camera->unk_3D4) = target;
+            ((s8)camera->mode) = 0;
         } else {
-            s8 *camera = g_active_camera;
-            (*(s16 *)((char *)camera + 0x3EA)) = frames;
+            CameraSystem *camera = &g_camera;
+            (camera->unk_3EA) = frames;
             step_per_frame = 1.0f / IntToFloat(frames);
-            (*(s8 *)((char *)camera + 0x3E8)) = mode;
-            (*(f32 *)((char *)camera + 0x3F0)) = (*(f32 *)((char *)camera + 0x3D8));
-            (*(f32 *)((char *)camera + 0x3EC)) = step_per_frame;
+            ((s8)camera->mode) = mode;
+            (camera->unk_3F0) = (camera->unk_3D8);
+            (camera->unk_3EC) = step_per_frame;
         }
         {
-            s8 *camera = g_active_camera;
-            (*(s8 *)((char *)camera + 0x3E9)) = 1;
+            CameraSystem *camera = &g_camera;
+            ((s8)camera->active) = 1;
         }
         break;
     case 3: {
-        s8 *camera = g_active_camera;
-        (*(s8 *)((char *)camera + 0x3E8)) = mode;
-        (*(f32 *)((char *)camera + 0x3D4)) = target;
-        (*(s8 *)((char *)camera + 0x3E9)) = 1;
-        (*(f32 *)((char *)camera + 0x3DC)) = extra1;
-        (*(f32 *)((char *)camera + 0x3E0)) = extra2;
-        (*(f32 *)((char *)camera + 0x3E4)) = extra3;
+        CameraSystem *camera = &g_camera;
+        ((s8)camera->mode) = mode;
+        (camera->unk_3D4) = target;
+        ((s8)camera->active) = 1;
+        (camera->unk_3DC) = extra1;
+        (camera->unk_3E0) = extra2;
+        (*(f32 *)&camera->unk_3E4) = extra3;
         break;
     }
     }

@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pvars/rise_slam.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
 
-extern u8 g_particle_effect_template[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l19 MACRO_ADDR;
 extern void moby_pick_random_point_around(void *, void *);
 
 /* Makes puffs of dust around the object as its dust counter fills up. */
@@ -18,7 +19,7 @@ void part_spawn_dust_puffs(Moby *moby)
 
     while (vars->burst_amount > 1.0f) {
         vars->burst_amount -= 1.0f;
-        qcopy(vel, g_particle_effect_template);
+        qcopy(vel, &g_zero_vector_l19);
         moby_pick_random_point_around(moby, pos);
         if (moby->state == 3 && math_random_int_range(0, 1))
             pos[2] = vars->effect_z;

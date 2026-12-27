@@ -19,29 +19,18 @@ extern void hud_init_pal(void *, void *, void *);
 extern void *icon_get_frame(void *);
 extern void text_panel_init_pal(void *, void *);
 
-typedef struct {
-    char records[0x798];
-    void *f798;
-    char pad79C[4];
-    char f7A0[0x15b0];
-    char f1D30[0x3C];
-    char f1D6C[0x250];
-    char f1FBC[0x250];
-    int f220C;
-    int f2210;
-} RecordSet;
 
 /* Sets up the records screen: the row_ptr row texts, the ammo and bolt HUD, and the other panels (PAL layout). */
 void hud_parts_init_pal(UiHudParts *screen, UiState *font_data, UiPool *context)
 {
-    RecordSet *set = screen;
+    UiHudParts *set = screen;
     char *row_ptr = (char *)0x8710;
-    char *end = set->records + 0x750;
+    char *end = (char *)&set->extra_bar.base.position;
     void *color;
 
-    set->f220C = image_table_find((int)g_ui + (int)row_ptr, 0x57);
-    set->f2210 = image_table_find((int)g_ui + (int)row_ptr, 0x58);
-    row_ptr = set->records;
+    set->corner_image = image_table_find((int)g_ui + (int)row_ptr, 0x57);
+    set->edge_image = image_table_find((int)g_ui + (int)row_ptr, 0x58);
+    row_ptr = (char *)set;
     do {
         bar_init(row_ptr, 0x20, 1, g_records_widget_data_a, context);
         bar_set_height(row_ptr, 5);
@@ -53,8 +42,8 @@ void hud_parts_init_pal(UiHudParts *screen, UiState *font_data, UiPool *context)
         bar_set_unk_38(row_ptr, 1);
         row_ptr += 0x48;
     } while (row_ptr < end);
-    row_ptr = set->f1D30;
-    hud_init_pal(set->f7A0, font_data, context);
+    row_ptr = (char *)&set->icon.base.position;
+    hud_init_pal(&set->hud.ammo_panel.base.position, font_data, context);
     icon_init(row_ptr, g_records_widget_data_b, context);
     color = widget_get_colors(row_ptr);
     *(float *)color = 2155905152.0f;
@@ -62,7 +51,7 @@ void hud_parts_init_pal(UiHudParts *screen, UiState *font_data, UiPool *context)
     *(float *)color = 60008.0f;
     color = icon_get_frame(row_ptr);
     *(int *)((char *)color + 4) = 0;
-    set->f798 = context;
-    text_panel_init_pal(set->f1D6C, context);
-    text_panel_init_pal(set->f1FBC, context);
+    set->pool = context;
+    text_panel_init_pal(&set->help_box.position, context);
+    text_panel_init_pal(&set->message_box.position, context);
 }

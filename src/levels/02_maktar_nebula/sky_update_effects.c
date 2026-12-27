@@ -43,8 +43,8 @@ typedef struct {
     SkyEffect *effects;
 } SkyEffectData;
 
-extern SkyEffectData *g_sky_effect_data[] __attribute__((sda));
-extern float g_sky_effect_matrix[] MACRO_ADDR;
+extern SkyEffectData *g_sky_data_l02[] __attribute__((sda));
+extern float g_view_matrix_l02[] MACRO_ADDR;
 
 extern void gfx_draw_sky_effects(void);
 
@@ -68,20 +68,20 @@ void sky_update_effects(void)
     SkyAngles *orbit;
     short *angles;
 
-    g_sky_effect_data[0]->relocation_state = 0;
-    set_identity_matrix(g_sky_effect_matrix);
+    g_sky_data_l02[0]->relocation_state = 0;
+    set_identity_matrix(g_view_matrix_l02);
     cam_update_view_rotation(0);
     gfx_process_view_entry(0);
     cam_update_view_rotation(1);
     gfx_process_view_entry(1);
-    if (g_sky_effect_data[0]->effect_count == 0) {
-        g_sky_effect_data[0]->effect_count = 0x100;
+    if (g_sky_data_l02[0]->effect_count == 0) {
+        g_sky_data_l02[0]->effect_count = 0x100;
         i = 0;
         do {
             radius = 50.0f;
             effect_flags = 0x48;
             base_color = 0x30505050;
-            effect = &g_sky_effect_data[0]->effects[i];
+            effect = &g_sky_data_l02[0]->effects[i];
             if (i >= 0xF6) {
                 effect->randomize_color = 0;
                 angles = &effect->state.angles.azimuth;
@@ -119,10 +119,10 @@ void sky_update_effects(void)
                 else
                     effect->state.base_color = (alpha_delta + ((color_delta << 8) + base_color)) | color_delta;
             }
-        } while (++i < g_sky_effect_data[0]->effect_count);
+        } while (++i < g_sky_data_l02[0]->effect_count);
     }
-    for (effect_index = 0; effect_index < g_sky_effect_data[0]->effect_count; effect_index++) {
-        effect = &g_sky_effect_data[0]->effects[effect_index];
+    for (effect_index = 0; effect_index < g_sky_data_l02[0]->effect_count; effect_index++) {
+        effect = &g_sky_data_l02[0]->effects[effect_index];
         if (effect->randomize_color == 0) {
             orbit = &effect->state.angles;
             angles = &effect->state.angles.azimuth;
@@ -139,7 +139,7 @@ void sky_update_effects(void)
             trig_product = trig_product * 50.0f;
             effect->position_y = trig_product;
             effect->position_z = math_fabs(FastCos(elevation)) * 50.0f;
-            if ((u32)(orbit->azimuth & 0x3F) < 8U)
+            if ((u32)(orbit->azimuth & 0x3F) < 8)
                 effect->color = 0x702020F0;
             else
                 effect->color = 0x202020F0;

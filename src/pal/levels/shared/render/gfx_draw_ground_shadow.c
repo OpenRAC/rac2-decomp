@@ -40,10 +40,10 @@ void gfx_draw_ground_shadow_pal(Moby *object)
             return;
     }
     packet.tex0 = GetEffectTextureDescriptor(0);
-    packet.tex1 = 0xFF9000000260ULL;
-    packet.alpha = 0x8000000044ULL;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_MIX | GS_BLEND_FIXED(128);
     packet.clamp = GS_CLAMP_REPEAT;
-    FastMemCopy(((char *)packet.uv[0]), g_ground_shadow_header, 32);
+    FastMemCopy((packet.uv[0]), g_ground_shadow_header, 32);
     FastVecScale(pos, object, 0.0009765625f);
     height = object->position[2] + 0.1f;
     if (g_current_game_mode == GAME_MODE_SPACE || g_current_game_mode == GAME_MODE_PLAY)

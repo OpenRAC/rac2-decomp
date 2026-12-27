@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -36,20 +38,18 @@ typedef struct {
 } Rocket;
 extern int coll_process_hit(void *, float, int, char *, int);
 extern void DeleteMoby(void *);
-extern char *moby_get_target_info(void *);
+extern TargetInfo *moby_get_target_info(void *);
 extern int moby_is_in_special_class_range(void *);
-extern char *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, void *);
+extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, void *);
 extern void moby_init_child_from_parent(void *, void *, int);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
 extern void moby_trail_start(void *, void *);
 extern void moby_trail_add_copy(void *, int, int, float);
-extern int g_hero_locked_flag MACRO_ADDR;
-extern int g_active_tether_object MACRO_ADDR;
+extern int g_spherical_world_l00 MACRO_ADDR;
+extern int g_turret_target_moby_l00 MACRO_ADDR;
 extern unsigned int g_guided_rocket_slot MACRO_ADDR;
-extern CameraSystem g_camera_l00_state;
-extern char g_cam_follow_matrix[];
-extern CollisionHit g_collision_result;
-#define VIEW (((CameraSystem *)&g_camera_l00_state)->rot)
+extern CameraSystem g_camera_l00;
+extern CollisionHit g_collision_hit_l00;
 /* Creates a guided rocket (class 2170) for the owner, places it at the muzzle, aims it and picks a target if there is one. Returns the new rocket, or 0 if it could not be set up. */
 char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int slot_id, char *fallback_target, int from_hero)
 {
@@ -58,12 +58,12 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
     float direction[4], offset[4], along_view[4];
     int found;
     Moby *rocket;
-    char *target_vars;
+    TargetInfo *target_vars;
     Rocket *vars;
     float launch_speed, fraction;
     char *slot_data;
     int *slot_offsets, *used_flags;
-    rocket = CreateMoby(0x87A /* moby class 2170 */);
+    rocket = CreateMoby(MOBY_CLASS_GUIDED_ROCKET);
     if (rocket) {
     vars = rocket->pvars;
     vars->life = 0x12C;
@@ -86,7 +86,7 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
     vars->from_hero = from_hero;
     moby_init_child_from_parent(rocket, owner, -1);
     ((u8 *)rocket)[0x30] = 0xFF;
-    if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level)
+    if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level)
         rocket->glow_color = 0xFFFF0A0A;
     else
         rocket->glow_color = 0xFF0A0AFF;
@@ -106,19 +106,19 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
     } else
         qcopy(rocket->position, position);
     vec_clear_128(vars);
-    launch_speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * PER_SEC(1);
+    launch_speed = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->shot_speed * PER_SEC(1);
     if (aim_from_view) {
-        g_hero.aim_yaw = VIEW[2];
-        g_hero.aim_pitch = FastAddRotations(-VIEW[1], DEG(7));
+        g_hero.aim_yaw = g_camera_l00.rot[2];
+        g_hero.aim_pitch = FastAddRotations(-g_camera_l00.rot[1], DEG(7));
         vec_build_spherical_offset(vars, launch_speed, g_hero.aim_yaw, g_hero.aim_pitch);
     } else
         cam_offset_point_by_side_direction(vars, vars, launch_speed);
     vec_clear_128(a);
     euler_rotation_basis(b, a);
     if (aim_from_view) {
-        a[0] = VIEW[0];
-        a[1] = VIEW[1];
-        a[2] = VIEW[2];
+        a[0] = g_camera_l00.rot[0];
+        a[1] = g_camera_l00.rot[1];
+        a[2] = g_camera_l00.rot[2];
         euler_rotation_basis(f, a);
         multiply_matrix3x3(b, f, b);
     } else
@@ -130,14 +130,14 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
     rocket->flags |= MOBY_OWN_MATRIX;
     vars->scale = 1.0f;
     if (coll_process_hit(rocket->position, 1.0f, 1, g_hero.moby, 0) != 0
-        && ((g_collision_result.moby != 0 && ((Moby *)g_collision_result.moby)->pclass != 0
-             && ((Moby *)g_collision_result.moby)->pclass->type == 5)
-            || moby_is_in_special_class_range(g_collision_result.moby) != 0)) {
-        vars->target = g_collision_result.moby;
+        && ((g_collision_hit_l00.moby != 0 && ((Moby *)g_collision_hit_l00.moby)->pclass != 0
+             && ((Moby *)g_collision_hit_l00.moby)->pclass->type == 5)
+            || moby_is_in_special_class_range(g_collision_hit_l00.moby) != 0)) {
+        vars->target = g_collision_hit_l00.moby;
         target_vars = moby_get_target_info(vars->target);
         if (target_vars) {
             gravity_get_up_direction(rocket->position, direction, 1);
-            FastVecScale(offset, direction, *(float *)(target_vars + 0x10));
+            FastVecScale(offset, direction, target_vars->aim_height);
             FastVecAdd(rocket->position, vars->target + 0x10, offset);
         }
     } else if (from_hero == 0) {
@@ -157,13 +157,13 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
         vars->steer_to_aim = 0;
     } else {
         if (aim_from_view) {
-            FastVecScale(vars->aim_point, g_cam_follow_matrix, 64.0f);
-            FastVecAdd(vars->aim_point, vars->aim_point, g_cam_follow_matrix - 0x230);
+            FastVecScale(vars->aim_point, g_camera_l00.matrix[0], 64.0f);
+            FastVecAdd(vars->aim_point, vars->aim_point, g_camera_l00.pos);
         } else {
             FastVecScale(direction, g_hero.moby->rot_rows, 64.0f);
             FastVecAdd(vars->aim_point, rocket->position, direction);
         }
-        if (g_hero_locked_flag != 0)
+        if (g_spherical_world_l00 != 0)
             vars->steer_to_aim = 0;
         else {
             if ((g_hero.item_mode == 0 && g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON && g_hero.state.current != HERO_STATE_LOOK)
@@ -192,7 +192,7 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
         vars->history_count = 0;
         slot_data += slot_offsets[0];
         moby_trail_start(rocket, slot_data + vars->trail_slot * 0x150);
-        if (g_active_tether_object != 0)
+        if (g_turret_target_moby_l00 != 0)
             moby_trail_add_copy(vars->trail_slot * 0x150 + slot_data, 0x30, 1, 0.0f);
         else {
             moby_trail_add_copy(vars->trail_slot * 0x150 + slot_data, 0x30, 2, 0.0f);
@@ -204,7 +204,7 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
     vec_rotate_by_quaternion(rocket->rot_rows[2], rocket->rot_rows[2], direction);
     vars->effect_slot = part_alloc_effect_slot(rocket, 0, 1.0f, 1.0f, 1.0f);
     qcopy(vars->start_position, rocket->position);
-    if (g_hero_locked_flag != 0) {
+    if (g_spherical_world_l00 != 0) {
         gravity_get_up_direction(rocket->position, offset, 1);
         fraction = FastVecDot(offset, vars);
         FastVecScale(along_view, offset, fraction);

@@ -8,20 +8,14 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
-extern s32 func_002F3220(char *, float);
-extern s32 func_003D77F8(char *);
-extern s32 moby_is_state_two_no_children(char *);
-extern s32 arena_start_announcer_message(char *, s32);
-extern int g_frame_l02_counter __attribute__((sda));
+extern int g_level_frame_count_l02 __attribute__((sda));
 extern float g_sway_angle_range[2] __attribute__((sda));
 extern char *g_sway_piece_table __attribute__((sda));
 extern void mat_multiply_rotation(char *, char *, float *);
-extern s32 arena_register_spawned_enemy(char *, char *);
-extern s32 g_group_max_index[] __attribute__((sda));
-extern s32 g_group_max_index[] __attribute__((sda));
-extern s16 moby_get_vars_counter(char *);
+extern s32 g_moby_group_count_l02[] __attribute__((sda));
+extern s32 g_moby_group_count_l02[] __attribute__((sda));
 
-/* Runs sway_update_piece_mask first when bit 0 of g_frame_l02_counter is set. The angle at +0x88 is stepped
+/* Runs sway_update_piece_mask first when bit 0 of g_level_frame_count_l02 is set. The angle at +0x88 is stepped
    (ApproachValue, 0.05 degree) towards the target at +0x8C when fast_dec_word_timer reports the timer at
    +0x90 idle or just run out, and towards zero while it is still counting down. When the target lies
    between zero and the angle, the timer gets a random 30..90 and the target a random size with the
@@ -36,7 +30,7 @@ void sway_update_pieces_pal(Moby *moby) {
     s32 i;
     s16 *piece_index_ptr;
 
-    if (g_frame_l02_counter & 1)
+    if (g_level_frame_count_l02 & 1)
         sway_update_piece_mask(moby);
     if (fast_dec_word_timer(&state->timer) != 0) {
         ApproachValue(&state->turn, state->turn_limit, PAL_ACCEL(DEG_PER_SEC(3)));

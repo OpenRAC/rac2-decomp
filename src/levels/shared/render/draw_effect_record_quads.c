@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,9 +20,9 @@ extern float g_beam_quad_angle_rate __attribute__((sda));
 extern int g_beam_quad_color_start __attribute__((sda));
 extern int g_beam_quad_color_end __attribute__((sda));
 extern float g_beam_quad_growth_limit __attribute__((sda));
-extern float g_camera_l00_position[];
-extern int g_hero_locked_flag[] MACRO_ADDR;
-extern float g_default_vector[] MACRO_ADDR;
+extern CameraSystem g_camera_l00;
+extern int g_spherical_world_l00[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern short g_beam_quad_shape_table[][4][2] SDATA(D_L00_001AF6D8);
 extern short g_beam_quad_uv_table[][4][2] MACRO_ADDR;
 extern float g_quad_beam_directions[][4];
@@ -78,9 +79,9 @@ void DrawEffectRecordQuads(Moby *object)
                 growth = g_beam_quad_growth_limit - distance;
                 radius = distance + growth * age;
                 qcopy(position, record);
-                FastVecSub(forward, g_camera_l00_position, position);
+                FastVecSub(forward, g_camera_l00.pos, position);
                 vec_scale_to_length(forward, forward, 1.0f);
-                if (g_hero_locked_flag[0])
+                if (g_spherical_world_l00[0])
                     gravity_get_up_direction(position, normal, 1);
                 FastVecCross(right, forward, normal);
                 vec_scale_to_length(right, right, 1.0f);
@@ -101,7 +102,7 @@ void DrawEffectRecordQuads(Moby *object)
                             if (*weight != 0.0f)
                                 vec_scale_to_length(scaled, g_quad_beam_directions[index], *weight);
                             else
-                                qcopy(scaled, g_default_vector);
+                                qcopy(scaled, &g_zero_vector_l00);
                             FastVecAdd(local, g_quad_beam_directions[index], scaled);
                             rotated[0] = local[0];
                             rotated[3] = 1.0f;

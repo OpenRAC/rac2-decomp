@@ -8,13 +8,6 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern int g_beam_slot_angle_x[] MACRO_ADDR;
-extern int g_beam_slot_angle_y[] MACRO_ADDR;
-extern int g_beam_slot_angle_z[] MACRO_ADDR;
-extern int g_beam_slot_light_handle[] MACRO_ADDR;
-extern int g_beam_slot_light_handle_alt[] MACRO_ADDR;
-extern int g_beam_slot_third_value[] MACRO_ADDR;
-extern int g_beam_slot_flag[] MACRO_ADDR;
 extern void scale_vector_xyz_in_place(void *, void *, float);
 extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern char g_beam_strip_buffers[][0x60];
@@ -22,9 +15,6 @@ extern int g_beam_slot_state_2[16] MACRO_ADDR;
 extern unsigned char *g_sound_slot_ptrs[16][2];
 extern void DrawDobboPairedGlowQuads(void *, int, int);
 extern void DrawBeamLinkStrip_pal(int, int, void *, int, int, int, int, int);
-extern void DrawBeamLinks(char *);
-extern VecQuad g_sound_slot_matrices[][4];
-extern VecQuad g_sound_slot_positions[];
 
 /* Draws every active beam link whose bounding sphere is visible: a large and a small textured
    quad per link, with a per-link scroll offset that advances while level_is_resident_flag_clear() is true. */

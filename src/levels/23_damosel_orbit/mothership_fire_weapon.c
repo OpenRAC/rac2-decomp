@@ -53,7 +53,7 @@ int mothership_fire_weapon(Moby *moby, char *target_pos) {
         if ((moby->state_time & 3) != 2)
             return 1;
         do {
-            vec_scale_to_length((char *)vec, g_mothership_aim_direction, state->aim_speed * PER_SEC(1));
+            vec_scale_to_length(vec, g_mothership_aim_direction, state->aim_speed * PER_SEC(1));
             tmp = state->damage * 1.5f;
             directed_shot_create(g_mothership_shot_origin, (char *)vec, &tmp);
         } while (0);
@@ -67,8 +67,8 @@ int mothership_fire_weapon(Moby *moby, char *target_pos) {
         int m = state->blink_level_336;
         if ((moby->state_time & ((1 << (9 - m)) - 1)) != ((1 << (9 - m)) - 1))
             return 1;
-        FastVecSub((char *)vec, target_pos, g_mothership_shot_origin);
-        vec_scale_to_length((char *)vec, (char *)vec, state->push_speed * PER_SEC(1));
+        FastVecSub(vec, target_pos, g_mothership_shot_origin);
+        vec_scale_to_length(vec, vec, state->push_speed * PER_SEC(1));
         flying_shot_create_child(moby, (char *)vec, g_mothership_shot_origin, 0, state->shot_damage);
         SpawnExplosion(g_mothership_shot_origin, 0.5f, 0, 2, 3, 2, 2, 0xA, 0, 1, 1, 0, 0, 20.0f);
         snd_start_in_slot(0x1A, 0, 0);
@@ -76,8 +76,8 @@ int mothership_fire_weapon(Moby *moby, char *target_pos) {
         int m = state->blink_level_334;
         if ((moby->state_time & ((1 << (9 - m)) - 1)) != ((1 << (9 - m)) - 1))
             return 1;
-        FastVecSub((char *)vec, target_pos, g_mothership_aim_direction);
-        vec_scale_to_length((char *)vec, (char *)vec, state->aim_speed * PER_SEC(1));
+        FastVecSub(vec, target_pos, g_mothership_aim_direction);
+        vec_scale_to_length(vec, vec, state->aim_speed * PER_SEC(1));
         directed_shot_create(g_mothership_shot_origin, (char *)vec, &state->damage);
         snd_start_in_slot(0x21, 0, 0);
     }

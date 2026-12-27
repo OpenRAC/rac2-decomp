@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -9,7 +10,7 @@
 #include "pvars/yeedil_boss.h"
 
 extern int g_yeedil_no_minions_flag __attribute__((sda));
-extern char *g_path_point_tables[];
+extern LevelPath *g_paths_l20[];
 extern int group_count_live_members(int);
 extern float level_interpolate_by_counter(int, int, float, float);
 extern u8 *trooper_spawn_from_free_slot_pal(void *, int, const float *);
@@ -21,7 +22,7 @@ void yeedil_boss_spawn_minions_edge_pal(Moby *object)
      * including the fourth lane even though this controller edits only XYZ. */
     float point[4] __attribute__((aligned(16)));
     YeedilBossVars *state = object->pvars;
-    char *polygon;
+    LevelPath *polygon;
     float rate, interval;
     int requested, attempts, spawned;
     int sides;
@@ -43,7 +44,7 @@ void yeedil_boss_spawn_minions_edge_pal(Moby *object)
     state->timer_1848 = FloatToInt((float)(int)(interval * 50.0f)) + 1000;
     if (state->stage == 2)
         requested = 6;
-    polygon = g_path_point_tables[state->area_path];
+    polygon = g_paths_l20[state->area_path];
     for (; attempts < 30 && spawned < requested; ++attempts) {
         float height = 1.0f;
         float blend;
@@ -51,9 +52,9 @@ void yeedil_boss_spawn_minions_edge_pal(Moby *object)
         first = math_random_int_below(6);
         next = (first + 1) % sides;
         blend = math_random_float_range(0.2f, 0.8f);
-        lerp_vector(point, polygon + (first * 16 + 16),
-                     polygon + (next * 16 + 16), blend);
-        point[2] = coll_probe_ground_height_below((char *)point, 0, 0.5f) + height;
+        lerp_vector(point, &polygon->points[first],
+                     (char *)&polygon->points[next], blend);
+        point[2] = coll_probe_ground_height_below(point, 0, 0.5f) + height;
         if (coll_test_point(point, 0, 0, 0.9f) == 0) {
             point[2] -= height;
             if (trooper_spawn_from_free_slot_pal(object, state->group_23C, point) == 0)

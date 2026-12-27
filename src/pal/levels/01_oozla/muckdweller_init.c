@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -14,7 +15,7 @@
 /* Tilting lift: initializes its height range, moves while the hero rides it,
  * and tilts toward the hero's offset projected on the object's axes. */
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern u8 *g_path_l01_table[] NOT_SDA;
+extern LevelPath *g_paths_l01[] NOT_SDA;
 extern u8 g_muckdweller_init_data[] SDATA(D_L01_001B0900);
 
 /* Sets up a Muckdweller's tuning values, paths and starting state (PAL copy). */
@@ -52,11 +53,11 @@ void muckdweller_init_pal(Moby *obj) {
     vec_copy(p->home, obj->position);
     p->timer_3D8 = 0;
     if (p->chase_path != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[p->chase_path]);
+        path_l01_compute_segment_lengths(g_paths_l01[p->chase_path]);
     }
     idx = p->start_path;
     if (idx != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[idx]);
+        path_l01_compute_segment_lengths(g_paths_l01[idx]);
     }
     qcopy(p->target_2B0, obj->position);
     p->unk_2C0 = 0.3f;

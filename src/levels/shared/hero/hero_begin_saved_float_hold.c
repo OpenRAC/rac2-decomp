@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "pvars/vehicle_handle.h"
@@ -12,7 +13,7 @@
 
 extern s32 g_saved_float_hold_active __attribute__((sda));
 extern f32 g_saved_float_hold_value __attribute__((sda));
-extern f32 g_saved_hold_float __attribute__((nosda));
+extern f32 g_fov_tangent_l08 __attribute__((nosda));
 
 
 /* Starts a saved-state hold: remembers a global float and returns 1, or returns 0 if one is already active. */
@@ -20,7 +21,7 @@ s32 hero_begin_saved_float_hold(void) {
     if (g_saved_float_hold_active != 0)
         return 0;
     g_saved_float_hold_active = 1;
-    g_saved_float_hold_value = g_saved_hold_float;
+    g_saved_float_hold_value = g_fov_tangent_l08;
     return 1;
 }
 
@@ -28,7 +29,7 @@ s32 hero_begin_saved_float_hold(void) {
 s32 hero_end_saved_float_hold(void) {
     if (g_saved_float_hold_active == 0)
         return 0;
-    g_saved_hold_float = g_saved_float_hold_value;
+    g_fov_tangent_l08 = g_saved_float_hold_value;
     UpdateViewContext();
     g_saved_float_hold_active = 0;
     return 1;
@@ -42,7 +43,7 @@ extern f32 g_aim_camera_height __attribute__((sda));
 extern f32 g_aim_camera_offset_x __attribute__((sda));
 extern s32 g_aim_camera_offset_y __attribute__((sda));
 extern f32 g_aim_camera_offset_z __attribute__((sda));
-extern u8 *g_camera_l08_state_ptr __attribute__((nosda));
+extern CameraSystem g_camera_l08 __attribute__((nosda));
 
 /* The boot's own vector, the one the aim is measured against. */
 
@@ -65,8 +66,8 @@ void cam_update_aim_values(s32 *counter, Moby *moby) {
     f32 fade, scale_a, scale_b, scale_c;
 
     owner = moby->pvars;
-    if (*(s16 *)((u8 *)g_camera_l08_state_ptr + 0x86) == 0) {
-        *(s32 *)((u8 *)*(u8 **)((u8 *)g_camera_l08_state_ptr + 0x70) + 0x250) = 2;
+    if (*(s16 *)((u8 *)(u8 *)g_camera_l08.current + 0x86) == 0) {
+        *(s32 *)((u8 *)*(u8 **)((u8 *)(u8 *)g_camera_l08.current + 0x70) + 0x250) = 2;
     }
 
     follow_camera_set_look_height(g_aim_camera_offset_x, g_aim_camera_offset_y, g_aim_camera_offset_z);
@@ -105,23 +106,23 @@ extern s32 g_current_map_index;
 void hero_read_aim_input_values(f32 *out_x, f32 *out_y, f32 *out_z, f32 *out_a, f32 *out_b, f32 *out_c) {
     f32 value;
     {
-        char *settings = (char *)&g_pad_state;
+        PadState *settings = &g_pad_state;
         *out_x = -g_hero.stick_x;
         *out_z = -g_hero.stick_y;
-        *out_y = math_ease_out_quad(*(f32 *)(settings + 0x128)) - math_ease_out_quad(*(f32 *)(settings + 0x124));
+        *out_y = math_ease_out_quad(settings->analog[10]) - math_ease_out_quad(settings->analog[9]);
     }
     if (g_current_map_index == LEVEL_TABORA || g_current_map_index == LEVEL_INSOMNIAC_MUSEUM || g_current_map_index == 0x15) {
-        char *settings = (char *)&g_pad_state;
-        *out_a = *(f32 *)(settings + 0x12C);
+        PadState *settings = &g_pad_state;
+        *out_a = settings->analog[11];
         *out_c = 0;
     } else {
-        char *settings = (char *)&g_pad_state;
-        *out_c = *(f32 *)(settings + 0x12C);
+        PadState *settings = &g_pad_state;
+        *out_c = settings->analog[11];
         *out_a = 0;
     }
     {
-        char *settings = (char *)&g_pad_state;
-        *out_b = math_ease_out_quad(*(f32 *)(settings + 0x138)) - math_ease_out_quad(*(f32 *)(settings + 0x13C));
+        PadState *settings = &g_pad_state;
+        *out_b = math_ease_out_quad(settings->analog[14]) - math_ease_out_quad(settings->analog[15]);
     }
 
     value = *out_x;

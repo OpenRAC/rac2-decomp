@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "globals/request_queue.h"
 #include "pal_units.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -13,11 +15,6 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct {
-    int count;
-    char pad04[12];
-    Vec4 points[0];
-} AranosLaunchPath;
 typedef struct {
     char pad00[0x30];
     Vec4 position;
@@ -55,18 +52,18 @@ struct LaunchMoby {
     char matrix[0x30];
     Vec4 rotation;
 };
-extern AranosLaunchPose *g_aranos_launch_poses __attribute__((sda));
-extern AranosLaunchPath *g_launch_path_table[];
-extern LaunchMoby *g_launch_moby_list[];
-extern int g_aranos_launch_state __attribute__((sda));
-extern int g_frame_l00_counter __attribute__((sda));
-extern int g_game_l00_mode __attribute__((sda));
+extern AranosLaunchPose *g_cuboids_l00 __attribute__((sda));
+extern LevelPath *g_paths_l00[];
+extern LaunchMoby *g_equipment_pieces_l00[];
+extern int g_occlusion_mode_l00 __attribute__((sda));
+extern int g_level_frame_count_l00 __attribute__((sda));
+extern int g_current_game_mode_l00 __attribute__((sda));
 extern int g_effect_table_base;
 extern unsigned int g_progress_flags_c[];
 extern unsigned int g_save_menu_flags __attribute__((sda));
-extern float g_level_black_fade __attribute__((sda));
-extern float g_scene_vector[4] __attribute__((sda));
-extern char g_request_l00_queue[];
+extern float g_black_fade_l00 __attribute__((sda));
+extern float g_engine_flame_velocity_l00[4] __attribute__((sda));
+extern RequestQueue g_request_queue_l00;
 extern char g_str_aranos_launch_message[];
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void STUB_printf(const char *, ...);
@@ -78,38 +75,38 @@ extern void SnapMobyListToParent(void *);
 void aranos_launch_update_pal(LaunchMoby *moby) {
     Vec4 offset;
     AranosLaunchCtx *launch_ctx = moby->ctx;
-    AranosLaunchPath *path;
+    LevelPath *path;
     int i;
     float angle;
 
     switch (moby->state) {
     case 0: {
         LaunchMoby *child;
-        AranosLaunchPath *initial_path;
+        LevelPath *initial_path;
 
         if (flag_is_byte_set())
             moby_mark_flag_and_append_to_list(0x18);
         state_set_flag_one();
         if (launch_ctx->pose != -1)
-            hero_reset_position_and_direction_pal(&g_aranos_launch_poses[launch_ctx->pose].position, &g_aranos_launch_poses[launch_ctx->pose].rotation, 0, 1);
+            hero_reset_position_and_direction_pal(&g_cuboids_l00[launch_ctx->pose].position, &g_cuboids_l00[launch_ctx->pose].rotation, 0, 1);
         moby_init_child_from_parent(launch_ctx->child = CreateMoby(0xD54), moby);
-        initial_path = g_launch_path_table[launch_ctx->path_index];
+        initial_path = g_paths_l00[launch_ctx->path_index];
         /* The copies write only the child position, so the no-clobber form is enough. */
         qcopy_nc(&launch_ctx->child->position, initial_path->points);
         SpawnEquipmentPieces(launch_ctx->child);
         child = launch_ctx->child;
         qcopy_nc(&child->position, initial_path->points);
         child->f32 = 0x28F;
-        launch_ctx->child->rotation.f[2] = fast_arc_tan(initial_path->points[1].f[0] - moby->position.f[0],
-                                                  initial_path->points[1].f[1] - moby->position.f[1]);
-        euler_rotation_basis(launch_ctx->child->matrix, (char *)&launch_ctx->child->rotation);
+        launch_ctx->child->rotation.f[2] = fast_arc_tan(initial_path->points[1].x - moby->position.f[0],
+                                                  initial_path->points[1].y - moby->position.f[1]);
+        euler_rotation_basis(launch_ctx->child->matrix, &launch_ctx->child->rotation);
         launch_ctx->point_index = 0;
         moby->f30 = 0xFF;
-        if (!(g_progress_flags_c[0] & 2) && g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.health.hp > 0 && !g_game_l00_mode &&
+        if (!(g_progress_flags_c[0] & 2) && g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.health.hp > 0 && !g_current_game_mode_l00 &&
             (launch_ctx->flag == -1 || IsPointInCuboid(g_hero.motion.pos, launch_ctx->flag))) {
-            req_push_queue(g_request_l00_queue, 0x21);
-            req_launch_queued(g_request_l00_queue);
-            if (g_frame_l00_counter < 5)
+            req_push_queue(&g_request_queue_l00, 0x21);
+            req_launch_queued(&g_request_queue_l00);
+            if (g_level_frame_count_l00 < 5)
                 game_set_slowdown_factor_pal();
             moby_set_state(moby, 1, -1);
         } else {
@@ -120,11 +117,11 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
     case 1:
         if (!game_is_either_mode_two()) {
             if (launch_ctx->pose != -1)
-                hero_reset_position_and_direction_pal(&g_aranos_launch_poses[launch_ctx->pose].position, &g_aranos_launch_poses[launch_ctx->pose].rotation, 0, 1);
+                hero_reset_position_and_direction_pal(&g_cuboids_l00[launch_ctx->pose].position, &g_cuboids_l00[launch_ctx->pose].rotation, 0, 1);
             SpawnEquipmentPieces(launch_ctx->child);
             cam_lock_entry(launch_ctx->cue);
-            g_aranos_launch_state = 0;
-            g_level_black_fade = 1.5f;
+            g_occlusion_mode_l00 = 0;
+            g_black_fade_l00 = 1.5f;
             moby_set_state(moby, 2, -1);
             part_init_effect_table(g_effect_table_base + 0xF0000);
         }
@@ -132,12 +129,12 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
     case 2:
         if (flag_set_first_pending(moby)) {
             snd_start_in_slot(0x17, 0, 0);
-            g_aranos_launch_state = 0;
+            g_occlusion_mode_l00 = 0;
         }
         angle = FastAddRotations(launch_ctx->child->rotation.f[2], PI);
-        g_scene_vector[0] = FastCos(angle) * 0.6f;
-        g_scene_vector[1] = FastSin(angle) * 0.6f;
-        g_scene_vector[2] = 0.0f;
+        g_engine_flame_velocity_l00[0] = FastCos(angle) * 0.6f;
+        g_engine_flame_velocity_l00[1] = FastSin(angle) * 0.6f;
+        g_engine_flame_velocity_l00[2] = 0.0f;
         launch_ctx->child->f95 = 0xFF;
         gfx_add_draw_callback_first(gfx_draw_object_multi_pass, launch_ctx->child);
         ++moby->timer;
@@ -145,22 +142,22 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
             AranosLaunchPose *poses;
 
             STUB_printf(g_str_aranos_launch_message);
-            poses = g_aranos_launch_poses;
+            poses = g_cuboids_l00;
             launch_ctx->child->flags |= 0x41;
             launch_ctx->child->flags &= 0xEFFF;
             launch_ctx->child->f98 = 0;
             offset.f[0] = FastCos(poses[launch_ctx->pose].rotation.f[2]);
             offset.f[0] += offset.f[0];
-            offset.f[1] = FastSin(g_aranos_launch_poses[launch_ctx->pose].rotation.f[2]);
+            offset.f[1] = FastSin(g_cuboids_l00[launch_ctx->pose].rotation.f[2]);
             offset.f[1] += offset.f[1];
             offset.f[2] = 0;
-            FastVecAdd(&offset, &offset, &g_aranos_launch_poses[launch_ctx->pose].position);
-            hero_start_target_state(&offset, 1, g_aranos_launch_poses[launch_ctx->pose].rotation.f[2]);
+            FastVecAdd(&offset, &offset, &g_cuboids_l00[launch_ctx->pose].position);
+            hero_start_target_state(&offset, 1, g_cuboids_l00[launch_ctx->pose].rotation.f[2]);
             cam_reset_entry(launch_ctx->target);
-            g_aranos_launch_state = 2;
+            g_occlusion_mode_l00 = 2;
             moby_set_state(moby, 4, -1);
         }
-        path = g_launch_path_table[launch_ctx->path_index];
+        path = g_paths_l00[launch_ctx->path_index];
         if (vec_distance_xy(&launch_ctx->child->position, &path->points[launch_ctx->point_index]) < 0.75f)
             ++launch_ctx->point_index;
         if (path->count - 1 < launch_ctx->point_index)
@@ -173,7 +170,7 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
         if (flag_set_first_pending(moby)) {
             int target = launch_ctx->target;
 
-            g_aranos_launch_state = 2;
+            g_occlusion_mode_l00 = 2;
             cam_reset_entry(target);
         }
         if (!hero_get_target_state_kind()) {
@@ -185,17 +182,17 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
     }
 
     if (moby->state != 4 && moby->state != 5) {
-        path = g_launch_path_table[launch_ctx->path_index];
+        path = g_paths_l00[launch_ctx->path_index];
         SnapMobyListToParent(launch_ctx->child);
-        launch_ctx->child->rotation.f[2] = fast_arc_tan(path->points[1].f[0] - launch_ctx->child->position.f[0],
-                                                  path->points[1].f[1] - launch_ctx->child->position.f[1]);
-        euler_rotation_basis(launch_ctx->child->matrix, (char *)&launch_ctx->child->rotation);
+        launch_ctx->child->rotation.f[2] = fast_arc_tan(path->points[1].x - launch_ctx->child->position.f[0],
+                                                  path->points[1].y - launch_ctx->child->position.f[1]);
+        euler_rotation_basis(launch_ctx->child->matrix, &launch_ctx->child->rotation);
     } else {
         i = 0;
-        while (g_launch_moby_list[i]) {
-            g_launch_moby_list[i]->flags |= 0x41;
-            g_launch_moby_list[i]->flags &= 0xEFFF;
-            g_launch_moby_list[i]->f98 = 0;
+        while (g_equipment_pieces_l00[i]) {
+            g_equipment_pieces_l00[i]->flags |= 0x41;
+            g_equipment_pieces_l00[i]->flags &= 0xEFFF;
+            g_equipment_pieces_l00[i]->f98 = 0;
             ++i;
         }
     }

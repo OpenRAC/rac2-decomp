@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@
    count drops from 80 to 79 and the freed slot (0x40 + 79 * 0x50 = 0x18F0) keeps the z read at
    init, which replaces the -1.0f passed to moby_bob. */
 
-extern int g_tutorial_points;
+extern LevelChunks g_level_chunks_l00;
 
 extern void BuildObjectAttachmentTransforms(char *, void *, int, int, int, int, int, int);
 
@@ -80,7 +81,7 @@ void rotating_parts_update_us2(Moby *moby)
         moby->state = 1;
         break;
     case 1:
-        if (g_tutorial_points != vars->level)
+        if (g_level_chunks_l00.current != vars->level)
             break;
         if (vars->first_step > 0.0f)
             moby_bob(moby, &vars->first_angle, &vars->first_velocity, vars->first_speed,

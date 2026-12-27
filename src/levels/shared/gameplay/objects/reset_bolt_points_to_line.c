@@ -4,20 +4,10 @@
 #include "vector_math.h"
 #include "pvars/ribbon_trail_points.h"
 
-
 /* One bolt's row of the level's vertex table (640 bytes). */
 typedef struct { Vec4A core[20]; Vec4A wave[20]; } BoltBuffer;
 
 /* The bolt's state record (object + 0x68). */
-typedef struct {
-    Vec4A start;   /* 0x00 */
-    Vec4A end;     /* 0x10 */
-    char pad20[12];
-    int count;      /* 0x2C */
-    int pad30;
-    int path;       /* 0x34 */
-    int row;        /* 0x38 */
-} BoltState;
 
 extern int g_lightning_point_count __attribute__((sda));
 extern int g_lightning_rebuild_flag __attribute__((sda));

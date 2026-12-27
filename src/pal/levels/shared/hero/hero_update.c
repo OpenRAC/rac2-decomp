@@ -24,7 +24,7 @@ extern void UpdateDelayedSounds_pal(void);
 extern void UpdateHeroGlowAndExtraManipulators_pal(void);
 extern void UpdateHeroJointEffect_pal(void);
 extern void hero_update_held_object_pal(void);
-extern HeroTuningBlock g_hero_tuning_block;
+extern HeroTuningBlock g_hero_joint_eases_l22;
 extern int g_hero_flag_a;
 extern volatile unsigned char g_cheat_big_head_clank[] MACRO_ADDR;
 extern float g_hero_update_rate __attribute__((sda));
@@ -43,7 +43,7 @@ void hero_update_pal(void) {
         }
         if (hero->vehicle_mode == HERO_AS_GIANT_CLANK) {
             if (hero->state.current == HERO_STATE_GIANT_CLANK_JUMP) {
-                snd_update_slot_object(8, (void *)hero->moby, 10);
+                snd_update_slot_object(8, hero->moby, 10);
             } else {
                 int voice_index = hero->sound_slots[0];
                 if (voice_index != -1) {
@@ -59,20 +59,20 @@ void hero_update_pal(void) {
             {
                 Hero *hero = &g_hero;
                 if ((int)hero->ground_moby) {
-                    vec_add_transformed_point((void *)hero->moby, joint_pos, 0, 0, 2.5f);
+                    vec_add_transformed_point(hero->moby, joint_pos, 0, 0, 2.5f);
                     FastVecAdd(joint_pos, joint_pos, hero->motion.pos);
-                    coll_sweep_from_object((void *)hero->moby, joint_pos, 4, 100, 0x80000, 0, 1, 1, 0);
+                    coll_sweep_from_object(hero->moby, joint_pos, 4, 100, 0x80000, 0, 1, 1, 0);
                 }
                 if (hero->locked_on && hero->stick_magnitude > 0.15f && !hero->lock_no_strafe) {
                     float angle;
-                    g_hero_tuning_block.unk_1498 = PAL_ACCEL(0.27f);
-                    g_hero_tuning_block.unk_1494 = PAL_ACCEL(0.037f);
-                    g_hero_tuning_block.unk_1334 = PAL_ACCEL(0.025f);
-                    g_hero_tuning_block.unk_1338 = PAL_ACCEL(0.27f);
+                    g_hero_joint_eases_l22.unk_1498 = PAL_ACCEL(0.27f);
+                    g_hero_joint_eases_l22.unk_1494 = PAL_ACCEL(0.037f);
+                    g_hero_joint_eases_l22.unk_1334 = PAL_ACCEL(0.025f);
+                    g_hero_joint_eases_l22.unk_1338 = PAL_ACCEL(0.27f);
                     if (g_hero_flag_a) angle = hero_get_direction_angle_delta(hero->lock_dir, 0);
                     else angle = fast_subtract_rotations(hero->lock_yaw, hero->motion.rot[2]);
-                    g_hero_tuning_block.angle = angle;
-                    g_hero_tuning_block.negative_angle = -angle;
+                    g_hero_joint_eases_l22.angle = angle;
+                    g_hero_joint_eases_l22.negative_angle = -angle;
                 }
             }
         }
@@ -89,12 +89,12 @@ void hero_update_pal(void) {
         gfx_fade_screen_effect();
         ApplyHeroAxisScales();
         if (hero->vehicle_mode == HERO_AS_CLANK) {
-            g_hero_tuning_block.rate = g_hero_update_rate;
+            g_hero_joint_eases_l22.rate = g_hero_update_rate;
             UpdateHeroGlowAndExtraManipulators_pal();
             UpdateHeroJointEffect_pal();
             hero_update_held_object_pal();
-            if ((char *)hero->antenna_flash_request) {
-                PlayMobySound((char *)hero->antenna_flash_request + 0x10, 0, (void *)hero->moby);
+            if (hero->antenna_flash_request) {
+                PlayMobySound((char *)hero->antenna_flash_request + 0x10, 0, hero->moby);
                 hero->antenna_flash_timer = 0x2F;
                 hero->antenna_flash_kind = hero->antenna_flash_request;
             }
@@ -106,7 +106,7 @@ void hero_update_pal(void) {
         char *hero = pos - 0x80;
         coll_clear_map_bits_around_pos(pos);
         if (*(u8 *)(hero + 0x22B4) == 2) {
-            if (*g_cheat_big_head_clank) g_hero_tuning_block.unk_13EC = g_hero_update_rate * 1.4f;
+            if (*g_cheat_big_head_clank) g_hero_joint_eases_l22.unk_13EC = g_hero_update_rate * 1.4f;
             if (*(short *)(hero + 0x1E2) < 10000) ++*(u16 *)(hero + 0x1E2);
             UpdateHeroGlowAndExtraManipulators_pal();
             companion_update_carry_anim();

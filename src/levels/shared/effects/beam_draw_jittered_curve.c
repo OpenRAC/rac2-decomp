@@ -3,7 +3,6 @@
 #include "vector_math.h"
 
 extern void vec_lerp_exact(void *, void *, void *, float);
-extern void vec_l00_interpolate_cubic(void *, void *, void *, void *, void *, float);
 extern void beam_draw_ribbon(void *, int, void *, int);
 
 extern void ref_L00_003A2258_00(void *, void *, void *, void *, void *, float);

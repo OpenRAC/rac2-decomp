@@ -2,7 +2,6 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
-extern u8 g_music_stream_state[];
 extern void hero_restart_in_mode(int a0, int a1, void *a2);
 
 /* Per-frame update for moby class 637: when the player is close, it starts an effect on this object. */

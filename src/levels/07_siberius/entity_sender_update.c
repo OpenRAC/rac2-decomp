@@ -19,7 +19,7 @@ extern int coll_test_point(void *, float, int, void *);
 extern void entity_send_and_shrink(void *, void *, void *, int);
 extern void entity_draw_glow_disc(char *);
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
-extern CollisionHit g_collision_l07_result;
+extern CollisionHit g_collision_hit_l07;
 extern float g_sender_delta_param __attribute__((sda));
 extern int g_sender_color_pair[] __attribute__((sda));
 /* The first color is GP-relative; the second uses the absolute table view. */
@@ -43,7 +43,7 @@ void entity_sender_update(Moby *moby)
     int color, life;
     switch (moby->state) {
     case 0:
-        g_collision_l07_result.moby=0;
+        g_collision_hit_l07.moby=0;
         coll_get_ground_distance_below(moby->position,moby,moby->position);
         {
             float height = moby->position[2];
@@ -51,8 +51,8 @@ void entity_sender_update(Moby *moby)
             moby->position[2] = height;
         }
         vars->unk_20=-1;
-        if (g_collision_l07_result.moby && moby_get_ride(g_collision_l07_result.moby))
-            vars->platform=(int)g_collision_l07_result.moby;
+        if (g_collision_hit_l07.moby && moby_get_ride(g_collision_hit_l07.moby))
+            vars->platform=(int)g_collision_hit_l07.moby;
         moby_set_state(moby,1,-1);
         break;
     case 1:
@@ -86,7 +86,7 @@ void entity_sender_update(Moby *moby)
         gfx_add_draw_callback_first(entity_draw_glow_disc,moby);
         if (moby->in_view && !math_random_int_below(5)) {
             qzero_nc(aim_pos); qzero_nc(probe_pos);
-            if ((void *)vars->platform) {
+            if (vars->platform) {
                 moby_transform_point_and_rotation_by_parent(moby,(void *)vars->platform,moby->position,probe_pos,aim_pos,probe_pos);
                 FastVecSub(aim_pos,aim_pos,moby->position);
             }

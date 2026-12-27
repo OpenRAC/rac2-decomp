@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -42,8 +43,8 @@ typedef struct {
 } ProjectileVars;
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void part_l04_spawn_burst_pal(void *, void *, int, int);
-extern Collision g_probe_hit;
-extern CollisionHit g_spark_origin_quad;
+extern Collision g_collision_hit_l04;
+extern CollisionHit g_coll_hit_position_l04;
 
 /* Sweeps a projectile from *position by direction (a line probe over the whole move and,
    when that is clear, a 0.5 sphere probe every 0.49 units) and works out its response.
@@ -111,42 +112,42 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
     }
 
     if (collided) {
-        if (g_probe_hit.moby) {
-            if (g_probe_hit.moby != vars->ignored) {
+        if (g_collision_hit_l04.moby) {
+            if (g_collision_hit_l04.moby != vars->ignored) {
                 projectile->command = 2;
-                hit_moby = g_probe_hit.moby;
-                if (hit_moby->oclass == 0xA1F)
+                hit_moby = g_collision_hit_l04.moby;
+                if (hit_moby->oclass == MOBY_CLASS_PATH_FOLLOWER)
                     qcopy(pos, projectile->position);
                 else
                     qcopy(pos, hit_moby->position);
-                FastVecSub(hit_delta, &g_spark_origin_quad.f30, &g_spark_origin_quad.f40);
-                vec_scale_to_length((char *)hit_delta, (char *)hit_delta, 1);
+                FastVecSub(hit_delta, &g_coll_hit_position_l04.f30, &g_coll_hit_position_l04.f40);
+                vec_scale_to_length(hit_delta, hit_delta, 1);
                 result = projectile;
-                reflect_vector(response, direction, &g_spark_origin_quad.normal);
-                vec_scale_to_length((char *)response, (char *)response, 0.040000003f);
-                vec_scale_to_length((char *)hit_normal, (char *)&g_spark_origin_quad.normal, 1);
+                reflect_vector(response, direction, &g_coll_hit_position_l04.normal);
+                vec_scale_to_length(response, response, 0.040000003f);
+                vec_scale_to_length(hit_normal, (char *)&g_coll_hit_position_l04.normal, 1);
             }
-        } else if (g_probe_hit.count > 0) {
+        } else if (g_collision_hit_l04.count > 0) {
             vec_copy(forward, direction);
-            sceVu0Normalize(&g_probe_hit.hit.normal, &g_probe_hit.hit.normal);
+            sceVu0Normalize(&g_collision_hit_l04.hit.normal, &g_collision_hit_l04.hit.normal);
             sceVu0Normalize(forward, forward);
-            dot = FastVecDot(forward, &g_probe_hit.hit.normal);
+            dot = FastVecDot(forward, &g_collision_hit_l04.hit.normal);
             if (dot > 0 && dot < 0.707f) {
-                FastVecScale(&g_probe_hit.hit.normal, &g_probe_hit.hit.normal, dot);
-                FastVecAdd(direction, direction, &g_probe_hit.hit.normal);
+                FastVecScale(&g_collision_hit_l04.hit.normal, &g_collision_hit_l04.hit.normal, dot);
+                FastVecAdd(direction, direction, &g_collision_hit_l04.hit.normal);
                 add_vectors(target, pos, direction);
                 projectile->rot[2] = fast_arc_tan(direction[0], direction[1]);
                 projectile->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
-                *(VecQuad *)hit_point = (VecQuad)g_probe_hit.hit.point.q;
+                *(VecQuad *)hit_point = (VecQuad)g_collision_hit_l04.hit.point.q;
                 part_l04_spawn_burst_pal(hit_point, direction, 4, 0);
             } else {
                 projectile->command = 1;
-                qcopy(pos, &g_spark_origin_quad.point);
-                FastVecSub(hit_delta, &g_spark_origin_quad.f30, &g_spark_origin_quad.f40);
-                vec_scale_to_length((char *)hit_delta, (char *)hit_delta, 1);
-                reflect_vector(response, direction, &g_spark_origin_quad.normal);
-                vec_scale_to_length((char *)response, (char *)response, 0.040000003f);
-                vec_scale_to_length((char *)hit_normal, (char *)&g_spark_origin_quad.normal, 1);
+                qcopy(pos, &g_coll_hit_position_l04.point);
+                FastVecSub(hit_delta, &g_coll_hit_position_l04.f30, &g_coll_hit_position_l04.f40);
+                vec_scale_to_length(hit_delta, hit_delta, 1);
+                reflect_vector(response, direction, &g_coll_hit_position_l04.normal);
+                vec_scale_to_length(response, response, 0.040000003f);
+                vec_scale_to_length(hit_normal, (char *)&g_coll_hit_position_l04.normal, 1);
             }
         }
     }
@@ -165,7 +166,7 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
     Moby *target, float x, float y, float z, float angle, float tilt)
 {
     float origin[4], matrix[16], position[4];
-    Moby *moby = CreateMoby((void *)0xABD);
+    Moby *moby = CreateMoby(0xABD);
     unsigned char *state;
 
     if (moby != 0) {
@@ -202,7 +203,7 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
             *(float *)(state + 8) += z;
             *(float *)(state + 0x2C) = z;
         }
-        if (owner != 0 && owner->oclass == 0xBBC) {
+        if (owner != 0 && owner->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             *(short *)(state + 0x4E) = 50;
             *(short *)(state + 0x4C) = 50;
         } else {
@@ -212,7 +213,7 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
         vec_copy(origin, owner->position);
         origin[2] = pos[2];
         ref_L04_003FA5A8_02(matrix, pos, origin);
-        if (target != 0 && target->oclass != 0xBBC) {
+        if (target != 0 && target->oclass != MOBY_CLASS_HOVERBIKE_RACE) {
             ref_L04_003FA5A8_03(moby, state, origin, matrix,
                 matrix + 12, matrix + 4, matrix + 8);
         }

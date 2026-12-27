@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/spark_records.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -8,7 +9,7 @@
 #include "game/collision.h"
 
 extern char g_spark_l00_records[];
-extern VecQuad g_hero_l00_position;
+extern CollisionHit g_collision_hit_l00;
 extern void part_emit_spark_burst_at_moby_pal(char *);
 extern void spark_record_claim_pal(char *, void *, int);
 extern void spark_records_update(char *);
@@ -38,7 +39,7 @@ void spark_l00_effect_update_pal(Moby *object)
         }
         FastVecAdd(&end_point, &end_point, object->position);
         if (CollLine(object->position, &end_point, 0, object, 0) != 0)
-            end_point = g_hero_l00_position;
+            end_point = *(VecQuad *)((u8 *)&g_collision_hit_l00 + 0x20);
         spark_record_claim_pal(object, &end_point, 17);
         spark_records_update(object);
         ref_L00_004170A8_00(beam_glow_sprites_update_owned_pal, object);

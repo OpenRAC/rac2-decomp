@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/view_params.h"
 #include "structs/gs_packet.h"
 #include "structs/ui.h"
 #include "game/gameplay.h"
@@ -8,9 +9,9 @@
 #include "globals/player_bolts.h"
 
 
-extern char g_hud_float_params[];
-extern int g_input_block_flag;
-extern char *g_bolt_counter_base;
+extern ViewParams g_view_params_l00;
+extern int g_notice_owner_l00;
+extern UiState *g_ui_l00;
 extern int g_radial_menu_layout_x __attribute__((sda));
 extern int g_radial_menu_layout_y __attribute__((sda));
 extern unsigned int hud_get_ring_icon_alpha(void *);
@@ -22,22 +23,18 @@ extern void resident_draw_bolt_counter_deltas(void);
 /* Draws the item and bolt HUD once, using a temporary setting that is put back afterwards. */
 void hud_item_bolt_draw(UiHudParts *hud)
 {
-    float saved_scale;
-    char *camera;
-    char *hud_params = g_hud_float_params;
-    saved_scale = *(float *)(hud_params + 0xB0);
-    *(float *)(hud_params + 0xB0) = 0.62f;
+    float saved_scale = g_view_params_l00.fov;
+    g_view_params_l00.fov = 0.62f;
     UpdateViewContext();
-    if (g_input_block_flag == 0)
+    if (g_notice_owner_l00 == 0)
         radial_menu_layout_items(hud, g_radial_menu_layout_x, g_radial_menu_layout_y, hud_get_ring_icon_alpha(&hud->hud) >> 24);
     menu_noop_hook(hud);
     DrawBoltCounterPanel(&hud->hud);
-    camera = g_bolt_counter_base + 0x38000;
-    *(int *)(camera + 0x7354) = 0;
-    *(int *)(camera + 0x7358) = 0;
+    g_ui_l00->wheel_alpha = 0;
+    g_ui_l00->unk_3F358 = 0;
     text_panel_draw_scaled(&hud->message_box);
     resident_draw_bolt_counter_deltas();
-    *(float *)(hud_params + 0xB0) = saved_scale;
+    g_view_params_l00.fov = saved_scale;
     UpdateViewContext();
 }
 
@@ -72,7 +69,7 @@ void mpeg_shutdown_player(void)
     mpeg_reset_audio_dma(g_movie_player_state[0] + 0xd9100);
     mpeg_return_true(g_movie_player_state[0] + 0xd9040);
     sceCdSyncS(0);
-    D_CTRL &= ~2u;
+    D_CTRL &= ~2;
 }
 
 extern char *g_movie_buffer_pool[] __attribute__((sda));
@@ -80,7 +77,7 @@ extern char g_movie_play_message[];
 extern void STUB_printf(void *, ...);
 extern void BuildAspectBlitStrips(int, int);
 extern int GetThreadId(void);
-extern void ChangeThreadPriority(int, int);
+extern int ChangeThreadPriority(int, int);
 extern int mpeg_start_player(void *, void *, int);
 extern int read_mpeg(void *, void *, void *);
 

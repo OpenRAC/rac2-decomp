@@ -5,7 +5,7 @@ s32 D_L00_001A7C80 DATA_SECTION(D_L00_001A7C80) = 0;
 
 s32 D_L00_001A7C84 DATA_SECTION(D_L00_001A7C84) = 0;
 
-char g_str_l00_debug_message[] DATA_SECTION(D_L00_001A7C88) = {
+char D_L00_001A7C88[] DATA_SECTION(D_L00_001A7C88) = {
 #include "data_inc/D_L00_001A7C88.inc"
 };
 
@@ -43,7 +43,7 @@ s32 g_hero_item_attach_enabled DATA_SECTION(D_L00_001A7CEC) = {
 #include "data_inc/D_L00_001A7CEC.inc"
 };
 
-f32 g_glow_angle_a DATA_SECTION(D_L00_001A7CF4) = {
+f32 D_L00_001A7CF4 DATA_SECTION(D_L00_001A7CF4) = {
 #include "data_inc/D_L00_001A7CF4.inc"
 };
 
@@ -191,7 +191,7 @@ char g_str_debug_grid_message[64] DATA_SECTION(D_L00_001A8988) = {
 #include "data_inc/D_L00_001A8988.inc"
 };
 
-s32 g_level_l00_flag_word DATA_SECTION(D_L00_001A8A48) = 0;
+s32 D_L00_001A8A48 DATA_SECTION(D_L00_001A8A48) = 0;
 
 char g_level_blob_a[48] DATA_SECTION(D_L00_001A8A78) = {
 #include "data_inc/D_L00_001A8A78.inc"
@@ -221,7 +221,7 @@ s32 g_call_counter[] DATA_SECTION(D_L00_001A8FE0) = {
 #include "data_inc/D_L00_001A8FE0.inc"
 };
 
-u16 **g_level_reloc_record DATA_SECTION(D_L00_001A9014) = 0;
+u16 **D_L00_001A9014 DATA_SECTION(D_L00_001A9014) = 0;
 
 s32 g_tie_group_count DATA_SECTION(D_L00_001A9018) = 0;
 
@@ -331,7 +331,7 @@ s16 g_grid_menu_choice_value DATA_SECTION(D_L00_001AAB76) = {
 
 s32 g_menu_state_word_a DATA_SECTION(D_L00_001AC598) = 0;
 
-s32 g_menu_state_word_b DATA_SECTION(D_L00_001AC59C) = 0;
+s32 D_L00_001AC59C DATA_SECTION(D_L00_001AC59C) = 0;
 
 char g_shadowed_sprite_packet[] DATA_SECTION(D_L00_001AC820) = {
 #include "data_inc/D_L00_001AC820.inc"
@@ -2057,7 +2057,7 @@ f32 g_aim_l00_target_cone_degrees DATA_SECTION(D_L00_001AFFA0) = {
 #include "data_inc/D_L00_001AFFA0.inc"
 };
 
-f32 g_aim_target_range DATA_SECTION(D_L00_001AFFA4) = {
+f32 D_L00_001AFFA4 DATA_SECTION(D_L00_001AFFA4) = {
 #include "data_inc/D_L00_001AFFA4.inc"
 };
 
@@ -2547,7 +2547,7 @@ f32 g_spider_bot_timer_rate DATA_SECTION(D_L00_001B0438) = {
 #include "data_inc/D_L00_001B0438.inc"
 };
 
-s32 g_spider_bot_moby DATA_SECTION(D_L00_001B043C) = 0;
+s32 D_L00_001B043C DATA_SECTION(D_L00_001B043C) = 0;
 
 char g_str_l00_timer_format[20] DATA_SECTION(D_L00_001B0450) = {
 #include "data_inc/D_L00_001B0450.inc"
@@ -2787,7 +2787,7 @@ f32 g_charge_rate_down DATA_SECTION(D_L00_001B06C0) = {
 #include "data_inc/D_L00_001B06C0.inc"
 };
 
-f32 g_charge_min DATA_SECTION(D_L00_001B06C4) = {
+f32 g_weapon_charge_hold_level DATA_SECTION(D_L00_001B06C4) = {
 #include "data_inc/D_L00_001B06C4.inc"
 };
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/ui.h"
@@ -7,7 +8,7 @@
 extern int g_level_group_index;
 extern char g_ship_trail_mesh[];
 extern int g_ship_trail_constants __attribute__((sda));
-extern ShipTrailState g_ship_trail_state;
+extern ScenePlaybackState g_scene_playback_state_l01;
 
 /* Builds the ship's four trail slices for the level's current colour. */
 void ship_build_trail_slices_pal(void)
@@ -24,13 +25,13 @@ void ship_build_trail_slices_pal(void)
 
     index = -1;
     obj = tv_screen_find_nearest(0.0f, 0.0f, 0.0f);
-    if (g_ship_trail_state.mode == 3)
+    if (g_scene_playback_state_l01.selected == 3)
         index = 1;
     if (index != -1 && obj != 0) {
-        if (g_ship_trail_state.entries[index] != 0) {
+        if ((s32 *)g_scene_playback_state_l01.objects[index] != 0) {
             char *position = obj->position;
             char *matrix = obj->rot_rows;
-            g_ship_trail_state.mesh = (int)g_ship_trail_mesh;
+            *(s32 *)&g_scene_playback_state_l01.capture = (int)g_ship_trail_mesh;
             vertex = (char *)g_ship_trail_mesh + 0x20;
             constants = (char *)&g_ship_trail_constants;
             i = 3;
@@ -42,9 +43,9 @@ void ship_build_trail_slices_pal(void)
                 vertex += 0x10;
                 constants += 0x10;
             }
-            *(int *)(g_ship_trail_state.mesh + 0x68) = g_ship_trail_state.entries[index];
+            *(int *)((s32)g_scene_playback_state_l01.capture + 0x68) = (s32 *)g_scene_playback_state_l01.objects[index];
         }
     }
-    if (g_ship_trail_state.frame >= 0x4DE)
-        g_ship_trail_state.mesh = 0;
+    if (g_scene_playback_state_l01.frame >= 0x4DE)
+        *(s32 *)&g_scene_playback_state_l01.capture = 0;
 }

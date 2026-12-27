@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
@@ -7,7 +8,6 @@
 #include "game/gameplay.h"
 #include "globals/eight_entry_flag_targets.h"
 
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 
 extern UiState *g_ui;
 
@@ -29,10 +29,7 @@ extern int g_extras_entry0_earned __attribute__((sda));
 
 extern int g_extras_entry0_enabled __attribute__((sda));
 
-
 extern int g_scroll_list_repeat_timer __attribute__((sda));
-
-extern MenuSystem g_menu_system;
 
 extern int g_scroll_list_index_copy[];
 
@@ -93,8 +90,8 @@ int endorsements_page_update(void)
 int help_page_update(void)
 {
     struct { short reserved; unsigned short key; int value; } message;
-    CallbackMenuState *state = (CallbackMenuState *)&g_pad_state;
-    int flags = state->flags;
+    PadState *state = &g_pad_state;
+    int flags = state->pressed_unmasked;
     int result = 0;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
@@ -103,7 +100,7 @@ int help_page_update(void)
         result = 1;
     } else {
         resident_tab_screen_update(flags);
-        if ((state->flags & 0x40) && g_ui != 0) {
+        if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
             char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);
@@ -117,8 +114,8 @@ int help_page_update(void)
 int special_page_update(void)
 {
     struct { short reserved; unsigned short key; int value; } message;
-    CallbackMenuState *state = (CallbackMenuState *)&g_pad_state;
-    int flags = state->flags;
+    PadState *state = &g_pad_state;
+    int flags = state->pressed_unmasked;
     int result = 0;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
@@ -127,7 +124,7 @@ int special_page_update(void)
         result = 1;
     else {
         resident_tab_screen_update_alt(flags);
-        if ((state->flags & 0x40) && g_ui != 0) {
+        if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
             char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);
@@ -142,7 +139,6 @@ int special_page_update(void)
 extern int g_eight_entry_cursor __attribute__((sda));
 extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
 extern int g_arena_state_flag __attribute__((sda));
-extern short g_sequence_active_flag[];
 
 extern EightEntryFlagTargets *g_eight_entry_flag_targets[];
 extern MenuGrid g_eight_entry_menu_fields;
@@ -150,7 +146,7 @@ extern MenuGrid g_eight_entry_menu_fields;
 /* Handles input for an eight entry menu: moves the choice, plays sounds, and starts the screen for the chosen entry if it is available. */
 int short_cuts_page_update(void)
 {
-    int flags = (int)g_pad_state.pressed_unmasked;
+    int flags = g_pad_state.pressed_unmasked;
     int old = g_eight_entry_cursor;
     int result = 0;
 
@@ -194,7 +190,7 @@ cont:
             menu->right = g_eight_entry_cursor;
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 if (old == g_eight_entry_cursor) {
-                    if (g_sequence_active_flag[0] == 0) {
+                    if (g_music_state.read_state == 0) {
                         if (menu->down == old && menu->cols == 2) {
                             g_eight_entry_flag_targets[0]->flags &= -5;
                         } else if (menu->left == old && menu->cols == 4) {

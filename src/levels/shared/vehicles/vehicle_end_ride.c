@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/mining_vehicle.h"
 #include "structs/moby.h"
@@ -18,8 +20,8 @@ typedef union L08Scratch {
     } s;
 } L08Scratch;
 
-extern float g_hero_l08_matrix[];
-extern Vec4 g_collision_l08_hit_point;
+extern CameraSystem g_camera_l08;
+extern CollisionHit g_collision_hit_l08;
 
 extern void ref_L08_0041EA88_00(void *, int);
 
@@ -43,16 +45,16 @@ void vehicle_end_ride(Moby *vehicle)
     vars->unk_074 = 0;
     vars->unk_088 = 0;
     vars->unk_08A = 0;
-    qcopy(&spot, g_hero_l08_matrix);
+    qcopy(&spot, g_camera_l08.matrix[0]);
     spot.s.scale = 0.0f;
     vec_scale_to_length((char *)&spot, (char *)&spot, 2.5f);
     spot.s.scale = 0.7f;
-    FastVecAdd((char *)&spot, (char *)vehicle->position, (char *)&spot);
+    FastVecAdd((char *)&spot, vehicle->position, (char *)&spot);
     vehicle->collision = 0;
     if (CollLine(g_hero.motion.pos, (char *)&spot, 2, (void *)(u32)g_hero.moby, 0) != 0) {
-        qcopy(&spot, &g_collision_l08_hit_point);
+        qcopy(&spot, g_collision_hit_l08.point.i);
         if (coll_test_point((char *)&spot, 2, (void *)(u32)g_hero.moby, 0.4f) != 0) {
-            qcopy(&spot, &g_collision_l08_hit_point);
+            qcopy(&spot, g_collision_hit_l08.point.i);
         }
     }
     qcopy(g_hero.motion.pos, &spot);

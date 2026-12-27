@@ -25,9 +25,9 @@ extern int g_arena_info_box_y;
 extern int g_arena_info_window_left;
 extern int g_arena_info_window_right;
 extern int g_arena_info_text_color __attribute__((sda));
-extern float g_hud_label_scale;
+extern float g_hud_scale_l02;
 extern char g_str_arena_panel_format[];
-extern char g_arena_info_panel_data[];
+extern char g_font_glyphs_small_l02[];
 extern u8 g_game_flag_table[0x100];
 
 extern int g_hud_l02_mode;
@@ -62,11 +62,11 @@ void arena_draw_info_panel(Moby *actor) {
     state = actor->pvars;
     text = (char *)GetLocalizedString(0x2F45);
     one = 1;
-    scale = g_hud_label_scale;
+    scale = g_hud_scale_l02;
     x = (float)g_arena_info_text_x;
     titleY = scaled_coord(g_arena_info_title_y, scale, half, one);
-    FontPrintScaled(x, (float)titleY, g_arena_info_title_x, text, -1, g_arena_info_title_scale, GetEffectTextureDescriptor(1), g_arena_info_panel_data);
-    scale = g_hud_label_scale;
+    FontPrintScaled(x, (float)titleY, g_arena_info_title_x, text, -1, g_arena_info_title_scale, GetEffectTextureDescriptor(1), g_font_glyphs_small_l02);
+    scale = g_hud_scale_l02;
     boxX = scaled_coord(g_arena_info_box_x, scale, half, one);
     boxY = scaled_coord(g_arena_info_box_y, scale, half, one);
     boxHeight = scaled_coord(g_arena_info_large_box_height, scale, half, one);
@@ -86,7 +86,7 @@ void arena_draw_info_panel(Moby *actor) {
         float half = 0.5f;
         int one = 1;
 
-        scale = g_hud_label_scale;
+        scale = g_hud_scale_l02;
         boxX = scaled_coord(g_arena_info_box_x, scale, half, one);
         boxY = scaled_coord(g_arena_info_box_y, scale, half, one);
         boxHeight = scaled_coord(g_arena_info_small_box_height, scale, half, one);

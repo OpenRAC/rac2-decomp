@@ -1,5 +1,11 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
+#include "structs/level_chunks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/moby_blocks.h"
 #include "structs/particle.h"
@@ -13,7 +19,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-
 typedef struct RouteNode {
     int path;
     unsigned char neighbors[4];
@@ -21,10 +26,9 @@ typedef struct RouteNode {
     unsigned short flags;
     unsigned char unused[18];
 } RouteNode;
-extern char *g_route_polygons[];
+extern LevelPath *g_paths_l02[];
 extern int path_find_route_node_containing_point(void *, RouteNode *, int, int *);
 extern float moby_clamp_heading_to_gap(void *, void *, void *, float, float);
-
 
 /* Subtracts one 4-number vector from another and stores the result. */
 ASM_FUNC("asm/levels", vec_subtract_vec4);
@@ -42,7 +46,6 @@ float math_random_curved_scale(float scale)
   return curve * scale;
 }
 
-
 extern float math_random_curved_scale(float scale);
 
 /* Makes a flat offset of random length that points in a random direction. */
@@ -55,8 +58,8 @@ void math_random_planar_offset(float *outVec, float radius) {
     outVec[1] = FastSin(angle) * length;
 }
 
-extern unsigned int g_entity_group_lists[];
-extern char *g_moby_l02_pool __attribute__((section(".sdata")));
+extern unsigned int g_moby_group_lists_l02[];
+extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
 extern void moby_set_flag_bit(unsigned char *entity, int enabled);
 
 /* Walk the 16-bit stream the table entry points at; a negative word ends it. */
@@ -64,14 +67,13 @@ extern void moby_set_flag_bit(unsigned char *entity, int enabled);
 void moby_set_group_enabled(int groupId, int enabled) {
     short *entry;
 
-    if (g_entity_group_lists[groupId] != 0) {
-        entry = (short *)g_entity_group_lists[groupId];
+    if (g_moby_group_lists_l02[groupId] != 0) {
+        entry = (short *)g_moby_group_lists_l02[groupId];
         do {
-            moby_set_flag_bit((unsigned char *)(g_moby_l02_pool + ((*(unsigned short *)entry & 0x7FFF) << 8)), enabled);
+            moby_set_flag_bit(&g_moby_pool_start_l02[*(unsigned short *)entry & 0x7FFF], enabled);
         } while (*entry++ >= 0);
     }
 }
-
 
 /* Pack the three words the callee fills in behind a marker bit. */
 /* Packs three numbers describing an object into one handle number. */
@@ -86,27 +88,25 @@ int moby_pack_handle(char *object) {
     return (w8 << 16) | packed | w0;
 }
 
-extern char *g_matrix_l02_record_table __attribute__((section(".sdata")));
+extern Cuboid *g_cuboids_l02 __attribute__((section(".sdata")));
 extern void part_start_record_effect_by_level_kind(char *arg0, char *arg1, int arg2);
 
 /* Index -1 means "no record". */
 /* Starts an effect for a record by its index, and does nothing if the index is empty. */
 void part_start_record_effect_by_index(int index, int param) {
-    char *record;
+    Cuboid *record;
 
     if (index != -1) {
-        record = g_matrix_l02_record_table + (index << 7);
-        part_start_record_effect_by_level_kind(record + 0x30, record + 0x70, param);
+        record = &g_cuboids_l02[index];
+        part_start_record_effect_by_level_kind(record->position, record->rotation, param);
     }
 }
-
-extern unsigned char g_screen_mode_flag;
 
 /* Starts an effect whose variant depends on the current setting, then runs an optional follow-up. */
 void part_start_record_effect_by_level_kind(char *first, char *second, int extra) {
     int variant = 0;
 
-    switch (g_screen_mode_flag) {
+    switch (g_hero.vehicle_mode) {
     case 1:
         variant = 0x3F;
         break;
@@ -119,7 +119,6 @@ void part_start_record_effect_by_level_kind(char *first, char *second, int extra
         cam_reset_entry(extra);
 }
 
-
 /* Makes a vector of the given length that points the way the object faces. */
 void moby_build_forward_vector(char *object, float *outVec, float length) {
     float *out = outVec;
@@ -130,14 +129,12 @@ void moby_build_forward_vector(char *object, float *outVec, float length) {
     matrix_mul_vec3(out, out, (const float *)(obj + 0xC0));
 }
 
-typedef int TI128 __attribute__((mode(TI)));
-
 extern float vec_get_heading_angle(char *arg0, float *arg1, char *transform);
 
 /* Copy the incoming 16-byte record to a local, hand both to the two calls. */
 /* Checks how far the object would move from the given position and returns a clamped result. */
-float moby_measure_step_angle(char *object, TI128 *input, char *transform) {
-    TI128 localCopy = *input;
+float moby_measure_step_angle(char *object, VecQuad *input, char *transform) {
+    VecQuad localCopy = *input;
 
     return math_fabs(vec_get_heading_angle(object, (float *)&localCopy, transform));
 }
@@ -162,7 +159,7 @@ int moby_count_group_side_toward_target(Moby *object, float *target, int index) 
     float best;
     int count;
     short *p;
-    char *entity;
+    Moby *entity;
 
     if (index == -1) {
         index = (int)(unsigned char)object->group;
@@ -176,11 +173,11 @@ int moby_count_group_side_toward_target(Moby *object, float *target, int index) 
                                    target[1] - object->position[1]);
     euler_to_matrix(mat, quat);
     matrix_from_basis_rows(mat, mat);
-    p = (short *)g_entity_group_lists[index];
+    p = (short *)g_moby_group_lists_l02[index];
     do {
-        entity = g_moby_l02_pool + ((*(unsigned short *)p & 0x7FFF) << 8);
-        if (entity[0x20] >= 0 && entity != (char *)object) {
-            FastVecSub(vec, (float *)(entity + 0x10), (float *)object->position);
+        entity = &g_moby_pool_start_l02[*(unsigned short *)p & 0x7FFF];
+        if ((char)entity->state >= 0 && entity != object) {
+            FastVecSub(vec, entity->position, object->position);
             matrix_mul_vec3(vec, vec, mat);
             if (best < vec[1])
                 count--;
@@ -196,7 +193,7 @@ int ComputeRegionRouteHeading(float *position, float *target, float *heading, Ro
     unsigned char visited[256];
     int i, j, found, portal, step, routeDepth;
     int layer;
-    char *path;
+    LevelPath *path;
     float angle;
     *heading = fast_arc_tan(target[0] - position[0], target[1] - position[1]);
     if (override != 0.0f)
@@ -239,7 +236,7 @@ int ComputeRegionRouteHeading(float *position, float *target, float *heading, Ro
     }
     if (found == -1)
         return 0;
-    path = g_route_polygons[nodes[found].path];
+    path = g_paths_l02[nodes[found].path];
     angle = *heading;
     routeDepth = visited[found];
     if (routeDepth >= 3) {
@@ -248,12 +245,12 @@ int ComputeRegionRouteHeading(float *position, float *target, float *heading, Ro
         for (edge = 0; edge < 4; edge++) {
             if (visited[nodes[found].neighbors[edge]] == step) {
                 int offset = nodes[found].portals[edge] * 16;
-                angle = moby_clamp_heading_to_gap(path + (offset + 0x10), path + (offset + 0x20), position, angle, margin);
+                angle = moby_clamp_heading_to_gap((char *)((u8 *)path + 0x10 + offset), (char *)((u8 *)path + 0x20 + offset), position, angle, margin);
                 break;
             }
         }
     }
-    *heading = moby_clamp_heading_to_gap(path + (portal * 16 + 0x10), path + (portal * 16 + 0x20), position, angle, margin);
+    *heading = moby_clamp_heading_to_gap(&path->points[portal], (char *)&path->points[portal + 1], position, angle, margin);
     return 1;
 }
 
@@ -273,10 +270,10 @@ float moby_clamp_heading_to_gap(void *gapStart, void *gapEnd, void *position, fl
     float mid;
     float limit;
 
-    FastVecSub(gapDir, (float *)gapEnd, (float *)gapStart);
+    FastVecSub(gapDir, gapEnd, gapStart);
     vec_scale_to_length(gapDir, gapDir, margin);
     FastVecAdd(leftPoint, gapStart, gapDir);
-    FastVecSub(rightPoint, (float *)gapEnd, gapDir);
+    FastVecSub(rightPoint, gapEnd, gapDir);
 
     start = fast_arc_tan(leftPoint[0] - *(float *)position, leftPoint[1] - *(float *)((char *)position + 4));
     half = fast_subtract_rotations(fast_arc_tan(rightPoint[0] - *(float *)position,
@@ -304,10 +301,10 @@ int path_find_route_node_containing_point(void *point, RouteNode *nodes, int cou
     if (*index != -1) {
         char *entry;
         int n;
-        entry = g_route_polygons[nodes[*index].path];
+        entry = (char *)g_paths_l02[nodes[*index].path];
         n = *(int *)entry;
         entry += 0x10;
-        if (point_in_path_xy(point, (float *)entry, n) != 0)
+        if (point_in_path_xy(point, entry, n) != 0)
             return 1;
     }
     for (i = 0; i < count; i++) {
@@ -315,7 +312,7 @@ int path_find_route_node_containing_point(void *point, RouteNode *nodes, int cou
             && vec_distance_xy(point, &nodes[i].unused[2]) <= *(float *)((char *)&nodes[i] + 0x1C)) {
             char *entry;
             int n;
-            entry = g_route_polygons[nodes[i].path];
+            entry = g_paths_l02[nodes[i].path];
             n = *(int *)entry;
             entry += 0x10;
             if (point_in_path_xy(point, (float *)entry, n) != 0) {
@@ -328,35 +325,34 @@ int path_find_route_node_containing_point(void *point, RouteNode *nodes, int cou
     return 0;
 }
 
-
-extern void *moby_get_vars_word_18(char *a0);
+extern MoveController *moby_get_vars_word_18(char *a0);
 extern int moby_step_controller(void *a0, void *a1, float f12);
 
 /* Runs one movement controller step with the controller's flags replaced, and its maximum speed
    and acceleration too when positive, then restores them. Returns the step's status, or 8 if the
    moby has no controller. */
 int moby_move_to_target_temp_limits(void *moby, void *target, int flags, float step_amount, float max_speed, float acceleration) {
-    char *controller;
+    MoveController *controller;
     int saved_flags;
     float saved_max_speed;
     float saved_acceleration;
     int status;
 
-    controller = (char *)moby_get_vars_word_18((char *)moby);
+    controller = (char *)moby_get_vars_word_18(moby);
     if (controller == 0)
         return 8;
-    saved_flags = *(int *)(controller + 0x38);
-    saved_max_speed = *(float *)(controller + 0x28);
-    *(int *)(controller + 0x38) = flags;
+    saved_flags = controller->flags;
+    saved_max_speed = controller->max_speed;
+    controller->flags = flags;
     if (0.0f < max_speed)
-        *(float *)(controller + 0x28) = max_speed;
-    saved_acceleration = *(float *)(controller + 0x20);
+        controller->max_speed = max_speed;
+    saved_acceleration = controller->accel;
     if (0.0f < acceleration)
-        *(float *)(controller + 0x20) = acceleration;
+        controller->accel = acceleration;
     status = moby_step_controller(moby, target, step_amount);
-    *(int *)(controller + 0x38) = saved_flags;
-    *(float *)(controller + 0x28) = saved_max_speed;
-    *(float *)(controller + 0x20) = saved_acceleration;
+    controller->flags = saved_flags;
+    controller->max_speed = saved_max_speed;
+    controller->accel = saved_acceleration;
     return status;
 }
 
@@ -366,54 +362,51 @@ extern int moby_check_move_target_reachable(char *arg0, char *arg1);
 int moby_check_target_point_from_offset(char *object, void *target) {
     int offset[4];
 
-    FastVecSub((float *)offset, (const float *)target, (const float *)(object + 0x10));
-    return moby_check_move_target_reachable(object, (char *)offset);
+    FastVecSub(offset, target, (const float *)(object + 0x10));
+    return moby_check_move_target_reachable(object, offset);
 }
 
-extern int g_tether_lock_active __attribute__((sda));
+extern int g_spherical_world_l02 __attribute__((sda));
 extern int moby_start_effect_from_entry(char *a0, float f12);
-extern void *moby_get_vars_word_18(char *a0);
+extern MoveController *moby_get_vars_word_18(char *a0);
 extern float moby_aim_at_target(char *a0, void *a1, char *a2, int a3);
 
 /* Turns the moby toward an offset. With the tether lock off it starts a turn to that heading and
    returns that call's result; otherwise it returns 1 when the heading error left after turning
    is within the controller's limit, and 0 when it is not or there is no controller. */
 int moby_check_move_target_reachable(char *moby, char *offset) {
-    void *controller;
+    MoveController *controller;
     float heading_error;
 
-    if (g_tether_lock_active == 0)
+    if (g_spherical_world_l02 == 0)
         return moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)offset, *(float *)(offset + 4)));
 
     controller = moby_get_vars_word_18(moby);
     if (controller == 0)
         return 0;
     heading_error = moby_aim_at_target(moby, controller, offset, 0);
-    if (*(float *)((char *)controller + 0x30) < heading_error)
+    if (controller->walk_angle < heading_error)
         return 0;
     return 1;
 }
 
-
-extern void *moby_get_vars_word_18(char *a0);
+extern MoveController *moby_get_vars_word_18(char *a0);
 
 /* Launches the moby's movement controller toward a point: stores the gravity value, sets a
    horizontal velocity of the given speed and the vertical launch speed needed to reach the
    point. Returns 0 if the moby has no controller. */
 int moby_aim_move_record_at_target(Moby *moby, char *target_position, float horizontal_speed, float gravity) {
-    char *controller = moby_get_vars_word_18(moby);
+    MoveController *controller = moby_get_vars_word_18(moby);
 
     if (controller == 0)
         return 0;
-    *(float *)(controller + 0x2C) = gravity;
-    FastVecSub((float *)(controller + 0xA0), (const float *)target_position, (const float *)moby->position);
-    *(int *)(controller + 0xA8) = 0;
-    vec_scale_to_length((float *)(controller + 0xA0), (const float *)(controller + 0xA0), horizontal_speed);
-    *(float *)(controller + 0xA8) = weapon_compute_shot_launch_speed(moby->position, target_position, 0, horizontal_speed, -gravity);
+    controller->gravity = gravity;
+    FastVecSub(controller->velocity, target_position, moby->position);
+    *(int *)&controller->velocity[2] = 0;
+    vec_scale_to_length(controller->velocity, controller->velocity, horizontal_speed);
+    controller->velocity[2] = weapon_compute_shot_launch_speed(moby->position, target_position, 0, horizontal_speed, -gravity);
     return 1;
 }
-
-
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LampControllerVars {
@@ -442,7 +435,7 @@ typedef struct NanotechCrateVars {
     /* 0x100 */ u32 unk_100;
 } NanotechCrateVars;
 
-extern float moby_measure_step_angle(char *, TI128 *, char *);
+extern float moby_measure_step_angle(char *, VecQuad *, char *);
 
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
@@ -454,12 +447,12 @@ extern float vec_get_vertical_offset(char *, char *, char *);
 extern void math_approach_target_with_braking(float *, float, float, float, float);
 
 /* Moves the object toward its target, speeding up and slowing down smoothly, and keeps it at the right height. */
-void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *target, TI128 *input, void *unused0, void *unused1, char *transform) {
+void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
     Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
     if (!(data->flags & 0x10))
-        moby_aim_at_target(object, data, (char *)input, (int)transform);
+        moby_aim_at_target(object, data, input, (int)transform);
     heading = 0.0f;
     if (!(data->flags & 0x10))
         heading = moby_measure_step_angle(object, input, transform);
@@ -480,8 +473,8 @@ void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *targ
             moby_build_forward_vector(object, desired.f, speed);
         }
     }
-    FastVecSub(change.f, desired.f, (float *)data->velocity);
-    vec_transform_and_set_height(object, (char *)&change, (char *)&change, 0.0f, transform);
+    FastVecSub(change.f, desired.f, data->velocity);
+    vec_transform_and_set_height(object, &change, (char *)&change, 0.0f, transform);
     if (FastVecDot(&desired, data->velocity) > 0.0f)
         vec_clamp_length(change.f, data->accel);
     else
@@ -491,7 +484,7 @@ void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *targ
     if (!(data->flags & 4)) {
         height = gravity_get_center_distance(object->position);
         if (data->ground_height < height) {
-            moby_mix_on_inner_data((u8 *)object, (float *)data->velocity, (float *)data->velocity, data->gravity);
+            moby_mix_on_inner_data((u8 *)object, data->velocity, data->velocity, data->gravity);
             if (data->ground_frames == 0)
                 data->result |= 0x20;
         } else {
@@ -507,8 +500,7 @@ void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *targ
     }
 }
 
-
-extern char g_scratch_vec;
+extern CollisionHit g_collision_hit_l02;
 
 /* Casts a line through the moby along the direction at its position, from just above to just
    below it, and stores in the controller the ground height, two words of the hit and the surface
@@ -517,19 +509,19 @@ void coll_probe_ground_ahead(Moby *moby, MoveController *controller) {
     float up_direction[4];
     float line_start[4];
     float line_end[4];
-    char *hit_info;
+    CollisionHit *hit_info;
 
-    gravity_get_up_direction(moby->position, (char *)up_direction, 1);
+    gravity_get_up_direction(moby->position, up_direction, 1);
     vec_scale_to_length(line_start, up_direction, controller->max_step_up + 0.1f);
     vec_scale_to_length(line_end, up_direction, -controller->max_step_down - 0.1f);
-    FastVecAdd((char *)line_start, (char *)line_start, moby->position);
-    FastVecAdd((char *)line_end, (char *)line_end, moby->position);
-    if (CollLine((char *)line_start, (char *)line_end, 0, moby, 0)) {
-        controller->ground_height = gravity_get_center_distance(&g_scratch_vec);
-        hit_info = &g_scratch_vec - 0x20;
-        *(int *)((char *)controller + 0x88) = *(int *)(hit_info + 0x18);
-        controller->ground_shape = *(int *)(hit_info + 0x1C);
-        vec_scale_to_length((float *)controller->ground_normal, (float *)(&g_scratch_vec + 0x20), 1.0f);
+    FastVecAdd(line_start, line_start, moby->position);
+    FastVecAdd(line_end, line_end, moby->position);
+    if (CollLine(line_start, line_end, 0, moby, 0)) {
+        controller->ground_height = gravity_get_center_distance(g_collision_hit_l02.point.i);
+        hit_info = &g_collision_hit_l02;
+        *(int *)((char *)controller + 0x88) = hit_info->moby;
+        controller->ground_shape = hit_info->surface;
+        vec_scale_to_length(controller->ground_normal, g_collision_hit_l02.normal.f, 1.0f);
     } else {
         *(int *)((char *)controller + 0x90) = 0;
         controller->ground_moby = 0;
@@ -538,12 +530,11 @@ void coll_probe_ground_ahead(Moby *moby, MoveController *controller) {
     }
 }
 
-
 /* Works out the offset from the object to a point and aims at it. */
 int moby_aim_at_target_offset(Moby *object, char *target) {
     int offset[4];
 
-    FastVecSub((float *)offset, (const float *)target, (const float *)object->position);
+    FastVecSub(offset, target, object->position);
     return coll_update_controller(object, target, offset);
 }
 
@@ -574,7 +565,7 @@ void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag
         range = *(short **)((char *)config + 8);
         fraction = roll / IntToFloat(range[1] - range[0]);
 
-        pair = *(int **)((char *)config);
+        pair = *(int **)(config);
         rec->color = math_lerp_int_fraction(pair[0], pair[1], fraction);
 
         values = *(short **)((char *)config + 4);
@@ -595,13 +586,12 @@ void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag
     return rec;
 }
 
-
 /* sda: the bare load `lui $v1 ; lw $v1,%lo($v1)` retail has twice; a plain extern keeps the %hi
    in a saved register across the calls. */
 extern int g_current_map_index __attribute__((sda));
-extern int g_arena_l02_active_flag;
-extern char g_camera_l02_position[];
-extern int g_group_max_index __attribute__((sda));
+extern LevelChunks g_level_chunks_l02;
+extern CameraSystem g_camera_l02;
+extern int g_moby_group_count_l02 __attribute__((sda));
 extern void moby_set_state(void *a0, int a1, int a2);
 extern void InitRailGroupMembers(unsigned char *a0, int a1);
 extern void target_update_moving_on_path(unsigned char *a0);
@@ -627,7 +617,7 @@ void lamp_controller_update(Moby *controller) {
     }
     if (controller->flags & 2)
         return;
-    if (g_arena_l02_active_flag != 0)
+    if (g_level_chunks_l02.current != 0)
         return;
     switch (controller->state) {
     case 0:
@@ -635,14 +625,14 @@ void lamp_controller_update(Moby *controller) {
         break;
     case 1:
         /* each walk has its own idPtr and entity: retail gives the two walks different registers */
-        if (vars->unk_0C != -1 && coll_point_inside_region(g_camera_l02_position, vars->unk_0C) != 0) {
+        if (vars->unk_0C != -1 && coll_point_inside_region(g_camera_l02.pos, vars->unk_0C) != 0) {
             unsigned short *idPtr;
             Moby *entity;
 
-            idPtr = (unsigned short *)g_entity_group_lists[controller->group];
-            while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
-                   ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
-                entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
+            idPtr = g_moby_group_lists_l02[controller->group];
+            while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
+                   ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
+                entity = &g_moby_pool_start_l02[*idPtr & 0x7FFF];
                 if (entity == 0)
                     break;
                 entity->in_view = 0;
@@ -656,14 +646,14 @@ void lamp_controller_update(Moby *controller) {
             gfx_add_draw_callback_first(lamp_draw_all_glows, controller);
         break;
     case 2:
-        if (coll_point_inside_region(g_camera_l02_position, vars->unk_0C) == 0) {
+        if (coll_point_inside_region(g_camera_l02.pos, vars->unk_0C) == 0) {
             unsigned short *idPtr;
             Moby *entity;
 
-            idPtr = (unsigned short *)g_entity_group_lists[controller->group];
-            while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
-                   ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
-                entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
+            idPtr = g_moby_group_lists_l02[controller->group];
+            while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
+                   ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
+                entity = &g_moby_pool_start_l02[*idPtr & 0x7FFF];
                 if (entity == 0)
                     break;
                 entity->in_view = 1;
@@ -682,7 +672,7 @@ extern int FastDecTimer(void *p);
 void blinking_lamp_update(Moby *moby) {
     BlinkingLampVars *vars = moby->pvars;
 
-    if (moby->oclass != 0x9B0 /* moby class 2480 */)
+    if (moby->oclass != MOBY_CLASS_LAMP_CONTROLLER)
         return;
     if (FastDecTimer(&vars->timer) != 0) {
         vars->timer = 0x32;
@@ -691,7 +681,6 @@ void blinking_lamp_update(Moby *moby) {
     moby->glow_color = FastTweenColor(moby->glow_color,
         vars->unk_8C != 0 ? 0x50787878 : 0x50141414, 0.15f);
 }
-
 
 extern void lamp_draw_group_glows_a(Moby *arg0);
 extern void scenery_ship_draw_group_glows(Moby *arg0);
@@ -716,7 +705,6 @@ void lamp_draw_all_glows(void *controller) {
 
 extern int fast_bsphere_check(void *buf, float value);
 extern void DrawOrientedQuadsAtPoints(void *a0, void *a1, int a2, unsigned int a3, int t0, int t1, float f12, float f13, float f14);
-extern char *g_level_string_table[];
 
 /* Walks the object's group id list: every entity of kind 0x9B0 in state 1 that passes the
    visibility test gets its phase at +0x1C advanced (while the flag word is clear) and one effect
@@ -731,10 +719,10 @@ void lamp_draw_group_glows_a(Moby *controller) {
     if (controller->group == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
-    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
-        entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
+    idPtr = g_moby_group_lists_l02[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
+        entity = &g_moby_pool_start_l02[*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         vars = entity->pvars;
@@ -742,7 +730,7 @@ void lamp_draw_group_glows_a(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                (entity->flags & 1) == 0 && entity->oclass == 0x9B0 /* moby class 2480 */ &&
+                (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER &&
                 entity->state == 1) {
                 if (animate != 0) {
                     *(float *)(vars + 0x1C) -= 0.1f;
@@ -769,10 +757,10 @@ void scenery_ship_draw_group_glows(Moby *controller) {
     if (controller->group == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
-    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
-        entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
+    idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
+        entity = &g_moby_pool_start_l02[*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         vars = entity->pvars;
@@ -805,10 +793,10 @@ void lamp_draw_group_glows_b(Moby *controller) {
     if (controller->group == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
-    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
-        entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
+    idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
+        entity = &g_moby_pool_start_l02[*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         vars = entity->pvars;
@@ -816,7 +804,7 @@ void lamp_draw_group_glows_b(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                !(entity->flags & 1) && entity->oclass == 0xB15 /* moby class 2837 */ &&
+                !(entity->flags & 1) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_3 &&
                 entity->state == 1) {
                 if (animate != 0) {
                     *(float *)(vars + 0x1C) -= 0.1f;
@@ -842,10 +830,10 @@ void lamp_draw_group_glows_c(Moby *controller) {
     if (controller->group == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
-    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
-        entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
+    idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
+        entity = &g_moby_pool_start_l02[*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         vars = entity->pvars;
@@ -853,7 +841,7 @@ void lamp_draw_group_glows_c(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                (entity->flags & 1) == 0 && entity->oclass == 0x134B /* moby class 4939 */ &&
+                (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_9 &&
                 entity->state == 1) {
                 if (animate != 0) {
                     *(float *)(vars + 0x1C) -= 0.1f;
@@ -878,10 +866,10 @@ void part_draw_group_glows_a(Moby *controller) {
 
     if (controller->group == 0xFF)
         return;
-    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
-    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
-        entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
+    idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
+        entity = &g_moby_pool_start_l02[*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         vars = entity->pvars;
@@ -889,7 +877,7 @@ void part_draw_group_glows_a(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                !(entity->flags & 1) && entity->oclass == 0x127D /* moby class 4733 */ &&
+                !(entity->flags & 1) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_5 &&
                 entity->state == 1) {
                 *(float *)(vars + 0x1C) -= 0.1f;
                 if (*(float *)(vars + 0x1C) <= -8.0f)
@@ -911,10 +899,10 @@ void part_draw_group_glows_b(Moby *controller) {
 
     if (controller->group == 0xFF)
         return;
-    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
-    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
-        entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
+    idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
+        entity = &g_moby_pool_start_l02[*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         vars = entity->pvars;
@@ -922,7 +910,7 @@ void part_draw_group_glows_b(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                !(entity->flags & 1) && entity->oclass == 0x128B /* moby class 4747 */ &&
+                !(entity->flags & 1) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_6 &&
                 entity->state == 1) {
                 *(float *)(vars + 0x1C) -= 0.1f;
                 if (*(float *)(vars + 0x1C) <= -8.0f)
@@ -946,10 +934,10 @@ void part_draw_group_glows_double(Moby *controller) {
 
     if (controller->group == 0xFF)
         return;
-    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
-    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
-        entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
+    idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
+        entity = &g_moby_pool_start_l02[*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         vars = entity->pvars;
@@ -957,7 +945,7 @@ void part_draw_group_glows_double(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                (entity->flags & 1) == 0 && entity->oclass == 0x1290 /* moby class 4752 */ &&
+                (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_7 &&
                 entity->state == 1) {
                 *(float *)(vars + 0x1C) -= 0.1f;
                 if (*(float *)(vars + 0x1C) <= -8.0f)
@@ -984,10 +972,10 @@ void part_draw_group_glows_c(Moby *controller) {
     if (controller->group == 0xFF)
         return;
     animate = level_is_resident_flag_clear();
-    idPtr = (unsigned short *)g_entity_group_lists[controller->group];
-    while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
-           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
-        entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
+    idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
+    while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
+           ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
+        entity = &g_moby_pool_start_l02[*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         vars = entity->pvars;
@@ -995,7 +983,7 @@ void part_draw_group_glows_c(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                (entity->flags & 1) == 0 && entity->oclass == 0x1340 /* moby class 4928 */ &&
+                (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_8 &&
                 entity->state == 1) {
                 if (animate != 0) {
                     *(float *)(vars + 0x1C) -= 0.1f;
@@ -1038,7 +1026,7 @@ void moby_finish_release_child(Moby *moby) {
     ((unsigned char *)vars)[0xC9] = 0xFF;
     child = vars->child;
     if (child != 0) {
-        if (child->oclass == 0x326 /* moby class 806 */) {
+        if (child->oclass == MOBY_CLASS_NANOTECH_BALL) {
             moby_release_slots_retire(child);
             vars->child = 0;
         } else {
@@ -1072,7 +1060,7 @@ void nanotech_crate_init(Moby *moby) {
 
 extern void part_kill(void *p);
 extern void DeleteMoby(void *e);
-extern void *g_retiring_moby __attribute__((sda));
+extern void *g_nanotech_ball_moby_l02 __attribute__((sda));
 
 /* Release the eight slots behind the entity, then retire it. */
 void moby_release_slots_retire(Moby *moby) {
@@ -1087,7 +1075,7 @@ void moby_release_slots_retire(Moby *moby) {
         }
         slot++;
     }
-    if (g_retiring_moby == moby)
+    if (g_nanotech_ball_moby_l02 == moby)
         moby->state = 4;
     else
         DeleteMoby(moby);

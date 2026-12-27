@@ -5,7 +5,7 @@
 
 extern GameFlagTable g_game_flag_table;
 extern int g_current_map_index __attribute__((section(".sdata")));
-extern int g_map_event_flag __attribute__((section(".sdata")));
+extern int g_arena_active_l00 __attribute__((section(".sdata")));
 extern int g_grid_clear_rect_a[] __attribute__((section(".sdata")));
 extern int g_grid_clear_rect_b[] __attribute__((section(".sdata")));
 extern int g_grid_clear_rect_min_x[16] __attribute__((sda));
@@ -20,11 +20,11 @@ extern void level_clear_grid_bits_in_rect(int, int, int, int);
 int level_dispatch_event_once(void)
 {
     IndexMap map = g_index_map;
-    if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_map_event_flag && ((g_game_flag_table.bits ^ 1) & 1)) {
+    if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_arena_active_l00 && ((g_game_flag_table.bits ^ 1) & 1)) {
         level_clear_grid_bits_in_rect(g_grid_clear_rect_a[0], g_grid_clear_rect_a[1],
                             g_grid_clear_rect_a[2], g_grid_clear_rect_a[3]);
         g_game_flag_table.bits |= 1;
-    } else if (g_current_map_index == LEVEL_JOBA && g_map_event_flag && !(g_game_flag_table.bits & 2)) {
+    } else if (g_current_map_index == LEVEL_JOBA && g_arena_active_l00 && !(g_game_flag_table.bits & 2)) {
         level_clear_grid_bits_in_rect(g_grid_clear_rect_b[0], g_grid_clear_rect_b[1],
                             g_grid_clear_rect_b[2], g_grid_clear_rect_b[3]);
         g_game_flag_table.bits |= 2;

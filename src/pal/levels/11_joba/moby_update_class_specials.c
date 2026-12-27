@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 extern s8 *g_joba_moby_list_head;
 extern s8 ref_L11_00447360_01[];
@@ -47,7 +48,7 @@ void moby_update_class_specials_pal(s32 effect_arg) {
             case MOBY_CLASS_MEGATURRET:
                 ref_L11_00447360_08(moby);
                 break;
-            case 0x326:
+            case MOBY_CLASS_NANOTECH_BALL:
                 ref_L11_00447360_03(moby);
                 break;
             case MOBY_CLASS_SHIELD_CHARGER:

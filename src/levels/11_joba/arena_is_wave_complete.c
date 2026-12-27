@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
@@ -22,13 +24,13 @@ extern s32 g_arena_intro_script_handle_d __attribute__((sda));
 extern void SetCamera5Mode(s32, s32);
 
 
-extern u32 g_arena_script_flags[1];
+extern u32 g_cinematic_phase_flag_l11[1];
 
-extern u8 g_camera_l11_position[];
+extern CameraSystem g_camera_l11;
 
-extern u8 *g_moby_l11_table[3] __attribute__((sda));
+extern u8 *g_moby_pool_start_l11[3] __attribute__((sda));
 
-extern u8 *g_group_id_lists[];
+extern u8 *g_moby_group_lists_l11[];
 
 
 /* One class record of the measured class table: six halfwords, then the two flag
@@ -47,7 +49,7 @@ typedef struct {
 } JobaClassTableView;
 
 /* The class table itself: an array of pointers to the per-class entries. */
-extern u32 g_arena_challenge_table __attribute__((sda));
+extern u32 g_arena_challenge_table_2_l11 __attribute__((sda));
 
 /* Checks the state's six counters against the class record and reports whether the
    class may still be used. */
@@ -56,7 +58,7 @@ s32 arena_l11_is_wave_complete(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 index = state->challenge;
     s32 cls = state->wave;
-    JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table)[index];
+    JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table_2_l11)[index];
     JobaClassRecordView *rec = &entry->records[cls];
     u32 *counters = (u32 *)&state->count_1;
     s32 same = 1;
@@ -82,7 +84,7 @@ s32 arena_l11_is_wave_complete(Moby *obj) {
 
 /* The group count and the entity table's base, as the walks below reach them: the count through
    $gp, the base as a bare symbol (a three-word `sda` array keeps the `lui`/`lw` pair). */
-extern s32 g_tribe_group_limit __attribute__((sda));
+extern s32 g_moby_group_count_l11 __attribute__((sda));
 
 extern u8 *D_L11_001B359C_abs[3] __attribute__((sda));
 
@@ -101,7 +103,7 @@ extern s32 arena_is_entity_far_in_direction(u8 *);
 /* Picks the next fighter that will lead the current squad. */
 void arena_choose_next_squad_member(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
-    JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table)[state->challenge];
+    JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table_2_l11)[state->challenge];
     JobaClassRecordView *rec = &entry->records[state->wave];
     u8 *slot = *(u8 **)((u8 *)state + (state->spawn_slot << 2) + 0x120);
     s32 ok = 0;
@@ -121,11 +123,11 @@ void arena_choose_next_squad_member(Moby *obj) {
     if (ok) {
         if (GROUP(0xC4) == 0xFF)
             return;
-        listStart = (u16 *)g_group_id_lists[GROUP(0xC4)];
+        listStart = (u16 *)g_moby_group_lists_l11[GROUP(0xC4)];
         if (listStart == 0)
             return;
-        for (cursor = listStart; (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_tribe_group_limit && cursor != 0 &&
-                    ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_group_id_lists[GROUP(0xC4)]);
+        for (cursor = listStart; (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_moby_group_count_l11 && cursor != 0 &&
+                    ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[GROUP(0xC4)]);
              cursor++) {
             member = D_L11_001B359C_abs[0] + ((*cursor & 0x7FFF) << 8);
             if (member == 0)
@@ -140,9 +142,9 @@ void arena_choose_next_squad_member(Moby *obj) {
         }
         slots = (u8 **)state->enemy_counts;
         if (*(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) == 0) {
-            for (cursor = (u16 *)g_group_id_lists[GROUP(0xC4)];
-                 (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_tribe_group_limit && cursor != 0 &&
-                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_group_id_lists[GROUP(0xC4)]);
+            for (cursor = (u16 *)g_moby_group_lists_l11[GROUP(0xC4)];
+                 (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_moby_group_count_l11 && cursor != 0 &&
+                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[GROUP(0xC4)]);
                  cursor++) {
                 member = D_L11_001B359C_abs[0] + ((*cursor & 0x7FFF) << 8);
                 if (member == 0)
@@ -198,8 +200,8 @@ void arena_start_intro_script(void) {
 void arena_update_intro_script(Moby *obj) {
     s32 objState;
 
-    g_arena_script_flags[0] = 1;
-    if (fast_vec_dist(g_camera_l11_position, &g_arena_intro_script_handle_a) < 0.01f) {
+    g_cinematic_phase_flag_l11[0] = 1;
+    if (fast_vec_dist((unsigned char *)g_camera_l11.pos, &g_arena_intro_script_handle_a) < 0.01f) {
         objState = obj->state;
         if (objState == 4) {
             moby_set_state(obj, 7, -1);
@@ -241,15 +243,15 @@ s32 arena_place_and_start_fighter(Moby *object, Moby *fighter) {
         smasher_robot_init(fighter, 0, 1);
         state->count_2 += 1;
         break;
-    case 0xDF4 /* moby class 3572 */:
+    case MOBY_CLASS_FLAMETHROWER_ROBOT:
         flamethrower_robot_init(fighter, 0, 1);
         state->count_3 += 1;
         break;
-    case 0xDF7 /* moby class 3575 */:
+    case MOBY_CLASS_DRONE:
         drone_init_state(fighter, 0, 1);
         state->count_4 += 1;
         break;
-    case 0xD37 /* moby class 3383 */:
+    case MOBY_CLASS_FLYING_ENEMY_2:
         enemy_init_state(fighter, 0, 1);
         state->count_6 += 1;
         break;
@@ -269,11 +271,11 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
 #define FOR_EACH_ID(p, off) \
     if (GROUP(off) == 0xFF) \
         return; \
-    { u16 *q = (u16 *)g_group_id_lists[GROUP(off)]; \
+    { u16 *q = (u16 *)D_L11_001FC420[GROUP(off)]; \
     if (q == 0) \
         return; \
     for (p = q; (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8_1[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_group_id_lists[GROUP(off)]); \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
          p++)
 #define END_IDS }
 /* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the
@@ -289,7 +291,7 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
             for (k = 15; k >= 0; k--) \
                 buf[k] = 0; \
             FOR_EACH_ID(p, off) { \
-                e = g_moby_l11_table[0] + ((*p & 0x7FFF) << 8); \
+                e = D_L11_001B359C[0] + ((*p & 0x7FFF) << 8); \
                 if (e == 0) \
                     break; \
                 if (moby_is_state_six(e) == 0) { \
@@ -302,7 +304,7 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
             if (n != 0) { \
                 for (i = 0; i < 1000 && m < *(s16 *)(rec + (limit)); i++) { \
                     FOR_EACH_ID(p, 0x17C) { \
-                        e = g_moby_l11_table[0] + ((*p & 0x7FFF) << 8); \
+                        e = D_L11_001B359C[0] + ((*p & 0x7FFF) << 8); \
                         if (e == 0) \
                             break; \
                         if (n <= 0) \
@@ -329,7 +331,7 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
 void arena_assign_fighters_to_spawns(Moby *object) {
     JobaArenaVars *state = object->pvars;
     JobaClassTableView *entry =
-        ((JobaClassTableView **)&g_arena_challenge_table)[state->challenge];
+        ((JobaClassTableView **)&g_arena_challenge_table_2_l11)[state->challenge];
     u8 *rec = (u8 *)&entry->records[state->wave];
     u8 *buf[16];
     u16 *p;
@@ -370,11 +372,11 @@ void arena_update_camera_guide(Moby *obj) {
                 (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_a_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_a_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_a_z);
                 return;
             }
-            if (*(s16 *)(((u8 *)s->watched_enemy) + 0xAA) == 0xD4A /* moby class 3402 */)
+            if (*(s16 *)((s->watched_enemy) + 0xAA) == 0xD4A /* moby class 3402 */)
                 (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_c_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_c_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_c_z);
-            if (*(s16 *)(((u8 *)s->watched_enemy) + 0xAA) == 0xD4B /* moby class 3403 */)
+            if (*(s16 *)((s->watched_enemy) + 0xAA) == 0xD4B /* moby class 3403 */)
                 (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_e_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_e_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_e_z);
-            else if (*(s16 *)(((u8 *)s->watched_enemy) + 0xAA) == MOBY_CLASS_ARACHNOID)
+            else if (*(s16 *)((s->watched_enemy) + 0xAA) == MOBY_CLASS_ARACHNOID)
                 (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_d_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_d_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_d_z);
         } else if (obj->state == 9) {
             (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_b_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_b_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_b_z);

@@ -4,21 +4,21 @@
 
 #include "structs/vector.h"
 #include "structs/moby.h"
-extern unsigned short *g_group_l20_id_lists[];
-extern int g_group_count;
-extern Moby *g_group_l20_member_table;
+extern unsigned short *g_moby_group_lists_l20[];
+extern int g_moby_group_count_l20;
+extern Moby *g_moby_pool_start_l20;
 extern int trooper_init_spawned_pal(void *, const void *, void *);
 
 /* Finds the first object of the group whose state is 6, makes parent its parent and
    sets it up at pos; returns it, or 0 if there is none or the setup fails. */
 Moby *trooper_spawn_from_free_slot_pal(void *parent, int group, const float *pos) {
     Moby *found = 0;
-    unsigned short *id_list = g_group_l20_id_lists[group];
+    unsigned short *id_list = g_moby_group_lists_l20[group];
     Moby *obj;
 
-    if ((group & 0xFF) == 0xFF || g_group_count < group || id_list == 0) goto end;
+    if ((group & 0xFF) == 0xFF || g_moby_group_count_l20 < group || id_list == 0) goto end;
     for (;;) {
-        obj = &g_group_l20_member_table[*id_list & 0x7FFF];
+        obj = &g_moby_pool_start_l20[*id_list & 0x7FFF];
 
         if (obj == 0) {
             goto end;
@@ -29,11 +29,11 @@ Moby *trooper_spawn_from_free_slot_pal(void *parent, int group, const float *pos
             goto end;
         }
         id_list++;
-        if ((group & 0xFF) == 0xFF || g_group_count < group || id_list == 0) goto end;
+        if ((group & 0xFF) == 0xFF || g_moby_group_count_l20 < group || id_list == 0) goto end;
         if ((short)id_list[-1] >= 0) {
             continue;
         }
-        if (id_list == g_group_l20_id_lists[group]) {
+        if (id_list == g_moby_group_lists_l20[group]) {
             continue;
         }
         break;

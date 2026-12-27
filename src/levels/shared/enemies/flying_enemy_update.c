@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "enums/game_mode.h"
 #include "vector_math.h"
@@ -15,7 +17,7 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
     float maximum);
 /* flying_l00_enemy_update (levels 00 and 07; 4,424 bytes): family F28, the same body as hovering_robot_update (boot),
  * written from robot_update (src/game/enemies/robot_update.c).
- * g_game_l00_mode (the mode word) is reached through the address macro (MACRO_ADDR): lui/lw in flow,
+ * g_current_game_mode_l00 (the mode word) is reached through the address macro (MACRO_ADDR): lui/lw in flow,
  * $gp in delay slots.  The part_spawn_joint_hit_effects table is an sda incomplete array.
  * SpawnExplosion returns a pointer: a value-returning call sets $v0, which gives sched2
  * retail's `li.s $f12; li $v0,1; li.s $f13` before it.
@@ -23,10 +25,9 @@ extern float math_step_value_toward_target(void *value, void *velocity, float ta
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
-#include "structs/vector.h"
 
-extern int g_game_l00_mode MACRO_ADDR;
-extern char g_default_vector[] __attribute__((sda));
+extern int g_current_game_mode_l00 MACRO_ADDR;
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
 extern char g_str_flying_enemy_debug[];
 
 extern int robot_init_check_health(char *);
@@ -52,7 +53,7 @@ void flying_l00_enemy_update(Moby *self)
         return;
     }
 
-    if (g_game_l00_mode == GAME_MODE_CUTSCENE) {
+    if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
         self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         self->flags &= ~MOBY_IS_TARGET;
         self->collision = 0;
@@ -68,7 +69,7 @@ void flying_l00_enemy_update(Moby *self)
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vars->target_near == 1 && vars->may_fight != 0
-            && math_fabs(self->position[2] - vars->aim.position[2]) < 2.0f && g_game_l00_mode != GAME_MODE_CUTSCENE) {
+            && math_fabs(self->position[2] - vars->aim.position[2]) < 2.0f && g_current_game_mode_l00 != GAME_MODE_CUTSCENE) {
             moby_set_state(self, ROBOT_NOTICES, ROBOT_FIGHTS);
             if (self->next_seq != 1)
                 anim_start_blended(self, 1, 0, 4);
@@ -85,7 +86,7 @@ void flying_l00_enemy_update(Moby *self)
         }
         break;
     case ROBOT_WAITS_TO_DROP: {
-        Moby *hit;
+        Impact *hit;
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vars->target_near == 1 && vars->may_fight != 0 && vars->falling == 0) {
@@ -101,8 +102,8 @@ void flying_l00_enemy_update(Moby *self)
             vars->falling = 1;
         }
         hit = moby_get_hit(vars->hit_box, 0x10000, 0);
-        if (hit != 0 && vars->info.hit_timer <= 0) {
-            vars->info.health -= hit->scale;
+        if ((Moby *)hit != 0 && vars->info.hit_timer <= 0) {
+            vars->info.health -= hit->damage;
             vars->hit_box->hit_slot = 0xFF;
             vars->info.hit_timer = 0xF;
             if (vars->falling == 0) {
@@ -333,7 +334,7 @@ void flying_l00_enemy_update(Moby *self)
                                         target->position[1] - self->position[1]));
         }
         if (self->seq == 0x1C)
-            part_spawn_joint_hit_effects(self, g_default_vector, 4, vars->flame_damage);
+            part_spawn_joint_hit_effects(self, &g_zero_vector_l00, 4, vars->flame_damage);
         break;
     case ROBOT_ATTACKS: {
         Moby *target;

@@ -13,13 +13,13 @@ extern char g_light_spot_sum[] MACRO_ADDR;
 extern char g_light_spot_position[] MACRO_ADDR;
 extern float g_light_spot_count;
 /* Model ids per equipment selector, one 4-entry table per g_equipment_bits bit field. */
-extern short g_equipment_part_class_a[] MACRO_ADDR;
-extern short g_equipment_part_class_b[] MACRO_ADDR;
-extern short g_equipment_part_class_c[] MACRO_ADDR;
-extern short g_equipment_part_class_d[] MACRO_ADDR;
-extern short g_equipment_part_class_e[] MACRO_ADDR;
-extern short g_equipment_part_class_f[] MACRO_ADDR;
-extern short g_equipment_part_class_g[] MACRO_ADDR;
+extern short g_robot_part_ids_a_l05[] MACRO_ADDR;
+extern short g_robot_part_ids_b_l05[] MACRO_ADDR;
+extern short g_robot_part_ids_c_l05[] MACRO_ADDR;
+extern short g_robot_part_ids_d_l05[] MACRO_ADDR;
+extern short g_robot_part_ids_e_l05[] MACRO_ADDR;
+extern short g_robot_part_ids_f_l05[] MACRO_ADDR;
+extern short g_robot_part_ids_g_l05[] MACRO_ADDR;
 extern char *equipment_spawn_part_moby(void *, float, int, int);
 extern char *CreateTransformClone(void *, float);
 extern int hero_get_shield_value(void);
@@ -114,33 +114,33 @@ void equipment_holder_update(Moby *object)
         selector = g_equipment_bits & 3;
         g_light_spot_count = 0;
         object->flags |= 0x41;
-        vars->f40 = equipment_spawn_part_moby(object, 0.05f, 0, g_equipment_part_class_a[selector]);
+        vars->f40 = equipment_spawn_part_moby(object, 0.05f, 0, g_robot_part_ids_a_l05[selector]);
         if (vars->f40) *(int *)(vars->f40 + 0x98) = 0;
         selector = (g_equipment_bits >> 2) & 3;
-        part_class = g_equipment_part_class_b[selector];
+        part_class = g_robot_part_ids_b_l05[selector];
         vars->f44 = equipment_spawn_part_moby(object, 0.05f, 0, part_class);
         vars->f48 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
         if (vars->f44) *(int *)(vars->f44 + 0x98) = 0;
         if (vars->f48) *(int *)(vars->f48 + 0x98) = 0;
         selector = (g_equipment_bits >> 4) & 3;
-        vars->f4C = equipment_spawn_part_moby(object, 0.05f, 0, g_equipment_part_class_c[selector]);
+        vars->f4C = equipment_spawn_part_moby(object, 0.05f, 0, g_robot_part_ids_c_l05[selector]);
         if (vars->f4C) *(int *)(vars->f4C + 0x98) = 0;
         vars->f50 = CreateTransformClone(object, 0.05f);
         selector = (g_equipment_bits >> 6) & 1;
-        part_class = g_equipment_part_class_d[selector];
+        part_class = g_robot_part_ids_d_l05[selector];
         vars->fAC = equipment_spawn_part_moby(object, 0.05f, 0, part_class);
         vars->f1F0 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
         if (vars->fAC) *(int *)(vars->fAC + 0x98) = 0;
         if (vars->f1F0) *(int *)(vars->f1F0 + 0x98) = 0;
         selector = (g_equipment_bits >> 9) & 1;
-        part_class = g_equipment_part_class_f[selector];
+        part_class = g_robot_part_ids_f_l05[selector];
         vars->f1F4 = equipment_spawn_part_moby(object, 0.05f, 0, part_class);
         vars->f1F8 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
         if (vars->f1F4) *(int *)(vars->f1F4 + 0x98) = 0;
         if (vars->f1F8) *(int *)(vars->f1F8 + 0x98) = 0;
         if (ship_item_get_owned_level(3)) {
             selector = (g_equipment_bits >> 7) & 3;
-            part_class = g_equipment_part_class_e[selector];
+            part_class = g_robot_part_ids_e_l05[selector];
             if (part_class) {
                 vars->f1FC = equipment_spawn_part_moby(object, 0.05f, 0, part_class);
                 vars->f200 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
@@ -149,7 +149,7 @@ void equipment_holder_update(Moby *object)
             }
         }
         selector = (g_equipment_bits >> 10) & 3;
-        part_class = g_equipment_part_class_g[selector];
+        part_class = g_robot_part_ids_g_l05[selector];
         vars->f204 = equipment_spawn_part_moby(object, 0.05f, 0, part_class);
         vars->f208 = equipment_spawn_part_moby(object, 0.05f, 1, part_class);
         if (vars->f204) *(int *)(vars->f204 + 0x98) = 0;
@@ -174,7 +174,7 @@ void equipment_holder_update(Moby *object)
         }
         if (!snd_is_voice_playing_for_owner(object, vars->f30)) vars->f30 = PlayMobySound(0, 4, object);
         wobbling_light_update(object);
-        qcopy(g_light_spot_position, ((char *)object->position));
+        qcopy(g_light_spot_position, (object->position));
         load_forward_resident_address(object);
         break;
     }

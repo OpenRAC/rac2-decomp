@@ -21,10 +21,10 @@ typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
 /* Mirror flag: swaps the two facing animations. Incomplete with sda: retail reads it through an
    absolute macro load that uses its destination as the address temporary. */
 extern u8 g_cheat_mirrored_hero[] __attribute__((sda));
-extern u8 g_hero_current_anim_buffer[];
+extern u8 g_hero_current_anim_buffer_l00[];
 extern u8 g_hero_next_anim_buffer[];
 /* One 16-byte record per animation id returned by moby_alloc_object_slot. */
-extern u8 g_hero_l00_animation_table[];
+extern u8 g_blend_matrices_l00[];
 /* Frame counts per animation curve (two entries, the next symbol is 8 bytes on). */
 extern s32 g_hero_anim_speed_table[2] __attribute__((sda));
 
@@ -54,10 +54,10 @@ void set_hero_animation(s32 seq, s32 frame, float speed)
     if (id >= 0) {
         capture_moby_blend_pose(obj, id | 0x300);
         FlushCache(0);
-        qcopy(g_hero_l00_animation_table + id * 16, obj);
+        qcopy(g_blend_matrices_l00 + id * 16, obj);
         if (obj->seq != 0xFF)
             obj->unk_A9 = obj->seq;
-        qcopy(g_hero_l00_animation_table + id * 16, (u8 *)obj + 0x80);
+        qcopy(g_blend_matrices_l00 + id * 16, (u8 *)obj + 0x80);
         obj->seq = 0xFF;
         obj->frame = id;
     }
@@ -66,8 +66,8 @@ void set_hero_animation(s32 seq, s32 frame, float speed)
     update_moby_animation_state(obj);
 
     if (obj->seq != 0xFF)
-        *(s32 *)&obj->cur_frame_data = anim_copy_entry_data((char *)obj, obj->seq, obj->frame, (s32)g_hero_current_anim_buffer);
-    *(s32 *)&obj->next_frame_data = anim_copy_entry_data((char *)obj, obj->next_seq, obj->next_frame, (s32)g_hero_next_anim_buffer);
+        *(s32 *)&obj->cur_frame_data = anim_copy_entry_data(obj, obj->seq, obj->frame, (s32)g_hero_current_anim_buffer_l00);
+    *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, (s32)g_hero_next_anim_buffer);
 
     g_hero.anim_speed = 1.0f;
     if (speed > 0.0f) {

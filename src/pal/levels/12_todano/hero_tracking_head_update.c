@@ -39,11 +39,11 @@ void hero_tracking_head_update_pal(Moby *moby) {
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2: {
-        float *target;
+        HeroMotion *target;
 
         yaw = FastAddRotations(fast_subtract_rotations(fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]), moby->rot[2]), DEG(90));
         target = &g_hero.motion;
-        pitch = fast_arc_tan(vec_distance_xy(target, moby->position), moby->position[2] - g_hero.motion.pos[2]);
+        pitch = fast_arc_tan(vec_distance_xy((float *)target, moby->position), moby->position[2] - g_hero.motion.pos[2]);
         if (vec_distance_xy(moby->position, target) > 20.0f) {
             moby->state = 1;
             if (moby->next_seq != 0)

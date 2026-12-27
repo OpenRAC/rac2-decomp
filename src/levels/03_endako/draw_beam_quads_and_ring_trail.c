@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "structs/impact.h"
 #include "pvars/exploding_barrier.h"
@@ -12,6 +15,7 @@
 #include "game/collision.h"
 #include "structs/vector.h"
 #include "structs/usage_stat.h"
+#include "structs/gs_packet.h"
 
 extern CheckpointState g_level_l03_checkpoint;
 
@@ -26,11 +30,12 @@ typedef struct DrawBeamQuadsAndRingTrailVars {
     /* 0x340 */ s32 sound;
 } DrawBeamQuadsAndRingTrailVars;
 
-extern u8 g_effect_descriptor_default[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l03 MACRO_ADDR;
 typedef struct { Vec4 v[4]; int color[4]; float uv[4][2]; u64 r70, tex, r80, r88; } BeamQuad;
 extern float g_laser_bot_beam_origin[4] __attribute__((sda));
 extern float g_laser_bot_beam_end[4] __attribute__((sda));
-extern Vec4 g_collision_start_point, g_camera_pose_buffer;
+extern CollisionHit g_collision_hit_l03;
+extern CameraSystem g_camera_l03;
 extern int g_laser_beam_textures[2] __attribute__((sda));
 extern int g_laser_beam_draw_bits_a __attribute__((sda)), g_laser_beam_draw_bits_b __attribute__((sda));
 extern int g_laser_beam_color_start __attribute__((sda));
@@ -39,7 +44,8 @@ extern float g_laser_beam_widths[2] __attribute__((sda));
 extern float g_laser_beam_uvs[8] __attribute__((sda));
 extern float g_laser_beam_uv_v[] MACRO_ADDR;
 extern int g_laser_beam_colors[2] __attribute__((sda));
-extern int g_frame_l03_counter, g_laser_beam_color_end;
+extern int g_level_frame_count_l03;
+extern int g_laser_beam_color_end;
 /* Draws the laser beam as glowing strips with a fading trail and plays its sound. */
 void DrawBeamQuadsAndRingTrail(Moby *obj)
 {
@@ -61,14 +67,14 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
 
         mask = 1;
         if (obj->behavior == 2) mask = 0x10001;
-        make_hit_descriptor(hit, obj, mask, &g_effect_descriptor_default, (float)((u8 *)state)[0x34]);
+        make_hit_descriptor(hit, obj, mask, (u8 (*)[])&g_zero_vector_l03, (float)((u8 *)state)[0x34]);
         {
             int found = CollLine(&start, &end, 0, obj, hit);
             BeamQuad *quads = q;
 
-            if (found) qcopy(&end, &g_collision_start_point);
+            if (found) qcopy(&end, g_collision_hit_l03.point.i);
             scale = 1.0f;
-            FastVecSub(&delta, &g_camera_pose_buffer, &start);
+            FastVecSub(&delta, g_camera_l03.pos, &start);
             FastVecSub(&side, &end, &start);
             FastVecCross(&cross, &side, &delta);
             vec_scale_to_length(&cross, &cross, scale);
@@ -89,7 +95,7 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
                     q[i].v[j].f[3] = w;
                 }
                 q[i].tex = GetEffectTextureDescriptor(g_laser_beam_textures[i]);
-                q[i].r80 = 0xFF9000000260ULL;
+                q[i].r80 = GS_TEX1_SMOOTH;
                 q[i].r88 = ((u64)g_laser_beam_draw_bits_a << 2) | ((u64)g_laser_beam_draw_bits_b << 6) | 0x8000000000ULL;
                 q[i].r70 = 0;
             }
@@ -97,7 +103,7 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
             draw_world_quad(quads + 1, 0, 1);
             for (n = 3, j = 0; n >= 0; n--, j++) { q[0].uv[j][0] = .5f; q[0].uv[j][1] = .5f; }
             alpha = .1f;
-            if (g_frame_l03_counter & 1) alpha = 0;
+            if (g_level_frame_count_l03 & 1) alpha = 0;
             c = FastTweenColor(g_laser_beam_color_start, g_laser_beam_color_end, alpha);
             q[0].color[0] = q[0].color[1] = c;
             c = FastTweenColor(g_laser_beam_color_start, g_laser_beam_color_end, alpha + g_laser_beam_alpha_step);
@@ -141,9 +147,9 @@ extern u8 g_barrel_entry_groups[];
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 extern UsageStat g_subtitle_history[];
-extern int g_object_group_count;
-extern u8 *g_moby_record_base;
-extern u16 *g_entity_id_lists[];
+extern int g_moby_group_count_l03;
+extern Moby *g_moby_pool_start_l03;
+extern u16 *g_moby_group_lists_l03[];
 extern float g_barrier_piece_speeds[2] __attribute__((sda)), g_barrier_piece_spin[2] __attribute__((sda)), g_barrier_piece_lifetimes[2] __attribute__((sda));
 /* A four-state object. State 0 clears the 16 entry groups, then removes the object when its trigger
    entry is set or its 3-bit counter in the level's save bits (high nibble for an odd id, low nibble
@@ -194,12 +200,12 @@ void endako_exploding_barrier_update(Moby *obj)
     }
     case 1:
         hit = moby_get_hit(obj, 0x10000, 0);
-        if (hit && (other = hit->source) && other->oclass == 0xCFC /* moby class 3324 */ &&
+        if (hit && (other = hit->source) && other->oclass == MOBY_CLASS_EXPLOSIVE_CRATE_4 &&
             obj->position[2] <= other->position[2] + 0.5f) {
-            for (p = g_entity_id_lists[obj->group];
-                 obj->group != MOBY_NO_GROUP && obj->group <= g_object_group_count && p != 0 &&
-                 ((p != 0 && (s16)p[-1] >= 0) || p == g_entity_id_lists[obj->group]); p++) {
-                other = g_moby_record_base + ((*p & 0x7FFF) << 8);
+            for (p = g_moby_group_lists_l03[obj->group];
+                 obj->group != MOBY_NO_GROUP && obj->group <= g_moby_group_count_l03 && p != 0 &&
+                 ((p != 0 && (s16)p[-1] >= 0) || p == g_moby_group_lists_l03[obj->group]); p++) {
+                other = &g_moby_pool_start_l03[*p & 0x7FFF];
                 if (!other) break;
                 moby_set_state(other, 2, -1);
             }

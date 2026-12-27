@@ -2,7 +2,6 @@
 #include "include_asm.h"
 #include "names.h"
 
-
 typedef int s32;
 
 typedef unsigned char u8;
@@ -26,20 +25,6 @@ extern void gfx_configure_projection(int width, int height, float scale, float a
 typedef struct { u8 pad[0x10]; float *result; u32 threshold; u8 gap[4]; int flags; short x, y, w, h; u8 tail[8]; } CopyRegion;
 
 extern CopyRegion g_screen_copy_regions[];
-
-extern s32 g_is_pal_video;
-
-extern s32 g_widescreen_flag __attribute__((sda));
-
-extern s32 sceGsResetPath(void);
-
-extern void sceGsResetGraph(s32,s32,s32,s32);
-
-typedef struct { u8 before[0x158]; short a,b,c; u8 gap[10]; short d,e; } DisplayState;
-
-extern DisplayState g_screen_adjust_offsets;
-
-extern void sceGsSetDefDispEnv(u8 *,short,short,short,short,short);
 
 /* Family c1edda5cc3fa91ec — 148 bytes, levels/2_maktar_nebula and levels/11_joba.
 
@@ -102,7 +87,6 @@ int text_measure_width_large(unsigned char *text, int count) {
     return measure_text_width(text, count, g_font_glyphs_large);
 }
 
-
 /* Measures how wide text will be in the small font at a given size. */
 /* rac1-decomp src/game/render/draw.c: measure_text_width_regular() */
 int text_measure_width_small_scaled(unsigned char *text, int count) {
@@ -126,9 +110,7 @@ void text_draw_medium(int x, int y, u64 style, u8 *text, int length)
     text_draw_line(x, y, style, text, length, font, g_font_glyphs_medium);
 }
 
-
 /* FontPrintScaled -- see src/game/text/text_draw_line.c (built with -G8). */
-
 
 extern void FontPrintWindow(unsigned short *, u64, u8 *, int, u64, u8 *);
 
@@ -146,7 +128,6 @@ void text_draw_window_medium(unsigned short *layout, u64 style, u8 *text, int le
     FontPrintWindow(layout, style, text, length, font, g_font_glyphs_medium);
 }
 
-
 /* Draws word-wrapped text inside a text box using the large font. */
 void text_draw_window_large(unsigned short *layout, u64 style, u8 *text, int length)
 {
@@ -160,7 +141,6 @@ void FontSetWindow(unsigned short *window,s32 yMin,s32 yMax,s32 xMin,s32 xMax,s3
  window[4]=xAnchor;window[5]=yStart;window[8]=lineHeight;window[9]=flags;
  window[6]=0;window[7]=0;window[10]=0;window[11]=0;
 }
-
 
 /* font_queue_vu_state -- see src/game/text/font_queue_vu_state.c (built with -G8). */
 
@@ -233,7 +213,6 @@ ASM_FUNC("asm/game", ScisAndRender);
 /* Original assembly: RAC1 overlays/shared/glint_effects.c, func_L00_001FDE48. */
 ASM_FUNC("asm/game", part_draw_glint_effect);
 
-
 /* The draw packet's texture state and its flags.
 
    g_quad_entry_table is a table of 20-byte entries. The first four words of an entry
@@ -247,7 +226,7 @@ typedef struct {
     u8 pad[0x70];
     long f70;   /* cleared here */
     long f78;   /* the font */
-    long f80;   /* the texture state, 0xFF9000000260 */
+    long f80;   /* the texture state, GS_TEX1_SMOOTH */
     long f88;   /* the flags */
 } QuadPacket;
 
@@ -266,7 +245,6 @@ void gfx_init_quad_packet_state(QuadPacket *q, int fontId, int entryIndex, int t
     flags |= (long)typeBits << 32;
     q->f88 = flags;
 }
-
 
 /* calls the measured callee with constants 0x47 and 0x513f1 */
 /* Writes one fixed value to a graphics register. */
@@ -335,7 +313,6 @@ ASM_FUNC("asm/game", fast_mem_or16);
 ASM_FUNC("asm/game", gfx_write_register_with_sync);
 
 ASM_FUNC("asm/game", is_vector_outside_clip);
-
 
 ASM_FUNC("asm/game", square_root);
 
@@ -547,7 +524,6 @@ void SetBackgroundColor(s32 red, s32 green, s32 blue) {
 void gfx_query_display_buffer(void) {
     sceGsPutDispEnv(g_fs_aa_buffer_table);
 }
-
 
 /* shared native body of family c1edda5cc3fa91ec */
 /* Adds a small header to the draw list, or restarts the display if there is no list. */

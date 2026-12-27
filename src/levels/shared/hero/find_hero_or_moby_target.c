@@ -12,8 +12,8 @@ typedef struct {
     char *moby;
     int result;
 } SearchOutput;
-extern short g_moby_search_results[] MACRO_ADDR __attribute__((sda));
-extern char *g_moby_l04_pool;
+extern short g_decoy_moby_index_list_l04[] MACRO_ADDR __attribute__((sda));
+extern Moby *g_moby_pool_start_l04;
 
 /* Picks the hero, or the closest listed moby of class 0xCB or 0x76C in state 3 that lies within
    distance and passes the area (or region) tests, and fills out with its position and motion.
@@ -61,8 +61,8 @@ int FindHeroOrMobyTarget(Moby *source, SearchOutput *out, int *areas, int count,
             result = 2;
         }
     }
-    for (j = 1; j <= g_moby_search_results[0]; j++) {
-        m = g_moby_l04_pool + (g_moby_search_results[j] << 8);
+    for (j = 1; j <= g_decoy_moby_index_list_l04[0]; j++) {
+        m = &g_moby_pool_start_l04[g_decoy_moby_index_list_l04[j]];
         if (m && (WSHORT(m, 0xAA) == MOBY_CLASS_DECOY || WSHORT(m, 0xAA) == 0x76C /* moby class 1900 */) && WBYTE(m, 0x20) != 0xFE
             && WBYTE(m, 0x20) != 0xFD && WBYTE(m, 0x20) == 3) {
             valid = 1;

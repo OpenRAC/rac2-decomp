@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -10,7 +11,7 @@ typedef struct {
     unsigned long tag, tex, alpha, test;
 } Beam;
 
-extern Vec4 g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 
 /* Draws a camera-facing quad at each of the given points. */
 /* Draw oriented quads at the supplied points. The EE ABI keeps the three
@@ -23,7 +24,7 @@ void DrawOrientedQuadsAtPoints(float width, float height, float u, char *object,
     Beam beam;
     int i;
     FastVecScale(basis, object + 0xC0, -1.0f);
-    FastVecSub(&basis[1], &g_camera_l00_position, object + 0x10);
+    FastVecSub(&basis[1], g_camera_l00.pos, object + 0x10);
     FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], width);
     vec_scale_to_length(basis, basis, height);

@@ -10,10 +10,10 @@
 #include "game/moby.h"
 #include "structs/cuboid.h"
 
-extern u8 *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
-extern Cuboid *g_path_waypoint_table;
+extern Moby *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
+extern Cuboid *g_cuboids_l12;
 extern Cuboid *g_path_waypoint_table_gp SDATA(D_L12_001B2F8C);
-extern s32 g_frame_l12_counter;
+extern s32 g_level_frame_count_l12;
 extern s32 g_frame_l12_counter_gp SDATA(D_L12_001B29C8);
 extern f32 g_speed_gate_braking SDATA(D_L12_001B1DE8);
 extern f32 g_speed_gate_limit SDATA(D_L12_001B1DF8);
@@ -58,7 +58,7 @@ void UpdateTodanoShuttlePlatform(Moby *self)
         node_ids=(s32 *)vars->node_ids;
         for (i = 0; i < 2; i++, node_ids++) {
             if (*node_ids != -1)
-                moby_update_empty_alt(g_moby_list_start_gp + (*node_ids << 8));
+                moby_update_empty_alt(&g_moby_list_start_gp[*node_ids]);
         }
         if (vars->cuboid_index!=-1 && IsPointInCuboid(self->position, vars->cuboid_index)) {
             vars->timer=60;
@@ -71,10 +71,10 @@ void UpdateTodanoShuttlePlatform(Moby *self)
         temp.q = 0;
         temp.f[0]=vars->direction;
         motion.q=temp.q;
-        matrix_mul_vec3(&motion, &motion, &g_path_waypoint_table[vars->cuboid_index]);
-        FastVecAdd(&motion, &motion,(u8 *)&g_path_waypoint_table[vars->cuboid_index]+0x30);
+        matrix_mul_vec3(&motion, &motion, &g_cuboids_l12[vars->cuboid_index]);
+        FastVecAdd(&motion, &motion,(u8 *)&g_cuboids_l12[vars->cuboid_index]+0x30);
         speed=vec_distance_xy(self->position, &motion);
-        if (g_hero.ground_moby!=self && g_frame_l12_counter%30==0) {
+        if (g_hero.ground_moby!=self && g_level_frame_count_l12%30==0) {
             FastVecSub(&temp, self->position, &motion);
             angle=FastVecDot(&temp, g_hero.motion.displacement);
             if (math_fabs(angle)<vars->speed*0.9f) {
@@ -91,7 +91,7 @@ void UpdateTodanoShuttlePlatform(Moby *self)
         delta[2]=0;
         vec_scale_to_length(delta, delta, vars->speed);
         qcopy(&temp, g_hero.motion.pos);
-        if (math_fabs(temp.f[2]-g_path_waypoint_table[vars->cuboid_index].position[2])<2.5f)
+        if (math_fabs(temp.f[2]-g_cuboids_l12[vars->cuboid_index].position[2])<2.5f)
             temp.f[2]=g_path_waypoint_table_gp[vars->cuboid_index].position[2];
         if (IsPointInCuboid(&temp, vars->cuboid_index)) {
             FastVecSub(work, &temp, self->position);

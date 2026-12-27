@@ -7,7 +7,6 @@
 #include "vector_math.h"
 #include "game/ui.h"
 
-
 /* glow_effect_init_vars_pal, the PAL copy of glow_effect_init_vars: four random floats, four fixed ones,
    then the fade table at +0x20 scaled to 50 Hz, which turns its loop into a count-up one. */
 void glow_effect_init_vars_pal(Moby *self)
@@ -41,12 +40,10 @@ void glow_effect_init_vars_pal(Moby *self)
     vars->size[2] = 3.0f;
 }
 
-
 extern void glow_effect_init_vars_pal(Moby *arg);
 extern void glow_ring_effect_update_pal(char *arg);
 extern void value_set_entry_by_index_pal(int arg, int value);
 extern unsigned char g_action_flag __attribute__((sda));
-extern void func_002E6EF8(void (*f)(char *), char *arg);
 
 /* two-state update on a record: state 0 marks a byte with 255 and either runs a shared two-call teardown when a global latch byte is set and a sub-object field is non-zero, or plays a mode/value pair plus a call; state 1 runs a setup call and two float queries against a stored table and, when both are below 2.0, plays three fixed calls and either tears down or writes 120 into a sub-object field */
 void charge_boots_pickup_update_pal(Moby *moby)

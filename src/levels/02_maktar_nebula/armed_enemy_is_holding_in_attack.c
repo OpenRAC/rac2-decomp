@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "enums/level.h"
@@ -59,9 +61,9 @@ extern unsigned char g_bouncing_weapon_index;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l02_model_id __attribute__((sda));
-extern int g_ripple_l02_x __attribute__((sda)), g_ripple_l02_y __attribute__((sda));
-extern CollisionHit g_collision_l02_result;
-extern WeaponRow g_weapon_l02_table[];
+extern int g_ripple_surfaces_l02 __attribute__((sda)), g_ripple_surface_count_l02 __attribute__((sda));
+extern CollisionHit g_collision_hit_l02;
+extern WeaponRow g_weapon_table_l02[];
 extern int CollLine(void *, void *, int, void *, void *);
 extern void RippleDisturb(int, int, int, float, float, float, float);
 
@@ -125,7 +127,7 @@ void armed_enemy_finish_frame(Moby *self) {
     if (self->state_time < 0xFFFF)
         self->state_time++;
     if ((int)(void *)state->child != 0) {
-        moby_copy_joint_transform_to_object(self, (void *)state->child, 2, 0);
+        moby_copy_joint_transform_to_object(self, state->child, 2, 0);
         state->child->flags &= 0xFFFD;
     }
     joint_turn_set_cheat_scale(self, &state->joint4_turn, 4, 1, 3.5f);
@@ -157,11 +159,11 @@ typedef struct {
 
 /* sda in this -G0 unit gives retail's macro load (`lui $r,%hi ; lw $r,%lo($r)`, one register); a plain
    declaration splits it into two registers and interleaves the loads. */
-extern SkyEntry *g_sky_records __attribute__((sda));
+extern SkyEntry *g_tie_table_l02 __attribute__((sda));
 
-extern SkyEntry *g_sky_records_end __attribute__((sda));
+extern SkyEntry *g_tie_table_end_l02 __attribute__((sda));
 
-extern L02_Record40 *g_sky_wide_records __attribute__((sda));
+extern L02_Record40 *g_tfrag_render_data_l02 __attribute__((sda));
 
 extern int g_sky_wide_record_count __attribute__((sda));
 
@@ -173,7 +175,7 @@ void sky_shift_records_by_period(int flag, float limit) {
     SkyEntry *record;
     int i;
 
-    for (record = g_sky_records; record != g_sky_records_end; record++) {
+    for (record = g_tie_table_l02; record != g_tie_table_end_l02; record++) {
         int flagged = record->unk_008 < limit ? flag : !flag;
 
         if (flagged) {
@@ -186,7 +188,7 @@ void sky_shift_records_by_period(int flag, float limit) {
     }
     limit *= 1024.0f;
     for (i = 0; i < g_sky_wide_record_count; i++) {
-        L02_Record40 *wide_record = &g_sky_wide_records[i];
+        L02_Record40 *wide_record = &g_tfrag_render_data_l02[i];
         int flagged = wide_record->z < limit ? flag : !flag;
 
         if (flagged) {
@@ -211,7 +213,7 @@ typedef struct {
     s16 type;
 } L02_Mob;
 
-extern MobList g_mob_list;
+extern ScenePlaybackState g_scene_playback_state_l02;
 
 /* sda in this -G0 unit gives the bare-symbol load: retail has it as `lui`/`lw` after the loop and,
    as the filler of the first branch's delay slot, as the one-instruction `$gp` form gas makes of
@@ -230,8 +232,8 @@ void level_update_moby_list_effects(void) {
     int i;
 
     anim_start_startup_animations();
-    for (i = 0; i < g_mob_list.count; i++) {
-        L02_Mob *mob = g_mob_list.mobs[i];
+    for (i = 0; i < g_scene_playback_state_l02.count; i++) {
+        L02_Mob *mob = (Moby *)g_scene_playback_state_l02.objects[i];
 
         if (mob != 0 && mob->type == 0xE29 /* moby class 3625 */)
             mob->flags |= 0x800;
@@ -240,7 +242,7 @@ void level_update_moby_list_effects(void) {
         if (mob != 0 && mob->type == 0xFA0 /* moby class 4000 */ && mob->p68 != 0)
             math_store_angle_update_result(mob, (u8 *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
-    if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_mob_list.mode == 2)
+    if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_scene_playback_state_l02.selected == 2)
         gfx_add_draw_callback_first(cutscene_draw_intro_overlays, 0);
 }
 
@@ -278,7 +280,7 @@ void debris_update_with_sparks(Moby *moby) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_weapon_l02_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_table_l02[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -290,14 +292,14 @@ void debris_update_with_sparks(Moby *moby) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;
-            RippleDisturb(g_ripple_l02_x, g_ripple_l02_y, 1,
+            RippleDisturb(g_ripple_surfaces_l02, g_ripple_surface_count_l02, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
             vars->unk_14 = 1;
             vec_clear_128(vars);
             vars->unk_08 = -PER_SEC(1.5f);
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
-            frame.position.f[2] = g_collision_l02_result.point.f[2];
+            frame.position.f[2] = g_collision_hit_l02.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
                 effect[0x23] = 0x70;
@@ -314,30 +316,30 @@ void debris_update_with_sparks(Moby *moby) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the &g_collision_l02_result record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_hit_l02 record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Moby *model;
             Moby *hit;
-            hit = g_collision_l02_result.moby;
+            hit = g_collision_hit_l02.moby;
             if (hit) {
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    model = g_collision_l02_result.moby;
+                    model = g_collision_hit_l02.moby;
                     if (((int)model->update) != g_debris_l02_model_id || model->oclass == 0x336) {
                         moby->command = 1;
-                        qcopy(moby->position, &g_collision_l02_result.point);
-                        reflect_vector(&frame.velocity, vars, &g_collision_l02_result.normal);
+                        qcopy(moby->position, &g_collision_hit_l02.point);
+                        reflect_vector(&frame.velocity, vars, &g_collision_hit_l02.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                        vec_scale_to_length(&frame.normal, &g_collision_l02_result.normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_hit_l02.normal, 1.0f);
                     }
                 }
             } else {
-                if (g_collision_l02_result.surface >= 1) {
+                if (g_collision_hit_l02.surface >= 1) {
                     moby->command = 1;
-                    qcopy(moby->position, &g_collision_l02_result.point);
-                    reflect_vector(&frame.velocity, vars, &g_collision_l02_result.normal);
+                    qcopy(moby->position, &g_collision_hit_l02.point);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l02.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_l02_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l02.normal, 1.0f);
                 }
             }
         }
@@ -375,7 +377,7 @@ void debris_l02_update(Moby *moby) {
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_weapon_l02_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_table_l02[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -385,30 +387,30 @@ void debris_l02_update(Moby *moby) {
     frame.packet.strength = 1;
     vars->unk_14++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
-        hit = g_collision_l02_result.moby;
+        hit = g_collision_hit_l02.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
-                model = g_collision_l02_result.moby;
+                model = g_collision_hit_l02.moby;
                 if (((int)model->update) != g_debris_l02_model_id || model->oclass == 0x336) {
                     moby->command = 1;
                     {
-                        void *source = &g_collision_l02_result.point;
+                        void *source = &g_collision_hit_l02.point;
                         void *dest = moby->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &g_collision_l02_result.normal);
+                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l02.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_l02_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l02.normal, 1.0f);
                 }
             }
         } else {
-            if (g_collision_l02_result.surface > 0) {
+            if (g_collision_hit_l02.surface > 0) {
                 moby->command = 1;
-                qcopy(position, &g_collision_l02_result.point);
-                reflect_vector(&frame.velocity, vars, &g_collision_l02_result.normal);
+                qcopy(position, &g_collision_hit_l02.point);
+                reflect_vector(&frame.velocity, vars, &g_collision_hit_l02.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_collision_l02_result.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_hit_l02.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
@@ -424,23 +426,23 @@ void debris_l02_update(Moby *moby) {
     }
 }
 
-extern u16 *g_entity_group_lists[];
+extern u16 *g_moby_group_lists_l02[];
 
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
    expands absolute (`lui $r` / `lw $r,%lo($r)`), as retail has it in this -G0 unit. */
-extern u8 *g_moby_l02_pool[] __attribute__((sda));
-extern int g_group_max_index[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[] __attribute__((sda));
+extern int g_moby_group_count_l02[] __attribute__((sda));
 
 /* Returns the first entity of the group's id list whose state byte is 0x17, or 0. */
 u8 *group_find_entity_in_state(int group) {
     u16 *entry;
     Moby *entity;
 
-    for (entry = g_entity_group_lists[group];
-         (u8)group != 0xFF && group <= g_group_max_index[0] && entry != 0 &&
-         ((s16)entry[-1] >= 0 || entry == g_entity_group_lists[group]);
+    for (entry = g_moby_group_lists_l02[group];
+         (u8)group != 0xFF && group <= g_moby_group_count_l02[0] && entry != 0 &&
+         ((s16)entry[-1] >= 0 || entry == g_moby_group_lists_l02[group]);
          entry++) {
-        entity = g_moby_l02_pool[0] + ((*entry & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[0][*entry & 0x7FFF];
         if (entity == 0)
             break;
         if (entity->state == 0x17)
@@ -451,13 +453,7 @@ u8 *group_find_entity_in_state(int group) {
 
 /* Resets the actor's aim record and hands its descriptor to the object system. */
 
-extern void part_spawn_dust_pairs(char *, int);
-
 extern void armed_enemy_drop_held_and_reset(Moby *, int, int);
-
-extern void armed_enemy_find_partner(char *);
-
-extern char g_camera_l02_position;
 
 /* Picks the idle variant the actor should play, from its distance and heading. */
 /* Starts a close-range attack when the target is near and in front. Returns 1 if an attack began. */
@@ -471,9 +467,9 @@ int armed_enemy_try_close_attack(Moby *object) {
     dist = 100.0f;
     ang = 1.0f;
     if (state->partner != 0) {
-        dist = vec_distance_xy(object->position, ((char *)state->partner) + 0x10);
-        ang = fast_arc_tan(*(float *)(((char *)state->partner) + 0x10) - object->position[0],
-                            *(float *)(((char *)state->partner) + 0x14) - object->position[1]);
+        dist = vec_distance_xy(object->position, (state->partner) + 0x10);
+        ang = fast_arc_tan(*(float *)((state->partner) + 0x10) - object->position[0],
+                            *(float *)((state->partner) + 0x14) - object->position[1]);
     }
     if (dist < 4.0f) {
         if (FastDiffRots(ang, object->rot[2]) < DEG_PER_SEC(900)) {
@@ -507,7 +503,7 @@ void armed_enemy_update_attack_variant(Moby *object) {
     if (19.0f <= time && time <= 31.0f) {
         moby_transform_joint_to_world(object, 0, start);
         moby_transform_joint_to_world(object, 1, end);
-        coll_project_point_on_segment(closest, start, end, ((char *)state->partner) + 0x10);
+        coll_project_point_on_segment(closest, start, end, (state->partner) + 0x10);
         FastVecSub(remaining, closest, end);
         FastVecSub(span, start, end);
         fraction = FastVecLength(remaining);
@@ -527,10 +523,10 @@ void armed_enemy_update_attack_variant(Moby *object) {
 
 /* `sda` on an array of unknown size: each use is a fresh absolute `lui`/`addiu`, as retail has
    it, where a plain declaration is kept in a saved register across the calls. */
-extern char g_zero_l02_vector[] __attribute__((sda));
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
 
 /* When the actor is drawn and still holds its sub-object, builds a vector from 0.1 and 1/6,
-   offsets it by the vector at g_zero_l02_vector and passes both to part_spawn_flying_fragment with the
+   offsets it by the vector at g_zero_vector_l02 and passes both to part_spawn_flying_fragment with the
    sub-object's +0x10 and +0xF0 records; then releases the sub-object in every case. The
    caller's quadword is copied to the stack (as retail does) and not read again. */
 /* Lets go of the object the enemy holds: spawns a small burst for it and frees it. */
@@ -541,12 +537,12 @@ void armed_enemy_release_held_object(Moby *self, VecQuad *pos) {
 
     *(VecQuad *)copy = *pos;
     if (self->in_view != 0 && (void *)state->child != 0) {
-        vec_random_direction((char *)vec, PER_SEC(6), PER_SEC(10));
-        FastVecAdd(vec, vec, g_zero_l02_vector);
+        vec_random_direction(vec, PER_SEC(6), PER_SEC(10));
+        FastVecAdd(vec, vec, &g_zero_vector_l02);
         part_spawn_flying_fragment(self, 0x9D8, state->child->position, state->child->rot,
-                    0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, PER_SEC_SQ(10));
+                    0, 0, vec, &g_zero_vector_l02, &g_zero_vector_l02, PER_SEC_SQ(10));
     }
-    DeleteMoby((void *)state->child);
+    DeleteMoby(state->child);
     state->child = 0;
 }
 
@@ -580,7 +576,7 @@ void armed_enemy_setup(Moby *self, int delay) {
         int red, green, blue;
 
         get_moby_color(self, &red, &green, &blue);
-        set_moby_color((void *)state->child, red, green, blue);
+        set_moby_color(state->child, red, green, blue);
     }
 }
 
@@ -605,7 +601,7 @@ void armed_enemy_drop_held_and_reset(Moby *self, int flag1, int flag2) {
         AttachManipulator(self, 3, &state->joint3_part);
         state->joint3_part.scale.f[0] = state->joint3_part.scale.f[1] = state->joint3_part.scale.f[2] = 0.0001f;
         state->joint3_part.scale_on = 1;
-        vec_random_direction((char *)vec, PER_SEC(1), PER_SEC(3));
+        vec_random_direction(vec, PER_SEC(1), PER_SEC(3));
         part_spawn_masked_debris(self, 0x20, (char *)vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     self->collision = 0;
@@ -619,13 +615,13 @@ void armed_enemy_drop_held_and_reset(Moby *self, int flag1, int flag2) {
 
 /* Same body as actor_pick_approach_point, with this function's own callees. */
 /* Picks a random spot a few steps away from the target point for the enemy to walk to. */
-void armed_enemy_pick_point_near_target(Moby *self, char *target_point) {
+void armed_enemy_pick_point_near_target(Moby *self, float *target_point) {
     ArmedEnemyVars *state;
     float angle;
     float radius;
 
-    angle = fast_arc_tan(self->position[0] - *(float *)target_point,
-                          self->position[1] - *(float *)(target_point + 4));
+    angle = fast_arc_tan(self->position[0] - target_point[0],
+                          self->position[1] - target_point[1]);
     angle += math_random_float_range(-DEG(45), DEG(45));
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     state = self->pvars;

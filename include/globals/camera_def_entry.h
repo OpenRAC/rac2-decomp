@@ -2,7 +2,7 @@
 #define GLOBALS_CAMERA_DEF_ENTRY_H
 #include "common.h"
 
-/* One entry of g_camera_def_table: camera def array. */
+/* One entry of g_camera_defs_l00: camera def array. */
 typedef struct CameraDefEntry {
     /* 0x000 */ f32 unk_000;
     /* 0x004 */ f32 unk_004;

@@ -1,13 +1,14 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/camera.h"
 
 
-/* -G8 is required for the movement-mode flag at g_hero_height_zone_active. */
-extern char g_collision_quad[];
-extern int g_hero_height_zone_active MACRO_ADDR;
+/* -G8 is required for the movement-mode flag at g_spherical_world_alt. */
+extern CollisionHit g_collision_hit_l04;
+extern int g_spherical_world_alt MACRO_ADDR;
 /* EE argument banks retain radius/height in F12/F13 and position/mask/object
    in A0/A1/A2. */
 extern int coll_test_point(float, void *, int, int);
@@ -46,7 +47,7 @@ int ResolveHeroPositionCollisions(int reason)
                 cam_offset_point_in_view_space(move, move, 5.0f);
             } else if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL || g_hero.ground_tilt_timer) {
                 hero_build_relative_point(move, 0, 0.0f, 0.0f, 0.6f);
-            } else if (g_hero_height_zone_active) {
+            } else if (g_spherical_world_alt) {
                 cam_offset_point_in_view_space(move, move, 0.77f);
             } else {
                 hero_build_relative_point(move, 0, 0.0f, 0.0f, g_hero.capsule_bottom);
@@ -79,7 +80,7 @@ int ResolveHeroPositionCollisions(int reason)
         }
 
         {
-            char *collision = g_collision_quad;
+            char *collision = (char *)g_collision_hit_l04.pushed.i;
 
             qcopy(g_hero.motion.pos, collision);
             qcopy(g_hero.wall_contact_normal, collision + 0x10);

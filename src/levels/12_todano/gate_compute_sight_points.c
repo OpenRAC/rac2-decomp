@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -12,7 +13,7 @@ extern float coll_probe_ground_height_below(float *, int, float);
 int gate_compute_sight_points(Moby *obj, float *sight_end, float *sight_start) {
     char *matrix;
     char *position;
-    if (obj->oclass != 0xFA5 /* moby class 4005 */ || obj->state != 5) {
+    if (obj->oclass != MOBY_CLASS_TODANO_PATH_DRIVER || obj->state != 5) {
         return 0;
     } else {
         matrix = obj->rot_rows;

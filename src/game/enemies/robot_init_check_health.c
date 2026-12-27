@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/particle.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
@@ -22,18 +25,17 @@ typedef struct PartVars {
     /* 0x04 */ f32 unk_04;
 } PartVars;
 
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 
 extern void group_alert_peers_type_a(char *);
 extern void robot_destroy_child_cleanup(Moby *);
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 extern void part_spawn_explosion_with_sparks(char *, void *, int, float, float);
-extern float g_coll_hit_position[];
-extern char *g_vec_record_table MACRO_ADDR;
-extern char g_camera_eye_state[];
+extern CollisionHit g_collision_hit;
+extern char *g_cuboids MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
 extern short *g_moby_group_lists[];
-extern char *g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 /* Sets up the robot enemy on its first frame, then each frame checks hits and damage. Returns 1 when the enemy should be removed. */
 int robot_init_check_health(Moby *object)
 {
@@ -88,13 +90,13 @@ int robot_init_check_health(Moby *object)
         moby_transform_joint_to_world(object,0,data->drop_position);
         data->drop_position[2]+=20.0f;
         moby_transform_joint_to_world(object,0,data->glow_position);
-        if(CollLine(data->glow_position,data->drop_position,0,object,0)) qcopy(data->drop_position,g_coll_hit_position);
+        if(CollLine(data->glow_position,data->drop_position,0,object,0)) qcopy(data->drop_position,g_collision_hit.point.f);
         if(!data->starts_high && data->drop_point==-1) {
             object->position[2]=coll_probe_ground_height_below(object->position,0,0.5f);
-            moby_set_state((unsigned char *)object,1,0);
+            moby_set_state(object,1,0);
             if(object->next_seq) anim_start_blended(object,0,0,0);
         } else {
-            moby_set_state((unsigned char *)object,3,2);
+            moby_set_state(object,3,2);
             if(object->next_seq!=11) anim_start_blended(object,11,0,0);
             object->collision=0;data->info.aim_height=2.5f;
             child=CreateMoby(0xab7 /* moby class 2743 */);
@@ -109,12 +111,12 @@ int robot_init_check_health(Moby *object)
             refresh_moby_spatial_bounds(data->hit_box);
         }
         if(data->drop_point!=-1) {
-            moby_set_state((unsigned char *)object,2,0);
-            qcopy(data->drop_position,g_vec_record_table+(data->drop_point<<7)+0x30);
+            moby_set_state(object,2,0);
+            qcopy(data->drop_position,g_cuboids+(data->drop_point<<7)+0x30);
             object->update_dist=0x80;
         }
     }
-    if(object->in_view && fast_vec_dist(object->position,g_camera_eye_state)<24.0f) {
+    if(object->in_view && fast_vec_dist(object->position,g_camera.pos)<24.0f) {
         moby_update_ground_check(object);object->shadow_range=22;
     }
     moby_transform_joint_to_world(object,0,data->glow_position);
@@ -135,11 +137,11 @@ int robot_init_check_health(Moby *object)
         if((status==4 || status==5 || special) && g_moby_group_count>=object->group && moby_count_group_not_in_state(object->group,-1)>=2) {
             list=g_moby_group_lists[object->group];
             for (;;) {
-                other=(char *)(g_moby_pool_start+((*list & 0x7fff)<<8));
-                if (other->oclass==0xb0a /* moby class 2826 */) {
+                other=&g_moby_pool_start[*list & 0x7fff];
+                if (other->oclass==MOBY_CLASS_FLYING_ENEMY) {
                     HoveringRobotVars *d=other->pvars;
                     if (!d->may_fight) {d->may_fight=1;break;}
-                } else if (other->oclass==0xb0b /* moby class 2827 */) {
+                } else if (other->oclass==MOBY_CLASS_ROBOT) {
                     HoveringRobotVars *d=other->pvars;
                     if (!d->may_fight) {
                         d->may_fight=1;
@@ -178,7 +180,7 @@ void robot_destroy_child_cleanup(Moby *object)
 void robot_update_timers_limbs(Moby *object)
 {
     HoveringRobotVars *data = object->pvars;
-    char *first;
+    JointTurn *first;
     gfx_update_color_fade(object, &data->fade);
     first = &data->left_turn;
     FastDecTimer(&data->alert_timer);
@@ -222,61 +224,61 @@ void gfx_init_quad_packet_defaults(WorldQuad *packet)
 }
 
 /* Draws a flat flash facing the camera at a spot, first full size and then at half size in a second colour. */
-void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, int second, float scale)
+void gfx_draw_camera_facing_flash(int unused, float *pos, int color, int first, int second, float scale)
 {
-    char packet[144];
+    WorldQuad packet;
     float matrix[16];
     float angles[4];
     float offset[4];
     long long texture;
     float dx, dy;
 
-    gfx_init_quad_packet_defaults(packet);
-    *(int *)(packet + 0x50) = 0;
-    *(float *)(packet + 0x5C) = 1.0f;
-    *(float *)(packet + 0x60) = 1.0f;
-    *(float *)(packet + 0x68) = 1.0f;
-    *(float *)(packet + 0x6C) = 1.0f;
-    *(int *)(packet + 0x54) = 0;
-    *(int *)(packet + 0x58) = 0;
-    *(int *)(packet + 0x64) = 0;
+    gfx_init_quad_packet_defaults(&packet);
+    packet.uv[0][0] = 0;
+    packet.uv[1][1] = 1.0f;
+    packet.uv[2][0] = 1.0f;
+    packet.uv[3][0] = 1.0f;
+    packet.uv[3][1] = 1.0f;
+    packet.uv[0][1] = 0;
+    packet.uv[1][0] = 0;
+    packet.uv[2][1] = 0;
     texture = GetEffectTextureDescriptor(11);
-    *(long long *)(packet + 112) = 0;
-    *(long long *)(packet + 120) = texture;
-    *(long long *)(packet + 128) = 0xFF9000000260LL;
-    *(long long *)(packet + 136) = 0x8000000048LL;
-    dx = g_active_camera.pos[0] - *(float *)pos;
-    dy = g_active_camera.pos[1] - *(float *)(pos + 4);
-    *(int *)(packet + 0x4C) = color + first;
-    *(int *)(packet + 0x48) = color + first;
-    *(int *)(packet + 0x44) = color + first;
-    *(int *)(packet + 0x40) = color + first;
+    packet.clamp = 0;
+    packet.tex0 = texture;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    dx = g_camera.pos[0] - pos[0];
+    dy = g_camera.pos[1] - pos[1];
+    packet.colors[3] = color + first;
+    packet.colors[2] = color + first;
+    packet.colors[1] = color + first;
+    packet.colors[0] = color + first;
     angles[3] = 0;
     angles[2] = fast_arc_tan(dx, dy);
-    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
-                              g_active_camera.pos[2] - *(float *)(pos + 8));
+    angles[1] = -fast_arc_tan(vec_distance_xy(pos, g_camera.pos),
+                              g_camera.pos[2] - pos[2]);
     angles[0] = math_random_angle();
     euler_to_matrix(matrix, angles);
-    FastVecSub(offset, &g_active_camera.pos[0], pos);
+    FastVecSub(offset, g_camera.pos, pos);
     vec_scale_to_length(offset, offset, 0.5f);
-    matrix[12] = *(float *)pos + offset[0];
-    matrix[13] = *(float *)(pos + 4) + offset[1];
-    matrix[14] = *(float *)(pos + 8) + offset[2];
+    matrix[12] = pos[0] + offset[0];
+    matrix[13] = pos[1] + offset[1];
+    matrix[14] = pos[2] + offset[2];
     matrix[15] = 1.0f;
-    FastVecScale(packet, packet, scale);
-    FastVecScale(packet + 16, packet + 16, scale);
-    FastVecScale(packet + 32, packet + 32, scale);
-    FastVecScale(packet + 48, packet + 48, scale);
-    draw_world_quad(packet, matrix, 0);
-    *(int *)(packet + 0x4C) = color + second;
-    *(int *)(packet + 0x48) = color + second;
-    *(int *)(packet + 0x44) = color + second;
-    *(int *)(packet + 0x40) = color + second;
-    FastVecScale(packet, packet, 0.5f);
-    FastVecScale(packet + 16, packet + 16, 0.5f);
-    FastVecScale(packet + 32, packet + 32, 0.5f);
-    FastVecScale(packet + 48, packet + 48, 0.5f);
-    draw_world_quad(packet, matrix, 0);
+    FastVecScale(&packet, &packet, scale);
+    FastVecScale(packet.corners[1], packet.corners[1], scale);
+    FastVecScale(packet.corners[2], packet.corners[2], scale);
+    FastVecScale(packet.corners[3], packet.corners[3], scale);
+    draw_world_quad(&packet, matrix, 0);
+    packet.colors[3] = color + second;
+    packet.colors[2] = color + second;
+    packet.colors[1] = color + second;
+    packet.colors[0] = color + second;
+    FastVecScale(&packet, &packet, 0.5f);
+    FastVecScale(packet.corners[1], packet.corners[1], 0.5f);
+    FastVecScale(packet.corners[2], packet.corners[2], 0.5f);
+    FastVecScale(packet.corners[3], packet.corners[3], 0.5f);
+    draw_world_quad(&packet, matrix, 0);
 }
 
 /* Integer and FP arguments keep their order in the separate EE banks. */
@@ -304,7 +306,7 @@ void part_spawn_joint_hit_effects(char *object, float *position, int joint, floa
 
     moby_transform_joint_point(object, joint, matrix);
     qcopy(axis, matrix + 4);
-    FastVecSub(base, matrix + 12, (char *)position);
+    FastVecSub(base, matrix + 12, position);
     vec_scale_to_length(near, axis, 0.85f);
     vec_scale_to_length(far, axis, 1.6f);
     FastVecAdd(near, near, base);
@@ -357,7 +359,7 @@ void part_update_fading_debris(Moby *object)
     switch (object->state) {
     case 0:
         if (cam_moby_update(object)) {
-            moby_set_state((unsigned char *)object, 1, -1);
+            moby_set_state(object, 1, -1);
             object->flags |= 0x2800;
         }
         break;
@@ -419,61 +421,61 @@ void gfx_init_quad_packet_defaults_b(WorldQuad *packet)
 }
 
 /* Draws a flat flash facing the camera at a spot, first full size and then at half size in a second colour. */
-void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first, int second, float scale)
+void gfx_draw_camera_facing_flash_b(int unused, float *pos, int color, int first, int second, float scale)
 {
-    char packet[144];
+    WorldQuad packet;
     float matrix[16];
     float angles[4];
     float offset[4];
     long long texture;
     float dx, dy;
 
-    gfx_init_quad_packet_defaults_b(packet);
-    *(int *)(packet + 0x50) = 0;
-    *(float *)(packet + 0x5C) = 1.0f;
-    *(float *)(packet + 0x60) = 1.0f;
-    *(float *)(packet + 0x68) = 1.0f;
-    *(float *)(packet + 0x6C) = 1.0f;
-    *(int *)(packet + 0x54) = 0;
-    *(int *)(packet + 0x58) = 0;
-    *(int *)(packet + 0x64) = 0;
+    gfx_init_quad_packet_defaults_b(&packet);
+    packet.uv[0][0] = 0;
+    packet.uv[1][1] = 1.0f;
+    packet.uv[2][0] = 1.0f;
+    packet.uv[3][0] = 1.0f;
+    packet.uv[3][1] = 1.0f;
+    packet.uv[0][1] = 0;
+    packet.uv[1][0] = 0;
+    packet.uv[2][1] = 0;
     texture = GetEffectTextureDescriptor(11);
-    *(long long *)(packet + 112) = 0;
-    *(long long *)(packet + 120) = texture;
-    *(long long *)(packet + 128) = 0xFF9000000260LL;
-    *(long long *)(packet + 136) = 0x8000000048LL;
-    dx = g_active_camera.pos[0] - *(float *)pos;
-    dy = g_active_camera.pos[1] - *(float *)(pos + 4);
-    *(int *)(packet + 0x4C) = color + first;
-    *(int *)(packet + 0x48) = color + first;
-    *(int *)(packet + 0x44) = color + first;
-    *(int *)(packet + 0x40) = color + first;
+    packet.clamp = 0;
+    packet.tex0 = texture;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    dx = g_camera.pos[0] - pos[0];
+    dy = g_camera.pos[1] - pos[1];
+    packet.colors[3] = color + first;
+    packet.colors[2] = color + first;
+    packet.colors[1] = color + first;
+    packet.colors[0] = color + first;
     angles[3] = 0;
     angles[2] = fast_arc_tan(dx, dy);
-    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
-                              g_active_camera.pos[2] - *(float *)(pos + 8));
+    angles[1] = -fast_arc_tan(vec_distance_xy(pos, g_camera.pos),
+                              g_camera.pos[2] - pos[2]);
     angles[0] = math_random_angle();
     euler_to_matrix(matrix, angles);
-    FastVecSub(offset, &g_active_camera.pos[0], pos);
+    FastVecSub(offset, g_camera.pos, pos);
     vec_scale_to_length(offset, offset, 0.5f);
-    matrix[12] = *(float *)pos + offset[0];
-    matrix[13] = *(float *)(pos + 4) + offset[1];
-    matrix[14] = *(float *)(pos + 8) + offset[2];
+    matrix[12] = pos[0] + offset[0];
+    matrix[13] = pos[1] + offset[1];
+    matrix[14] = pos[2] + offset[2];
     matrix[15] = 1.0f;
-    FastVecScale(packet, packet, scale);
-    FastVecScale(packet + 16, packet + 16, scale);
-    FastVecScale(packet + 32, packet + 32, scale);
-    FastVecScale(packet + 48, packet + 48, scale);
-    draw_world_quad(packet, matrix, 0);
-    *(int *)(packet + 0x4C) = color + second;
-    *(int *)(packet + 0x48) = color + second;
-    *(int *)(packet + 0x44) = color + second;
-    *(int *)(packet + 0x40) = color + second;
-    FastVecScale(packet, packet, 0.5f);
-    FastVecScale(packet + 16, packet + 16, 0.5f);
-    FastVecScale(packet + 32, packet + 32, 0.5f);
-    FastVecScale(packet + 48, packet + 48, 0.5f);
-    draw_world_quad(packet, matrix, 0);
+    FastVecScale(&packet, &packet, scale);
+    FastVecScale(packet.corners[1], packet.corners[1], scale);
+    FastVecScale(packet.corners[2], packet.corners[2], scale);
+    FastVecScale(packet.corners[3], packet.corners[3], scale);
+    draw_world_quad(&packet, matrix, 0);
+    packet.colors[3] = color + second;
+    packet.colors[2] = color + second;
+    packet.colors[1] = color + second;
+    packet.colors[0] = color + second;
+    FastVecScale(&packet, &packet, 0.5f);
+    FastVecScale(packet.corners[1], packet.corners[1], 0.5f);
+    FastVecScale(packet.corners[2], packet.corners[2], 0.5f);
+    FastVecScale(packet.corners[3], packet.corners[3], 0.5f);
+    draw_world_quad(&packet, matrix, 0);
 }
 
 /* enemy_record_position_trail (cursor bookkeeping and a 16-byte copy) is a near miss:

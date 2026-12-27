@@ -18,16 +18,6 @@ extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 extern void moby_get_facing_direction(void *object, void *destination);
 
 /* The effect object and the state block it points to; only the fields used here. */
-typedef struct {
-    char pad00[0x34];
-    int timer;
-    char pad38[0x4C - 0x38];
-    float intensity;
-    int f50;
-    int f54;
-    int f58;
-    int light_index;
-} EffectState;
 
 extern EffectAngles g_effect_angles;
 extern int g_effect_moby_count __attribute__((sda));
@@ -35,7 +25,7 @@ extern char *spark_move_projectile(Moby *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 
 /* The integer and FP register banks retain their own argument order. */
-extern char *SelectBestTargetInCone(void *, void *, float, float, void *, void *, int, int, float, float, float, int, void *);
+extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, void *, int, int, float, float, float, int, void *);
 extern int pair_is_owner_key_free(void *, void *);
 extern void spark_spawn_orbiting_record(void *, void *, int);
 extern void *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
@@ -74,7 +64,7 @@ void UpdateMovingEffectState(Moby *self)
             qcopy(vector, state);
             vec_scale_to_length(vector, vector, PER_SEC(2));
             class_index = g_item_slot_to_record[ITEM_PLASMA_COIL];
-            class_entry = (WeaponRow *)&g_weapon_l00_table[class_index].is_weapon;
+            class_entry = (WeaponRow *)&g_weapon_table_l00[class_index].is_weapon;
             scale = class_entry->damage;
             make_hit_descriptor(&packet, self, 0x210000, vector, scale);
             packet.kind = 1;

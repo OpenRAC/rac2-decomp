@@ -17,7 +17,7 @@ typedef struct PrisonGlowMarkerUpdateVars {
     /* 0x14 */ s32 sound;
 } PrisonGlowMarkerUpdateVars;
 
-extern unsigned char *g_moby_l14_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 extern unsigned char *D_L14_001B259C_1[] __attribute__((sda));
 extern unsigned char g_glow_marker_flag NOT_SDA;
 
@@ -64,7 +64,7 @@ void prison_glow_marker_update_pal(Moby *object)
             PlayMobySound(2, 0, object);
             g_glow_marker_flag = 1;
             if (*(int *)state != -1) {
-                moby_set_flag_bit(g_moby_l14_pool + (*(int *)state << 8), 1);
+                moby_set_flag_bit(&g_moby_pool_start_l14[*(int *)state], 1);
                 {
                     int child = state->child;
                     unsigned char *base = D_L14_001B259C_1[0];

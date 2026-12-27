@@ -39,7 +39,7 @@ void InitializeElectricWaterBoltEffect(Moby *moby) {
         g_tether_flag = 0;
         FastVecSub(&delta, vars + 1, vars);
         vec_scale_to_length(&step, &delta, g_tether_reach * 0.05f);
-        qcopy(&g_tether_chain_positions[0], vars);
+        qcopy(g_tether_chain_positions, vars);
         for (i = 1; i < 20; i++) {
             FastVecAdd(&g_tether_chain_positions[i], &g_tether_chain_steps[i], &step);
             g_tether_chain_heights[i] = 0;

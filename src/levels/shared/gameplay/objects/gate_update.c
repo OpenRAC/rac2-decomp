@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -9,9 +10,9 @@
 #include "game/moby.h"
 
 typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
-extern short *g_turn_state_table[];
-extern Moby *g_moby_array_base;
-extern char g_default_vector[] MACRO_ADDR;
+extern short *g_moby_group_lists_l00[];
+extern Moby *g_moby_pool_start_l00;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern int coll_test_point(void *, int, void *, float);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
 /* Updates a gate: opens when the player is near, closes again, and breaks if a linked object is destroyed. */
@@ -26,9 +27,9 @@ void gate_l00_update(Moby *gate)
     float left_offset[4] __attribute__((aligned(16)));
     float right_offset[4] __attribute__((aligned(16)));
     if(gate->state==0) {
-        if(g_turn_state_table[context->group] && moby_count_group_not_in_state(context->group,-1)>=2) {
-            Moby *moby_base=g_moby_array_base;
-            short *group_entry=g_turn_state_table[context->group];
+        if(g_moby_group_lists_l00[context->group] && moby_count_group_not_in_state(context->group,-1)>=2) {
+            Moby *moby_base=g_moby_pool_start_l00;
+            short *group_entry=g_moby_group_lists_l00[context->group];
             do {
                 Moby *member=moby_base+(*group_entry&0x7fff);
                 member->flags|=0x43;
@@ -41,9 +42,9 @@ void gate_l00_update(Moby *gate)
             gate->state=1; gate->glow_color=0x24c102;
             if(gate->next_seq!=1) anim_start_blended(gate,1,0,0);
             gate->collision=0;
-            if(g_turn_state_table[context->group] && moby_count_group_not_in_state(context->group,-1)>=2) {
-                Moby *moby_base=g_moby_array_base;
-                short *group_entry=g_turn_state_table[context->group];
+            if(g_moby_group_lists_l00[context->group] && moby_count_group_not_in_state(context->group,-1)>=2) {
+                Moby *moby_base=g_moby_pool_start_l00;
+                short *group_entry=g_moby_group_lists_l00[context->group];
                 do {
                     Moby *member=moby_base+(*group_entry&0x7fff);
                     member->flags&=0xffbc;
@@ -53,7 +54,7 @@ void gate_l00_update(Moby *gate)
         } else if(IsPointInCuboid(g_hero.motion.pos,context->close_volume)) gate->state=5;
         for(i=0;i<4;i++) {
             if(context->child[i]!=-1) {
-                Moby *member=g_moby_array_base+context->child[i];
+                Moby *member=g_moby_pool_start_l00+context->child[i];
                 if(member->behavior || (s8)member->state<0) {
                     if(context->destroy_on_child) {
                         {
@@ -62,7 +63,7 @@ void gate_l00_update(Moby *gate)
     PlayMobySound(2,0,gate);
     probe_mid[0]=FastCos(gate->rot[2]-DEG(90))*0.3f;
     probe_mid[1]=FastSin(gate->rot[2]-DEG(90))*0.3f;probe_mid[2]=0;
-    SpawnExplosionEffects(gate,g_default_vector,work,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
+    SpawnExplosionEffects(gate,&g_zero_vector_l00,work,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris(gate,255,probe_mid,3,6,3,6,255);
 
     DeleteMoby(gate);return;
@@ -94,7 +95,7 @@ void gate_l00_update(Moby *gate)
         FastVecAdd(probe_left,probe_left,left_offset);FastVecAdd(probe_right,probe_right,right_offset);
         if(coll_test_point(probe_mid, 0, gate, 0.6f) || coll_test_point(probe_left, 0, gate, 0.68f) || coll_test_point(probe_right, 0, gate, 0.68f)) {
             PlayMobySound(2,0,gate);
-            SpawnExplosionEffects(gate,g_default_vector,probe_mid,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
+            SpawnExplosionEffects(gate,&g_zero_vector_l00,probe_mid,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
             {
     DeleteMoby(gate);return;
 }
@@ -107,7 +108,7 @@ void gate_l00_update(Moby *gate)
     PlayMobySound(2,0,gate);
     probe_mid[0]=FastCos(gate->rot[2]-DEG(90))*0.3f;
     probe_mid[1]=FastSin(gate->rot[2]-DEG(90))*0.3f;probe_mid[2]=0;
-    SpawnExplosionEffects(gate,g_default_vector,work,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
+    SpawnExplosionEffects(gate,&g_zero_vector_l00,work,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris(gate,255,probe_mid,3,6,3,6,255);
     DeleteMoby(gate);return;
 closing:

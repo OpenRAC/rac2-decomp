@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -37,14 +38,14 @@ void part_spawn_model_trails_pal(unsigned char *object, const unsigned char *inf
 {
     Vec4f points[32] __attribute__((aligned(16)));
     TrailVector from, to;
-    const unsigned char *model;
+    const HitReaction *model;
     float angle, speed, size;
     u32 original;
     int count, i, color, end_color, duration;
     model = (const unsigned char *)moby_get_hit_reaction(object);
-    if (model == 0)
+    if ((unsigned char *)model == 0)
         return;
-    count = coll_scatter_points_in_shapes(g_unused_trail_float_gp, (char *)object, 32, points, model[0x19]);
+    count = coll_scatter_points_in_shapes(g_unused_trail_float_gp, object, 32, points, model->burn_particles);
     for (i = 0; i < count; i++) {
         angle = math_random_angle();
         speed = math_random_float_range(g_trail_l00_speed_min_gp, g_trail_l00_speed_max) * 0.020000001f;

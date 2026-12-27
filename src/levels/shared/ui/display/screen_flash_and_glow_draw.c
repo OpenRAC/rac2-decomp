@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -14,7 +15,7 @@ typedef struct {
     int unused14, effect, flash, unused20, unused24, unused28, unused2C, unused30, unused34, visible;
 } Context;
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
-extern Vec4f g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 extern void ref_L00_00415AA0_00(void *, float, float, float, float, float, int, int);
 
 static inline float lerp(float a, float b, float t)
@@ -52,7 +53,7 @@ void screen_flash_and_glow_draw(Moby *moby)
         opacity = IntToFloat(vars->active);
         opacity *= vars->opacity;
         gfx_init_quad_packet_state(&packet, 11, 4, 0x80);
-        color = ((unsigned int)FloatToInt(opacity * 255.0f) << 24) | 0xFFFFFFu;
+        color = ((unsigned int)FloatToInt(opacity * 255.0f) << 24) | 0xFFFFFF;
         packet.colors[3] = color;
         packet.colors[2] = color;
         packet.colors[1] = color;
@@ -65,9 +66,9 @@ void screen_flash_and_glow_draw(Moby *moby)
         packet.uv[2][1] = 0.0f;
         packet.uv[3][0] = 1.0f;
         packet.uv[3][1] = 1.0f;
-        FastVecSub(&to_moby, moby->position, &g_camera_l00_position);
+        FastVecSub(&to_moby, moby->position, g_camera_l00.pos);
         vec_scale_to_length(&near_offset, &to_moby, 0.1f);
-        FastVecAdd(&center, &g_camera_l00_position, &near_offset);
+        FastVecAdd(&center, g_camera_l00.pos, &near_offset);
         FastVecCross(&horizontal, &to_moby, &up);
         vec_scale_to_length(&horizontal, &horizontal, width);
         FastVecCross(&vertical, &horizontal, &to_moby);

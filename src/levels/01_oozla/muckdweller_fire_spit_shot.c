@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/path.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "pvars/collectible_marker.h"
 #include "structs/voice.h"
@@ -20,8 +23,8 @@
 
 extern CheckpointState g_level_l01_checkpoint;
 
-extern MobyEntry *g_moby_l01_table __attribute__((sda));
-extern u8 *g_path_l01_table[] NOT_SDA;
+extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
+extern LevelPath *g_paths_l01[] NOT_SDA;
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, s32, f32, f32, s32, s32, s32);
 
@@ -31,7 +34,7 @@ extern void muckdweller_clear_marked_objects(void **, s32 *);
 extern s32 coll_process_hit(void *pos, f32 radius, s32 flag, void *obj, s32 arg);
 
 /* The level's table of the records the spawner looks through. */
-extern u32 g_contact_moby_list[];
+extern u32 g_nearby_mobys_l01[];
 
 /* Scatters the measured primitive around the object, a1 times. */
 
@@ -61,7 +64,7 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     vec_scale_to_length(tmp, obj->rot_rows[2], 0.3f);
     FastVecAdd(pos, pos, tmp);
 
-    if (state->aim.moby->oclass == 0xB1A) {
+    if (state->aim.moby->oclass == MOBY_CLASS_BURSTING_POD) {
         coll_sweep_from_object(obj, pos, 1.0f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
         return;
     }
@@ -85,7 +88,7 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     {
         s32 i, count = 2, variant, life, size, duration;
         u32 color1, color2;
-        u8 *spawned;
+        Particle *spawned;
 
         velocity[3] = 0.2f;
         acceleration[3] = 1.0f;
@@ -113,14 +116,14 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
                                     life, size, duration, -1);
             if (spawned) {
                 if (!state->particle) state->particle = spawned;
-                if (variant) spawned[3] = 0x48;
+                if (variant) spawned->blend = 0x48;
             }
         }
     }
     {
         s32 i, count = 3, variant, life, size, duration;
         u32 color1, color2;
-        u8 *spawned = 0;
+        Particle *spawned = 0;
 
         velocity[3] = 0.05f;
         acceleration[3] = 0.09f;
@@ -147,7 +150,7 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
             duration = FloatToInt(math_random_float_range(100.0f, PER_SEC(7200)));
             spawned = part_spawn_trail(particlePos, velocity, acceleration, color1, color2,
                                     life, size, duration, -1);
-            if (spawned && variant) spawned[3] = 0x48;
+            if (spawned && variant) spawned->blend = 0x48;
         }
     }
 }
@@ -166,13 +169,13 @@ void muckdweller_mark_nearby_objects(Moby *obj, void *records_out, void *count_o
     if (found_count <= 0)
         return;
     for (i = 0; i < found_count; i++) {
-        if (g_contact_moby_list[i] == 0)
+        if (g_nearby_mobys_l01[i] == 0)
             continue;
-        if (((Moby *)g_contact_moby_list[i])->oclass != 0xA26)
+        if (((Moby *)g_nearby_mobys_l01[i])->oclass != MOBY_CLASS_BREAKABLE_DEBRIS)
             continue;
-        ((Moby *)g_contact_moby_list[i])->ray_collision = 1;
-        ((Moby *)g_contact_moby_list[i])->command = 1;
-        out[*count] = g_contact_moby_list[i];
+        ((Moby *)g_nearby_mobys_l01[i])->ray_collision = 1;
+        ((Moby *)g_nearby_mobys_l01[i])->command = 1;
+        out[*count] = g_nearby_mobys_l01[i];
         *count = *count + 1;
         if (*count >= 16)
             return;
@@ -197,12 +200,12 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
     Moby *obj = moby_arg;
     MuckdwellerVars *state = obj->pvars;
     Moby *target;
-    u8 *path;
+    LevelPath *path;
     s32 index = state->group_index;
     if (index != -1) {
-        target = (u8 *)&g_moby_l01_table[index];
+        target = &g_moby_pool_start_l01[index];
         if (!target) return;
-        if (target->oclass == 0xA56) {
+        if (target->oclass == MOBY_CLASS_WATER_SURFACE) {
             if (vec_distance_xy(obj->position,target->position)>1.0f) {
                 FastVecSub(delta,obj->position,target->position);
                 vec_scale_to_length(delta,delta,1.0f);
@@ -210,7 +213,7 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
             } else qcopy(pos,obj->position);
             if (pos[2] < target->position[2]+0.01f)
                 pos[2] = target->position[2]+0.011f;
-        } else if (target->oclass == 0xA53) {
+        } else if (target->oclass == MOBY_CLASS_OOZLA_TILTING_LIFT) {
             matrix_from_basis_rows(matrix,target->rot_rows);
             FastVecSub(delta,obj->position,target->position);
             transform_vector(delta,delta,matrix);
@@ -229,14 +232,14 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
     } else {
         s32 pathIndex=state->move.area_path;
         if(pathIndex!=-1) {
-            path=g_path_l01_table[pathIndex];
-            if(path && !point_in_path_xy(obj->position,path+0x10,*(s32 *)path)) qcopy(obj->position,fallback);
+            path=(unsigned char *)g_paths_l01[pathIndex];
+            if(path && !point_in_path_xy(obj->position,path->points,path->count)) qcopy(obj->position,fallback);
         }
         {
-            Moby *other = (u8 *)state->move.ground_moby;
-            if (other && (other->oclass == 0xA56 ||
-                          other->oclass == 0xA53))
-                state->group_index = (MobyEntry *)other - g_moby_l01_table;
+            Moby *other = state->move.ground_moby;
+            if (other && (other->oclass == MOBY_CLASS_WATER_SURFACE ||
+                          other->oclass == MOBY_CLASS_OOZLA_TILTING_LIFT))
+                state->group_index = (MobyEntry *)other - g_moby_pool_start_l01;
         }
     }
 }
@@ -278,7 +281,7 @@ typedef struct {
     int link;                       /* 0x8C */
     int sound;                      /* 0x90 */
 } PoseMotion;
-extern SwampPatrolPositions *g_swamp_patrol_positions MACRO_ADDR;
+extern SwampPatrolPositions *g_cuboids_l01 MACRO_ADDR;
 
 /* Waits for its command byte, then starts its sound 0 with flag 4 (the slot
    kept in `sound`) and eases into its table pose; at the end stops that sound
@@ -311,12 +314,12 @@ void pose_ease_update(Moby *m)
         p->t += 1.0f / p->duration;
         if (p->t > 1.0f) p->t = 1.0f;
         blend = (1.0f - FastCos(p->t * PI)) * 0.5f;
-        FastVecSub(delta, g_swamp_patrol_positions[p->index].position, p->start_position);
+        FastVecSub(delta, g_cuboids_l01[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(m->position, p->start_position, delta);
-        m->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_swamp_patrol_positions[p->index].inverse[3].f[2], blend);
-        m->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_swamp_patrol_positions[p->index].inverse[3].f[1], blend);
-        m->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_swamp_patrol_positions[p->index].inverse[3].f[0], blend);
+        m->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_cuboids_l01[p->index].inverse[3].f[2], blend);
+        m->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_cuboids_l01[p->index].inverse[3].f[1], blend);
+        m->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_cuboids_l01[p->index].inverse[3].f[0], blend);
         if (p->t >= 1.0f) {
             int handle = p->sound;
             if (handle != -1) {
@@ -376,7 +379,7 @@ void collectible_marker_update(Moby *obj) {
 activate:
                 obj->state = 1;
                 obj->command = 1;
-                if (state->unk_00 != -1) g_moby_l01_table[state->unk_00].bytes[0xBC] = 1;
+                if (state->unk_00 != -1) g_moby_pool_start_l01[state->unk_00].bytes[0xBC] = 1;
             }
         }
         shade = FloatToInt((FastSin(state->glow_phase) * 4.0f - 3.0f) * 128.0f);
@@ -413,14 +416,14 @@ typedef struct Entry {
     u8 f39;
 } Entry;
 
-extern u8 *g_camera_path_configs __attribute__((sda));
+extern u8 *g_camera_defs_l01 __attribute__((sda));
 
 extern s32 cam_is_hero_in_trigger(void *);
 
 /* Tells whether the camera path is done (-1), blocked (1) or still free (0). */
 s32 cam_get_path_status(Camera *camera, u8 *other)
 {
-    Entry *entry = *(Entry **)(g_camera_path_configs + camera->def_index * 0x20 + 0x1C);
+    Entry *entry = *(Entry **)(g_camera_defs_l01 + camera->def_index * 0x20 + 0x1C);
     s32 result;
 
     if (entry->f39 != 0) {

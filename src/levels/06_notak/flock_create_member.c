@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 /* Allocate a flock member and initialize its complete vectors and orientation. */
+#include "moby_classes.h"
 #include "pvars/flock_member.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,7 +20,7 @@ char *flock_create_member(char *owner, VecQuad *position, VecQuad *motion, int f
     u8 byte1c = (u8)field1c;
     u8 byte1a = (u8)field1a;
 
-    member = (char *)CreateMoby(0x75E /* moby class 1886 */);
+    member = (char *)CreateMoby(MOBY_CLASS_FLOCK_MEMBER);
     if (member != 0) {
         vars = member->pvars;
         vars->owner = owner;

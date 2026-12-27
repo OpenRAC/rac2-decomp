@@ -43,9 +43,9 @@ typedef struct {
     char pad318[0xec];
     int timer;
 } CameraSystem;
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern char g_camera_buffer[];
-extern CameraDefinition *g_camera_definition_table __attribute__((sda));
+extern CameraDefinition *g_camera_defs __attribute__((sda));
 extern void moby_call_handler_second(char *);
 extern void cam_copy_working_data(void);
 
@@ -59,8 +59,8 @@ void cam_switch_active(char *camera)
     int state;
     Vec4 *pos;
     float *prevpos;
-    info = g_camera_definition_table[next->index].info;
-    prev = g_active_camera.current;
+    info = g_camera_defs[next->index].info;
+    prev = g_camera.current;
     state = prev->state;
     if (info)
         kind = info->kind;
@@ -69,26 +69,26 @@ void cam_switch_active(char *camera)
     } else if (state == 2 || kind == 1 || kind == 5) {
         if (kind == 1) {
             float duration = next->duration;
-            g_active_camera.nextkind = 0;
+            g_camera.nextkind = 0;
             if (duration > 0.0f) {
-                g_active_camera.rotrate = duration;
-                g_active_camera.posrate = duration;
+                g_camera.rotrate = duration;
+                g_camera.posrate = duration;
             } else {
-                g_active_camera.rotrate = 0.018f;
-                g_active_camera.posrate = 0.018f;
+                g_camera.rotrate = 0.018f;
+                g_camera.posrate = 0.018f;
             }
         } else if (kind == 5) {
             float duration = next->duration;
-            g_active_camera.nextkind = 2;
+            g_camera.nextkind = 2;
             if (duration > 0.0f)
-                g_active_camera.frames = FloatToInt(duration);
+                g_camera.frames = FloatToInt(duration);
             else
-                g_active_camera.frames = 40;
+                g_camera.frames = 40;
         }
-        if (g_active_camera.phase == 0)
-            g_active_camera.phase = 1;
+        if (g_camera.phase == 0)
+            g_camera.phase = 1;
         else
-            g_active_camera.phase = 2;
+            g_camera.phase = 2;
     } else if (state == 3 || state == 5 || kind == 3 || kind == 6) {
         qcopy(&next->pos, &prev->pos);
         qcopy(next->rows, prev->rows);
@@ -97,13 +97,13 @@ void cam_switch_active(char *camera)
         next->handoff = 2;
         if (prev->state == 5 || kind == 6) {
             float duration = next->duration;
-            g_active_camera.nextkind = 0;
+            g_camera.nextkind = 0;
             if (duration > 0.0f) {
-                g_active_camera.rotrate = duration;
-                g_active_camera.posrate = duration;
+                g_camera.rotrate = duration;
+                g_camera.posrate = duration;
             } else {
-                g_active_camera.rotrate = 0.018f;
-                g_active_camera.posrate = 0.018f;
+                g_camera.rotrate = 0.018f;
+                g_camera.posrate = 0.018f;
             }
         }
     } else {
@@ -112,17 +112,17 @@ void cam_switch_active(char *camera)
     prev->state = 0;
     prev->handoff = 0;
     prev->cut = 0;
-    g_active_camera.previous = prev;
+    g_camera.previous = prev;
     FastMemCopy(g_camera_buffer, g_camera_buffer - 0x280, 0x280);
-    g_active_camera.previous->buffer = g_camera_buffer;
-    g_active_camera.current = next;
+    g_camera.previous->buffer = g_camera_buffer;
+    g_camera.current = next;
     next->buffer = g_camera_buffer - 0x280;
     prev = next;
-    g_active_camera.timer = 0;
+    g_camera.timer = 0;
     moby_call_handler_second((char *)prev);
     cam_copy_working_data();
     pos = &prev->pos;
-    qcopy(&g_active_camera.pos, pos);
+    qcopy(&g_camera.pos, pos);
     prevpos = prev->prevpos;
     prevpos[0] = prev->pos.f[0];
     prevpos[1] = pos->f[1];

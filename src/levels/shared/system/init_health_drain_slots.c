@@ -8,7 +8,7 @@ typedef struct {
 } EffectTuning;
 
 extern HealthDrainSlots g_health_l00_drain_slots[30];
-extern EffectTuning g_effect_tuning_table[];
+extern EffectTuning g_effect_params_table_l00[];
 extern unsigned char *g_health_drain_moby __attribute__((sda));
 extern char g_effect_data_block_a[8] __attribute__((sda));
 extern char g_effect_data_block_b[8] __attribute__((sda));
@@ -26,7 +26,7 @@ extern unsigned char *health_drain_slots_create(int unused);
 void InitHealthDrainSlots(void)
 {
     int i;
-    EffectTuning *entry = g_effect_tuning_table;
+    EffectTuning *entry = g_effect_params_table_l00;
     EffectTuning *table;
 
     for (i = 0; i < 30; i++)
@@ -39,7 +39,7 @@ void InitHealthDrainSlots(void)
     g_reset_ptr_a = g_effect_data_block_a;
     g_reset_ptr_b = g_effect_data_block_b;
     g_reset_ptr_c = g_effect_data_block_c;
-    entry = g_effect_tuning_table;
+    entry = g_effect_params_table_l00;
     for (i = 0; i < 119; i++) {
         entry->weight = 0.0f;
         entry->count = 0;
@@ -47,7 +47,7 @@ void InitHealthDrainSlots(void)
         entry[119].count = 0;
         entry++;
     }
-    table = g_effect_tuning_table;
+    table = g_effect_params_table_l00;
     table[0x2A].weight = 1.0f; table[0x2A].count = 5;
     table[0x47].weight = 1.0f; table[0x47].count = 5;
     table[0x16].weight = 1.0f; table[0x16].count = 3;

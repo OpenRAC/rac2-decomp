@@ -9,7 +9,7 @@
 #include "game/audio.h"
 
 
-extern unsigned char *g_moby_l14_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 /* The second read of the same pointer uses absolute addressing. */
 extern unsigned char *D_L14_001B259C_1[] __attribute__((sda));
 extern unsigned char g_glow_marker_flag NOT_SDA;
@@ -57,7 +57,7 @@ void glow_marker_update(Moby *object)
             PlayMobySound(2, 0, object);
             g_glow_marker_flag = 1;
             if (state->linked_moby != -1) {
-                moby_set_flag_bit(g_moby_l14_pool + (state->linked_moby << 8), 1);
+                moby_set_flag_bit(&g_moby_pool_start_l14[state->linked_moby], 1);
                 {
                     int child = state->child;
                     unsigned char *base = D_L14_001B259C_1[0];

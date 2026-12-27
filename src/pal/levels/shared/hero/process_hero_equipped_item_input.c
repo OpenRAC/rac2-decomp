@@ -15,90 +15,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
-typedef struct {
-    unsigned char pad_000[128];
-    float position[4];
-    unsigned char pad_090[8];
-    float heading;
-    unsigned char pad_09C[284];
-    int frame;
-    unsigned char pad_1BC[36];
-    short attack_cooldown;
-    unsigned char pad_1E2[36];
-    short control_lock;
-    unsigned char pad_208[8];
-    u64 motion_flags;
-    unsigned char pad_218[260];
-    float movement;
-    unsigned char pad_320[32];
-    int action_ready;
-    unsigned char pad_344[4];
-    short special_ready;
-    unsigned char pad_34A[4];
-    short extended_range;
-    unsigned char pad_350[332];
-    unsigned char grounded;
-    unsigned char pad_49D[1];
-    unsigned char fast_attack;
-    unsigned char pad_49F[53];
-    int attack_mode;
-    unsigned char pad_4D8[84];
-    unsigned char alternate_ready;
-    unsigned char pad_52D[103];
-    int attack_pending;
-    unsigned char pad_598[40];
-    char *aim_target;
-    float target_angle;
-    unsigned char pad_5C8[292];
-    int attack_blocked;
-    unsigned char pad_6F0[952];
-    int nearby_ready;
-    unsigned char pad_AAC[24];
-    float nearby_distance;
-    unsigned char pad_AC8[16];
-    float alternate_distance;
-    unsigned char pad_ADC[2];
-    short alternate_target_ready;
-    unsigned char pad_AE0[52];
-    int second_target_ready;
-    unsigned char pad_B18[228];
-    short animation_index;
-    unsigned char pad_BFE[46];
-    int attack_delay;
-    unsigned char pad_C30[8];
-    float animation_frame;
-    unsigned char pad_C3C[1508];
-    char *object;
-    unsigned char pad_1224[12];
-    u32 buttons;
-    unsigned char pad_1234[6];
-    unsigned char input_locked;
-    unsigned char pad_123B[5];
-    int input_window;
-    int control_mode;
-    int action;
-    unsigned char pad_124C[590];
-    unsigned char action_locked;
-    unsigned char pad_149B[3573];
-    char *owner;
-    int mode;
-    unsigned char pad_2298[4];
-    u32 state;
-    unsigned char pad_22A0[20];
-    unsigned char disabled;
-    unsigned char pad_22B5[3];
-    unsigned char changing_weapon;
-    unsigned char pad_22B9[3];
-    unsigned char special_control;
-    unsigned char pad_22BD[39];
-    int pending_action;
-    unsigned char pad_22E8[464];
-    float transition_progress;
-} HeroActionState;
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_button_hold_timer __attribute__((sda));
-extern HeroAttack g_hero_l00_action_table[];
+extern HeroAttack g_hero_state_params[];
 extern void hero_setup_attached_object_transform_pal(void);
 extern s32 hero_l00_set_move_state_pal(int, int);
 extern void hero_find_swingshot_node_in_front(void);
@@ -185,7 +105,7 @@ int ProcessHeroEquippedItemInput_pal(void)
     }
 ranged_attack:
     if (g_hero.state.control_mode == HERO_MODE_ATTACK) {
-        range = &g_hero_l00_action_table[g_hero.attack_record];
+        range = &g_hero_state_params[g_hero.attack_record];
         if (g_hero.state.current == HERO_STATE_WRENCH_THROW && g_hero.state_timer >= 26) {
             if (!g_hero.items[0].thrown) {
                 if (g_hero.anim_changing) goto clear_action;
@@ -232,7 +152,7 @@ clear_action:
         break;
     }
     if (g_pad_state.pressed & PAD_CIRCLE) {
-        WeaponRow *effect = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[state]].is_weapon;
+        WeaponRow *effect = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[state]].is_weapon;
         snd_play_from_class_bank(0, 0, g_hero.moby, effect->moby_class[0]);
     }
     break;
@@ -245,7 +165,7 @@ clear_action:
         g_hero.lock_moby = 0;
         break;
     }
-    target = SelectBestEligibleTarget(((HeroActionState *)&g_hero), 21, 0, 20.0f, g_hero.motion.rot[2],
+    target = SelectBestEligibleTarget(((Hero *)&g_hero), 21, 0, 20.0f, g_hero.motion.rot[2],
                               DEG(30), DEG(40));
     g_hero.lock_moby = target;
     if (target) {

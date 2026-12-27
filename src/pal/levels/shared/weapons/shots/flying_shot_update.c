@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/sheep_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -11,7 +12,6 @@
 extern void ref_L00_00403D58_00(void (*f)(char *), char *arg);
 extern void smoky_spark_effect_update(char *arg);
 extern void sheep_shot_resolve_hit_pal(char *arg, void *p);
-extern VecQuad g_hero_l00_position;
 
 /* Per-frame update of a flying shot: it moves along its velocity until a timer ends, then removes itself. (PAL: 50 Hz timings) */
 void flying_l00_shot_update_pal(Moby *moby)

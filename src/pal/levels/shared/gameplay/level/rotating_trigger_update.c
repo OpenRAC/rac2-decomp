@@ -14,7 +14,7 @@ extern CheckpointState g_level_l18_checkpoint;
 
 typedef struct { float v[4]; } TriggerPoint __attribute__((aligned(16)));
 typedef u8 TriggerActor[0x100];
-extern TriggerActor *g_moby_l18_table __attribute__((sda));
+extern TriggerActor *g_moby_pool_start_l18 __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
 
@@ -63,7 +63,7 @@ void rotating_trigger_update_pal(Moby *moby)
 activate:
             moby->state = 1;
             moby->command = 1;
-            if (vars->target_index != -1) moby_set_flag_bit(g_moby_l18_table[vars->target_index], 1);
+            if (vars->target_index != -1) moby_set_flag_bit(g_moby_pool_start_l18[vars->target_index], 1);
             if (vars->holds_hero) hero_detach_from_object(0);
             if (vars->group_id != -1) {
                 if (vars->enabled) moby_set_group_enabled(vars->group_id, vars->enabled);
@@ -72,11 +72,11 @@ activate:
             if (vars->marks_mission && touched) {
                 if ((char)g_hero.vehicle_mode) {
                     u8 saved = (char)g_hero.vehicle_mode;
-                    u8 *hero = g_hero.own_moby;
-                    u8 *previous = g_hero.moby;
+                    Moby *hero = g_hero.own_moby;
+                    Moby *previous = g_hero.moby;
                     g_hero.vehicle_mode = HERO_AS_RATCHET;
                     g_hero.moby = hero;
-                    level_capture_checkpoint_state(hero + 0x10, hero + 0xF0);
+                    level_capture_checkpoint_state((unsigned char *)hero->position, hero->rot);
                     g_hero.vehicle_mode = saved;
                     g_hero.moby = previous;
                 } else level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
@@ -85,7 +85,7 @@ activate:
         value = FloatToInt((FastSin(vars->spin) * 4.0f - 3.0f) * 128.0f);
         if (value > 128) value = 128;
         else if (value < 32) value = 32;
-        { u32 color = ((u32)value << 8) | 0x80000000U;
+        { u32 color = ((u32)value << 8) | 0x80000000;
         moby->glow_color = (((u32)value << 16) | color) | value; }
     } else {
         if (!vars->is_first_frame) {

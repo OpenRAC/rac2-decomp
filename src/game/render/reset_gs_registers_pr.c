@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "structs/draw.h"
 #include "structs/gs_packet.h"
@@ -62,7 +63,7 @@ void menu_draw_pause_panels(int);
  */
 typedef void (*fn_t)(int);
 
-extern int g_final_l02_draw_callback_count __attribute__((sda));
+extern int g_final_draw_callback_count_l02 __attribute__((sda));
 
    /* resident callback count */
 extern fn_t g_final_l02_draw_callbacks[] __attribute__((sda));
@@ -253,7 +254,7 @@ void gfx_register_final_draw_callback(fn_t callback, int argument) {
 /* Calls every callback in the short list, each with its own argument. */
 void gfx_run_final_draw_callbacks(void) {
     int i;
-    for (i = 0; i < g_final_l02_draw_callback_count; i++) {
+    for (i = 0; i < g_final_draw_callback_count_l02; i++) {
         g_final_l02_draw_callbacks[i](g_final_l02_draw_callback_args[i]);
     }
 }
@@ -300,8 +301,7 @@ void text_draw_pulsing(void)
  * second word as an offset from this base, a two-word load that reorg leaves out of
  * the delay slot. Retail reads the language byte twice, so it is declared volatile. */
 typedef struct { short start, end, text[6]; } SubtitleRecord;
-typedef struct { char pad[0x34]; int time; char gap[0x14]; unsigned char *subs; } SubtitleState;
-extern SubtitleState g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 extern volatile unsigned char g_language[] __attribute__((sda));
 extern unsigned char g_toggle_option_b[] __attribute__((sda));
 extern ScreenWidth g_screen_width __attribute__((sda));
@@ -314,24 +314,24 @@ void DrawSubtitles(void)
 {
     SubtitleRecord *p;
     int idx;
-    if (!g_scene_playback_state.subs) return;
+    if (!(unsigned char *)g_scene_playback_state.buffer) return;
     idx = 0;
     if ((unsigned int)(g_language[0] - 2) < 4) idx = g_language[0] - 1;
-    for (p = (SubtitleRecord *)g_scene_playback_state.subs; p->start >= 0; ++p) {
-        if (g_scene_playback_state.time < p->start) continue;
-        if (p->end < g_scene_playback_state.time) continue;
-        if (!g_toggle_option_b[0] && g_scene_playback_state.subs[p->text[idx]] != '*') continue;
-        if (g_scene_playback_state.subs[p->text[idx]] == '*') {
+    for (p = (SubtitleRecord *)(unsigned char *)g_scene_playback_state.buffer; p->start >= 0; ++p) {
+        if (g_scene_playback_state.frame < p->start) continue;
+        if (p->end < g_scene_playback_state.frame) continue;
+        if (!g_toggle_option_b[0] && ((unsigned char *)g_scene_playback_state.buffer)[p->text[idx]] != '*') continue;
+        if (((unsigned char *)g_scene_playback_state.buffer)[p->text[idx]] == '*') {
             int y = 0x40;
             int alpha = 0xB0000000;
             unsigned char *str;
-            if (g_scene_playback_state.subs[p->text[idx] + 1] != '*') y = g_screen_width.height - 0xC8;
+            if (((unsigned char *)g_scene_playback_state.buffer)[p->text[idx] + 1] != '*') y = g_screen_width.height - 0xC8;
             else if (g_display_mode_flag) y = 0x18;
-            if (p->end - g_scene_playback_state.time < 0x12)
-                alpha = (int)(p->end - (long)(g_scene_playback_state.time - 1)) << 27;
-            else if (g_scene_playback_state.time - p->start < 0x12)
-                alpha = (int)(g_scene_playback_state.time - (long)(p->start - 1)) << 27;
-            str = g_scene_playback_state.subs + p->text[idx];
+            if (p->end - g_scene_playback_state.frame < 0x12)
+                alpha = (int)(p->end - (long)(g_scene_playback_state.frame - 1)) << 27;
+            else if (g_scene_playback_state.frame - p->start < 0x12)
+                alpha = (int)(g_scene_playback_state.frame - (long)(p->start - 1)) << 27;
+            str = (unsigned char *)g_scene_playback_state.buffer + p->text[idx];
             if (str[1] != '*')
                 text_draw_centered_medium(0x100, 0xD0, alpha | 0xE0E0E0, str, -1);
             else
@@ -343,7 +343,7 @@ void DrawSubtitles(void)
             int extent = g_screen_width.height;
             FontSetWindow(win, 0xC8, 0x1A4, 0x28, 0x1D8, 0x100,
                           g_display_mode_flag ? extent - 0x36 : extent - 0x64, 0x12, 7);
-            text_draw_window_medium(win, 0x80B0B0B0UL, &g_scene_playback_state.subs[p->text[idx]], -1);
+            text_draw_window_medium(win, 0x80B0B0B0UL, &((unsigned char *)g_scene_playback_state.buffer)[p->text[idx]], -1);
             win[5] -= 4;
             w = win[6];
             h = win[7];
@@ -353,8 +353,8 @@ void DrawSubtitles(void)
                 win[5] = g_screen_width.height - ((h >> 1) + 0x19);
             gfx_draw_rounded_box((short)win[5] - hh, (short)win[5] + hh, 0x100 - hw, 0x100 + hw, 0x60, 0x40404);
             win[9] &= ~4;
-            if (strlen(&g_scene_playback_state.subs[p->text[idx]]) < 0x96)
-                text_draw_window_medium(win, 0x80B0B0B0UL, &g_scene_playback_state.subs[p->text[idx]], -1);
+            if (strlen(&((unsigned char *)g_scene_playback_state.buffer)[p->text[idx]]) < 0x96)
+                text_draw_window_medium(win, 0x80B0B0B0UL, &((unsigned char *)g_scene_playback_state.buffer)[p->text[idx]], -1);
             else
                 text_draw_window_medium(win, 0x80B0B0B0UL, g_str_pulsing_window_text, -1);
             return;
@@ -501,7 +501,7 @@ void AppendRotatedSpriteQuad(float center_x, float center_y, float quad_width, f
     packet_words = (unsigned long *)(tag + 1);
     g_dma_packet_cursor.tag = tag + 1;
     packet_words[0] = 0xB400000000008001;
-    packet_words[1] = 0x53535353106;
+    packet_words[1] = GS_REGS_QUAD;
     packet_words[2] = texture_tex0;
     packet_words[3] = 0x154;
     packet_words[4] = color;

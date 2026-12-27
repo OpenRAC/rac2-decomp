@@ -8,6 +8,7 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "vector_math.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 
 #include "structs/voice.h"
@@ -75,15 +76,13 @@ struct Actor {
     float rot[4];
     u8 pad100[0];
 };
-extern u8 g_camera_l02_position[];
-extern CameraSystem g_camera_l02_state;
-#define EFFECT ((CameraSystem *)&g_camera_l02_state)
-extern int g_one_shot_flag;
+extern CameraSystem g_camera_l02;
+extern int g_scene_trigger_flag_l02;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern Actor *g_moby_l02_pool;
+extern Actor *g_moby_pool_start_l02;
 extern float g_brawler_target_position[4] __attribute__((sda));
 extern float g_brawler_home_position[4] __attribute__((sda));
-extern float g_zero_l02_vector[4] MACRO_ADDR;
+extern Vec4 g_zero_vector_l02 MACRO_ADDR;
 extern void arena_set_current_boss(Actor *, Actor *);
 extern void value_set_entry_by_index_us2(int, int);
 extern void walker_boss_update_damage(Actor *);
@@ -99,7 +98,7 @@ extern void *SpawnExplosion(void *, int, int, float, int, int, int, int, int, fl
 extern void part_spawn_masked_debris(Actor *, int, float *, float, float, float, float, unsigned char);
 extern void brawler_switch_off_actor(Actor *);
 extern void turret_update_linked_object(Actor *);
-#define PROXY (g_moby_l02_pool + self->state->proxy)
+#define PROXY (D_L02_001B359C + self->state->proxy)
 
 /* Drive this actor's emergence, movement, attacks and destruction. */
 void brawler_legs_update_us2(Actor *self)
@@ -123,11 +122,11 @@ void brawler_legs_update_us2(Actor *self)
     distance = vec_distance_xy(self->position, target);
     yaw = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     frame = moby_get_anim_value(self);
-    damage_kind = 0;
+    damage_kind = MOBY_CLASS_RATCHET;
     if (g_hero.damage_source_moby) {
         damage_kind = g_hero.damage_source_moby->oclass;
     }
-    if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.damage_source_moby == self || damage_kind == 0xD08) {
+    if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.damage_source_moby == self || damage_kind == MOBY_CLASS_BEAM_ENDPOINT_AND_PARTICLES) {
         state->forced = 1;
     }
     switch (self->mode) {
@@ -194,9 +193,9 @@ void brawler_legs_update_us2(Actor *self)
                 PlayMobySound(0, 0, self);
             }
             if (self->x60 & 2) {
-                EFFECT->shake[0].amplitude = 0.35f;
-                EFFECT->shake[0].frames = 25;
-                EFFECT->shake[0].frames_max = 0;
+                g_camera_l02.shake[0].amplitude = 0.35f;
+                g_camera_l02.shake[0].frames = 25;
+                g_camera_l02.shake[0].frames_max = 0;
                 vec_clear_128(&state->xF0);
                 if (self->anim) {
                     anim_start_blended(self, 0, 0, 0);
@@ -484,18 +483,18 @@ void brawler_legs_update_us2(Actor *self)
                 g_item_enabled_flags[ITEM_GRAVITY_BOOTS] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_us2(0x1233, -1);
-                g_one_shot_flag = 1;
+                g_scene_trigger_flag_l02 = 1;
             }
             self->x48 = 0.0f;
             PROXY->x48 = 0.0f;
             self->state_time = 0;
-            FastVecSub(direction, g_camera_l02_position, PROXY->position);
+            FastVecSub(direction, g_camera_l02.pos, PROXY->position);
             vec_scale_to_length(direction, direction, math_random_float_range(PER_SEC(5), PER_SEC(7)));
             direction[2] += PER_SEC(4);
             if (self->state->launcher) {
                 part_spawn_flying_fragment(self->state->launcher, 0xA4C, self->state->launcher->position, self->state->launcher->rot, 300, 0, direction,
-                        g_zero_l02_vector, g_zero_l02_vector, PER_SEC_SQ(5));
-                part_spawn_green_glitter(self, g_zero_l02_vector);
+                        (float *)&g_zero_vector_l02, &g_zero_vector_l02, PER_SEC_SQ(5));
+                part_spawn_green_glitter(self, &g_zero_vector_l02);
                 DeleteMoby(self->state->launcher);
                 self->state->launcher = 0;
                 snd_play_from_class_bank(5, 0, self, 0xA44);

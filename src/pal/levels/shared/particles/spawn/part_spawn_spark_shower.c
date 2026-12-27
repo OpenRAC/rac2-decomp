@@ -23,7 +23,7 @@ void part_l00_spawn_spark_shower_pal(char *unused, char *origin)
         math_random_int_below(2);
         spark_speed = math_random_float_range(70000.0f, 150000.0f);
         color = math_random_int_range(10, 127);
-        color_hi = (color << 8) | 0x7f000000U;
+        color_hi = (color << 8) | 0x7f000000;
         color_mid = (color << 16) | color_hi;
         color = color_mid | color;
         vec_random_direction(direction, PAL_SPEED(0.000016666669f),

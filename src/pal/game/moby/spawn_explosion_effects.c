@@ -18,8 +18,7 @@ extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, float, int, i
 typedef struct { float vector[4], random[4]; } ExplosionVectors;
 extern BurstColorsA g_burst_colors_a, g_burst_colors_b;
 extern float g_frame_time_scale[] __attribute__((sda)), g_draw_frame_time_ratio[] __attribute__((sda));
-extern char g_camera_eye_state[];
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern BlastEffectA g_blast_effect_a, g_blast_effect_b;
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void *part_spawn_spark_pal(void *, void *, int, int, float, int, int, int, int, int);
@@ -72,7 +71,7 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
             }
         }
     }
-    FastVecSub(delta, g_camera_eye_state, position);
+    FastVecSub(delta, g_camera.pos, position);
     distance = FastVecLength(delta);
     if (debris) {
         {
@@ -191,11 +190,11 @@ void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
             vec_copy(vector, position);
             vector[3] = 2.0f;
             if (fast_bsphere_check(vector, 10.0f) != -1) {
-                CameraSystem *camera = &g_active_camera;
+                CameraSystem *camera = (CameraSystem *)&g_camera;
                 if (distance < 20.0f) camera->shake[0].amplitude = 0.4f - distance * 0.0175f;
                 else camera->shake[0].amplitude = 0.050000012f;
-                g_active_camera.shake[0].frames = 21;
-                g_active_camera.shake[0].frames_max = 0;
+                g_camera.shake[0].frames = 21;
+                g_camera.shake[0].frames_max = 0;
             }
         }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
@@ -142,8 +143,7 @@ void ApplyHeroVelocityAndResolveDisplacement(void) {
 
 extern int coll_check_ground_below_point(void *,void *,int,float,float);
 extern int math_blend_scaled_count(float,void *,void *,int,float,int);
-typedef struct { float fields[16]; float normal[4]; } CollisionResult;
-extern CollisionResult g_probe_hit;
+extern CollisionHit g_collision_hit_l04;
 /* Accelerates obj toward target, probes the ground ahead and returns the collision flags. */
 int moby_move_toward_target(Moby *obj,MoveController *cfg,float *target,void *out,float scale)
 {
@@ -177,16 +177,16 @@ int moby_move_toward_target(Moby *obj,MoveController *cfg,float *target,void *ou
     FastVecAdd(test,obj->position,move);
     test[2]=obj->position[2]-cfg->walk_angle;
     if (coll_check_ground_below_point(test,obj,cfg->flags&0x20,cfg->max_step_up,cfg->max_step_down)) {
-        step=fast_arc_tan(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal));
-        first=g_probe_hit.fields[10];
+        step=fast_arc_tan(g_collision_hit_l04.normal.f[2],vec_length_xy(g_collision_hit_l04.normal.f));
+        first=g_collision_hit_l04.point.f[2];
         if (step>0.5f) {
             if (vec_length_xy(move)>0.1f) {
                 vec_scale_to_length(probe,move,0.57f);
                 FastVecAdd(probe,probe,obj->position);
                 probe[2]=obj->position[2]-cfg->walk_angle;
                 if (coll_check_ground_below_point(probe,obj,cfg->flags&0x20,cfg->max_step_up,cfg->max_step_down)) {
-                    second=g_probe_hit.fields[10];
-                    if (fast_arc_tan(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal))>=0.5f) {
+                    second=g_collision_hit_l04.point.f[2];
+                    if (fast_arc_tan(g_collision_hit_l04.normal.f[2],vec_length_xy(g_collision_hit_l04.normal.f))>=0.5f) {
                         flags=0x22;
                         if ((cfg->flags&8) && second<height && first<height) flags=8;
                     }

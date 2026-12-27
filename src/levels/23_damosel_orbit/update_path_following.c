@@ -26,20 +26,20 @@ extern void enemy_snap_to_ground(char *,int);
 void UpdatePathFollowing(Moby *object)
 {
     float destination[4] __attribute__((aligned(16))),reference[4] __attribute__((aligned(16))),node[4] __attribute__((aligned(16))),direction[4] __attribute__((aligned(16)));
-    float *target;
+    Moby *target;
     DamoselEnemy2Vars *state=object->pvars;
     u8 *path;
     int arrived,allow,mode,choice,index,pathIndex,next,base;
     unsigned short allowMode;
     float side,first,second;
     {
-        float *copyTarget=(void *)state->target;
+        Moby *copyTarget=state->target;
         qcopy(destination, copyTarget);
         qcopy(reference, copyTarget);
     }
     mothership_project_point_onto_surface((char *)reference,0.0f);
     target=(void *)state->target;
-    arrived=target==g_hero.motion.pos ? state->sees_hero : IsPathClear(object,object->position,target);
+    arrived=(float *)target==g_hero.motion.pos ? state->sees_hero : IsPathClear(object,object->position,target);
     if (arrived==0 && state->allow_mode==0 && state->has_side==0) state->allow_mode=1;
     if (state->has_side == 0) {
         allow=1;
@@ -70,7 +70,7 @@ void UpdatePathFollowing(Moby *object)
                 case 2:
                 default: {
                     state->has_side=-1;
-                    moby_play_anim_and_link((char *)object,3,0,4,1,1.0f);
+                    moby_play_anim_and_link(object,3,0,4,1,1.0f);
                     side=0.0f;
                 }
                 }
@@ -114,8 +114,8 @@ void UpdatePathFollowing(Moby *object)
                     state->path_direction=1;
                     coll_project_point_on_segment(state->saved_node,node,(float *)(path+0x20+state->initial_index*16),object->position);
                 } else { VecQuad savedNode=*(VecQuad *)node; state->path_direction=-1; *(VecQuad *)state->saved_node=savedNode; }
-            } else if (index==*(int *)((u8 *)path)-1) {
-                second=fast_vec_dist(path+(*(int *)((u8 *)path)*16-4*4),reference);
+            } else if (index==*(int *)(path)-1) {
+                second=fast_vec_dist(path+(*(int *)(path)*16-4*4),reference);
                 if (second<first) {
                     state->path_direction=-1;
                     coll_project_point_on_segment(state->saved_node,node,(float *)(path+state->initial_index*16),object->position);
@@ -139,10 +139,10 @@ void UpdatePathFollowing(Moby *object)
             if (fast_vec_dist(state->goal,reference)<20.0f && arrived) { state->allow_mode=4; break; }
             if (fast_vec_dist(object->position,state->saved_node)<2.0f) {
                 next=state->initial_index+state->path_direction;
-                if (next<0) path_choose_next_piece((char *)object,g_path_end_masks[g_path_piece_table[state->path_end]].first,1,1);
+                if (next<0) path_choose_next_piece(object,g_path_end_masks[g_path_piece_table[state->path_end]].first,1,1);
                 else {
                     pathIndex=g_path_piece_table[state->path_end];
-                    if (next>=*(int *)((u8 *)g_path_lists[pathIndex])) {
+                    if (next>=*(int *)(g_path_lists[pathIndex])) {
                         path_choose_next_piece((char *)object,g_path_end_masks[pathIndex].last,1,1);
                     } else {
                         state->initial_index=next;
@@ -161,7 +161,7 @@ void UpdatePathFollowing(Moby *object)
     }
     FastVecSub(node,destination,object->position);
     vec_scale_to_length(node,node,state->attack_delay*PER_SEC(1));
-    moby_check_target_point_from_offset((char *)object,destination);
-    moby_copy_vector_to_child((char *)object,(VecQuad *)node);
-    enemy_snap_to_ground((char *)object,1);
+    moby_check_target_point_from_offset(object,destination);
+    moby_copy_vector_to_child(object,node);
+    enemy_snap_to_ground(object,1);
 }

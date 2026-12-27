@@ -9,14 +9,14 @@
 extern void arena_draw_menu_help_prompts(char *,int);
 extern int arena_get_challenge_name_text(int), arena_get_challenge_save_index(int);
 extern int sprintf(char *,char *,...);
-extern float g_hud_label_scale;
+extern float g_hud_scale_l02;
 extern int g_arena_panel_box_y;
 extern int g_arena_panel_window_left;
 extern int g_arena_panel_window_top;
 extern char g_str_arena_panel_format[], g_str_arena_value_format[];
 extern unsigned char g_game_flag_table[], g_item_slot_to_record[];
 extern int *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
-extern WeaponRow g_weapon_l02_table[];
+extern WeaponRow g_weapon_table_l02[];
 extern int g_arena_panel_title_color __attribute__((sda));
 extern int g_arena_panel_window_height __attribute__((sda));
 extern int g_arena_panel_box_height __attribute__((sda));
@@ -85,9 +85,9 @@ void arena_draw_menu_panel(Moby *moby) {
     arena_draw_menu_help_prompts(moby,1);
     state=moby->pvars;
     text=((char *)GetLocalizedString(arena_get_challenge_name_text(SEL)));
-    box_x=hud_coord((float)g_arena_panel_box_x, g_hud_label_scale, 0.5f);
-    box_y=hud_coord((float)g_arena_panel_box_y, g_hud_label_scale, 0.5f);
-    box_height=hud_coord((float)g_arena_panel_box_height, g_hud_label_scale, 0.5f);
+    box_x=hud_coord((float)g_arena_panel_box_x, g_hud_scale_l02, 0.5f);
+    box_y=hud_coord((float)g_arena_panel_box_y, g_hud_scale_l02, 0.5f);
+    box_height=hud_coord((float)g_arena_panel_box_height, g_hud_scale_l02, 0.5f);
     FontSetWindow(window,box_x,box_y,g_arena_panel_window_left,g_arena_panel_window_top,g_arena_panel_window_height,box_height,g_arena_panel_window_flags,3);
     title_color=g_arena_panel_title_color; text_draw_window_large(window,title_color,text,strlen(text));
     if (SEL != 0 || g_game_flag_table[arena_get_challenge_save_index(0)]) {
@@ -99,24 +99,24 @@ void arena_draw_menu_panel(Moby *moby) {
             } while(0);
             str=buffer;
         draw1:
-            score_y=hud_coord((float)g_arena_panel_line_y, g_hud_label_scale, 0.5f); score_color=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,score_y,score_color,str,strlen(str));
+            score_y=hud_coord((float)g_arena_panel_line_y, g_hud_scale_l02, 0.5f); score_color=g_arena_panel_line_color; text_draw_medium(g_arena_panel_line_x,score_y,score_color,str,strlen(str));
         }
     }
     if(g_game_flag_table[arena_get_challenge_save_index(SEL)]) {
         text=((char *)GetLocalizedString(0x2f3e));
         sprintf(buffer,g_str_arena_value_format,text,g_game_flag_table[arena_get_challenge_save_index(SEL)]); str=buffer;
-        value_y=(int)((float)g_arena_panel_value_y * g_hud_label_scale + 0.5f); do { value_color=g_arena_panel_value_color; } while(0); text_draw_medium(g_arena_panel_value_x,value_y,value_color,str,strlen(str));
+        value_y=(int)((float)g_arena_panel_value_y * g_hud_scale_l02 + 0.5f); do { value_color=g_arena_panel_value_color; } while(0); text_draw_medium(g_arena_panel_value_x,value_y,value_color,str,strlen(str));
     }
-    if(SEL!=0) { text=((char *)GetLocalizedString(0x2f40)); h=0.5f; hint_y=hud_coord((float)g_arena_panel_hint_y, g_hud_label_scale, h); hint_color=g_arena_panel_hint_color; text_draw_small(g_arena_panel_hint_x,hint_y,hint_color,text,strlen(text)); }
+    if(SEL!=0) { text=((char *)GetLocalizedString(0x2f40)); h=0.5f; hint_y=hud_coord((float)g_arena_panel_hint_y, g_hud_scale_l02, h); hint_color=g_arena_panel_hint_color; text_draw_small(g_arena_panel_hint_x,hint_y,hint_color,text,strlen(text)); }
     for(i=SEL+1;i<14;i++) {
         if(!g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i][2])]) continue;
         if(i>=12 && !flag_is_byte_set()) continue;
-        if(i==7 && !(&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
-        if(i==8 && !(&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;
-        text=((char *)GetLocalizedString(0x2f41)); h=0.5f; note_y=scaled_coord(g_arena_panel_note_y, g_hud_label_scale, h, 1); note_color=g_arena_panel_note_color; text_draw_small(g_arena_panel_note_x,note_y,note_color,text,strlen(text)); break;
+        if(i==7 && !(&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
+        if(i==8 && !(&g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;
+        text=((char *)GetLocalizedString(0x2f41)); h=0.5f; note_y=scaled_coord(g_arena_panel_note_y, g_hud_scale_l02, h, 1); note_color=g_arena_panel_note_color; text_draw_small(g_arena_panel_note_x,note_y,note_color,text,strlen(text)); break;
     }
     half=0.5f;
-    text=((char *)GetLocalizedString(0x2f3f)); label_y=hud_coord((float)g_arena_panel_label_y, g_hud_label_scale, half); label_color=g_arena_panel_label_color; text_draw_small(g_arena_panel_label_x,label_y,label_color,text,strlen(text));
-    text=((char *)GetLocalizedString(0x2f42)); footer_y=hud_coord((float)g_arena_panel_footer_y, g_hud_label_scale, half); footer_color=g_arena_panel_footer_color; text_draw_small(g_arena_panel_footer_x,footer_y,footer_color,text,strlen(text));
-    text=((char *)GetLocalizedString(0x2f43)); extra_y=hud_coord((float)g_arena_panel_extra_y, g_hud_label_scale, half); extra_color=g_arena_panel_extra_color; text_draw_small(g_arena_panel_extra_x,extra_y,extra_color,text,strlen(text));
+    text=((char *)GetLocalizedString(0x2f3f)); label_y=hud_coord((float)g_arena_panel_label_y, g_hud_scale_l02, half); label_color=g_arena_panel_label_color; text_draw_small(g_arena_panel_label_x,label_y,label_color,text,strlen(text));
+    text=((char *)GetLocalizedString(0x2f42)); footer_y=hud_coord((float)g_arena_panel_footer_y, g_hud_scale_l02, half); footer_color=g_arena_panel_footer_color; text_draw_small(g_arena_panel_footer_x,footer_y,footer_color,text,strlen(text));
+    text=((char *)GetLocalizedString(0x2f43)); extra_y=hud_coord((float)g_arena_panel_extra_y, g_hud_scale_l02, half); extra_color=g_arena_panel_extra_color; text_draw_small(g_arena_panel_extra_x,extra_y,extra_color,text,strlen(text));
 }

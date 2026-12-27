@@ -38,7 +38,7 @@ void moby_l04_set_group_alert_flag(Moby *self)
             int key;
             do {
                 Moby *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
-                if ((s8)object->state >= 0 && object->oclass == 0x8BA /* moby class 2234 */)
+                if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_BARLOW_CREATURE)
                     *(short *)(object->pvars + 0x2A6) = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
@@ -82,7 +82,7 @@ void moby_l26_set_group_alert_flag(Moby *self)
             int key;
             do {
                 Moby *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
-                if ((s8)object->state >= 0 && object->oclass == 0xC8E /* moby class 3214 */)
+                if ((s8)object->state >= 0 && object->oclass == MOBY_CLASS_CREATURE)
                     *(short *)(object->pvars + 0x226) = 1;
                 key = *(short *)entry++;
             } while (key >= 0);

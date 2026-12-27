@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pal_frames.h"
 #include "game/math.h"
@@ -21,7 +22,7 @@
  * then equal to i's at the loop guard and it outlives i, so cse keeps it as the
  * canonical register there: the guard tests done, and i is cleared separately.
  * count and timer share a stack record, which keeps the timer's address out of a
- * register that would be issued ahead of the list's address. g_game_l00_mode is
+ * register that would be issued ahead of the list's address. g_current_game_mode_l00 is
  * declared plain: its macro load uses one register for the lui and the lw. */
 #include "structs/pad.h"
 #include "pvars/charging_weapon.h"
@@ -35,7 +36,7 @@ extern void start_equipped_item_animation_pal(void);
 extern char *spark_effect_spawn_pal(void *, int, char *);
 extern void func_002E6EF8(void (*)(char *), char *);
 extern void gfx_draw_screen_flash_fade(char *);
-extern char *SelectBestTargetInCone(void *, void *, int *, void *, int, int, float, float, float, float, float, int, int);
+extern Moby *SelectBestTargetInCone(void *, void *, int *, void *, int, int, float, float, float, float, float, int, int);
 extern void SetDeathBits_pal(char *, int, int);
 
 extern struct {
@@ -51,12 +52,12 @@ extern struct {
 } g_hero;
 
 
-extern int g_game_l00_mode;
+extern int g_current_game_mode_l00;
 extern int g_charging_weapon_initial_value __attribute__((sda));
 extern unsigned char g_charging_weapon_index __attribute__((nosda));
-extern float g_weapon_effect_scale __attribute__((nosda));
+extern float g_beam_damping_factor_l00 __attribute__((nosda));
 extern char g_charging_weapon_rumble_waves[];
-extern char g_cam_follow_matrix[];
+extern CameraSystem g_camera_l00;
 
 /* Per-frame update of a charging weapon: it charges, fires a pulse that damages everything in range and plays a sound for the hits. (PAL: 50 Hz timings) */
 void charging_weapon_update_pal(Moby *moby)
@@ -77,7 +78,7 @@ void charging_weapon_update_pal(Moby *moby)
         ref_L00_00408E58_00(29, 1);
     }
     if (moby->in_view) {
-        g_weapon_effect_scale = 0.1f;
+        g_beam_damping_factor_l00 = 0.1f;
     }
     if (moby->seq == moby->next_seq && (moby->anim_flags & 2)) {
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
@@ -85,7 +86,7 @@ void charging_weapon_update_pal(Moby *moby)
     FastVecAdd(base, base, moby->position);
     fast_dec_float_timer(vars);
     if (moby->state == 1) {
-        if (g_game_l00_mode || g_hero.disabled || !(g_pad_state.pressed & g_hero.mask) || g_hero.level < 19) {
+        if (g_current_game_mode_l00 || g_hero.disabled || !(g_pad_state.pressed & g_hero.mask) || g_hero.level < 19) {
             return;
         }
         if (get_ammo(-1)) {
@@ -97,7 +98,7 @@ void charging_weapon_update_pal(Moby *moby)
             PlayMobySound(4, 0, moby);
         }
         {
-            WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_charging_weapon_index].is_weapon;
+            WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_charging_weapon_index].is_weapon;
             *(f32 *)&vars->cooldown = 1.0f / entry->shots_per_second;
         }
     } else if (moby->state == 2) {
@@ -134,8 +135,8 @@ void charging_weapon_update_pal(Moby *moby)
     } else if (moby->state == 3) {
         int done = 0;
 
-        qcopy(v, g_cam_follow_matrix);
-        hits.timer = (int *)&vars->charging_weapon_initial;
+        qcopy(v, g_camera_l00.matrix[0]);
+        hits.timer = &vars->charging_weapon_initial;
         FastMemZero16(list, 128);
         ReleaseDeadOrExpiredSlots(moby);
         SelectBestTargetInCone(moby->position, v, &hits.count, list, 32, 0, DEG(180), DEG(60), 40.0f, 0.0f,

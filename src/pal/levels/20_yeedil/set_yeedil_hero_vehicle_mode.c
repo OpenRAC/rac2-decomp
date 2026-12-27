@@ -7,7 +7,6 @@
 
 #include "structs/pad.h"
 #include "structs/hero.h"
-extern u8 g_item_slot_to_record[];
 extern void weapon_wheel_init_pal(void);
 extern void UpdateRadialMenuSelection_pal(void);
 extern int DrawRadialSelectorPanel_pal(void);
@@ -42,8 +41,8 @@ void SetYeedilHeroVehicleMode_pal(s32 new_mode_arg, s32 animation_arg, char *att
     g_hero.moby = (s32)attach_object;
     if ((new_mode & 0xFF) == 1) {
         if (g_pad_state.held & PAD_TRIANGLE) {
-            hud_set_slot_contents(0x23, 0, (void *)weapon_wheel_init_pal, (void *)UpdateRadialMenuSelection_pal,
-                          (void *)DrawRadialSelectorPanel_pal, 0, 0);
+            hud_set_slot_contents(0x23, 0, weapon_wheel_init_pal, UpdateRadialMenuSelection_pal,
+                          DrawRadialSelectorPanel_pal, 0, 0);
             level_run_slot_callback(3);
         }
     }

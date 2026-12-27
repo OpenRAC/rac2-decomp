@@ -22,10 +22,10 @@ extern void arena_reset_encounter_pal(u8 *);
 extern void joba_menu_draw_selection_panel_pal(void *);
 extern int g_hud_flag_triple[3];
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
-extern WeaponRow g_weapon_l11_table[];
-#define MENU ((WeaponRow *)g_weapon_l11_table)
-extern int g_arena_challenge_table __attribute__((sda));
-#define TABLE ((int **)&g_arena_challenge_table)
+extern WeaponRow g_weapon_table_l11[];
+#define MENU ((WeaponRow *)D_L11_00279BA0)
+extern int g_arena_challenge_table_2_l11 __attribute__((sda));
+#define TABLE ((int **)&D_L11_001B14F8)
 
 /* Per-frame update of the Joba class selection menu: D-pad up/down moves the highlighted
    challenge to the next unlocked one, X confirms it, triangle resets the encounter, and the
@@ -43,7 +43,7 @@ void UpdateJobaClassSelectionMenu_pal(Moby *object)
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
                 if (i>=11 && !flag_is_byte_set()) continue;
                 if (i==8) {
-                    WeaponRow *choice = (WeaponRow *)&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->level) continue;
                 }
                 state->selected_challenge=i;
@@ -61,7 +61,7 @@ void UpdateJobaClassSelectionMenu_pal(Moby *object)
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
                 if (i>=11 && !flag_is_byte_set()) continue;
                 if (i==8) {
-                    WeaponRow *choice = (WeaponRow *)&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                    WeaponRow *choice = (WeaponRow *)&g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->level) continue;
                 }
                 state->selected_challenge=i;
@@ -89,7 +89,7 @@ void UpdateJobaClassSelectionMenu_pal(Moby *object)
         } else {
             if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[state->selected_challenge][2])]) return;
             if (state->selected_challenge>=11 && !flag_is_byte_set()) return;
-            if (state->selected_challenge==8 && !g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].level) return;
+            if (state->selected_challenge==8 && !g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]].level) return;
         }
         state->challenge=(unsigned short)state->selected_challenge;
         state->wave=0;

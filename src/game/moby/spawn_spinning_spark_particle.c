@@ -8,7 +8,7 @@ extern unsigned char *g_part_tex_trail;
 
 /* Spawns a spinning spark near position (jittered by up to jitter on each axis)
    turning about axis at a random speed between lo and hi, in either direction. */
-char *SpawnSpinningSparkParticle(VecQuad *position, int spin, VecQuad *axis, int colour, int count,
+Particle *SpawnSpinningSparkParticle(VecQuad *position, int spin, VecQuad *axis, int colour, int count,
                      float jitter, float lo, float hi, float size)
 {
     Particle *p = part_alloc(0x17);

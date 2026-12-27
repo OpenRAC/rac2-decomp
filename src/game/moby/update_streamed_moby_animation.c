@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "game/audio.h"
@@ -12,10 +13,8 @@ typedef struct {
     int offset;
     Moby *moby;
 } AnimationStream;
-extern short g_sequence_active_flag;
-extern u8 g_map_selection_flag;
 extern u8 g_streamed_anim_slot;
-extern MobyClass *g_class_cache_objects[];
+extern MobyClass *g_moby_classes[];
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
 extern void relocate_asset_entry_pointers(MobyClass *, int);
 
@@ -30,14 +29,14 @@ int update_streamed_moby_animation(AnimationStream *stream)
     u8 *table;
     switch (stream->state) {
     case 0:
-        if (g_sequence_active_flag != 0) break;
+        if (g_music_state.read_state != 0) break;
         stream->state = 3;
         break;
     case 1:
-        if (g_sequence_active_flag != 0) break;
-        g_map_selection_flag = 0;
+        if (g_music_state.read_state != 0) break;
+        g_menu_system.map_is_read = 0;
         fast_decompress(stream->buffer + stream->offset, stream->buffer);
-        resource = &g_class_cache_objects[g_streamed_anim_slot];
+        resource = &g_moby_classes[g_streamed_anim_slot];
         header = stream->buffer;
         for (i = 0; i < 3; i++) {
             table = stream->buffer + *(int *)(header + (i << 3));

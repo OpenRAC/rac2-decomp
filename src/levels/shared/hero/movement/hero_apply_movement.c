@@ -54,7 +54,7 @@ void hero_apply_movement(void)
     vec_scale_to_length(g_hero.motion.resolved_velocity,g_hero.motion.velocity,dot);
     }
     qcopy(horizontal,g_hero.motion.velocity);
-    cam_project_vector_onto_view_plane((char *)horizontal,(char *)horizontal);
+    cam_project_vector_onto_view_plane(horizontal,horizontal);
     cam_project_vector_onto_view_plane(g_hero.motion.resolved_velocity_xy,g_hero.motion.resolved_velocity_xy);
     vec_scale_to_length(g_hero.motion.resolved_velocity_xy,g_hero.motion.resolved_velocity_xy,1.0f);
     { float dot;
@@ -63,7 +63,7 @@ void hero_apply_movement(void)
     vec_scale_to_length(g_hero.motion.resolved_velocity_xy,horizontal,dot);
     }
     qcopy(vertical,g_hero.motion.velocity);
-    cam_set_view_space_vector_length((char *)vertical,(char *)vertical,0.0f);
+    cam_set_view_space_vector_length(vertical,vertical,0.0f);
     cam_set_view_space_vector_length(g_hero.motion.resolved_velocity_z,g_hero.motion.resolved_velocity_z,0.0f);
     vec_scale_to_length(g_hero.motion.resolved_velocity_z,g_hero.motion.resolved_velocity_z,1.0f);
     { float dot;

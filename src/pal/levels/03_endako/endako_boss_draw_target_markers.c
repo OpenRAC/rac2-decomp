@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/render.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
 #include "structs/vector.h"
@@ -12,7 +14,7 @@ extern float g_endako_marker_quad_uvs[8] __attribute__((sda));
 extern float g_endako_marker_quad_uv_v[] MACRO_ADDR;
 extern int g_endako_marker_colors[2] __attribute__((sda));
 extern float g_endako_marker_scale __attribute__((sda));
-extern u8 g_camera_pose_buffer[];
+extern CameraSystem g_camera_l03;
 
 /* Removes inactive targets and draws a textured quad at each remaining target. */
 void endako_boss_draw_target_markers_pal(Moby *self) {
@@ -25,7 +27,7 @@ void endako_boss_draw_target_markers_pal(Moby *self) {
 
     for (i = 0; i < st->shot_count; i++) {
         Moby *obj = *(u8 **)((u8 *)st + 0x340 + i * 4);
-        if (!obj || obj->oclass != 0xA72 || obj->state == MOBY_FREE || obj->state == MOBY_DELETED)
+        if (!obj || obj->oclass != MOBY_CLASS_SPARK_SHOT || obj->state == MOBY_FREE || obj->state == MOBY_DELETED)
             endako_boss_remove_target(self, i);
     }
     if (st->shot_count == 0)
@@ -43,7 +45,7 @@ void endako_boss_draw_target_markers_pal(Moby *self) {
         u8 *data = obj->pvars;
         qcopy(&frame.pos, obj->position);
         frame.pos.f[3] = 1.0f;
-        FastVecSub(&frame.a, g_camera_pose_buffer, &frame.pos);
+        FastVecSub(&frame.a, g_camera_l03.pos, &frame.pos);
         vec_scale_to_length(&frame.b, data, (float)*(s16 *)(data + 0x12) * scale);
         FastVecCross(&frame.c, &frame.b, &frame.a);
         vec_scale_to_length(&frame.c, &frame.c, 1.0f);

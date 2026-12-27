@@ -19,7 +19,7 @@ typedef struct ShipHeroSelectVars {
 extern int g_tether_l24_disabled_flag;
 extern int g_aim_l24_target_lock_flag __attribute__((sda));
 extern float g_aim_angle_limit_degrees __attribute__((sda)),g_aim_l24_max_distance __attribute__((sda));
-extern char *g_target_l24_list[];
+extern Moby *g_target_l24_list[];
 extern Vec4 g_aim_start_vec;
 extern CollisionHit g_bounce_collision;
 
@@ -28,7 +28,7 @@ char *hero_l24_select_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch
     struct { Vec4 origin,offset,player; char *disabled[128]; Vec4 target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
     ShipHeroSelectVars *ctx=moby->pvars;
-    char *selected;
+    Moby *selected;
     Moby *candidate;
     TargetInfo *definition;
     Moby *hit;
@@ -104,9 +104,9 @@ char *hero_l24_select_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch
                 }
                 visible=0; break;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==ctx->unk_10) return selected; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==ctx->unk_10) return (char *)selected; }
         }
     }
     for(i=0;i<n;++i) { Moby *m=frame.disabled[i]; m->collision=m->pclass->collision; }
-    return selected;
+    return (char *)selected;
 }

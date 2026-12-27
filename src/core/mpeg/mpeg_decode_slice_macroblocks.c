@@ -10,19 +10,19 @@ extern int mpeg_decode_slice_macroblocks(void *, int);
 
 extern int mpeg_wait_block_decode_done(void *);
 
-extern int r1_func_001263A8(void *, int);
+extern void mpeg_run_block_callbacks(void *, int);
 
 extern int mpeg_read_slice_header(void *, int, int *, int *, void *);
 
 extern int mpeg_read_mb_address_increment(void *);
 
-extern char r1_D_00153948[];
+extern char too_many_macroblocks_error_message[];
 
 extern int mpeg_decode_macroblock_modes(void *, int *, int *, int *, void *, void *, void *);
 
-extern int r1_func_00125630(void *, int, int, int, int, void *, void *, void *);
+extern int mpeg_decode_macroblock_motion(void *, int, int, int, int, void *, void *, void *);
 
-extern char r1_D_00153968[];
+extern char skipped_macroblock_in_i_picture_error_message[];
 
 /* rac1-decomp src/core/00125630.c: func_00127A90 */
 /* slice0 (libmpeg.a:mpc.o): the per-picture macroblock loop -- sliceA0
@@ -35,9 +35,9 @@ extern char r1_D_00153968[];
  * mbAddressIncrement (mpeg_read_mb_address_increment) -- both faulting through +0x11C;
  * decode (decMB0, mpeg_decode_macroblock_modes) when mbInc==1, else skip (skipMB0,
  * mpeg_handle_skipped_macroblock) the run of skipped macroblocks; run motion compensation
- * (motionComp0, r1_func_00125630) on the result; for every macroblock after
+ * (motionComp0, mpeg_decode_macroblock_motion) on the result; for every macroblock after
  * the first, run the previous macroblock's IPU motion-comp dispatch
- * (doMC, r1_func_001263A8) using the alternating +0x810 buffer index before
+ * (doMC, mpeg_run_block_callbacks) using the alternating +0x810 buffer index before
  * flipping it; advance mbAddr and consume one mbInc, looping until the
  * picture's macroblocks are exhausted (return 0) or a fault (1/2/3)
  * happens along the way.
@@ -94,7 +94,7 @@ int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
         }
 
         if (!(mbAddr < mbCount)) {
-            r1_func_0012C468(dec, r1_D_00153948);
+            mpeg_report_error(dec, too_many_macroblocks_error_message);
             return 2;
         }
 
@@ -113,7 +113,7 @@ int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
             }
         }
 
-        r = r1_func_00125630(dec, mbAddr, mbInc, mb_type, motion_type, pmv,
+        r = mpeg_decode_macroblock_motion(dec, mbAddr, mbInc, mb_type, motion_type, pmv,
                            mvfs, dmvector);
         if (r == 0) {
             dec->slice_error = 0;
@@ -122,7 +122,7 @@ int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
 
         if (mbAddr != 0) {
             int cur_slot = dec->mb_buf_index;
-            r1_func_001263A8(dec, cur_slot ^ 1);
+            mpeg_run_block_callbacks(dec, cur_slot ^ 1);
         }
 
         mbAddr = mbAddr + 1;
@@ -135,9 +135,9 @@ int mpeg_decode_slice_macroblocks(void *decoder_ptr, int mbCount) {
 /* arg0 is a moby/entity-ish struct: a table index at +0x810 selects a
  * +0x140-strided sub-entry whose +0x6CC field gets set, and several
  * other struct-pointer outputs get filled from +0x150/+0x174 flags.
- * Ends by clearing bit 0 of *a4, reporting through r1_func_0012C468 (an
- * already-matched "log to r1_D_00153968" family member) first when
- * +0x150 == 1. The r1_func_0012C468 call takes arg0 -- the moby struct,
+ * Ends by clearing bit 0 of *a4, reporting through mpeg_report_error (an
+ * already-matched "log to skipped_macroblock_in_i_picture_error_message" family member) first when
+ * +0x150 == 1. The mpeg_report_error call takes arg0 -- the moby struct,
  * still live in $4 -- not a4/s0, which is a common trap here. */
 /* Handles a skipped macroblock by setting default motion data and clearing its intra flag. Returns 0 on a stream error. */
 int mpeg_handle_skipped_macroblock(MpegDecoder *decoder_ptr, int *pmv, int *motion_type, int *mvfs, int *mb_type) {
@@ -169,7 +169,7 @@ int mpeg_handle_skipped_macroblock(MpegDecoder *decoder_ptr, int *pmv, int *moti
     }
 
     if (decoder_ptr->picture_coding_type == MPEG_PICTURE_I) {
-        r1_func_0012C468(decoder_ptr, r1_D_00153968);
+        mpeg_report_error(decoder_ptr, skipped_macroblock_in_i_picture_error_message);
         ret = 0;
     }
     mask = *mb_type;

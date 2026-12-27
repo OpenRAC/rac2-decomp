@@ -8,14 +8,6 @@
 
      /* DeleteSema */
 
-typedef signed int s32_1B4C8;
-
-extern int r1_D_0012FDA0;
-
-extern char r1_D_00157E80[];
-
-extern int r1_D_0012FD94;
-
 typedef char *va_list_1BF80;
 
 struct FsOpenRequest {
@@ -44,37 +36,27 @@ struct SifFileSlot {
     s32 reservedC;
 };
 
-extern s32 r1_D_0012FD94_1BF80[] __asm__("r1_D_0012FD94");
+extern s32 FsResetState[];
 
-extern s32 r1_D_0012FDA0_1BF80[] __asm__("r1_D_0012FDA0");
+extern s32 fio_iob_sema[];
 
-extern struct FsOpenRequest r1_D_00156980_1BF80 __asm__("r1_D_00156980");
+extern struct FsOpenRequest fs_rpc_send_buffer;
 
-extern u8 r1_D_001575C0_1BF80[] __asm__("r1_D_001575C0");
+extern u8 fio_rpc_result[];
 
-extern struct SifFileSlot r1_D_00157E80_1BF80[] __asm__("r1_D_00157E80");
+extern struct SifFileSlot fio_iob[];
 
-extern u8 r1_D_00158080_1BF80[] __asm__("r1_D_00158080");
+extern u8 fio_rpc_client[];
 
-extern s32 r1_func_00118C70_1BF80(struct SemaphoreParameters *) __asm__("r1_func_00118C70");
 
-extern s32 r1_func_00118C80_1BF80(s32) __asm__("r1_func_00118C80");
+extern s32 DeleteSema_1BF80(s32) __asm__("func_0011AC30");
 
-extern s32 r1_func_0011BC70_1BF80(void) __asm__("func_0011DDC8");
 
-extern s32 r1_func_0011BC40_1BF80(s32) __asm__("func_0011DD98");
 
 extern s32 iop_file_buffers_equal(void);
 
-extern struct SifFileSlot *r1_func_0011B770_1BF80(void) __asm__("func_0011D8C8");
 
-extern s32 r1_func_0011BCB0(void);
-
-extern R1D00156980 r1_D_00156980;
-
-extern char r1_D_001575C0[];
-
-extern char r1_D_00158080[];
+extern s32 iop_file_init_client(void);
 
 /* rac1-decomp src/core/00119D88.c: func_0011BF80 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/sdk/library/sceopen.c, sceOpen. */
@@ -93,20 +75,20 @@ s32 sceOpen(const u8 *path, s32 flags, ...)
     struct SifFileSlot *file_slot;
     struct FsOpenRequest *request;
 
-    request = &r1_D_00156980_1BF80;
+    request = &fs_rpc_send_buffer;
     /* The six remaining EE argument registers occupy eight bytes each. */
     arguments = __builtin_next_arg(flags) - 0x30;
-    r1_func_0011BC40_1BF80(0);
-    if (r1_D_0012FD94_1BF80[0] == 0) {
-        r1_func_0011BCB0();
+    iop_file_lock(0);
+    if (FsResetState[0] == 0) {
+        iop_file_init_client();
     }
     if (iop_file_buffers_equal() != 0) {
-        r1_func_0011BC70_1BF80();
+        iop_file_unlock();
         return -0x10004;
     }
-    file_slot = r1_func_0011B770_1BF80();
+    file_slot = iop_file_alloc_slot();
     if (file_slot == 0) {
-        r1_func_0011BC70_1BF80();
+        iop_file_unlock();
         return -0x13;
     }
     mode = *(s32 *)arguments;
@@ -118,41 +100,41 @@ s32 sceOpen(const u8 *path, s32 flags, ...)
     if (path_index == 0x400) {
         request->path[0x3FF] = 0;
     }
-    slot_index = file_slot - r1_D_00157E80_1BF80;
+    slot_index = file_slot - fio_iob;
     request->flags = (s32) (flags & 0x6FFFFFFF);
     request->mode = mode;
     semaphore_parameters.max_count = 1;
     request->slot = slot_index;
     semaphore_parameters.init_count = 0;
     semaphore_parameters.option = 0;
-    completion_semaphore = r1_func_00118C70_1BF80(&semaphore_parameters);
+    completion_semaphore = CreateSema(&semaphore_parameters);
     request->result = &result;
     request->completion_semaphore = completion_semaphore;
     request->result_size = 4;
-    if (r1_func_0011B4C8(r1_D_00158080_1BF80, 0, 0, &r1_D_00156980_1BF80, 0x418, r1_D_001575C0_1BF80, 4, 0, 0) < 0) {
-        r1_func_00118C80_1BF80(completion_semaphore);
-        r1_func_0011BC70_1BF80();
+    if (sceSifCallRpc(fio_rpc_client, 0, 0, &fs_rpc_send_buffer, 0x418, fio_rpc_result, 4, 0, 0) < 0) {
+        DeleteSema_1BF80(completion_semaphore);
+        iop_file_unlock();
         return -0xB;
     }
-    return_value = *(u32 *)((u32) r1_D_001575C0_1BF80 | 0x20000000);
-    r1_func_0011BC70_1BF80();
+    return_value = *(u32 *)((u32) fio_rpc_result | 0x20000000);
+    iop_file_unlock();
     if (return_value == 0) {
-        r1_func_00118C80_1BF80(completion_semaphore);
+        DeleteSema_1BF80(completion_semaphore);
         return -0xB;
     }
-    r1_func_00118CB0(completion_semaphore);
-    r1_func_00118C80_1BF80(completion_semaphore);
+    WaitSema(completion_semaphore);
+    DeleteSema_1BF80(completion_semaphore);
     if (result < 0) {
-        r1_func_00118CB0(r1_D_0012FDA0_1BF80[0]);
+        WaitSema(fio_iob_sema[0]);
         file_slot->flags = 0;
-        r1_func_00118C90(r1_D_0012FDA0_1BF80[0]);
+        SignalSema(fio_iob_sema[0]);
         return result;
     }
     return_value = slot_index;
-    r1_func_00118CB0(r1_D_0012FDA0_1BF80[0]);
-    slot_mutex = r1_D_0012FDA0_1BF80[0];
+    WaitSema(fio_iob_sema[0]);
+    slot_mutex = fio_iob_sema[0];
     file_slot->fd = result;
     file_slot->flags = (s32) (file_slot->flags | flags);
-    r1_func_00118C90(slot_mutex);
+    SignalSema(slot_mutex);
     return return_value;
 }

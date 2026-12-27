@@ -8,7 +8,7 @@
 #include "game/collision.h"
 
 #include "structs/hero.h"
-extern int g_game_l03_mode MACRO_ADDR;
+extern int g_current_game_mode_l03 MACRO_ADDR;
 extern void ref_L03_002AD540_00(void);
 extern void AdvanceHeroAnimation_pal(void);
 extern void ref_L03_002AD540_01(void);
@@ -49,7 +49,7 @@ void level_update_frame_pal(void) {
     ref_L03_002AD540_03(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     ref_L03_002AD540_04();
     ref_L03_002AD540_05();
-    if (g_game_l03_mode == GAME_MODE_CUTSCENE || g_game_l03_mode == GAME_MODE_SPACE) {
+    if (g_current_game_mode_l03 == GAME_MODE_CUTSCENE || g_current_game_mode_l03 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero != 0)
             hero_set_objects_flag_bit();
         else

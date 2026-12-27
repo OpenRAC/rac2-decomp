@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "pvars/oozla_swamp_beast.h"
 #include "pvars/relay_helper.h"
@@ -16,7 +18,7 @@
 
 extern void DeleteMoby(void *);
 
-extern void *moby_get_hit(void *, int, int);
+extern Impact *moby_get_hit(void *, int, int);
 
 extern void QueueMobyImpact(void *, void *);
 
@@ -24,7 +26,7 @@ extern void QueueMobyImpact(void *, void *);
 /* Small helper object that follows its parent. If something hits it, it passes the hit on to the parent. It removes itself when the parent is gone. */
 void hit_relay_update(Moby *object) {
     RelayHelperVars *vars = object->pvars;
-    Moby *parent = (u8 *)vars->parent;
+    Moby *parent = vars->parent;
     HitInfo hit;
     Impact *result;
 
@@ -70,7 +72,7 @@ void hero_get_clamped_stick_tilt(float *out_x, float *out_y) {
 
 extern int coll_process_hit(char *, float, int, char *, int);
 
-extern void *g_contact_moby_list[];
+extern void *g_nearby_mobys_l01[];
 
 /* Finds up to 16 nearby creatures of one kind, marks them and remembers them in a list. */
 void swamp_beast_collect_nearby(Moby *object, void **list, int *found) {
@@ -84,14 +86,14 @@ void swamp_beast_collect_nearby(Moby *object, void **list, int *found) {
     if (hit_count <= 0)
         return;
     for (i = 0; i < hit_count; i++) {
-        other = g_contact_moby_list[i];
+        other = g_nearby_mobys_l01[i];
         if (other == 0)
             continue;
-        if (other->oclass != 0xA26 /* moby class 2598 */)
+        if (other->oclass != MOBY_CLASS_BREAKABLE_DEBRIS)
             continue;
         other->ray_collision = 1;
-        ((Moby *)g_contact_moby_list[i])->command = 1;
-        list[*found] = g_contact_moby_list[i];
+        ((Moby *)g_nearby_mobys_l01[i])->command = 1;
+        list[*found] = g_nearby_mobys_l01[i];
         *found = *found + 1;
         if (*found >= 16)
             break;
@@ -149,7 +151,7 @@ void part_spawn_surface_particles(Moby *object, int count, float height)
 
     if (height == -1.0f) {
         state = object->pvars;
-        if (state->move.ground_material != -1 || (s32)state->move.ground_moby != 0)
+        if (state->move.ground_material != -1 || state->move.ground_moby != 0)
             return;
         height = state->move.ground_height + 0.015f;
     }
@@ -194,12 +196,12 @@ void swamp_beast_update_timers(Moby *object) {
 }
 
 /* swamp_beast_find_best_patrol_position uses the SDA pointer to the position table. */
-extern u8 *g_swamp_patrol_positions __attribute__((sda));
+extern Cuboid *g_cuboids_l01 __attribute__((sda));
 
 /* Of the (up to four) positions whose indices are listed at the state's +0x310, copies the one
    vec_distance_xy rates highest against g_hero_position to OUT (its rating at +0xC), then stores
    coll_probe_ground_height_below's value for it at +0x8. A position is the 16-byte record at +0x30 of the
-   index's 0x80-byte entry in the g_swamp_patrol_positions table. */
+   index's 0x80-byte entry in the g_cuboids_l01 table. */
 void swamp_beast_find_best_patrol_position(Moby *object, u8 *result) {
     s32 *index_list = (s32 *)(((OozlaSwampBeastVars *)object->pvars)->ids);
     u8 pos[16] __attribute__((aligned(16)));
@@ -209,7 +211,7 @@ void swamp_beast_find_best_patrol_position(Moby *object, u8 *result) {
     *(f32 *)(result + 0xC) = 0.0f;
     while (--count >= 0) {
         if (*index_list != -1) {
-            qcopy(pos, g_swamp_patrol_positions + *index_list * 0x80 + 0x30);
+            qcopy(pos, g_cuboids_l01[*index_list].position);
             rating = vec_distance_xy(pos, g_hero.motion.pos);
             if (*(f32 *)(result + 0xC) < rating) {
                 qcopy(result, pos);

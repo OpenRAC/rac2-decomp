@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/ui_pal.h"
+#include "globals/view_params.h"
+#include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -29,13 +32,13 @@ extern s32 g_hud_bottom_scroll_stopped __attribute__((sda));
 extern s32 g_hud_racer_ahead_flag __attribute__((sda));
 extern f32 g_hud_top_scroll_pos __attribute__((sda));
 extern f32 g_hud_bottom_scroll_pos __attribute__((sda));
-extern f32 g_race_hud_layout_scale;
+extern f32 g_hud_scale_l04;
 extern s32 g_race_time_ticks;
 extern s32 g_screen_width, g_is_pal_video;
 extern u8 g_extras_unlocked_flag;
 extern unsigned char g_language_settings[] __attribute__((sda));
-extern u8 *g_popup_resource_table;
-extern WaterCamera g_water_camera;
+extern UiState *g_ui_l04;
+extern ViewParams g_view_params_l04;
 typedef struct { s32 pad[2]; s32 times[14]; } RecordRow;
 extern RecordRow g_race_challenge_table[] NOT_SDA;
 extern s32 g_race_rank_string_ids[] NOT_SDA;
@@ -51,7 +54,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 {
     int mode = g_race_hud_mode;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     void *copy;
 
     if (mode == active)
@@ -68,7 +71,7 @@ static __inline__ int hud_coord(float value, float scale, float half)
 {
     int mode = g_race_hud_mode;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     int copy;
 
     if (mode == 1)
@@ -125,22 +128,22 @@ tick:
         if (g_race_status_message_phase >= 4) g_race_status_message_phase = 0;
     }
     angle = 0.56217057f;
-    g_water_camera.tangent = FastSin(angle) / FastCos(angle);
+    g_view_params_l04.fov = FastSin(angle) / FastCos(angle);
     UpdateViewContext();
     flag = *(s32 *)(state + 0x320);
     if (flag == 1) {
         lap = race_get_course_win_count(g_current_race_index);
         if (lap > 3) lap = 3;
-        sprite = image_table_find(g_popup_resource_table + 0x8710, 0x39);
-        gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)label_y(sprite, 194.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
-        sprite = image_table_find(g_popup_resource_table + 0x8710, 0x38);
-        gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)label_y(sprite, 194.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
-        { char *str_ = GetLocalizedString(0xeb8); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 32.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, len_); }
+        sprite = image_table_find(g_ui_l04->images, 0x39);
+        gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)label_y(sprite, 194.0f, g_hud_scale_l04, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
+        sprite = image_table_find(g_ui_l04->images, 0x38);
+        gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)label_y(sprite, 194.0f, g_hud_scale_l04, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
+        { char *str_ = GetLocalizedString(0xeb8); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 32.0f, g_hud_scale_l04, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, len_); }
         if (g_race_hud_message_timer > 0) {
             if (g_language_settings[4] == 2) {
-                int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_race_hud_layout_scale, 0.5f, 1); char *str_ = GetLocalizedString(0x1233); text_draw_centered_medium(x_, row_, 0x80F0F0F0ULL, str_, -1);
+                int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_hud_scale_l04, 0.5f, 1); char *str_ = GetLocalizedString(0x1233); text_draw_centered_medium(x_, row_, 0x80F0F0F0ULL, str_, -1);
             } else {
-                int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_race_hud_layout_scale, 0.5f, 1); char *str_ = GetLocalizedString(0x1233); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, -1);
+                int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_hud_scale_l04, 0.5f, 1); char *str_ = GetLocalizedString(0x1233); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, -1);
             }
             g_race_hud_message_timer--;
         } else if (g_race_challenge_table[g_current_race_index].times[lap - 1]) {
@@ -148,7 +151,7 @@ tick:
             char *record_format = GetLocalizedString(0xeeb);
             record_time = g_race_challenge_table[g_current_race_index].times[lap - 1];
             if (g_extras_unlocked_flag) record_time *= 10;
-            { int n_ = sprintf(text, record_format, record_time); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
+            { int n_ = sprintf(text, record_format, record_time); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_hud_scale_l04, 0.5f, 1); int len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
         }
     }
     bottom = 315 - (s32)g_hud_bottom_scroll_pos;
@@ -157,14 +160,14 @@ tick:
     flag = 1;
     fbottom = (f32)bottom;
     alpha = (1.0f - (315.0f - fbottom) * 0.006329114f) * 0.72f + 0.08f;
-    sprite = image_table_find(g_popup_resource_table + 0x8710, 0x47);
-    gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)label_y(sprite, 196.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
-    sprite = image_table_find(g_popup_resource_table + 0x8710, 0x46);
-    gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)label_y(sprite, 196.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
+    sprite = image_table_find(g_ui_l04->images, 0x47);
+    gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)label_y(sprite, 196.0f, g_hud_scale_l04, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
+    sprite = image_table_find(g_ui_l04->images, 0x46);
+    gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)label_y(sprite, 196.0f, g_hud_scale_l04, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
     { int x_, row_, len_; sprintf(text, g_str_race_label_format, GetLocalizedString(0xea4),
         GetLocalizedString(g_race_rank_string_ids[*(s32 *)(state + 0x320) - 1]), GetLocalizedString(0xea5));
-      x_ = g_screen_width / 2; row_ = label_y((void *)x_, 106.0f, g_race_hud_layout_scale, 0.5f, 1); len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
-    { int row_ = hud_coord(fbottom, g_race_hud_layout_scale, 0.5f); char *str_ = GetLocalizedString(0xe67); text_draw_right_aligned_medium(390, row_, 0x80F0F0F0ULL, str_, -1); }
+      x_ = g_screen_width / 2; row_ = label_y((void *)x_, 106.0f, g_hud_scale_l04, 0.5f, 1); len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
+    { int row_ = hud_coord(fbottom, g_hud_scale_l04, 0.5f); char *str_ = GetLocalizedString(0xe67); text_draw_right_aligned_medium(390, row_, 0x80F0F0F0ULL, str_, -1); }
     y = 138;
     ahead = 0;
     racer = *(u8 **)(state + 0x39C);
@@ -176,7 +179,7 @@ tick:
         rank = 0;
         time = 0;
         y = row * 15 - scroll;
-        if (racer->oclass == 0xBBC) {
+        if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             if (y <= 138) { y = 138; g_hud_top_scroll_stopped = 1; }
             rank = *(s32 *)(state + 0x320);
             time = g_race_time_ticks;
@@ -209,7 +212,7 @@ tick:
         fy = (f32)y;
         sprintf(text, g_str_race_rank_format, GetLocalizedString(g_race_rank_string_ids[rank - 1]));
         half = 0.5f;
-        text_draw_centered_medium(170, label_y((void *)color, fy, g_race_hud_layout_scale, half, one), (s64)color, text, -1);
+        text_draw_centered_medium(170, label_y((void *)color, fy, g_hud_scale_l04, half, one), (s64)color, text, -1);
         if (ahead > 0) {
             if (g_race_status_message_phase == 3 || ahead >= 2) sprintf(text, g_str_race_message_format_a, GetLocalizedString(0xed5));
             else if (g_race_status_message_phase == 2) sprintf(text, g_str_race_message_format_b, GetLocalizedString(0xed5));
@@ -222,23 +225,23 @@ tick:
                 sprintf(text, g_str_race_time_format_alt, GetLocalizedString(0xea8), time / 180000, time / 3000 % 60, time / 50 % 60, time / 5 % 10);
         }
         half = 0.5f;
-        text_draw_medium(210, hud_coord(fy, g_race_hud_layout_scale, half), (s64)color, text, -1); row++;
+        text_draw_medium(210, hud_coord(fy, g_hud_scale_l04, half), (s64)color, text, -1); row++;
         if (row >= 10) break;
     }
     if (*(s32 *)(state + 0x320) > 10 && !g_hud_top_scroll_stopped && !player_seen) {
         sprintf(text, g_str_localized_label_format, GetLocalizedString(g_race_rank_string_ids[*(s32 *)(state + 0x320) - 1]), GetLocalizedString(0xea6));
         y += 15;
-        { int row_ = hud_coord((f32)y, g_race_hud_layout_scale, 0.5f); text_draw_centered_medium(175, row_, 0x8000C0C0ULL, text, -1); }
+        { int row_ = hud_coord((f32)y, g_hud_scale_l04, 0.5f); text_draw_centered_medium(175, row_, 0x8000C0C0ULL, text, -1); }
         if (g_race_time_ticks / 50 % 60 < 10)
             sprintf(text, g_str_race_time_format, GetLocalizedString(0xea8), g_race_time_ticks / 180000, g_race_time_ticks / 3000 % 60, g_race_time_ticks / 50 % 60, g_race_time_ticks / 5 % 10);
         else
             sprintf(text, g_str_race_time_format_alt, GetLocalizedString(0xea8), g_race_time_ticks / 180000, g_race_time_ticks / 3000 % 60, g_race_time_ticks / 50 % 60, g_race_time_ticks / 5 % 10);
-        { int row_ = hud_coord((f32)y, g_race_hud_layout_scale, 0.5f); text_draw_medium(220, row_, 0x8000C0C0ULL, text, -1); }
+        { int row_ = hud_coord((f32)y, g_hud_scale_l04, 0.5f); text_draw_medium(220, row_, 0x8000C0C0ULL, text, -1); }
     }
     if (object->state != 3) {
         f32 angle;
         angle = *(f32 *)(state + 0x28C) * 0.008726647f;
-        g_water_camera.tangent = FastSin(angle) / FastCos(angle);
+        g_view_params_l04.fov = FastSin(angle) / FastCos(angle);
         UpdateViewContext();
     }
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);

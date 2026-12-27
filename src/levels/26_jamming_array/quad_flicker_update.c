@@ -10,7 +10,7 @@
 
 extern void DrawDoubleLayerQuadMesh(void);
 
-extern int g_hero_tether_enabled;
+extern int g_spherical_world_l26;
 extern float g_flicker_rate __attribute__((sda));
 
 typedef struct { float f[2]; float g[2]; } Counters;
@@ -31,7 +31,7 @@ void quad_flicker_update(char *moby) {
         *(float *)((u8 *)vars + 4) = 0.5f;
         break;
     case 1:
-        if (g_hero_tether_enabled != 0) {
+        if (g_spherical_world_l26 != 0) {
             for (i = 0; i < 2; i = next) {
                 float value;
 
@@ -49,7 +49,7 @@ void quad_flicker_update(char *moby) {
                     }
                 }
             }
-            gfx_add_draw_callback_first((void *)DrawDoubleLayerQuadMesh, obj);
+            gfx_add_draw_callback_first(DrawDoubleLayerQuadMesh, obj);
         }
         break;
     }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/particle.h"
@@ -22,20 +24,11 @@ extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
    while 0x33 waits for the second pass. */
 
 extern int g_current_map_index[] __attribute__((sda));
-typedef struct SnivelakScene {
-    unsigned char pad0[0x30];
-    int state;
-    int frame;
-    unsigned char pad38[0xC];
-    short object_count;
-    unsigned char pad46[0x146];
-    char *objects[0];
-} SnivelakScene;
-extern SnivelakScene g_snivelak_scene;
-extern float g_snivelak_room_fade;
-extern CameraPositionData g_camera_l16_position;
-extern char g_particle_template[] __attribute__((sda));
-extern PartTexByTypeData g_part_tex_l16_by_type;
+extern ScenePlaybackState g_scene_playback_state_l16;
+extern float g_white_fade_l16;
+extern CameraSystem g_camera_l16;
+extern Vec4 g_zero_vector_l16 __attribute__((sda));
+extern PartTexByTypeData g_particle_texture_table_l16;
 extern void update_equipment_pieces_pal(char *);
 extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, float, float, u8);
 
@@ -47,8 +40,8 @@ void snivelak_room_scene_update_pal(void)
     Moby *object;
     int i = 0;
     anim_start_startup_animations();
-    for (; i < g_snivelak_scene.object_count; i++) {
-        Moby *entry = g_snivelak_scene.objects[i];
+    for (; i < g_scene_playback_state_l16.count; i++) {
+        Moby *entry = g_scene_playback_state_l16.objects[i];
         if (entry && entry->oclass == 0xe29)
             entry->flags |= 0x800;
         if (entry->oclass == 0xd54)
@@ -59,22 +52,22 @@ void snivelak_room_scene_update_pal(void)
                 math_store_angle_update_result(entry, (float *)(entry->pvars + 12), 0x80aaaad2, 0x80396464, 0.07330384f);
         }
     }
-    if (g_current_map_index[0] == LEVEL_SNIVELAK && g_snivelak_scene.state == 1) {
-        object = g_snivelak_scene.objects[6];
+    if (g_current_map_index[0] == LEVEL_SNIVELAK && g_scene_playback_state_l16.selected == 1) {
+        object = g_scene_playback_state_l16.objects[6];
         object->glow_color = 0xff0020ff;
         object->flags |= MOBY_GLOWS;
-        if (subtract_integer_with_clamp(g_snivelak_scene.frame - 683) < 4) {
-            float fade = (float)subtract_integer_with_clamp(g_snivelak_scene.frame - 683) * 0.333f;
+        if (subtract_integer_with_clamp(g_scene_playback_state_l16.frame - 683) < 4) {
+            float fade = (float)subtract_integer_with_clamp(g_scene_playback_state_l16.frame - 683) * 0.333f;
             if (fade > 1.0f) fade = 1.0f;
             else if (fade < 0.0f) fade = 0.0f;
-            g_snivelak_room_fade = 1.0f - fade;
+            g_white_fade_l16 = 1.0f - fade;
         }
-        if (g_snivelak_scene.frame == 685) {
+        if (g_scene_playback_state_l16.frame == 685) {
             int particle_index;
             position.q = 0;
             position.f[0] = 0.2f;
             position.f[3] = 1.0f;
-            moby_transform_joint_point(object, 0, (char *)orientation);
+            moby_transform_joint_point(object, 0, orientation);
             transform_vector(&position, &position, orientation);
             FastVecScale(step, orientation + 8, 0.15f);
             FastVecAdd(&position, &position, step);
@@ -89,14 +82,14 @@ void snivelak_room_scene_update_pal(void)
                 random_position[2] = position.f[2] + math_random_signed_float_range(0.0f, 0.05f);
                 random = math_random_int_below(255);
                 scale = 42000.0f;
-                part_spawn_gravity_fade(random_position, g_particle_template, 17, 0x808080, random, 127, 0, scale, scale, 0.0f, 0);
+                part_spawn_gravity_fade(random_position, &g_zero_vector_l16, 17, 0x808080, random, 127, 0, scale, scale, 0.0f, 0);
                 scale = 273000.0f;
-                particle = part_spawn_gravity_fade(&position, g_particle_template, 25, 0x406080, random, 16, 0, scale, scale, 0.0f, 0);
-                if (particle) particle->texture = *g_part_tex_l16_by_type.material;
+                particle = part_spawn_gravity_fade(&position, &g_zero_vector_l16, 25, 0x406080, random, 16, 0, scale, scale, 0.0f, 0);
+                if (particle) particle->texture = *g_particle_texture_table_l16.material;
                 FastVecAdd(&position, &position, step);
                 particle_index--;
             } while (particle_index >= 0);
-        } else if (g_snivelak_scene.frame == 725) {
+        } else if (g_scene_playback_state_l16.frame == 725) {
             object = CreateMoby(0xa79);
             if (object) {
                 moby_init_child_from_parent(object, 0);
@@ -105,11 +98,11 @@ void snivelak_room_scene_update_pal(void)
                 position.q = 0;
                 position.f[0] = -3.0f;
                 position.f[1] = 2.0f;
-                matrix_mul_vec3(&position, &position, g_camera_l16_position.matrix);
-                FastVecAdd(&position, &position, g_camera_l16_position.position);
+                matrix_mul_vec3(&position, &position, g_camera_l16.matrix[0]);
+                FastVecAdd(&position, &position, g_camera_l16.pos);
                 *(VecQuad *)object->position = position.q;
-                part_spawn_masked_debris_pal(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
-                part_spawn_masked_debris_pal(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
+                part_spawn_masked_debris_pal(object, 0xfff, &g_zero_vector_l16, 3.0f, 9.0f, -3.0f, 3.0f, 255);
+                part_spawn_masked_debris_pal(object, 0xfff, &g_zero_vector_l16, 3.0f, 9.0f, -3.0f, 3.0f, 255);
                 DeleteMoby(object);
             }
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -27,7 +28,7 @@
 extern s8 *g_dma_packet_cursor;
 extern s8 *g_packet_chain_last_tag;
 extern s8 *g_packet_chain_first_tag;
-extern s32 g_vram_frame_base;
+extern Moby *g_vram_frame_base;
 extern s32 g_vram_cursor;
 extern void flush_pending_texture_uploads(s8 *);
 extern s32 gfx_append_vu1_preset_a(void);

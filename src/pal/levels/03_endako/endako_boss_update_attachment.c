@@ -19,9 +19,9 @@ void endako_boss_update_attachment_pal(Moby *entity) {
     Moby *obj = state->eased_child;
 
     if (obj == 0) {
-        char *made = CreateMoby(0xC49);
+        Moby *made = CreateMoby(0xC49);
         state->eased_child = made;
-        if (made != 0) {
+        if ((char *)made != 0) {
             moby_init_child_from_parent(made, 0);
         }
         return;

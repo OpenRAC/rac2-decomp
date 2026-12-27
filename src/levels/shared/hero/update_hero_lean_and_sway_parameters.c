@@ -8,7 +8,7 @@
 extern unsigned char g_cheats[] __attribute__((sda));
 
 /* The level frame-time value is reached through $gp. */
-extern float g_big_head_clank_scale __attribute__((sda));
+extern float g_hero_float_param_l00 __attribute__((sda));
 
 extern HeroEase g_hero_joint_eases[];
 extern float g_hero_l00_float_param[];
@@ -26,7 +26,7 @@ void UpdateHeroLeanAndSwayParameters(void)
     if (g_hero.items[3].moby2 == 0)
         return;
     if (g_cheats[CHEAT_BIG_HEAD_CLANK] != 0)
-        g_hero_l00_float_param[0] = g_big_head_clank_scale;
+        g_hero_l00_float_param[0] = g_hero_float_param_l00;
     live = g_hero.items[3].moby2;
     scale = 1024.0f / live->scale;
     if (g_hero.state.current != HERO_STATE_RUN)

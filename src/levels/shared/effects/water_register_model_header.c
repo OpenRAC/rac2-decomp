@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/water_surface.h"
 #include "game/gameplay.h"
 typedef struct { unsigned int unknown; int data_offset, length, extra; } PackedHeaderCountView;
 extern int gfx_get_packed_header_block_count(const PackedHeaderCountView *);
@@ -10,17 +11,17 @@ extern void water_set_tag_bits(void *, int);
 typedef struct { int id; int offsets[2]; int size; } WaterHeaderSlot;
 /* Register a model header and initialize both alternating water buffers. */
 int water_register_model_header(Moby *obj, int *count, int *used, WaterHeaderSlot *slots, int *buffer) {
-    char *state = obj->pvars;
+    WaterSurfaceVars *state = obj->pvars;
     int i = 0, size, twice, n;
     int *src, *dst, *dst2;
     for (; i < *count; i++) {
         if (slots[i].id == obj->oclass) {
-            *(int *)((u8 *)state + 0x1C) = i;
-            *(char **)&obj->collision = (char *)(buffer + slots[i].offsets[*(unsigned char *)((u8 *)state + 0x14) & 1]);
+            state->slot = i;
+            *(char **)&obj->collision = (char *)(buffer + slots[i].offsets[state->frame & 1]);
             return i;
         }
     }
-    if (!(char *)obj->collision) {
+    if (!obj->collision) {
         STUB_printf(g_str_water_header_msg);
         STUB_printf(g_str_water_header_fmt, obj->uid, obj->oclass);
         raise_kernel_trap();
@@ -32,8 +33,8 @@ int water_register_model_header(Moby *obj, int *count, int *used, WaterHeaderSlo
         raise_kernel_trap();
     }
     i = *count;
-    *(int *)((u8 *)state + 0x1C) = i;
-    size = gfx_get_packed_header_block_count((PackedHeaderCountView *)(char *)obj->collision);
+    state->slot = i;
+    size = gfx_get_packed_header_block_count((PackedHeaderCountView *)obj->collision);
     twice = size * 2;
     if (*used + twice > 0x2000) {
         STUB_printf(g_str_water_header_register_b);

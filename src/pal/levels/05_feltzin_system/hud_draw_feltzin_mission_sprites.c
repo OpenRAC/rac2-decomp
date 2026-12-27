@@ -19,11 +19,11 @@ extern u8 *g_feltzin_controller_moby __attribute__((sda));
 extern s32 g_feltzin_hud_shown __attribute__((sda));
 extern s32 g_feltzin_last_time __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
-extern u8 *g_feltzin_mission_data;
+extern u8 *g_ui_l05;
 extern s32 g_feltzin_hud_icon_x __attribute__((sda)), g_feltzin_hud_badge_x __attribute__((sda));
 extern s32 g_feltzin_hud_label_x __attribute__((sda)), g_feltzin_hud_label_alt_x __attribute__((sda));
 extern s32 g_feltzin_hud_icon_y, g_feltzin_hud_badge_y, g_feltzin_hud_label_y, g_feltzin_hud_label_alt_y;
-extern f32 g_screen_l05_scale;
+extern f32 g_hud_scale_l05;
 extern s32 g_label_mode;
 extern Block g_feltzin_hud_color;
 extern char g_str_feltzin_map_label[] MACRO_ADDR;
@@ -33,7 +33,7 @@ extern s32 sprintf(char *, char *, ...);
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
-    f32 scaled = value * g_screen_l05_scale + 0.5f;
+    f32 scaled = value * g_hud_scale_l05 + 0.5f;
 
     if (mode == 1)
         return (s32)(scaled + offset);
@@ -62,9 +62,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 #define HUD_SPRITE(id, color, X, Y, a, b, c)                                                        \
     {                                                                                               \
         f32 x;                                                                                      \
-        sprite = image_table_find(g_feltzin_mission_data + 0x8710, id);                                       \
+        sprite = image_table_find(D_L05_001A904C + 0x8710, id);                                       \
         x = (f32)(X);                                                                               \
-        gfx_draw_scaled_object_two_axes(sprite, color, x, (f32)label_y(sprite, (f32)(Y), g_screen_l05_scale, 0.5f, 1), a, \
+        gfx_draw_scaled_object_two_axes(sprite, color, x, (f32)label_y(sprite, (f32)(Y), D_L05_001B2D84, 0.5f, 1), a, \
                       b, c);                                                                        \
     }
 
@@ -81,7 +81,7 @@ void hud_draw_feltzin_mission_sprites_pal(s32 first, s32 timed, s32 third, s32 f
         g_feltzin_last_time = g_current_map_index[3];
         g_feltzin_hud_shown = 1;
     }
-    if (!g_feltzin_mission_data)
+    if (!g_ui_l05)
         return;
     if (first) {
         HUD_SPRITE(0xBD, 0x60442D00, g_feltzin_hud_icon_x, g_feltzin_hud_icon_y, -1.0f, 1.0f, 0.0f);
@@ -121,7 +121,7 @@ void hud_draw_feltzin_mission_sprites_pal(s32 first, s32 timed, s32 third, s32 f
             {
                 s32 text_x = g_feltzin_hud_badge_x + 5;
 
-                text_draw_medium(text_x, label_y((void *)text_x, (f32)(g_feltzin_hud_badge_y + 2), g_screen_l05_scale, 0.5f, 1),
+                text_draw_medium(text_x, label_y((void *)text_x, (f32)(g_feltzin_hud_badge_y + 2), g_hud_scale_l05, 0.5f, 1),
                               0x80808080, text, 128);
             }
         timed_done:;

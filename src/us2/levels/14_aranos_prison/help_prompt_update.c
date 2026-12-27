@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/usage_stat.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -16,8 +17,8 @@
 
 extern void gfx_run_screen_update_steps(int);
 
-extern char g_identity_l14_matrix[] __attribute__((sda));
-extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
+extern Vec4 g_zero_vector_l14 __attribute__((sda));
+extern char *g_moby_pool_start_l14 __attribute__((sda));
 
 
 typedef struct {
@@ -34,16 +35,16 @@ typedef struct {
 extern UsageStat g_subtitle_history[];
 extern unsigned char g_help_prompt_flags;
 extern u8 g_moby_group_flags[];
-extern WeaponRow g_weapon_l14_table[];
-extern int g_shop_mode __attribute__((sda));
-extern short g_help_l14_prompt_flags[] __attribute__((sda));
+extern WeaponRow g_weapon_table_l14[];
+extern int g_current_game_mode_l14 __attribute__((sda));
+extern short g_weapon_wheel_slot_six_l14[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 
 /* True once the gadget in slot 10 has been upgraded. */
 static inline int prisonGadgetUpgraded(int limit)
 {
-    int level = g_weapon_l14_table[g_item_slot_to_record[ITEM_WRENCH]].level;
+    int level = g_weapon_table_l14[g_item_slot_to_record[ITEM_WRENCH]].level;
 
     return level >= limit;
 }
@@ -66,7 +67,7 @@ static inline void prisonHelp(int msg, int idx)
         g_subtitle_history[idx].count++;
         if (g_subtitle_history[idx].last_time < g_frame_counter)
             g_subtitle_history[idx].last_time = g_frame_counter;
-        g_subtitle_history[idx].level_mask = (g_subtitle_history[idx].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+        g_subtitle_history[idx].level_mask = (g_subtitle_history[idx].level_mask | (1 << g_current_map_index)) | 0x80000000;
     }
 }
 
@@ -86,7 +87,7 @@ void help_prompt_update_us2(Moby *moby)
         moby->state_time = 0;
         moby->update_dist = 0xFF;
         if (vars->target >= 0)
-            vars->moby = D_L14_001B259C_direct + (vars->target << 8);
+            vars->moby = g_moby_pool_start_l14 + (vars->target << 8);
         else
             vars->moby = 0;
         if (!prisonGadgetUpgraded(limit)) {
@@ -111,7 +112,7 @@ void help_prompt_update_us2(Moby *moby)
                 moby_set_state(moby, 2, -1);
         }
         if (vars->active) {
-            qcopy(offset, g_identity_l14_matrix);
+            qcopy(offset, &g_zero_vector_l14);
             offset[1] -= 0.1f;
             moby_rotate_about_point(vars->moby, offset, 0.05f, 0.0f, 0.0f);
         }
@@ -119,7 +120,7 @@ void help_prompt_update_us2(Moby *moby)
     case 2:
         if (flag_set_first_pending(moby))
             vars->count = 0;
-        if (g_shop_mode != 2 && vars->count >= 6) {
+        if (g_current_game_mode_l14 != 2 && vars->count >= 6) {
             menu_seek_chain_entry(10, limit);
             gfx_run_screen_update_steps(2);
             if (vars->moby) {
@@ -138,7 +139,7 @@ void help_prompt_update_us2(Moby *moby)
         prisonHelp(0xA09, 96);
         g_subtitle_history[97].count = 0xFFFF;
     }
-    if (IsPointInCuboid(g_hero.motion.pos, vars->zone[3]) && g_help_l14_prompt_flags[2])
+    if (IsPointInCuboid(g_hero.motion.pos, vars->zone[3]) && g_weapon_wheel_slot_six_l14[2])
         prisonHelp(0xA0A, 97);
     if (IsPointInCuboid(g_hero.motion.pos, vars->hintZone) && !(g_moby_group_flags[vars->row + g_current_map_index * 16] & 0x80) &&
         g_subtitle_history[94].count < 2)

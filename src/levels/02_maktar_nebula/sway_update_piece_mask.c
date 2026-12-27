@@ -1,5 +1,10 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
+#include "structs/level_chunks.h"
+#include "structs/hero.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/camera_point_actor.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/music.h"
@@ -14,7 +19,7 @@
 #include "game/collision.h"
 #include "game/camera.h"
 
-extern char *g_actor_entry_table __attribute__((sda));
+extern char *g_shrub_table_l02 __attribute__((sda));
 
 
 
@@ -28,9 +33,9 @@ extern void moby_reset_scale_switch_state3(char *);
 
 extern s32 moby_is_state_two_no_children(char *);
 
-extern char *g_moby_l02_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 
-extern u32 g_entity_group_lists[];
+extern u32 g_moby_group_lists_l02[];
 
 extern void enemy_release_effect_record(char *);
 
@@ -46,11 +51,10 @@ extern void blade_ball_explode(char *);
 
 extern s32 arena_start_announcer_message(Moby *, s32);
 
-extern char g_camera_l02_state[];
+extern CameraSystem g_camera_l02;
 
-extern char *g_matrix_l02_record_table __attribute__((sda));
+extern Cuboid *g_cuboids_l02 __attribute__((sda));
 
-extern char g_hero_position[];
 
 
 extern int D_0017A80;
@@ -64,18 +68,18 @@ void sway_update_piece_mask(Moby *actor) {
     for (i = 0; i < state->frames; i++) {
         char *entity;
         idCursor = (s16 *)((char *)state + 0x40 + i * 2);
-        entity = g_actor_entry_table + *idCursor * 32;
+        entity = g_shrub_table_l02 + *idCursor * 32;
         if (fast_bsphere_check(entity, *(float *)(entity + 0x10)) != -1)
             state->skipped_points |= 1 << i;
     }
 }
 
-extern int g_frame_l02_counter __attribute__((sda));
+extern int g_level_frame_count_l02 __attribute__((sda));
 extern float g_sway_angle_range[2] __attribute__((sda));
 extern char *g_sway_piece_table __attribute__((sda));
 extern void mat_multiply_rotation(char *, char *, float *);
 
-/* Runs sway_update_piece_mask first when bit 0 of g_frame_l02_counter is set. The angle at +0x88 is stepped
+/* Runs sway_update_piece_mask first when bit 0 of g_level_frame_count_l02 is set. The angle at +0x88 is stepped
    (ApproachValue, 0.05 degree) towards the target at +0x8C when fast_dec_word_timer reports the timer at
    +0x90 idle or just run out, and towards zero while it is still counting down. When the target lies
    between zero and the angle, the timer gets a random 30..90 and the target a random size with the
@@ -91,7 +95,7 @@ void sway_update_pieces(Moby *actor) {
     s32 i;
     s16 *idCursor;
 
-    if (g_frame_l02_counter & 1)
+    if (g_level_frame_count_l02 & 1)
         sway_update_piece_mask(actor);
     if (fast_dec_word_timer(&state->timer) != 0) {
         ApproachValue(&state->turn, state->turn_limit, DEG_PER_SEC(3));
@@ -233,19 +237,19 @@ extern s32 arena_register_spawned_enemy(Moby *, Moby *);
    test and the increment in the body makes this cc1 annul the loop-bottom slot (`bgezl`). */
 s32 arena_claim_enemy(Moby *actor, s32 classId, char *unused) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    u32 index = (u32)state->crowd_list;
+    u32 index = state->crowd_list;
     u32 listAddr;
     u16 *idCursor;
     Moby *entity;
 
     if (index == 0xFF)
         return 0;
-    listAddr = g_entity_group_lists[index];
+    listAddr = g_moby_group_lists_l02[index];
     if (listAddr == 0)
         return 0;
     idCursor = (u16 *)listAddr;
     do {
-        entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED
             && entity->oclass == classId && entity->state == 1) {
             entity->parent = actor;
@@ -255,8 +259,8 @@ s32 arena_claim_enemy(Moby *actor, s32 classId, char *unused) {
     return 0;
 }
 
-extern char *g_moby_l02_pool __attribute__((sda));
-extern u32 g_entity_group_lists[];
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
+extern u32 g_moby_group_lists_l02[];
 extern void chainblade_reset_to_start(char *, s32);
 extern void ReinitializeActorAndChild(char *, s32);
 
@@ -265,19 +269,19 @@ extern void ReinitializeActorAndChild(char *, s32);
    function, counts it in the state and returns it. */
 char *arena_claim_boss(Moby *actor, s32 classId, s32 variant) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    u32 index = (u32)state->crowd_list;
+    u32 index = state->crowd_list;
     u32 listAddr;
     u16 *idCursor;
     Moby *entity;
 
     if (index == 0xFF)
         return 0;
-    listAddr = g_entity_group_lists[index];
+    listAddr = g_moby_group_lists_l02[index];
     if (listAddr == 0)
         return 0;
     idCursor = (u16 *)listAddr;
     do {
-        entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED
             && entity->oclass == classId && entity->state == 1) {
             entity->parent = actor;
@@ -375,8 +379,8 @@ void arena_clear_spawn_slots(Moby *actor) {
     }
 }
 
-extern char *g_moby_l02_pool __attribute__((sda));
-extern u32 g_entity_group_lists[];
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
+extern u32 g_moby_group_lists_l02[];
 extern void enemy_release_effect_record(char *);
 extern void chainblade_reset_to_idle(char *);
 extern void brawler_switch_off_actor(char *);
@@ -388,7 +392,7 @@ extern void blade_ball_explode(char *);
    entity type each word names; a negative word ends the stream. */
 void arena_reset_group_enemies(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    u32 index = (u32)state->crowd_list;
+    u32 index = state->crowd_list;
     u32 listAddr;
     short *idCursor;
     Moby *entity;
@@ -396,12 +400,12 @@ void arena_reset_group_enemies(Moby *actor) {
 
     if (index == 0xFF)
         return;
-    listAddr = g_entity_group_lists[index];
+    listAddr = g_moby_group_lists_l02[index];
     if (listAddr == 0)
         return;
     idCursor = (short *)listAddr;
     do {
-        entity = g_moby_l02_pool + ((*(u16 *)idCursor & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[*(u16 *)idCursor & 0x7FFF];
         classId = entity->oclass;
         switch (classId) {
         case 0x9CA /* moby class 2506 */:
@@ -426,7 +430,7 @@ void arena_reset_group_enemies(Moby *actor) {
     } while (*idCursor++ >= 0);
 }
 
-extern s32 g_group_max_index[] __attribute__((sda));
+extern s32 g_moby_group_count_l02[] __attribute__((sda));
 extern void IncrementMaktarTypeCounter(Moby *, s32);
 
 /* The test of the entity walks below: the group word at +0x40 is read again for every condition,
@@ -448,8 +452,8 @@ void arena_pick_nearest_attackers(Moby *actor) {
     u16 kind;
     s16 flag;
 
-    for (idCursor = (u16 *)g_entity_group_lists[state->crowd_list]; ((state->crowd_list & 0xFF) != 0xFF && state->crowd_list <= g_group_max_index[0] && idCursor != 0 && ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_entity_group_lists[state->crowd_list])); idCursor++) {
-        entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+    for (idCursor = (u16 *)g_moby_group_lists_l02[state->crowd_list]; ((state->crowd_list & 0xFF) != 0xFF && state->crowd_list <= g_moby_group_count_l02[0] && idCursor != 0 && ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[state->crowd_list])); idCursor++) {
+        entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
             break;
         switch (entity->oclass) {
@@ -476,8 +480,8 @@ void arena_pick_nearest_attackers(Moby *actor) {
     for (i = 0; i < 2; i++) {
         best = 0;
         bestDistance = 10000.0f;
-        for (idCursor = (u16 *)g_entity_group_lists[state->crowd_list]; ((state->crowd_list & 0xFF) != 0xFF && state->crowd_list <= g_group_max_index[0] && idCursor != 0 && ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_entity_group_lists[state->crowd_list])); idCursor++) {
-            entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+        for (idCursor = (u16 *)g_moby_group_lists_l02[state->crowd_list]; ((state->crowd_list & 0xFF) != 0xFF && state->crowd_list <= g_moby_group_count_l02[0] && idCursor != 0 && ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[state->crowd_list])); idCursor++) {
+            entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
             if (entity == 0)
                 break;
             flag = -1;
@@ -495,9 +499,9 @@ void arena_pick_nearest_attackers(Moby *actor) {
                 entity->state >= 4) {
                 if (best == 0) {
                     best = entity;
-                    bestDistance = vec_distance_xy(best->position, g_hero_position);
+                    bestDistance = vec_distance_xy(best->position, g_hero.motion.pos);
                 } else {
-                    distance = vec_distance_xy(entity->position, g_hero_position);
+                    distance = vec_distance_xy(entity->position, g_hero.motion.pos);
                     if (distance < bestDistance) {
                         best = entity;
                         bestDistance = distance;
@@ -523,13 +527,13 @@ void arena_pick_nearest_attackers(Moby *actor) {
 /* Makes the given boss the arena's current boss and plays its announcer line. */
 void arena_set_current_boss(Moby *actor, Moby *boss) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    char *shared = g_camera_l02_state;
+    CameraSystem *shared = &g_camera_l02;
     s16 classId;
-    if (*(u32 *)(shared + 0x284) == (u32)state->boss)
-        *(u32 *)(shared + 0x284) = 0;
-    if (*(u32 *)(shared + 0x284) == 0) {
-        *(u32 *)(shared + 0x284) = (u32)boss;
-        *(u32 *)(shared + 0x288) = 0;
+    if ((u32)shared->follow.look_moby == (u32)state->boss)
+        *(u32 *)&shared->follow.look_moby = 0;
+    if ((u32)shared->follow.look_moby == 0) {
+        *(u32 *)&shared->follow.look_moby = (u32)boss;
+        shared->follow.look_frames = 0;
     }
     state->boss = (u32)boss;
     classId = boss->oclass;
@@ -542,7 +546,7 @@ void arena_set_current_boss(Moby *actor, Moby *boss) {
 /* Returns the position of the arena's current camera point. */
 char *arena_get_camera_point(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
-    return g_matrix_l02_record_table + state->center_cuboid * 128 + 0x30;
+    return g_cuboids_l02[state->center_cuboid].position;
 }
 
 /* Returns one stored number from the arena controller's data. */
@@ -631,17 +635,17 @@ inc5c:
     return;
 }
 
-extern char *g_moby_l02_pool __attribute__((section(".sdata")));
-extern s32 g_group_max_index[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
+extern s32 g_moby_group_count_l02[] __attribute__((sda));
 extern s16 moby_get_vars_counter(char *);
 extern void moby_set_vars_counter_to_1(char *);
 extern void moby_clear_vars_counter(char *);
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)g_entity_group_lists[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_group_max_index[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_entity_group_lists[GROUP(off)]); \
+    for (p = (u16 *)D_L02_001FC060[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L02_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[GROUP(off)]); \
          p++)
 
 /* Counts the entities of the object's group (state word 0x48) for which moby_get_vars_counter holds, then
@@ -649,11 +653,11 @@ extern void moby_clear_vars_counter(char *);
 void arena_match_active_count_a(Moby *actor, s32 wantedCount) {
     MaktarNebulaArenaVars *state = actor->pvars;
     u16 *idCursor;
-    char *entity;
+    Moby *entity;
     s32 count = 0;
 
     FOR_EACH_ID(idCursor, 0x48) {
-        entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
             break;
         if (moby_get_vars_counter(entity))
@@ -661,7 +665,7 @@ void arena_match_active_count_a(Moby *actor, s32 wantedCount) {
     }
     if (count < wantedCount) {
         FOR_EACH_ID(idCursor, 0x48) {
-            entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
             if (entity == 0)
                 break;
             if (!moby_get_vars_counter(entity)) {
@@ -673,7 +677,7 @@ void arena_match_active_count_a(Moby *actor, s32 wantedCount) {
         }
     } else if (count > wantedCount) {
         FOR_EACH_ID(idCursor, 0x48) {
-            entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
             if (entity == 0)
                 break;
             if (moby_get_vars_counter(entity)) {
@@ -694,11 +698,11 @@ extern void moby_clear_busy_flag(char *);
 void arena_match_active_count_b(Moby *actor, s32 wantedCount) {
     MaktarNebulaArenaVars *state = actor->pvars;
     u16 *idCursor;
-    char *entity;
+    Moby *entity;
     s32 count = 0;
 
     FOR_EACH_ID(idCursor, 0x4C) {
-        entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
             break;
         if (moby_get_busy_flag(entity))
@@ -706,7 +710,7 @@ void arena_match_active_count_b(Moby *actor, s32 wantedCount) {
     }
     if (count < wantedCount) {
         FOR_EACH_ID(idCursor, 0x4C) {
-            entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
             if (entity == 0)
                 break;
             if (!moby_get_busy_flag(entity)) {
@@ -718,7 +722,7 @@ void arena_match_active_count_b(Moby *actor, s32 wantedCount) {
         }
     } else if (count > wantedCount) {
         FOR_EACH_ID(idCursor, 0x4C) {
-            entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
             if (entity == 0)
                 break;
             if (moby_get_busy_flag(entity)) {
@@ -745,7 +749,7 @@ void arena_update_group_enemies(Moby *actor) {
     u8 entityState;
 
     FOR_EACH_ID(idCursor, 0x40) {
-        entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
             break;
         entityState = entity->state;
@@ -778,20 +782,20 @@ void arena_update_group_enemies(Moby *actor) {
             break;
         }
     }
-    if (coll_point_inside_record_volume(g_hero_position, state->arena_volume) == 0)
+    if (coll_point_inside_record_volume((char *)g_hero.motion.pos, state->arena_volume) == 0)
         hero_record_play_counters();
 }
 
 extern int arena_get_challenge_save_index(int);
-extern int g_arena_l02_active_flag;
+extern LevelChunks g_level_chunks_l02;
 extern u8 g_game_flag_table[];
-extern char *g_hero_position_records __attribute__((sda));
-extern int g_arena_challenge_index __attribute__((sda));
+extern Cuboid *g_cylinders_l02 __attribute__((sda));
+extern int g_arena_challenge_index_l02 __attribute__((sda));
 
 /* Starts the actor: calls arena_start_announcer_message with 0x25 plus a random pick below 2, sets state 1,
    releases the object held at +0xC0 and, by a per-slot flag, hands a vector whose third float
    is -1.59 or 2.16, with the matching 128-byte record, to hero_reset_position_and_direction; ends by setting
-   g_arena_challenge_index to -1. */
+   g_arena_challenge_index_l02 to -1. */
 /* Cancels the challenge menu: puts the hero back at the arena entrance and returns to the waiting state. */
 void arena_cancel_challenge_menu(Moby *actor) {
     MaktarNebulaArenaVars *state = actor->pvars;
@@ -803,22 +807,22 @@ void arena_cancel_challenge_menu(Moby *actor) {
         cam_end_override(state->camera);
         state->camera = 0;
     }
-    if (g_arena_l02_active_flag != 0)
+    if (g_level_chunks_l02.current != 0)
         load_scene_chunk(0, state->request_key);
     vec_clear_128(heroPos);
     if (g_game_flag_table[arena_get_challenge_save_index(0)] != 0) {
         heroPos[2] = -1.59f;
-        hero_reset_position_and_direction(g_hero_position_records + state->entry_cuboid * 128 + 0x30, heroPos, 0, 1);
+        hero_reset_position_and_direction(g_cylinders_l02[state->entry_cuboid].position, heroPos, 0, 1);
     } else {
         heroPos[2] = 2.16f;
-        hero_reset_position_and_direction(g_matrix_l02_record_table + state->exit_cuboid * 128 + 0x30, heroPos, 0, 1);
+        hero_reset_position_and_direction(g_cuboids_l02[state->exit_cuboid].position, heroPos, 0, 1);
     }
-    level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+    level_capture_checkpoint_state((char *)g_hero.motion.pos, g_hero.motion.rot);
     arena_reset_group_enemies(actor);
     arena_match_active_count_a(actor, 0);
     arena_match_active_count_b(actor, 0);
     script_queue_keyed_request(state->request_key, state->request);
-    g_arena_challenge_index = -1;
+    g_arena_challenge_index_l02 = -1;
 }
 
 /* Returns 1 when the entity's marker is on and it is more than 25 units away from the hero. */
@@ -827,7 +831,7 @@ s32 arena_is_entity_far_from_hero(char *entity) {
     s32 result = 0;
     moby_transform_joint_to_world(entity, 0, pos);
     if (*(u8 *)(entity + 0x31) != 0) {
-        if (vec_distance_xy(pos, g_hero_position) > 25.0f)
+        if (vec_distance_xy(pos, g_hero.motion.pos) > 25.0f)
             result = 1;
     }
     return result;
@@ -840,30 +844,30 @@ void arena_run_scenery_setup(Moby *actor) {
     char *state = actor->pvars;
     u16 *idCursor;
     u16 *listStart;
-    char *entity;
+    Moby *entity;
 
     if (GROUP(0xC8) == 0xFF)
         return;
-    listStart = (u16 *)g_entity_group_lists[GROUP(0xC8)];
+    listStart = (u16 *)g_moby_group_lists_l02[GROUP(0xC8)];
     if (listStart == 0)
         return;
-    for (idCursor = listStart; (GROUP(0xC8) & 0xFF) != 0xFF && GROUP(0xC8) <= g_group_max_index[0] && idCursor != 0 &&
-                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_entity_group_lists[GROUP(0xC8)]);
+    for (idCursor = listStart; (GROUP(0xC8) & 0xFF) != 0xFF && GROUP(0xC8) <= g_moby_group_count_l02[0] && idCursor != 0 &&
+                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[GROUP(0xC8)]);
          idCursor++) {
-        entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
             break;
         moby_finish_release_child(entity);
     }
     if (GROUP(0xC4) == 0xFF)
         return;
-    listStart = (u16 *)g_entity_group_lists[GROUP(0xC4)];
+    listStart = (u16 *)g_moby_group_lists_l02[GROUP(0xC4)];
     if (listStart == 0)
         return;
-    for (idCursor = listStart; (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_group_max_index[0] && idCursor != 0 &&
-                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_entity_group_lists[GROUP(0xC4)]);
+    for (idCursor = listStart; (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_moby_group_count_l02[0] && idCursor != 0 &&
+                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[GROUP(0xC4)]);
          idCursor++) {
-        entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
             break;
         moby_finish_release_child(entity);
@@ -902,7 +906,7 @@ fail:
     return 0;
 }
 
-extern char *g_moby_l02_list_head __attribute__((sda));
+extern char *g_moby_list_head_l02 __attribute__((sda));
 extern void moby_copy_sub_byte_40_to_25(char *);
 extern void moby_copy_vars_byte_40_to_25(char *);
 extern void moby_raise_state_to_eight(char *);
@@ -910,13 +914,13 @@ extern void moby_raise_state_to_eight_copy(char *);
 extern void moby_release_slots_retire(char *);
 extern void fade_reduce_by_10000(char *);
 
-/* Walks the list of objects at g_moby_l02_list_head (linked through +0x28) and hands each one to the
+/* Walks the list of objects at g_moby_list_head_l02 (linked through +0x28) and hands each one to the
    handler of its kind, the half-word at +0xAA. */
 /* Gives each object in the world a start-of-challenge call, depending on what kind of object it is. */
 void arena_notify_mobys_challenge_start(void) {
     Moby *moby;
 
-    for (moby = g_moby_l02_list_head; moby != 0; moby = moby->next) {
+    for (moby = g_moby_list_head_l02; moby != 0; moby = moby->next) {
         switch (moby->oclass) {
         case MOBY_CLASS_SHEEP:
             explosion_effect_update(moby);
@@ -936,7 +940,7 @@ void arena_notify_mobys_challenge_start(void) {
         case MOBY_CLASS_MEGATURRET:
             moby_raise_state_to_eight_copy(moby);
             break;
-        case 0x326 /* moby class 806 */:
+        case MOBY_CLASS_NANOTECH_BALL:
             moby_release_slots_retire(moby);
             break;
         case MOBY_CLASS_SHIELD_CHARGER:
@@ -971,7 +975,7 @@ void arena_notify_mobys_challenge_start(void) {
 /* Returns 1 when this object is the arena controller and it is running a challenge (state 8). */
 s32 arena_is_challenge_running(Moby *moby) {
     s32 result = 0;
-    if (moby->oclass == 0xB59 /* moby class 2905 */ && D_0017A80 == 1)
+    if (moby->oclass == MOBY_CLASS_ARENA_CONTROLLER && D_0017A80 == 1)
         result = (moby->state ^ 8) ? 0 : D_0017A80;
     return result;
 }

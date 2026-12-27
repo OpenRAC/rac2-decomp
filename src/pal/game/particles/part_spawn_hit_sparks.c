@@ -5,8 +5,8 @@
 #include "game/math.h"
 /* part_spawn_hit_sparks_pal, the PAL copy of part_spawn_hit_sparks: the same C, where the 60 Hz step 1/60 becomes 0.020000001f, the lifetimes 60 and 40 become 50 and 33, and the last particle argument gains a * 1.44f. */
 #include "structs/hero.h"
-extern float g_camera_eye_state[]; extern char g_camera_position[];
-extern int g_ground_check_inhibit;
+extern float g_camera_eye[]; extern char g_camera_position[];
+extern int g_spherical_world;
 extern float g_hit_sparks_speed_min __attribute__((sda));
 extern float g_hit_sparks_speed_max __attribute__((sda));
 extern float g_hit_sparks_velocity_z_min __attribute__((sda));
@@ -26,8 +26,8 @@ void part_spawn_hit_sparks_pal(char *pos, int count, int mode) {
     float size, angle, speed;
     Particle *particle;
 
-    FastVecSub(direction, g_camera_eye_state, (float *)pos);
-    if (g_ground_check_inhibit == 0) {
+    FastVecSub(direction, g_camera_eye, (float *)pos);
+    if (g_spherical_world == 0) {
         direction[2] = 0.0f;
         axis[0] = 0.0f; axis[1] = 0.0f; axis[2] = 1.0f; axis[3] = 1.0f;
     } else {
@@ -44,7 +44,7 @@ void part_spawn_hit_sparks_pal(char *pos, int count, int mode) {
         angle = math_random_float_range(-1.0471977f, 1.0471977f);
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
         speed = math_random_float_range(g_hit_sparks_speed_min, g_hit_sparks_speed_max) * 0.020000001f;
-        vec_scale_to_length((char *)velocity, (char *)velocity, speed);
+        vec_scale_to_length(velocity, velocity, speed);
         velocity[2] = math_random_float_range(g_hit_sparks_velocity_z_min, g_hit_sparks_velocity_z_max) * 0.020000001f;
         qcopy(point, pos);
         point[0] += math_random_signed_float_range(0.0f, 0.15f);
@@ -58,9 +58,9 @@ void part_spawn_hit_sparks_pal(char *pos, int count, int mode) {
                     particle->draw_range = FloatToInt(4.0f) + 0x70;
                 particle = part_spawn_ground_effect(point, 50, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 1, g_hit_sparks_ground_param * 1.44f);
             } else {
-                FastVecSub(extra, g_camera_eye_state, point);
-                vec_scale_to_length((char *)extra, (char *)extra, speed);
-                FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
+                FastVecSub(extra, g_camera_eye, point);
+                vec_scale_to_length(extra, extra, speed);
+                FastVecAdd(velocity, velocity, extra);
                 particle = part_spawn_ground_effect(point, 33, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 1, g_hit_sparks_ground_param * 1.44f);
                 if (particle)
                     particle->draw_range = FloatToInt(4.0f) + 0x70;
@@ -74,9 +74,9 @@ void part_spawn_hit_sparks_pal(char *pos, int count, int mode) {
                     particle->draw_range = FloatToInt(4.0f) + 0x70;
                 particle = part_spawn_ground_effect(point, 50, size * PAL_SPEED(0.175f), size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 1, g_hit_sparks_ground_param * 1.44f);
             } else {
-                FastVecSub(extra, g_camera_eye_state, point);
-                vec_scale_to_length((char *)extra, (char *)extra, speed);
-                FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
+                FastVecSub(extra, g_camera_eye, point);
+                vec_scale_to_length(extra, extra, speed);
+                FastVecAdd(velocity, velocity, extra);
                 particle = part_spawn_ground_effect(point, 33, size * 0.25f, size, 0x7F800000, 0, sign, velocity, 1, g_hit_sparks_ground_param * 1.44f);
                 if (particle)
                     particle->draw_range = FloatToInt(4.0f) + 0x70;

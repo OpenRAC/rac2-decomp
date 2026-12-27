@@ -53,8 +53,8 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
         vec_copy(vars->child->position, moby->position);
         vec_copy(vars->child->rot, moby->rot);
         ((unsigned char *)vars->child)[0x30] = 0;
-        func_PAL_002A0F68((void *)vars->child);
-        refresh_moby_spatial_bounds((void *)vars->child);
+        func_PAL_002A0F68(vars->child);
+        refresh_moby_spatial_bounds(vars->child);
         vars->child->flags |= 6;
     } else vars->child = moby_spawn_at_parent_pose(moby, 0x8ef, 0.25f);
     if (((unsigned char *)vars->target)[0xbc] == 5) {

@@ -31,17 +31,6 @@ struct PanelCBC58 {
 };
 typedef struct { int x, y, width, height; } RectCBC58;
 typedef struct { RectCBC58 bounds[14]; char padE0[12]; PanelCBC58 *panels[14]; } PauseMenuPage;
-typedef struct {
-    int mode, active;
-    char pad8[12];
-    PauseMenuPage *page;
-    char pad18[8];
-    void *buffer;
-    char pad24[0x144];
-    int field168, field16C;
-    char pad170[0x50];
-    float fade, step, target;
-} PauseMenuState;
 extern MenuSystem g_menu_system;
 extern int g_screen_height, g_vram_display_address;
 extern int g_pause_debug_flag_a __attribute__((sda));
@@ -80,14 +69,14 @@ void menu_draw_pause_panels_us2(int mode)
     gfx_set_clear_color_packet(0,0,0,0x38);
     if (g_menu_system.state == 4 && g_menu_system.page_frames) {
     if (g_pause_debug_flag_a) {
-        void *page = g_menu_system.current;
-        if (page == g_page_level_select) {
+        MenuPage *page = g_menu_system.current;
+        if ((void *)page == g_page_level_select) {
             SetupGifPaging(0); g_pause_panels_draw_hook(); DoGifPaging(); return;
         }
-        if (page == g_page_empty) {
+        if ((void *)page == g_page_empty) {
             SetupGifPaging(0); hud_update_record_handlers(); resident_menus_draw_us2(); DoGifPaging(); return;
         }
-        if (page == g_page_map_missions && !g_pause_menu_busy_flag) {
+        if ((void *)page == g_page_map_missions && !g_pause_menu_busy_flag) {
             SetupGifPaging(0); mission_screen_draw_parts_call_us2(); DoGifPaging();
         } else if ((PauseMenuPage *)g_menu_system.current == (void *)g_page_map && !g_pause_menu_busy_flag) {
             SetupGifPaging(0); list_screen_draw_call_us2(); DoGifPaging(); return;
@@ -99,21 +88,21 @@ void menu_draw_pause_panels_us2(int mode)
     if (g_menu_system.redraws) {
         DrawMobysSetup(); mem_fill_scratch_area(); mem_save_scratch_area();
     }
-    if ((PauseMenuPage *)g_menu_system.current) {
+    if (g_menu_system.current) {
         panels = ((PauseMenuPage *)g_menu_system.current)->panels;
         panels = (PanelCBC58 **)((char *)panels + none);
     }
     if ((g_pad_state.held&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1))==15 && ((int)g_pad_state.pressed_unmasked&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)))
         STUB_printf(g_str_pause_debug_a);
     for (j=0;j<14;j++) {
-        PauseMenuState *st = (PauseMenuState *)&g_menu_system;
+        MenuSystem *st = &g_menu_system;
         if (g_pause_panel_enabled_flags[j]) {
-            PauseMenuPage *pg = st->page;
+            PauseMenuPage *pg = (PauseMenuPage *)st->current;
             if (panels && panels[j]) {
                 panels[j]->x = pg->bounds[j].x - pg->bounds[j].width/2;
-                panels[j]->y = st->page->bounds[j].y - st->page->bounds[j].height/2;
-                panels[j]->width = st->page->bounds[j].width;
-                panels[j]->height = st->page->bounds[j].height;
+                panels[j]->y = ((PauseMenuPage *)st->current)->bounds[j].y - ((PauseMenuPage *)st->current)->bounds[j].height/2;
+                panels[j]->width = ((PauseMenuPage *)st->current)->bounds[j].width;
+                panels[j]->height = ((PauseMenuPage *)st->current)->bounds[j].height;
                 if (panels[j] == &g_pause_panel) panels[j]->height=256;
             }
         }

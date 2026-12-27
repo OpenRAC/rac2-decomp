@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
-extern char *g_path_l05_entry_table MACRO_ADDR;
-extern char *g_feltzin_target_mobys MACRO_ADDR;
-extern char *g_linked_point_table MACRO_ADDR;
+extern Moby *g_camera_defs_l05 MACRO_ADDR;
+extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
+extern Cuboid *g_cuboids_l05 MACRO_ADDR;
 extern char g_ship_saved_position[] MACRO_ADDR;
 
 extern void UpdateDrivenMobyTransform(char *);
@@ -15,8 +16,8 @@ extern void ship_restore_settings(void);
 /* Puts the ship back at the best of nine saved spots, or sometimes the second best, and clears its state. */
 void ship_respawn_at_best_saved_slot(char *obj)
 {
-    char *entry = *(char **)(g_path_l05_entry_table + *(short *)(obj + 0x84) * 32 + 0x1C);
-    Moby *self = g_feltzin_target_mobys + (*(s32 *)(entry + 0x20) << 8);
+    char *entry = *(char **)((u8 *)g_camera_defs_l05 + *(short *)(obj + 0x84) * 32 + 0x1C);
+    Moby *self = &g_moby_pool_start_l05[*(s32 *)(entry + 0x20)];
     char *state = self->pvars;
     s32 best = -1;
     s32 second = -1;
@@ -24,12 +25,12 @@ void ship_respawn_at_best_saved_slot(char *obj)
     float top = 0.0f;
     s32 i;
     s32 pick;
-    char *rec;
+    Cuboid *rec;
 
     for (i = 0; i < 9; i++) {
         s32 *slot = (s32 *)(state + 0x21C) + i;
         if (*slot >= 0) {
-            float score = fast_vec_dist(self->position, g_linked_point_table + (*slot << 7) + 0x30);
+            float score = fast_vec_dist(self->position, g_cuboids_l05[*slot].position);
             if (top < score) {
                 next = top;
                 second = best;
@@ -44,13 +45,13 @@ void ship_respawn_at_best_saved_slot(char *obj)
     pick = best;
     if (math_random_int_below(2) != 0)
         pick = second >= 0 ? second : pick;
-    rec = g_linked_point_table + (pick << 7);
-    qcopy(obj + 0x30, rec + 0x30);
+    rec = &g_cuboids_l05[pick];
+    qcopy(obj + 0x30, rec->position);
     qcopy(g_ship_saved_position, obj + 0x30);
     qcopy(self->position, obj + 0x30);
     vec_scale_to_length(obj, rec, 1.0f);
-    vec_scale_to_length(obj + 0x10, rec + 0x10, 1.0f);
-    vec_scale_to_length(obj + 0x20, rec + 0x20, 1.0f);
+    vec_scale_to_length(obj + 0x10, &rec->axes[1][0], 1.0f);
+    vec_scale_to_length(obj + 0x20, &rec->axes[2][0], 1.0f);
     qzero(*(char **)(obj + 0x70) + 0xB0);
     UpdateDrivenMobyTransform(obj);
     ship_restore_settings();

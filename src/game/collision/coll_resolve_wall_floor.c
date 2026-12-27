@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "vector_math.h"
 #include "game/collision.h"
 /* coll_resolve_wall_floor: -frac2-zero-ti-por gives retail's por zero vector; the two copies from
@@ -8,8 +9,7 @@
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
 
-extern char g_collision_hit[];
-extern char g_coll_hit_point[];
+extern CollisionHit g_collision_hit;
 
 /* Pushes the object out of a wall or floor it has moved into and returns 1 if it had to move it. */
 int coll_resolve_wall_floor(Moby *moby, MoveController *controller)
@@ -29,16 +29,16 @@ int coll_resolve_wall_floor(Moby *moby, MoveController *controller)
     coll_flags = (controller->flags & 2) ? 6 : 4;
     hit = coll_test_point(&center, coll_flags, moby, *(float *)controller);
     if (hit != 0) {
-        char *result = g_collision_hit;
+        CollisionHit *result = &g_collision_hit;
 
         dst = controller->wall_point;
-        *(int *)&controller->wall_moby = *(int *)(result + 0x18);
-        qcopy(dst, result + 0x20);
-        if (*(int *)(result + 0x18) != 0 && *(int *)(result + 0x1C) < 0) {
-            if (*(float *)(result + 0x38) > center.f[2])
-                *(float *)(result + 0x38) = center.f[2];
+        *(int *)&controller->wall_moby = result->moby;
+        qcopy(dst, result->point.i);
+        if (result->moby != 0 && result->surface < 0) {
+            if (result->pushed.f[2] > center.f[2])
+                result->pushed.f[2] = center.f[2];
         }
-        qcopy(&center, g_coll_hit_point);
+        qcopy(&center, g_collision_hit.pushed.i);
         FastVecSub(moby->position, &center, &center_offset);
         return 1;
     }

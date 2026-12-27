@@ -3,7 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int g_effect_init_flag __attribute__((sda));
+extern int g_random_vector_frame __attribute__((sda));
 
 /* Sets the starting values (colors, sizes, timers and position) of an effect moby when it is created. */
 void effect_init_moby_state(Moby *object) {
@@ -32,5 +32,5 @@ void effect_init_moby_state(Moby *object) {
     state->handle = -1;
     state->burst_count = state->burst_count << 3;
     state->origin[2] = state->origin[2] + 1.1f;
-    g_effect_init_flag = 0;
+    g_random_vector_frame = 0;
 }

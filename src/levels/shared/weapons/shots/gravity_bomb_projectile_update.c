@@ -1,5 +1,6 @@
 /* gravity_bomb_projectile_update in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/gravity_bomb.h"
@@ -29,7 +30,7 @@ extern float g_gravity_bomb_query_response __attribute__((sda));
 extern float g_gravity_bomb_query_friction __attribute__((sda));
 /* Retail forms the normal address from the same result base plus 32 bytes.
    Keep the overall extent unknown while retaining both complete vector views. */
-extern unsigned char g_hero_l00_position[] __attribute__((nosda));
+extern CollisionHit g_collision_hit_l00 __attribute__((nosda));
 
 /* Full transient query workspace. The exclusion list and vector members have
    the storage and natural alignment observed in the retail stack layout. */
@@ -93,19 +94,19 @@ void gravity_bomb_projectile_update(Moby *object) {
                 FastVecScale(&work.normal, &work.normal, -3.0f);
                 FastVecAdd(&work.normal, &work.normal, &work.point);
                 object->state = 2;
-                qcopy(object->position, g_hero_l00_position);
-                qcopy(state->timer, g_hero_l00_position + 0x20);
+                qcopy(object->position, g_collision_hit_l00.point.i);
+                qcopy(state->timer, g_collision_hit_l00.normal.i);
                 vec_scale_to_length(state->timer, state->timer, 1.0f);
                 if (CollLine(&work.point, &work.normal, 6, work.query.hit, 0)) {
-                    qcopy(object->position, g_hero_l00_position);
-                    qcopy(state->timer, g_hero_l00_position + 0x20);
+                    qcopy(object->position, g_collision_hit_l00.point.i);
+                    qcopy(state->timer, g_collision_hit_l00.normal.i);
                     vec_scale_to_length(state->timer, state->timer, 1.0f);
                 }
             }
         }
         break;
     case 2:
-        PlayMobySound(0, 0, (char *)object);
+        PlayMobySound(0, 0, object);
         spawn = blast_spawn((VecQuad *)object->position, (VecQuad *)state->timer);
         *(int *)(spawn + 0xB8) = state->owner;
         effect_slot_free(state->effect_slot);

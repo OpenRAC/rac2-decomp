@@ -1,5 +1,6 @@
 /* DrawPathPuzzleHud_pal, the PAL copy of DrawPathPuzzleHud: the same C. */
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -51,13 +52,13 @@ extern float g_path_puzzle_label_size __attribute__((sda));
 extern float g_path_puzzle_label_scale_x __attribute__((sda));
 extern float g_path_puzzle_label_scale_y __attribute__((sda));
 extern float g_path_puzzle_label_corner_table[8] __attribute__((sda, section(".sdata")));
-extern float g_screen_l03_scale[] __attribute__((sda));
+extern float g_hud_scale_l03[] __attribute__((sda));
 extern float D_L03_001B3284_1 __attribute__((sda));
 extern Vec4f g_puzzle_node_directions[14];
 extern int g_path_puzzle_adjacency[14][6];
-extern u8 *g_menu_data_base;
-extern int g_frame_l03_counter;
-extern int g_screen_l03_mode;
+extern UiState *g_ui_l03;
+extern int g_level_frame_count_l03;
+extern int g_hud_mode_l03;
 /* Absolute views of the cell colours, the bar box and the cell box, whose first words are read
    through $gp. */
 extern int D_L03_001B0B98_1[] MACRO_ADDR;
@@ -77,7 +78,7 @@ extern int sprintf(char *, char *, ...);
 static __inline__ int hud_size(int mode, float value, float scale, float half)
 {
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
 
     if (result != 0 && mode == 1)
         scaled = 1.0f;
@@ -89,9 +90,9 @@ static __inline__ int hud_size(int mode, float value, float scale, float half)
    result: flow deletes it after allocation. */
 static __inline__ int scaled_coord(int value, float scale, float half, int active)
 {
-    int mode = g_screen_l03_mode;
+    int mode = g_hud_mode_l03;
     float scaled = (float)value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
 
     if (result != 0 && mode == active)
         scaled = 1.0f;
@@ -103,9 +104,9 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
    do not change the result: flow deletes them after allocation. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_screen_l03_mode;
+    int mode = g_hud_mode_l03;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     void *copy;
 
     if (mode == active)
@@ -171,17 +172,17 @@ void DrawPathPuzzleHud_pal(Moby *moby)
             }
         }
     }
-    if (g_menu_data_base) {
+    if (g_ui_l03) {
         char *label;
         int y, entry = 0x8710;
         float half;
 
         half = 0.5f;
-        label = image_table_find(g_menu_data_base + entry, 0xCB);
-        y = label_y(label, g_path_puzzle_label_size, g_screen_l03_scale[0], half, 1);
+        label = image_table_find((unsigned char *)((u8 *)g_ui_l03 + entry), 0xCB);
+        y = label_y(label, g_path_puzzle_label_size, g_hud_scale_l03[0], half, 1);
         gfx_draw_scaled_object_two_axes(label, 0x60442D00, g_path_puzzle_label_draw_x, (float)y, g_path_puzzle_label_scale_x, g_path_puzzle_label_scale_y, 0.0f);
-        label = image_table_find(g_menu_data_base + entry, 0xCC);
-        y = label_y(label, g_path_puzzle_label_size, g_screen_l03_scale[0], half, 1);
+        label = image_table_find((unsigned char *)((u8 *)g_ui_l03 + entry), 0xCC);
+        y = label_y(label, g_path_puzzle_label_size, g_hud_scale_l03[0], half, 1);
         gfx_draw_scaled_object_two_axes(label, 0x55F0C070, g_path_puzzle_label_draw_x, (float)y, g_path_puzzle_label_scale_x, g_path_puzzle_label_scale_y, 0.0f);
     }
     half = 0.5f;
@@ -190,14 +191,14 @@ void DrawPathPuzzleHud_pal(Moby *moby)
         int pulse;
 
         pulse = FastTweenColor(0x80F0C070, 0x40F0C070,
-                          FastSin(IntToFloat(g_frame_l03_counter % 50) * 0.12483149f
+                          FastSin(IntToFloat(g_level_frame_count_l03 % 50) * 0.12483149f
                                         - PI) * half + half);
         numerator = IntToFloat(puzzle->amount);
         denominator = IntToFloat(g_path_puzzle_timer_max);
         left = g_path_puzzle_label_left + 2;
         x = FloatToInt((float)(D_L03_001B0BA8_1[1] - D_L03_001B0BA8_1[3] - 4) * numerator / denominator
                           + (float)(D_L03_001B0BA8_1[3] - 2));
-        screen_scale = g_screen_l03_scale[0];
+        screen_scale = g_hud_scale_l03[0];
         top = scaled_coord(x, screen_scale, half, 1);
         right = D_L03_001B0BA8_1[2] - 2;
         bottom = scaled_coord(D_L03_001B0BA8_1[3] - 2, screen_scale, half, 1);
@@ -219,13 +220,13 @@ void DrawPathPuzzleHud_pal(Moby *moby)
             scale = D_L03_001B3284_1;
             if (i >= puzzle->count) {
                 bottom = scaled_coord(end, scale, half, 1);
-                top = hud_size(g_screen_l03_mode, fx, scale, half);
+                top = hud_size(g_hud_mode_l03, fx, scale, half);
                 AppendScreenRectPacket(g_path_puzzle_label_rect_x, bottom, D_L03_001B0BB8_1[2], top, D_L03_001B0B98_1[2], 0);
                 {
                     float screen_scale;
 
                     left = g_path_puzzle_label_rect_x + 2;
-                    screen_scale = g_screen_l03_scale[0];
+                    screen_scale = g_hud_scale_l03[0];
                     bottom = scaled_coord(end + 2, screen_scale, half, 1);
                     right = D_L03_001B0BB8_1[2] - 2;
                     top = scaled_coord(x - 2, screen_scale, half, 1);
@@ -233,7 +234,7 @@ void DrawPathPuzzleHud_pal(Moby *moby)
                 }
             } else {
                 bottom = scaled_coord(end, scale, half, 1);
-                top = hud_size(g_screen_l03_mode, fx, scale, half);
+                top = hud_size(g_hud_mode_l03, fx, scale, half);
                 AppendScreenRectPacket(g_path_puzzle_label_rect_x, bottom, D_L03_001B0BB8_1[2], top, D_L03_001B0B98_1[1], 0);
             }
         }
@@ -251,11 +252,11 @@ void DrawPathPuzzleHud_pal(Moby *moby)
             sprintf(text, g_str_path_puzzle_label_format, GetLocalizedString(ids.x[i]));
             x = FloatToInt(g_path_puzzle_label_corner_table[i * 2]);
             offset = (float)offs.x[i];
-            scaled_y = g_path_puzzle_label_scale_table[i * 2] * g_screen_l03_scale[0] + 0.5f;
-            if (g_screen_l03_mode == 1)
+            scaled_y = g_path_puzzle_label_scale_table[i * 2] * g_hud_scale_l03[0] + 0.5f;
+            if (g_hud_mode_l03 == 1)
                 y = (int)(scaled_y + offset);
             else
-                y = (int)scaled_y;
+                y = scaled_y;
             y = FloatToInt((float)y);
             text_draw_centered_medium(x, y, 0x80808080, text, 128);
         }

@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
 
-extern unsigned char g_spark_origin_quad[];
+extern CollisionHit g_collision_hit_l04;
 typedef struct {
     float point[4];
     char gap[0x10];
@@ -22,7 +23,7 @@ void projectile_steer_around_walls_pal(char *object, float *heading, float *pitc
     FastVecScale(probe, vector, 17.0f);
     FastVecAdd(probe, probe, object + 0x10);
     if (CollLine(object + 0x10, probe, 0, object, 0)) {
-        hit = (CollisionSteeringHit *)g_spark_origin_quad;
+        hit = (CollisionSteeringHit *)g_collision_hit_l04.point.i;
         FastVecSub(vector, object + 0x10, hit->point);
         distance = FastVecLength(vector);
         FastVecCross(probe, vector, hit->normal);
@@ -34,7 +35,7 @@ void projectile_steer_around_walls_pal(char *object, float *heading, float *pitc
     FastVecScale(vector, object + 0xe0, -3.0f);
     FastVecAdd(probe, vector, object + 0x10);
     if (CollLine(object + 0x10, probe, 0, object, 0)) {
-        FastVecSub(vector, object + 0x10, g_spark_origin_quad);
+        FastVecSub(vector, object + 0x10, g_collision_hit_l04.point.i);
         distance = FastVecLength(vector);
         if (distance <= 1.0f) {
             if (*pitch > 0.0f) *pitch = 0.0f;

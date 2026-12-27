@@ -9,7 +9,7 @@ typedef struct Slot {
     char pad[0xA430 - 8];
 } Slot;
 
-extern Slot g_level_slot_table[];
+extern Slot g_effect_record_table_2_l00[];
 extern int g_double_buffer_index[] __attribute__((sda));
 
 /* Finds or frees one of the two slots for this entity and returns its number; tells the caller if the slot was already its own. */
@@ -19,23 +19,23 @@ int AcquireEntitySlot(Moby *entity, void (*callback)(Slot *), int *out) {
 
     for (tries = 0; tries < 2; tries++) {
         g = g_double_buffer_index[0];
-        id = g_level_slot_table[g].id;
+        id = g_effect_record_table_2_l00[g].id;
         if (id == -1 || id == entity->oclass) {
             *out = id != -1;
-            g_level_slot_table[g].id = entity->oclass;
-            g_level_slot_table[g].callback = callback;
+            g_effect_record_table_2_l00[g].id = entity->oclass;
+            g_effect_record_table_2_l00[g].callback = callback;
             g_double_buffer_index[0] = (g_double_buffer_index[0] + 1) % 2;
             return g;
         }
         g_double_buffer_index[0] = (g + 1) % 2;
     }
-    rec = &g_level_slot_table[g_double_buffer_index[0]];
+    rec = &g_effect_record_table_2_l00[g_double_buffer_index[0]];
     if (rec->callback != 0)
         rec->callback(rec);
     last = g_double_buffer_index[0];
     *out = 0;
-    g_level_slot_table[last].id = entity->oclass;
-    g_level_slot_table[last].callback = callback;
+    g_effect_record_table_2_l00[last].id = entity->oclass;
+    g_effect_record_table_2_l00[last].callback = callback;
     g_double_buffer_index[0] = (g_double_buffer_index[0] + 1) % 2;
     return last;
 }

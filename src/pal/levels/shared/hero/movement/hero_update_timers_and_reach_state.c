@@ -10,12 +10,11 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
-extern Hero g_hero_l01_state_block;
-extern int g_frame_counter_4;
-extern unsigned char *g_target_lists[];
+extern int g_level_frame_count_alt2;
+extern Moby *g_target_list_l01[];
 extern unsigned char g_sound_record_table_tail[];
-extern int g_hero_l01_control_mode_abs __asm__("D_L01_001A8F40");
-extern float g_hero_l01_reach_timer_b, g_hero_l01_reach_timer_a;
+extern int g_current_game_mode_l01;
+extern float g_black_fade_l01, g_white_fade_l01;
 extern unsigned char g_hero_reach_flag;
 extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
 
@@ -26,144 +25,144 @@ void hero_update_timers_and_reach_state_pal(void) {
     unsigned char *pos, *hero;
     float sum[4], delta[4];
     int i, count, history_index, first_index, second_index;
-    if (!g_hero_l01_state_block.tilt_disabled) hero_ease_lean_to_upright_pal();
+    if (!g_hero.tilt_disabled) hero_ease_lean_to_upright_pal();
     {
-        int state = g_hero_l01_state_block.state_timer+1;
-        int control = g_hero_l01_state_block.control_mode_timer+1;
-        int step = g_hero_l01_state_block.step_frames+1;
-        int animation = g_hero_l01_state_block.anim_seq_frames+1;
-        g_hero_l01_state_block.state_timer = state;
-        g_hero_l01_state_block.control_mode_timer = control;
-        g_hero_l01_state_block.step_frames = step;
-        g_hero_l01_state_block.anim_seq_frames = animation;
+        int state = g_hero.state_timer+1;
+        int control = g_hero.control_mode_timer+1;
+        int step = g_hero.step_frames+1;
+        int animation = g_hero.anim_seq_frames+1;
+        g_hero.state_timer = state;
+        g_hero.control_mode_timer = control;
+        g_hero.step_frames = step;
+        g_hero.anim_seq_frames = animation;
     }
-    FastDecTimer(&g_hero_l01_state_block.move_lock_timer);
-    FastDecTimer(&g_hero_l01_state_block.invulnerable_frames);
-    FastDecTimer(&g_hero_l01_state_block.item_select_unlock_timer);
-    FastDecTimer(&g_hero_l01_state_block.long_jump_lockout);
-    FastDecTimer(&g_hero_l01_state_block.jump_lockout_timer);
-    FastDecTimer(&g_hero_l01_state_block.dive_lockout);
-    fast_dec_word_timer(&g_hero_l01_state_block.wall_jump_window);
-    FastDecTimer(&g_hero_l01_state_block.ledge_ahead_timer);
-    FastDecTimer(&g_hero_l01_state_block.ledge_probe_cooldown);
-    FastDecTimer(&g_hero_l01_state_block.rail_grab_lockout);
-    FastDecTimer(&g_hero_l01_state_block.rail_catch_grace);
-    FastDecTimer(&g_hero_l01_state_block.rail_grab_cooldown);
-    FastDecTimer(&g_hero_l01_state_block.grapple_lockout_timer);
-    FastDecTimer(&g_hero_l01_state_block.collision_off_frames);
-    FastDecTimer(&g_hero_l01_state_block.item_release_timer);
-    FastDecTimer(&g_hero_l01_state_block.jump_buffer_lockout);
-    FastDecTimer(&g_hero_l01_state_block.fidget_cooldown);
-    FastDecTimer(&g_hero_l01_state_block.slide_timer);
-    FastDecTimer(&g_hero_l01_state_block.hurt_glow_timer);
-    FastDecTimer(&g_hero_l01_state_block.wall_push_timer);
-    FastDecTimer(&g_hero_l01_state_block.carried_timer);
-    FastDecTimer(&g_hero_l01_state_block.jump_lock_timer);
-    FastDecTimer(&g_hero_l01_state_block.condition_anim_timer);
-    FastDecTimer(&g_hero_l01_state_block.path_push_timer);
-    FastDecTimer(&g_hero_l01_state_block.item_hold_up_timer);
-    FastDecTimer(&g_hero_l01_state_block.ground_tilt_timer);
-    FastDecTimer(&g_hero_l01_state_block.levitator_timer);
-    FastDecTimer(&g_hero_l01_state_block.ledge_camera_timer);
-    FastDecTimer(&g_hero_l01_state_block.glow_quads_timer);
-    FastDecTimer(&g_hero_l01_state_block.grab_lockout);
-    FastDecTimer(&g_hero_l01_state_block.triangles_off_timer);
-    FastDecTimer(&g_hero_l01_state_block.gadget_hold_timer);
-    FastDecTimer(&g_hero_l01_state_block.charge_hit_timer);
-    FastDecTimer(&g_hero_l01_state_block.grapple_pull_timer);
+    FastDecTimer(&g_hero.move_lock_timer);
+    FastDecTimer(&g_hero.invulnerable_frames);
+    FastDecTimer(&g_hero.item_select_unlock_timer);
+    FastDecTimer(&g_hero.long_jump_lockout);
+    FastDecTimer(&g_hero.jump_lockout_timer);
+    FastDecTimer(&g_hero.dive_lockout);
+    fast_dec_word_timer(&g_hero.wall_jump_window);
+    FastDecTimer(&g_hero.ledge_ahead_timer);
+    FastDecTimer(&g_hero.ledge_probe_cooldown);
+    FastDecTimer(&g_hero.rail_grab_lockout);
+    FastDecTimer(&g_hero.rail_catch_grace);
+    FastDecTimer(&g_hero.rail_grab_cooldown);
+    FastDecTimer(&g_hero.grapple_lockout_timer);
+    FastDecTimer(&g_hero.collision_off_frames);
+    FastDecTimer(&g_hero.item_release_timer);
+    FastDecTimer(&g_hero.jump_buffer_lockout);
+    FastDecTimer(&g_hero.fidget_cooldown);
+    FastDecTimer(&g_hero.slide_timer);
+    FastDecTimer(&g_hero.hurt_glow_timer);
+    FastDecTimer(&g_hero.wall_push_timer);
+    FastDecTimer(&g_hero.carried_timer);
+    FastDecTimer(&g_hero.jump_lock_timer);
+    FastDecTimer(&g_hero.condition_anim_timer);
+    FastDecTimer(&g_hero.path_push_timer);
+    FastDecTimer(&g_hero.item_hold_up_timer);
+    FastDecTimer(&g_hero.ground_tilt_timer);
+    FastDecTimer(&g_hero.levitator_timer);
+    FastDecTimer(&g_hero.ledge_camera_timer);
+    FastDecTimer(&g_hero.glow_quads_timer);
+    FastDecTimer(&g_hero.grab_lockout);
+    FastDecTimer(&g_hero.triangles_off_timer);
+    FastDecTimer(&g_hero.gadget_hold_timer);
+    FastDecTimer(&g_hero.charge_hit_timer);
+    FastDecTimer(&g_hero.grapple_pull_timer);
 
-    if (!(g_pad_state.held&PAD_L1)) g_hero_l01_state_block.unk_20C = 0;
-    if (g_hero_l01_state_block.glow_quads_timer) hero_queue_glow_draw_routine();
-    if (g_hero_l01_state_block.item_anim_active) g_hero_l01_state_block.item_anim_frames++;
-    else g_hero_l01_state_block.item_anim_frames = 0;
+    if (!(g_pad_state.held&PAD_L1)) g_hero.unk_20C = 0;
+    if (g_hero.glow_quads_timer) hero_queue_glow_draw_routine();
+    if (g_hero.item_anim_active) g_hero.item_anim_frames++;
+    else g_hero.item_anim_frames = 0;
     if (g_pad_state.no_direction) {
-        g_hero_l01_state_block.stick_held_frames = 0;
-        g_hero_l01_state_block.stick_idle_frames++;
+        g_hero.stick_held_frames = 0;
+        g_hero.stick_idle_frames++;
     }
     else {
-        g_hero_l01_state_block.stick_idle_frames = 0;
-        g_hero_l01_state_block.stick_held_frames++;
+        g_hero.stick_idle_frames = 0;
+        g_hero.stick_held_frames++;
     }
-    if (g_hero_l01_state_block.gravity_mode && !g_hero_l01_state_block.state.control_mode && g_hero_l01_state_block.grounded_frames && g_hero_l01_state_block.motion.full_speed<0.002f && g_hero_l01_state_block.motion.platform_speed<0.002f) qcopy(&g_hero_l01_state_block.motion, g_hero_l01_state_block.saved_pos);
-    if (g_hero_l01_state_block.locked_on) g_hero_l01_state_block.not_locked_on_frames = 0;
-    else g_hero_l01_state_block.not_locked_on_frames++;
-    if (!g_hero_l01_control_mode_abs) {
-        if (g_hero_l01_reach_timer_b>0) g_hero_l01_state_block.black_fade_frames++;
-        else g_hero_l01_state_block.black_fade_frames = 0;
-        if (g_hero_l01_state_block.black_fade_frames>100) {
-            g_hero_l01_reach_timer_b = 0;
-            g_hero_l01_state_block.black_fade_frames = 0;
+    if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.002f && g_hero.motion.platform_speed<0.002f) qcopy((HeroMotion *)g_hero.motion.pos, g_hero.saved_pos);
+    if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
+    else g_hero.not_locked_on_frames++;
+    if (!g_current_game_mode_l01) {
+        if (g_black_fade_l01>0) g_hero.black_fade_frames++;
+        else g_hero.black_fade_frames = 0;
+        if (g_hero.black_fade_frames>100) {
+            g_black_fade_l01 = 0;
+            g_hero.black_fade_frames = 0;
         }
-        if (g_hero_l01_reach_timer_a>0) g_hero_l01_state_block.white_fade_frames++;
-        else g_hero_l01_state_block.white_fade_frames = 0;
-        if (g_hero_l01_state_block.white_fade_frames>100) {
-            g_hero_l01_state_block.white_fade_frames = 0;
-            g_hero_l01_reach_timer_a = 0;
+        if (g_white_fade_l01>0) g_hero.white_fade_frames++;
+        else g_hero.white_fade_frames = 0;
+        if (g_hero.white_fade_frames>100) {
+            g_hero.white_fade_frames = 0;
+            g_white_fade_l01 = 0;
         }
     }
-    if (g_hero_l01_state_block.charge_hit_timer) {
-        for (i = 0;(moby = g_target_lists[i]) != 0;i++) {
+    if (g_hero.charge_hit_timer) {
+        for (i = 0;(moby = g_target_list_l01[i]) != 0;i++) {
             if (moby_is_in_special_class_range(moby) || (moby && (unsigned char *)moby->pclass && moby->pclass->type == 22)) {
-                if ((g_frame_counter_4&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
-                    hero = &g_hero_l01_state_block.motion;
+                if ((g_level_frame_count_alt2&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
+                    hero = (HeroMotion *)g_hero.motion.pos;
                     pos = ((unsigned char *)moby->position);
                     if (fast_vec_dist(hero, pos)<15.37f) {
                         FastVecSub(sum, pos, hero);
                         vec_scale_to_length(sum, sum, 1.7f);
-                        moby_queue_hit(moby, (int)g_hero_l01_state_block.moby, 0x4000000, hero, sum, 1.0f);
+                        moby_queue_hit(moby, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);
                     }
                 }
             }
         }
     }
     for (i = 0;i<4;i++) fast_dec_word_timer(g_sound_record_table_tail+i*0x70);
-    g_hero_l01_state_block.current_path_dist = 9999.0f;
-    if (g_hero_l01_state_block.air_frames && cam_get_view_space_height(g_hero_l01_state_block.motion.velocity)<0) {
-        if (g_hero_l01_state_block.pos_history_count != 32) goto history_done;
+    g_hero.current_path_dist = 9999.0f;
+    if (g_hero.air_frames && cam_get_view_space_height(g_hero.motion.velocity)<0) {
+        if (g_hero.pos_history_count != 32) goto history_done;
         vec_clear_128(sum);
         count = 8;
         for (i = 0;i<count;) {
-            history_index = g_hero_l01_state_block.pos_history_index-i;
+            history_index = g_hero.pos_history_index-i;
             first_index = (history_index+31)%32;
             second_index = (history_index+30)%32;
-            FastVecSub(delta, ((unsigned char *)&g_hero_l01_state_block)+0x1D90+first_index*16, ((unsigned char *)&g_hero_l01_state_block)+0x1D90+second_index*16);
+            FastVecSub(delta, (unsigned char *)g_hero.pos_history[first_index], (unsigned char *)g_hero.pos_history[second_index]);
             i++;
             FastVecAdd(sum, sum, delta);
         }
         FastVecScale(sum, sum, 1.0f/(float)count);
         if (FastVecLength(sum)<PAL_SPEED(PER_SEC(1))) {
-            g_hero_l01_state_block.still_frames++;
+            g_hero.still_frames++;
             goto history_done;
         }
     }
-    g_hero_l01_state_block.still_frames = 0;
+    g_hero.still_frames = 0;
 history_done:
     hero_update_landing_slide_pal();
     {
-        unsigned char *body_center = g_hero_l01_state_block.motion.body_center;
+        unsigned char *body_center = g_hero.motion.body_center;
         hero_build_relative_point(body_center, 1, 0, 0, 0.7f);
-        if (!(g_frame_counter_4&3)) {
+        if (!(g_level_frame_count_alt2&3)) {
             if (g_hero_reach_flag) {
-                g_hero_l01_state_block.reach_distance = 14;
-                g_hero_l01_state_block.reach_height = 4.5f;
+                g_hero.reach_distance = 14;
+                g_hero.reach_height = 4.5f;
             }
             else {
-                g_hero_l01_state_block.reach_distance = 4.25f;
-                g_hero_l01_state_block.reach_height = 2.25f;
+                g_hero.reach_distance = 4.25f;
+                g_hero.reach_height = 2.25f;
             }
         }
     }
-    if (g_hero_l01_state_block.ground_distance<4) {
-        qcopy(g_hero_l01_state_block.motion.near_ground_point, g_hero_l01_state_block.ground_point);
-        hero_apply_mode_transform_reversed(g_hero_l01_state_block.motion.near_ground_point, g_hero_l01_state_block.motion.near_ground_point, 0.5f);
+    if (g_hero.ground_distance<4) {
+        qcopy(g_hero.motion.near_ground_point, g_hero.ground_point);
+        hero_apply_mode_transform_reversed(g_hero.motion.near_ground_point, g_hero.motion.near_ground_point, 0.5f);
     }
-    else qcopy(g_hero_l01_state_block.motion.near_ground_point, g_hero_l01_state_block.motion.body_center);
+    else qcopy(g_hero.motion.near_ground_point, g_hero.motion.body_center);
     {
-        Moby *held_moby = g_hero_l01_state_block.lock_moby;
+        Moby *held_moby = g_hero.lock_moby;
         if (held_moby) {
-            if (!(held_moby->flags&0x1000) || held_moby == g_hero_l01_state_block.ground_moby) g_hero_l01_state_block.lock_moby = 0;
-            if (g_hero_l01_state_block.lock_moby && g_hero_l01_state_block.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero_l01_state_block.lock_moby = 0;
+            if (!(held_moby->flags&0x1000) || held_moby == g_hero.ground_moby) g_hero.lock_moby = 0;
+            if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }
-    if (g_hero_l01_state_block.motion.pos[2]<1) hero_record_play_counters_pal();
+    if (g_hero.motion.pos[2]<1) hero_record_play_counters_pal();
 }

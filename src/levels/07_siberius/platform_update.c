@@ -10,7 +10,7 @@ extern float g_platform_scale_factor __attribute__((sda));
 extern float g_platform_motion_param __attribute__((sda));
 extern float g_platform_height_tolerance __attribute__((sda));
 extern float g_platform_motion_param_b __attribute__((sda));
-extern int g_frame_l07_counter __attribute__((sda));
+extern int g_level_frame_count_l07 __attribute__((sda));
 extern int g_platform_wave_param_a __attribute__((sda));
 extern int g_platform_wave_param_b;
 extern void pushable_moby_update(u8 *, u8 *, float, float, float, int);
@@ -39,7 +39,7 @@ void platform_update(Moby *moby)
         break;
     }
     if (moby->in_view) {
-        phase = IntToFloat(g_frame_l07_counter % 60);
+        phase = IntToFloat(g_level_frame_count_l07 % 60);
         { float period = IntToFloat(60);
         phase *= 2 * PI;
         phase /= period; }

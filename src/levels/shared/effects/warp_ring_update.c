@@ -21,8 +21,8 @@ typedef struct {
 } RingState_L13;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
-extern int g_warp_ring_state;
-extern ObjectTableBase *g_object_table_base;
+extern int g_notice_owner_l13;
+extern ObjectTableBase *g_moby_pool_start_l13;
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
 extern void warp_ring_show_help(ObjectTableBase *);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
@@ -53,7 +53,7 @@ void warp_ring_update(ObjectTableBase *object)
         warp_ring_show_help(object);
         if (!(g_pad_state.pressed & PAD_TRIANGLE))
             return;
-        if (g_warp_ring_state == 11) {
+        if (g_notice_owner_l13 == 11) {
             PlayMobySound(0, 0, object);
             object->mode = 2;
             state->i28 = 0;
@@ -74,9 +74,9 @@ void warp_ring_update(ObjectTableBase *object)
     case 3:
         if (state->timer == 0.0f) {
             if (state->busy == 0 && state->locked == 0) {
-                destination = &g_object_table_base[state->primary];
+                destination = &g_moby_pool_start_l13[state->primary];
                 if (state->secondary != -1 && (g_moby_group_flags[state->flagB + g_current_map_index * 16] & 0x80))
-                    destination = &g_object_table_base[state->secondary];
+                    destination = &g_moby_pool_start_l13[state->secondary];
                 target_state = destination->state;
                 qcopy(position, destination->position);
                 position[2] += 0.2f;

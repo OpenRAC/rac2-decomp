@@ -23,7 +23,7 @@ extern void part_spawn_dark_smoke_radius_pal(u8 *,s32,f32);
 extern char *moby_spawn_large_explosion_pal(void *,s32,f32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
 extern void hrugis_launch_child_on_curve_pal(u8 *);
 extern void *energy_strip_create_pal(void *,void *,s32,s32,u32,u32,f32,s32,s32,f32,f32,f32);
-extern u8 *g_moby_pool_base MACRO_ADDR;
+extern Moby *g_moby_pool_start_l10 MACRO_ADDR;
 extern f32 g_boss_time_limit __attribute__((sda));
 extern s32 g_boss_flag_a __attribute__((sda));
 extern s32 g_boss_flag_b __attribute__((sda));
@@ -43,7 +43,8 @@ void hrugis_boss_update_pal(Moby *obj) {
     u8 *child;
     s32 hit, i;
     f32 distance, t;
-    u8 *childpos, *bank;
+    u8 *childpos;
+    Moby *bank;
 
     up.q = 0;
     up.f[2] = 1.0f;
@@ -73,8 +74,8 @@ void hrugis_boss_update_pal(Moby *obj) {
         info = moby_get_motion_data(obj);
         if (vars->unk_2B0 != -1) {
             info->wants_side_offset = 1;
-            bank = g_moby_pool_base;
-            *(u8 **)(&info->target) = bank + (vars->unk_2B0 << 8);
+            bank = g_moby_pool_start_l10;
+            *(u8 **)(&info->target) = (unsigned char *)&bank->bsphere[vars->unk_2B0 * 64];
         }
         hrugis_update_sway_speed_pal(obj);
         obj->rot[2] = FastAddRotations(obj->rot[2], vars->unk_2CC);
@@ -92,8 +93,8 @@ void hrugis_boss_update_pal(Moby *obj) {
             part_spawn_dark_smoke_radius_pal(obj, 0, math_random_float_range(1.8f, 2.8f));
         if (!hit)
             break;
-        moby_spawn_large_explosion_pal(((u8 *)vars->list_2C0) + 0x10, 0, 1.0f, 50, 30, 30, 30, 40, 1, 1, 1, 0);
-        moby_spawn_large_explosion_pal(((u8 *)vars->list_2C4) + 0x10, 0, 1.0f, 50, 30, 30, 30, 40, 1, 1, 0, 0);
+        moby_spawn_large_explosion_pal((vars->list_2C0) + 0x10, 0, 1.0f, 50, 30, 30, 30, 40, 1, 1, 1, 0);
+        moby_spawn_large_explosion_pal((vars->list_2C4) + 0x10, 0, 1.0f, 50, 30, 30, 30, 40, 1, 1, 0, 0);
         moby_detach_manipulator(vars->list_2C0, &vars->part_2F0);
         moby_detach_manipulator(vars->list_2C0, &vars->part_330);
         moby_detach_manipulator(vars->list_2C4, &vars->part_370);
@@ -102,10 +103,10 @@ void hrugis_boss_update_pal(Moby *obj) {
         ((u8 *)vars)[0x331] = 0;
         ((u8 *)vars)[0x371] = 0;
         ((u8 *)vars)[0x3B1] = 0;
-        child = *(u8 **)(*(u8 **)(((u8 *)vars->list_2C0) + 0x68) + 0x18);
+        child = *(u8 **)(*(u8 **)((vars->list_2C0) + 0x68) + 0x18);
         if (child)
             DeleteMoby(child);
-        child = *(u8 **)(*(u8 **)(((u8 *)vars->list_2C4) + 0x68) + 0x18);
+        child = *(u8 **)(*(u8 **)((vars->list_2C4) + 0x68) + 0x18);
         if (child)
             DeleteMoby(child);
         DeleteMoby(vars->list_2C0);
@@ -134,19 +135,19 @@ void hrugis_boss_update_pal(Moby *obj) {
                 vars->unk_2D4 = PI;
                 vars->unk_2E0 += t;
             }
-            childpos = ((u8 *)vars->childpos) + 0x10;
+            childpos = (vars->childpos) + 0x10;
             qcopy(&oldpos, childpos);
             t = (FastCos(vars->unk_2D4 - PI) + 1.0f) * 0.5f;
             math_l00_interpolate_cubic_vector(childpos, vars->segment_start, vars->segment_end, vars->previous, vars->point, t);
-            FastVecSub(&delta, ((u8 *)vars->childpos) + 0x10, &oldpos);
+            FastVecSub(&delta, (vars->childpos) + 0x10, &oldpos);
             if (FastVecLength(&delta) >= 0.0001f) {
-                vec_scale_to_length(((u8 *)vars->childpos) + 0xC0, &delta, 1.0f);
-                ((Vec4 *)(((u8 *)vars->childpos) + 0xC0))->i[3] = 0;
-                FastVecCross(((u8 *)vars->childpos) + 0xD0, ((u8 *)vars->childpos) + 0xC0, &up);
-                ((Vec4 *)(((u8 *)vars->childpos) + 0xD0))->i[3] = 0;
-                vec_scale_to_length(((u8 *)vars->childpos) + 0xD0, ((u8 *)vars->childpos) + 0xD0, 1.0f);
-                FastVecCross(((u8 *)vars->childpos) + 0xE0, ((u8 *)vars->childpos) + 0xD0, ((u8 *)vars->childpos) + 0xC0);
-                ((Vec4 *)(((u8 *)vars->childpos) + 0xE0))->i[3] = 0;
+                vec_scale_to_length((vars->childpos) + 0xC0, &delta, 1.0f);
+                ((Vec4 *)((vars->childpos) + 0xC0))->i[3] = 0;
+                FastVecCross((vars->childpos) + 0xD0, (vars->childpos) + 0xC0, &up);
+                ((Vec4 *)((vars->childpos) + 0xD0))->i[3] = 0;
+                vec_scale_to_length((vars->childpos) + 0xD0, (vars->childpos) + 0xD0, 1.0f);
+                FastVecCross((vars->childpos) + 0xE0, (vars->childpos) + 0xD0, (vars->childpos) + 0xC0);
+                ((Vec4 *)((vars->childpos) + 0xE0))->i[3] = 0;
             } else {
                 moby_transform_joint_to_world(vars->childpos, 0, &a);
                 moby_transform_joint_to_world(vars->childpos, 1, &b);

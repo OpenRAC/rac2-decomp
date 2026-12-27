@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/flash.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -13,7 +14,7 @@ extern char g_hit_flash_piece_table_a[8] SDATA(D_L00_001B1360);
 void hit_l00_flash_update(Moby *object) {
     float minimum[4],maximum[4],size[4];
     FlashVars *state=object->pvars;
-    Moby *hit;
+    Impact *hit;
     switch(object->state) {
     case 0: moby_set_state(object,1,-1);break;
     case 1:
@@ -21,8 +22,8 @@ void hit_l00_flash_update(Moby *object) {
         if(hit && !state->unbreakable) {
             *(VecQuad *)size=0;
             size[0]=3.5f;size[1]=3.5f;
-            hit->position[2]=1.0f;
-            FastVecScale(minimum,hit->position,math_random_float_range(4.0f,8.0f));
+            hit->push[2]=1.0f;
+            FastVecScale(minimum,hit->push,math_random_float_range(4.0f,8.0f));
             qcopy(maximum,minimum);
             FastVecSub(minimum,minimum,size);
             FastVecAdd(maximum,maximum,size);

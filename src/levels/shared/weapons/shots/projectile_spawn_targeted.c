@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -11,8 +13,6 @@
 #include "game/particles.h"
 
 /* Spawns moby 0x5DA as a projectile fired by owner, aimed at target when there is one. */
-
-typedef Moby SpawnObject;
 
 typedef struct {
     float position[3];
@@ -27,19 +27,14 @@ typedef struct {
 } SpawnData;
 
 
-typedef struct {
-    unsigned char pad[0xB], kind;
-    unsigned char gap[0x12];
-    unsigned short flags;
-} TargetState;
-
-
 extern void moby_transform_offset_to_world(void *, void *);
 
 extern int g_projectile_slot_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index NOT_SDA;
-extern int g_hero_locked_flag[] __attribute__((sda));
-extern char g_hero_l00_position[], g_projectile_offset_points[], g_homing_moby_index_list[] __attribute__((sda));
+extern int g_spherical_world_l00[] __attribute__((sda));
+extern CollisionHit g_collision_hit_l00;
+extern char g_projectile_offset_points[];
+extern char g_homing_moby_index_list[] __attribute__((sda));
 
 /* Spawns moby 0x5DA as a projectile fired by `owner` from `pos`. It heads for a point
    `aim_height` times the target's up vector above `target`, or along the hero's forward
@@ -73,7 +68,7 @@ Moby *projectile_spawn_targeted(Moby *owner, char *pos, Moby *target, char *arg,
             g_projectile_slot_index = (index + 1) % 8;
         }
 
-        speed = (&g_weapon_l00_table[g_targeted_weapon_index])->shot_speed * (1.0f / 60.0f);
+        speed = (&g_weapon_table_l00[g_targeted_weapon_index])->shot_speed * (1.0f / 60.0f);
         qcopy(projectile->position, pos);
 
         if (target) {
@@ -122,7 +117,7 @@ Moby *projectile_spawn_targeted(Moby *owner, char *pos, Moby *target, char *arg,
         qcopy(data->basis, basis);
         qcopy(data->argument, arg);
 
-        if (g_hero_locked_flag[0]) {
+        if (g_spherical_world_l00[0]) {
             float projection;
             gravity_get_up_direction(projectile->position, w, 1);
             projection = FastVecDot(w, data->basis);
@@ -131,10 +126,10 @@ Moby *projectile_spawn_targeted(Moby *owner, char *pos, Moby *target, char *arg,
         }
 
         if (target) {
-            TargetState *target_vars = moby_get_target_info(target);
+            TargetInfo *target_vars = moby_get_target_info(target);
             if (target_vars) {
-                target_vars->flags |= 0x80;
-                if (target_vars->kind)
+                *(unsigned short *)&target_vars->unk_1E |= 0x80;
+                if (target_vars->unk_0B[0])
                     data->enabled = 0;
             }
         }
@@ -155,7 +150,7 @@ Moby *projectile_spawn_targeted(Moby *owner, char *pos, Moby *target, char *arg,
 
         if (CollLine(w, pos, 0, g_hero.moby, 0)) {
             projectile->command = on;
-            qcopy(projectile->position, g_hero_l00_position);
+            qcopy(projectile->position, g_collision_hit_l00.point.i);
         }
 
         moby_transform_offset_to_world(projectile, g_projectile_offset_points + (data->material << 6));

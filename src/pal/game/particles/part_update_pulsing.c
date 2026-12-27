@@ -40,7 +40,7 @@ void part_update_pulsing_pal(OBJ *o)
             p[1] = f + y * PAL_SPEED(0.013f);
         }
         o->f12 = o->f12 + 9828.0f;
-        o->w04 = (o->w04 & 0xFFFFFFu) |
+        o->w04 = (o->w04 & 0xFFFFFF) |
                  (F3c007b59_FUN_00283CF0(p[1] * 255.0f) << 24);
         p[2] = p[2] + PAL_SPEED(0.012f);
         if (p[2] > 1.0f)

@@ -10,7 +10,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern char *g_path_l17_table[];
+extern char *g_paths_l17[];
 extern float g_platform_move_speed __attribute__((sda));
 extern float g_platform_deceleration __attribute__((sda));
 extern float g_platform_stop_angle_rate __attribute__((sda));
@@ -26,7 +26,7 @@ int ride_platform_move_along_path_pal(Moby *object,int path_index,int *sound)
 {
     Vec4 target,delta;
     RidePlatformVars *state=object->pvars;
-    char **path=&g_path_l17_table[path_index];
+    char **path=&g_paths_l17[path_index];
     int complete=0;
     float speed_squared,deceleration,distance,pitch;
     qcopy(&target,*path+16+state->path_point*16);
@@ -67,7 +67,7 @@ int platform_move_along_path_with_sound_pal(Moby *object,int path_index,int *sou
 {
     Vec4 target,delta;
     RidePlatformVars *state=object->pvars;
-    char **path=&g_path_l17_table[path_index];
+    char **path=&g_paths_l17[path_index];
     int complete=0;
     float speed_squared,deceleration,distance,pitch;
     qcopy(&target,*path+16+state->path_point*16);

@@ -27,11 +27,11 @@ typedef struct {
     char pad24[12];
 } HitInfo;
 extern unsigned char g_hit_scale_weapon_index __attribute__((nosda));
-extern CollisionHit g_collision_result;
-extern struct { Vec4 position; Vec4 unk; Vec4 normal; } g_hero_l00_position;
-extern Vec4 g_hero_l00_velocity;
+extern CollisionHit g_collision_hit_l00;
+extern struct { Vec4 position; Vec4 unk; Vec4 normal; } g_coll_hit_position_l00;
+extern Vec4 g_coll_hit_normal_l00;
 extern float g_direction_step_scale __attribute__((sda));
-extern float g_default_vector;
+extern float g_zero_vector_l00;
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
 extern int StartAttachedEffect_pal(void *, int, int);
 extern void EmitRingAndDirectionalParticles_pal(char *, int, void *, void *, float);
@@ -117,15 +117,15 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
         else
             collision = coll_test_point(self->position, 0, self, 0.05f) != 0;
         if (collision) {
-            Moby *obj = g_collision_result.moby;
+            Moby *obj = g_collision_hit_l00.moby;
             if (obj != 0) {
-                char *hero;
+                Moby *hero;
                 if ((*(long long *)&obj->update_dist & ((long long)0xA000 << 31)) && obj != (hero = g_hero.moby)
                     && obj->oclass != MOBY_CLASS_LAVA_GUN) {
-                    FastVecSub(a30, obj->position, hero + 0x10);
+                    FastVecSub(a30, obj->position, hero->position);
                     vec_scale_to_length(a30, a30, 1.0f);
                     vec_scale_to_length(&hit, &hit, PAL_SPEED(PER_SEC(7)));
-                    make_hit_descriptor(&hit, self, 0x910000, a30, (&g_weapon_l00_table[g_hit_scale_weapon_index])->damage);
+                    make_hit_descriptor(&hit, self, 0x910000, a30, (&g_weapon_table_l00[g_hit_scale_weapon_index])->damage);
                     {
                     VecQuad hitPosition = *(VecQuad *)a30;
                     hit.kind = 5;
@@ -133,21 +133,21 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
                     hit.pos.f[3] = 5627.925f;
                     hit.count = 1;
                     hit.flag = 1;
-                    hit.type = *(unsigned short *)(g_collision_result.moby + 0xAA);
-                    QueueMobyImpact(g_collision_result.moby, &hit);
+                    hit.type = *(unsigned short *)(g_collision_hit_l00.moby + 0xAA);
+                    QueueMobyImpact(g_collision_hit_l00.moby, &hit);
                     }
-                    StartAttachedEffect_pal(g_collision_result.moby, 0x3F, (int)self->parent);
-                    vec_copy(a40, g_collision_result.moby + 0x10);
+                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x3F, (int)self->parent);
+                    vec_copy(a40, g_collision_hit_l00.moby + 0x10);
                     a40[2] = a40[2] + 5.0f;
                     vec_copy(a30, a40);
                     a30[2] = a30[2] - 10.0f;
-                    *(VecQuad *)self->position = (VecQuad)g_collision_result.point.q;
+                    *(VecQuad *)self->position = (VecQuad)g_collision_hit_l00.point.q;
                     self->state = 2;
                     self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                    *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_result.normal.q;
+                    *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_hit_l00.normal.q;
                     vars->has_hit = 1;
                     for (i = 0; i < 3; i++) {
-                        vec_scale_to_length(spark, &g_hero_l00_velocity, math_random_float_range(PAL_SPEED(PER_SEC(10)), PAL_SPEED(PER_SEC(20))));
+                        vec_scale_to_length(spark, &g_coll_hit_normal_l00, math_random_float_range(PAL_SPEED(PER_SEC(10)), PAL_SPEED(PER_SEC(20))));
                         spark[0] += math_random_float_range(-0.15f, 0.15f);
                         spark[1] += math_random_float_range(-0.15f, 0.15f);
                         spark[2] += math_random_float_range(-0.15f, 0.15f);
@@ -155,12 +155,12 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
                         part_spawn_white_flash_pal(self->position, spark, 0, -1.0f);
                     }
                 } else {
-                    *(VecQuad *)self->position = (VecQuad)g_hero_l00_position.position.q;
+                    *(VecQuad *)self->position = (VecQuad)g_coll_hit_position_l00.position.q;
                     self->state = 2;
                     self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                    *(VecQuad *)vars->hit_normal = (VecQuad)g_hero_l00_position.normal.q;
+                    *(VecQuad *)vars->hit_normal = (VecQuad)g_coll_hit_position_l00.normal.q;
                     for (i = 0; i < 6; i++) {
-                        vec_scale_to_length(a30, &g_hero_l00_velocity, math_random_float_range(PAL_SPEED(PER_SEC(10)), PAL_SPEED(PER_SEC(20))));
+                        vec_scale_to_length(a30, &g_coll_hit_normal_l00, math_random_float_range(PAL_SPEED(PER_SEC(10)), PAL_SPEED(PER_SEC(20))));
                         a30[0] += math_random_float_range(-0.15f, 0.15f);
                         a30[1] += math_random_float_range(-0.15f, 0.15f);
                         a30[2] += math_random_float_range(-0.15f, 0.15f);
@@ -169,12 +169,12 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
                     }
                 }
             } else {
-                *(VecQuad *)self->position = (VecQuad)g_collision_result.point.q;
+                *(VecQuad *)self->position = (VecQuad)g_collision_hit_l00.point.q;
                 self->state = 2;
                 self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_result.normal.q;
+                *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_hit_l00.normal.q;
                 for (i = 0; i < 6; i++) {
-                    vec_scale_to_length(a30, &g_hero_l00_velocity, math_random_float_range(PAL_SPEED(PER_SEC(10)), PAL_SPEED(PER_SEC(20))));
+                    vec_scale_to_length(a30, &g_coll_hit_normal_l00, math_random_float_range(PAL_SPEED(PER_SEC(10)), PAL_SPEED(PER_SEC(20))));
                     a30[0] += math_random_float_range(-0.15f, 0.15f);
                     a30[1] += math_random_float_range(-0.15f, 0.15f);
                     a30[2] += math_random_float_range(-0.15f, 0.15f);
@@ -183,7 +183,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
                 }
             }
             vars->timer = 12;
-            EmitRingAndDirectionalParticles_pal(self, 12, self->position, &g_hero_l00_velocity, PER_SEC(6));
+            EmitRingAndDirectionalParticles_pal(self, 12, self->position, &g_coll_hit_normal_l00, PER_SEC(6));
         }
         }
         }
@@ -222,7 +222,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
     if (self->state == 1) {
         for (i = 0; i < 4; i++) {
             int n = math_random_int_below(5);
-            p = part_spawn_spinning_spark_pal(self->position, 0.2f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 210000.0f, 0x7F204080, 1);
+            p = part_spawn_spinning_spark_pal(self->position, 0.2f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 210000.0f, 0x7F204080, 1);
             if (p) {
                 u8 *t = p + 0x20;
                 *(unsigned short *)(p + 0xA) = 4;
@@ -234,7 +234,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
         }
         for (i = 0; i < 3; i++) {
             int n = math_random_int_below(3);
-            p = part_spawn_spinning_spark_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 157500.0f, 0x7F4080FF, 1);
+            p = part_spawn_spinning_spark_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 157500.0f, 0x7F4080FF, 1);
             if (p) {
                 u8 *t = p + 0x20;
                 *(unsigned short *)(p + 0xA) = 2;
@@ -246,7 +246,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
         }
         for (i = 0; i < 2; i++) {
             int n = math_random_int_below(3);
-            p = part_spawn_spinning_spark_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 105000.0f, 0x7FFFFFFF, 1);
+            p = part_spawn_spinning_spark_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 105000.0f, 0x7FFFFFFF, 1);
             if (p) {
                 u8 *t = p + 0x20;
                 *(unsigned short *)(p + 0xA) = 2;

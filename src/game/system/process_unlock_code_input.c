@@ -14,7 +14,7 @@ extern u8 g_help_unlocked_flags[] MACRO_ADDR;
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern int g_unlock_code_entered MACRO_ADDR;
+extern int g_scene_trigger_flag MACRO_ADDR;
 
 /* Corresponds to RAC1 process_unlock_code_input. */
 /* Checks the secret button code the player enters. A full 20-press code is matched against the table and unlocks the matching extra. */
@@ -69,7 +69,7 @@ void process_unlock_code_input(void) {
                 g_item_enabled_flags[index80] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 msg_box_show_short_text_id(0x1233, -1);
-                g_unlock_code_entered = 1;
+                g_scene_trigger_flag = 1;
             }
         }
     } else {

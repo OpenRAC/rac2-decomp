@@ -18,7 +18,7 @@ void part_update_attached_spark_emitter_pal(char *p) {
   if(*(char **)(q+0xC)) {
    v[0]=*(float *)(p+0x20);v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
    FastVecScale(v,v,IntToFloat(*(short *)(q+0x18)));
-   FastVecAdd(p+16,*(char **)(q+0xC)+16,(char *)v);
+   FastVecAdd(p+16,*(char **)(q+0xC)+16,v);
   }
   return;
  }
@@ -39,9 +39,9 @@ void part_update_attached_spark_emitter_pal(char *p) {
   w[2]=w[0]; w[0]=0;
   vec_clear_128(rot);rot[1]=*(float *)(q+0x10);
   euler_to_matrix(mat,rot);transform_vector(w,w,mat);
-  FastVecAdd((char *)v,(char *)v,(char *)w);
+  FastVecAdd(v,v,w);
   matrix_mul_vec3(v,v,*(char **)(q+0xC)+192);
-  FastVecAdd(p+16,p+16,(char *)v);
+  FastVecAdd(p+16,p+16,v);
   *(float *)(q+0x10)=FastAddRotations(*(float *)(q+0x10),0.019198624f);
   *(float *)(q+0x14)=FastAddRotations(*(float *)(q+0x14),0.08726648f);
  }

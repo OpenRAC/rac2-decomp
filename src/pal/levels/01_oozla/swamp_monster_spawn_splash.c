@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 
-extern int g_oozla_intro_stage __attribute__((sda));
+extern int g_level_frame_count_l01 __attribute__((sda));
 extern char g_str_swamp_splash[];
 extern void STUB_printf(char *, int, int);
 extern float level_get_water_height_pal(void);
@@ -32,7 +32,7 @@ void swamp_monster_spawn_splash_pal(Moby *moby, int bubbles, int drops, int spla
     }
     if (timer == 0)
         STUB_printf(g_str_swamp_splash, moby->oclass, moby->uid);
-    now = g_oozla_intro_stage;
+    now = g_level_frame_count_l01;
     if (now - *timer < 11)
         return;
     height = level_get_water_height_pal();
@@ -72,5 +72,5 @@ void swamp_monster_spawn_splash_pal(Moby *moby, int bubbles, int drops, int spla
         part_spawn_water_drop_pal(position, velocity, type, lifetime);
       } while (j != 0);
     }
-    *timer = g_oozla_intro_stage;
+    *timer = g_level_frame_count_l01;
 }

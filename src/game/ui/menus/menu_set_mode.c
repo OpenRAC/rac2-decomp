@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/memcard.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -24,7 +25,6 @@ typedef struct {
 } Limits;
 
 extern Limits g_modal_state;
-extern s32 g_modal_state_word[];
 extern s32 g_current_game_mode;
 extern s32 g_menu_mode __attribute__((sda));
 
@@ -37,7 +37,7 @@ void menu_set_mode(s32 newMode, s32 modeArg)
 
     g_menu_mode = newMode;
     if (newMode == 5) {
-        g_modal_state.field80 = g_modal_state_word[0];
+        g_modal_state.field80 = g_memcard_state.save_requests;
     } else {
         g_modal_state.field80 = 0;
     }

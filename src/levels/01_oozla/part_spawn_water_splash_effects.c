@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 
-extern int g_oozla_intro_stage;
+extern int g_level_frame_count_l01;
 extern float level_get_water_height(void);
 extern float g_water_l01_height[];
 
@@ -20,7 +20,7 @@ void part_spawn_water_splash_effects(Moby *object, int bubbles, int drops, int s
     OozlaSwampBeastVars *state = object->pvars;
     void *effect;
     int i, j, type, lifetime;
-    if (g_oozla_intro_stage - state->stage_seen < 11)
+    if (g_level_frame_count_l01 - state->stage_seen < 11)
         return;
     height = level_get_water_height();
     if (splash) {
@@ -59,5 +59,5 @@ void part_spawn_water_splash_effects(Moby *object, int bubbles, int drops, int s
         part_spawn_water_drop(position, velocity, type, lifetime);
       } while (j != 0);
     }
-    state->stage_seen = g_oozla_intro_stage;
+    state->stage_seen = g_level_frame_count_l01;
 }

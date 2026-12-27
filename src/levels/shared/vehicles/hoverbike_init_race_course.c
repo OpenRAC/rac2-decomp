@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,7 +20,7 @@ extern char g_race_ruler_slots[];
 extern char g_race_course_records[];
 extern int g_race_ruler_scroll_offset;
 extern int g_current_race_index __attribute__((sda));
-extern char *g_moby_l04_pool[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l04[] __attribute__((sda));
 extern void InitRaceParticipants(void *);
 
 /* Reset the controller state, snapshot the object's position and matrix,
@@ -33,7 +34,7 @@ void hoverbike_init_race_course(Moby *obj)
     Moby *other;
     char *matrix;
     int *indices;
-    char *mobys;
+    Moby *mobys;
     int j;
 
     racer_reset_state(obj, 0);
@@ -56,7 +57,7 @@ void hoverbike_init_race_course(Moby *obj)
         *(int *)(g_race_ruler_slots + j * 8) = 0;
         *(float *)(g_race_ruler_slots + j * 8 + 4) = vals.v[j];
     }
-    indices = (int *)data->effects;
+    indices = data->effects;
 
     if (data->group_260 != -1) {
         GetFirstMobyInGroup(&moby, data->group_260, 0, 0);
@@ -80,7 +81,7 @@ void hoverbike_init_race_course(Moby *obj)
     if (data->group_25C != -1) {
         GetFirstMobyInGroup(&other, data->group_25C, 0, 0);
         if (other) do {
-            if (other->oclass == 0xA99 /* moby class 2713 */) {
+            if (other->oclass == MOBY_CLASS_ROTATING_EFFECT) {
                 *((int *)other->pvars) = 0;
                 other->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
             }
@@ -92,10 +93,10 @@ void hoverbike_init_race_course(Moby *obj)
         int record = g_current_race_index;
         int i;
 
-        mobys = g_moby_l04_pool[0];
+        mobys = g_moby_pool_start_l04[0];
         for (i = 0; i < 4; i++) {
             if (indices[i] != -1) {
-                Moby *target = mobys + (indices[i] << 8);
+                Moby *target = (char *)&mobys->bsphere[(indices[i]) * 64];
                 if (target) {
                     if (*(int *)(g_race_course_records + (record << 6)) & 4) {
                         target->collision = 0;

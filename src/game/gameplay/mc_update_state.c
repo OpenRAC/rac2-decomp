@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/player_stats.h"
+#include "structs/music.h"
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "game/text.h"
@@ -68,8 +70,7 @@ extern s32 g_memcard_checked_block[];
 extern char g_memcard_slot_buffer[];
 extern int g_save_record_layout_main[];
 extern int g_save_record_layout_slot[];
-extern s16 g_sequence_active_flag;
-extern s32 g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern s32 g_mc_chunk_size_shift;
 extern DiscTable g_disc_table;
 
@@ -238,7 +239,7 @@ void mc_update_state(void)
                     MemcardDirEntry *entry = &g_memcard_dir_entries[i];
                     char *filename = (char *)((s32)g_memcard_dir_entries + i * 64 + 32);
                     s32 slot;
-                    blocks += (entry->size + 1023U) >> 10;
+                    blocks += (entry->size + 1023) >> 10;
                     if (strcmp(filename, g_str_save_icon_normal) == 0) icon0 = 1;
                     if (strcmp(filename, g_str_save_icon_copy) == 0) icon1 = 1;
                     if (strcmp(filename, g_str_save_icon_delete) == 0) icon2 = 1;
@@ -411,7 +412,7 @@ void mc_update_state(void)
             break;
         }
         case CREATE_STEP_WAIT_FOR_DISC:
-            if (g_sequence_active_flag == 0) {
+            if (g_music_state.read_state == 0) {
                 g_memcard_state.sub = CREATE_STEP_OPEN_ICON_SYS;
             }
             g_memcard_state.busy = 0;
@@ -1001,7 +1002,7 @@ void mc_update_state(void)
     }
 
     case CARD_EMPTY_SAVE_READ:
-        if (g_sequence_active_flag == 0) {
+        if (g_music_state.read_state == 0) {
             McChunk *chunk;
             mem_compute_sized_offset(g_mc_chunk_size_shift << 11, &chunk);
             g_memcard_state.sub = 19;
@@ -1145,7 +1146,7 @@ void mc_update_state(void)
             if (save_verify_block_checksum(g_memcard_checked_block) != 0) {
                 s32 *p = g_memcard_checked_block + 2;
                 if (*p != -1) {
-                    s32 flags = g_player_stats[8];
+                    s32 flags = *(s32 *)((u8 *)&g_player_stats + 0x20);
                     do {
                         if (p[0] == 0xA) {
                             u8 *b = (u8 *)(p + 2);
@@ -1175,7 +1176,7 @@ void mc_update_state(void)
                         }
                         p = (s32 *)((u8 *)p + (((p[1] + 3) / 4) * 4 + 8));
                     } while (*p != -1);
-                    g_player_stats[8] = flags;
+                    *(s32 *)((u8 *)&g_player_stats + 0x20) = flags;
                 }
             }
             g_memcard_state.sub++;

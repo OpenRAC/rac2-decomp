@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/miniturret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -8,7 +9,7 @@
 /* Finds the object with the fixed id, marks it and gives it the caller's position. */
 void *moby_place_fixed_id_object(void *object)
 {
-    Moby *found = CreateMoby(0x3EF /* moby class 1007 */);
+    Moby *found = CreateMoby(MOBY_CLASS_CAMERA_OBJECT);
 
     if (found != 0) {
         found->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;

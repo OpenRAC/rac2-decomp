@@ -8,7 +8,7 @@
 #include "pvars/museum_info.h"
 #include "structs/pad.h"
 extern int g_current_map_index;
-extern char *g_museum_entries __attribute__((sda));
+extern Moby *g_moby_pool_start_alt2 __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void museum_info_stand_advance_state(char *);
@@ -58,7 +58,7 @@ void museum_info_stand_update_pal(Moby *object) {
         if (g_hero.ground_moby == object && g_hero.grounded_frames != 0) {
             TryClaimNotice(8, notice_id, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                Moby *entry = g_museum_entries + (state->entry << 8);
+                Moby *entry = &g_moby_pool_start_alt2[state->entry];
 
                 museum_info_stand_advance_state(entry);
                 hero_reset_position_and_direction_pal(entry->position, entry->rot, 0x6F, 1);

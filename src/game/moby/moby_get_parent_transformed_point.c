@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/math.h"
@@ -24,20 +25,20 @@ typedef struct { char pad[64]; } Matrix64;
 int moby_get_parent_transformed_point(void *unused, Moby *object, void *input, void *output)
 {
     Matrix64 targetMatrix, tempMatrix, sourceMatrix;
-    char *target = (char *)moby_get_ride((unsigned char *)object);
+    MobyRide *target = moby_get_ride((unsigned char *)object);
 
-    if (target == 0) {
+    if ((char *)target == 0) {
         vec_copy(output, input);
         return 0;
     }
     euler_to_matrix((char *)&targetMatrix, target);
-    if (*(int *)(target + 0x3C) & 2) {
-        euler_to_matrix((char *)&sourceMatrix, target + 0x20);
-        matrix_from_basis_rows((char *)&tempMatrix, (char *)&sourceMatrix);
-        matrix_mul_vec3((char *)output, (char *)input, (char *)&tempMatrix);
-        matrix_mul_vec3((char *)output, (char *)output, object->rot_rows);
+    if (target->flags & 2) {
+        euler_to_matrix((char *)&sourceMatrix, target->last_rot);
+        matrix_from_basis_rows((char *)&tempMatrix, &sourceMatrix);
+        matrix_mul_vec3(output, input, &tempMatrix);
+        matrix_mul_vec3(output, output, object->rot_rows);
     } else {
-        matrix_mul_vec3((char *)output, (char *)input, (char *)&targetMatrix);
+        matrix_mul_vec3(output, input, &targetMatrix);
     }
     return 1;
 }

@@ -2,20 +2,11 @@
 #include "game/render.h"
 
 #include "structs/moby.h"
-extern int g_beam_slot_angle_x[] MACRO_ADDR;
-extern int g_beam_slot_angle_y[] MACRO_ADDR;
-extern int g_beam_slot_angle_z[] MACRO_ADDR;
-extern int g_beam_slot_light_handle[] MACRO_ADDR;
-extern int g_beam_slot_light_handle_alt[] MACRO_ADDR;
-extern int g_beam_slot_third_value[] MACRO_ADDR;
-extern int g_beam_slot_flag[] MACRO_ADDR;
-extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern int g_beam_slot_state_2[16] MACRO_ADDR;
 extern unsigned char *g_sound_slot_ptrs[16][2];
 extern void beam_slot_clear_by_index(int);
 extern void UpdateBeamLinkStrips_pal(void *, int);
 extern void DrawBeamLinks_pal(char *);
-typedef Moby DobboMoby;
 
 /* Steps the beam-link slot table once per frame. State 0 clears all sixteen slots. State 1 walks
    them: a slot whose first moby has been destroyed is released, a slot in state 4 is handed to

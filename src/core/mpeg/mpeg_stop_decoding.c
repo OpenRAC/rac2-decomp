@@ -3,31 +3,30 @@
 #include "structs.h"
 
 
-extern void r1_func_0012C278();
 
 extern int mpeg_stop_decoding(void *);
 
-extern void r1_func_0012C278(void *);
+extern void mpeg_finish_picture(MpegDecoder *);
 
-extern void r1_func_00127378(int arg0);
+extern void mpeg_set_control_flag(int arg0);
 
 extern void mpeg_restart_hardware(MpegDecoder *arg0);
 
 extern void mpeg_set_scratchpad_buffers(void *);
 
-extern int r1_func_0011D960(void);
+extern int DIntr(void);
 
-extern void r1_func_0011D9A8(void);
+extern void EIntr(void);
 
 extern void mpeg_reset_hardware(void *arg0);
 
-extern void r1_func_0012CF98(int, int);
+extern int sceIpuSync(int, int);
 
-extern char r1_D_00153BD8[];
+extern char mpeg_error_format[];
 
-/* Unprototyped: r1_func_0011A6C8 is a varargs definition (blocked as such),
+/* Unprototyped: printf_to_deci2_console is a varargs definition (blocked as such),
    but calling one is fine -- only defining one needs stdarg.h. */
-extern void r1_func_0011A6C8();
+extern void printf_to_deci2_console();
 
 extern void mpeg_print_error(void *);
 
@@ -38,7 +37,7 @@ extern void mpeg_report_error(void *, void *);
    without a prototype, with the value the "%08x" reports. */
 extern void mpeg_format_error();
 
-extern void r1_func_00116248(void *);
+extern int sprintf(void *);
 
 /* rac1-decomp src/core/0012AC80.c: func_0012C200 */
 /* Stops the current video decoding. Returns 1 if it was running. */
@@ -48,7 +47,7 @@ int mpeg_stop_decoding(void *mpeg) {
     int result = 0;
 
     if (decoder->unk004 != 0 && decoder->unk008 != 0) {
-        r1_func_0012C278((void *)decoder);
+        mpeg_finish_picture((void *)decoder);
         wrapper->unk08 = decoder->unk118 - decoder->unk0AC;
         decoder->unk004 = 0;
         result = 1;
@@ -58,11 +57,11 @@ int mpeg_stop_decoding(void *mpeg) {
 
 /* rac1-decomp src/core/0012AC80.c: func_0012C268 */
 /* Tail call: the constant argument setup lands in the jump's delay slot,
-   so the field store precedes it. r1_func_00127378 is defined above. */
+   so the field store precedes it. mpeg_set_control_flag is defined above. */
 /* Marks the decoder as not started and restarts the picture hardware. */
 void mpeg_restart_hardware(MpegDecoder *decoder) {
     decoder->is_mpeg2 = 0;
-    r1_func_00127378(1);
+    mpeg_set_control_flag(1);
 }
 
 extern char g_str_mpeg_finish_picture_error[];
@@ -111,7 +110,7 @@ void mpeg_set_scratchpad_buffers(void *decoder) {
     MpegDecoder *bytes = decoder;
     int scratchpad_base = 0x70000000;
 
-    r1_func_00127378(1);
+    mpeg_set_control_flag(1);
     bytes->mb_buf[0].spr_base = scratchpad_base;
     bytes->mb_buf[0].ipu_out = 0x70001800;
     bytes->mb_buf[1].spr_base = 0x70001B00;
@@ -126,9 +125,9 @@ void mpeg_set_scratchpad_buffers(void *decoder) {
  * clear its slice-address latch (+0x1B0), then the same SIF-flag toggle
  * (0x1000F590 set/cleared around bit 0x10000, re-reading 0x1000F520 fresh
  * each time) and three DMA channel registers zeroed (0x1000B000/B400/D400),
- * gated IOP kick via r1_func_0011D960/r1_func_0011D9A8, three more registers
+ * gated IOP kick via DIntr/EIntr, three more registers
  * zeroed (0x1000B020/B420/D420), IPU_CTRL (0x10002010) set to 0x40000000,
- * and a tail call into r1_func_0012CF98(0, 0).
+ * and a tail call into sceIpuSync(0, 0).
  */
 /* Resets the picture decoding hardware: its DMA channels and the picture unit. */
 void mpeg_reset_hardware(void *decoder) {
@@ -137,7 +136,7 @@ void mpeg_reset_hardware(void *decoder) {
 
     bytes->ipu_cmd_status = 1;
     bytes->dc_reset = 0;
-    interrupts_were_on = r1_func_0011D960();
+    interrupts_were_on = DIntr();
 
     D_ENABLEW =
         D_ENABLER | 0x10000;
@@ -148,26 +147,26 @@ void mpeg_reset_hardware(void *decoder) {
         D_ENABLER & ~0x10000;
 
     if (interrupts_were_on != 0) {
-        r1_func_0011D9A8();
+        EIntr();
     }
 
     D3_QWC = 0;
     D4_QWC = 0;
     D9_QWC = 0;
     IPU_CTRL = 0x40000000;
-    r1_func_0012CF98(0, 0);
+    sceIpuSync(0, 0);
 }
 
 /* rac1-decomp src/core/0012AC80.c: func_0012C420 */
 /* Prints a video error message with one value. */
 void mpeg_print_error(void *value) {
-    r1_func_0011A6C8(r1_D_00153BD8, value);
+    printf_to_deci2_console(mpeg_error_format, value);
 }
 
 /* rac1-decomp src/core/0012AC80.c: func_0012C430 */
 /* Builds a video error message and reports it. */
 void mpeg_format_error(void *mpeg) {
     char message[0x100];
-    r1_func_00116248(message);
+    sprintf(message);
     mpeg_report_error(mpeg, message);
 }

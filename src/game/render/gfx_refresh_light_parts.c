@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_memory.h"
 #include "structs/draw.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -15,7 +16,7 @@ extern int load_is_class_cached(int value);
 extern void load_select_segment_update_world(int index);
 
 typedef struct { unsigned char count[4]; int groups, runs; } RenderHeader;
-extern int g_loader_memory[];
+extern LevelMemory g_level_memory;
 extern void tex_draw_batches(int *, char *, unsigned char *, int);
 
 extern int *g_level_data_ptr __attribute__((section(".sdata")));
@@ -25,10 +26,6 @@ extern int load_read_disc_sectors_blocking(int, int, int);
 extern int g_tex_pack_range_index __attribute__((sda));
 extern char g_tex_pack_data_buffer[];
 extern int g_particle_texture_table[];
-
-extern void build_indexed_resident_render_packet(void *, void *, int, int, int, int, int);
-
-
 
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
@@ -79,20 +76,15 @@ extern char g_decoded_pixels[];
 extern char g_str_class_cache_format[];
 extern int g_vram_clut_third __attribute__((sda));
 extern int g_vram_pixel_base __attribute__((sda));
-extern int g_class_cache_count __attribute__((sda));
+extern int g_moby_class_count __attribute__((sda));
 extern int g_class_cache_sizes[];
-extern MobyClass *g_class_cache_objects[];
-extern unsigned char g_class_slot_lookup[];
+extern MobyClass *g_moby_classes[];
+extern unsigned char g_moby_class_slots[];
 extern int snd_send_cmd4a(void);
 extern int snd_send_cmd4b(void);
 extern void STUB_printf(const char *, ...);
 
 /* Frozen Batch A A02-list-add-88; acknowledged claim 38ceeb041b6ba12996de10c402ca54295587db96246845b83b2ec894986b096f. */
-typedef unsigned char BatchA_A02_u8;
-
-typedef int BatchA_A02_s32;
-
-typedef struct { char _0[0x10]; BatchA_A02_u8 n; char _11[3]; BatchA_A02_s32 off; char _18[4]; BatchA_A02_s32 ent[1]; } BatchA_A02_Blk;
 
 extern int F46b43b72_FUN_002B7B18(int value, char *target);
 
@@ -298,7 +290,7 @@ void tex_load_pack_to_vram(int pack)
 
 extern void tex_load_pack_to_vram(int);
 extern void tex_build_draw_packets(void *);
-extern u8 *g_object_l03_pointer_table[];
+extern u8 *g_moby_classes_l03[];
 extern void load_copy_header_relocate_pointers(u8 *, u8 *);
 extern unsigned char *g_level_pack_data;
 
@@ -307,13 +299,12 @@ void tex_load_level_pack(void *level)
 {
     tex_load_pack_to_vram(level);
     tex_build_draw_packets(level);
-    load_copy_header_relocate_pointers((u8 *)g_object_l03_pointer_table[0], g_level_pack_data);
+    load_copy_header_relocate_pointers(g_moby_classes_l03[0], g_level_pack_data);
     *(int *)0x001A7290 = (int)level;
 }
 
 typedef struct { int off, size; } UploadPair;
 typedef struct { char p0[0x3e24]; int base; char p1[0x48f0-0x3e28]; UploadPair entries[1]; } UploadTable;
-extern UploadTable upload_table __asm__("D_0014B540");
 typedef struct { char p0[0x30]; int index; char p1[4]; long word; } UploadState;
 extern HeroMobyDefault g_hero_moby_default;
 extern int g_packet_buffer_table[];
@@ -338,7 +329,7 @@ void LoadDiscTableTexture(int index)
     base = (char *)g_packet_buffer_table[1 - g_packet_buffer_index[0]];
     snd_pump_music_and_disc_read(1);
     clut = base + 0x20;
-    table = &upload_table;
+    table = &g_disc_table;
     load_read_disc_with_pause(base, table->entries[index].off + table->base, table->entries[index].size);
     sceGsSetDefLoadImage(&packet, g_vram_clut_second[0] >> 8, 1, 0, 0, 0, 16, 16);
     FlushCache(0);
@@ -367,11 +358,11 @@ void LoadDiscTableTexture(int index)
     }
 }
 
-extern long r1_D_0019E7C0[];
+extern long g_mirror_gs_regs[];
 
-extern long r1_D_0019E640[];
+extern long g_tex_draw_packets[];
 
-extern long r1_D_0019E7D8[];
+extern long g_fallback_render_packet_alt[];
 
 #define GS_TEX1_SMOOTH_NEAR 0x20 /* TEX1: the texture is smooth when it is close */
 #define GS_TEX1_LEVELS 0x1C /* TEX1: how many smaller copies there are */
@@ -382,17 +373,17 @@ extern long r1_D_0019E7D8[];
 
 /* Fills four A+D qwords (low dwords only) at out: a TEX1-style word
    (MXL bits from the second word of row arg5 of the 3-dword table
-   r1_D_0019E640, MMAG 1, MMIN arg2, K arg1), then arg3 | arg4 << 2 |
+   g_tex_draw_packets, MMAG 1, MMIN arg2, K arg1), then arg3 | arg4 << 2 |
    arg5 << 24, then the row's first and third words. A negative arg5 has
-   no row: -2 and -3 take the rows r1_D_0019E7C0 and r1_D_0019E7D8 (and 5 for
+   no row: -2 and -3 take the rows g_mirror_gs_regs and g_fallback_render_packet_alt (and 5 for
    the second word), -1 a fixed constant and 0. The row is read before
    the sign test, as in retail. The OR operands are named locals so fold
    does not move the 0x20 to the end of the chain. */
 /* rac1-decomp src/game/system/loaders.c: SetUpVisGifViewer() */
 void tex_build_packet_words(long *packet, int lod_constant, int filter, int clamp_x, int clamp_y, int texture) {
-    long tex0 = r1_D_0019E640[texture * 3];
-    long tex1 = r1_D_0019E640[texture * 3 + 1];
-    long miptbp1 = r1_D_0019E640[texture * 3 + 2];
+    long tex0 = g_tex_draw_packets[texture * 3];
+    long tex1 = g_tex_draw_packets[texture * 3 + 1];
+    long miptbp1 = g_tex_draw_packets[texture * 3 + 2];
 
     if (texture >= 0) {
         long filter_bits = ((long)filter << 6) | GS_TEX1_SMOOTH_NEAR;
@@ -404,10 +395,10 @@ void tex_build_packet_words(long *packet, int lod_constant, int filter, int clam
         *packet = tex0;
         packet[2] = miptbp1;
     } else if (texture < TEXTURE_NONE) {
-        long *special = r1_D_0019E7C0;
+        long *special = g_mirror_gs_regs;
 
         if (texture == TEXTURE_MIRROR_2) {
-            special = r1_D_0019E7D8;
+            special = g_fallback_render_packet_alt;
         }
         {
             long filter_bits = (long)filter << 6;
@@ -466,7 +457,7 @@ void tex_relocate_render_groups(RenderHeader *base, char *textures, unsigned cha
         int n = count;
         do {
             int off = p[0];
-            if (off < g_loader_memory[2]) {
+            if (off < g_level_memory.start) {
                 p[0] = off + (int)base;
                 p[2] += (int)base;
             }
@@ -630,7 +621,7 @@ typedef struct {
     PartEntry *rec;        /* 0x70 */
     int parts[0x46];       /* 0x74 */
 } PartsState;
-extern PartsState parts_state __asm__("D_001B8840");
+extern PartsState g_scene_playback_state;
 
 /* Loads a set of parts from the disc into the record buffer and points each part at its data. */
 void load_parts_set_from_disc(int index, int flag)
@@ -638,17 +629,17 @@ void load_parts_set_from_disc(int index, int flag)
     PartEntry *entry;
     int i;
 
-    load_start_disc_read((int)parts_state.rec, parts_toc.files[index].sector + parts_toc.base,
+    load_start_disc_read((int)g_scene_playback_state.rec, parts_toc.files[index].sector + parts_toc.base,
                   parts_toc.files[index].size);
     if (flag != 0) {
         snd_pump_music_and_disc_read(0);
         FadeToBlack(flag);
     }
-    parts_state.index = index;
+    g_scene_playback_state.index = index;
     snd_pump_music_and_disc_read(1);
-    for (i = 0, entry = parts_state.rec; i < 0x46 && entry->count != 0; i++, entry++) {
+    for (i = 0, entry = g_scene_playback_state.rec; i < 0x46 && entry->count != 0; i++, entry++) {
         int offset = entry->offset + 0x800;
-        parts_state.parts[i] = (int)parts_state.rec + offset;
+        g_scene_playback_state.parts[i] = (int)g_scene_playback_state.rec + offset;
     }
 }
 
@@ -732,7 +723,7 @@ s32 load_is_class_cached(s32 value) {
    data[3] is set), decompressed into the decode buffer and, when it is a
    16x16-CLUT 8-bit image, uploaded to VRAM; then the class itself data[0],
    decompressed into the same buffer and prepared by load_register_class_cache_object with the
-   slot's one-entry material map and with g_class_cache_count set to the slot for the
+   slot's one-entry material map and with g_moby_class_count set to the slot for the
    call. The offsets in data are relative to slot index's disc sector. Each
    of the loaded class's 32-byte entries (count at +13, table at +0x28) then
    gets 4 at +0x1C, and STUB_printf prints the values of snd_send_cmd4a and
@@ -777,13 +768,13 @@ void load_cached_moby_class(int id, int index, int *data)
         FlushCache(0);
     }
 
-    saved = g_class_cache_count;
+    saved = g_moby_class_count;
     work.map[0] = g_load_slots.map;
-    g_class_cache_count = g_load_slots.slot;
+    g_moby_class_count = g_load_slots.slot;
     load_register_class_cache_object(&g_decode_header, (char *)&g_load_slots - (g_load_slots.map << 4), work.map, id);
     g_class_cache_sizes[g_load_slots.slot] = 0xFFF00000;
-    loaded = g_class_cache_objects[g_class_slot_lookup[id]];
-    g_class_cache_count = saved;
+    loaded = g_moby_classes[g_moby_class_slots[id]];
+    g_moby_class_count = saved;
     for (i = 0; i < loaded->sound_count; i++)
         ((ClassEntry *)loaded->sounds)[i].f1C = 4;
     {

@@ -2,9 +2,9 @@
 #include "game/text.h"
 #include "structs/vendor.h"
 
-extern VendorState g_level_vendor_state;
+extern VendorState g_vendor_menu_state_l00;
 extern int g_player_bolts;
-extern float g_menu_slide_scale[] __attribute__((sda));
+extern float g_pal_aspect_scale_l00[] __attribute__((sda));
 extern int g_buy_back_label_x __attribute__((sda));
 extern int g_buy_back_label_x_step __attribute__((sda));
 extern int g_buy_back_label_y;
@@ -13,22 +13,22 @@ extern int g_buy_back_label_y;
 void shop_draw_buy_back_labels_pal(void)
 {
 
-    if (g_level_vendor_state.buy_step != 0) {
-        int index = g_level_vendor_state.selected;
+    if (g_vendor_menu_state_l00.buy_step != 0) {
+        int index = g_vendor_menu_state_l00.selected;
 
-        if (g_player_bolts >= g_level_vendor_state.rows.mods[index].price) {
-            text_draw_centered_medium(g_buy_back_label_x, (int)((float)g_buy_back_label_y * g_menu_slide_scale[0] + 0.5f),
+        if (g_player_bolts >= g_vendor_menu_state_l00.rows.mods[index].price) {
+            text_draw_centered_medium(g_buy_back_label_x, (int)((float)g_buy_back_label_y * g_pal_aspect_scale_l00[0] + 0.5f),
                               0x80F0F0F0ULL, GetLocalizedString(0x113B), -1);
-            text_draw_centered_medium(g_buy_back_label_x + g_buy_back_label_x_step, (int)((float)g_buy_back_label_y * g_menu_slide_scale[0] + 0.5f),
+            text_draw_centered_medium(g_buy_back_label_x + g_buy_back_label_x_step, (int)((float)g_buy_back_label_y * g_pal_aspect_scale_l00[0] + 0.5f),
                               0x80F0F0F0ULL, GetLocalizedString(0x1138), -1);
         } else {
-            text_draw_centered_medium(g_buy_back_label_x + g_buy_back_label_x_step, (int)((float)g_buy_back_label_y * g_menu_slide_scale[0] + 0.5f),
+            text_draw_centered_medium(g_buy_back_label_x + g_buy_back_label_x_step, (int)((float)g_buy_back_label_y * g_pal_aspect_scale_l00[0] + 0.5f),
                               0x80F0F0F0ULL, GetLocalizedString(0x1124), -1);
         }
     } else {
-        text_draw_centered_medium(g_buy_back_label_x, (int)((float)g_buy_back_label_y * g_menu_slide_scale[0] + 0.5f),
+        text_draw_centered_medium(g_buy_back_label_x, (int)((float)g_buy_back_label_y * g_pal_aspect_scale_l00[0] + 0.5f),
                           0x80F0F0F0ULL, GetLocalizedString(0x1125), -1);
-        text_draw_centered_medium(g_buy_back_label_x + g_buy_back_label_x_step, (int)((float)g_buy_back_label_y * g_menu_slide_scale[0] + 0.5f),
+        text_draw_centered_medium(g_buy_back_label_x + g_buy_back_label_x_step, (int)((float)g_buy_back_label_y * g_pal_aspect_scale_l00[0] + 0.5f),
                           0x80F0F0F0ULL, GetLocalizedString(0xB60), -1);
     }
 }

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -7,18 +10,7 @@
 
 #include "pvars/space_tourist.h"
 #include "structs/moby.h"
-extern u8 g_hero_prev_position[];
-extern u8 g_hero_l12_state_records[];
 extern void gfx_update_color_fade_pal(void *arg0, void *arg1);
-extern s32 g_moby_list_start __attribute__((sda));
-extern s32 D_L12_001B2E9C_2;
-extern u16 *g_moby_l12_group_lists[];
-extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_item_owned_flags[] __attribute__((sda));
-extern u8 g_cheats MACRO_ADDR;
-extern u32 g_object_state_flags_f;
-extern u8 g_requirement_queue[];
-extern s32 *g_path_zone_table[];
 
 /* Re-arms the measured two-slot primitive after the counter step. */
 void joint_pair_advance_counter_pal(Moby *moby) {

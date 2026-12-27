@@ -12,7 +12,7 @@ extern float g_yeedil_lobbed_angle __attribute__((sda));
 extern void tumbling_debris_update(char *);
 
 /* Creates an object of the given class at the owner and throws it in an arc toward the target. Returns the new object. (PAL) */
-char *yeedil_boss_spawn_lobbed_object_pal(Moby *owner, int class_id, char *aim_target) {
+Moby *yeedil_boss_spawn_lobbed_object_pal(Moby *owner, int class_id, char *aim_target) {
     Moby *obj = (char *)CreateMoby(class_id);
     char *state;
     char *velocity;
@@ -38,7 +38,7 @@ char *yeedil_boss_spawn_lobbed_object_pal(Moby *owner, int class_id, char *aim_t
         *(float *)(state + 8) = 0.0f;
         vec_scale_to_length(state, state, speed);
         FastVecCross(velocity, state, obj->rot_rows[2]);
-        vec_set_direction_with_complement((float *)velocity, (float *)velocity, FastSin(g_yeedil_lobbed_angle * PAL_SPEED(DEG_PER_SEC(1))));
+        vec_set_direction_with_complement((float *)velocity, velocity, FastSin(g_yeedil_lobbed_angle * PAL_SPEED(DEG_PER_SEC(1))));
         *(float *)(state + 8) = weapon_compute_shot_launch_speed(obj->position, aim_target, &flight_time, speed, -accel);
         *(float *)(state + 0x20) = accel;
         *(int *)(state + 0x24) = FloatToInt(flight_time);

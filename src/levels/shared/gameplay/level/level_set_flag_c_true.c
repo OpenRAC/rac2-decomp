@@ -41,38 +41,38 @@ void level_clear_flag_f(void)
 }
 
 
-extern int r1_func_0011CC38_002FC588();
+extern int cam_init_scene_state();
 
 /* rac1-decomp src/core/00119D88.c: func_0011CCB0 */
 /* Returns its callee's value: retail keeps the frame and calls, and
    2.9-ee would tail-call it (a bare `j`) if it were void. */
 int level_call_helper_b(void) {
-    return r1_func_0011CC38_002FC588();
+    return cam_init_scene_state();
 }
 
-extern int r1_func_0011CC38_002FC5A8();
+extern int gfx_restore_draw_position();
 
 /* rac1-decomp src/core/00119D88.c: func_0011CCB0 */
 /* Returns its callee's value: retail keeps the frame and calls, and
    2.9-ee would tail-call it (a bare `j`) if it were void. */
 int level_call_helper_c(void) {
-    return r1_func_0011CC38_002FC5A8();
+    return gfx_restore_draw_position();
 }
 
-extern int r1_func_0011CC38_002FC5C8();
+extern int seq_update_disc_player();
 
 /* rac1-decomp src/core/00119D88.c: func_0011CCB0 */
 /* Returns its callee's value: retail keeps the frame and calls, and
    2.9-ee would tail-call it (a bare `j`) if it were void. */
 int update_credits_frame(void) {
-    return r1_func_0011CC38_002FC5C8();
+    return seq_update_disc_player();
 }
 
-extern int r1_func_0011CC38_002FC5E8();
+extern int text_draw_screen_wipe();
 
 /* rac1-decomp src/core/00119D88.c: func_0011CCB0 */
 /* Returns its callee's value: retail keeps the frame and calls, and
    2.9-ee would tail-call it (a bare `j`) if it were void. */
 int draw_credits_frame(void) {
-    return r1_func_0011CC38_002FC5E8();
+    return text_draw_screen_wipe();
 }

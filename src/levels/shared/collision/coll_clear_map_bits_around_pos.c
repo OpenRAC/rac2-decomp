@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/ui.h"
 #include "globals/format_root.h"
-extern FormatRoot g_format_root;
+extern FormatRoot g_map_overlay_state_l00;
 extern int level_lookup_cache_entry(int);
 extern int g_current_map_index __attribute__((sda));
 extern int level_dispatch_event_once(void);
@@ -16,7 +16,7 @@ void coll_clear_map_bits_around_pos(float *position)
     unsigned int sample;
     unsigned char *cell;
     int bit;
-    if (g_format_root.active == 0)
+    if (g_map_overlay_state_l00.active == 0)
         return;
     if (level_dispatch_event_once())
         return;
@@ -42,7 +42,7 @@ void coll_clear_map_bits_around_pos(float *position)
         int index;
         sample = x & 31;
         index = (int)sample >> 1;
-        value = *(g_format_root.samples + index + sampleRow);
+        value = *(g_map_overlay_state_l00.samples + index + sampleRow);
         if (x & 1) value >>= 4;
         else value &= 15;
         colour = value;
@@ -54,16 +54,16 @@ void coll_clear_map_bits_around_pos(float *position)
         sampleRow = row & 31;
         sampleRow *= 16;
         for (col = minX; col < maxX; col++) {
-            cell = g_format_root.bitmap + row * 64 + col / 8;
+            cell = g_map_overlay_state_l00.bitmap + row * 64 + col / 8;
             if (*cell != 0) {
                 bit = 1 << (col & 7);
                 if (*cell & bit) {
                     int dx = col - x + 16;
-                    if ((*(g_format_root.mask[0] + (dx / 8 + (dy << 2))) >> (dx % 8)) & 1)
+                    if ((*(g_map_overlay_state_l00.mask[0] + (dx / 8 + (dy << 2))) >> (dx % 8)) & 1)
                         continue;
                     level_lookup_cache_entry((col >> 5) + regionRow);
                     sample = (col & 31) / 2;
-                    sample = *(g_format_root.samples + sample + sampleRow);
+                    sample = *(g_map_overlay_state_l00.samples + sample + sampleRow);
                     if (col & 1) sample >>= 4;
                     else sample &= 15;
                     if (colour == sample)

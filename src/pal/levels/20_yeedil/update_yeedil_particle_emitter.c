@@ -41,7 +41,7 @@ void UpdateYeedilParticleEmitter_pal(Moby *moby)
         if (moby->parent->flags & 1)
             goto pathA;
     }
-    if (vec_distance_xy((void *)moby->position,
+    if (vec_distance_xy(moby->position,
                       (void *)((u32)moby->parent + 0x10)) > 0.1f) {
 pathA:
         ApproachValue((float *)vars, 0.0f, PAL_SPEED(PER_SEC(1)));

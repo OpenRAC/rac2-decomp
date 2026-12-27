@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "moby_classes.h"
 #include "enums/game_mode.h"
@@ -7,7 +9,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern int ref_L00_003D40D8_00(float *);
-extern int g_frame_l00_counter __attribute__((sda));
+extern int g_level_frame_count_l00 __attribute__((sda));
 extern float g_kilonoid_shot_float_param __attribute__((sda));
 extern float g_kilonoid_aim_yaw_degrees __attribute__((sda));
 extern float g_kilonoid_aim_pitch_degrees __attribute__((sda));
@@ -17,11 +19,11 @@ extern int g_kilonoid_shot_sound_id __attribute__((sda));
 extern float g_kilonoid_shot_speed __attribute__((sda));
 extern float g_kilonoid_projectile_speed __attribute__((sda));
 extern float g_kilonoid_projectile_param __attribute__((sda));
-extern char g_cam_follow_matrix[];
-extern char g_default_vector[] __attribute__((sda));
-extern int g_game_l00_mode MACRO_ADDR;
+extern CameraSystem g_camera_l00;
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
+extern int g_current_game_mode_l00 MACRO_ADDR;
 extern unsigned char g_kilonoid_weapon_index __attribute__((nosda));
-extern unsigned char *g_effect_param_pointer_b __attribute__((nosda));
+extern unsigned char *g_part_tex_ground_effect_l00 __attribute__((nosda));
 extern void ref_L00_003D40D8_01(char *,int,float *);
 extern char *ref_L00_003D40D8_02(float *,char *,int,float,float,float,float,float);
 extern void ref_L00_003D40D8_03(char *,int,int,int);
@@ -61,22 +63,22 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
 
     if (!ref_L00_003D40D8_00(&state->cooldown))
         return;
-    if (g_frame_l00_counter % 4 != state->frame)
+    if (g_level_frame_count_l00 % 4 != state->frame)
         return;
     ref_L00_003D40D8_01(moby, 1, pos);
     state->alternate ^= 1;
-    target_moby = ref_L00_003D40D8_02(pos, g_cam_follow_matrix, 0,
+    target_moby = ref_L00_003D40D8_02(pos, (char *)g_camera_l00.matrix[0], 0,
                               g_kilonoid_aim_yaw_degrees * DEG(1), g_kilonoid_aim_pitch_degrees * DEG(1),
                               g_kilonoid_shot_float_param,
                               g_kilonoid_aim_yaw_degrees * DEG(1), g_kilonoid_aim_pitch_degrees * DEG(1));
     if (target_moby) {
-        if ((target_moby->oclass == MOBY_CLASS_RECEIVER_BOT || target_moby->oclass == 0xec0
+        if ((target_moby->oclass == MOBY_CLASS_RECEIVER_BOT || target_moby->oclass == MOBY_CLASS_RECEIVER_BOT_2
              || target_moby->oclass == 0xed4)
             && *(unsigned char *)(target_moby->pvars + 0x3b1) == 255) {
             state->target = 0;
             return;
         }
-        if (target_moby->oclass == 0xef4) {
+        if (target_moby->oclass == MOBY_CLASS_ROBOT_2) {
             state->target = 0;
             return;
         }
@@ -85,7 +87,7 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
             ref_L00_003D40D8_03(moby, 2, 0, 4);
         ref_L00_003D40D8_04(delta, moby->position, g_hero.motion.pos);
         angle = ref_L00_003D40D8_05(delta, moby->rot_rows[2]);
-        if (g_game_l00_mode == GAME_MODE_CUTSCENE || moby->seq != moby->next_seq || (unsigned char)moby->seq != 2
+        if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || moby->seq != moby->next_seq || (unsigned char)moby->seq != 2
             || !(angle > 1.1f))
             return;
         qcopy(target, target_moby->position);
@@ -99,18 +101,18 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
         }
         sound_seed = ref_L00_003D40D8_07(255);
         {
-            char *result = ref_L00_003D40D8_08(pos, g_default_vector, 2, 0x202080, sound_seed, 127, 16,
+            char *result = ref_L00_003D40D8_08(pos, &g_zero_vector_l00, 2, 0x202080, sound_seed, 127, 16,
                                                420000.0f, 420000.0f, 0.0f, 0);
 
             if (result)
-                result[2] = *g_effect_param_pointer_b;
+                result[2] = *g_part_tex_ground_effect_l00;
         }
         {
-            char *result = ref_L00_003D40D8_08(pos, g_default_vector, 2, 0x601080, (sound_seed + 128) % 255,
+            char *result = ref_L00_003D40D8_08(pos, &g_zero_vector_l00, 2, 0x601080, (sound_seed + 128) % 255,
                                                127, 16, 420000.0f, 420000.0f, 0.0f, 0);
 
             if (result)
-                result[2] = *g_effect_param_pointer_b;
+                result[2] = *g_part_tex_ground_effect_l00;
         }
         ref_L00_003D40D8_04(step, target, pos);
         ref_L00_003D40D8_09(step, step, g_kilonoid_shot_velocity_scale);
@@ -135,7 +137,7 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
             ref_L00_003D40D8_13(0, 0, moby);
         }
         {
-            char *v = (char *)&g_weapon_l00_table[g_kilonoid_weapon_index].is_weapon;
+            char *v = (char *)&g_weapon_table_l00[g_kilonoid_weapon_index].is_weapon;
             float f = ref_L00_003D40D8_15(0.0f, 0.17f);
             float delay = 1.0f / *(float *)(v + 0x54);
 

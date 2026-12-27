@@ -17,11 +17,6 @@ typedef struct {
 extern Obj_35370 *ref_L00_00335370_00;
 
 /* Three floats with 4-byte alignment. */
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} CameraVec3;
 #define CAMERA_ID_POSE 5     /* held at a pose by scripts (PoseCameraState) */
 
 /* Copies a vector into the data of the selected object. */

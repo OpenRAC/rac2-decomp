@@ -1,17 +1,20 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/vector.h"
 #include "game/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 /* guard_init_state_with_partner_pal, the PAL copy of InitStateDataWithPartner: the same C, where rename part_spawn_flying_fragment becomes part_spawn_flying_fragment_pal; rename part_spawn_damage_debris becomes part_spawn_damage_debris_pal; rename guard_switch_animation becomes guard_switch_animation_pal. */
+#include "moby_classes.h"
 #include "pvars/trooper.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 typedef struct { u8 bytes[16]; } InitBytes;
 typedef struct { float data[12]; } InitBlock;
 extern InitBytes g_guard_init_bytes;
-extern u8 g_zero_l12_vec[] MACRO_ADDR;
-extern void *g_path_zone_table[];
+extern Vec4 g_zero_vector_l12 MACRO_ADDR;
+extern LevelPath *g_paths_l12[];
 extern float g_guard_child_scale __attribute__((sda));
 extern float g_guard_anim_rate_a __attribute__((sda)),g_guard_anim_rate_b __attribute__((sda)),g_guard_anim_rate_c __attribute__((sda)),g_guard_anim_rate_d __attribute__((sda)),g_guard_acceleration __attribute__((sda));
 extern int rand(void);
@@ -65,10 +68,10 @@ void guard_init_state_with_partner_pal(Moby *moby) {
     moby_set_controller_speed_limits(moby,first,second,third,fourth); }
     vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;
     vars->move.weave_max_frames=0;vars->move.weave_min_frames=0;vars->move.anim_base_speed=0;
-    if(vars->after_entry_path!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->after_entry_path]);
-    if(vars->start_path!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->start_path]);
-    if(vars->fight_path!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->fight_path]);
-    torso=CreateMoby(0x114B);
+    if(vars->after_entry_path!=-1)path_l01_compute_segment_lengths(g_paths_l12[vars->after_entry_path]);
+    if(vars->start_path!=-1)path_l01_compute_segment_lengths(g_paths_l12[vars->start_path]);
+    if(vars->fight_path!=-1)path_l01_compute_segment_lengths(g_paths_l12[vars->fight_path]);
+    torso=CreateMoby(MOBY_CLASS_TROOPER_TORSO);
     if(torso) {
         vars->torso=torso;torso->draw_dist=(u16)moby->draw_dist;torso->update_dist=moby->update_dist;
         torso->light=moby->light;torso->glow_color=moby->glow_color;torso->in_view=1;
@@ -80,19 +83,19 @@ void guard_init_state_with_partner_pal(Moby *moby) {
         for(i=0;i<2;i++) {
             Moby *child;
             moby_transform_joint_to_world(vars->torso,i,pos);FastVecSub(pos,pos,vars->torso->position);
-            child=part_spawn_flying_fragment_pal(vars->torso,0xD66,pos,g_zero_l12_vec,0,0,g_zero_l12_vec,g_zero_l12_vec,g_zero_l12_vec,0);
-            if(child && child->oclass==0xD66 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
+            child=part_spawn_flying_fragment_pal(vars->torso,0xD66,pos,&g_zero_vector_l12,0,0,&g_zero_vector_l12,&g_zero_vector_l12,&g_zero_vector_l12,0);
+            if(child && child->oclass==MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
                 child->draw_dist=(u16)moby->draw_dist;*(u8 **)(((u8 *)vars->arms)+i*4)=child;child->flags|=2;
             }
         }
-        parameters=((u8 *)torso_vars->parts.thresholds);
+        parameters=(torso_vars->parts.thresholds);
         for(j=0;j<10;j++)parameters[j]=bytes.bytes[j];
         switch(rand()%3) {
         case 0:parameters[4]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[8]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
         case 1:parameters[5]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[9]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
         case 2:parameters[7]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);break;
         }
-        part_spawn_damage_debris_pal(vars->torso,torso_vars->parts.thresholds,&torso_vars->info.health);{ u8 *partner=vars->torso;*(u16 *)(partner+0x7C)&=0xFCFF; }
+        part_spawn_damage_debris_pal(vars->torso,torso_vars->parts.thresholds,&torso_vars->info.health);{ Moby *partner=vars->torso;partner->parts_left&=0xFCFF; }
     }
     if(vars->wake_flags && !(vars->wake_flags&2))vars->wake_flags=1;
     enemy_select_path(moby,vars->start_path,-1);shared_counter_release(moby);*vars->shooters=0;

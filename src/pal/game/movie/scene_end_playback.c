@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/hero_moby_default.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/audio.h"
@@ -7,7 +8,7 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 
-extern char g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 extern void stub_empty_9(int);
 extern void stub_empty_18(void);
 
@@ -21,7 +22,7 @@ void scene_end_playback_pal(void) {
     state = &g_hero;
     state[0x22B5] = 0;
     stub_empty_4();
-    mode_block = g_hero_moby_default;
+    mode_block = (char *)&g_hero_moby_default;
     if (*(short *)(mode_block + 0x2A) != 0) {
         stub_empty_9(1);
         state[0x22B5] = 0;

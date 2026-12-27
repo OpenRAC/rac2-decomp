@@ -10,11 +10,10 @@
 #include "pvars/aranos_prison_swing.h"
 extern void entity_start_launch_to_target(char *e, void *v, float a, float b, float c);
 extern s32 hero_l00_set_move_state_pal(int a0, int a1);
-extern unsigned short *g_group_entity_lists[];
-extern unsigned char *g_moby_l14_pool MACRO_ADDR;
-extern int g_group_link_limit __attribute__((sda));
-extern Cuboid *g_platform_projection_table MACRO_ADDR;
-typedef struct OwnerPrefix { char reserved00[0x60]; int tableIndex, groupIndex; } OwnerPrefix;
+extern unsigned short *g_moby_group_lists_l14[];
+extern Moby *g_moby_pool_start_l14 MACRO_ADDR;
+extern int g_moby_group_count_l14 __attribute__((sda));
+extern Cuboid *g_cuboids_l14 MACRO_ADDR;
 
 /* Launch volume of a platform: throws every entity of its group that stands inside the box to the platform height, and does the same for the hero. */
 void UpdateLaunchVolume_pal(Moby *self) {
@@ -32,24 +31,24 @@ void UpdateLaunchVolume_pal(Moby *self) {
     float duration;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
-    for (list = g_group_entity_lists[state->group_index];
-         (state->group_index & 0xFF) != 0xFF && state->group_index <= g_group_link_limit &&
-         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[state->group_index]);
+    for (list = g_moby_group_lists_l14[state->group_index];
+         (state->group_index & 0xFF) != 0xFF && state->group_index <= g_moby_group_count_l14 &&
+         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_moby_group_lists_l14[state->group_index]);
          list++) {
-        rider = ((*list & 0x7FFF) << 8) + g_moby_l14_pool;
+        rider = &g_moby_pool_start_l14[*list & 0x7FFF];
         if (rider == 0)
             break;
         if (rider->state != MOBY_FREE) {
             if (rider->state != MOBY_DELETED) {
                 FastVecSub(off, rider->position, self->position);
-                vec_transform_by_object_or_given(self, (char *)off, (char *)off, (char *)mtx);
+                vec_transform_by_object_or_given(self, off, off, mtx);
                 off[3] = 1.0f;
                 off[0] = off[0] + 2.0f;
                 inside = math_fabs(off[0]) < 1.0f && math_fabs(off[1]) < 1.0f;
                 if (inside) {
-                    transform_vector(tmp, off, &g_platform_projection_table[state->table_index]);
+                    transform_vector(tmp, off, &g_cuboids_l14[state->table_index]);
                     entity_start_launch_to_target((char *)rider, tmp,
-                                      g_platform_projection_table[state->table_index].position[2] +
+                                      g_cuboids_l14[state->table_index].position[2] +
                                           math_random_float_range(1.0f, 2.0f),
                                       PAL_ACCEL(PER_SEC_SQ(20)), PAL_ACCEL(PER_SEC_SQ(20)));
                 }
@@ -59,13 +58,13 @@ void UpdateLaunchVolume_pal(Moby *self) {
     if ((g_hero.ground_moby == self && g_hero.grounded_frames != 0) ||
         g_hero.ground_distance < 0.5f) {
         FastVecSub(off, g_hero.motion.pos, self->position);
-        vec_transform_by_object_or_given(self, (char *)off, (char *)off, (char *)mtx);
+        vec_transform_by_object_or_given(self, off, off, mtx);
         off[3] = 1.0f;
         off[0] = off[0] + 2.0f;
         inside = math_fabs(off[0]) < 1.0f && math_fabs(off[1]) < 1.0f;
         if (inside) {
-            transform_vector(tmp, off, &g_platform_projection_table[state->table_index]);
-            target_height = g_platform_projection_table[state->table_index].position[2] + 1.5f;
+            transform_vector(tmp, off, &g_cuboids_l14[state->table_index]);
+            target_height = g_cuboids_l14[state->table_index].position[2] + 1.5f;
             rise = target_height - g_hero.motion.pos[2];
             rise *= 2.0f; duration = square_root(rise / 0.008f);
             fall = (target_height - tmp[2]) * 2.0f; duration += square_root(fall / 0.008f);

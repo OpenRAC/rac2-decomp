@@ -1,35 +1,18 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pvars/feltzin_target_spawner.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
 
-
-extern s32 func_0030CBA8(s32 a0);
-extern u8 **func_00379EB8(void);
-extern s32 func_00379EC8(void);
 extern void *state_get_stored_pointer_value(u8 *a0);
 extern void level_append_object(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern s32 list_count_ready_objects(u8 *a0);
-extern u32 *func_00379CA0(u8 *a0);
-extern u8 *func_0037B440(s32 a0);
 extern void feltzin_target_spawner_init_pal(u8 *a0);
 extern void feltzin_target_spawn_random_pal(u8 *a0);
-extern s32 g_sdata_word_unused_b __attribute__((sda));
-extern s32 g_sdata_word_unused_c __attribute__((sda));
-extern u8 g_feltzin_challenge_state[];
-extern u8 g_feltzin_timer[];
-extern s32 g_feltzin_mission_index;
-extern u8 *g_spot_record_table;
-extern u8 g_feltzin_challenge_param_a[];
-extern u8 g_feltzin_challenge_param_b[];
-extern u8 g_feltzin_challenge_param_c[];
-extern u8 g_level_data_block[];
-extern u8 *g_level_byte_ptr_table[];
-extern u32 g_spawn_list_table[];
-extern u8 *g_feltzin_target_mobys[] __attribute__((sda));
-extern s32 g_sdata_word_unused_a __attribute__((sda));
+extern u32 g_moby_group_lists_l05[];
+extern Moby *g_moby_pool_start_l05[] __attribute__((sda));
 
 /* State 0 waits for state_get_stored_pointer_value, then enters state 1. State 1 calls moby_process_collision_hit and, when the
    +0x26C timer of its state expires, picks an entry of the object's id list and passes that object
@@ -37,7 +20,7 @@ extern s32 g_sdata_word_unused_a __attribute__((sda));
 void feltzin_target_spawner_update_pal(Moby *moby)
 {
     FeltzinTargetSpawnerVars *vars = moby->pvars;
-    u8 *target;
+    Moby *target;
     s32 i;
     s32 list_count;
 
@@ -62,7 +45,7 @@ void feltzin_target_spawner_update_pal(Moby *moby)
 
     if (list_count >= 2) {
         s32 count = math_random_int_range(0, list_count - 1);
-        u16 *entry_ptr = (u16 *)g_spawn_list_table[moby->group];
+        u16 *entry_ptr = (u16 *)g_moby_group_lists_l05[moby->group];
         u16 entry;
         i = 0;
         do {
@@ -75,7 +58,7 @@ void feltzin_target_spawner_update_pal(Moby *moby)
         } while ((s16)entry >= 0);
         goto done;
 found:
-        target = g_feltzin_target_mobys[0] + (list_count << 8);
+        target = &g_moby_pool_start_l05[0][list_count];
     } else {
         target = moby;
     }

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/level_chunks.h"
+#include "moby_classes.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,23 +15,23 @@
 #include "game/particles.h"
 
 extern u8 g_moby_l11_script_data_2[];
-extern u8 *g_group_id_lists[];
-extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
-extern u8 *g_group_id_lists[];
-extern u8 *g_moby_l11_table;
+extern u8 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
+extern u8 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11;
 extern void smasher_robot_deactivate(u8 *);
 extern void flamethrower_robot_deactivate(u8 *);
 extern void drone_reset_to_idle(u8 *);
 extern void fighter_reset_to_idle(u8 *);
 extern void enemy_reset_to_idle(u8 *);
 extern void drone_kill_with_effects(u8 *);
-extern u8 *g_arena_camera_table __attribute__((sda));
-extern s32 g_tribe_group_limit[] __attribute__((sda));
+extern Cuboid *g_cuboids_l11 __attribute__((sda));
+extern s32 g_moby_group_count_l11[] __attribute__((sda));
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)g_group_id_lists[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_tribe_group_limit[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_group_id_lists[GROUP(off)]); \
+    for (p = (u16 *)D_L11_001FC420[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
          p++)
 extern s16 moby_get_vars_counter(u8 *);
 extern s32 arena_is_target_outside(u8 *, u8 *, s32);
@@ -44,7 +47,7 @@ void arena_update_fighters_inside_pal(Moby *object) {
     Moby *entry;
 
     FOR_EACH_ID(cursor, 0xC0) {
-        entry = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+        entry = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (entry == 0)
             break;
         if (entry->state == MOBY_FREE)
@@ -56,30 +59,30 @@ void arena_update_fighters_inside_pal(Moby *object) {
         if (arena_is_target_outside(object, entry, 0) == 0)
             continue;
         switch (entry->oclass) {
-        case 0xD98:
+        case MOBY_CLASS_SECURITY_ROBOT:
             security_robot_kill(entry, 0, 0);
             break;
-        case 0xDCF:
+        case MOBY_CLASS_SMASHER_ROBOT:
             moby_set_anim_type_three(entry, 0, -1);
             smasher_robot_deactivate(entry);
             break;
-        case 0xDF4:
+        case MOBY_CLASS_FLAMETHROWER_ROBOT:
             moby_set_anim_type_three(entry, 0, -1);
             flamethrower_robot_deactivate(entry);
             break;
-        case 0xDF7:
+        case MOBY_CLASS_DRONE:
             moby_set_anim_type_three(entry, 0, -1);
             drone_reset_to_idle(entry);
             break;
-        case 0xDF9:
+        case MOBY_CLASS_JOBA_COMBAT_ACTOR:
             moby_set_anim_type_three(entry, 0, -1);
             part_queue_moby_for_glow(entry, 0, fighter_reset_to_idle);
             break;
-        case 0xD37:
+        case MOBY_CLASS_FLYING_ENEMY_2:
             moby_set_anim_type_three(entry, 0, -1);
             enemy_reset_to_idle(entry);
             break;
-        case 0xD4B:
+        case MOBY_CLASS_TUMBLE_AND_FIRE_STATES:
             if (drone_is_state_at_least_four(entry))
                 drone_kill_with_effects(entry);
             break;
@@ -90,9 +93,9 @@ void arena_update_fighters_inside_pal(Moby *object) {
 }
 
 
-extern s32 g_enemy_freeze_flag;
+extern LevelChunks g_level_chunks_l11;
 extern u8 g_game_flag_table[];
-extern s32 g_arena_challenge_display_id __attribute__((sda));
+extern s32 g_arena_challenge_index_l11 __attribute__((sda));
 extern s32 arena_queue_voice_line(u8 *, s32);
 extern void arena_run_member_handlers_pal(u8 *);
 extern void load_scene_chunk_pal(s32, void *);
@@ -111,20 +114,20 @@ void arena_reset_encounter_pal(Moby *obj) {
         cam_end_override(state->camera_guide);
         state->camera_guide = 0;
     }
-    if (g_enemy_freeze_flag != 0) {
+    if (g_level_chunks_l11.current != 0) {
         load_scene_chunk_pal(0, state->request_key);
     }
     vec_clear_128(buf);
     if (g_game_flag_table[arena_get_challenge_flag_index(1)] != 0) {
         buf[2] = 2.16f;
-        hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (state->exit_cuboid << 7)) + 0x30, (s32)buf, 0, 1);
+        hero_reset_position_and_direction_pal(g_cuboids_l11[state->exit_cuboid].position, (s32)buf, 0, 1);
     } else {
         buf[2] = -2.52f;
-        hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (state->entry_cuboid << 7)) + 0x30, (s32)buf, 0, 1);
+        hero_reset_position_and_direction_pal(g_cuboids_l11[state->entry_cuboid].position, (s32)buf, 0, 1);
     }
     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     arena_run_member_handlers_pal(obj);
     script_queue_keyed_request(state->request_key, state->request);
-    g_arena_challenge_display_id = -1;
+    g_arena_challenge_index_l11 = -1;
 
 }

@@ -31,7 +31,7 @@ void trooper_attach_arm_parts(Moby *object)
         if (vars->arms[i]) {
             moby_copy_joint_transform_to_object(vars->torso, vars->arms[i], i, i == 1 ? 6 : 0);
             if (object->in_view) {
-                vars->arms[i]->flags &= ~1U;
+                vars->arms[i]->flags &= ~1;
                 vars->arms[i]->in_view = 1;
             } else {
                 vars->arms[i]->flags |= 1;

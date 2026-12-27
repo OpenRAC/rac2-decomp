@@ -6,13 +6,13 @@ extern int clock_bcd_to_decimal_byte(int);
 
 typedef struct { char b[0xC]; } Cfg12;
 
-extern Cfg12 r1_D_00153D40 NOT_SDA;
+extern Cfg12 MonthLengths NOT_SDA;
 
 /* Qwen draft (branch qwen/autonomy, bb52125e), checked by tools/check.py */
 void snd_SendIOPCommandNoWait(int, int, int, long, int);
 
    /* current buffer */
-extern short r1_D_0015EDC4;
+extern short g_snd_dma_busy;
 
 /* rac1-decomp src/core/0012CC90.c: func_0012D500 */
 /* Convert the sceCdCLOCK fields (second..year) in place with the helper
@@ -45,7 +45,7 @@ void clock_decimal_to_bcd(unsigned char *clock) {
 /*
  * Tick the sceCdCLOCK at s (binary fields: [5] day, [6] month, [7] year)
  * forward by one day, with a working copy of the 12-byte month-length
- * table r1_D_00153D40 (February stretched to 29 when year & 3 == 0), the
+ * table MonthLengths (February stretched to 29 when year & 3 == 0), the
  * month rolling 12 -> 1 and the year 99 -> 0.
  *
  * The leap test reads the year into an int. Retail loads the year twice
@@ -62,7 +62,7 @@ void clock_advance_day(unsigned char *clock) {
     unsigned char month;
     int year = clock[7];
 
-    days = r1_D_00153D40;
+    days = MonthLengths;
     clock[5] = clock[5] + 1;
     if ((year & 3) == 0) {
         days.b[1] = 29;
@@ -101,7 +101,7 @@ void clock_rewind_day(unsigned char *clock) {
     Cfg12 days;
     int year = clock[7];
 
-    days = r1_D_00153D40;
+    days = MonthLengths;
     clock[5] = clock[5] - 1;
     if ((year & 3) == 0) {
         days.b[1] = 29;
@@ -285,7 +285,7 @@ void snd_SoundIsStillPlaying_CB(int handle, long callback, int data) {
 /* Holds the command batches back until snd_release_command_batches. The game does this at the end of each sound
    update, so the commands of a frame go together. */
 void snd_hold_command_batches(void) {
-    *(int *)&r1_D_0015EDC4 = 1;
+    *(int *)&g_snd_dma_busy = 1;
 }
 
 

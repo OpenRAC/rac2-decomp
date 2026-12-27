@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
+#include "structs/level_chunks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -53,7 +57,8 @@ void moby_tick_timers_age(Moby *moby)
 
 typedef float V[4] __attribute__((aligned(16)));
 
-extern char g_hit_position_vec[], g_hero_origin_vec[];
+extern CollisionHit g_collision_hit_l19;
+extern CameraSystem g_camera_l19;
 extern TexCoord g_beam_l19_quad_uvs[] MACRO_ADDR;
 
 /* Draws the glowing beam: glow sprites at the start, a line check to find where it ends, and two bright strips from the start to the end point. */
@@ -97,7 +102,7 @@ void DrawGrelbinBeamEffect(Moby *moby)
     FastVecAdd(ray, ray, origin);
     hit = CollLine(origin, ray, mask, moby, flags);
     if (hit) {
-        qcopy_nc(impact, g_hit_position_vec);
+        qcopy_nc(impact, g_collision_hit_l19.point.i);
     } else {
         qcopy_nc(impact, ray);
     }
@@ -106,8 +111,8 @@ void DrawGrelbinBeamEffect(Moby *moby)
     factor[1] = 0;
     factor[2] = 1;
     factor[3] = 1;
-    FastVecSub(jitter, origin, g_hero_origin_vec);
-    FastVecSub(other, impact, g_hero_origin_vec);
+    FastVecSub(jitter, origin, g_camera_l19.pos);
+    FastVecSub(other, impact, g_camera_l19.pos);
     vec_scale_to_length(jitter, jitter, 1);
     vec_scale_to_length(other, other, 1);
     FastVecCross(jitter, jitter, factor);
@@ -117,8 +122,8 @@ void DrawGrelbinBeamEffect(Moby *moby)
 
     texture = 14;
     quad.tex0 = GetEffectTextureDescriptor(texture);
-    quad.tex1 = 0xff9000000260L;
-    quad.alpha = 0x8000000048L;
+    quad.tex1 = GS_TEX1_SMOOTH;
+    quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     quad.clamp = GS_CLAMP_REPEAT;
     quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = 0x80804020;
     for (i = 0; i < 4; i++) {
@@ -145,9 +150,9 @@ void DrawGrelbinBeamEffect(Moby *moby)
     qcopy(pvars->unk_2C0, impact);
 }
 
-extern u16 *g_group_ptr_table[];
-extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern s32 g_max_l19_group_index[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l19[];
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
+extern s32 g_moby_group_count_l19[] __attribute__((sda));
 
 /* Mark every entity in this object's group state. */
 void group_mark_entities(Moby *object)
@@ -157,10 +162,10 @@ void group_mark_entities(Moby *object)
 
     if (object->group == 0xFF)
         return;
-    group_ptr = g_group_ptr_table[object->group];
-    while (object->group != 0xFF && object->group <= g_max_l19_group_index[0] && group_ptr != 0 &&
-           ((group_ptr != 0 && (s16)group_ptr[-1] >= 0) || group_ptr == g_group_ptr_table[object->group])) {
-        entity = g_moby_l19_array[0] + ((*group_ptr & 0x7FFF) << 8);
+    group_ptr = g_moby_group_lists_l19[object->group];
+    while (object->group != 0xFF && object->group <= g_moby_group_count_l19[0] && group_ptr != 0 &&
+           ((group_ptr != 0 && (s16)group_ptr[-1] >= 0) || group_ptr == g_moby_group_lists_l19[object->group])) {
+        entity = &g_moby_pool_start_l19[0][*group_ptr & 0x7FFF];
         if (entity == 0)
             break;
         *(s32 *)(entity->pvars + 0x240) = 1;
@@ -175,8 +180,8 @@ void spaceship_attachment_update(void *object)
 
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern float g_particle_effect_template[] MACRO_ADDR;
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
+extern Vec4 g_zero_vector_l19 MACRO_ADDR;
 extern void gfx_draw_beam_along_heading(void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 
@@ -201,7 +206,7 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
     case 1:
         if ((moby->mission != MISSION_NONE && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) ||
             (vars->unk_1C != -1 &&
-             *(u8 *)((char *)((vars->unk_1C << 8) + (int)g_moby_l19_array[0]) + 0x20) != 0))
+             g_moby_pool_start_l19[0][vars->unk_1C].state != 0))
             moby_set_state(moby, 2, -1);
         break;
     case 2:
@@ -225,7 +230,7 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
     }
     if (moby->state >= 2) {
         gfx_add_draw_callback_first(gfx_draw_beam_along_heading, moby);
-        make_hit_descriptor(query, moby, 1, g_particle_effect_template, 4.0f);
+        make_hit_descriptor(query, moby, 1, &g_zero_vector_l19, 4.0f);
         *(u16 *)(query + 0x1A) = (u16)moby->oclass;
         vec_scale_to_length(offset, moby->rot_rows[2], vars->unk_0C);
         FastVecAdd(offset, moby->position, offset);
@@ -233,7 +238,7 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
     }
 }
 
-extern int g_mover_var_index[];
+extern LevelChunks g_level_chunks_l19;
 
 /* Arms the rig object once its data arrives, then, when the level word matches the rig's tag, applies the stored rotations to the object and to every joint record. */
 void rotated_rig_update(Moby *moby)
@@ -250,7 +255,7 @@ void rotated_rig_update(Moby *moby)
             { u8 a = 0xFF; moby->update_dist = a; }
             BuildObjectAttachmentTransforms(moby, (char *)rig + 0x30, 0x32, rig->moby_group, *(s32 *)rig, rig->shrub_group, 7, 0);
             if (rig->unk_07A == 0) {
-                DeleteMoby((u8 *)moby);
+                DeleteMoby(moby);
             } else {
                 rig->unk_07D = 1;
                 moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
@@ -260,7 +265,7 @@ void rotated_rig_update(Moby *moby)
         }
         return;
     case 1:
-        if (g_mover_var_index[0] == rig->unk_00C) {
+        if (g_level_chunks_l19.current == rig->unk_00C) {
             turn[0] = rig->unk_010 * DEG_PER_SEC(1);
             turn[1] = rig->unk_014 * DEG_PER_SEC(1);
             turn[2] = rig->unk_018 * DEG_PER_SEC(1);
@@ -282,9 +287,9 @@ void rotated_rig_update(Moby *moby)
     }
 }
 
-extern u16 *g_group_ptr_table[];
-extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern s32 g_max_l19_group_index[] __attribute__((sda));
+extern u16 *g_moby_group_lists_l19[];
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
+extern s32 g_moby_group_count_l19[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern char g_moby_nibble_table[];
@@ -306,7 +311,7 @@ void group_release_linked_when_triggered(Moby *moby)
 {
     GrelbinState *state = moby->pvars;
     u16 *group_ptr;
-    u8 *entity;
+    Moby *entity;
     u8 *first;
     s32 i;
     s32 k;
@@ -315,7 +320,7 @@ void group_release_linked_when_triggered(Moby *moby)
     if (moby->command == 0) {
         if (flag_is_third_pending_set(moby) == 0) {
             if (state->first != -1) {
-                first = (u8 *)((state->first << 8) + (int)g_moby_l19_array[0]);
+                first = (u8 *)((state->first << 8) + (int)g_moby_pool_start_l19[0]);
                 if (first[0x20] != 0xFE) {
                     if (first[0x20] != 0xFD) {
                         if ((g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) == 0)
@@ -328,11 +333,11 @@ void group_release_linked_when_triggered(Moby *moby)
     for (i = 0; i < 3; i++) {
         if (state->groups[i] == -1)
             continue;
-        for (group_ptr = g_group_ptr_table[state->groups[i]];
-             (state->groups[i] & 0xFF) != 0xFF && state->groups[i] <= g_max_l19_group_index[0] &&
-             group_ptr != 0 && ((s16)group_ptr[-1] >= 0 || group_ptr == g_group_ptr_table[state->groups[i]]);
+        for (group_ptr = g_moby_group_lists_l19[state->groups[i]];
+             (state->groups[i] & 0xFF) != 0xFF && state->groups[i] <= g_moby_group_count_l19[0] &&
+             group_ptr != 0 && ((s16)group_ptr[-1] >= 0 || group_ptr == g_moby_group_lists_l19[state->groups[i]]);
              group_ptr++) {
-            entity = g_moby_l19_array[0] + ((*group_ptr & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l19[0][*group_ptr & 0x7FFF];
             if (entity == 0)
                 break;
             DeleteMoby(entity);
@@ -359,7 +364,6 @@ void group_release_linked_when_triggered(Moby *moby)
     DeleteMoby(moby);
 }
 
-extern char g_hero_origin_vec[];
 extern float g_group_release_speed_min_a[] SDATA(D_L19_001B1ECC);
 extern float g_group_release_speed_max_a[] SDATA(D_L19_001B1ED0);
 extern float g_group_release_speed_min_b[] SDATA(D_L19_001B1ED4);
@@ -373,14 +377,14 @@ extern u32 g_group_release_color_start[] SDATA(D_L19_001B1EF0);
 extern u32 g_group_release_color_end[] SDATA(D_L19_001B1EF4);
 extern int g_group_release_fade_param_a[] SDATA(D_L19_001B1EFC);
 extern int g_group_release_fade_param_b[] SDATA(D_L19_001B1F00);
-extern int g_frame_l19_counter[] __attribute__((sda));
+extern int g_level_frame_count_l19[] __attribute__((sda));
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 
 /* Emits the glow of this object. Its origin is 1.5 units along the axis at 0xE0 for class
    0x11C7 and joint 0 otherwise. On one call in four it bursts four anchored particles whose
    velocities drift by random steps; every call it spawns four sprites in a line leading from
-   the origin away from the point g_hero_origin_vec, coloured and faded by the counter at
-   g_frame_l19_counter and scaled by the object's size. */
+   the origin away from the point g_camera_eye_l19, coloured and faded by the counter at
+   g_level_frame_count_l19 and scaled by the object's size. */
 void EmitGrelbinGlowSprites(Moby *moby)
 {
     float origin[4] __attribute__((aligned(16)));
@@ -391,7 +395,7 @@ void EmitGrelbinGlowSprites(Moby *moby)
     int i, color, alpha, spriteAlpha;
     float inv255, half;
 
-    if (moby->oclass == 0x11C7 /* moby class 4551 */) {
+    if (moby->oclass == MOBY_CLASS_BREAKABLE_PICKUP_SPAWNER) {
         vec_scale_to_length(point, moby->rot_rows[2], 1.5f);
         FastVecAdd(origin, moby->position, point);
     } else {
@@ -414,14 +418,14 @@ void EmitGrelbinGlowSprites(Moby *moby)
     }
     inv255 = 1.0f / 255.0f;
     half = 0.5f;
-    FastVecSub(point, g_hero_origin_vec, origin);
+    FastVecSub(point, g_camera_l19.pos, origin);
     vec_scale_to_length(point, point, -0.3f);
     vec_scale_to_length(step, point, 0.1f);
     FastVecAdd(point, point, origin);
     for (i = 0; i < 4; i++) {
         color = FastTweenColor(g_group_release_color_start[0], g_group_release_color_end[0],
-                              math_fabs(half - IntToFloat(255 - ((g_frame_l19_counter[0] + i * 20) & 255)) * inv255));
-        alpha = *(u8 *)g_frame_l19_counter;
+                              math_fabs(half - IntToFloat(255 - ((g_level_frame_count_l19[0] + i * 20) & 255)) * inv255));
+        alpha = *(u8 *)g_level_frame_count_l19;
         if (i & 2)
             alpha *= 2;
         if (i & 1)
@@ -452,7 +456,7 @@ void sinking_l19_platform_update(Moby *moby)
         vars->unk_74 = 0;
         qcopy(vars->unk_60, moby->position);
         if (vars->unk_7C == -1) goto alreadyActive;
-        other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_l19_array[0]);
+        other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_pool_start_l19[0]);
         if (other->state == MOBY_FREE) goto alreadyActive;
         if (other->state == MOBY_DELETED) goto alreadyActive;
         id = (u16)other->uid;
@@ -475,7 +479,7 @@ void sinking_l19_platform_update(Moby *moby)
     case 1: {
         Moby *other;
         u16 id;
-        other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_l19_array[0]);
+        other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_pool_start_l19[0]);
         id = (u16)other->uid;
         if (g_level_l19_checkpoint.mobys.gone[(s16)id]) goto activate;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
@@ -485,7 +489,7 @@ void sinking_l19_platform_update(Moby *moby)
         break;
     activate:
         if (vars->unk_80 != -1)
-            ((u8 *)((vars->unk_80 << 8) + (int)g_moby_l19_array[0]))[0xBC] = 1;
+            g_moby_pool_start_l19[0][vars->unk_80].command = 1;
         moby_set_state(moby, 2, -1);
         break;
     }
@@ -503,7 +507,7 @@ void sinking_l19_platform_update(Moby *moby)
         if (vars->unk_74 >= 1.0f) moby_set_state(moby, 4, -1);
         break;
     case 4:
-        if (vars->unk_80 == -1 || ((u8 *)((vars->unk_80 << 8) + (int)g_moby_l19_array[0]))[0xBC] == 0)
+        if (vars->unk_80 == -1 || g_moby_pool_start_l19[0][vars->unk_80].command == 0)
             moby->flags |= MOBY_NO_UPDATE;
         break;
     }

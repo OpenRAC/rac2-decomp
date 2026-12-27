@@ -2,7 +2,7 @@
 #include "game/render.h"
 
 extern void tex_load_pack_to_vram_us2(int);
-extern u8 *g_object_l03_pointer_table[];
+extern u8 *g_moby_classes_l03[];
 extern unsigned char *g_level_pack_data;
 extern int g_iop_block_table[] __attribute__((sda));
 
@@ -12,7 +12,7 @@ void tex_load_level_pack_us2(void *param)
 {
     tex_load_pack_to_vram_us2(param);
     tex_build_draw_packets(param);
-    load_copy_header_relocate_pointers((u8 *)g_object_l03_pointer_table[0], g_level_pack_data);
+    load_copy_header_relocate_pointers(g_moby_classes_l03[0], g_level_pack_data);
     g_iop_block_table[0] = (int)param;
 }
 

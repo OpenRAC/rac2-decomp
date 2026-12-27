@@ -1,4 +1,8 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -21,14 +25,14 @@ extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity
 /* patrol_drone_update_pal, the PAL copy of patrol_drone_update: the same C, where rename patrol_drone_init becomes patrol_drone_init_pal; rename sub_object_update_turn_ramps becomes sub_object_update_turn_ramps_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename SetDeathBits becomes SetDeathBits_pal; rename SpawnSpinningSparkParticle becomes part_spawn_spinning_spark_pal; rename dobbo_fire_shots_at_hero becomes dobbo_fire_shots_at_hero_pal; rename part_spawn_joint_sparkles becomes part_spawn_joint_sparkles_pal; swap args at 13775; lit 0.060000002f becomes 0.05f; lit 0.1f becomes 10.0f. */
 #include "pvars/patrol_drone.h"
 
-extern LevelFloors g_level_l09_floors;
-extern char g_default_particle_vec[] __attribute__((sda));
+extern LevelChunks g_level_chunks_l09;
+extern Vec4 g_zero_vector_l09 __attribute__((sda));
 extern char *g_patrol_drone_sound_primary __attribute__((sda));
 extern char *g_patrol_drone_sound_secondary __attribute__((sda));
-extern int g_frame_l09_counter[] __attribute__((sda));
-extern char g_collision_l09_hit_point[];
-extern char *g_impact_l09_moby_table[];
-extern char *g_path_l09_table[];
+extern int g_level_frame_count_l09[] __attribute__((sda));
+extern CollisionHit g_collision_hit_l09;
+extern char *g_nearby_mobys_l09[];
+extern LevelPath *g_paths_l09[];
 extern void patrol_drone_init_pal(char *);
 extern void gfx_update_color_pulse_table(char *);
 extern void child_objects_draw(char *);
@@ -60,12 +64,12 @@ void patrol_drone_update_pal(Moby *obj)
 {
     float point_a[4], point_b[4], previous[4];
     PatrolDroneVars *data = obj->pvars;
-    if (g_level_l09_floors.cuts) {
-        if (obj->position[2] < g_level_l09_floors.height && g_level_l09_floors.floor == 1) return;
-        if (g_level_l09_floors.height < obj->position[2] && g_level_l09_floors.floor == 0) return;
-        if (g_level_l09_floors.cuts == 2) {
-            if (g_level_l09_floors.second_height < obj->position[2] && g_level_l09_floors.floor == 1) return;
-            if (obj->position[2] < g_level_l09_floors.second_height && g_level_l09_floors.floor == 2) return;
+    if (g_level_chunks_l09.count) {
+        if (obj->position[2] < g_level_chunks_l09.plane_points[0][2] && g_level_chunks_l09.current == 1) return;
+        if (g_level_chunks_l09.plane_points[0][2] < obj->position[2] && g_level_chunks_l09.current == 0) return;
+        if (g_level_chunks_l09.count == 2) {
+            if (g_level_chunks_l09.plane_points[1][2] < obj->position[2] && g_level_chunks_l09.current == 1) return;
+            if (obj->position[2] < g_level_chunks_l09.plane_points[1][2] && g_level_chunks_l09.current == 2) return;
         }
     }
     if (obj->state == 0) patrol_drone_init_pal(obj);
@@ -126,7 +130,7 @@ void patrol_drone_update_pal(Moby *obj)
             if (!count) count = coll_process_hit(point_b, 0, 0, 0, data->hit_radius * 0.9f);
             if (count) {
                 for (i = 0; i < count; i++) {
-                    Moby *candidate = g_impact_l09_moby_table[i];
+                    Moby *candidate = g_nearby_mobys_l09[i];
                     if (candidate != g_hero.moby) {
                         int first = MOBY_CLASS_DECOY;
                         int kind;
@@ -135,7 +139,7 @@ void patrol_drone_update_pal(Moby *obj)
                         if (kind != first && kind != 0x76C /* moby class 1900 */ && kind != MOBY_CLASS_DARK_SHEEP) continue;
                     }
                     group_flag_peers(obj);
-                    candidate = g_impact_l09_moby_table[i];
+                    candidate = g_nearby_mobys_l09[i];
                     data->target = candidate;
                     data->target_class = candidate->oclass;
                     moby_set_state(obj, 3, -1);
@@ -155,7 +159,7 @@ void patrol_drone_update_pal(Moby *obj)
                             data->sound = PlayMobySound(g_patrol_drone_sound_secondary, 4, obj);
                     }
                     data->life = 500;
-                    if (g_impact_l09_moby_table[i] != g_hero.moby) break;
+                    if (g_nearby_mobys_l09[i] != g_hero.moby) break;
                 }
             }
         }
@@ -195,10 +199,10 @@ void patrol_drone_update_pal(Moby *obj)
             point_a[2] += 0.5f;
             qcopy(point_b, point_a);
             point_b[2] -= 4.0f;
-            if (CollLine(point_a, point_b, 0x12, 0, 0)) qcopy(point_a, g_collision_l09_hit_point);
+            if (CollLine(point_a, point_b, 0x12, 0, 0)) qcopy(point_a, g_collision_hit_l09.point.i);
             else point_a[2] -= 0.5f;
             qcopy(previous, data->point);
-            phase = IntToFloat(g_frame_l09_counter[0]) + obj->uid * 36;
+            phase = IntToFloat(g_level_frame_count_l09[0]) + obj->uid * 36;
             angle1 = math_wrap_angle_to_pi(phase * 0.025f);
             angle2 = math_wrap_angle_to_pi(phase * PER_SEC(1));
             step1 = FastSin(angle1) + 1.5f;
@@ -220,7 +224,7 @@ void patrol_drone_update_pal(Moby *obj)
             if (replacement && replacement->state != MOBY_FREE && replacement->state != MOBY_DELETED)
                 data->target_class = replacement->oclass;
         }
-        find_nearest_path_point(g_path_l09_table[data->start_path], data->point, point_a,
+        find_nearest_path_point(g_paths_l09[data->start_path], data->point, point_a,
                          &data->save, &data->keep, 1, 20.0f, 5.0f, 0.0f);
         path_move_moby_smooth(obj);
         qcopy(point_a, obj->position);
@@ -256,7 +260,7 @@ void patrol_drone_update_pal(Moby *obj)
             }
         }
         if (data->aim.found == 1) {
-            if ((void *)data->target) data->target = (void *)data->aim.moby;
+            if (data->target) data->target = (void *)data->aim.moby;
             data->has_noticed = 1;
         }
         break;
@@ -282,7 +286,7 @@ void patrol_drone_update_pal(Moby *obj)
         FastVecCross(point_b, g_hero.gravity_dir, point_a);
         math_apply_axis_rotation_to_quat(&data->spin_x, point_a, g_hero.gravity_dir, math_random_signed_float_range(DEG(40), DEG(70)));
         data->spin_z = math_random_float_range(PAL_SPEED(0.1f),PAL_SPEED(0.2f));
-        part_spawn_masked_debris_pal(obj, 3.0f, 0x7F, 6.0f, 3.0f, g_default_particle_vec, 6.0f, 0xFF);
+        part_spawn_masked_debris_pal(obj, 3.0f, 0x7F, 6.0f, 3.0f, &g_zero_vector_l09, 6.0f, 0xFF);
         obj->scale *= 0.1f;
         data->joint0_turn.scale = 10.0f;
         data->tumble_x = math_random_signed_float_range(0.0f, DEG(5));
@@ -318,7 +322,7 @@ void patrol_drone_update_pal(Moby *obj)
             DeleteMoby(obj);
             return;
         }
-        part_spawn_trailing_spark(obj->position, g_default_particle_vec, 0x4F007FFF, 0x1FFFFFFF,
+        part_spawn_trailing_spark(obj->position, &g_zero_vector_l09, 0x4F007FFF, 0x1FFFFFFF,
                      math_random_int_range(8, 17), 1, 60000.0f);
         for (i = -2; i < 0; i++) {
             int spin = math_random_int_below(6);
@@ -330,7 +334,7 @@ void patrol_drone_update_pal(Moby *obj)
             colour = math_random_int_range(0x30, 0xFF);
             tint = (colour << 8) | 0x60000000;
             colour = colour | ((colour << 16) | tint);
-            particle = part_spawn_spinning_spark_pal(obj->position, 0.025f, 1.0f, 1.0f, spin, g_default_particle_vec,
+            particle = part_spawn_spinning_spark_pal(obj->position, 0.025f, 1.0f, 1.0f, spin, &g_zero_vector_l09,
                                    energy, colour, 0);
             if (particle) {
                 char *extra = particle->data;

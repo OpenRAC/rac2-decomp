@@ -1,12 +1,14 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 /* DrawGlowBillboardPair needs -G64: the 64-byte corner template is addressed through $gp. */
 #include "structs/hero.h"
+#include "structs/gs_packet.h"
 
 extern f32 g_slot_positions[][16];
-extern f32 g_hero_position_vec[];
+extern CameraSystem g_camera_l08;
 /* sda on the incomplete array keeps its address one unsplit `la` (lui+addiu at the use). */
 extern f32 g_beam_end_positions[][4] __attribute__((sda));
 extern f32 g_beam_l08_corner_table[4][4] __attribute__((sda));
@@ -26,7 +28,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
 
     qcopy(position, g_slot_positions[index]);
     position[3] = 1.0f;
-    FastVecSub(basis[0], g_hero_position_vec, position);
+    FastVecSub(basis[0], g_camera_l08.pos, position);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
     FastVecCross(basis[1], basis[0], g_hero.gravity_dir);
     vec_scale_to_length(basis[1], basis[1], -1.0f);
@@ -34,7 +36,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
 
     packet.texture = GetEffectTextureDescriptor(11);
     packet.tag = 0xFF00000044LL;
-    packet.blend = 0xFF9000000260LL;
+    packet.blend = GS_TEX1_SMOOTH;
     packet.primitive = 5;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = -1;
     packet.uv[0] = 0;
@@ -83,7 +85,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
     draw_world_quad(packet.vertices, 0, 0);
 
     qcopy(position, g_beam_end_positions[index]);
-    FastVecSub(basis[0], g_hero_position_vec, position);
+    FastVecSub(basis[0], g_camera_l08.pos, position);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
     FastVecCross(basis[1], basis[0], g_hero.gravity_dir);
     vec_scale_to_length(basis[1], basis[1], -1.0f);

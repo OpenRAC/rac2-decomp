@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
@@ -13,62 +15,21 @@
 #include "game/collision.h"
 #include "structs/collision.h"
 
-extern char *g_route_path_table[];
-
-extern void glow_ring_update_variant(unsigned char *a0);
-
-#ifndef RAC2_T_Q16_B0E5D8F83
-#define RAC2_T_Q16_B0E5D8F83
-#endif
-
-extern char g_camera_l04_position[];
-extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-
 /* What ref_L04_003EDD40_02 returns for a moby. */
-typedef struct {
-    u8 pad00[0x68];
-    s16 f68;                    /* 0x68 */
-    u8 pad6A[0x6C - 0x6A];
-    int f6C;                    /* 0x6C */
-    u8 pad70[0x94 - 0x70];
-    int f94;                    /* 0x94 */
-} ChildState;
 
 /* What ref_L04_003EDD40_05 returns for a moby. */
-typedef struct {
-    float f00;                  /* 0x00 */
-    s16 f04;                    /* 0x04 */
-    u8 pad06[0x20 - 0x06];
-    int f20;                    /* 0x20 */
-    int f24;                    /* 0x24 */
-} ChildInfo;
 
 /* In level 04 these resolve to GetFirstMobyInGroup (GetFirstMobyInGroup), update_moby_animation_state,
    return_l00_zero, moby_copy_hero_light, refresh_moby_spatial_bounds, moby_get_target_info and STUB_printf. */
-extern int ref_L04_003EDD40_00(Moby **, int, int, int);
-extern void ref_L04_003EDD40_01(Moby *);
-extern ChildState *ref_L04_003EDD40_02(Moby *);
-extern void ref_L04_003EDD40_03(Moby *);
-extern void ref_L04_003EDD40_04(Moby *);
-extern ChildInfo *ref_L04_003EDD40_05(Moby *);
-extern void ref_L04_003EDD40_06(char *, int, int);
-extern char g_spawn_child_failed_format[];
-extern int ref_L04_003EDD40_08[] __attribute__((sda));
 
 /* The probe CollLine and coll_process_hit test with. */
 
 /* The radius comes first: the EE ABI keeps the order within each register bank. */
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void part_l04_spawn_burst_pal(void *, void *, int, int);
-extern CollisionHit g_probe_hit;
-extern Vec4 g_spark_origin_quad;
+extern CollisionHit g_collision_hit_l04;
 
-extern void ref_L04_003FA5A8_00(void *, float, float, float);
-extern unsigned char *ref_L04_003FA5A8_01(void *, void *, void *, float *, float *, float *, float, float);
-extern void ref_L04_003FA5A8_02(void *, void *, void *);
-extern void ref_L04_003FA5A8_03(void *, void *, void *, void *, void *, void *, void *);
-
-extern unsigned char *g_special_moby_list[];
+extern unsigned char *g_nearby_mobys_l04[];
 
 /* The impact record QueueMobyImpact queues: the layout of Rac2Impact32 in engine.h,
    rounded up to whole quadwords as its stack slot is. */
@@ -101,16 +62,16 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
     if (radius < 0.75f) radius = 0.75f;
     n = coll_process_hit(radius, moby->position, 16, *(void **)(vars_bytes + 0x74), 0);
     for (count = 0; count < n; count++) {
-        if (g_special_moby_list[count] == *(unsigned char **)(vars_bytes + 0x74)) continue;
+        if (g_nearby_mobys_l04[count] == *(unsigned char **)(vars_bytes + 0x74)) continue;
         if (*(float *)(vars_bytes + 0x7C) > 0) {
-            angle = fast_arc_tan(*(float *)(g_special_moby_list[count] + 0x10) - moby->position[0],
-                                  *(float *)(g_special_moby_list[count] + 0x14) - moby->position[1]);
+            angle = fast_arc_tan(*(float *)(g_nearby_mobys_l04[count] + 0x10) - moby->position[0],
+                                  *(float *)(g_nearby_mobys_l04[count] + 0x14) - moby->position[1]);
             if (FastDiffRots(angle, moby->rot[2]) > 0.741765f) continue;
-            angle = fast_arc_tan(vec_distance_xy(moby->position, g_special_moby_list[count] + 0x10),
-                                  *(float *)(g_special_moby_list[count] + 0x18) - moby->position[2]);
+            angle = fast_arc_tan(vec_distance_xy(moby->position, g_nearby_mobys_l04[count] + 0x10),
+                                  *(float *)(g_nearby_mobys_l04[count] + 0x18) - moby->position[2]);
             if (FastDiffRots(angle, -moby->rot[1]) > 0.52359885f) continue;
         }
-        if (fast_vec_dist(moby->position, (char *)g_special_moby_list[count] + 0x10) > radius * 0.75f) {
+        if (fast_vec_dist(moby->position, (char *)g_nearby_mobys_l04[count] + 0x10) > radius * 0.75f) {
             B990Impact impact;
             impact.source = *(void **)(vars_bytes + 0x74);
             impact.flags = 0x230000;
@@ -119,13 +80,13 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
             impact.objectClass = moby->oclass;
             impact.strength = 1.0f;
             impact.unk20 = 0x230000;
-            angle = fast_arc_tan(*(float *)(g_special_moby_list[count] + 0x10) - moby->position[0],
-                                  *(float *)(g_special_moby_list[count] + 0x14) - moby->position[1]);
+            angle = fast_arc_tan(*(float *)(g_nearby_mobys_l04[count] + 0x10) - moby->position[0],
+                                  *(float *)(g_nearby_mobys_l04[count] + 0x14) - moby->position[1]);
             impact.vector[0] = FastCos(angle);
             impact.vector[1] = FastSin(angle);
             impact.vector[2] = 1.0f;
             impact.vector[3] = 5627.925f;
-            QueueMobyImpact(g_special_moby_list[count], &impact);
+            QueueMobyImpact(g_nearby_mobys_l04[count], &impact);
             PlayMobySound(sound_id, sound_arg, *(void **)(vars_bytes + 0x74));
         }
     }
@@ -143,7 +104,7 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
             add_vectors(ray[2], ray[1], moby->position);
             if (CollLine(ray[0], ray[1], ray_mask, *(void **)(vars_bytes + 0x74), ray_result)) {
                 vec_build_spherical_offset(ray[2], PAL_SPEED(PER_SEC(20)), moby->rot[2], -moby->rot[1]);
-                part_l04_spawn_burst_pal(&g_spark_origin_quad, ray[2], spark_kind, spark_arg);
+                part_l04_spawn_burst_pal((Vec4 *)g_collision_hit_l04.point.i, ray[2], spark_kind, spark_arg);
             }
         }
     }
@@ -151,7 +112,4 @@ void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
 }
 
 extern void moby_damage_in_firing_cone_pal(Moby *, void *);
-extern void DrawDomeEffect(void);
-extern int g_shield_dome_sound_handle __attribute__((sda));
 
-extern char *g_race_route_table[];

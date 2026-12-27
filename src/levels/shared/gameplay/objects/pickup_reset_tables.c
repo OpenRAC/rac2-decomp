@@ -3,12 +3,6 @@
 #include "pvars/space_ship.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct PickupResetVars {
-    /* 0x00 */ u8 pad_00[0x32A];
-    /* 0x32A */ s16 start_entry_32A;
-    /* 0x32C */ u8 pad_32C[0x2];
-    /* 0x32E */ s16 start_entry_32E;
-} PickupResetVars;
 
 extern s32 g_pickup_spawn_budget __attribute__((sda));
 extern s32 g_pickup_counts[3] __attribute__((sda));

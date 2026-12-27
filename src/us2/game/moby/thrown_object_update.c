@@ -1,23 +1,25 @@
 #include "common.h"
+#include "structs/ui_us2.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern char g_spider_bot_vector[] __attribute__((section(".sdata")));
+extern char g_gravity_direction_l00[] __attribute__((section(".sdata")));
 extern int g_spider_bot_timer MACRO_ADDR;
 extern char *g_spider_bot_effect_slot[] MACRO_ADDR;
 extern char *g_spider_bot_effect_slot_gp SDATA(D_L00_001B2B4C);
 extern int g_tracked_moby_flag;
-extern int g_spider_bot_state_flag;
-extern float g_spider_bot_timer_rate __attribute__((sda)), g_ground_probe_distance __attribute__((sda)), g_ground_probe_length __attribute__((sda));
-extern int g_spider_bot_moby __attribute__((sda)), g_spider_bot_state_value __attribute__((sda));
-extern int g_game_l00_mode __attribute__((sda));
-extern int g_bolt_counter_base[] MACRO_ADDR;
-extern char *g_active_tether_object[] MACRO_ADDR;
-extern char *g_follow_camera_object[];
-extern char g_hero_l00_velocity[], g_collision_result[];
+extern int g_surface_probe_skip_l00;
+extern float g_spider_bot_timer_rate __attribute__((sda)), g_vehicle_probe_lift_l00 __attribute__((sda)), g_vehicle_probe_radius_l00 __attribute__((sda));
+extern int g_hud_timer_a_state_l00 __attribute__((sda)), g_spider_bot_state_value __attribute__((sda));
+extern int g_current_game_mode_l00 __attribute__((sda));
+extern UiState *g_ui_l00[] MACRO_ADDR;
+extern char *g_turret_target_moby_l00[] MACRO_ADDR;
+extern CameraSystem g_camera_l00;
+extern char g_coll_hit_normal_l00[], g_collision_hit_l00[];
 extern float g_wobbling_ball_angles[][2];
 extern void ref_L00_003DD6A8_00(char *, char *, int);
 extern void ref_L00_003DD6A8_01(char *, char *);
@@ -58,28 +60,28 @@ void thrown_object_update_us2(Moby *moby)
     int i, result;
     float (*randoms)[2];
     if ((unsigned char)(char)moby->state >= 2) {
-        ref_L00_003DD6A8_00(moby, g_spider_bot_vector, 1);
+        ref_L00_003DD6A8_00(moby, g_gravity_direction_l00, 1);
     } else {
         char *pos_ptr = (char *)moby->position;
-        ref_L00_003DD6A8_01(pos_ptr, g_spider_bot_vector);
+        ref_L00_003DD6A8_01(pos_ptr, g_gravity_direction_l00);
     }
-    ref_L00_003DD6A8_02(g_spider_bot_vector, g_spider_bot_vector, -1.0f);
-    ref_L00_003DD6A8_02(ahead, moby->rot_rows[2], g_ground_probe_distance);
+    ref_L00_003DD6A8_02(g_gravity_direction_l00, g_gravity_direction_l00, -1.0f);
+    ref_L00_003DD6A8_02(ahead, moby->rot_rows[2], g_vehicle_probe_lift_l00);
     ref_L00_003DD6A8_03(ahead, moby->position, ahead);
     ref_L00_003DD6A8_02(behind, moby->rot_rows[2], -1.0f);
     ref_L00_003DD6A8_03(behind, moby->position, behind);
     if (ref_L00_003DD6A8_04(ahead, behind, 2, moby, 0)) {
         if (ref_L00_003DD6A8_05() == 2) {
-            ref_L00_003DD6A8_02(g_spider_bot_vector, g_hero_l00_velocity, 0.0009765625f);
-            ref_L00_003DD6A8_06(g_spider_bot_vector, g_spider_bot_vector, -1.0f);
-            *(int *)(g_spider_bot_vector + 0x14) = 1;
+            ref_L00_003DD6A8_02(g_gravity_direction_l00, g_coll_hit_normal_l00, 0.0009765625f);
+            ref_L00_003DD6A8_06(g_gravity_direction_l00, g_gravity_direction_l00, -1.0f);
+            *(int *)(g_gravity_direction_l00 + 0x14) = 1;
         } else g_tracked_moby_flag = 0;
         if (ref_L00_003DD6A8_05() == 6)
-            g_spider_bot_state_flag = 1;
-        else g_spider_bot_state_flag = 0;
+            g_surface_probe_skip_l00 = 1;
+        else g_surface_probe_skip_l00 = 0;
     } else {
         g_tracked_moby_flag = 0;
-        *(int *)(g_spider_bot_vector + 0x18) = 0;
+        *(int *)(g_gravity_direction_l00 + 0x18) = 0;
     }
     ref_L00_003DD6A8_07(6, 0, 1);
     /* Each case is its own block: the address-taken locals leave their stack slots when the
@@ -99,11 +101,11 @@ void thrown_object_update_us2(Moby *moby)
             (*randoms)[1] = ref_L00_003DD6A8_09(720.0f, 2160.0f) * DEG_PER_SEC(1);
             randoms++;
         } while (i >= 0);
-        if (g_bolt_counter_base[0]) ref_L00_003DD6A8_10(0, ref_L00_003DD6A8_41);
+        if (g_ui_l00[0]) ref_L00_003DD6A8_10(0, ref_L00_003DD6A8_41);
     }
         /* fall through */
     case 1: {
-        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == GAME_MODE_CUTSCENE || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_AT_TARGET_POSE || g_hero.state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_AT_TARGET_POSE || g_hero.state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
             g_hero.state.current == HERO_STATE_LEDGE_HANG_ENTRY || g_hero.state.current == HERO_STATE_LEDGE_HANG || g_hero.state.current == HERO_STATE_BOUNCE_JUMP || g_hero.state.current == HERO_STATE_GRIND) {
             ref_L00_003DD6A8_11();
             moby->state = 7;
@@ -121,7 +123,7 @@ void thrown_object_update_us2(Moby *moby)
         ref_L00_003DD6A8_15(vars, vars);
         ref_L00_003DD6A8_16(moby->position, vars, PER_SEC_SQ(11));
         if (ref_L00_003DD6A8_04(old_pos, moby->position, 2, moby, 0)) {
-            char *hit_info = g_collision_result;
+            char *hit_info = g_collision_hit_l00;
             Moby *hit = *(char **)(hit_info + 0x18);
             if (hit && (hit == g_hero.moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
             qcopy(moby->position, hit_info + 0x20);
@@ -139,7 +141,7 @@ void thrown_object_update_us2(Moby *moby)
     case 2: {
         moby->state = 3;
         ref_L00_003DD6A8_21(2, 0, moby);
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             ref_L00_003DD6A8_11();
             moby->state = 9;
             *(int *)(vars + 0x20) = 0;
@@ -160,7 +162,7 @@ void thrown_object_update_us2(Moby *moby)
             moby->state = 9;
             *(int *)(vars + 0x20) = 10;
         }
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             ref_L00_003DD6A8_11();
             moby->state = 9;
             *(int *)(vars + 0x20) = 0;
@@ -223,7 +225,7 @@ void thrown_object_update_us2(Moby *moby)
             ref_L00_003DD6A8_21(1, 0, moby);
             moby->state = 6;
             moby->flags |= 0x41;
-            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
+            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
                 ref_L00_003DD6A8_11();
                 *(int *)(vars + 0x20) = 0;
             } else *(int *)(vars + 0x20) = g_spider_bot_state_value;
@@ -243,8 +245,8 @@ void thrown_object_update_us2(Moby *moby)
     }
     case 8: {
         if (g_hero.state.current == HERO_STATE_VISIBOMB) ref_L00_003DD6A8_18(0, 1);
-        if (*(short *)(g_follow_camera_object[0] + 0x86) == 27) ref_L00_003DD6A8_11();
-        g_spider_bot_moby = 0;
+        if (*(short *)((char *)g_camera_l00.current + 0x86) == 27) ref_L00_003DD6A8_11();
+        g_hud_timer_a_state_l00 = 0;
         ref_L00_003DD6A8_10(0, 0);
         ref_L00_003DD6A8_33((int)g_spider_bot_effect_slot_gp);
         ref_L00_003DD6A8_34(moby);
@@ -252,12 +254,12 @@ void thrown_object_update_us2(Moby *moby)
     }
     }
     ref_L00_003DD6A8_35(ref_L00_003DD6A8_42, moby);
-    if ((unsigned char)(char)moby->state >= 2 && g_active_tether_object[0]) {
+    if ((unsigned char)(char)moby->state >= 2 && g_turret_target_moby_l00[0]) {
         char angles[16], adjusted[16], matrix[64];
         ref_L00_003DD6A8_36(matrix, moby->rot_rows);
         ref_L00_003DD6A8_37(matrix, angles);
-        ref_L00_003DD6A8_38(moby, g_active_tether_object[0], moby->position, angles, moby->position, adjusted);
+        ref_L00_003DD6A8_38(moby, g_turret_target_moby_l00[0], moby->position, angles, moby->position, adjusted);
         ref_L00_003DD6A8_39(moby->rot_rows, adjusted);
     }
-    ref_L00_003DD6A8_40(moby, g_ground_probe_length);
+    ref_L00_003DD6A8_40(moby, g_vehicle_probe_radius_l00);
 }

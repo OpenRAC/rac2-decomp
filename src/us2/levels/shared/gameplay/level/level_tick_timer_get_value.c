@@ -1,13 +1,13 @@
 #include "common.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-extern int g_hero_l01_control_mode;
+extern int g_current_game_mode_l01;
 extern char g_hud_overlay_timer __attribute__((sda));
 extern int g_hud_overlay_result_code __attribute__((sda));
 
 /* Clears the first level table entry when the HUD timer test fires and returns the overlay result code. */
 int level_tick_timer_get_value_us2(void) {
-    if (g_hero_l01_control_mode == 0) {
+    if (g_current_game_mode_l01 == 0) {
         if (fast_dec_word_timer(&g_hud_overlay_timer))
             level_clear_table_entry(0);
     }

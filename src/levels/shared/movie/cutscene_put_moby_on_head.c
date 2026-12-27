@@ -3,11 +3,6 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 
-#ifndef RAC2_T_V4_F6A70B950
-#define RAC2_T_V4_F6A70B950
-#endif
-
-
 extern void PackPose(void *, void *, int, int, void *);
 
 extern char g_record_pose_template[];

@@ -105,7 +105,7 @@ void thermanator_update_pal(Moby *obj)
             } else {
                 part_spawn_flying_chunk_a_pal((int)obj, vars->position, dir);
             }
-            snd_play_from_class_bank(1, 0, (char *)obj, 0xFB0);
+            snd_play_from_class_bank(1, 0, obj, 0xFB0);
             if (vars->reverse) {
                 vars->countdown = 12;
             } else {
@@ -129,7 +129,7 @@ void thermanator_update_pal(Moby *obj)
             } else {
                 part_spawn_flying_chunk_a_pal((int)obj, vars->position, spread);
             }
-            snd_play_from_class_bank(1, 0, (char *)obj, 0xFB0);
+            snd_play_from_class_bank(1, 0, obj, 0xFB0);
             if (vars->reverse) {
                 vars->countdown = 12;
             } else {

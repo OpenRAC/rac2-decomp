@@ -11,7 +11,7 @@
 #include "game/moby.h"
 
 typedef struct { VecQuad position,angles,delta,step; } RotatingMoverWorkspace;
-extern char *g_moby_instance_table MACRO_ADDR;
+extern Moby *g_moby_pool_start_l16 MACRO_ADDR;
 /* Moves and turns a platform when its switch is on, and carries a linked object along with it. */
 void rotating_platform_update(Moby *object)
 {
@@ -30,7 +30,7 @@ void rotating_platform_update(Moby *object)
             object->flags=(object->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
         }
     }
-    if(object->state==1 && *(unsigned char *)(g_moby_instance_table+(state->linked_moby<<8)+0x20)==2) object->state=2;
+    if(object->state==1 && *(unsigned char *)((u8 *)g_moby_pool_start_l16+(state->linked_moby<<8)+0x20)==2) object->state=2;
     if(object->state==2) {
         if(state->has_started==0) {
             if(object->oclass==0x10fe) {
@@ -47,9 +47,9 @@ void rotating_platform_update(Moby *object)
                 object->rot[2]=fast_subtract_rotations(object->rot[2],0.004537856f);
                 vec_scale_to_length(&local.step,object->rot_rows,PER_SEC_SQ(156));
                 FastVecAdd(object->position,&local.step,object->position);
-                FastVecAdd(g_moby_instance_table+state->linked_moby*0x100+0x10,&local.step,g_moby_instance_table+state->linked_moby*0x100+0x10);
+                FastVecAdd(g_moby_pool_start_l16[state->linked_moby].position,&local.step,g_moby_pool_start_l16[state->linked_moby].position);
                 sound=VOICE_ROW(state->sound);
-                if(((char *)sound->voice.moby)!=object || sound->voice.state==VOICE_FREE) state->sound=PlayMobySound(0,4,object);
+                if((sound->voice.moby)!=object || sound->voice.state==VOICE_FREE) state->sound=PlayMobySound(0,4,object);
             }
         } else {
             if(object->oclass==0x10fe) {
@@ -69,7 +69,7 @@ void rotating_platform_update(Moby *object)
                 vec_scale_to_length(&local.step,object->rot_rows,-1.0f);
                 vec_scale_to_length(&local.step,&local.step,PER_SEC_SQ(156));
                 FastVecAdd(object->position,&local.step,object->position);
-                FastVecAdd(g_moby_instance_table+state->linked_moby*0x100+0x10,&local.step,g_moby_instance_table+state->linked_moby*0x100+0x10);
+                FastVecAdd(g_moby_pool_start_l16[state->linked_moby].position,&local.step,g_moby_pool_start_l16[state->linked_moby].position);
             }
         }
     }

@@ -12,17 +12,10 @@ extern void option_list_set_rows(unsigned char *owner, float *records);
 
 extern int menu_get_word_60_us2(unsigned char *);
 
-#ifndef RAC2_T_S_F49AFCBFE
-#define RAC2_T_S_F49AFCBFE
-#endif
-
 /* Measured partial layouts; original type and game roles are unknown. */
 /* hud_get_ring_icon_alpha: owner ABI/declaration review retained. */
 /* The two menu labels at +0x2E8 and +0x330: shown according to the flags of the highlighted
    grid entry, and placed relative to the owner's position record. */
-
-extern MenuItemTableFirst g_menu_item_table_first[];
-extern Vec2i g_menu_grid_movie_label_offset;
 
 unsigned long long option_list_construct(unsigned long long value);
 

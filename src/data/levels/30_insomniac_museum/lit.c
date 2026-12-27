@@ -1073,11 +1073,11 @@ f32 g_beam_l30_spin_degrees DATA_SECTION(D_L30_001B1F04) = {
 #include "data_inc/D_L30_001B1F04.inc"
 };
 
-s32 g_spark_particle_texture_a DATA_SECTION(D_L30_001B1F08) = {
+s32 D_L30_001B1F08 DATA_SECTION(D_L30_001B1F08) = {
 #include "data_inc/D_L30_001B1F08.inc"
 };
 
-s32 g_spark_particle_texture_b DATA_SECTION(D_L30_001B1F0C) = {
+s32 D_L30_001B1F0C DATA_SECTION(D_L30_001B1F0C) = {
 #include "data_inc/D_L30_001B1F0C.inc"
 };
 

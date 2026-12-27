@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "vector_math.h"
 
 extern char g_effect_path_origins_a[] __attribute__((sda));
@@ -52,7 +53,7 @@ extern char g_effect_path_total_j[] __attribute__((sda));
 extern char g_path_l11_segment_velocities[];
 extern char g_path_l11_segment_velocities_2[];
 
-extern char *g_path_l11_table[];
+extern LevelPath *g_paths_l11[];
 extern char g_str_curve_stub_a[], g_str_curve_stub_b[], g_str_curve_stub_c[];
 extern void STUB_printf(char *, ...);
 
@@ -64,13 +65,13 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
     int *origins;
     float *velocities, *durations, *starts;
     int count, curve = -1, i; /* the -1 load is shared with the first selector test */
-    char *path;
+    LevelPath *path;
     float time, start;
 
     if (selector == -1 && frame >= 0 && frame <= 54) {
-        path = g_path_l11_table[*(int *)(object + 0x1A8)];
-        start = (*(float *)(path + 0x1C) * (float)frame) /
-                   (*(float *)(path + 0x1C) * 54.0f);
+        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        start = (path->points[0].w * (float)frame) /
+                   (path->points[0].w * 54.0f);
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_a;
         origins = (int *)g_effect_path_origins_a;
@@ -80,9 +81,9 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 4;
         curve = 1;
     } else if (selector == -1 && frame >= 54 && frame <= 110) {
-        path = g_path_l11_table[*(int *)(object + 0x1A8)];
-        start = (*(float *)(path + 0x1C) * (float)(frame - 54)) /
-                   (*(float *)(path + 0x1C) * 56.0f);
+        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        start = (path->points[0].w * (float)(frame - 54)) /
+                   (path->points[0].w * 56.0f);
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_b;
         origins = (int *)g_effect_path_origins_b;
@@ -92,9 +93,9 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 2;
         curve = 2;
     } else if (selector == 0) {
-        path = g_path_l11_table[*(int *)(object + 0x1AC)];
-        start = (*(float *)(path + 0x1C) * (float)frame) /
-                   (*(float *)(path + 0x1C) * (float)*(int *)path);
+        path = (char *)g_paths_l11[*(int *)(object + 0x1AC)];
+        start = (path->points[0].w * (float)frame) /
+                   (path->points[0].w * (float)path->count);
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_c;
         origins = (int *)g_effect_path_origins_c;
@@ -104,9 +105,9 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 4;
         curve = 3;
     } else if (selector == -1 && frame >= 110 && frame <= 118) {
-        path = g_path_l11_table[*(int *)(object + 0x1A8)];
-        start = (*(float *)(path + 0x1C) * (float)(frame - 110)) /
-                   (*(float *)(path + 0x1C) * 8.0f);
+        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        start = (path->points[0].w * (float)(frame - 110)) /
+                   (path->points[0].w * 8.0f);
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_d;
         origins = (int *)g_effect_path_origins_d;
@@ -116,9 +117,9 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 2;
         curve = 4;
     } else if (selector == -1 && frame >= 118 && frame <= 313) {
-        path = g_path_l11_table[*(int *)(object + 0x1A8)];
-        start = (*(float *)(path + 0x1C) * (float)(frame - 118)) /
-                   (*(float *)(path + 0x1C) * 195.0f);
+        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        start = (path->points[0].w * (float)(frame - 118)) /
+                   (path->points[0].w * 195.0f);
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_e;
         origins = (int *)g_effect_path_origins_e;
@@ -128,9 +129,9 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 6;
         curve = 5;
     } else if (selector == 1) {
-        path = g_path_l11_table[*(int *)(object + 0x1B0)];
-        start = (*(float *)(path + 0x1C) * (float)frame) /
-                   (*(float *)(path + 0x1C) * (float)*(int *)path);
+        path = (char *)g_paths_l11[*(int *)(object + 0x1B0)];
+        start = (path->points[0].w * (float)frame) /
+                   (path->points[0].w * (float)path->count);
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_f;
         origins = (int *)g_effect_path_origins_f;
@@ -140,9 +141,9 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 8;
         curve = 6;
     } else if (selector == -1 && frame >= 313 && frame <= 321) {
-        path = g_path_l11_table[*(int *)(object + 0x1A8)];
-        start = (*(float *)(path + 0x1C) * (float)(frame - 313)) /
-                   (*(float *)(path + 0x1C) * 8.0f);
+        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        start = (path->points[0].w * (float)(frame - 313)) /
+                   (path->points[0].w * 8.0f);
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_g;
         origins = (int *)g_effect_path_origins_g;
@@ -152,9 +153,9 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 2;
         curve = 7;
     } else if (selector == -1 && frame >= 321 && frame <= 468) {
-        path = g_path_l11_table[*(int *)(object + 0x1A8)];
-        start = (*(float *)(path + 0x1C) * (float)(frame - 321)) /
-                   (*(float *)(path + 0x1C) * 147.0f);
+        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        start = (path->points[0].w * (float)(frame - 321)) /
+                   (path->points[0].w * 147.0f);
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_h;
         origins = (int *)g_effect_path_origins_h;
@@ -164,9 +165,9 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 4;
         curve = 8;
     } else if (selector == 2) {
-        path = g_path_l11_table[*(int *)(object + 0x1B4)];
-        start = (*(float *)(path + 0x1C) * (float)frame) /
-                   (*(float *)(path + 0x1C) * (float)*(int *)path);
+        path = (char *)g_paths_l11[*(int *)(object + 0x1B4)];
+        start = (path->points[0].w * (float)frame) /
+                   (path->points[0].w * (float)path->count);
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_i;
         origins = (int *)g_effect_path_origins_i;
@@ -176,9 +177,9 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
         count = 4;
         curve = 9;
     } else if (selector == -1 && frame >= 468 && frame <= 500) {
-        path = g_path_l11_table[*(int *)(object + 0x1A8)];
-        start = (*(float *)(path + 0x1C) * (float)(frame - 468)) /
-                   (*(float *)(path + 0x1C) * 32.0f);
+        path = (char *)g_paths_l11[*(int *)(object + 0x1A8)];
+        start = (path->points[0].w * (float)(frame - 468)) /
+                   (path->points[0].w * 32.0f);
         if (start > 1.0f) start = 1.0f;
         time = start * *(float *)g_effect_path_total_j;
         origins = (int *)g_effect_path_origins_j;
@@ -237,8 +238,8 @@ void InterpolateSegmentedPath(int *outX, int *outY, int selector, int frame,
     point[0] = (float)origins[i * 2];
     point[1] = (float)origins[i * 2 + 1];
     point[2] = 0.0f;
-    FastVecScale((char *)delta, (char *)(velocities + i * 4), time - start);
+    FastVecScale(delta, (char *)(velocities + i * 4), time - start);
     FastVecAdd(point, point, delta);
-    *outX = (int)point[0];
-    *outY = (int)point[1];
+    *outX = point[0];
+    *outY = point[1];
 }

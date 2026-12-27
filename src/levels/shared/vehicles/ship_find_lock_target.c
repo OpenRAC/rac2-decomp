@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -7,14 +9,14 @@
 #include "game/collision.h"
 
 extern void gfx_convert_float_pair_bias_coords(void *, int *, int *, int);
-extern u8 *g_target_l05_list[];
+extern Moby *g_target_list_l05[];
 typedef struct { int object_class, screen_range; float world_range; } TargetRule;
 extern TargetRule g_lock_target_rules[];
 extern float g_ship_reticle_size_scale_gp SDATA(D_L05_001B1B1C);
 extern float g_ship_sdata_float_param_gp SDATA(D_L05_001B1B18);
 extern int g_current_map_index[] __attribute__((sda));
-extern float g_camera_l05_position[];
-extern int g_feltzin_mission_index[] __attribute__((sda));
+extern CameraSystem g_camera_l05;
+extern int g_level_frame_count_l05[] __attribute__((sda));
 
 /* Returns the halfword at +0x46 of the object's class data (+0x24), or 0 when the object or the
    data is missing. */
@@ -36,17 +38,17 @@ u8 *ship_find_lock_target(void *position, u8 **excluded, u8 *current)
     float dx, dy, distance;
     u8 **cursor;
     Moby *object;
-    u8 *parameters;
+    TargetInfo *parameters;
     int level_id;
     int n, j;
 
     gfx_convert_float_pair_bias_coords(position, &source_x, &source_y, 0);
-    cursor = g_target_l05_list;
+    cursor = g_target_list_l05;
     for (; (object = *cursor) != 0; cursor++) {
         if (!object->in_view)
             continue;
         parameters = (u8 *)moby_get_target_info(object);
-        if (!parameters || *(float *)parameters <= 0.0f)
+        if (!parameters || parameters->health <= 0.0f)
             continue;
         kind = target_class(object);
         if (kind != 5 && kind != 15)
@@ -89,11 +91,11 @@ scan2:
             goto scan2;
         } while (0);
 scan2_done:
-        if (level_id != LEVEL_YEEDIL && distance < fast_vec_dist(g_camera_l05_position, object->position))
+        if (level_id != LEVEL_YEEDIL && distance < fast_vec_dist(g_camera_l05.pos, object->position))
             continue;
-        if (current && current == object && g_feltzin_mission_index[0] % 3 != 0)
+        if (current && current == object && g_level_frame_count_l05[0] % 3 != 0)
             return object;
-        if (!CollLine(g_camera_l05_position, object->position, 16, object, 0))
+        if (!CollLine(g_camera_l05.pos, object->position, 16, object, 0))
             return object;
     }
     return 0;

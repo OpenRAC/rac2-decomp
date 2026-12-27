@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/particle.h"
@@ -12,8 +13,8 @@
 #define WHITE 0x7F7F7F7F
 
 
-extern char g_camera_l00_position[];
-extern int g_hero_locked_flag MACRO_ADDR; /* set on a round world (assumed) */
+extern CameraSystem g_camera_l00;
+extern int g_spherical_world_l00 MACRO_ADDR; /* set on a round world (assumed) */
 extern float g_hit_l00_sparks_size_min __attribute__((sda));
 extern float g_hit_l00_sparks_size_max __attribute__((sda));
 extern float g_hit_l00_sparks_speed_min __attribute__((sda)); /* speeds are in units a second */
@@ -38,8 +39,8 @@ void part_l00_spawn_hit_sparks(float *position, int count, int mode)
     Particle *particle;
 
     /* The way to the camera without its part along the axis, which is up (assumed). */
-    FastVecSub(to_camera, g_camera_l00_position, position);
-    if (g_hero_locked_flag == 0) {
+    FastVecSub(to_camera, g_camera_l00.pos, position);
+    if (g_spherical_world_l00 == 0) {
         to_camera[2] = 0.0f;
         axis[0] = 0.0f;
         axis[1] = 0.0f;
@@ -73,7 +74,7 @@ void part_l00_spawn_hit_sparks(float *position, int count, int mode)
         position[1] += math_random_signed_float_range(0.0f, 0.15f);
         position[2] += math_random_signed_float_range(0.0f, 0.15f);
         /* KEPT: the offset comes first in the sum. */
-        if ((&g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]])->level) {
+        if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level) {
             color = mode ? 0x802080 : 0x802020;
         } else {
             color = 0x202080;

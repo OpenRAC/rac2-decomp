@@ -1,11 +1,12 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "globals/yeedil_state_prefix.h"
 
-extern YeedilStatePrefix g_yeedil_state_prefix;
-extern int g_hero_vehicle_mode[] __attribute__((sda));
+extern ScenePlaybackState g_scene_playback_state_l20;
+extern int g_current_game_mode_l20[] __attribute__((sda));
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                          int, int, int, int, float, float);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
@@ -22,15 +23,15 @@ void spark_l20_burst_update_pal(unsigned char *object)
         object[0x20] = 1;
         break;
     case 1:
-        if (g_hero_vehicle_mode[0] != 2)
+        if (g_current_game_mode_l20[0] != 2)
             break;
-        if (g_yeedil_state_prefix.mode != 7)
+        if (g_scene_playback_state_l20.selected != 7)
             break;
-        if (g_yeedil_state_prefix.state == 131)
-            SpawnExplosion_pal(g_yeedil_state_prefix.second + 0x10, 1, 40, 20, 30, 40, 50, 1,
+        if (g_scene_playback_state_l20.frame == 131)
+            SpawnExplosion_pal(g_scene_playback_state_l20.objects[2] + 0x10, 1, 40, 20, 30, 40, 50, 1,
                           1, 1, 0, 0, 1.5f, 20.0f);
-        if ((unsigned int)(g_yeedil_state_prefix.state - 143) < 124) {
-            moby_transform_joint_to_world(g_yeedil_state_prefix.first, 0, position);
+        if ((unsigned int)(g_scene_playback_state_l20.frame - 143) < 124) {
+            moby_transform_joint_to_world(g_scene_playback_state_l20.objects[0], 0, position);
             position[2] += 0.03f;
             speed = math_random_float_range(0.034f, 0.060000002f);
             heading = math_random_angle();

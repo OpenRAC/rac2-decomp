@@ -15,7 +15,6 @@ typedef struct JobaGfxDraw5Vars {
     /* 0x18 */ f32 unk_18;
 } JobaGfxDraw5Vars;
 
-
 /* Emits two coloured passes over each 16-byte entry. */
 void gfx_draw_orbiting_sparks(Moby *moby) {
     JobaGfxDraw5Vars *vars = moby->pvars;
@@ -49,21 +48,15 @@ void moby_wake_from_idle(Moby *moby) {
     moby->flags = flags | 0x41;
 }
 
-extern char *r1_D_L08_00167680;
+extern char *g_camera_state_ptr_alt;
 
 /* rac1-decomp src/overlays/shared/vendor_002D3DF8.c: func_L08_00315068 */
 /* Sets a flag byte in a shared table used by the overlay code. */
 void overlay_set_shared_flag(void) {
-    r1_D_L08_00167680[0x88] = 1;
+    g_camera_state_ptr_alt[0x88] = 1;
 }
 
-
 /* Three floats with 4-byte alignment. */
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} CameraVec3;
 
 /* Fills a moby's effect data blocks with default values and resets it. */
 /* rac1-decomp src/overlays/shared/camera_modes_and_scripts.c: initialize_camera_pose_springs() */

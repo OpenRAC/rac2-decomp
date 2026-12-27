@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "game/hero.h"
 #include "vector_math.h"
@@ -6,6 +7,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -22,9 +24,8 @@ typedef struct {
     u8 *owner;
     u8 pad3c[4];
 } ContactEntry;
-extern ContactEntry g_impact_l11_queue[];
-extern int g_arena_state __attribute__((sda));
-extern u8 g_hero_input_enabled __attribute__((sda));
+extern ContactEntry g_impact_queue_l11[];
+extern int g_current_game_mode_l11 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern int hero_l11_set_move_state_us2(int, int);
@@ -41,11 +42,11 @@ int hero_handle_contact_hit_us2(long apply)
     if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_HURT) return 0;
     if (g_hero.state.current == HERO_STATE_RIDE) return 0;
     if (g_hero.invulnerable_frames) return 0;
-    if (g_arena_state) return 0;
+    if (g_current_game_mode_l11) return 0;
     g_hero.damage_source_moby = 0;
     object = g_hero.moby;
     if (object->hit_slot == 0xff) return 0;
-    entry = &g_impact_l11_queue[object->hit_slot];
+    entry = &g_impact_queue_l11[object->hit_slot];
     if (entry->owner != object) return 0;
     if (!(entry->flags & 9)) return 0;
     if (entry->strength != 0.0f) {
@@ -68,12 +69,12 @@ int hero_handle_contact_hit_us2(long apply)
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         contact = g_hero.damage_source_moby;
-        if (contact && (contact->oclass == 0x4eb || contact->oclass == 0x558)) {
+        if (contact && (contact->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || contact->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             hero_l11_set_move_state_us2(HERO_STATE_ELECTRIC_DEATH, 1); return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) && !(entry->flags & 8)) {
-            Moby *hit = moby_get_hit(g_hero.moby, 1, 0);
-            if (hit) AdjustPlayerHealth_us2(FloatToInt(hit->scale));
+            Impact *hit = moby_get_hit(g_hero.moby, 1, 0);
+            if (hit) AdjustPlayerHealth_us2(FloatToInt(hit->damage));
             if (!g_hero.health.hp) hero_l11_set_move_state_us2(HERO_STATE_HURT, 1);
             g_hero.invulnerable_frames = 0x4d;
             if (!g_hero.glow_quads_timer) g_hero.glow_quads_timer = 0x12;
@@ -84,7 +85,7 @@ int hero_handle_contact_hit_us2(long apply)
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) qzero(&direction);
         else {
             hero_flatten_push_vector((int)&direction, special, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
-            if (special && entry->kind == 4) cam_scale_view_space_height((char *)&direction, (char *)&direction, 2.0f);
+            if (special && entry->kind == 4) cam_scale_view_space_height((char *)&direction, &direction, 2.0f);
         }
         break;
     case HERO_AS_CLANK:

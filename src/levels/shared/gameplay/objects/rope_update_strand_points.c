@@ -9,32 +9,8 @@
 
 extern Vec4 g_rope_strand_points[][16];
 
-typedef struct {
-    unsigned char pad_0[0x28];
-    int groups[4];
-    int count;
-    int flags;
-    unsigned char pad_40[0x44];
-    float cycle;
-    float cycleRate;
-    unsigned char pad_8C[0x4];
-    float jitterScale;
-    float phaseA;
-    float rate;
-    unsigned char pad_9C[0x4];
-    float amplitude;
-    float swayScale;
-    float phaseB;
-    unsigned char pad_AC[0x28];
-    float radius;
-    unsigned char pad_D8[0x4];
-    int pool;
-    float center[4];
-} RopeState;
-
-extern float (*g_path_l03_entry_table[])[4];
+extern float (*g_paths_l03[])[4];
 extern Vec4 g_random_vector_table[];
-
 
 /* Updates the four rope strands: it copies or builds their points, then adds wobble and sway for drawing. */
 void rope_update_strand_points(Moby *object)
@@ -51,7 +27,7 @@ void rope_update_strand_points(Moby *object)
         state->cycle -= 1.0f;
     for (row = 0; row < 4; row++) {
         if ((state->flags & 1) && state->groups[row] >= 0) {
-            Vec4 *source = (Vec4 *)g_path_l03_entry_table[state->groups[row]];
+            Vec4 *source = (Vec4 *)g_paths_l03[state->groups[row]];
             int limit = state->count;
             for (column = 0; column < limit; column++)
                 qcopy_nc(&g_rope_strand_points[state->burst_count + row][column], &source[column + 1]);

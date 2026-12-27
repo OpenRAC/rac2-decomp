@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
@@ -29,8 +30,7 @@ typedef union {
 } UpdateWorkspace;
 extern char g_vehicle_gravity_direction[] MACRO_ADDR;
 extern CollisionHit g_collision_hit;
-extern char g_coll_hit_normal[];
-extern char *g_camera_state_ptr __attribute__((nosda));
+extern CameraSystem g_camera __attribute__((nosda));
 extern UiState *g_ui[] MACRO_ADDR;
 extern int g_current_game_mode __attribute__((sda));
 extern float g_ridden_vehicle_rate __attribute__((sda));
@@ -46,7 +46,7 @@ extern int g_vehicle_probe_skip[] MACRO_ADDR;
 extern int update_water SDATA(D_001B2848);
 extern int g_vehicle_part_steer_effects[] MACRO_ADDR;
 extern int update_handle SDATA(D_001B2858);
-extern char *g_turret_target_moby[] MACRO_ADDR;
+extern Moby *g_turret_target_moby[] MACRO_ADDR;
 extern float g_ring_angle_table[][2];
 extern void level_store_value_pair_us2(int, void (*)(void *));
 extern int hud_draw_timer_b(void *);
@@ -84,7 +84,7 @@ void vehicle_update_ridden_us2(Moby *moby)
     FastVecAdd(&scratch.behind, ((Moby *)moby)->position, &scratch.behind);
     if (CollLine(&scratch.ahead, &scratch.behind, 2, moby, 0)) {
         if (GetCollHitMaterial() == 2) {
-            FastVecScale(g_vehicle_gravity_direction, g_coll_hit_normal, 0.0009765625f);
+            FastVecScale(g_vehicle_gravity_direction, g_collision_hit.normal.i, 0.0009765625f);
             vec_scale_to_length(g_vehicle_gravity_direction, g_vehicle_gravity_direction, -1.0f);
             g_vehicle_align_override[0] = 1;
         } else {
@@ -138,7 +138,7 @@ void vehicle_update_ridden_us2(Moby *moby)
             Moby *other = (char *)g_collision_hit.moby;
             if (other && (other == g_hero.moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
                 break;
-            qcopy(((Moby *)moby)->position, (Vec4f *)&g_collision_hit.point);
+            qcopy(((Moby *)moby)->position, g_collision_hit.point.i);
             ForceClaimNotice(6, 0, 1);
             stub_empty_8(28, 1);
             cam_switch_to_camera_27(((Moby *)moby)->position, ((Moby *)moby)->rot, moby);
@@ -243,7 +243,7 @@ void vehicle_update_ridden_us2(Moby *moby)
     case 8:
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
             stub_empty_8(0, 1);
-        if (*(short *)(g_camera_state_ptr + 0x86) == 27)
+        if (*(short *)((char *)g_camera.current + 0x86) == 27)
             cam_clear_moby_in_view();
         effect_slot_free(update_handle);
         manipulator_free(*(int *)((u8 *)vars + 0x6C));

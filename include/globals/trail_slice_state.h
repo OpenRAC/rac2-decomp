@@ -2,7 +2,7 @@
 #define GLOBALS_TRAIL_SLICE_STATE_H
 #include "common.h"
 
-/* The record of g_trail_slice_state: mesh state. */
+/* The record of g_scene_playback_state_l12: mesh state. */
 typedef struct TrailSliceState {
     /* 0x000 */ s8 unk_000[48];
     /* 0x030 */ s32 mode;

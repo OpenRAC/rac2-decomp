@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/player_stats.h"
 #include "units.h"
 #include "structs/ui.h"
 #include "game/particles.h"
@@ -28,15 +29,19 @@ extern char g_hud_fade_widget_data_a[],g_hud_fade_widget_data_b[],g_hud_fade_wid
 extern float g_hud_scale __attribute__((sda));
 extern int g_hud_mode __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
-extern int g_player_stats __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 
 /* Sets up one HUD gauge: its texts, sprites and the fade animations that show, hide and pulse them. */
 void meter_init(UiMeter *object,UiState *data,UiPool *context)
 {
     int *zeroBlock;
-    void *parent;
-    char *label;
-    char *anim0,*anim1,*anim2,*anim3,*anim4;
+    UiPool *parent;
+    UiBar *label;
+    UiKeyframes *anim0;
+    UiKeyframes *anim1;
+    UiKeyframes *anim2;
+    UiKeyframes *anim3;
+    UiKeyframes *anim4;
     float scaledSize;
     object->pool=context;
     if(context) {
@@ -126,6 +131,6 @@ void meter_init(UiMeter *object,UiState *data,UiPool *context)
     *(int *)(((char *)object)+0x400)=-1;
     *(int *)(((char *)object)+0x3f8)=0;
     /* +4 before +0xC: swapped, sw $zero,0xC issues before the g_player_stats load, retail's after. */
-    object->max_health=g_player_stats;
+    object->max_health=*(int *)g_player_stats.unk_000;
     object->shown=0;
 }

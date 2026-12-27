@@ -26,12 +26,12 @@ void glow_pickup_collect_slot3_us2(Moby *object)
             vec_spring_to_target(object->position, (void *)(g_glow_ring_follow_moby + 0x10), state + 0x40,
                          PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (scale < 60.0f) {
-            float *class_data = object->pclass;
-            float scaled = class_data[9] * PER_SEC_SQ(80) * scale;
+            MobyClass *class_data = object->pclass;
+            float scaled = class_data->scale * PER_SEC_SQ(80) * scale;
 
             object->scale = scaled;
             {
-                float cap = class_data[9] * 0.3f;
+                float cap = class_data->scale * 0.3f;
 
                 if (scaled < cap)
                     object->scale = cap;

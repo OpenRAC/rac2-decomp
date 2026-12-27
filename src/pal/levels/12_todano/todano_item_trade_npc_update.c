@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -29,8 +30,8 @@ extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
 extern u32 g_object_state_flags_f;
 extern int g_partner_mode_words[] __attribute__((sda));
-extern int g_glow_resize_flags[] __attribute__((sda));
-extern u8 g_requirement_queue[];
+extern int g_weapon_wheel_slot_seven_l12[] __attribute__((sda));
+extern RequestQueue g_request_queue_l12;
 extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_pal(void *,int);
 extern void text_print_localized_formatted(int,int);
@@ -74,14 +75,14 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
     case 1:
         if (hero_is_reachable_for_count(moby,10,2.5f)) {
             level_apply_index_for_key(moby);
-            if (req_push_queue(g_requirement_queue,0x75)) {
-                req_launch_queued(g_requirement_queue);
+            if (req_push_queue(&g_request_queue_l12,0x75)) {
+                req_launch_queued(&g_request_queue_l12);
                 moby_set_state(moby,2,-1);
             }
         }
         break;
     case 2:
-        g_glow_resize_flags[1] = 1;
+        g_weapon_wheel_slot_seven_l12[1] = 1;
         if (g_partner_mode_words[1] == 2) {
             moby->in_view = 0;
             {
@@ -95,7 +96,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
             }
         }
         if (!game_is_either_mode_two()) {
-            g_glow_resize_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l12[1] = 0;
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
             *(u16 *)(vars->partner+0x34) &= ~1;
@@ -116,14 +117,14 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
         else if (hero_is_reachable_for_count(moby,10,2.5f)) {
             text_print_localized_formatted(0x1326,-1);
             level_apply_index_for_key(moby);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_requirement_queue,0x76)) {
-                req_launch_queued(g_requirement_queue);
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l12,0x76)) {
+                req_launch_queued(&g_request_queue_l12);
                 moby_set_state(moby,5,-1);
             }
         }
         break;
     case 5:
-        g_glow_resize_flags[1] = 1;
+        g_weapon_wheel_slot_seven_l12[1] = 1;
         if (g_partner_mode_words[1] == 2) {
             moby->in_view = 0;
             {
@@ -137,7 +138,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
             }
         }
         if (!game_is_either_mode_two()) {
-            g_glow_resize_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l12[1] = 0;
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
             DeleteMoby(vars->partner);

@@ -7,7 +7,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 
-extern char *g_moby_l06_table __attribute__((nosda));
+extern Moby *g_moby_pool_start_l06 __attribute__((nosda));
 extern float g_oscillation_speed __attribute__((sda));
 
 /* Makes an object bob up and down on a sine wave, with a sound at each end of the swing; it waits while its parent object is busy (PAL: 50 Hz timings). */
@@ -28,7 +28,7 @@ void oscillating_height_update_pal(Moby *object)
     }
     advance = 1;
     if (state->linked_moby > 0) {
-        parent = g_moby_l06_table + (state->linked_moby << 8);
+        parent = &g_moby_pool_start_l06[state->linked_moby];
         if (parent != 0 && *(unsigned char *)(parent->pvars + 0x14) != 0)
             advance = 0;
     }

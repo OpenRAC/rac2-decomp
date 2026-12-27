@@ -1,5 +1,7 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -18,13 +20,13 @@
    sched1 keeps its set after the call (its anti-dependence persists into sched2), and the
    block-local emitter object in the loop gives it a preference for $s0. */
 
-extern TrailSliceState g_trail_slice_state;
+extern ScenePlaybackState g_scene_playback_state_l12;
 
-extern CameraSystem g_camera_l12_state;
+extern CameraSystem g_camera_l12;
 
-extern char *g_moby_list_start[] __attribute__((sda));
-extern char *g_moby_list_end_alt[] __attribute__((sda));
-extern int g_frame_l12_counter[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l12[] __attribute__((sda));
+extern char *g_moby_pool_last_l12[] __attribute__((sda));
+extern int g_level_frame_count_l12[] __attribute__((sda));
 extern float g_scene_random_min __attribute__((sda));
 extern float g_scene_random_max[] __attribute__((sda));
 extern int g_scene_spawn_param_a __attribute__((sda));
@@ -52,8 +54,8 @@ void todano_scene_update_events(void)
     char **emitter_list;
 
     anim_start_startup_animations();
-    for (obj_index = 0; obj_index < g_trail_slice_state.count; obj_index++) {
-        obj = g_trail_slice_state.objects[obj_index];
+    for (obj_index = 0; obj_index < g_scene_playback_state_l12.count; obj_index++) {
+        obj = g_scene_playback_state_l12.objects[obj_index];
         if (obj && ((Moby *)obj)->oclass == 0xE29) {
             ((Moby *)obj)->flags |= 0x800;
         }
@@ -69,10 +71,10 @@ void todano_scene_update_events(void)
     }
     gfx_add_draw_callback_first(todano_refresh_scene_tuning, 0);
 
-    if (g_trail_slice_state.mode != 5) {
+    if (g_scene_playback_state_l12.selected != 5) {
         return;
     }
-    emitter_list = g_trail_slice_state.emitters;
+    emitter_list = (char * *)&g_scene_playback_state_l12.objects[5];
     vel_ptr = &vel_buf;
     for (emitter_index = 1; emitter_index >= 0; emitter_index--) {
         char *emitter = *emitter_list;
@@ -83,7 +85,7 @@ void todano_scene_update_events(void)
         zero_vec.q = 0;
         zero_vec.f[2] = -(math_random_float_range(g_scene_random_min, g_scene_random_max[0]) * PER_SEC(1));
         vel_buf.q = zero_vec.q;
-        if (g_frame_l12_counter[0] & 1) {
+        if (g_level_frame_count_l12[0] & 1) {
             part_spawn_scaling(&pos_a, vel_ptr, g_scene_spawn_param_a, g_scene_spawn_param_b[0], math_random_int_range(18, 22),
                           g_scene_spawn_param_g, -10, 1);
         } else {
@@ -95,41 +97,41 @@ void todano_scene_update_events(void)
                       g_scene_spawn_param_i[0], -10, 1);
     }
 
-    switch (g_trail_slice_state.event) {
+    switch (g_scene_playback_state_l12.frame) {
     case 2:
-        for (obj = g_moby_list_start[0]; obj < g_moby_list_end_alt[0]; obj += 0x100) {
+        for (obj = g_moby_pool_start_l12[0]; obj < g_moby_pool_last_l12[0]; obj += 0x100) {
             int cls = ((Moby *)obj)->oclass;
-            if (cls == 0x11EB || cls == MOBY_CLASS_NANOTECH_CRATE || cls == 0x326) {
+            if (cls == MOBY_CLASS_HOPPING_ENEMY || cls == MOBY_CLASS_NANOTECH_CRATE || cls == MOBY_CLASS_NANOTECH_BALL) {
                 DeleteMoby(obj);
             }
         }
         break;
     case 0x603:
-        g_camera_l12_state.shake[2].amplitude = 0.5f;
-        g_camera_l12_state.shake[2].frames = 45;
-        g_camera_l12_state.shake[0].frames_max = 0;
-        moby_transform_joint_to_world(g_trail_slice_state.objects[4], 0, &pos_a);
+        g_camera_l12.shake[2].amplitude = 0.5f;
+        g_camera_l12.shake[2].frames = 45;
+        g_camera_l12.shake[0].frames_max = 0;
+        moby_transform_joint_to_world(g_scene_playback_state_l12.objects[4], 0, &pos_a);
         SpawnExplosion(&pos_a, 0.666f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
         break;
     case 0x6F5:
-        g_camera_l12_state.shake[2].amplitude = 0.5f;
-        g_camera_l12_state.shake[2].frames = 60;
-        g_camera_l12_state.shake[0].frames_max = 0;
-        vec_scale_to_length(&pos_a, g_camera_l12_state.matrix[0], 4.0f);
-        FastVecAdd(&pos_a, &pos_a, g_camera_l12_state.pos);
-        vec_scale_to_length(&pos_b, g_camera_l12_state.matrix[0], -1.0f);
-        part_spawn_blast_effect_moby(g_trail_slice_state.objects[2], &pos_a, &pos_b, 0.0f);
+        g_camera_l12.shake[2].amplitude = 0.5f;
+        g_camera_l12.shake[2].frames = 60;
+        g_camera_l12.shake[0].frames_max = 0;
+        vec_scale_to_length(&pos_a, g_camera_l12.matrix[0], 4.0f);
+        FastVecAdd(&pos_a, &pos_a, g_camera_l12.pos);
+        vec_scale_to_length(&pos_b, g_camera_l12.matrix[0], -1.0f);
+        part_spawn_blast_effect_moby(g_scene_playback_state_l12.objects[2], &pos_a, &pos_b, 0.0f);
         break;
     case 0x8D2:
-        g_camera_l12_state.shake[2].amplitude = 0.5f;
+        g_camera_l12.shake[2].amplitude = 0.5f;
         pos_a.q = 0;
         pos_a.f[0] = 4.0f;
         pos_a.f[1] = -1.0f;
         pos_a.f[2] = 1.0f;
-        g_camera_l12_state.shake[2].frames = 45;
-        g_camera_l12_state.shake[0].frames_max = 0;
-        matrix_mul_vec3(&pos_a, &pos_a, g_camera_l12_state.matrix[0]);
-        FastVecAdd(&pos_a, &pos_a, g_camera_l12_state.pos);
+        g_camera_l12.shake[2].frames = 45;
+        g_camera_l12.shake[0].frames_max = 0;
+        matrix_mul_vec3(&pos_a, &pos_a, g_camera_l12.matrix[0]);
+        FastVecAdd(&pos_a, &pos_a, g_camera_l12.pos);
         SpawnExplosion(&pos_a, 0.666f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
         for (spark_index = 24; spark_index >= 0; spark_index--) {
             qcopy(&pos_b, &pos_a);

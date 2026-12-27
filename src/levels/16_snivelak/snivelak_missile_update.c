@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -19,9 +21,9 @@ typedef struct { float progress[3]; u8 gap4C[4]; float rate[3]; } MissileTiming;
 typedef struct {
     Vec4 point[4]; MissileTiming timing; u8 gap5C[12]; int sound;
 } MissileState;
-extern CameraPositionData g_camera_l16_position NOT_SDA;
-extern int g_snivelak_state;
-extern u8 *g_aim_target_moby NOT_SDA;
+extern CameraSystem g_camera_l16 NOT_SDA;
+extern int g_current_game_mode_l16;
+extern CollisionHit g_collision_hit_l16 NOT_SDA;
 extern float g_snivelak_shot_angles[3] __attribute__((sda));
 extern float g_snivelak_shot_times[3] __attribute__((sda));
 extern float g_snivelak_missile_progress_limit __attribute__((sda));
@@ -71,7 +73,7 @@ void snivelak_missile_update(Moby *moby)
             fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                 g_hero.motion.pos[1] - moby->position[1]), PER_SEC(DEG(720)));
         snivelak_emit_smoke_sparks(moby);
-        if (moby_get_hit(moby, 0x10000, 0) || g_snivelak_state == 2) {
+        if (moby_get_hit(moby, 0x10000, 0) || g_current_game_mode_l16 == 2) {
             PlayMobySound(2, 0, moby);
             handle = state->sound;
             if (handle != -1) {
@@ -94,9 +96,9 @@ void snivelak_missile_update(Moby *moby)
         } else {
             if (state->timing.progress[2] >= 1.0f) moby_set_state(moby, 1, -1);
             if (CollLine(oldPosition, moby->position, 0, moby, 0)) {
-                if (g_aim_target_moby &&
-                    (*(short *)(g_aim_target_moby + 0xaa) == 0xf78 ||
-                     *(short *)(g_aim_target_moby + 0xaa) == 0x7e8)) return;
+                if ((u8 *)g_collision_hit_l16.moby &&
+                    (*(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) == 0xf78 ||
+                     *(short *)((u8 *)g_collision_hit_l16.moby + 0xaa) == 0x7e8)) return;
             } else {
                 if (!(state->timing.progress[1] >= 0.9f)) return;
                 if (!coll_test_point(moby->position, 0, moby, 1.5f)) return;
@@ -114,7 +116,7 @@ void snivelak_missile_update(Moby *moby)
         }
         state->sound = -1;
         PlayMobySound(1, 0, moby);
-        FastVecSub(oldPosition, g_camera_l16_position.position, moby->position);
+        FastVecSub(oldPosition, g_camera_l16.pos, moby->position);
         vec_scale_to_length(oldPosition, oldPosition, 1.0f);
         part_spawn_blast_effect_moby(moby, moby->position, oldPosition, 0.0f);
         coll_sweep_from_object(moby, moby->position, 2.0f, 0x10001, 5.0f, 1.0f, 0, 1, 0);

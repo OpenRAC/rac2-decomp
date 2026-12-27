@@ -1,3 +1,4 @@
+#include "names.h"
 /* flamethrower_l02_robot_update_pal, the PAL copy of flamethrower_l02_robot_update: the same C with 50 Hz values, and own unit
  * for the same -frac2-gcse-unsplit-edges. The velocity scale is 0.3f here, so the 0.3f hoisted from the
  * first particle loop is a copy of it. That loop counts up (loop.c reverses it): its counter is then set
@@ -25,7 +26,7 @@ typedef struct {
     u8 reserved_00[0x18]; u8 enabled; u8 count; u8 kind;
     u8 reserved_1b[0x65]; u8 payload[1];
 } SDataCallDispatchContext;
-extern ChainLinkPalette g_chain_link_palette;
+extern ChainLinkPalette g_particle_texture_table_l02;
 extern void flamethrower_robot_update_common_pal(u8 *);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern int moby_l01_turn_toward_target_pal(char *, char *);
@@ -80,8 +81,8 @@ void flamethrower_l02_robot_update_pal(Moby *object)
             anim_start_blended_pal(object, 3, 0, 8);
     }
     if (state->target) {
-        target.q = *(VecQuad *)(((u8 *)state->target) + 0x10);
-        heading = fast_arc_tan(*(float *)(((u8 *)state->target) + 0x10) - object->position[0], *(float *)(((u8 *)state->target) + 0x14) - object->position[1]);
+        target.q = *(VecQuad *)((state->target) + 0x10);
+        heading = fast_arc_tan(*(float *)((state->target) + 0x10) - object->position[0], *(float *)((state->target) + 0x14) - object->position[1]);
     } else {
         target.q = *(VecQuad *)&g_hero.motion;
         heading = fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
@@ -120,7 +121,7 @@ void flamethrower_l02_robot_update_pal(Moby *object)
         if (!object->command && vec_distance_xy(object->position, goal) < 0.5f)
             object->command = 1;
         else
-            moby_l01_turn_toward_target_pal((char *)object, (char *)goal);
+            moby_l01_turn_toward_target_pal((char *)object, goal);
         break;
     }
     case 4: {
@@ -192,9 +193,9 @@ void flamethrower_l02_robot_update_pal(Moby *object)
                 s32 i;
                 s32 j;
                 Vec4 *particle_ptr;
-                moby_transform_joint_point((char *)object, 4, (char *)matrix);
+                moby_transform_joint_point(object, 4, matrix);
                 qcopy(&bounds[1], &matrix[1]);
-                moby_transform_joint_to_world((char *)object, 4, (char *)&effect);
+                moby_transform_joint_to_world(object, 4, (char *)&effect);
                 vec_scale_to_length(&near_point, bounds + 1, 0.85f);
                 vec_scale_to_length(&far_point, bounds + 1, 1.6f);
                 vec_scale_to_length(&velocity, matrix + 1, PAL_SPEED(0.25f));
@@ -227,7 +228,7 @@ void flamethrower_l02_robot_update_pal(Moby *object)
                     Particle *part = part_spawn_cloud_pal(&near_point, particle_ptr, 12, 60, 0x606060, 3,
                         105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
                     if (part) {
-                        part->texture = *g_chain_link_palette.ids;
+                        part->texture = *g_particle_texture_table_l02.ids;
                         part->blend = 0x44;
                         if (math_random_int_range(0, 1)) {
                             u8 *tail;

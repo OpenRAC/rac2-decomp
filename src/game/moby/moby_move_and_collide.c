@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 
 
@@ -10,9 +11,7 @@ extern void FastVecSub(void *, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
 extern float vec_length_xy(void *);
 extern float fast_arc_tan(float, float);
-extern float g_coll_hit_position[];
-extern float g_coll_hit_point[];
-extern char g_collision_hit[];
+extern CollisionHit g_collision_hit;
 
 /* Moves an object by a step, pushing it out of walls and down onto the floor, and reports what it touched. */
 int moby_move_and_collide(Moby *object, float *movement, int flags,
@@ -22,12 +21,12 @@ int moby_move_and_collide(Moby *object, float *movement, int flags,
     float from[4] __attribute__((aligned(16)));
     float to[4] __attribute__((aligned(16)));
     float scaled[4] __attribute__((aligned(16)));
-    float *position = (float *)object->position;
+    float *position = object->position;
     int mask = (flags << 1) & 0x20;
     int result = 0;
     int retries;
     float base;
-    char *hit;
+    CollisionHit *hit;
 
     qcopy(previous, position);
     FastVecAdd(position, position, movement);
@@ -38,20 +37,20 @@ int moby_move_and_collide(Moby *object, float *movement, int flags,
         FastVecAdd(to, scaled, position);
         to[2] += height;
         if (CollLine(from, to, mask, object, 0)) {
-            FastVecSub(position, g_coll_hit_position, scaled);
+            FastVecSub(position, g_collision_hit.point.f, scaled);
             result = 1;
             object->position[2] -= height;
         }
     }
     retries = 0;
-    position = (float *)object->position;
+    position = object->position;
 
     for (;;) {
         qcopy(from, position);
         from[2] += height;
         if (!coll_test_point(from, radius, mask | 4, object))
             break;
-        qcopy(position, g_coll_hit_point);
+        qcopy(position, g_collision_hit.pushed.f);
         ++retries;
         result |= 1;
         object->position[2] -= height;
@@ -64,15 +63,15 @@ int moby_move_and_collide(Moby *object, float *movement, int flags,
     from[2] += height;
     to[2] = base - 0.05f;
     if (CollLine(from, to, mask | 2, object, 0)) {
-        hit = g_collision_hit;
-        if (*(int *)(hit + 0x1C) > 0) {
+        hit = &g_collision_hit;
+        if (hit->surface > 0) {
             float normal;
             result |= 2;
-            normal = vec_length_xy(hit + 0x40);
-            if (fast_arc_tan(*(float *)(hit + 0x48), normal) > 0.5f)
+            normal = vec_length_xy((char *)hit->normal.i);
+            if (fast_arc_tan(hit->normal.f[2], normal) > 0.5f)
                 result |= 4;
-            if (base < *(float *)(hit + 0x28))
-                object->position[2] += (*(float *)(hit + 0x28) - base) * 0.3f;
+            if (base < hit->point.f[2])
+                object->position[2] += (hit->point.f[2] - base) * 0.3f;
         }
     }
     FastVecSub(movement, position, previous);

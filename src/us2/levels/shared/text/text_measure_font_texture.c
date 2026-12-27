@@ -1,12 +1,12 @@
 /* text_measure_font_texture_us2, the USA v2.00 copy of text_draw_fixed: the same C. */
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-
 
 /* Frozen Batch A A18-void-store-16; acknowledged claim 4cf4f8b91176606a7af1fd853f7ccd89fa63964199d0883686e46fb6a47255a8. */
 typedef unsigned char BatchA_A18_u8;
@@ -18,33 +18,26 @@ typedef unsigned char BatchA_A09_u8;
 
 typedef int BatchA_A09_s32;
 
-
 /* hero_update_frame_input */
 /* ClipHeroVelocityAtWall */
 /* Partial probe-collision record: only the hit object, hit count and surface normal are modeled. */
-extern CollisionHit g_hero_ground_hit;
 /* hero_build_relative_point(float *out, s32 flag, float x, float y, float z) elsewhere: this typed
    interleaving keeps both EE argument banks unchanged and gives retail's argument setup order. */
-extern BatchA_A18_s32 ref_L18_002E4090_00(BatchA_A18_s32 a0, BatchA_A18_s32 a1);
 
 extern int text_measure_width_scaled(void *a0, void *a1, const char *a2);
-extern char g_str_font_texture[];
+extern char g_font_glyphs_large_l18[];
 
 /* Measures the width of text with the font texture. */
 void text_measure_font_texture_us2(void *draw_ctx, void *font_ctx) {
-    text_measure_width_scaled(draw_ctx, font_ctx, g_str_font_texture);
+    text_measure_width_scaled(draw_ctx, font_ctx, g_font_glyphs_large_l18);
 }
 
 BatchA_A18_s32 moby_set_table_entry_byte(BatchA_A18_u8 *s, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
-
-extern BatchA_A18_s32 point_in_path_xy(BatchA_A18_s32 a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
-extern BatchA_A18_s32 g_path_pointer_table[];
 
 /* hands the slot's payload to its handler; the slot table entry holds count then payload */
 BatchA_A18_s32 point_in_path_xy_by_id(BatchA_A18_s32 a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
 
 extern float path_find_best_point(void *a0, void *a1, void *a2, char *a3, float f12);
-extern BatchA_A18_s32 g_path_pointer_table[];
 
 /* GCC 2.9's zero-length trailing array describes the variable point payload. */
 /* Finds the best projected point on the path, breaking near ties by distance. */
@@ -78,15 +71,11 @@ void protopet_reset_to_idle(BatchA_A18_u8 *a0);
 /* The group id lists, the entity bank base and the resident group count. The two scalars are
    `sda` arrays of unknown size: cc1 emits the one-instruction load, which the assembler
    expands absolute (`lui`/`lw`) as retail has it in this -G0 unit. */
-extern unsigned short *g_condition_target_lists[];
-extern char *g_moby_l18_table[] __attribute__((sda));
-extern int g_max_l18_group_index[] __attribute__((sda));
 
 /* Counts the entities of kind 0xB69 in state 1 that the group's id list names, stores the count
    through a1 and returns the last of them (0 when there is none). Retail compares the state with
    0xFE and 0xFD before testing it for 1. */
 u8 *protopet_count_group(BatchA_A18_s32 a0, BatchA_A18_u8 *a1);
-
 
 /* the object's state flags and aim angle are set, then the target is handed
    over to the object's controller */
@@ -116,9 +105,9 @@ BatchA_A09_s32 protopet_is_in_state_substate(BatchA_A09_u8 *s);
    label to the exit test that jump.c cannot thread before cse, so the rolled test is not copied
    in front of the loop; the PRE copies then land behind NOTE_INSN_LOOP_BEG, last in the init. */
 #define L18_FOR_EACH_ID(entry, i) \
-    for (entry = g_condition_target_lists[L18_GROUP_ID(i)]; \
-         (L18_GROUP_ID(i) & 0xFF) != 0xFF && L18_GROUP_ID(i) <= g_max_l18_group_index[0] && entry != 0 && \
-         ((entry != 0 && (short)entry[-1] >= 0) || entry == g_condition_target_lists[L18_GROUP_ID(i)]); \
+    for (entry = D_L18_001FB320[L18_GROUP_ID(i)]; \
+         (L18_GROUP_ID(i) & 0xFF) != 0xFF && L18_GROUP_ID(i) <= D_L18_001B2838[0] && entry != 0 && \
+         ((entry != 0 && (short)entry[-1] >= 0) || entry == D_L18_001FB320[L18_GROUP_ID(i)]); \
          entry++)
 
 /* Disables every actor of group i: clears flag bits 0, 1 and 6 and sets bit 12 at +0x34,
@@ -126,7 +115,7 @@ BatchA_A09_s32 protopet_is_in_state_substate(BatchA_A09_u8 *s);
    kind 0xB69, also clears the byte at +0x31 and sets bit 0 again. */
 #define L18_DISABLE_GROUP(i) \
     L18_FOR_EACH_ID(entry, i) { \
-        member = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100; \
+        member = &D_L18_001B281C[0][*entry & 0x7fff]; \
         if (member == 0) \
             break; \
         flags = *(unsigned short *)(member + 0x34) & 0xffbc; \
@@ -161,13 +150,8 @@ extern int fast_dec_word_timer(void *a0);
 /* the object's scale angles are re-submitted in degrees, then the matrix is rebuilt */
 extern int fast_dec_word_timer(void *a0);
 
-extern BatchA_A18_s32 path_measure_moby_against_entry(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, float f12);
-extern BatchA_A18_s32 path_apply_entry_to_moby(BatchA_A18_u8 *a0, BatchA_A18_s32 a1,
-                                        BatchA_A18_s32 a2, BatchA_A18_s32 a3);
-
 /* re-seats the object on a new animation; -1 means "leave it to the level" */
 BatchA_A18_s32 moby_set_path(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
-
 
 BatchA_A18_s32 moby_toggle_anim_helper(BatchA_A18_u8 *a0);
 

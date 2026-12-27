@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -31,7 +32,7 @@ extern void projectile_init_direction(char *);
 char *projectile_l09_spawn(void *pos, char *owner, float damage, float range, float hit_force, void *dir, int a,
                         int b, float explosion_scale)
 {
-    Moby *moby = CreateMoby(0x5DE /* moby class 1502 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_SHOT);
 
     if (moby) {
         float length, flight_ticks, scale_factor;

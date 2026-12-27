@@ -19,7 +19,7 @@ extern CheckpointState g_level_l11_checkpoint;
 extern u8 g_focus_lock_flag;
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
-extern u8 *g_moby_l11_table __attribute__((sda));
+extern Moby *g_moby_pool_start_l11 __attribute__((sda));
 extern void hero_reset_position_and_direction_pal(float *, float *, int, int);
 
 /* Updates a collectible spot (moby class 4478): when it is taken it frees its child mobys, counts it in the save data and removes itself (PAL: 50 Hz timings). */
@@ -79,7 +79,7 @@ void collectible_spot_update_pal(Moby *moby) {
         }
     }
     for (count = 0; count < 8; count++) {
-        if (((int *)vars)[count] != -1) DeleteMoby(g_moby_l11_table + ((int *)vars)[count] * 0x100);
+        if (((int *)vars)[count] != -1) DeleteMoby(&g_moby_pool_start_l11[((int *)vars)[count]]);
     }
     {
         int counter_id = (u16)moby->uid;

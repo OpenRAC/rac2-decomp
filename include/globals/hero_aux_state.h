@@ -2,7 +2,7 @@
 #define GLOBALS_HERO_AUX_STATE_H
 #include "common.h"
 
-/* The record of g_camera_l09_state: hero-like struct block. */
+/* The record of g_camera_l09: hero-like struct block. */
 typedef struct HeroAuxState {
     /* 0x000 */ u8 pad_000[0x148];
     /* 0x148 */ f32 unk_148;

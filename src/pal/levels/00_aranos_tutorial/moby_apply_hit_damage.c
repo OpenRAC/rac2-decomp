@@ -11,7 +11,7 @@
 extern int fast_dec_word_timer(void *);
 
 /* moby_apply_hit_damage_pal, level 00's copy of moby_apply_hit_damage_game_pal: the same C. */
-extern char *moby_get_hit(char *, int, int);
+extern Impact *moby_get_hit(char *, int, int);
 extern void gfx_start_color_fade_pal(char *, char *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);

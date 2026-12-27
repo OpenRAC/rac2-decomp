@@ -1,3 +1,4 @@
+#include "names.h"
 /* hud_pick_anim_frame: the two globals are sda words, read with the lw macro as retail does.
  * The frame number and the result are one variable (retail keeps both in $s0), and the
  * ping-pong reflection and the re-arm time keep their sums in separate statements, so
@@ -22,7 +23,7 @@ typedef struct HudElementAnim {
 } HudElementAnim;
 
 extern HudElementEntry *g_hud_element_table __attribute__((sda));
-extern s32 g_game_time __attribute__((sda));
+extern s32 g_level_frame_count __attribute__((sda));
 
 /* Picks the frame of an animation record: clamp, loop, ping-pong or one-shot. */
 s32 hud_pick_anim_frame(HudElementAnim *anim) {
@@ -35,10 +36,10 @@ s32 hud_pick_anim_frame(HudElementAnim *anim) {
             frame = element->first_frame;
             break;
         case 1:
-            frame = element->first_frame + (g_game_time - anim->start_time) / element->frame_duration % element->frame_count;
+            frame = element->first_frame + (g_level_frame_count - anim->start_time) / element->frame_duration % element->frame_count;
             break;
         case 2:
-            frame = (g_game_time - anim->start_time) / element->frame_duration % (element->frame_count * 2 - 2);
+            frame = (g_level_frame_count - anim->start_time) / element->frame_duration % (element->frame_count * 2 - 2);
             if (frame >= element->frame_count) {
                 s32 sum = frame + 2;
                 frame = element->frame_count * 2 - sum;
@@ -46,8 +47,8 @@ s32 hud_pick_anim_frame(HudElementAnim *anim) {
             frame += element->first_frame;
             break;
         case 3:
-            if (anim->start_time < g_game_time) {
-                frame = (g_game_time - anim->start_time) / element->frame_duration;
+            if (anim->start_time < g_level_frame_count) {
+                frame = (g_level_frame_count - anim->start_time) / element->frame_duration;
                 if (frame < element->frame_count * 2 - 2) {
                     if (frame >= element->frame_count) {
                         s32 sum = frame + 2;

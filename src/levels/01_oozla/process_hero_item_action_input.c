@@ -95,8 +95,8 @@ extern unsigned char g_action_flag;
 /* Four per-slot item ids (also read in src/game/particles/part_update_falling_drift.c); 0x001A739C is element 1. */
 extern int g_menu_choice_table[] __attribute__((sda));
 extern int g_hero_action_timer __attribute__((sda));
-extern char g_hero_anim_timing_table[][44];
-extern WeaponRow g_weapon_l01_table[];
+extern char g_hero_state_params_l01[][44];
+extern WeaponRow g_weapon_table_l01[];
 
 /* Field views retain the measured resident layout without asserting its extent. */
 
@@ -169,7 +169,7 @@ int ProcessHeroItemActionInput(void)
                 }
             }
             if (g_hero.state.control_mode == HERO_MODE_ATTACK) {
-                timing = &g_hero_anim_timing_table[g_hero.attack_record];
+                timing = &g_hero_state_params_l01[g_hero.attack_record];
                 if (g_hero.state.current == HERO_STATE_WRENCH_THROW && g_hero.state_timer > 30) {
                     if (!g_hero.items[0].thrown) {
                         if (g_hero.anim_changing) goto clearPending;
@@ -212,7 +212,7 @@ clearPending:
         }
         if (g_pad_state.pressed & PAD_CIRCLE)
             snd_play_from_class_bank(0, 0, g_hero.moby,
-                         (&g_weapon_l01_table[g_item_slot_to_record[request]])->moby_class[0]);
+                         (&g_weapon_table_l01[g_item_slot_to_record[request]])->moby_class[0]);
         break;
 
     case 46: {

@@ -20,7 +20,7 @@ char *chainblade_spawn_effect_trail(char *start, char *end, float step) {
 
     FastVecSub(diff, end, start);
     len = FastVecLength(diff);
-    vec_scale_to_length((char *)diff, (char *)diff, step);
+    vec_scale_to_length(diff, diff, step);
     vec_copy(v, start);
     for (t = 0.0f; t < len; t += step) {
         node = part_spawn_chain_link(v, node, 0, step * 1.3f);

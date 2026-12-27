@@ -1,4 +1,7 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "globals/request_queue.h"
+#include "globals/player_stats.h"
 #include "units.h"
 #include "enums/level.h"
 #include "enums/cheat.h"
@@ -46,11 +49,11 @@ typedef struct L08Thing {
     s16 kind;
 } L08Thing;
 
-extern TaboraScene g_tabora_scene;
-extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
+extern ScenePlaybackState g_scene_playback_state_l08;
+extern s32 g_current_game_mode_l08[] __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
-extern u8 g_mystic_manipulator_data[] __attribute__((sda));
-extern f32 g_mystic_scale_vec[] __attribute__((sda));
+extern u8 g_cutscene_scratch_d_l08[] __attribute__((sda));
+extern f32 g_effect_match_values_l08[] __attribute__((sda));
 
 /* For UpdateItemTraderNpc. */
 extern s32 level_get_saved_count(void);
@@ -59,20 +62,20 @@ extern void text_print_localized_formatted(int, ...);
 extern void moby_restore_object_list_flags(void);
 extern void STUB_printf(const char *, ...);
 
-/* One 0x100-byte entity of the table at g_moby_array. */
-extern Moby *g_moby_array MACRO_ADDR;
+/* One 0x100-byte entity of the table at g_moby_pool_start_l08. */
+extern Moby *g_moby_pool_start_l08 MACRO_ADDR;
 
 /* Words retail never moves into a delay slot are fields read at an offset from
    an earlier symbol; bare names are loaded by $gp in a slot (docs/build/compiler-notes.md). */
-extern u8 g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern u8 g_mystic_state[] __attribute__((sda));
-extern int g_mystic_flag_table[] __attribute__((sda));
-extern int g_frame_l08_counter MACRO_ADDR;
+extern int g_weapon_wheel_slot_seven_l08[] __attribute__((sda));
+extern int g_level_frame_count_l08 MACRO_ADDR;
 extern int g_saved_entity_count MACRO_ADDR;
 extern int g_player_bolts MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern int g_mystic_prices[];
-extern u8 g_request_l08_queue[];
+extern RequestQueue g_request_queue_l08;
 extern char g_str_mystic_debug[];
 
 /* Measures the resident actor position against POS: a nearer POS replaces record [1]
@@ -217,20 +220,20 @@ void mystic_handle_entity_list(L08Thing *sample)
     L08Thing *other;
     s32 i;
 
-    if (g_cutscene_l08_active_flag[0] != 2)
+    if (g_current_game_mode_l08[0] != 2)
         return;
     if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
-    for (i = 0; i < g_tabora_scene.count; i++) {
-        other = g_tabora_scene.items[i];
+    for (i = 0; i < g_scene_playback_state_l08.count; i++) {
+        other = (s32)g_scene_playback_state_l08.objects[i];
         if (other->kind != sample->kind)
             continue;
-        if (g_mystic_manipulator_data[1] != 0)
+        if (g_cutscene_scratch_d_l08[1] != 0)
             continue;
-        AttachManipulator((u8 *)other, 0, g_mystic_manipulator_data);
-        g_mystic_scale_vec[0] = 2.3f;
-        g_mystic_scale_vec[1] = 2.3f;
-        g_mystic_scale_vec[2] = 2.3f;
+        AttachManipulator(other, 0, g_cutscene_scratch_d_l08);
+        g_effect_match_values_l08[0] = 2.3f;
+        g_effect_match_values_l08[1] = 2.3f;
+        g_effect_match_values_l08[2] = 2.3f;
     }
 }
 
@@ -252,7 +255,7 @@ void UpdateItemTraderNpc(Moby *mystic)
     float blend_weight = 0.3f;
 
     mystic_handle_entity_list((L08Thing *)mystic);
-    if (g_cutscene_l08_active_flag[0] == 6) {
+    if (g_current_game_mode_l08[0] == 6) {
         mystic->in_view = 0;
         mystic->flags |= 1;
         mystic->rot[1] = -PI;
@@ -261,25 +264,25 @@ void UpdateItemTraderNpc(Moby *mystic)
         mystic->rot[1] = 0;
         mystic->flags &= 0xFFFE;
     }
-    if (g_frame_l08_counter == 5)
+    if (g_level_frame_count_l08 == 5)
         level_get_saved_count();
     switch (mystic->state) {
     case 0:
         if (!g_game_flag_table[0x1C])
             moby_disable_object_list_flags();
         else if (vars->moby_to_delete != -1) {
-            DeleteMoby(&g_moby_array[vars->moby_to_delete]);
+            DeleteMoby(&g_moby_pool_start_l08[vars->moby_to_delete]);
             vars->moby_to_delete = -1;
         }
         level_get_saved_count();
         moby_reset_vars_defaults(mystic);
         if (g_game_flag_table[0x1C]) {
-            if ((*(s16 *)(g_player_stats + 0x1A)) <= 0)
+            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
                 moby_set_state(mystic, 6, -1);
             else
                 moby_set_state(mystic, 7, -1);
         } else if (g_game_flag_table[0x1B]) {
-            if ((*(s16 *)(g_player_stats + 0x1A)) < PRICE)
+            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < PRICE)
                 moby_set_state(mystic, 3, -1);
             else
                 moby_set_state(mystic, 4, -1);
@@ -289,39 +292,39 @@ void UpdateItemTraderNpc(Moby *mystic)
     case 1:
         if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             level_apply_index_for_key(mystic);
-            if (req_push_queue(g_request_l08_queue, 0x59)) {
+            if (req_push_queue(&g_request_queue_l08, 0x59)) {
                 g_game_flag_table[0x1B] = 1;
-                req_launch_queued(g_request_l08_queue);
+                req_launch_queued(&g_request_queue_l08);
                 moby_set_state(mystic, 2, -1);
             }
         }
         break;
     case 2:
-        if (g_cutscene_l08_active_flag[0] == 2) {
+        if (g_current_game_mode_l08[0] == 2) {
             mystic->in_view = 0;
             mystic->flags |= 1;
         }
-        if (vars->moby_to_delete != -1 && g_cutscene_l08_active_flag[0] == 2) {
-            g_moby_array[vars->moby_to_delete].flags |= 1;
-            g_moby_array[vars->moby_to_delete].in_view = 0;
+        if (vars->moby_to_delete != -1 && g_current_game_mode_l08[0] == 2) {
+            g_moby_pool_start_l08[vars->moby_to_delete].flags |= 1;
+            g_moby_pool_start_l08[vars->moby_to_delete].in_view = 0;
         }
-        g_mystic_flag_table[1] = 1;
+        g_weapon_wheel_slot_seven_l08[1] = 1;
         if (!game_is_either_mode_two()) {
-            g_mystic_flag_table[1] = 0;
+            g_weapon_wheel_slot_seven_l08[1] = 0;
             mystic->in_view = 1;
             mystic->flags &= 0xFFFE;
             if (vars->moby_to_delete != -1) {
-                g_moby_array[vars->moby_to_delete].flags &= 0xFFFE;
-                g_moby_array[vars->moby_to_delete].in_view = 1;
+                g_moby_pool_start_l08[vars->moby_to_delete].flags &= 0xFFFE;
+                g_moby_pool_start_l08[vars->moby_to_delete].in_view = 1;
             }
-            if ((*(s16 *)(g_player_stats + 0x1A)) < PRICE)
+            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < PRICE)
                 moby_set_state(mystic, 3, -1);
             else
                 moby_set_state(mystic, 4, -1);
         }
         break;
     case 3:
-        if ((*(s16 *)(g_player_stats + 0x1A)) >= PRICE)
+        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) >= PRICE)
             moby_set_state(mystic, 4, -1);
         else if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             text_print_localized_formatted(0x27A4, PRICE, -1);
@@ -329,31 +332,31 @@ void UpdateItemTraderNpc(Moby *mystic)
         }
         break;
     case 4:
-        if ((*(s16 *)(g_player_stats + 0x1A)) < PRICE)
+        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < PRICE)
             moby_set_state(mystic, 3, -1);
         else if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             text_print_localized_formatted(0x2796, PRICE, -1);
             level_apply_index_for_key(mystic);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                req_push_queue(g_request_l08_queue, 0x5A);
-                (*(s16 *)(g_player_stats + 0x1A)) -= PRICE;
-                req_launch_queued(g_request_l08_queue);
+                req_push_queue(&g_request_queue_l08, 0x5A);
+                (*(s16 *)((u8 *)&g_player_stats + 0x1A)) -= PRICE;
+                req_launch_queued(&g_request_queue_l08);
                 moby_set_state(mystic, 5, -1);
             }
         }
         break;
     case 5:
-        if (g_cutscene_l08_active_flag[0] == 2) {
+        if (g_current_game_mode_l08[0] == 2) {
             mystic->in_view = 0;
             mystic->flags |= 1;
         }
-        if (vars->moby_to_delete != -1 && g_cutscene_l08_active_flag[0] == 2) {
-            DeleteMoby(&g_moby_array[vars->moby_to_delete]);
+        if (vars->moby_to_delete != -1 && g_current_game_mode_l08[0] == 2) {
+            DeleteMoby(&g_moby_pool_start_l08[vars->moby_to_delete]);
             vars->moby_to_delete = -1;
         }
-        g_mystic_flag_table[1] = 1;
+        g_weapon_wheel_slot_seven_l08[1] = 1;
         if (!game_is_either_mode_two()) {
-            g_mystic_flag_table[1] = 0;
+            g_weapon_wheel_slot_seven_l08[1] = 0;
             mystic->in_view = 1;
             mystic->flags &= 0xFFFE;
             if (mystic->group != MOBY_NO_GROUP)
@@ -362,20 +365,20 @@ void UpdateItemTraderNpc(Moby *mystic)
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
             if (vars->moby_to_delete != -1) {
-                DeleteMoby(&g_moby_array[vars->moby_to_delete]);
+                DeleteMoby(&g_moby_pool_start_l08[vars->moby_to_delete]);
                 vars->moby_to_delete = -1;
             }
             if (vars->moby_to_switch_on != -1)
-                g_moby_array[vars->moby_to_switch_on].command = 1;
+                g_moby_pool_start_l08[vars->moby_to_switch_on].command = 1;
             MemcardSave(0, -1);
-            if ((*(s16 *)(g_player_stats + 0x1A)) <= 0)
+            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
                 moby_set_state(mystic, 6, -1);
             else
                 moby_set_state(mystic, 7, -1);
         }
         break;
     case 6:
-        if ((*(s16 *)(g_player_stats + 0x1A)) > 0)
+        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) > 0)
             moby_set_state(mystic, 7, -1);
         else if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             if (!g_saved_entity_count)
@@ -386,19 +389,19 @@ void UpdateItemTraderNpc(Moby *mystic)
         }
         break;
     case 7:
-        if ((*(s16 *)(g_player_stats + 0x1A)) <= 0)
+        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
             moby_set_state(mystic, 6, -1);
         else {
-            pay_multiplier = g_player_stats[0xA] ? 10 : 1;
+            pay_multiplier = g_player_stats.enabled ? 10 : 1;
             if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
                 pay_multiplier *= 1000;
-                text_print_localized_formatted(0x2797, (*(s16 *)(g_player_stats + 0x1A)), (*(s16 *)(g_player_stats + 0x1A)) * pay_multiplier, -1);
+                text_print_localized_formatted(0x2797, (*(s16 *)((u8 *)&g_player_stats + 0x1A)), (*(s16 *)((u8 *)&g_player_stats + 0x1A)) * pay_multiplier, -1);
                 level_apply_index_for_key(mystic);
                 if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_get_saved_count();
-                    g_player_bolts += (*(s16 *)(g_player_stats + 0x1A)) * pay_multiplier;
+                    g_player_bolts += (*(s16 *)((u8 *)&g_player_stats + 0x1A)) * pay_multiplier;
                     snd_play_from_class_bank(0, 0, mystic, math_random_int_range(13, 17));
-                    (*(s16 *)(g_player_stats + 0x1A)) = 0;
+                    (*(s16 *)((u8 *)&g_player_stats + 0x1A)) = 0;
                     module_call_table_handler(180);
                     moby_set_state(mystic, 8, -1);
                 }

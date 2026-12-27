@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
 
-extern float g_camera_l00_position[];
-extern float g_default_vector[] MACRO_ADDR; /* 0, 0, 0 (assumed) */
+extern CameraSystem g_camera_l00;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR; /* 0, 0, 0 (assumed) */
 
 extern Particle *part_spawn_spinning_particle(float size, float gravity, void *position, void *velocity, int color,
                                               int end_color, int life, int has_trail, int picture, int blend,
@@ -28,7 +29,7 @@ void part_l00_spawn_impact_spark_burst_2(float *position, void *unused, int shor
         yaw = math_random_angle();
         vec_build_spherical_offset(&velocity, math_random_float_range(0.0f, 0.5f) * PER_SEC(1), yaw, pitch);
         /* Closer to the camera, and again for the second spark. This moves the caller's position. */
-        FastVecSub(&offset, g_camera_l00_position, position);
+        FastVecSub(&offset, g_camera_l00.pos, position);
         vec_scale_to_length(&offset, &offset, 0.15f);
         FastVecAdd(position, position, &offset);
         size = math_random_float_range(30000.0f, 60000.0f);
@@ -43,13 +44,13 @@ void part_l00_spawn_impact_spark_burst_2(float *position, void *unused, int shor
                                          math_random_int_range(25, 60), 1, -1, -1, 1);
         }
     } while (--i >= 0);
-    part_spawn_pulled_particle(0.1f, position, 1.05f, 40, 0x64FFFFFF, 2, 4, g_default_vector, 0, 1, 6, 1);
-    part_spawn_pulled_particle(0.4f, position, 2.05f, 30, 0x3C388EF7, 2, 0, g_default_vector, 0, 0, 6, 1);
-    part_spawn_pulled_particle(0.15f, position, 1.65f, 40, 0x32388EF7, 0, 2, g_default_vector, 0, 4, 6, 1);
-    part_spawn_pulled_particle(0.5f, position, 2.35f, 27, 0x3C0063F7, 2, 0, g_default_vector, 3, 0, 6, 1);
-    part_spawn_pulled_particle(0.3f, position, 1.75f, 27, 0x1E0063F7, 1, -2, g_default_vector, 3, 4, 6, 1);
-    part_spawn_pulled_particle(1.25f, position, 1.7f, 70, 0x2D002DFF, 0, 0, g_default_vector, 4, 3, 6, 1);
-    part_spawn_pulled_particle(0.9f, position, 0.7f, 10, 0x3C787878, 2, 2, g_default_vector, 0, 2, 6, 1);
-    part_spawn_pulled_particle(1.7f, position, 0.7f, 10, 0x3C787878, 2, -1, g_default_vector, 1, 2, 6, 1);
-    part_spawn_pulled_particle(2.0f, position, 1.5f, 10, 0x23787878, 2, 1, g_default_vector, 1, 2, 6, 1);
+    part_spawn_pulled_particle(0.1f, position, 1.05f, 40, 0x64FFFFFF, 2, 4, (float *)&g_zero_vector_l00, 0, 1, 6, 1);
+    part_spawn_pulled_particle(0.4f, position, 2.05f, 30, 0x3C388EF7, 2, 0, (float *)&g_zero_vector_l00, 0, 0, 6, 1);
+    part_spawn_pulled_particle(0.15f, position, 1.65f, 40, 0x32388EF7, 0, 2, (float *)&g_zero_vector_l00, 0, 4, 6, 1);
+    part_spawn_pulled_particle(0.5f, position, 2.35f, 27, 0x3C0063F7, 2, 0, (float *)&g_zero_vector_l00, 3, 0, 6, 1);
+    part_spawn_pulled_particle(0.3f, position, 1.75f, 27, 0x1E0063F7, 1, -2, (float *)&g_zero_vector_l00, 3, 4, 6, 1);
+    part_spawn_pulled_particle(1.25f, position, 1.7f, 70, 0x2D002DFF, 0, 0, (float *)&g_zero_vector_l00, 4, 3, 6, 1);
+    part_spawn_pulled_particle(0.9f, position, 0.7f, 10, 0x3C787878, 2, 2, (float *)&g_zero_vector_l00, 0, 2, 6, 1);
+    part_spawn_pulled_particle(1.7f, position, 0.7f, 10, 0x3C787878, 2, -1, (float *)&g_zero_vector_l00, 1, 2, 6, 1);
+    part_spawn_pulled_particle(2.0f, position, 1.5f, 10, 0x23787878, 2, 1, (float *)&g_zero_vector_l00, 1, 2, 6, 1);
 }

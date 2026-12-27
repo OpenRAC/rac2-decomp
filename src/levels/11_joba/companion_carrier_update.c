@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "moby_classes.h"
 #include "globals/carrier_entry_entry.h"
 /* companion_carrier_update: a Joba moby's state machine with a companion moby (class 0xCF6).
    State 0 spawns the companion; 1 sets or clears flag bits 0x41 on both from a level flag
@@ -22,10 +24,10 @@
 #include "structs/vector.h"
 
 extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
-extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
-extern CarrierEntryEntry g_carrier_entry_table[];
-extern char *g_moby_l11_table[] NOT_SDA __attribute__((sda));
-extern char *g_arena_camera_table[] NOT_SDA __attribute__((sda));
+extern int g_current_race_index_l11[] NOT_SDA __attribute__((sda));
+extern CarrierEntryEntry g_race_challenge_table_l11[];
+extern Moby *g_moby_pool_start_l11[] NOT_SDA __attribute__((sda));
+extern Cuboid *g_cuboids_l11[] NOT_SDA __attribute__((sda));
 /* The random bounds at 001B2388: lower, upper. Retail reads the lower through $gp and the
    upper as the block's second word, absolutely. */
 extern float g_carrier_float_params SDATA(D_L11_001B2388);
@@ -42,17 +44,17 @@ void companion_carrier_update(Moby *moby)
     float spread, sine, cosine;
     switch ((unsigned char)(s8)moby->state) {
     case 0:
-        vars->child=CreateMoby(0xCF6 /* moby class 3318 */);
+        vars->child=CreateMoby(MOBY_CLASS_TRIBE_FIGHTER);
         vars->bob_phase=0; vars->bob_offset=0;
-        if((void *)vars->child) {
-            moby_init_child_from_parent((void *)vars->child,0);
+        if(vars->child) {
+            moby_init_child_from_parent(vars->child,0);
             vars->child->flags|=6;
-            anim_start_blended((void *)vars->child,0x10,0,0);
+            anim_start_blended(vars->child,0x10,0,0);
         }
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if ((g_carrier_entry_table[g_l11_companion_record_index[0]].flags&0x10) && !vars->is_free) {
+        if ((g_race_challenge_table_l11[g_current_race_index_l11[0]].flags&0x10) && !vars->is_free) {
             moby->flags|=0x41;
             vars->child->flags|=0x41;
             moby->collision=0;
@@ -63,7 +65,7 @@ void companion_carrier_update(Moby *moby)
         vars->child->flags&=0xFFBE;
         moby->collision=moby->pclass->collision;
         ready=1;
-        if(vars->linked_moby!=-1) { char *linked=g_moby_l11_table[0]+(vars->linked_moby<<8); ready=0; if((unsigned char)linked[0x20]!=3) ready=active; }
+        if(vars->linked_moby!=-1) { Moby *linked=&g_moby_pool_start_l11[0][vars->linked_moby]; ready=0; if((unsigned char)(char)linked->state!=3) ready=active; }
         if (ready && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index))
             moby_set_state(moby,2,-1);
         break;
@@ -78,7 +80,7 @@ void companion_carrier_update(Moby *moby)
             tmp[1]=spread+spread-1.0f;
             spread+=0.333f;
             vec_copy(dir, tmp);
-            transform_vector(dir,dir,g_arena_camera_table[0]+(vars->cuboid<<7));
+            transform_vector(dir,dir,&g_cuboids_l11[0][vars->cuboid]);
             {
                 float high = D_L11_001B2388_block[1];
                 float low = g_carrier_float_params;
@@ -104,8 +106,8 @@ void companion_carrier_update(Moby *moby)
         vec_copy(vars->child->rot, moby->rot);
         FastVecScale(vec,moby->rot_rows[2],1.46f);
         FastVecAdd(vars->child->position,moby->position,vec);
-        MobyAnimAdvance((void *)vars->child);
-        refresh_moby_spatial_bounds((void *)vars->child);
+        MobyAnimAdvance(vars->child);
+        refresh_moby_spatial_bounds(vars->child);
         FastVecScale(vec,moby->rot_rows[2],0.59f);
         FastVecAdd(pos,moby->position,vec);
         vec[0]=vec[1]=0.0f;

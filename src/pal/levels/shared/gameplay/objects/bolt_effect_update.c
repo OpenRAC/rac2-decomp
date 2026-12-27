@@ -15,8 +15,6 @@
 #include "game/collision.h"
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern CollisionHit g_thrown_l08_coll_result;
-extern WeaponRow g_thrown_l08_weapon_table[];
 
 typedef struct {
     float dir[4];                 /* 0x00 */
@@ -38,21 +36,19 @@ typedef struct {
  */
 typedef void (*DrawCallback_r002F2D10)(void *);
 
-extern DrawCallback_r002F2D10 r1_D_0018DC40_002F2D10[];
-
 /* rac1-decomp src/game/draw.c: func_001F49B0 */
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
  * the text is drawn with font texture 1. FontPrintScaled is declared with its
  * integer and float parameters interleaved; each register bank keeps its
  * order, and the interleaving sets the order of the argument moves. */
-extern u8 *g_moby_array __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 /* Counts the 0x100-byte records between the two pointers whose halfword at +0xAA equals A0
    and whose byte at +0x20 is neither 0xFE nor 0xFD. */
 /* Switches three flags of one record; -1 leaves a group alone, 0 clears it and anything
    else sets it. */
 void moby_set_visibility_flags(void *a0v, s32 a1, s32 a2, s32 a3);
 
-extern u8 *g_moby_array __attribute__((sda));
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern void moby_set_visibility_flags(void *, s32, s32, s32);
 
 /* Runs moby_set_flags_by_index on every object named by entry a0 of the 0x1FB660 table: a u16
@@ -63,8 +59,6 @@ extern void moby_set_visibility_flags(void *, s32, s32, s32);
    already-resolved vector. */
 /* The float varargs entry: 2.95.3 spills $a2-$a3, $t0-$t3 (eight bytes each)
    and $f12-$f18; the work is done by the shared worker on that save area. */
-extern WeaponRow g_bouncing_l08_weapon_table[];
-extern CollisionHit g_bouncing_l08_coll_result;
 Moby *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int life);
 
 extern Vec4 g_bolt_effect_bounds_center, g_bolt_effect_hit_point, g_bolt_effect_hit_normal;
@@ -77,7 +71,7 @@ void bolt_effect_update_pal(Moby *obj) {
     Bolt *state = obj->pvars;
     float distance = fast_vec_dist(obj->position, g_hero.motion.pos);
     qcopy(&frame.old, obj->position);
-    FastVecAdd(obj->position, obj->position, (char *)state);
+    FastVecAdd(obj->position, obj->position, state);
     if (!state->f28 && state->f24 && state->f20 < distance && distance < 3.0f) {
         PlayMobySound(0, 0, obj);
         state->f28 = 1;

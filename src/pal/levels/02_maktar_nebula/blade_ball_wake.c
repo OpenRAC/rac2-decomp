@@ -1,9 +1,11 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "pvars/blade_ball.h"
 #include "pvars/message_sequence.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/voice.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -13,7 +15,7 @@
 
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
-extern u8 g_message_queue[];
+extern RequestQueue g_request_queue_l02;
 
 /* resets the actor's aim: three records and the two shared limits */
 void blade_ball_wake_pal(Moby *moby, int wait_threshold) {
@@ -41,7 +43,6 @@ void blade_ball_wake_pal(Moby *moby, int wait_threshold) {
     }
 }
 
-extern char g_sound_l02_record_table[];
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float,
                           int, int, int, int);
 extern void IncrementMaktarTypeCounter(void *, int);
@@ -54,9 +55,8 @@ void blade_ball_explode_pal(Moby *moby) {
     s32 slot = vars->slot;
 
     if (slot != -1) {
-        u8 *sound_record = (u8 *)g_sound_l02_record_table + slot * 0x70;
 
-        if (*(u8 **)(sound_record + 0x88) == moby && sound_record[0x74] != 0)
+        if (g_sound_state.voices[slot].moby == moby && g_sound_state.voices[slot].state != 0)
             snd_stop_voice(slot);
     }
     vars->slot = -1;
@@ -81,7 +81,7 @@ void blade_ball_explode_pal(Moby *moby) {
 /* Steps the actor by its kind byte (+0x20). Kind 0 hands it to DeleteMoby when it holds no
    record at +0x68 and calls moby_set_state with 1 otherwise. Kind 1 waits for g_unlock_flag_c and the
    byte g_message_sequence_flags[4] to be clear and IsPointInCuboid to accept the index at +0xC of the
-   record, then queues the messages 0x2D, 3 and 0x2E on g_message_queue, sets the byte and calls
+   record, then queues the messages 0x2D, 3 and 0x2E on g_request_queue_l02, sets the byte and calls
    moby_set_state with 2. Kind 2 runs moby_mark_flag_and_append_to_list and snd_play_indexed with 3 and calls
    moby_set_state with 3, unless game_is_either_mode_two answers yes. */
 void message_sequence_update_pal(Moby *moby) {
@@ -97,10 +97,10 @@ void message_sequence_update_pal(Moby *moby) {
     case 1:
         if (g_unlock_flag_c == 0 && g_message_sequence_flags[4] == 0 &&
             IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0 &&
-            req_push_queue(g_message_queue, 0x2D) != 0) {
-            req_push_queue(g_message_queue, 3);
-            req_push_queue(g_message_queue, 0x2E);
-            req_launch_queued(g_message_queue);
+            req_push_queue(&g_request_queue_l02, 0x2D) != 0) {
+            req_push_queue(&g_request_queue_l02, 3);
+            req_push_queue(&g_request_queue_l02, 0x2E);
+            req_launch_queued(&g_request_queue_l02);
             g_message_sequence_flags[4] = 1;
             moby_set_state(moby, 2, -1);
         }

@@ -49,15 +49,14 @@ int weapon_wheel_draw_pal(char *menu)
             hud_select_ring_slot_pal(&g_ui->hud.hud,1,phase);
         }
         if((*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
-            char *data=(char *)&g_ui->hud.hud.meter.experience.width;
-            (*(int *)((char *)data+0x7a8c))=hud_is_open_done()?FloatToInt((float)alpha*0.5f):0;
+            g_ui->wheel_alpha=hud_is_open_done()?FloatToInt((float)alpha*0.5f):0;
         }
     }
     selected=(*(int *)((char *)menu+0x74));
     if(selected>=0 && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0)) && !g_notice_owner) {
         int weapon_id=g_weapon_menu_slots[selected], value;
         float opacity;
-        record=(WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[weapon_id]].is_weapon;
+        record=(WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[weapon_id]].is_weapon;
         opacity=fade_in*fade_out;
 
         if(record->is_weapon && record->round_price) {
@@ -72,7 +71,7 @@ int weapon_wheel_draw_pal(char *menu)
         }
         scratch=FastTweenColor(0x00f0f0f0,0x80f0f0f0,opacity);
         split=0;
-        text=GetLocalizedString(g_weapon_l00_table[g_item_slot_to_record[(*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0x18))]].tier_text);
+        text=GetLocalizedString(g_weapon_table_l00[g_item_slot_to_record[(*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+selected*28)+0x18))]].tier_text);
         if(text && strlen(text)) {
             unsigned int color=scratch;
             scratch=strlen(text);
@@ -90,7 +89,7 @@ int weapon_wheel_draw_pal(char *menu)
                 }
             }
             text_y=y+100;
-            if(g_weapon_l00_table[g_item_slot_to_record[g_weapon_menu_slots[selected]]].round_price) text_y=y+75;
+            if(g_weapon_table_l00[g_item_slot_to_record[g_weapon_menu_slots[selected]]].round_price) text_y=y+75;
             else { int split_y=y+85; text_y=split ? split_y : text_y; }
             if(split) {
                 float min_scale=0.8f;

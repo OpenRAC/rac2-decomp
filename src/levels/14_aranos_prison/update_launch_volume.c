@@ -13,13 +13,12 @@
 #include "pvars/aranos_prison_swing.h"
 
 extern void entity_start_launch_to_target(char *e, void *v, float a, float b, float c);
-extern unsigned short *g_group_entity_lists[];
-extern unsigned char *g_moby_l14_pool MACRO_ADDR;
-extern int g_group_link_limit __attribute__((sda));
-extern Cuboid *g_platform_projection_table MACRO_ADDR;
+extern unsigned short *g_moby_group_lists_l14[];
+extern Moby *g_moby_pool_start_l14 MACRO_ADDR;
+extern int g_moby_group_count_l14 __attribute__((sda));
+extern Cuboid *g_cuboids_l14 MACRO_ADDR;
 
 /* Only the observed table/group fields are described. */
-typedef struct OwnerPrefix { char reserved00[0x60]; int tableIndex, groupIndex; } OwnerPrefix;
 
 /* Pushes group members and the player up through the launch volume when they step into it. */
 void UpdateLaunchVolume(Moby *self) {
@@ -37,24 +36,24 @@ void UpdateLaunchVolume(Moby *self) {
     float duration;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
-    for (list_entry = g_group_entity_lists[state->group_index];
-         (state->group_index & 0xFF) != 0xFF && state->group_index <= g_group_link_limit &&
-         list_entry != 0 && ((list_entry != 0 && (short)list_entry[-1] >= 0) || list_entry == g_group_entity_lists[state->group_index]);
+    for (list_entry = g_moby_group_lists_l14[state->group_index];
+         (state->group_index & 0xFF) != 0xFF && state->group_index <= g_moby_group_count_l14 &&
+         list_entry != 0 && ((list_entry != 0 && (short)list_entry[-1] >= 0) || list_entry == g_moby_group_lists_l14[state->group_index]);
          list_entry++) {
-        member = ((*list_entry & 0x7FFF) << 8) + g_moby_l14_pool;
+        member = &g_moby_pool_start_l14[*list_entry & 0x7FFF];
         if (member == 0)
             break;
         if (member->state != MOBY_FREE) {
             if (member->state != MOBY_DELETED) {
                 FastVecSub(local_offset, member->position, self->position);
-                vec_transform_by_object_or_given(self, (char *)local_offset, (char *)local_offset, (char *)mtx);
+                vec_transform_by_object_or_given(self, local_offset, local_offset, mtx);
                 local_offset[3] = 1.0f;
                 local_offset[0] = local_offset[0] + 2.0f;
                 inside = math_fabs(local_offset[0]) < 1.0f && math_fabs(local_offset[1]) < 1.0f;
                 if (inside) {
-                    transform_vector(projected, local_offset, &g_platform_projection_table[state->table_index]);
+                    transform_vector(projected, local_offset, &g_cuboids_l14[state->table_index]);
                     entity_start_launch_to_target((char *)member, projected,
-                                      g_platform_projection_table[state->table_index].position[2] +
+                                      g_cuboids_l14[state->table_index].position[2] +
                                           math_random_float_range(1.0f, 2.0f),
                                       PER_SEC_SQ(20), PER_SEC_SQ(20));
                 }
@@ -64,13 +63,13 @@ void UpdateLaunchVolume(Moby *self) {
     if ((g_hero.ground_moby == self && g_hero.grounded_frames != 0) ||
         g_hero.ground_distance < 0.5f) {
         FastVecSub(local_offset, g_hero.motion.pos, self->position);
-        vec_transform_by_object_or_given(self, (char *)local_offset, (char *)local_offset, (char *)mtx);
+        vec_transform_by_object_or_given(self, local_offset, local_offset, mtx);
         local_offset[3] = 1.0f;
         local_offset[0] = local_offset[0] + 2.0f;
         inside = math_fabs(local_offset[0]) < 1.0f && math_fabs(local_offset[1]) < 1.0f;
         if (inside) {
-            transform_vector(projected, local_offset, &g_platform_projection_table[state->table_index]);
-            top_height = g_platform_projection_table[state->table_index].position[2] + 1.5f;
+            transform_vector(projected, local_offset, &g_cuboids_l14[state->table_index]);
+            top_height = g_cuboids_l14[state->table_index].position[2] + 1.5f;
             rise_height = top_height - g_hero.motion.pos[2];
             rise_height *= 2.0f; duration = square_root(rise_height / PER_SEC_SQ(20));
             fall_height = (top_height - projected[2]) * 2.0f; duration += square_root(fall_height / PER_SEC_SQ(20));

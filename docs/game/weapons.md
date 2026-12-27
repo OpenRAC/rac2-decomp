@@ -10,7 +10,7 @@ follows rac1-decomp's page of the same name.
 ## The table
 
 `g_weapon_table` in the executable has a [`WeaponRow`](../../include/structs/weapon_row.h) of 0xE0 bytes for each item
-and each level of a weapon. The levels have copies of their own (`g_weapon_l00_table` and others).
+and each level of a weapon. The levels have copies of their own (`g_weapon_table_l00` and others).
 
 - The first 56 rows are the items ([`enum ItemId`](../../include/enums/item_id.h)). The rows after them are the better
   kinds of weapons and armor.

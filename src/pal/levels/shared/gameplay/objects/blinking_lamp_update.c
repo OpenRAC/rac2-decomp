@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -18,7 +19,7 @@ typedef struct BlinkingLampVars {
 void blinking_lamp_update_pal(Moby *moby) {
     BlinkingLampVars *vars = moby->pvars;
 
-    if (moby->oclass != 0x9B0)
+    if (moby->oclass != MOBY_CLASS_LAMP_CONTROLLER)
         return;
     if (FastDecTimer(&vars->timer) != 0) {
         vars->timer = 0x2A;

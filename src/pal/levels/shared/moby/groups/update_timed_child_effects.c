@@ -48,7 +48,7 @@ void UpdateTimedChildEffects_pal(Moby *obj)
                 break;
             }
         }
-        gfx_add_draw_callback_first((void *)DrawEffectQuad, obj);
+        gfx_add_draw_callback_first(DrawEffectQuad, obj);
         break;
     }
 }

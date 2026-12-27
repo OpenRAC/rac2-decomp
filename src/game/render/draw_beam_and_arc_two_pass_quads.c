@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 /* Adapted from RAC1 walloper_and_beam_effects.c (OpenRAC, GPL-3.0). */
-extern float g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern int g_beam_core_texture __attribute__((sda));
 extern int g_beam_core_color __attribute__((sda));
 extern int g_beam_halo_texture __attribute__((sda));
@@ -31,8 +32,8 @@ void DrawBeamAndArcTwoPassQuads(void *points, int alpha_a, int alpha_b, float sx
     float length, initial_length, halo_length, first_length, last_length;
     core_packet.q0 = GetEffectTextureDescriptor(g_beam_core_texture);
     core_color = g_beam_core_color | (alpha_a << 24);
-    core_packet.q2 = 0x8000000048L;
-    core_packet.q1 = 0xFF9000000260L;
+    core_packet.q2 = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    core_packet.q1 = GS_TEX1_SMOOTH;
     core_packet.z4 = 0;
     core_packet.c[3] = core_color;
     core_packet.c[2] = core_color;
@@ -56,7 +57,7 @@ void DrawBeamAndArcTwoPassQuads(void *points, int alpha_a, int alpha_b, float sx
     core_packet.f[5] = 0;
     core_packet.f[6] = 1.0f + g_beam_core_uv_offset;
     core_packet.f[7] = 1.0f;
-    FastVecSub(eye_ray, points, g_camera_eye_state);
+    FastVecSub(eye_ray, points, g_camera.pos);
     FastVecSub(tangent, &((BeamRibbonPoint *)points)[1], points);
     FastVecCross(normal, tangent, eye_ray);
     initial_length = FastVecLength(normal);
@@ -65,7 +66,7 @@ void DrawBeamAndArcTwoPassQuads(void *points, int alpha_a, int alpha_b, float sx
     FastVecAdd(core_quad[0], points, normal);
     FastVecSub(core_quad[1], points, normal);
     for (i = 1; i < count - 1; i++) {
-        FastVecSub(eye_ray, &((BeamRibbonPoint *)points)[i], g_camera_eye_state);
+        FastVecSub(eye_ray, &((BeamRibbonPoint *)points)[i], g_camera.pos);
         FastVecSub(tangent, &((BeamRibbonPoint *)points)[i + 1], &((BeamRibbonPoint *)points)[i]);
         FastVecCross(normal, tangent, eye_ray);
         length = FastVecLength(normal);
@@ -88,8 +89,8 @@ void DrawBeamAndArcTwoPassQuads(void *points, int alpha_a, int alpha_b, float sx
         qcopy(core_quad[1], core_quad[3]);
     }
     for (i = 0; i < count - 1; i++) {
-        FastVecSub(first_ray, &((BeamRibbonPoint *)points)[i], g_camera_eye_state);
-        FastVecSub(last_ray, &((BeamRibbonPoint *)points)[i + 1], g_camera_eye_state);
+        FastVecSub(first_ray, &((BeamRibbonPoint *)points)[i], g_camera.pos);
+        FastVecSub(last_ray, &((BeamRibbonPoint *)points)[i + 1], g_camera.pos);
         first_length = FastVecLength(first_ray);
         last_length = FastVecLength(last_ray);
         if (last_length < first_length) {
@@ -99,13 +100,13 @@ void DrawBeamAndArcTwoPassQuads(void *points, int alpha_a, int alpha_b, float sx
             if (first_length == 0) qcopy(first_ray, last_ray);
             else FastVecScale(first_ray, first_ray, last_length / first_length);
         }
-        FastVecAdd(first_point, g_camera_eye_state, first_ray);
-        FastVecAdd(last_point, g_camera_eye_state, last_ray);
+        FastVecAdd(first_point, g_camera.pos, first_ray);
+        FastVecAdd(last_point, g_camera.pos, last_ray);
         FastVecSub(tangent, last_point, first_point);
         FastVecScale(extension, tangent, extend);
         FastVecSub(first_point, first_point, extension);
         FastVecAdd(last_point, last_point, extension);
-        FastVecSub(to_eye, g_camera_eye_state, first_point);
+        FastVecSub(to_eye, g_camera.pos, first_point);
         FastVecCross(normal, to_eye, tangent);
         halo_length = FastVecLength(normal);
         if (halo_length != 0) halo_length = 1.0f / halo_length;

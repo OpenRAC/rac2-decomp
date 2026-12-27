@@ -26,7 +26,7 @@ void help_show_message_for_id_us2(int param)
     code = -1;
     table = g_help_message_id_tables;
     {
-        WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[param]].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[param]].is_weapon;
         int *p = 0;
         if (entry->level < 6) {
             p = (int *)table.lists[((u8 *)entry)[4]];
@@ -38,7 +38,7 @@ void help_show_message_for_id_us2(int param)
         }
     }
     if (param == 10) {
-        u8 *entry2 = (unsigned char *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
+        u8 *entry2 = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
         int kind2 = entry2[4];
         if (kind2 >= 2) code = 0x1296;
         if (kind2 >= 3) code = 0x1297;

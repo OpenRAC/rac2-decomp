@@ -22,9 +22,9 @@
 typedef struct { Vec4 pos, vel, accel; int next, active, handle, pad; } Entry;
 
 extern Entry *g_lava_gun_ring_entries __attribute__((sda));
-extern CollisionHit g_collision_result;
-extern char g_area_hit_targets[];
-extern WeaponRow g_weapon_l00_table[] NOT_SDA;
+extern CollisionHit g_collision_hit_l00;
+extern char g_nearby_mobys_l00[];
+extern WeaponRow g_weapon_table_l00[] NOT_SDA;
 
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
 extern int StartAttachedEffect_pal(void *, int, void *);
@@ -62,9 +62,9 @@ void lava_gun_update_blobs_pal(Moby *object)
         FastVecAdd(&next, entry, &entry->vel);
         if (!entry->active) {
             if (CollLine(entry, &next, 0x10, object, 0)) {
-                qcopy(entry, &g_collision_result.point);
+                qcopy(entry, &g_collision_hit_l00.point);
                 vec_clear_128(&entry->vel);
-                vec_scale_to_length(&temp, &g_collision_result.normal, 0.1f);
+                vec_scale_to_length(&temp, &g_collision_hit_l00.normal, 0.1f);
                 FastVecAdd(entry, entry, &temp);
                 entry->active = 1;
                 effect_slot_free(entry->handle);
@@ -81,7 +81,7 @@ void lava_gun_update_blobs_pal(Moby *object)
                 transform_vector(&small, &small, rot);
                 part_spawn_white_flash_pal(entry, &small, 0, -1);
                 vec_clear_128(&angles);
-                target = g_collision_result.moby;
+                target = g_collision_hit_l00.moby;
                 if (target && target != resident->moby
                     && ((target->flags & 0x1000)
                         || target->pclass->type == 5)) {
@@ -89,35 +89,35 @@ void lava_gun_update_blobs_pal(Moby *object)
                     FastVecSub(&direction, target->position, object->position);
                     vec_scale_to_length(&direction, &direction, 1);
                     vec_scale_to_length(&hit, &hit, 1);
-                    class_entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LAVA_GUN]].is_weapon;
+                    class_entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_LAVA_GUN]].is_weapon;
                     make_hit_descriptor(&hit, object, 0x910000, &direction, class_entry->damage);
                     hit.direction.q = direction.q;
                     hit.direction.f[3] = HIT_PUSH_MARK;
                     hit.type = 9;
                     hit.enabled = 1;
                     hit.flag = 1;
-                    hit.id = *(unsigned short *)(g_collision_result.moby + 0xaa);
-                    QueueMobyImpact(g_collision_result.moby, &hit);
-                    StartAttachedEffect_pal(g_collision_result.moby, 0x1d, object);
+                    hit.id = *(unsigned short *)(g_collision_hit_l00.moby + 0xaa);
+                    QueueMobyImpact(g_collision_hit_l00.moby, &hit);
+                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x1d, object);
                     PlayMobySound(1, 0, object);
-                    hit_count = coll_process_hit(g_collision_result.moby + 0x10, 0x10, object, 0, 1.5f);
+                    hit_count = coll_process_hit(g_collision_hit_l00.moby + 0x10, 0x10, object, 0, 1.5f);
                     for (j = 0; j < hit_count; j++) {
-                        target = ((char **)g_area_hit_targets)[j];
+                        target = ((char **)g_nearby_mobys_l00)[j];
                         if (target == resident->moby)
                             continue;
                         FastVecSub(&direction, target->position, object->position);
                         vec_scale_to_length(&direction, &direction, 1);
                         vec_scale_to_length(&hit, &hit, 1);
-                        class_entry = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_LAVA_GUN]].is_weapon;
+                        class_entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_LAVA_GUN]].is_weapon;
                         make_hit_descriptor(&hit, object, 0x910000, &direction, class_entry->damage_more[0]);
                         hit.direction.q = direction.q;
                         hit.direction.f[3] = HIT_PUSH_MARK;
                         hit.type = 9;
                         hit.enabled = 1;
                         hit.flag = 1;
-                        hit.id = *(unsigned short *)(((char **)g_area_hit_targets)[j] + 0xaa);
-                        QueueMobyImpact(((char **)g_area_hit_targets)[j], &hit);
-                        StartAttachedEffect_pal(((char **)g_area_hit_targets)[j], 0x1d, object);
+                        hit.id = *(unsigned short *)(((char **)g_nearby_mobys_l00)[j] + 0xaa);
+                        QueueMobyImpact(((char **)g_nearby_mobys_l00)[j], &hit);
+                        StartAttachedEffect_pal(((char **)g_nearby_mobys_l00)[j], 0x1d, object);
                         PlayMobySound(1, 0, object);
                         /* The block must not end in the call: flow would pad it with a
                          * (use 0) insn, which lengthens the inner pointers' live ranges
@@ -127,7 +127,7 @@ void lava_gun_update_blobs_pal(Moby *object)
                 } else {
                     next_index = index - 1;
                     if (rand() % 11 == 0)
-                        SpawnRandomTaperedQuadPair(object, &g_collision_result.point, &temp, &angles);
+                        SpawnRandomTaperedQuadPair(object, &g_collision_hit_l00.point, &temp, &angles);
                 }
             } else {
                 vec_add_object_direction_scaled(entry, &entry->vel, 0.006f);

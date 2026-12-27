@@ -10,20 +10,10 @@
 #include "pvars/joba_turret_enemy.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct JobaFlamethrowerRobotPalVars {
-    /* 0x00 */ u8 pad_00[0xD0];
-    /* 0xD0 */ f32 unk_D0[4];
-    /* 0xE0 */ u8 pad_E0[0x1E4];
-    /* 0x2C4 */ s32 unk_2C4;
-    /* 0x2C8 */ u8 pad_2C8[0xA];
-    /* 0x2D2 */ s16 unk_2D2;
-} JobaFlamethrowerRobotPalVars;
 
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
-extern u16 *g_group_id_lists[];
-extern u8 *g_moby_l11_table __attribute__((sda));
 
 /* Resets the flamethrower robot to a fresh active state: health, speed limits, animation and
    state. */
@@ -64,7 +54,6 @@ void flamethrower_robot_init_pal(Moby *object, int mode, int active) {
         state->unk_52 = 1;
     }
 }
-
 
 extern void part_spawn_masked_debris_pal(char *a0, int a1, void *a2, float f12, float f13, float f14,
                         float f15, int a3);

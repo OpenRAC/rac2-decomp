@@ -10,6 +10,7 @@
  * It builds with tools/compiler/transformers/l05_42b2c0_rules.py. The list names insn UIDs, so it
  * holds for this source and these flags only: any change to the function needs a new list. */
 #include "structs/vector.h"
+#include "structs/gs_packet.h"
 extern Vec4 g_ring_strip_points[32];
 extern float g_ring_strip_positions[][3], g_ring_strip_uvs[][2], g_ring_ring_uvs[][2];
 extern unsigned g_ring_strip_colors[], g_ring_ring_colors[];
@@ -204,7 +205,7 @@ void gfx_build_textured_ring_strip(Vec4 *origin, Vec4 *axis, int texture, unsign
     ref_L05_0042B2C0_05(6, ref_L05_0042B2C0_04(texture));
     ref_L05_0042B2C0_05(0x42, 0x8000000040ULL | ((long long)g_ring_strip_packet_flags << 2));
     ref_L05_0042B2C0_05(8, 0);
-    ref_L05_0042B2C0_05(0x14, 0xFF9000000260ULL);
+    ref_L05_0042B2C0_05(0x14, GS_TEX1_SMOOTH);
     ref_L05_0042B2C0_05(0x47, 0x53001);
     ref_L05_0042B2C0_05(0x4A, 0);
     ref_L05_0042B2C0_06();

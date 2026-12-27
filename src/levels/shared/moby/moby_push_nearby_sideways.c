@@ -9,7 +9,7 @@
 
 extern float g_sideways_push_hit_param __attribute__((sda));
 extern float g_sideways_push_length __attribute__((sda));
-extern u8 *g_moby_pointer_list_2[];
+extern u8 *g_nearby_mobys_alt[];
 
 extern int coll_process_hit(void *, float, int, void *, void *);
 
@@ -29,7 +29,7 @@ void moby_push_nearby_sideways(Moby *self)
     if (n == 0)
         return;
     for (i = 0; i < n; i++) {
-        obj = g_moby_pointer_list_2[i];
+        obj = g_nearby_mobys_alt[i];
         if (obj == g_hero.moby) {
             qcopy(seen, g_hero.motion.pos);
             if (g_hero.grounded_frames == 0)

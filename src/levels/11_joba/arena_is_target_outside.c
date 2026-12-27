@@ -1,11 +1,13 @@
 #include "common.h"
+#include "structs/path.h"
+#include "moby_classes.h"
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "globals/path_entry_data.h"
-extern PathEntryData *g_path_l11_table[];
+extern LevelPath *g_paths_l11[];
 extern u8 *arena_get_center_point(u8 *);
 
 /* Rejects a target using the state polygons and class-dependent height limits. */
@@ -14,10 +16,10 @@ s32 arena_is_target_outside(Moby *controller, Moby *target, s32 skip_outer_zone)
     float pos[4] __attribute__((aligned(16)));
     JobaArenaVars *state = controller->pvars;
     s16 result = !coll_point_inside_record_volume(target->position, state->outside_volume);
-    if (target->oclass != 0 && (target->flags & MOBY_NO_UPDATE)) return 0;
+    if (target->oclass != MOBY_CLASS_RATCHET && (target->flags & MOBY_NO_UPDATE)) return 0;
     if (result) return result;
     if (!skip_outer_zone) {
-        if (target->oclass == 0xD4B /* moby class 3403 */) {
+        if (target->oclass == MOBY_CLASS_TUMBLE_AND_FIRE_STATES) {
             qcopy(pos, target->position);
             pos[2] -= 0.8f;
             result = (s16)coll_point_inside_record_volume(pos, state->arena_volume);
@@ -30,9 +32,9 @@ s32 arena_is_target_outside(Moby *controller, Moby *target, s32 skip_outer_zone)
     }
     if (result) return result;
     if (state->crowd_mood == 2 || state->crowd_mood == 4) {
-        u8 *poly = (u8 *)g_path_l11_table[state->area_path];
+        LevelPath *poly = g_paths_l11[state->area_path];
         if (target->position[2] < ((float *)arena_get_center_point(controller))[2] + 0.5f)
-            result = !point_in_path_xy(target->position, (float *)(poly + 0x10), *(s32 *)poly);
+            result = !point_in_path_xy(target->position, poly->points, poly->count);
     }
     return result;
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/explosion.h"
 #include "structs/camera_view.h"
 #include "structs/moby.h"
@@ -13,7 +14,7 @@
 
 extern float g_limited_blast_count __attribute__((sda)); /* how many there are now; -1: not set up yet */
 extern s32 g_blast_slot_used[BLAST_LIMIT] MACRO_ADDR;
-extern CameraSystem g_camera_l05_state;
+extern CameraSystem g_camera_l05;
 
 /* Whether a sphere is in view, not further than a distance. */
 /* An angle from a sine (assumed). */
@@ -49,7 +50,7 @@ Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, 
     /* BUG: the slot stays in use when CreateMoby fails. */
     g_limited_blast_count += 1.0f;
     g_blast_slot_used[i] = 1;
-    moby = CreateMoby(4499);
+    moby = CreateMoby(MOBY_CLASS_EXPANDING_EFFECT);
     if (moby != 0) {
         vars = moby->pvars;
         moby->update_dist = 255;
@@ -83,19 +84,19 @@ Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, 
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
             vars->flash_frames = 25;
             vars->flash_step = 0.04f;
-            if ((fast_vec_dist(position, g_camera_l05_state.pos) < 48.0f)
+            if ((fast_vec_dist(position, g_camera_l05.pos) < 48.0f)
                 && (shake_camera != 0)) {
-                CameraView *camera = (CameraView *)&g_camera_l05_state;
+                CameraSystem *camera = &g_camera_l05;
 
-                camera->shake_timer = 0;
-                camera->shake_duration = 40;
-                camera->shake = 0.075f;
+                camera->shake[0].frames_max = 0;
+                camera->shake[0].frames = 40;
+                camera->shake[0].amplitude = 0.075f;
             }
             if (vars->has_flash != 0) {
                 /* Only within 26 degrees of where the camera looks. */
-                FastVecSub(&direction, moby->position, g_camera_l05_state.pos);
+                FastVecSub(&direction, moby->position, g_camera_l05.pos);
                 vec_scale_to_length(&direction, &direction, 1.0f);
-                angle = FastArcSin(FastVecDot(&direction, g_camera_l05_state.matrix[0]));
+                angle = FastArcSin(FastVecDot(&direction, g_camera_l05.matrix[0]));
                 if ((PI / 2) - angle < DEG(26)) {
                     vars->has_flash = 1;
                 } else {

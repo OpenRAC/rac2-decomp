@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
@@ -7,25 +8,7 @@
 #include "vector_math.h"
 #include "game/camera.h"
 
-extern s32 g_arena_intro_script_handle_a __attribute__((sda));
-extern s32 g_arena_intro_script_handle_b __attribute__((sda));
-extern s32 g_arena_intro_script_handle_c __attribute__((sda));
-extern s32 g_arena_intro_script_handle_d __attribute__((sda));
-extern u8 g_camera_l11_position[];
-extern u8 *g_moby_l11_table[3] __attribute__((sda));
-extern u8 *g_group_id_lists[];
-extern s32 g_tribe_group_limit __attribute__((sda));
-extern u8 *D_L11_001B359C_abs[3] __attribute__((sda));
-extern s32 arena_is_entity_far_in_direction(u8 *);
-extern f32 g_arena_fighter_param_min __attribute__((sda));
-extern f32 g_arena_fighter_param_max __attribute__((sda));
-extern f32 g_arena_fighter_turn_step __attribute__((sda));
-extern f32 g_arena_fighter_velocity_scale __attribute__((sda));
 extern u8 *arena_get_center_point(u8 *);
-extern s32 D_L11_001B35B8_1[] __attribute__((sda));
-extern f32 g_arena_spawn_time_scale __attribute__((sda));
-extern f32 g_arena_spawn_angle_scale __attribute__((sda));
-extern s32 moby_is_state_one_cleared_vars(u8 *);
 extern const f32 g_arena_camera_guide_a_x __attribute__((sda));
 extern const f32 g_arena_camera_guide_a_y __attribute__((sda));
 extern const f32 g_arena_camera_guide_a_z __attribute__((sda));
@@ -56,11 +39,11 @@ void arena_update_camera_guide_pal(Moby *obj) {
                 (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_a_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_a_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_a_z);
                 return;
             }
-            if (*(s16 *)(((u8 *)s->watched_enemy) + 0xAA) == 0xD4A)
+            if (*(s16 *)((s->watched_enemy) + 0xAA) == 0xD4A)
                 (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_c_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_c_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_c_z);
-            if (*(s16 *)(((u8 *)s->watched_enemy) + 0xAA) == 0xD4B)
+            if (*(s16 *)((s->watched_enemy) + 0xAA) == 0xD4B)
                 (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_e_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_e_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_e_z);
-            else if (*(s16 *)(((u8 *)s->watched_enemy) + 0xAA) == 0xB3A)
+            else if (*(s16 *)((s->watched_enemy) + 0xAA) == 0xB3A)
                 (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_d_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_d_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_d_z);
         } else if (obj->state == 9) {
             (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_b_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_b_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_b_z);

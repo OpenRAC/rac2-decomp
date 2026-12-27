@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -12,7 +13,7 @@
 
 extern int game_is_id_in_list(int);
 
-extern int g_ground_check_inhibit __attribute__((sda));
+extern int g_spherical_world __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern CollisionHit g_collision_hit;
 extern char *g_target_moby_list[];
@@ -20,12 +21,12 @@ extern char *g_target_moby_list[];
 /* Walks the object list, rejects entries by type, range and the two angle limits around
    `direction`, and returns the entry with the lowest score. Accepted entries go to `out`
    with the best one moved to the front. */
-char *SelectBestTargetInCone(float *origin, float *direction, float angle, float vertical, int *count, char **out,
+Moby *SelectBestTargetInCone(float *origin, float *direction, float angle, float vertical, int *count, char **out,
                     int capacity, char **exclude, float range, float verticalMin, float angleMin,
                     int allowSpecial, int *types)
 {
     float pos[4], offset[4], delta[4], axis[4], projection[4], side[4], component[4], other[4], combined[4];
-    char *best = 0;
+    Moby *best = 0;
     Moby *node;
     float bestScore = 999999.0f;
     int index;
@@ -33,7 +34,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
     int i;
     int j;
     int k;
-    float *info;
+    TargetInfo *info;
     float lenCombined, scaled, dot2, dist, fraction, horizontal, elevation, limit, dot, lenSide, lenOther, score, temp;
 
     *count = 0;
@@ -48,7 +49,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
         if (special && !allowSpecial)
             continue;
         info = (float *)moby_get_target_info(node);
-        if (!info || (*info <= 0.0f && !special)) continue;
+        if (!info || (info->health <= 0.0f && !special)) continue;
         if (!(node && node->pclass && node->pclass->type == MOBY_TYPE_CREATURE) && !special)
             continue;
         if (exclude) {
@@ -64,11 +65,11 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 continue;
         }
         vec_copy(pos, node->position);
-        if (g_ground_check_inhibit || g_hero.magnet_mode) {
-            FastVecScale(offset, node->rot_rows[2], info[4]);
+        if (g_spherical_world || g_hero.magnet_mode) {
+            FastVecScale(offset, node->rot_rows[2], info->aim_height);
             FastVecAdd(pos, pos, offset);
         } else {
-            pos[2] += info[4];
+            pos[2] += info->aim_height;
         }
         FastVecSub(delta, pos, origin);
         dist = FastVecLength(delta);
@@ -78,7 +79,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
         horizontal = 0.0f;
         elevation = horizontal;
         if (angle < DEG(180) || vertical < DEG(180)) {
-            if (!g_ground_check_inhibit) {
+            if (!g_spherical_world) {
                 temp = fast_arc_tan(delta[0], delta[1]);
                 horizontal = FastDiffRots(temp, fast_arc_tan(direction[0], direction[1]));
                 limit = angle;
@@ -156,17 +157,17 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
     if (out) {
         if (best) {
             for (i = 0; i < capacity; i++) {
-                if (out[i] == best) {
+                if (out[i] == (char *)best) {
                     if (i != 0) {
                         char *first = out[0];
-                        out[0] = best;
+                        out[0] = (char *)best;
                         out[i] = first;
                     }
                     break;
                 }
             }
             if (i == capacity)
-                out[0] = best;
+                out[0] = (char *)best;
         }
         if (*count < capacity)
             out[*count] = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
@@ -7,7 +8,6 @@
 
 extern MenuSystem g_menu_system;
 extern UiState *g_ui;
-extern short g_sequence_active_flag[];
 extern char g_page_start[];
 extern MenuGrid g_menu_cursor_fields;
 extern MenuFlagTargetEntry *g_menu_flag_target_list[];
@@ -33,7 +33,7 @@ int weapons_page_update(void)
         resident_weapon_screen_update(flags);
     if (g_ui != 0) {
         int cur = menu_get_setting_value();
-        if (old == cur && g_sequence_active_flag[0] == 0
+        if (old == cur && g_music_state.read_state == 0
             && ((g_menu_cursor_fields.down == cur && g_menu_cursor_fields.cols == 2) || (g_menu_cursor_fields.left == cur && g_menu_cursor_fields.cols == 4)))
             g_menu_flag_target_list[0]->flags &= -5;
         else

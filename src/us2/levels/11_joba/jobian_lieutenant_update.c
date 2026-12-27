@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -15,10 +16,10 @@
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
 
-extern void *g_group_id_lists[];
+extern void *g_moby_group_lists_l11[];
 
 /* Reached with `lw $a2,0x462C($gp)`, so this unit is built -G8. */
-extern u8 *g_moby_l11_table;
+extern Moby *g_moby_pool_start_l11;
 
 extern s32 g_active_rider_count;
 extern s32 g_level_event_state;
@@ -27,8 +28,8 @@ extern char g_str_jobian_lieutenant_debug[];
 /* Void: no direct call reads $v0, and a void definition matches every place. */
 
 extern char g_str_debug_lieutenant[];
-extern char g_camera_l11_position[];
-extern s32 g_enemy_spawn_enabled, g_tribe_group_limit, g_arena_progress_level;
+extern CameraSystem g_camera_l11;
+extern s32 g_enemy_spawn_enabled, g_moby_group_count_l11, g_level_frame_count_l11;
 extern void part_spawn_explosion_with_sparks(void *, void *, f32, f32, s32);
 extern void part_l11_spawn_paired_sparks(void *, s32);
 extern void MarkGroupClassCF5CF6Members(void *);
@@ -107,27 +108,27 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         if (data->is_startled) {
             moby_set_state(object, 1, 5);
             if (data->linked_moby != -1) {
-                data->mount = g_moby_l11_table + (data->linked_moby << 8);
-                qcopy_nc(object->position, ((u8 *)data->mount) + 0x10);
-                qcopy_nc(object->rot, ((u8 *)data->mount) + 0xF0);
+                data->mount = &g_moby_pool_start_l11[data->linked_moby];
+                qcopy_nc(object->position, (data->mount) + 0x10);
+                qcopy_nc(object->rot, (data->mount) + 0xF0);
                 object->collision = 0;
                 object->flags &= ~(MOBY_IS_TARGET | MOBY_TAKES_HITS);
-                *(u8 **)(*(u8 **)(((u8 *)data->mount) + 0x68) + 0x27C) = object;
+                *(u8 **)(*(u8 **)((data->mount) + 0x68) + 0x27C) = object;
                 data->child_280 = CreateMoby(0x911);
-                if (!(void *)data->child_280) return 1;
-                (((u8 *)(void *)data->child_280))[0x30] = object->update_dist;
-                (((u8 *)(void *)data->child_280))[0x31] = 0;
-                refresh_moby_spatial_bounds((void *)data->child_280);
+                if (!data->child_280) return 1;
+                (((u8 *)data->child_280))[0x30] = object->update_dist;
+                (((u8 *)data->child_280))[0x31] = 0;
+                refresh_moby_spatial_bounds(data->child_280);
                 qcopy_nc(data->child_280->position, object->position);
                 data->child_280->position[2] += 0.75f;
                 data->child_278 = CreateMoby(0xFF9);
-                if (!(void *)data->child_278) return 1;
-                (((u8 *)(void *)data->child_278))[0x30] = object->update_dist;
+                if (!data->child_278) return 1;
+                (((u8 *)data->child_278))[0x30] = object->update_dist;
                 data->child_278->draw_dist = (u16)object->draw_dist;
-                (((u8 *)(void *)data->child_278))[0x31] = 1;
+                (((u8 *)data->child_278))[0x31] = 1;
                 data->child_278->light = object->light;
-                refresh_moby_spatial_bounds((void *)data->child_278);
-                moby_copy_joint_transform_to_object(object, (void *)data->child_278, 1, 0);
+                refresh_moby_spatial_bounds(data->child_278);
+                moby_copy_joint_transform_to_object(object, data->child_278, 1, 0);
                 data->has_shot = 0;
             } else {
                 STUB_printf(g_str_debug_lieutenant);
@@ -139,15 +140,15 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
             moby_set_state(object, 4, 0);
             if (object->next_seq) anim_start_blended(object, 0, 0, 0);
             if (data->partner_kind == 1) {
-                data->partner = g_moby_l11_table + (data->linked_moby_2 << 8);
+                data->partner = &g_moby_pool_start_l11[data->linked_moby_2];
                 moby_set_state(object, 5, 0);
                 if (object->next_seq != 13) anim_start_blended(object, 13, 0, 0);
             } else if (data->partner_kind == 2) {
-                data->partner = g_moby_l11_table + (data->linked_moby_2 << 8);
+                data->partner = &g_moby_pool_start_l11[data->linked_moby_2];
                 moby_set_state(object, 5, 0);
                 if (object->next_seq != 15) anim_start_blended(object, 15, 5, 0);
             } else if (data->partner_kind == 3) {
-                data->partner = g_moby_l11_table + (data->linked_moby_2 << 8);
+                data->partner = &g_moby_pool_start_l11[data->linked_moby_2];
                 moby_set_state(object, 5, 0);
                 if (object->next_seq != 15) anim_start_blended(object, 15, 0, 0);
             } else if (data->enter_path != -1) {
@@ -155,63 +156,63 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
                 if (object->next_seq != 4) anim_start_blended(object, 4, 0, 0);
             }
             data->child_29C = CreateMoby(0x9AC);
-            if (!(void *)data->child_29C) return 1;
-            (((u8 *)(void *)data->child_29C))[0x30] = object->update_dist;
+            if (!data->child_29C) return 1;
+            (((u8 *)data->child_29C))[0x30] = object->update_dist;
             data->child_29C->draw_dist = (u16)object->draw_dist;
-            (((u8 *)(void *)data->child_29C))[0x31] = 1;
+            (((u8 *)data->child_29C))[0x31] = 1;
             data->child_29C->light = object->light;
-            refresh_moby_spatial_bounds((void *)data->child_29C);
+            refresh_moby_spatial_bounds(data->child_29C);
             data->child_29C->collision = 0;
-            moby_copy_joint_transform_to_object(object, (void *)data->child_29C, 3, 0);
+            moby_copy_joint_transform_to_object(object, data->child_29C, 3, 0);
             data->child_278 = CreateMoby(0xFF9);
-            if (!(void *)data->child_278) return 1;
-            (((u8 *)(void *)data->child_278))[0x30] = object->update_dist;
+            if (!data->child_278) return 1;
+            (((u8 *)data->child_278))[0x30] = object->update_dist;
             data->child_278->draw_dist = (u16)object->draw_dist;
-            (((u8 *)(void *)data->child_278))[0x31] = 1;
+            (((u8 *)data->child_278))[0x31] = 1;
             data->child_278->light = object->light;
-            refresh_moby_spatial_bounds((void *)data->child_278);
-            moby_copy_joint_transform_to_object(object, (void *)data->child_278, 2, 0);
+            refresh_moby_spatial_bounds(data->child_278);
+            moby_copy_joint_transform_to_object(object, data->child_278, 2, 0);
         }
         qcopy_nc(data->target, object->position);
         data->unk_120 = 1.0f;
         data->unk_12C = 8.0f;
         data->unk_130 = 10.0f;
     }
-    if (object->in_view && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
         moby_update_ground_check(object);
         object->shadow_range = 22;
     }
     if (data->info.morph == 2) {
-        if ((void *)data->child_29C) {
-            DeleteMoby((void *)data->child_29C);
+        if (data->child_29C) {
+            DeleteMoby(data->child_29C);
             data->child_29C = 0;
         }
-        if ((void *)data->child_278) {
-            DeleteMoby((void *)data->child_278);
+        if (data->child_278) {
+            DeleteMoby(data->child_278);
             data->child_278 = 0;
         }
-        if ((void *)data->child_280) {
-            DeleteMoby((void *)data->child_280);
+        if (data->child_280) {
+            DeleteMoby(data->child_280);
             data->child_280 = 0;
         }
         return 1;
     }
-    if ((void *)data->child_29C) moby_copy_joint_transform_to_object(object, (void *)data->child_29C, 3, 0);
-    if ((void *)data->child_278) {
+    if (data->child_29C) moby_copy_joint_transform_to_object(object, data->child_29C, 3, 0);
+    if (data->child_278) {
         moby_transform_joint_point(object, 2, vectors);
         qcopy_nc(data->child_278->position, vectors + 12);
-        MobyAnimAdvance((void *)data->child_278);
-        refresh_moby_spatial_bounds((void *)data->child_278);
+        MobyAnimAdvance(data->child_278);
+        refresh_moby_spatial_bounds(data->child_278);
         copy_matrix3x4(data->child_278->rot_rows, vectors);
         math_apply_axis_rotation_to_quat(data->child_278->rot_rows[1], data->child_278->rot_rows[1], data->child_278->rot_rows[2], DEG(180));
         mat_normalize_columns(data->child_278->rot_rows);
-        refresh_moby_spatial_bounds_from_basis((void *)data->child_278);
+        refresh_moby_spatial_bounds_from_basis(data->child_278);
         data->child_278->flags |= 6;
     }
     if (data->info.health <= 1.0f) {
-        if ((void *)data->child_29C) {
+        if (data->child_29C) {
             part_spawn_explosion_with_sparks(object, data->child_29C->position, 0.5f, 3.0f, -1);
-            DeleteMoby((void *)data->child_29C);
+            DeleteMoby(data->child_29C);
             data->child_29C = 0;
         }
         data->has_shot = 0;
@@ -222,11 +223,11 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         Moby *attacker = (void *)data->info.attacker;
         if (attacker) {
             s32 cls = attacker->oclass;
-            if (cls != MOBY_CLASS_CLANK_ZAPPER && cls != 0x47 && cls != 0xDD9 && cls != 0xD1B && cls != 0xCE7 && cls != MOBY_CLASS_JOBIAN_SAUR_BEAST && cls != 0)
+            if (cls != MOBY_CLASS_CLANK_ZAPPER && cls != MOBY_CLASS_WRENCH && cls != MOBY_CLASS_SHOT_2 && cls != MOBY_CLASS_THROWN_PROJECTILE && cls != MOBY_CLASS_HERO_LIGHTNING_BURST && cls != MOBY_CLASS_JOBIAN_SAUR_BEAST && cls != MOBY_CLASS_RATCHET)
                 g_enemy_spawn_enabled = 0;
         }
         if (object->command == 1)
-            (g_moby_l11_table + (data->linked_moby_3 << 8))[0x20] = 4;
+            ((u8 *)g_moby_pool_start_l11 + (data->linked_moby_3 << 8))[0x20] = 4;
         if (object->anim_speed != 1.0f) object->anim_speed = 1.0f;
         if (data->has_shot) {
             moby_transform_joint_to_world(object, 3, vectors);
@@ -235,9 +236,9 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         if (damage == 5) {
             data->reaction.spin[1] = PER_SEC(DEG(2880));
             *(s32 *)data->reaction.spin = 0;
-            if ((void *)data->child_29C) {
+            if (data->child_29C) {
                 part_spawn_explosion_with_sparks(object, data->child_29C->position, 0.5f, 3.0f, -1);
-                DeleteMoby((void *)data->child_29C);
+                DeleteMoby(data->child_29C);
                 data->child_29C = 0;
             }
         }
@@ -245,11 +246,11 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         data->fade.color[0] = 0xD2;
         gfx_start_color_fade(object, (u8 *)data + 0x50);
         if (object->behavior != 2) MarkGroupClassCF5CF6Members(object);
-        if ((u32)(damage - 4) < 2 && g_tribe_group_limit >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
-            u16 *ids = g_group_id_lists[object->group];
+        if ((u32)(damage - 4) < 2 && g_moby_group_count_l11 >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
+            u16 *ids = g_moby_group_lists_l11[object->group];
             do {
-                Moby *entry = g_moby_l11_table + ((*ids & 0x7FFF) << 8);
-                if (entry->oclass == 0xCF6 && !*(s32 *)(entry->pvars + 0x294)) {
+                Moby *entry = &g_moby_pool_start_l11[*ids & 0x7FFF];
+                if (entry->oclass == MOBY_CLASS_TRIBE_FIGHTER && !*(s32 *)(entry->pvars + 0x294)) {
                     *(s32 *)(entry->pvars + 0x294) = 1;
                     break;
                 }
@@ -262,22 +263,22 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         object->position[2] -= 0.31333333f;
         if (object->position[2] < floor) object->position[2] = floor;
     }
-    if (object->position[2] < 61.0f && g_arena_progress_level >= 6) {
-        DeleteMoby((void *)data->child_278);
+    if (object->position[2] < 61.0f && g_level_frame_count_l11 >= 6) {
+        DeleteMoby(data->child_278);
         SetDeathBits_us2(object, 0, 3);
-        if (g_tribe_group_limit >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
-            u16 *deathIds = g_group_id_lists[object->group];
+        if (g_moby_group_count_l11 >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
+            u16 *deathIds = g_moby_group_lists_l11[object->group];
             do {
-                Moby *entry = g_moby_l11_table + ((*deathIds & 0x7FFF) << 8);
+                Moby *entry = &g_moby_pool_start_l11[*deathIds & 0x7FFF];
                 if (!*(s32 *)(entry->pvars + 0x294)) {
                     *(s32 *)(entry->pvars + 0x294) = 1;
                     break;
                 }
             } while (*(s16 *)deathIds++ >= 0);
         }
-        if ((void *)data->child_29C) {
+        if (data->child_29C) {
             part_spawn_explosion_with_sparks(object, data->child_29C->position, 0.5f, 3.0f, -1);
-            DeleteMoby((void *)data->child_29C);
+            DeleteMoby(data->child_29C);
             data->child_29C = 0;
         }
         g_active_rider_count--;

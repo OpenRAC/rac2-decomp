@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/hit_info.h"
 #include "pvars/sheep_shot.h"
 #include "structs/weapon_row.h"
@@ -11,8 +12,7 @@
 
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 
-extern CollisionHit g_collision_result;
-extern char *g_collision_hero_owner;
+extern CollisionHit g_collision_hit_l00;
 extern u8 g_selected_weapon_index;
 
 extern void make_hit_descriptor(void *, void *, int, void *, float);
@@ -32,11 +32,11 @@ void sheep_shot_resolve_hit(Moby *arg, void *p) {
     if (CollLine(p, pos, 0, arg, 0) == 0) {
         return;
     }
-    if (g_collision_result.moby != 0 && g_collision_result.moby != g_collision_hero_owner &&
-        (((Moby *)g_collision_result.moby)->pclass->type == 5 ||
-         (((Moby *)g_collision_result.moby)->flags & 0x4000) != 0)) {
+    if (g_collision_hit_l00.moby != 0 && g_collision_hit_l00.moby != (char *)g_hero.moby &&
+        (((Moby *)g_collision_hit_l00.moby)->pclass->type == 5 ||
+         (((Moby *)g_collision_hit_l00.moby)->flags & 0x4000) != 0)) {
         vec_scale_to_length(vec, st, 1.0f);
-        e = (WeaponRow *)&g_weapon_l00_table[g_selected_weapon_index].is_weapon;
+        e = (WeaponRow *)&g_weapon_table_l00[g_selected_weapon_index].is_weapon;
         scale = 1.0f;
         is2 = e->is_weapon != 0 && e->level == 2;
         if (is2) {
@@ -50,11 +50,11 @@ void sheep_shot_resolve_hit(Moby *arg, void *p) {
         fx.strength = 3;
         fx.kind = 5;
         fx.source_class = (u16)arg->oclass;
-        QueueMobyImpact(g_collision_result.moby, &fx);
-        StartAttachedEffect(g_collision_result.moby, 0x4E, *(int *)(((char *)st->owner) + 0xB8));
+        QueueMobyImpact(g_collision_hit_l00.moby, &fx);
+        StartAttachedEffect(g_collision_hit_l00.moby, 0x4E, *(int *)((st->owner) + 0xB8));
         sheep_shot_spawn_hit_sparks(pos, 0xA, 1);
     }
-    if (g_collision_result.moby == 0) {
+    if (g_collision_hit_l00.moby == 0) {
         sheep_shot_spawn_hit_sparks(arg->position, 0xF, 0);
     }
     snd_play_from_class_bank(7, 0, arg, 0xE79);

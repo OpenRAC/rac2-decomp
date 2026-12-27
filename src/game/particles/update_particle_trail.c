@@ -8,7 +8,7 @@
 
 
 /* FastTweenColor */
-extern int g_game_time[] __attribute__((sda));
+extern int g_level_frame_count[] __attribute__((sda));
 extern void *part_spawn_spark(void *position, void *velocity, int color, int end_color, float size, int life, int has_trail, int texture, int blend, int position_w);
 
 /* Updates a spark that falls and changes its colour. One with a trail throws off a smaller spark in every second frame;
@@ -36,7 +36,7 @@ void UpdateParticleTrail(Particle *particle) {
         }
         particle->position[3] = 2.0f;
     }
-    if (trail->has_trail && (g_game_time[0] & 1)) {
+    if (trail->has_trail && (g_level_frame_count[0] & 1)) {
         random.q = 0;
         random.f[0] = math_random_float_range(-1.0f, 1.0f);
         random.f[1] = math_random_float_range(-1.0f, 1.0f);

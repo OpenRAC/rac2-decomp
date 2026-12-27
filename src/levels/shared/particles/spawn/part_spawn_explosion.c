@@ -26,9 +26,9 @@ extern float g_explosion_outer_radius_scale __attribute__((sda));
 extern int g_explosion_l13_flash_life __attribute__((sda)); /* in frames */
 /* KEPT: with its whole size: sda makes the compiler use the symbol, and the assembler keeps a 16-byte object out of
    small data. */
-extern float g_default_l13_effect_vector[4] __attribute__((sda)); /* 0, 0, 0 (assumed) */
-extern CameraSystem g_camera_l13_state;
-extern u8 *g_part_tex_l13_by_type[] NOT_SDA; /* the pictures of each PARTICLE_* type */
+extern Vec4 g_zero_vector_l13 __attribute__((sda)); /* 0, 0, 0 (assumed) */
+extern CameraSystem g_camera_l13;
+extern u8 *g_particle_texture_table_l13[] NOT_SDA; /* the pictures of each PARTICLE_* type */
 
 /* Makes a blue explosion at a moby: a flash, puffs that fly to the side where the camera is, trails, a shockwave and
    glows, as much of each as its data says. */
@@ -47,28 +47,28 @@ void part_spawn_explosion(Moby *moby)
 
         start_size = g_explosion_inner_radius_scale * vars->scale * PARTICLE_SIZE_ONE;
         end_size = g_explosion_outer_radius_scale * vars->scale * PARTICLE_SIZE_ONE;
-        effect = part_spawn_gravity_fade(moby->position, g_default_l13_effect_vector, g_explosion_l13_flash_life,
+        effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_l13_flash_life,
                                          0x388EF7, 0, 100, 0, start_size, end_size, 0.0f, 0);
         if (effect) {
-            effect->texture = g_part_tex_l13_by_type[PARTICLE_DELAYED_SIZE_ALPHA][0];
+            effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][0];
         }
-        effect = part_spawn_gravity_fade(moby->position, g_default_l13_effect_vector, g_explosion_l13_flash_life,
+        effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_l13_flash_life,
                                          0xF76300, 0, 100, 0, start_size, end_size, 0.0f, 0);
         if (effect) {
-            effect->texture = g_part_tex_l13_by_type[PARTICLE_DELAYED_SIZE_ALPHA][0];
+            effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][0];
         }
         for (i = 1; i >= 0; i--) {
-            effect = part_spawn_gravity_fade(moby->position, g_default_l13_effect_vector, g_explosion_l13_flash_life,
+            effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_l13_flash_life,
                                              0xF78E38, 0, 127, 0, start_size, end_size, 0.0f, 0);
             if (effect) {
-                effect->texture = g_part_tex_l13_by_type[PARTICLE_DELAYED_SIZE_ALPHA][5];
+                effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][5];
             }
         }
         for (i = 1; i >= 0; i--) {
-            effect = part_spawn_gravity_fade(moby->position, g_default_l13_effect_vector, g_explosion_l13_flash_life,
+            effect = part_spawn_gravity_fade(moby->position, &g_zero_vector_l13, g_explosion_l13_flash_life,
                                              0xF78E38, 0, 127, 0, start_size, end_size, 0.0f, 0);
             if (effect) {
-                effect->texture = g_part_tex_l13_by_type[PARTICLE_DELAYED_SIZE_ALPHA][6];
+                effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][6];
             }
         }
     }
@@ -81,8 +81,8 @@ void part_spawn_explosion(Moby *moby)
             int spin_speed, life;
             Particle *effect;
 
-            heading = fast_arc_tan(g_camera_l13_state.pos[0] - moby->position[0],
-                                        g_camera_l13_state.pos[1] - moby->position[1]);
+            heading = fast_arc_tan(g_camera_l13.pos[0] - moby->position[0],
+                                        g_camera_l13.pos[1] - moby->position[1]);
             spin_speed = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * vars->scale;
@@ -104,7 +104,7 @@ void part_spawn_explosion(Moby *moby)
                                              size * (6.0f * PARTICLE_SIZE_ONE),
                                              vars->scale * (PARTICLE_SIZE_ONE / 50.0f), EXPLOSION_GRAVITY, 0);
             if (effect) {
-                effect->texture = g_part_tex_l13_by_type[PARTICLE_SIZE_ALPHA_TWEEN][0];
+                effect->texture = g_particle_texture_table_l13[PARTICLE_SIZE_ALPHA_TWEEN][0];
             }
         }
     }
@@ -115,8 +115,8 @@ void part_spawn_explosion(Moby *moby)
             float heading, angle, size, speed;
             int spin_speed, life;
 
-            heading = fast_arc_tan(g_camera_l13_state.pos[0] - moby->position[0],
-                                        g_camera_l13_state.pos[1] - moby->position[1]);
+            heading = fast_arc_tan(g_camera_l13.pos[0] - moby->position[0],
+                                        g_camera_l13.pos[1] - moby->position[1]);
             spin_speed = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * vars->scale;
@@ -142,8 +142,8 @@ void part_spawn_explosion(Moby *moby)
             float heading, angle, size, speed;
             int spin_speed, life;
 
-            heading = fast_arc_tan(g_camera_l13_state.pos[0] - moby->position[0],
-                                        g_camera_l13_state.pos[1] - moby->position[1]);
+            heading = fast_arc_tan(g_camera_l13.pos[0] - moby->position[0],
+                                        g_camera_l13.pos[1] - moby->position[1]);
             spin_speed = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 0.1f) * vars->scale;
@@ -188,14 +188,14 @@ void part_spawn_explosion(Moby *moby)
         vec_copy(position, velocity);
         part_spawn_shockwave_ring(moby, moby->position, position, 16, 0, 0, 255, 40, vars->scale * 3.5f);
     }
-    SpawnExplosionEffects(moby, g_default_l13_effect_vector, moby->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f,
+    SpawnExplosionEffects(moby, &g_zero_vector_l13, moby->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f,
                           0.0f, -1, vars->scale * 20.0f, 0, 0, -1, 0, 0x810001);
     {
         int spin_side = 1, i;
         float angle;
 
-        angle = fast_arc_tan(g_camera_l13_state.pos[0] - moby->position[0],
-                                  g_camera_l13_state.pos[1] - moby->position[1]);
+        angle = fast_arc_tan(g_camera_l13.pos[0] - moby->position[0],
+                                  g_camera_l13.pos[1] - moby->position[1]);
         /* Slow glows, to the side where the camera is. */
         for (i = 0; i < vars->glow_count; i++) {
             float radius, roll, turn;

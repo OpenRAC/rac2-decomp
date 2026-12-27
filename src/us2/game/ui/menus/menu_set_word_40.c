@@ -33,7 +33,6 @@ void menu_set_word_40_us2(UiBar *a0, s32 a1) { a0->max = a1; }
 /* Formats text (with up to three extra strings) into a buffer, lays it out in the box with the
    font routine chosen by mode, optionally centres the box vertically on the screen, then draws a
    padded backing rectangle and frame behind it and lays the text out again on top. */
-extern ViewParams g_view_params;
 /* Draws a frame when the level object exists: with the view scale at +0xB0 of g_view_params
    set to 0.62 (restored afterwards), the two sprites at +0x220C go at the left and right
    ends and the four of +0x2210 at the corners, inset by 16; the last argument is computed

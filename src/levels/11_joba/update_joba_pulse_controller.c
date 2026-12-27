@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "pvars/joba_pulse.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/render.h"
 
-extern int g_enemy_freeze_flag;
+extern LevelChunks g_level_chunks_l11;
 extern int g_pulse_last_value[] NOT_SDA __attribute__((sda));
-extern int g_arena_progress_level[] NOT_SDA __attribute__((sda));
+extern int g_level_frame_count_l11[] NOT_SDA __attribute__((sda));
 extern void gfx_draw_spinning_glow_sprites(char *);
 /* Fades the object in and out by pulsing its colour value up and down, and counts its frames. It asks for a refresh whenever the level counter changes. */
 void UpdateJobaPulseController(Moby *moby)
@@ -16,7 +17,7 @@ void UpdateJobaPulseController(Moby *moby)
     int fade;
     int old, current;
 
-    if (g_enemy_freeze_flag != 0)
+    if (g_level_chunks_l11.current != 0)
         return;
     switch (moby->state) {
     case 0:
@@ -33,7 +34,7 @@ void UpdateJobaPulseController(Moby *moby)
         }
         fade = vars->fade + vars->fade_step;
         old = g_pulse_last_value[0];
-        current = g_arena_progress_level[0];
+        current = g_level_frame_count_l11[0];
         vars->color = fade << 24;
         vars->fade = fade;
         if (old != current) {

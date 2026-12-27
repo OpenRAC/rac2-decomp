@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/hero_moby_default.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/audio.h"
@@ -7,7 +8,7 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 /* Shuts the scene down: runs the helpers, clears the resident flag and, when the scene record has no active entry, lifts the copy of its next record (third component adjusted) before the final transition. */
-extern char g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 extern void stub_empty_9(int);
 extern void stub_empty_18(void);
 
@@ -21,7 +22,7 @@ void scene_end_playback(void) {
     data = &g_hero;
     data->hide_hero = 0;
     stub_empty_4();
-    scene = g_hero_moby_default;
+    scene = (char *)&g_hero_moby_default;
     if (*(short *)(scene + 0x2A) != 0) {
         stub_empty_9(1);
         data->hide_hero = 0;

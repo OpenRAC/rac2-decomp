@@ -16,12 +16,11 @@
  * aim (+0xB0), movement (+0x160) and state (+0x1F0) parts; `goal` is assigned inside the
  * loop (loop.projected hoists it) so its spill slot precedes the scan and hidden pointers. */
 
-extern char g_camera_move_state[],g_hero_l00_position[];
-extern CameraSystem g_camera_l00_state;
-extern char *g_area_hit_targets[], *g_hidden_area_hit_targets[];
-extern char *g_cam_collision_line_mask;
+extern char g_camera_follow_state_l00[],g_coll_hit_position_l00[];
+extern CameraSystem g_camera_l00;
+extern Moby *g_nearby_mobys_l00[], *g_hidden_area_hit_targets[];
+extern char *g_cam_collision_mask_l00;
 extern float g_cam_follow_probe_minimum __attribute__((sda));
-extern Hero g_camera_player;
 extern int coll_process_hit(void *,int,void *,int,float);
 extern floatFastArcSin(float);
 extern int cam_follow_sweep_probe_pal(void *), cam_check_noop(void *);
@@ -40,7 +39,7 @@ void follow_camera_hide_obstructions_pal(char *obj)
     FollowCameraTarget *pos=&base->target;
     Move243 *move=(Move243 *)&base->orbit;
     State243 *state=(State243 *)&base->collision;
-    CameraFollow *camera=g_camera_move_state;
+    CameraFollow *camera=(char *)g_camera_l00.follow.pos;
     char mid_point[16],to_moby[16],projected[16],side_dir[16],turn_axis[16];
     Moby243 *candidate;
     char *axis;
@@ -51,10 +50,10 @@ void follow_camera_hide_obstructions_pal(char *obj)
     Moby243 *entry;
     char *goal;
     lerp_vector(mid_point,base->target.origin,(char *)camera-96,0.5f);
-    count=coll_process_hit(mid_point,1,g_camera_player.moby,0,distance*0.5f);
+    count=coll_process_hit(mid_point,1,g_hero.moby,0,distance*0.5f);
     if(count>0) {
         char **scan,**hidden;
-        scan=g_area_hit_targets;
+        scan=g_nearby_mobys_l00;
         hidden=g_hidden_area_hit_targets;
         for(i=0;i<count;i++) {
             goal=base->target.origin;
@@ -104,8 +103,8 @@ void follow_camera_hide_obstructions_pal(char *obj)
     }
     }
     {
-    char *active_camera=g_camera_l00_state.previous;
-    if(active_camera && ((camera_type=*(short *)((u8 *)active_camera + 0x86))==4 || camera_type==81) && g_camera_l00_state.water_frames<8) state->timer=1417;
+    char *active_camera=g_camera_l00.previous;
+    if(active_camera && ((camera_type=*(short *)((u8 *)active_camera + 0x86))==4 || camera_type==81) && g_camera_l00.water_frames<8) state->timer=1417;
     }
     if(!state->flag) {
         timer=(unsigned short)state->timer;
@@ -126,9 +125,9 @@ hold:
 scaled:
     vec_scale_to_length(move,move,move->distance-state->offset);
     FastVecAdd(to_moby,move,pos->origin);
-    if(g_camera_player.state.current!=HERO_STATE_RIDE && !state->locked &&
-       CollLine(pos->origin,to_moby,g_cam_collision_line_mask,g_camera_player.moby,0) &&
-       !coll_is_point_in_grid(g_hero_l00_position)) {
+    if(g_hero.state.current!=HERO_STATE_RIDE && !state->locked &&
+       CollLine(pos->origin,to_moby,g_cam_collision_mask_l00,g_hero.moby,0) &&
+       !coll_is_point_in_grid(g_coll_hit_position_l00)) {
         state->counter++;
         if(state->counter>=25)cam_reset_default();
     } else state->counter=0;

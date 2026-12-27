@@ -9,7 +9,6 @@
 
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int armed_enemy_has_partner_in_group(char *);
-extern u8 *g_moby_l02_pool[] __attribute__((sda));
 
 /* Picks the idle variant the actor should play, from its distance and heading. */
 int armed_enemy_try_close_attack_pal(Moby *object) {
@@ -22,9 +21,9 @@ int armed_enemy_try_close_attack_pal(Moby *object) {
     dist = 100.0f;
     ang = 1.0f;
     if (state->partner != 0) {
-        dist = vec_distance_xy(object->position, ((char *)state->partner) + 0x10);
-        ang = fast_arc_tan(*(float *)(((char *)state->partner) + 0x10) - object->position[0],
-                            *(float *)(((char *)state->partner) + 0x14) - object->position[1]);
+        dist = vec_distance_xy(object->position, (state->partner) + 0x10);
+        ang = fast_arc_tan(*(float *)((state->partner) + 0x10) - object->position[0],
+                            *(float *)((state->partner) + 0x14) - object->position[1]);
     }
     if (dist < 4.0f) {
         if (FastDiffRots(ang, object->rot[2]) < DEG_PER_SEC(900)) {

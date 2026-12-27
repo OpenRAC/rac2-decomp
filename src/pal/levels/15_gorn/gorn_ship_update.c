@@ -13,7 +13,6 @@ extern void gorn_ship_update_flight_pal(void *, int);
 extern void gorn_ships_reset_pal(void);
 extern void gorn_ship_spawn_damage_effects(void *);
 extern char *moby_spawn_large_explosion_pal(void *, int, int, int, int, int, int, int, float, int, int, int);
-extern s32 g_ship_damage_effect_count[] __attribute__((sda));
 extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
 extern s32 g_gorn_ship_part_joints[] SDATA(g_gorn_ship_part_joints);
 

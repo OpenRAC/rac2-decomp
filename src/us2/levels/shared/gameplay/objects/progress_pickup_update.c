@@ -16,8 +16,7 @@ extern CheckpointState g_level_l02_checkpoint;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int currentLevel_gp SDATA(D_001A79F0);
-typedef Moby L02E1A40Object;
-extern Moby *g_moby_l02_pool[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[] __attribute__((sda));
 extern Moby *entityPool_gp SDATA(D_L02_001B359C);
 extern float g_pickup_spin_speed SDATA(D_L02_001B0760);
 extern float g_pickup_second_spin_speed SDATA(D_L02_001B0764);
@@ -30,7 +29,7 @@ extern int g_pickup_color_a SDATA(D_L02_001B0780);
 extern int g_pickup_color_a_abs[] __asm__("D_L02_001B0780") __attribute__((sda));
 extern int g_pickup_color_b SDATA(D_L02_001B0788);
 extern int g_pickup_color_b_abs[] __asm__("D_L02_001B0788") __attribute__((sda));
-extern int g_frame_l02_counter[] __attribute__((sda));
+extern int g_level_frame_count_l02[] __attribute__((sda));
 extern void DrawPulsingRingEffect(void *);
 extern void *part_spawn_hero_relative(void *,void *,int,float,int,int,int);
 extern void value_set_entry_by_index_us2(int,int);
@@ -61,8 +60,8 @@ void progress_pickup_update_us2(Moby *moby)
         if(g_level_l02_checkpoint.mobys.gone[(short)index] ||
            ((packed_state=g_moby_nibble_table[((short)index>>1)+(g_current_map_index[0]<<10)]),
             (index&1) ? ((packed_state>>4)&7) : (packed_state&7))) {
-            moby_set_flag_bit((g_moby_l02_pool[0]+vars->first),1);
-            moby_set_flag_bit((g_moby_l02_pool[0]+vars->second),1);
+            moby_set_flag_bit((g_moby_pool_start_l02[0]+vars->first),1);
+            moby_set_flag_bit((g_moby_pool_start_l02[0]+vars->second),1);
             if(vars->auxiliary!=-1) DeleteMoby(entityPool_gp+vars->auxiliary);
             moby_set_state(moby,5,-1);
         } else moby_set_state(moby,1,-1);
@@ -86,21 +85,21 @@ void progress_pickup_update_us2(Moby *moby)
             vel[2]=speed/IntToFloat(duration);
             part_spawn_hero_relative(pos,vel,color,size,(unsigned char)duration,(unsigned char)math_random_int_below(255),0);
         }
-        if(g_hero.ground_moby==(char *)moby) {
+        if(g_hero.ground_moby==moby) {
             moby_set_state(moby,2,-1);
             if(!g_pickup_init_done) {
                 g_pickup_init_done=1;
                 hero_start_target_state(moby->position,1,moby->rot[2]);
             }
         } else {
-            other=(g_moby_l02_pool[0]+vars->other);
+            other=(g_moby_pool_start_l02[0]+vars->other);
             if(vec_distance_xy(moby->position,other->position)<1.5f && math_fabs(moby->position[2]-other->position[2])<0.5f)
                 moby_set_state(moby,3,-1);
         }
         break;
     case 2:
         if(flag_set_first_pending(moby)) {
-            PlayMobySound(1,0,(char *)moby);
+            PlayMobySound(1,0,moby);
             vars->color0=g_pickup_color_a;
             vars->color1=g_pickup_color_a_abs[1];
             vars->fade=0;vars->alpha=0;
@@ -111,10 +110,10 @@ void progress_pickup_update_us2(Moby *moby)
                 g_music_state.queued_secondary_track=(message0&0x3fff)+2000;
             }
         }
-        if(g_hero.ground_moby!=(char *)moby) moby_set_state(moby,1,-1);
+        if(g_hero.ground_moby!=moby) moby_set_state(moby,1,-1);
         vars->angle=FastAddRotations(vars->angle,g_pickup_spin_speed*DEG_PER_SEC(1));
         angle=FastAddRotations(vars->angle2,g_pickup_second_spin_speed*DEG_PER_SEC(1));
-        frame=g_frame_l02_counter[0];
+        frame=g_level_frame_count_l02[0];
         vars->angle2=angle;
         if((frame&1) && vars->alpha<255) vars->alpha++;
         gfx_add_draw_callback_first(DrawPulsingRingEffect,moby);
@@ -135,13 +134,13 @@ void progress_pickup_update_us2(Moby *moby)
         moby->state_time = ticks + 1;
         if(ticks>180) moby_set_state(moby,4,-1);
         else if(moby->state_time>60) {
-{ Moby *candidate; int i=vars->other; candidate=g_moby_l02_pool[0]+i; if(g_hero.lock_moby==candidate) g_hero.lock_moby=0; }
-            moby_set_flag_bit((g_moby_l02_pool[0]+vars->first),1);
-            moby_set_flag_bit((g_moby_l02_pool[0]+vars->second),1);
+{ Moby *candidate; int i=vars->other; candidate=g_moby_pool_start_l02[0]+i; if(g_hero.lock_moby==candidate) g_hero.lock_moby=0; }
+            moby_set_flag_bit((g_moby_pool_start_l02[0]+vars->first),1);
+            moby_set_flag_bit((g_moby_pool_start_l02[0]+vars->second),1);
         }
         vars->angle=FastAddRotations(vars->angle,g_pickup_spin_speed*DEG_PER_SEC(1));
         angle=FastAddRotations(vars->angle2,g_pickup_second_spin_speed*DEG_PER_SEC(1));
-        frame=g_frame_l02_counter[0];
+        frame=g_level_frame_count_l02[0];
         vars->angle2=angle;
         if((frame&1) && vars->alpha<255) vars->alpha++;
         gfx_add_draw_callback_first(DrawPulsingRingEffect,moby);

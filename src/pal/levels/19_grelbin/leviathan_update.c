@@ -1,6 +1,10 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -24,11 +28,12 @@ extern void part_spawn_random_direction_effect(void *, float, float);
 #include "pvars/homing_collectible.h"
 #include "pvars/leviathan.h"
 
-extern char g_particle_effect_template[] MACRO_ADDR;
-extern char g_hit_position_vec[], g_camera_l19_state[];
-extern char g_leviathan_data[];
-extern char *g_group_ptr_table[];
-extern char *g_moby_l19_array __attribute__((sda));
+extern Vec4 g_zero_vector_l19 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l19;
+extern CameraSystem g_camera_l19;
+extern char g_particle_texture_table_l19[];
+extern char *g_moby_group_lists_l19[];
+extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern void moby_fade_out_update(void *);
 extern int g_leviathan_particle_param __attribute__((sda));
 extern int g_active_yeti_count __attribute__((sda));
@@ -39,7 +44,7 @@ extern void anim_start_blended_pal(void *,int,int,int);
 extern char *cam_alloc_override_slot_pal(int);
 extern void SetDeathBits_pal(void *,int,int);
 extern int math_is_value_within_step_pal(void *,float);
-extern char *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
+extern Moby *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
 extern void leviathan_draw_charge_flash(void *), part_emit_beam_muzzle_glow(void *), DrawGrelbinBeamEffect(void *);
 extern void moby_tick_timers_age(void *);
 
@@ -52,7 +57,7 @@ void leviathan_update_pal(Moby *obj)
     char joint_matrix[0x40] __attribute__((aligned(16)));
     float scaled[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    char *src_matrix;
+    Moby *src_matrix;
     LeviathanVars *vars;
     Moby *spawned_actor;
     int can_act,i,value;
@@ -83,14 +88,14 @@ void leviathan_update_pal(Moby *obj)
     switch (obj->behavior) {
     case 0:
     {
-        char *idle_target;
+        Moby *idle_target;
         can_act=1;
-        if (obj->group!=0xFF && g_group_ptr_table[obj->group]) {
+        if (obj->group!=0xFF && g_moby_group_lists_l19[obj->group]) {
             if (moby_count_group_not_in_state(vars->watched_group,-1)) can_act=0;
         }
         if (vars->linked_moby!=-1) {
-            idle_target=g_moby_l19_array+(vars->linked_moby<<8);
-            if (idle_target && *(u8 *)((u8 *)idle_target + 0x20)!=0xFE && *(u8 *)((u8 *)idle_target + 0x20)!=0xFD) can_act=0;
+            idle_target=&g_moby_pool_start_l19[vars->linked_moby];
+            if (idle_target && idle_target->state!=0xFE && idle_target->state!=0xFD) can_act=0;
         }
         if (can_act) {
             if (vars->sees_far==1) {
@@ -103,7 +108,7 @@ void leviathan_update_pal(Moby *obj)
             }
         }
         idle_target=(void *)vars->aim.moby;
-        moby_start_effect_from_entry(obj,fast_arc_tan(*(float *)((u8 *)idle_target + 0x10)-obj->position[0],*(float *)((u8 *)idle_target + 0x14)-obj->position[1]));
+        moby_start_effect_from_entry(obj,fast_arc_tan(idle_target->position[0]-obj->position[0],idle_target->position[1]-obj->position[1]));
         break;
     }
     case 1:
@@ -117,9 +122,9 @@ void leviathan_update_pal(Moby *obj)
         Moby *attack_target;
         if (!vars->has_camera && g_hero.state.current!=HERO_STATE_RIDE) {
             vars->camera=cam_alloc_override_slot_pal(5);
-            *(float *)((u8 *)((char *)vars->camera))=10.0f;
-            *(float *)((u8 *)((char *)vars->camera) + 4)=0.1f;
-            *(s32 *)((u8 *)((char *)vars->camera) + 0xC)=0;
+            *(float *)((u8 *)(vars->camera))=10.0f;
+            *(float *)((u8 *)(vars->camera) + 4)=0.1f;
+            *(s32 *)((u8 *)(vars->camera) + 0xC)=0;
             vars->has_camera=1;
         }
         attack_target=(void *)vars->aim.moby;
@@ -151,7 +156,7 @@ void leviathan_update_pal(Moby *obj)
     if (vars->info.health<=0.0f && math_is_value_within_step_pal(obj,37.0f) && !(g_level_l19_checkpoint.mobys.gone[(s16)(flags=(u16)obj->uid)])) {
         int counts=g_moby_nibble_table[((s32)(flags<<16)>>17)+(g_current_map_index<<10)];
         if (!((flags&1) ? (counts>>4)&7 : counts&7)) {
-            spawned_actor=CreateMoby(0x1266);
+            spawned_actor=CreateMoby(MOBY_CLASS_HOMING_COLLECTIBLE);
             if (spawned_actor) {
                 u16 id=(u16)obj->uid;
                 if (id&1) {
@@ -182,33 +187,33 @@ void leviathan_update_pal(Moby *obj)
     {
         Moby *new_actor;
         if (moby_get_anim_value(obj)>=4.0f && !vars->has_collision && !obj->seq) {
-            char *shake=g_camera_l19_state;
+            CameraSystem *shake=&g_camera_l19;
             int j;
-            *(float *)((u8 *)shake + 0x160)=0.25f;
-            *(s32 *)((u8 *)shake + 0x168)=0x20;*(s32 *)((u8 *)shake + 0x16C)=0;
+            shake->shake[0].amplitude=0.25f;
+            shake->shake[0].frames=0x20;shake->shake[0].frames_max=0;
             obj->flags=(obj->flags&0xFFBE)|0x1000;
             obj->collision=obj->pclass->collision;vars->has_collision=1;
             for (j=0;j<5;j++) {
-                char *effect;
+                Moby *effect;
                 Moby *src;
                 vec_random_direction(direction,PAL_SPEED(PER_SEC(17)),0.42000002f);
                 direction[2]=math_fabs(direction[2])*6.5f;
                 if (direction[2]>1.5000001f) direction[2]=1.5000001f;
-                FastVecAdd(direction,direction,g_particle_effect_template);
+                FastVecAdd(direction,direction,&g_zero_vector_l19);
                 src=(void *)vars->child;
                 effect=cam_moby_create_pal(src,1,src->oclass,j,src->position,src->rot,direction,0xFF,180.0f,45.0f);
-                *(char **)((u8 *)effect + 0x64)=(char *)moby_fade_out_update;
+                effect->update=(char *)moby_fade_out_update;
             }
             new_actor=CreateMoby(0x1208);
             if (new_actor) {
-                moby_init_child_from_parent(new_actor,(void *)vars->child);
+                moby_init_child_from_parent(new_actor,vars->child);
                 new_actor->draw_dist=(u16)obj->draw_dist;new_actor->update_dist=obj->update_dist;
                 src_matrix=(void *)vars->child;
                 {
                     int row;
-                    for (row=0;row<4;row++) qcopy_nc(((char *)new_actor->rot_rows)+row*16,src_matrix+0xC0+row*16);
+                    for (row=0;row<4;row++) qcopy_nc(((char *)new_actor->rot_rows)+row*16,src_matrix->rot_rows[row]);
                 }
-                DeleteMoby((void *)vars->child);vars->child=new_actor;
+                DeleteMoby(vars->child);vars->child=new_actor;
             }
         }
         if (obj->anim_flags&2) {
@@ -256,7 +261,7 @@ void leviathan_update_pal(Moby *obj)
     {
         Particle *particle;
         gfx_add_draw_callback_first(DrawGrelbinBeamEffect,obj);
-        qcopy(direction,g_hit_position_vec);
+        qcopy(direction,g_collision_hit_l19.point.i);
         for (i=9;i>=0;i--) {
             part_spawn_random_direction_effect(velocity,PAL_SPEED(PER_SEC(14)),PAL_SPEED(PER_SEC(16)));
             if (velocity[2]<0.0f) velocity[2]=-velocity[2];
@@ -267,11 +272,11 @@ void leviathan_update_pal(Moby *obj)
             random_scale=math_random_float_range(0.6f,1.0f);
             particle=part_spawn_fading_drift(vars->mouth_position,velocity,17,0x804040,value,48,48,630000.0f*random_scale,4200.0f,0.00584f,0);
             if (particle) {
-                char *g=g_leviathan_data;
+                char *g=g_particle_texture_table_l19;
                 particle->texture=*(u8 *)((u8 *)*(char **)((u8 *)g + 0xD4));
             }
         }
-        make_hit_descriptor(hit_desc,obj,0x10001,g_particle_effect_template,(float)vars->info.damage);
+        make_hit_descriptor(hit_desc,obj,0x10001,&g_zero_vector_l19,(float)vars->info.damage);
         moby_transform_joint_point(obj,0,joint_matrix);
         qcopy(velocity,joint_matrix+0x30);
         vec_scale_to_length(scaled,joint_matrix,0.25f);
@@ -303,7 +308,7 @@ void leviathan_update_pal(Moby *obj)
     {
         Moby *final_target;
         final_target=(void *)vars->aim.moby;
-        if (final_target && final_target->oclass==MOBY_CLASS_YETI) moby_start_effect_from_entry((void *)vars->aim.moby,fast_arc_tan(obj->position[0]-final_target->position[0],obj->position[1]-final_target->position[1]));
+        if (final_target && final_target->oclass==MOBY_CLASS_YETI) moby_start_effect_from_entry(vars->aim.moby,fast_arc_tan(obj->position[0]-final_target->position[0],obj->position[1]-final_target->position[1]));
         if (obj->anim_flags&2) {
             vars->target_z=vars->surface_z-4.0f;
             if (vars->sees_far!=1 && vars->sees_near!=1) {
@@ -315,13 +320,13 @@ void leviathan_update_pal(Moby *obj)
             }
         }
         if (math_is_value_within_step_pal(obj,11.0f) && obj->seq==6) {
-            char *next;
-            char *dead=(void *)vars->aim.moby;
+            Moby *next;
+            Moby *dead=vars->aim.moby;
             --g_active_yeti_count;
             DeleteMoby(dead);
             next=g_hero.moby;
             vars->aim.found=1;
-            vars->aim.moby=next;
+            vars->aim.moby=(char *)next;
             qcopy(vars->aim.position,g_hero.motion.near_ground_point);
         }
         break;

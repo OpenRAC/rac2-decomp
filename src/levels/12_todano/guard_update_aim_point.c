@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +15,7 @@ void guard_update_aim_point(Moby *moby) {
     f32 aim_point[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
 
-    if (vars->is_blind != 0 && (target = vars->torso) != 0 && target->oclass == 0x114B /* moby class 4427 */
+    if (vars->is_blind != 0 && (target = vars->torso) != 0 && target->oclass == MOBY_CLASS_TROOPER_TORSO
         && target->state != MOBY_FREE && target->state != MOBY_DELETED) {
         qcopy(aim_point, moby->position);
         aim_point[2] += math_random_float_range(0.0f, 1.0f);

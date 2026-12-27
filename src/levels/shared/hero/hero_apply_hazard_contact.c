@@ -1,6 +1,7 @@
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,8 +13,8 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-extern Impact g_impact_l01_queue[];
-extern s32 g_hero_l01_control_mode __attribute__((sda));
+extern Impact g_impact_queue_l01[];
+extern s32 g_current_game_mode_l01 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
@@ -36,7 +37,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
     if (g_hero.invulnerable_frames != 0) {
         return 0;
     }
-    if (g_hero_l01_control_mode != 0) {
+    if (g_current_game_mode_l01 != 0) {
         return 0;
     }
     g_hero.damage_source_moby = 0;
@@ -44,7 +45,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
     if (hero_moby->hit_slot == 0xFF) {
         return 0;
     }
-    contact_entry = &g_impact_l01_queue[hero_moby->hit_slot];
+    contact_entry = &g_impact_queue_l01[hero_moby->hit_slot];
     if (contact_entry->target != hero_moby) {
         return 0;
     }
@@ -80,7 +81,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other_moby = g_hero.damage_source_moby;
-        if (other_moby != 0 && (other_moby->oclass == 0x4EB /* moby class 1259 */ || other_moby->oclass == 0x558 /* moby class 1368 */)) {
+        if (other_moby != 0 && (other_moby->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || other_moby->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             func_002BEB90(0x7D, 1);
             return 1;
         }

@@ -8,7 +8,7 @@
 extern s32 g_player_bolts;
 extern s32 g_current_map_index __attribute__((sda));
 extern s32 g_bolt_pickup_enabled;
-extern u32 g_moby_pool_end __attribute__((sda));
+extern Moby *g_moby_pool_end __attribute__((sda));
 extern s32 g_level_bolt_scores[];
 
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, s32, f32, s32);

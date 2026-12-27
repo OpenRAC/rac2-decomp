@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -26,9 +27,9 @@ typedef struct TrailCamera {
 extern int g_current_map_index;
 extern int g_oozla_intro_frame_start __attribute__((sda));
 extern int g_oozla_intro_frame_end __attribute__((sda));
-extern int g_oozla_intro_started;
-extern ShipTrailState g_ship_trail_state;
-extern TrailCamera g_trail_camera;
+extern int g_beam_reset_flag_l01;
+extern ScenePlaybackState g_scene_playback_state_l01;
+extern TrailCamera g_beam_level_params_first_l01;
 
 extern void update_equipment_pieces_pal(char *);
 extern void initialize_bolt_point_chain_pal(char *);
@@ -45,8 +46,8 @@ void oozla_intro_scene_update_pal(void)
     VecQuad angle;
 
     anim_start_startup_animations();
-    for (i = 0; i < g_ship_trail_state.count; ++i) {
-        actor = g_ship_trail_state.entries[i];
+    for (i = 0; i < g_scene_playback_state_l01.count; ++i) {
+        actor = (s32 *)g_scene_playback_state_l01.objects[i];
         if (actor && actor->oclass == 0xE29) {
             actor->flags |= 0x800;
         }
@@ -61,22 +62,22 @@ void oozla_intro_scene_update_pal(void)
     }
 
     if (g_current_map_index == LEVEL_OOZLA) {
-        if (g_ship_trail_state.mode == 1) {
-            TrailCamera *camera = &g_trail_camera;
-            g_hero.lock_moby = g_ship_trail_state.entries[2];
-            trail = g_ship_trail_state.entries[3];
-            if (g_ship_trail_state.frame == PAL_FRAMES(g_oozla_intro_frame_start)) {
+        if (g_scene_playback_state_l01.selected == 1) {
+            TrailCamera *camera = &g_beam_level_params_first_l01;
+            g_hero.lock_moby = (s32 *)g_scene_playback_state_l01.objects[2];
+            trail = (s32 *)g_scene_playback_state_l01.objects[3];
+            if (g_scene_playback_state_l01.frame == PAL_FRAMES(g_oozla_intro_frame_start)) {
                 FastMemSet(camera, 0, sizeof(TrailCamera));
-                g_oozla_intro_started = 1;
+                g_beam_reset_flag_l01 = 1;
                 camera->distance = 0.8f;
             }
-            if (PAL_FRAMES(g_oozla_intro_frame_start) < g_ship_trail_state.frame &&
-                g_ship_trail_state.frame < PAL_FRAMES(g_oozla_intro_frame_end)) {
+            if (PAL_FRAMES(g_oozla_intro_frame_start) < g_scene_playback_state_l01.frame &&
+                g_scene_playback_state_l01.frame < PAL_FRAMES(g_oozla_intro_frame_end)) {
                 angle = 0;
                 ((float *)&angle)[2] = -0.13f;
                 euler_rotation_basis(g_hero.basis, &angle);
                 camera->distance += (12.0f - camera->distance) * PAL_SPEED(0.07f);
-                moby_transform_joint_to_world(trail, 0, (char *)camera);
+                moby_transform_joint_to_world(trail, 0, camera);
                 vec_scale_to_length(camera->position, g_hero.basis,
                              camera->distance);
                 FastVecAdd(camera->position, camera->target,
@@ -88,7 +89,7 @@ void oozla_intro_scene_update_pal(void)
                 g_hero.lock_moby = 0;
             }
         }
-        if (g_ship_trail_state.mode == 3) {
+        if (g_scene_playback_state_l01.selected == 3) {
             trail = tv_screen_find_nearest(0.0f, 0.0f, 0.0f);
             gfx_add_draw_callback_first(ship_build_trail_mesh, trail);
         }

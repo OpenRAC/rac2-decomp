@@ -17,7 +17,7 @@
 
 extern float g_shot_l23_speed_scale __attribute__((sda));
 extern float g_shot_min_aim_dot __attribute__((sda));
-extern u8 *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 extern s32 g_boss_effect_position;
 extern VecQuad g_hero_back_dir MACRO_ADDR;
 extern void mothership_project_point_onto_surface(void *, float);
@@ -41,7 +41,7 @@ u8 *SpawnTrackingEffect_pal(Moby *src, VecQuad *pos, u8 *target, s32 track_flag,
     VecQuad row2;
     VecQuad *back_row;
 
-    follower = CreateMoby(0x118F);
+    follower = CreateMoby(MOBY_CLASS_HOMING_SHOT_4);
     if (follower != 0) {
         vars = follower->pvars;
         moby_init_child_from_parent(follower, src);
@@ -84,9 +84,9 @@ u8 *SpawnTrackingEffect_pal(Moby *src, VecQuad *pos, u8 *target, s32 track_flag,
             vars->chase_flag = 1;
         }
         if (vars->track_flag == 0 && (s32)vars->target_18 != 0) {
-            qcopy(path_pts, (void *)vars->target_2C);
+            qcopy(path_pts, vars->target_2C);
             mothership_project_point_onto_surface(path_pts, 0.0f);
-            FastVecSub(vars->direction, (u8 *)vars->target_2C, follower->position);
+            FastVecSub(vars->direction, vars->target_2C, follower->position);
             qcopy(&path_pts[1], follower->position);
             mothership_project_point_onto_surface(&path_pts[1], 0.0f);
             FastVecSub(&path_pts[2], path_pts, &path_pts[1]);
@@ -94,7 +94,7 @@ u8 *SpawnTrackingEffect_pal(Moby *src, VecQuad *pos, u8 *target, s32 track_flag,
             vec_scale_to_length(&path_pts[2], &path_pts[2], 1.0f);
             vec_scale_to_length(vars->direction, vars->direction, 1.0f);
             src_height = gravity_get_center_distance(src->position);
-            target_height = gravity_get_center_distance((u8 *)vars->target_2C);
+            target_height = gravity_get_center_distance(vars->target_2C);
             target_dist = fast_vec_dist(path_pts, &path_pts[1]);
             if (target_dist < 5.0f) {
                 if (math_fabs(src_height - target_height) > 10.0f) {
@@ -109,7 +109,7 @@ u8 *SpawnTrackingEffect_pal(Moby *src, VecQuad *pos, u8 *target, s32 track_flag,
             }
             if (src == g_hero.moby) {
                 if ((s32)vars->target_18 != 0) {
-                    g_hero.giant_clank_aim = ((u8 *)vars->direction);
+                    g_hero.giant_clank_aim = (vars->direction);
                 } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                     back_row = (VecQuad *)(src->rot_rows[2]);
                     qcopy(&g_hero_back_dir, back_row);
@@ -194,9 +194,9 @@ void homing_l23_shot_update_pal(Moby *shot) {
             FastVecScale(vel, shot->rot_rows, vars->speed);
         } else if (vars->chase_flag != 0) {
             if (vars->timer < 0x79) {
-                FastVecSub(vec_a, shot->position, (void *)vars->target_2C);
+                FastVecSub(vec_a, shot->position, vars->target_2C);
                 if (FastVecDot(vec_a, vel) < 0.0f) {
-                    vec_turn_toward_target(shot->position, shot->rot_rows, (void *)vars->target_2C, &vars->turn_speed, up, vec_b,
+                    vec_turn_toward_target(shot->position, shot->rot_rows, vars->target_2C, &vars->turn_speed, up, vec_b,
                                       g_homing_shot_param_a, g_homing_shot_param_b, 0.0f, g_homing_shot_param_c);
                     vec_scale_to_length(shot->rot_rows, shot->rot_rows, 1.0f);
                     FastVecScale(vel, shot->rot_rows, vars->speed);

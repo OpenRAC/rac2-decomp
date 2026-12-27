@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -12,7 +13,7 @@ typedef struct GornPathStartVars {
     /* 0x26C */ s32 unk_26C;
 } GornPathStartVars;
 
-extern int g_path_pointer_table[];
+extern LevelPath *g_paths_alt3[];
 
 /* Starts the entity the object's record names: places the object at the
    record's pose, builds the entity's matrix from it and sets its timer. */
@@ -21,16 +22,16 @@ void path_start_following(Moby *moby)
     char *pos = moby->position;
     FlightMotion *ent;
     GornPathStartVars *rec;
-    char *src;
+    LevelPath *src;
     char *mat;
 
     rec = moby->pvars;
     ent = moby_get_motion_data(moby);
     rec->unk_26C = 0;
-    src = (char *)g_path_pointer_table[rec->unk_268];
+    src = g_paths_alt3[rec->unk_268];
     rec->unk_26C = 1;
-    qcopy(pos, src + 0x10);
-    follower_set_push_vector(moby, src + 0x20);
+    qcopy(pos, src->points);
+    follower_set_push_vector(moby, &src->points[1]);
     mat = ent->velocity;
     FastVecSub(mat, ent->goal, pos);
     vec_scale_to_length(mat, mat, PER_SEC(5));

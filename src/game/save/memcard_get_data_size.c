@@ -15,7 +15,7 @@ extern int F2d5993bb_FUN_0029AEB0(char *p, int a1);
 
 typedef int BatchA_A08_s32;
 
-extern BatchA_A08_s32 g_bolt_counter_base[] __attribute__((sda));
+extern UiState *g_ui_l00[] __attribute__((sda));
 
 extern int D_L00_001A904C_6 __attribute__((sda));
 
@@ -122,7 +122,7 @@ void FillSaveSlotInfo(char *src, int slot, int entry)
     g_memcard_state.card[slot].slots[entry].challenge_mode_count = *(unsigned char *)(src + 0x12);
     src += 0x48;
     g_memcard_state.card[slot].slots[entry].time = *(int *)src;
-    memcpy((char *)&g_memcard_state.card[slot].slots[entry].clock.status, src + 0xC, 8);
+    memcpy(&g_memcard_state.card[slot].slots[entry].clock.status, src + 0xC, 8);
 }
 
 
@@ -155,19 +155,19 @@ void hud_meter_show(int value) {
 /* A08-sda-offset-40 freshly exact-verified under family reservation */
 /* Stores two values in the level object, if one is loaded. */
 void level_store_value_pair(BatchA_A08_s32 first, BatchA_A08_s32 second) {
-    BatchA_A08_s32 base = g_bolt_counter_base[0];
+    UiState *base = g_ui_l00[0];
     BatchA_A08_s32 *values;
-    if (base == 0) return;
-    values = (BatchA_A08_s32 *)(base + 0x38000);
+    if ((BatchA_A08_s32)base == 0) return;
+    values = (int *)base->hud.hud.meter.tile_color.unk_10;
     values[0x7368/4] = first;
     values[0x736C/4] = second;
 }
 
 /* Returns 1 if either of the two stored level values is non-zero. */
 int level_has_value_pair(void) {
-    int base = g_bolt_counter_base[0];
+    UiState *base = g_ui_l00[0];
     if (base != 0) {
-        int *state = (int *)(base + 0x38000);
+        int *state = (int *)base->hud.hud.meter.tile_color.unk_10;
         if (state[0x7368 / 4] != 0 || state[0x736C / 4] != 0)
             return 1;
     }

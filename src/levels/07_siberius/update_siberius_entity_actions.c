@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
@@ -9,8 +10,8 @@
 #include "game/animation.h"
 #include "game/math.h"
 
-extern int g_frame_l07_counter MACRO_ADDR;
-extern int g_cutscene_l07_active_flag NOT_SDA;
+extern int g_level_frame_count_l07 MACRO_ADDR;
+extern LevelChunks g_level_chunks_l07 NOT_SDA;
 extern float g_entity_arrive_distance __attribute__((sda));
 extern float g_entity_accel_limit __attribute__((sda));
 extern float g_entity_speed_limit __attribute__((sda));
@@ -31,7 +32,7 @@ void UpdateSiberiusEntityActions(Moby *actor)
     float time;
     int result;
     int choices[4];
-    if (g_frame_l07_counter >= 2 && g_cutscene_l07_active_flag != state->needed_cutscene) return;
+    if (g_level_frame_count_l07 >= 2 && g_level_chunks_l07.current != state->needed_cutscene) return;
     if (shooter_entity_base_update(actor)) goto cleanup;
     {
         switch (actor->behavior) {
@@ -124,8 +125,8 @@ cleanup:
         time = moby_get_anim_value(actor);
         if (time < 19) moby_start_effect_from_entry(actor, fast_arc_tan(state->aim.position[0]-actor->position[0], state->aim.position[1]-actor->position[1]));
         else if (time<=22) {
-            coll_sweep_from_object(actor, ((char *)state->first_blade)+0x10, 0.333f, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
-            coll_sweep_from_object(actor, ((char *)state->second_blade)+0x10, 0.333f, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
+            coll_sweep_from_object(actor, (state->first_blade)+0x10, 0.333f, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
+            coll_sweep_from_object(actor, (state->second_blade)+0x10, 0.333f, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
         }
         if (actor->anim_flags & MOBY_ANIM_ENDED) {
             time = vec_distance_xy(actor->position, state->aim.position);

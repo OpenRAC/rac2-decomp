@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -92,7 +93,7 @@ s32 hero_l23_apply_contact_push_pal(s32 apply_push) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other = g_hero.damage_source_moby;
-        if (other != 0 && (other->oclass == 0x4EB || other->oclass == 0x558)) {
+        if (other != 0 && (other->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || other->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             hero_l22_set_move_state_pal(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
@@ -137,7 +138,7 @@ s32 hero_l23_apply_contact_push_pal(s32 apply_push) {
         break;
     case HERO_AS_GIANT_CLANK:
         if ((entry->flags & 4) || g_hero.vehicle_hud_time <= 0) {
-            if (entry->source != 0 && entry->source->oclass == 0x11DF) {
+            if (entry->source != 0 && entry->source->oclass == MOBY_CLASS_SLOT_EFFECT) {
                 hero_l22_set_move_state_pal(0x5A, 1);
             } else {
                 hero_l22_set_move_state_pal(HERO_STATE_GIANT_CLANK_HURT, 1);

@@ -21,8 +21,8 @@ typedef struct TrailL03L03ProjectileUpdateVars {
 } TrailL03L03ProjectileUpdateVars;
 
 extern float g_trail_projectile_trace_length __attribute__((sda));
-extern char g_effect_descriptor_default[] __attribute__((sda));
-extern CollisionHit g_hero_ground_collision;
+extern Vec4 g_zero_vector_l03 __attribute__((sda));
+extern CollisionHit g_collision_hit_l03;
 extern void part_l00_spawn_spark_burst_3_pal(void *, int, int);
 
 /* Advances the trail, resolves a collision, then settles and fades the object. */
@@ -38,7 +38,7 @@ void trail_l03_l03_projectile_update_pal(Moby *obj)
         FastVecAdd(next_position, obj->position, state);
         vec_scale_to_length(trace_end, obj->rot_rows, g_trail_projectile_trace_length);
         FastVecAdd(trace_end, trace_end, next_position);
-        make_hit_descriptor(matrix, obj, 1, g_effect_descriptor_default, (float)state->unk_38);
+        make_hit_descriptor(matrix, obj, 1, &g_zero_vector_l03, (float)state->unk_38);
         vec_copy((trail_position), obj->position);
         FastVecScale(trail_step, state, -0.2f);
         i = 4;
@@ -48,14 +48,14 @@ void trail_l03_l03_projectile_update_pal(Moby *obj)
             color = math_random_int_below(255);
             vec_random_direction(particle_position, 0.0f, 0.1f);
             FastVecAdd(particle_position, particle_position, trail_position);
-            part_spawn_gravity_fade(particle_position, g_effect_descriptor_default, 12, 0x808080, color, 32, 0, size*210000.0f, size*42000.0f, 0.0f, 0);
+            part_spawn_gravity_fade(particle_position, &g_zero_vector_l03, 12, 0x808080, color, 32, 0, size*210000.0f, size*42000.0f, 0.0f, 0);
             FastVecAdd(trail_position, trail_position, trail_step);
         } while (i >= 0);
-        if (CollLine(next_position, trace_end, 0, obj, matrix) && g_hero_ground_collision.surface > 0) {
-            vec_copy((char *)state + 0x20, g_hero_ground_collision.point.f);
-            vec_copy(state->unk_10, g_hero_ground_collision.normal.f);
+        if (CollLine(next_position, trace_end, 0, obj, matrix) && g_collision_hit_l03.surface > 0) {
+            vec_copy((char *)state + 0x20, g_collision_hit_l03.point.f);
+            vec_copy(state->unk_10, g_collision_hit_l03.normal.f);
             state->unk_34 = g_trail_projectile_trace_length;
-            part_l00_spawn_spark_burst_3_pal(g_hero_ground_collision.point.f, 10, 1);
+            part_l00_spawn_spark_burst_3_pal(g_collision_hit_l03.point.f, 10, 1);
             moby_set_state(obj, 1, -1);
         }
         vec_copy(obj->position, (next_position));

@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 
-extern char g_camera_l00_position[];
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern void *part_spawn_cloud_pal(float *, float *, int, int, unsigned int, int,
                           float, float, float, float, float);
 
@@ -23,7 +23,7 @@ void part_spawn_small_spark_spray_pal(float *pos)
     int id;
     int i;
 
-    FastVecSub((char *)v, g_camera_l00_position, (char *)pos);
+    FastVecSub(v, g_camera_l00.pos, pos);
     ang = fast_arc_tan(v[0], v[1]);
 
     for (i = 19; i >= 0; i--) {

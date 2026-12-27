@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "enums/level.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -28,16 +29,15 @@ typedef struct {
 
 extern void DrawOceanWaterSheet(void *);
 
-extern CameraSystem g_camera_l06_state;
-extern int g_water_state_word;
+extern CameraSystem g_camera_l06;
+extern LevelChunks g_level_chunks_l06;
 extern int g_current_map_index __attribute__((sda));
 extern float g_frame_delta_scale __attribute__((sda));
-extern int g_level_trigger_flag __attribute__((sda));
-extern int g_hero_l06_override_flag __attribute__((sda));
-extern int g_game_l06_frame_counter __attribute__((sda));
+extern int g_arena_active_l06 __attribute__((sda));
+extern int g_underwater_tint_default_l06 __attribute__((sda));
+extern int g_level_frame_count_l06 __attribute__((sda));
 extern float g_water_surface_height __attribute__((sda));
 extern float g_water_l06_base_height __attribute__((sda));
-extern Vec4 g_water_basis_matrix[];
 extern Vec4 g_water_axes_matrix[3] __attribute__((sda));
 extern TexCoord g_water_layer_offsets[] __attribute__((sda));
 extern Vec4 g_water_prev_camera_pos SDATA(D_L06_001B3260);
@@ -57,24 +57,24 @@ void UpdateOceanWaterSheet(Moby *moby)
     float scroll_range, wave_angle;
     int i;
 
-    if (g_water_state_word != vars->water_id)
+    if (g_level_chunks_l06.current != vars->water_id)
         return;
     if (g_current_map_index == LEVEL_BOLDAN && g_hero.motion.pos[2] < 88.0f && g_hero.state.current != HERO_STATE_FATAL_FALL)
         return;
-    if (g_current_map_index == LEVEL_JOBA && g_level_trigger_flag != 0)
+    if (g_current_map_index == LEVEL_JOBA && g_arena_active_l06 != 0)
         return;
     g_water_l06_base_height = vars->level;
     if (moby->state == 0) {
         moby->state = 1;
         moby->update_dist = 0xFF;
-        qcopy(g_water_axes_matrix, g_water_basis_matrix);
-        qcopy(&g_water_axes_matrix[1], &g_water_basis_matrix[1]);
-        qcopy(&g_water_axes_matrix[2], &g_water_basis_matrix[2]);
+        qcopy(g_water_axes_matrix, g_camera_l06.matrix[0]);
+        qcopy(&g_water_axes_matrix[1], g_camera_l06.matrix[1]);
+        qcopy(&g_water_axes_matrix[2], g_camera_l06.matrix[2]);
         for (i = 0; i < 2; i++) {
             g_water_layer_offsets[i].u = 0.0f;
             g_water_layer_offsets[i].v = 0.0f;
         }
-        qcopy(&g_water_prev_camera_pos, (CameraSystem *)&g_camera_l06_state.pos);
+        qcopy(&g_water_prev_camera_pos, g_camera_l06.pos);
         g_water_l06_base_height = vars->level;
         return;
     }
@@ -83,7 +83,7 @@ void UpdateOceanWaterSheet(Moby *moby)
         return;
     }
     if (IsPointInCuboid(g_hero.motion.pos, vars->innerArea) && g_current_map_index != LEVEL_BOLDAN &&
-        (vars->water_id != 0 || g_camera_l06_state.rot[2] > 0.031f || g_camera_l06_state.rot[2] < -1.62f ||
+        (vars->water_id != 0 || g_camera_l06.rot[2] > 0.031f || g_camera_l06.rot[2] < -1.62f ||
          (unsigned int)(g_hero.state.control_mode - 17) < 2)) {
         g_hero.dive_lockout = 0;
         return;
@@ -93,14 +93,14 @@ void UpdateOceanWaterSheet(Moby *moby)
         return;
     }
     scroll_range = vars->scale;
-    if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero_l06_override_flag != 0) {
+    if (g_hero.state.current == HERO_STATE_VISIBOMB || g_underwater_tint_default_l06 != 0) {
         if (scroll_range > 32.0f)
             scroll_range = 32.0f;
     }
     g_hero.dive_lockout = 2;
-    FastVecSub(&camera_motion, (CameraSystem *)&g_camera_l06_state.pos, &g_water_prev_camera_pos);
-    qcopy(&g_water_prev_camera_pos, (CameraSystem *)&g_camera_l06_state.pos);
-    if (!(g_camera_l06_state.pos[2] > vars->limit))
+    FastVecSub(&camera_motion, g_camera_l06.pos, &g_water_prev_camera_pos);
+    qcopy(&g_water_prev_camera_pos, g_camera_l06.pos);
+    if (!(g_camera_l06.pos[2] > vars->limit))
         return;
     for (i = 0; i < 2; i++) {
         float layer_scale = g_ocean_layer_scales[i] + g_ocean_layer_scales[i];
@@ -120,7 +120,7 @@ void UpdateOceanWaterSheet(Moby *moby)
         if (g_water_layer_offsets[i].v < -1.0f)
             g_water_layer_offsets[i].v += 1.0f;
     }
-    wave_angle = IntToFloat(g_game_l06_frame_counter % 360) * 0.017444445f - 3.14f;
+    wave_angle = IntToFloat(g_level_frame_count_l06 % 360) * 0.017444445f - 3.14f;
     g_water_surface_height = g_water_l06_base_height + FastSin(wave_angle) * vars->amplitude;
     for (i = 0; i < 2; i++) {
         g_water_layer_offsets[i].u += g_ocean_uv_speeds_gp[i].u * g_frame_delta_scale;

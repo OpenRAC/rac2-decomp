@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_units.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -9,7 +10,7 @@
 #include "structs/moby.h"
 #include "pvars/elevator_platform.h"
 #include "structs/vector.h"
-extern char *g_platform_projection_table __attribute__((sda));
+extern Cuboid *g_cuboids_l14 __attribute__((sda));
 
 /* Slides a platform toward its target height, moves whatever rides on it and keeps its motion sound playing. (PAL) */
 void elevator_platform_move_to_target_pal(Moby *self) {
@@ -18,7 +19,7 @@ void elevator_platform_move_to_target_pal(Moby *self) {
     float target;
     int index;
     if (state->goes_up)
-        target = *(float *)(((char (*)[0x80])g_platform_projection_table)[state->cuboid_index] + 0x38);
+        target = *(float *)(((char (*)[0x80])g_cuboids_l14)[state->cuboid_index] + 0x38);
     else
         target = state->original_height;
     math_step_value_toward_target(&self->position[2], &state->speed, target,

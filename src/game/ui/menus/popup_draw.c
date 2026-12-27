@@ -8,7 +8,7 @@
 
 extern int g_menu_prompt_flag_a __attribute__((sda));
 
-extern int g_menu_prompt_flag_b __attribute__((sda));
+extern int g_menu_panel_flag_l00 __attribute__((sda));
 
 extern void prompt_bar_set_extras_enabled(int *p, int flag);
 
@@ -46,7 +46,7 @@ extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
 /* Draws a menu screen and its button prompt bar, then updates one more part of the screen. */
 void popup_draw(UiPopup *obj)
 {
-    if (g_menu_prompt_flag_a != 0 || g_menu_prompt_flag_b != 0 || obj->flag != 0)
+    if (g_menu_prompt_flag_a != 0 || g_menu_panel_flag_l00 != 0 || obj->flag != 0)
         prompt_bar_set_extras_enabled(&obj->prompts, 0);
     if (obj->unk_2FC == 1)
         prompt_bar_set_extras_enabled(&obj->prompts, 1);

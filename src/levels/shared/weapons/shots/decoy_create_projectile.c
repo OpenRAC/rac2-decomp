@@ -6,13 +6,12 @@
 #include "game/math.h"
 #include "game/particles.h"
 typedef struct { short count; short index[31]; } ProjectileList;
-extern ProjectileList g_decoy_moby_index_list MACRO_ADDR;
-extern s32 D_L00_001B1E9C_base __asm__("D_L00_001B1E9C") MACRO_ADDR;
-extern s16 D_L00_001B1FF0_list[] __asm__("D_L00_001B1FF0") MACRO_ADDR;
+extern s16 g_decoy_moby_index_list_l00[] MACRO_ADDR;
+extern s32 g_moby_pool_start_l00 MACRO_ADDR;
 /* Separate predicates match the weapon pool's two active families. */
 static __inline__ int projectile_standard_weapon(void) {
     unsigned char *game = g_item_slot_to_record;
-    WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[game[0x11]].is_weapon;
+    WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[game[0x11]].is_weapon;
     int result;
     if (!entry->is_weapon) goto no;
     if (entry->level != 2) {
@@ -28,7 +27,7 @@ no:
    form). */
 static __inline__ int projectile_upgraded_weapon(void) {
     unsigned char *slot_to_record = g_item_slot_to_record;
-    WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[slot_to_record[0x11]].is_weapon;
+    WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[slot_to_record[0x11]].is_weapon;
     int result = 0;
     if (entry->is_weapon) result = entry->level == 3;
     return result;
@@ -56,7 +55,7 @@ char *decoy_create_projectile(char *position, char *direction) {
         *(int *)(state + 0x2C) = 0;
         *(int *)(state + 0x28) = 0;
         *(int *)(state + 0x20) = part_alloc_effect_slot(actor, 0, 1.0f, 1.0f, 1.0f);
-        moby_copy_hero_light((u8 *)actor);
+        moby_copy_hero_light(actor);
         *(unsigned char *)(state + 7) = 250;
         *(short *)(state + 0xC) = 4;
         *(short *)(state + 0xE) = 15;
@@ -71,12 +70,12 @@ char *decoy_create_projectile(char *position, char *direction) {
         *(int *)(state + 0x38) = 0;
         if (projectile_standard_weapon() || projectile_upgraded_weapon()) *(float *)(state + 0x24) = 60.0f;
         else *(float *)(state + 0x24) = 6.0f;
-        while (D_L00_001B1FF0_list[0] >= 6) {
+        while (g_decoy_moby_index_list_l00[0] >= 6) {
             unsigned char retired = 5;
             oldest = 0;
             oldestAge = 0;
-            for (i = 1; i <= D_L00_001B1FF0_list[0]; i++) {
-                Moby *candidate = (char *)(D_L00_001B1E9C_base + (D_L00_001B1FF0_list[i] << 8));
+            for (i = 1; i <= g_decoy_moby_index_list_l00[0]; i++) {
+                Moby *candidate = (char *)(g_moby_pool_start_l00 + (g_decoy_moby_index_list_l00[i] << 8));
                 if (candidate && candidate->oclass == MOBY_CLASS_DECOY && candidate->state < 4) {
                     age = *(int *)(candidate->pvars + 0x3C);
                     if (oldestAge <= age) { oldest = candidate; oldestAge = age; }
@@ -84,11 +83,11 @@ char *decoy_create_projectile(char *position, char *direction) {
             }
             if (oldest) {
                 oldest->state = retired;
-                RemoveMobyFromIndexList((int)oldest, (unsigned short *)&g_decoy_moby_index_list);
+                RemoveMobyFromIndexList((int)oldest, (unsigned short *)&g_decoy_moby_index_list_l00);
                 *(int *)(oldest->pvars + 0x40) = 1;
             }
         }
-        AddMobyToIndexList((int)actor, (short *)&g_decoy_moby_index_list, 31);
+        AddMobyToIndexList((int)actor, (short *)&g_decoy_moby_index_list_l00, 31);
         refresh_moby_spatial_bounds(actor);
     }
     return actor;

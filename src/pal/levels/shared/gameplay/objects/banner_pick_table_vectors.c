@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 
-extern s32 g_frame_l18_counter;
+extern s32 g_level_frame_count_l18;
 extern u8 g_emitter_offset_vectors[];
 extern void spinning_part_update_angles(u8 *);
 
@@ -15,7 +15,7 @@ void banner_pick_table_vectors_pal(Moby *moby) {
     u8 *src;
     VecQuad scratch;
     s32 i;
-    s32 frame = g_frame_l18_counter;
+    s32 frame = g_level_frame_count_l18;
     s32 frame_mod = frame % 50;
 
     vars = moby->pvars;

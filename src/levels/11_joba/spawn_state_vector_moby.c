@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/particle.h"
 #include "pvars/tumbling_fighter.h"
 #include "pvars/joba_enemy3.h"
@@ -81,9 +84,9 @@ typedef struct RotorObject {
     /* 0xC0 */ RotorAxis basis[3];
 } RotorObject;
 
-extern RotorPath *g_path_l11_table[];
+extern LevelPath *g_paths_l11[];
 
-extern int g_moby_l11_table __attribute__((sda));
+extern int g_moby_pool_start_l11 __attribute__((sda));
 
 /* Spawns a class 0xD1B moby: its position is the first vector of its own state, which then
    takes the vectors at a (at +0x00) and b (at +0x20) and the float f (at +0x3C). */
@@ -96,7 +99,7 @@ char *SpawnStateVectorMoby(Moby *obj, void *first_vector, void *second_vector, f
 
     vectors[0] = *(VecQuad *)first_vector;
     *saved = *(VecQuad *)second_vector;
-    moby = CreateMoby(0xD1B /* moby class 3355 */);
+    moby = CreateMoby(MOBY_CLASS_THROWN_PROJECTILE);
     if (moby != 0) {
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
@@ -130,7 +133,7 @@ void projectile_run_trail_steps(Moby *moby)
     joba_draw_beam_second_stage(moby, &v);
 }
 
-extern char g_camera_l11_position[];
+extern CameraSystem g_camera_l11;
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 /* Throws out a burst of puffy particles from a point, each flying off at a random angle and speed. */
 void part_l11_spawn_impact_burst(float *pos, int count) {
@@ -139,8 +142,8 @@ void part_l11_spawn_impact_burst(float *pos, int count) {
     int i;
     int sign;
     Particle *particle;
-    FastVecSub(direction, (float *)g_camera_l11_position, pos);
-    vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
+    FastVecSub(direction, g_camera_l11.pos, pos);
+    vec_scale_to_length(offset, direction, 0.3f);
     direction[2] = 0;
     axis[0] = 0;
     axis[1] = 0;
@@ -152,9 +155,9 @@ void part_l11_spawn_impact_burst(float *pos, int count) {
         if (!sign) sign--;
         angle = math_random_float_range(-DEG(60), DEG(60));
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
-        vec_scale_to_length((char *)velocity, (char *)velocity, math_random_float_range(0.05f, 3.0f) * PER_SEC(1));
+        vec_scale_to_length(velocity, velocity, math_random_float_range(0.05f, 3.0f) * PER_SEC(1));
         velocity[2] = math_random_float_range(1.0f, 5.0f) * PER_SEC(1);
-        FastVecAdd((char *)origin, (char *)pos, (char *)offset);
+        FastVecAdd(origin, pos, offset);
         pos[0] += math_random_signed_float_range(0, 0.15f);
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
@@ -187,7 +190,7 @@ static inline void stop_owned_sound(SlidingPartVars *state, char *moby)
 void sliding_part_update(Moby *moby)
 {
     SlidingPartVars *state = moby->pvars;
-    Moby *parent = (char *)(g_moby_l11_table + (state->linked_moby << 8));
+    Moby *parent = (char *)(g_moby_pool_start_l11 + (state->linked_moby << 8));
     float offset[4];
 
     switch (moby->state) {
@@ -217,8 +220,8 @@ void sliding_part_update(Moby *moby)
             stop_owned_sound(state, moby);
             moby->state = 3;
         } else {
-            vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
-            FastVecAdd(moby->position, (char *)offset, state->home);
+            vec_scale_to_length(offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
+            FastVecAdd(moby->position, offset, state->home);
         }
         break;
     case 3:
@@ -243,8 +246,8 @@ void sliding_part_update(Moby *moby)
                 state->phase = 0;
                 qcopy(moby->position, state->home);
             } else {
-                vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
-                FastVecAdd(moby->position, (char *)offset, state->home);
+                vec_scale_to_length(offset, moby->rot_rows[2], (FastCos(state->wave_phase) + 1.0f) * 5.0f);
+                FastVecAdd(moby->position, offset, state->home);
             }
         }
         break;
@@ -265,8 +268,8 @@ void enemy_count_frames_draw_glow(Moby *obj)
     second_value = state->move.clearance;
     *(float *)((char *)&tmp2[1] + 8) = second_value + first_value;
     tmp2[0] = tmp2[1];
-    matrix_mul_vec3((float *)tmp2, (float *)tmp2, obj->rot_rows);
-    FastVecAdd((char *)tmp, obj->position, (char *)tmp2);
+    matrix_mul_vec3((float *)tmp2, tmp2, obj->rot_rows);
+    FastVecAdd(tmp, obj->position, tmp2);
     if (obj->state_time <= 0xFFFE)
         obj->state_time = obj->state_time + 1;
     joint_turn_set_cheat_scale(obj, &state->joint1_turn, 1, 1, 2.5f);
@@ -291,7 +294,7 @@ void enemy_update_target_lock(Moby *moby) {
             weapon_select_aim_target(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
     } else {
-        if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == 0)
+        if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == MOBY_CLASS_RATCHET)
             goto done;
         state->is_dying = 1;
         state->unk_280 =
@@ -390,7 +393,7 @@ void chain_creature_update_body(Moby *moby)
     ChainCreatureVars *vars = moby->pvars;
     int i;
 
-    gfx_add_draw_callback_first((void *)g_moby_l11_script_data, moby);
+    gfx_add_draw_callback_first(g_moby_l11_script_data, moby);
 
     for (i = 12; i >= 0; i--)
         ;
@@ -417,7 +420,7 @@ void chain_creature_set_segments_anim(Moby *moby, int animation, int mode, int b
     for (i = 0; i < 10; i++) {
         int offset = i * 4;
         int index = *(int *)(moby->pvars + offset + 0x330);
-        Moby *record = (char *)(g_moby_l11_table + (index << 8));
+        Moby *record = (char *)(g_moby_pool_start_l11 + (index << 8));
 
         if (record->next_seq != animation)
             anim_start_blended(record, animation, mode, blend);
@@ -428,10 +431,10 @@ void chain_creature_set_segments_anim(Moby *moby, int animation, int mode, int b
 /* Switches the linked end segment to a given animation unless it already plays it. */
 void chain_creature_set_linked_anim(Moby *moby, int animation, int mode, int blend)
 {
-    int record = (*(int *)(moby->pvars + 0x358) << 8) + g_moby_l11_table;
+    int record = (*(int *)(moby->pvars + 0x358) << 8) + g_moby_pool_start_l11;
 
     if (*(unsigned char *)(record + 0x43) != animation)
-        anim_start_blended((char *)record, animation, mode, blend);
+        anim_start_blended(record, animation, mode, blend);
 }
 
 /* A 16-byte aligned vector, copied as one quadword. */
@@ -484,7 +487,7 @@ void LayOutVerletChain(void *object)
     Vec4 step;
     int i;
 
-    euler_rotation_basis((char *)obj->basis, (char *)obj + 0xF0);
+    euler_rotation_basis(obj->basis, (char *)obj + 0xF0);
     qcopy(state->points[0], obj->pos);
     qcopy(state->oldPoints[0], obj->pos);
     FastVecScale(&step, obj->basis, -1.0f);
@@ -511,25 +514,25 @@ void chain_creature_turn_to_face(Moby *obj, char *direction, float rate1, float 
     float m[4][4];
     float out[4];
 
-    vec_scale_to_length((char *)m[0], direction, 1.0f);
+    vec_scale_to_length(m[0], direction, 1.0f);
     vec_clear_128((VecQuad *)m[2]);
     m[2][2] = 1.0f;
-    FastVecCross((char *)m[1], (char *)m[0], (char *)m[2]);
-    vec_scale_to_length((char *)m[1], (char *)m[1], 1.0f);
-    FastVecCross((char *)m[2], (char *)m[1], (char *)m[0]);
-    vec_scale_to_length((char *)m[2], (char *)m[2], 1.0f);
-    mat_get_euler_angles((char *)m[0], (char *)out);
+    FastVecCross(m[1], m[0], m[2]);
+    vec_scale_to_length(m[1], m[1], 1.0f);
+    FastVecCross(m[2], m[1], m[0]);
+    vec_scale_to_length(m[2], m[2], 1.0f);
+    mat_get_euler_angles(m[0], out);
     math_approach_target_with_direction_mode(obj->rot, out[0], state->rot_velocity, rate1, rate2, rate3, 0);
     math_approach_target_with_direction_mode(&obj->rot[1], out[1], &state->rot_velocity[1], rate1, rate2, rate3, 0);
     math_approach_target_with_direction_mode(&obj->rot[2], out[2], &state->rot_velocity[2], rate1, rate2, rate3, 0);
 }
 
 /* Record `index` of the level's 256-byte record table. */
-#define ROTOR_RECORD(index) ((RotorObject *)(g_moby_l11_table + ((index) << 8)))
+#define ROTOR_RECORD(index) ((RotorObject *)(D_L11_001B359C + ((index) << 8)))
 /* The record the object's state lists at `i`, and the one it links to. */
 /* The same records for stores, with the addition ordered as retail orders it there. */
 #define STORED_RECORD(index) \
-    ((RotorObject *)(((index) << 8) + g_moby_l11_table))
+    ((RotorObject *)(((index) << 8) + D_L11_001B359C))
 
 /* Updates the positions and orthonormal bases of the ten enabled records. */
 void chain_creature_update_segments(void *object)
@@ -640,7 +643,7 @@ void chain_creature_fire_projectile(RotorObject *obj)
 void chain_creature_choose_path(RotorObject *obj)
 {
     RotorState *state = obj->state;
-    RotorPath *path;
+    LevelPath *path;
     float best;
     float d;
     int pick;
@@ -651,21 +654,21 @@ void chain_creature_choose_path(RotorObject *obj)
     state->toggle = toggled;
     switch (obj->mode) {
     case 2:
-        state->path = g_path_l11_table[state->pathIndex];
+        state->path = (RotorPath *)g_paths_l11[state->pathIndex];
         break;
     case 3:
         if (toggled != 0)
-            path = g_path_l11_table[state->choices[0][math_random_int_below(4)]];
+            path = (RotorPath *)g_paths_l11[state->choices[0][math_random_int_below(4)]];
         else
-            path = g_path_l11_table[state->choices[1][math_random_int_below(4)]];
-        state->path = path;
+            path = (RotorPath *)g_paths_l11[state->choices[1][math_random_int_below(4)]];
+        state->path = (RotorPath *)path;
         break;
     case 4:
         if (toggled != 0)
-            path = g_path_l11_table[state->choices[2][math_random_int_below(4)]];
+            path = (RotorPath *)g_paths_l11[state->choices[2][math_random_int_below(4)]];
         else
-            path = g_path_l11_table[state->choices[3][math_random_int_below(4)]];
-        state->path = path;
+            path = (RotorPath *)g_paths_l11[state->choices[3][math_random_int_below(4)]];
+        state->path = (RotorPath *)path;
         break;
     }
     pick = 0;
@@ -707,11 +710,11 @@ int chain_creature_follow_path(Moby *object)
     speed = math_lerp_float(15.0f, 20.0f, (speed - 2.0f) / duration);
     ApproachValue(&state->speed, speed * (1.0f / 60.0f), 1.0f / 180.0f);
     FastVecSub(direction, target, object->position);
-    vec_scale_to_length((char *)direction, (char *)direction, state->speed);
-    FastVecAdd(object->position, object->position, (char *)direction);
+    vec_scale_to_length(direction, direction, state->speed);
+    FastVecAdd(object->position, object->position, direction);
     FastVecSub(old, state->aim.position, object->position);
-    vec_scale_to_length((char *)old, (char *)old, 1.0f);
-    vec_scale_to_length((char *)direction, (char *)direction, 1.0f);
+    vec_scale_to_length(old, old, 1.0f);
+    vec_scale_to_length(direction, direction, 1.0f);
     if (FastVecDot(direction, old) > 0.707f) {
         qcopy(aim, old);
         chain_creature_turn_to_face(object, (char *)aim, DEG(0.4f),
@@ -737,7 +740,6 @@ int chain_creature_follow_path(Moby *object)
 
 /* rotor_tick_timers: attempt kept in drafts (112 bytes, expected 116). */
 
-extern RotorPath *g_path_l11_table[];
 
 /* Releases the object's measured slot and clears the six flags of its record. */
 void chain_creature_clear_sound_flags(Moby *obj)
@@ -759,14 +761,14 @@ void chain_creature_clear_sound_flags(Moby *obj)
         }
         state->sound = -1;
     }
-    records = (char *)g_moby_l11_table;
+    records = (char *)g_moby_pool_start_l11;
     *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x2;
     *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x4;
     *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x40;
     *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) &= 0xEFFF;
     *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x1;
     *(unsigned char *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x31) = 0;
-    *(int *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)((char *)g_moby_l11_table)) + 0x98) = 0;
+    *(int *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(g_moby_pool_start_l11)) + 0x98) = 0;
 }
 
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */
@@ -779,7 +781,6 @@ int chain_creature_pick_move_state(Moby *moby)
 }
 
 extern void drone_kill_with_effects(Moby *);
-extern char g_camera_l11_position[];
 
 /* Sets up the flying drone on its first frame, then each frame handles hits and checks whether the hero is very close. */
 void drone_setup_and_hits(Moby *object) {
@@ -819,7 +820,7 @@ void drone_setup_and_hits(Moby *object) {
         drone_kill_with_effects(object);
     state->sees_target = weapon_select_aim_target(object, state->aim_target, 255.0f, 255.0f, 0, 0);
     if (object->in_view != 0) {
-        if (fast_vec_dist(object->position, g_camera_l11_position) < 48.0f) {
+        if (fast_vec_dist(object->position, g_camera_l11.pos) < 48.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 45;
         }

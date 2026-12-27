@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/level_chunks.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -8,7 +9,7 @@ extern f32 g_heightmap_cell_width MACRO_ADDR;
 extern f32 g_heightmap_cell_depth MACRO_ADDR;
 extern f32 g_heightmap_height_scale MACRO_ADDR;
 extern s32 g_heightmap_cache_key MACRO_ADDR;
-extern s32 g_map_mode;
+extern LevelChunks g_level_chunks;
 
 
 /* Looks up the terrain height under a position from a height map, giving a large default when the position is off the map. */
@@ -25,7 +26,7 @@ float coll_get_heightmap_height(VecQuad *position) {
     FastVecSub(rel, world_pos, g_heightmap_origin);
     rel[0] = rel[0] / g_heightmap_cell_width;
     rel[1] = rel[1] / g_heightmap_cell_depth;
-    if (rel[0] < 0.0f || 256.0f < rel[0] || rel[1] < 0.0f || 256.0f < rel[1] || g_heightmap_cache_key != g_map_mode) {
+    if (rel[0] < 0.0f || 256.0f < rel[0] || rel[1] < 0.0f || 256.0f < rel[1] || g_heightmap_cache_key != g_level_chunks.current) {
         return 1023.0f;
     }
     cell_index = FloatToInt(rel[1]) << 8;

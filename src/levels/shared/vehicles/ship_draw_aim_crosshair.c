@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
@@ -7,7 +8,7 @@
 
 typedef struct { s16 vertex, texture; } SpriteIndex;
 extern int g_current_map_index;
-extern unsigned char g_camera_l05_position[];
+extern CameraSystem g_camera_l05;
 extern float g_aim_crosshair_vertices[][4];
 extern float g_aim_crosshair_uvs[][2];
 /* One table: retail addresses its vertex fields through $gp and its texture fields absolutely. */
@@ -35,7 +36,7 @@ void ship_draw_aim_crosshair(Moby *object)
         packet.tex0 = GetEffectTextureDescriptor(65);
     else
         packet.tex0 = GetEffectTextureDescriptor(63);
-    packet.tex1 = 0xFF9000000260ULL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     blend = (u64)g_ship_crosshair_blend_a;
     blend |= (u64)g_ship_crosshair_blend_b << 2;
     blend |= (u64)g_ship_crosshair_blend_c << 4;
@@ -45,9 +46,9 @@ void ship_draw_aim_crosshair(Moby *object)
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = g_ship_crosshair_color;
     packet.clamp = GS_CLAMP_REPEAT;
     qcopy(matrix[3], state + 0x20);
-    FastVecSub(matrix[0], g_camera_l05_position, matrix[3]);
+    FastVecSub(matrix[0], g_camera_l05.pos, matrix[3]);
     vec_scale_to_length(matrix[0], matrix[0], 1.0f);
-    FastVecCross(matrix[1], matrix[0], g_camera_l05_position + 0x250);
+    FastVecCross(matrix[1], matrix[0], g_camera_l05.matrix[2]);
     vec_scale_to_length(matrix[1], matrix[1], 1.0f);
     FastVecCross(matrix[2], matrix[1], matrix[0]);
     for (i = 0; i < 4; i++) {

@@ -2,7 +2,6 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
-extern u8 g_music_stream_state[];
 extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
                           int a8, int a9, int a10, int a11, f32 f12, f32 f13);
 

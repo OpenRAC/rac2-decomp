@@ -15,7 +15,7 @@ extern void hero_update_effect_slot(void);
 
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern void hero_update_actions(void);
-extern HeroTuningBlock g_hero_tuning_block;
+extern HeroTuningBlock g_hero_joint_eases_l22;
 extern int g_hero_flag_a;
 /* Retail reads this byte only inside the mode-2 path (002AAD00..002AAD08).
  * Preserve that conditional access rather than speculating it before the guard.
@@ -37,7 +37,7 @@ void hero_update(void) {
         }
         if (hero->vehicle_mode == HERO_AS_GIANT_CLANK) {
             if (hero->state.current == HERO_STATE_GIANT_CLANK_JUMP) {
-                snd_update_slot_object(8, (void *)hero->moby, 10);
+                snd_update_slot_object(8, hero->moby, 10);
             } else {
                 int effect_slot = hero->sound_slots[0];
                 if (effect_slot != -1) {
@@ -53,20 +53,20 @@ void hero_update(void) {
             {
                 Hero *hero = &g_hero;
                 if ((int)hero->ground_moby) {
-                    vec_add_transformed_point((void *)hero->moby, vec, 0, 0, 2.5f);
+                    vec_add_transformed_point(hero->moby, vec, 0, 0, 2.5f);
                     FastVecAdd(vec, vec, hero->motion.pos);
-                    coll_sweep_from_object((void *)hero->moby, vec, 4, 0x80000, 100, 1, 0, 1, 0);
+                    coll_sweep_from_object(hero->moby, vec, 4, 0x80000, 100, 1, 0, 1, 0);
                 }
                 if (hero->locked_on && hero->stick_magnitude > 0.15f && !hero->lock_no_strafe) {
                     float angle;
-                    g_hero_tuning_block.unk_1498 = 0.27f;
-                    g_hero_tuning_block.unk_1494 = 0.037f;
-                    g_hero_tuning_block.unk_1334 = 0.025f;
-                    g_hero_tuning_block.unk_1338 = 0.27f;
+                    g_hero_joint_eases_l22.unk_1498 = 0.27f;
+                    g_hero_joint_eases_l22.unk_1494 = 0.037f;
+                    g_hero_joint_eases_l22.unk_1334 = 0.025f;
+                    g_hero_joint_eases_l22.unk_1338 = 0.27f;
                     if (g_hero_flag_a) angle = hero_get_direction_angle_delta(hero->lock_dir, 0);
                     else angle = fast_subtract_rotations(hero->lock_yaw, hero->motion.rot[2]);
-                    g_hero_tuning_block.angle = angle;
-                    g_hero_tuning_block.negative_angle = -angle;
+                    g_hero_joint_eases_l22.angle = angle;
+                    g_hero_joint_eases_l22.negative_angle = -angle;
                 }
             }
         }
@@ -83,12 +83,12 @@ void hero_update(void) {
         gfx_fade_screen_effect();
         ApplyHeroAxisScales();
         if (hero->vehicle_mode == HERO_AS_CLANK) {
-            g_hero_tuning_block.rate = g_hero_update_rate;
+            g_hero_joint_eases_l22.rate = g_hero_update_rate;
             UpdateHeroGlowAndExtraManipulators();
             UpdateHeroJointEffect();
             hero_update_held_object();
-            if ((char *)hero->antenna_flash_request) {
-                PlayMobySound((char *)hero->antenna_flash_request + 0x10, 0, (void *)hero->moby);
+            if (hero->antenna_flash_request) {
+                PlayMobySound((char *)hero->antenna_flash_request + 0x10, 0, hero->moby);
                 hero->antenna_flash_timer = 0x39;
                 hero->antenna_flash_kind = hero->antenna_flash_request;
             }
@@ -100,7 +100,7 @@ void hero_update(void) {
         char *hero = pos - 0x80;
         coll_clear_map_bits_around_pos(pos);
         if (*(u8 *)(hero + 0x22B4) == 2) {
-            if (*g_cheat_big_head_clank) g_hero_tuning_block.unk_13EC = g_hero_update_rate * 1.4f;
+            if (*g_cheat_big_head_clank) g_hero_joint_eases_l22.unk_13EC = g_hero_update_rate * 1.4f;
             if (*(short *)(hero + 0x1E2) < 10000) ++*(u16 *)(hero + 0x1E2);
             UpdateHeroGlowAndExtraManipulators();
             companion_update_carry_anim();

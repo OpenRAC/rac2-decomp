@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/audio.h"
@@ -52,7 +53,7 @@ extern int g_level_page_entry_value[];
 extern int g_loader_state_word;
 extern int g_current_map_index __attribute__((sda));
 extern int g_vram_frame_base __attribute__((sda));
-extern char g_loader_movie[];
+extern RequestQueue g_request_queue;
 
 extern int menu_list_active_entries_us2(int *, int *, int *, int);
 
@@ -60,7 +61,7 @@ extern int menu_list_active_entries_us2(int *, int *, int *, int);
 int mission_list_update_us2(PageMenu *menu)
 {
     int previous_page, row_count, old_selection, next_page, mapped;
-    PageMap *map;
+    MapOverlayState *map;
 
     previous_page = g_map_overlay_state.level;
     if (g_menu_system.current->focus != menu) {
@@ -146,22 +147,22 @@ int mission_list_update_us2(PageMenu *menu)
         else
             mapped = g_map_overlay_state.level;
         map = ((PageMap *)&g_map_overlay_state);
-        if (map->page >= 0) {
+        if (map->level >= 0) {
             unsigned int word = (unsigned)mapped >> 2;
             int bit = 1 << (mapped & 0x1F);
             if (g_scene_played_bits[word] & bit) {
-                PageRoot *root = ((PageRoot *)&g_menu_system);
-                if (root->owner != g_page_planet_missions && root->owner != g_page_map)
+                MenuSystem *root = ((PageRoot *)&g_menu_system);
+                if ((u8 *)root->current != g_page_planet_missions && (u8 *)root->current != g_page_map)
                     return 0;
-                g_vram_frame_base = root->saved;
+                g_vram_frame_base = root->saved_texture_start;
                 menu_restore_saved_screen_image(0);
-                root->savedMode = g_loader_state_word;
-                root->savedOwner = root->owner;
-                root->page = map->page;
-                root->savedCurrent = root->field8;
+                root->saved_decode_mode = g_loader_state_word;
+                root->return_page = root->current;
+                root->action_value = map->level;
+                root->return_kind = root->opened_as;
                 g_loader_state_word = 2;
-                req_push_queue(g_loader_movie, mapped);
-                req_launch_queued(g_loader_movie);
+                req_push_queue(&g_request_queue, mapped);
+                req_launch_queued(&g_request_queue);
                 return 1;
             }
         }

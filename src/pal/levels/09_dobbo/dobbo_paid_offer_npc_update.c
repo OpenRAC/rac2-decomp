@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/checkpoint.h"
@@ -20,12 +22,12 @@ extern u8 g_dobbo_setting_flag_b[];
 extern ScenePlayedBits g_scene_played_bits;
 extern u8 g_moby_group_flags[];
 extern char g_str_dobbo_setting_a[], g_str_dobbo_setting_b[], g_str_dobbo_setting_c[], g_str_dobbo_setting_d[], g_str_dobbo_setting_e[], g_str_dobbo_setting_f[], g_str_dobbo_setting_g[], g_str_dobbo_setting_h[];
-extern char g_request_l09_queue[];
+extern RequestQueue g_request_queue_l09;
 extern int g_player_bolts SDATA(D_001A79F8);
 extern int g_current_map_index SDATA(D_001A79F0);
-extern char *g_dobbo_point_table SDATA(D_L09_001B294C);
-extern int g_game_l09_mode[] __attribute__((sda));
-extern int g_dobbo_setting_flags[] __attribute__((sda));
+extern Cuboid *g_cuboids_l09 SDATA(D_L09_001B294C);
+extern int g_current_game_mode_l09[] __attribute__((sda));
+extern int g_weapon_wheel_slot_six_l09[] __attribute__((sda));
 extern int g_dobbo_prices[];
 extern int g_dobbo_currency_limit_low, g_dobbo_currency_limit_high;
 extern void STUB_printf(char *, ...);
@@ -86,24 +88,24 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)vars)) {
             STUB_printf(g_str_dobbo_setting_f);
-            if (req_push_queue(g_request_l09_queue, 0x5f)) {
+            if (req_push_queue(&g_request_queue_l09, 0x5f)) {
                 level_apply_index_for_key(obj);
-                req_launch_queued(g_request_l09_queue);
+                req_launch_queued(&g_request_queue_l09);
                 moby_set_state(obj, 2, -1);
             }
         }
         break;
     case 2:
-        g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_six_l09[2] = 1;
+        if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
         if (game_is_either_mode_two())
             break;
-        g_dobbo_setting_flags[2] = 0;
+        g_weapon_wheel_slot_six_l09[2] = 0;
         if (*(int *)(vars + 8) != -1) {
-            entry = g_dobbo_point_table;
+            entry = g_cuboids_l09;
             entry += *(int *)(vars + 8) << 7;
             hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0, 1);
         }
@@ -122,8 +124,8 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
         obj->update_dist = 0xff;
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)vars)) {
             STUB_printf(g_str_dobbo_setting_g);
-            if (req_push_queue(g_request_l09_queue, 0x60)) {
-                req_launch_queued(g_request_l09_queue);
+            if (req_push_queue(&g_request_queue_l09, 0x60)) {
+                req_launch_queued(&g_request_queue_l09);
                 game_set_slowdown_factor_pal();
                 moby_set_state(obj, 5, -1);
             }
@@ -131,16 +133,16 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
         break;
     case 5:
         obj->update_dist = 0x40;
-        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
+        if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
-        g_dobbo_setting_flags[2] = 1;
+        g_weapon_wheel_slot_six_l09[2] = 1;
         if (game_is_either_mode_two())
             break;
-        g_dobbo_setting_flags[2] = 0;
+        g_weapon_wheel_slot_six_l09[2] = 0;
         if (*(int *)(vars + 8) != -1) {
-            entry = g_dobbo_point_table;
+            entry = g_cuboids_l09;
             entry += *(int *)(vars + 8) << 7;
             hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0, 1);
         }
@@ -193,7 +195,7 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             text_print_localized_formatted(0x1324, g_item_owned_flags[0x197] ? g_dobbo_prices[5] : g_dobbo_prices[4], -1);
             level_apply_index_for_key(obj);
-            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(g_request_l09_queue, 10)) {
+            if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l09, 10)) {
                 STUB_printf(g_str_dobbo_setting_h);
                 balance = g_player_bolts;
                 if (g_item_owned_flags[0x197])
@@ -201,22 +203,22 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
                 else
                     remaining = balance - g_dobbo_prices[4];
                 g_player_bolts = remaining;
-                req_push_queue(g_request_l09_queue, 0x61);
-                req_push_queue(g_request_l09_queue, 0x62);
-                req_launch_queued(g_request_l09_queue);
+                req_push_queue(&g_request_queue_l09, 0x61);
+                req_push_queue(&g_request_queue_l09, 0x62);
+                req_launch_queued(&g_request_queue_l09);
                 moby_set_state(obj, 8, -1);
             }
         }
         break;
     case 8:
-        g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_six_l09[2] = 1;
+        if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
         if (game_is_either_mode_two())
             break;
-        g_dobbo_setting_flags[2] = 0;
+        g_weapon_wheel_slot_six_l09[2] = 0;
         obj->in_view = 1;
         obj->flags &= 0xfffe;
         moby_mark_flag_and_append_to_list(10);

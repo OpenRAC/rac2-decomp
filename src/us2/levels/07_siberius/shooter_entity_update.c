@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/vector.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "game/moby.h"
 #include "game/camera.h"
@@ -12,11 +15,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/siberius_shooter_entity.h"
-extern int g_frame_l07_counter[] __attribute__((sda));
-extern int g_cutscene_l07_active_flag NOT_SDA;
+extern int g_level_frame_count_l07[] __attribute__((sda));
+extern LevelChunks g_level_chunks_l07 NOT_SDA;
 extern float g_shooter_cam_distance __attribute__((sda)), g_shooter_cam_height __attribute__((sda));
-extern char *g_shooter_mount_table[] __attribute__((sda));
-extern float g_default_hit_direction[] __attribute__((sda));
+extern Cuboid *g_cuboids_l07[] __attribute__((sda));
+extern Vec4 g_zero_vector_l07 __attribute__((sda));
 extern void shooter_entity_base_update_b(void *);
 extern void entity_spawn_death_effects_b(void *);
 extern void entity_tick_timers_ride_platform(void *);
@@ -36,7 +39,7 @@ void shooter_entity_update_us2(Moby *object)
     float angle;
     int hit_flags;
 
-    if (g_frame_l07_counter[0] >= 2 && g_cutscene_l07_active_flag != state->needed_cutscene) return;
+    if (g_level_frame_count_l07[0] >= 2 && g_level_chunks_l07.current != state->needed_cutscene) return;
     shooter_entity_base_update_b(object);
     switch (object->behavior) {
     case 0:
@@ -127,7 +130,7 @@ void shooter_entity_update_us2(Moby *object)
                                   g_hero.motion.pos[1] - object->position[1]);
             state->idle_heading = FastAddRotations(angle, math_random_signed_float_range(45.0f, 100.0f) * DEG(1));
         }
-        moby_move_to_target_temp_limits(object, g_default_hit_direction, state->move.flags | 0x10,
+        moby_move_to_target_temp_limits(object, &g_zero_vector_l07, state->move.flags | 0x10,
                          state->idle_heading, -1.0f, -1.0f);
         moby_start_effect_from_entry(object,
             fast_arc_tan(state->aim.position[0] - object->position[0],
@@ -150,18 +153,18 @@ void shooter_entity_update_us2(Moby *object)
         if (flag_set_first_pending(object) && object->next_seq != 10) anim_start_blended(object, 10, 0, 2);
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
         follow_camera_set_height(g_shooter_cam_height, 0.003f);
-        FastVecSub(origin, object->position, g_shooter_mount_table[0] + (state->cuboid_index << 7) + 0x30);
-        matrix_mul_vec3(origin, origin, g_shooter_mount_table[0] + (state->cuboid_index << 7) + 0x40);
+        FastVecSub(origin, object->position, g_cuboids_l07[0][state->cuboid_index].position);
+        matrix_mul_vec3(origin, origin, g_cuboids_l07[0][state->cuboid_index].inverse[0]);
         origin[0] = 0.5f;
-        matrix_mul_vec3(origin, origin, g_shooter_mount_table[0] + (state->cuboid_index << 7));
-        FastVecAdd(origin, origin, g_shooter_mount_table[0] + (state->cuboid_index << 7) + 0x30);
+        matrix_mul_vec3(origin, origin, &g_cuboids_l07[0][state->cuboid_index]);
+        FastVecAdd(origin, origin, g_cuboids_l07[0][state->cuboid_index].position);
         moby_l01_turn_toward_target(object, origin);
         if (IsPointInCuboid(object->position, state->cuboid_index)) {
-            FastVecSub(target_position, object->position, g_shooter_mount_table[0] + (state->cuboid_index << 7) + 0x30);
-            matrix_mul_vec3(target_position, target_position, g_shooter_mount_table[0] + (state->cuboid_index << 7) + 0x40);
+            FastVecSub(target_position, object->position, g_cuboids_l07[0][state->cuboid_index].position);
+            matrix_mul_vec3(target_position, target_position, g_cuboids_l07[0][state->cuboid_index].inverse[0]);
             target_position[0] = math_random_float_range(0.0f, 1.0f);
-            matrix_mul_vec3(target_position, target_position, g_shooter_mount_table[0] + (state->mount_index << 7));
-            FastVecAdd(target_position, target_position, g_shooter_mount_table[0] + (state->mount_index << 7) + 0x30);
+            matrix_mul_vec3(target_position, target_position, &g_cuboids_l07[0][state->mount_index]);
+            FastVecAdd(target_position, target_position, g_cuboids_l07[0][state->mount_index].position);
             moby_aim_move_record_at_target(object, target_position, PER_SEC(6), PER_SEC_SQ(20));
             moby_set_state(object, 10, -1);
         }

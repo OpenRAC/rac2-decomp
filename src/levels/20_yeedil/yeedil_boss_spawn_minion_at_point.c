@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,8 +9,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern char *g_path_point_tables[];
-extern CameraSystem g_camera_l20_state;
+extern LevelPath *g_paths_l20[];
+extern CameraSystem g_camera_l20;
 extern int g_yeedil_force_minion_spawn __attribute__((sda));
 extern float coll_probe_ground_height_below(void *,int,float);
 extern int coll_test_point(void *,float,int,int);
@@ -19,16 +20,16 @@ extern char *yeedil_boss_place_group_member(char *,void *);
 char *yeedil_boss_spawn_minion_at_point(Moby *moby) {
     Vec4 pos;
     YeedilBossVars *state=moby->pvars;
-    char *points=g_path_point_tables[state->area_path];
+    LevelPath *points=g_paths_l20[state->area_path];
     int i,best=-1;
     float angle,limit=PI;
     for(i=0;i<6;i++) {
-        char *p=points+0x10+i*0x10;
+        Vec4A *p=&points->points[i];
         if (state->stage==0 && i!=0 && i!=3) continue;
         if (state->stage==1 && (i==0 || i==3)) continue;
         if (vec_distance_xy(p,g_hero.motion.pos)>3.0f && vec_distance_xy(p,moby->position)>6.0f) {
-            angle=fast_arc_tan(*(float *)p-g_camera_l20_state.pos[0],*(float *)(p+4)-g_camera_l20_state.pos[1]);
-            angle=FastDiffRots(g_camera_l20_state.rot[2],angle);
+            angle=fast_arc_tan(p->x-g_camera_l20.pos[0],p->y-g_camera_l20.pos[1]);
+            angle=FastDiffRots(g_camera_l20.rot[2],angle);
             if (angle<limit) {
                 qcopy(&pos,p);
                 pos.f[2]=coll_probe_ground_height_below(&pos,0,0.5f)+0.6f;
@@ -37,7 +38,7 @@ char *yeedil_boss_spawn_minion_at_point(Moby *moby) {
         }
     }
     if(best==-1) return 0;
-    qcopy(&pos,points+best*0x10+0x10);
+    qcopy(&pos,&points->points[best]);
     pos.f[2]=coll_probe_ground_height_below(&pos,0,0.5f);
     if(g_yeedil_force_minion_spawn || (state->stage!=0 && math_random_int_below(2))) return moby_activate_linked_child(moby,&pos);
     return yeedil_boss_place_group_member(moby,&pos);

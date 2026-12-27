@@ -7,11 +7,11 @@
 
 extern void FlushCache(int);
 
-extern int g_class_cache_count __attribute__((section(".sdata")));
+extern int g_moby_class_count __attribute__((section(".sdata")));
 extern int g_class_cache_next __attribute__((section(".sdata")));
-extern unsigned char g_class_slot_lookup[];
-extern short g_class_cache_ids[];
-extern char *g_class_cache_objects[];
+extern unsigned char g_moby_class_slots[];
+extern short g_moby_class_ids[];
+extern char *g_moby_classes[];
 extern int g_class_cache_sizes[];
 extern void moby_queue_class_update(int, int);
 extern void tex_relocate_block(char *, int, int, int);
@@ -21,17 +21,17 @@ void load_register_class_cache_object(char *object, int mapBase, int mapEntries,
 {
     if (object == 0) {
         moby_queue_class_update(id, 1);
-        g_class_slot_lookup[id] = g_class_cache_next;
+        g_moby_class_slots[id] = g_class_cache_next;
         g_class_cache_next = g_class_cache_next + 1;
     } else {
-        g_class_cache_ids[g_class_cache_count] = id;
-        g_class_slot_lookup[id] = g_class_cache_count;
-        g_class_cache_objects[g_class_cache_count] = object;
-        g_class_cache_sizes[g_class_cache_count] = (unsigned char)object[0x2D] << 10;
+        g_moby_class_ids[g_moby_class_count] = id;
+        g_moby_class_slots[id] = g_moby_class_count;
+        g_moby_classes[g_moby_class_count] = object;
+        g_class_cache_sizes[g_moby_class_count] = (unsigned char)object[0x2D] << 10;
         if ((unsigned char)object[0x2D] == 255)
-            g_class_cache_sizes[g_class_cache_count] = 0x100000;
+            g_class_cache_sizes[g_moby_class_count] = 0x100000;
         moby_queue_class_update(id, 0);
-        ++g_class_cache_count;
+        ++g_moby_class_count;
         tex_relocate_block(object, mapBase, mapEntries, id);
     }
 }
@@ -68,7 +68,7 @@ typedef struct ModelRec {
 } ModelRec;
 
 extern ScenePlaybackState g_scene_playback_state;
-extern Moby *g_load_object_cursor __attribute__((sda));
+extern Moby *g_moby_spare_start __attribute__((sda));
 
 /* The table of the two slots a load reserves. */
 typedef struct LoadSlots {
@@ -142,7 +142,7 @@ void load_relocate_world_object_parts(void)
         moby = g_scene_playback_state.objects[i];
         if (moby == 0) {
             if (classId == 0) {
-                moby = g_load_object_cursor;
+                moby = g_moby_spare_start;
                 moby_init_instance(moby, 0);
             } else {
                 moby = CreateMoby(classId);

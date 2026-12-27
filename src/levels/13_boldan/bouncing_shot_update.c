@@ -25,8 +25,8 @@ typedef struct BouncingShotVars {
 extern unsigned char g_bouncing_weapon_index;
 /* Keep the model load as one macro instruction, as in retail. */
 extern int g_shot_l13_model_id __attribute__((sda));
-extern CollisionHit g_collision_l13_result;
-extern WeaponRow g_weapon_l13_table[];
+extern CollisionHit g_collision_hit_l13;
+extern WeaponRow g_weapon_table_l13[];
 
 /* Moves a bouncing shot, checks what it hits, and on impact starts a bounce or a bigger burst after enough hits. */
 void bouncing_l13_shot_update(Moby *obj) {
@@ -52,7 +52,7 @@ void bouncing_l13_shot_update(Moby *obj) {
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_weapon_l13_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_table_l13[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -62,35 +62,35 @@ void bouncing_l13_shot_update(Moby *obj) {
     frame.packet.strength = 1;
     ctx->unk_14++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        hit = g_collision_l13_result.moby;
+        hit = g_collision_hit_l13.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
-                model = g_collision_l13_result.moby;
+                model = g_collision_hit_l13.moby;
                 if (((int)model->update) != g_shot_l13_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &g_collision_l13_result.point;
+                        Vec4 *source = &g_collision_hit_l13.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &g_collision_l13_result.normal);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l13.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_l13_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l13.normal, 1.0f);
                 }
             }
         } else {
-            if (g_collision_l13_result.surface > 0) {
+            if (g_collision_hit_l13.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &g_collision_l13_result.point);
-                reflect_vector(&frame.velocity, ctx, &g_collision_l13_result.normal);
+                qcopy(position, &g_collision_hit_l13.point);
+                reflect_vector(&frame.velocity, ctx, &g_collision_hit_l13.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_collision_l13_result.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_hit_l13.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, ctx);
     }
     if (obj->command) {
         effect_slot_free(ctx->unk_1C);

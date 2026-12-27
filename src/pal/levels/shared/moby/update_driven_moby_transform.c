@@ -6,8 +6,8 @@
 #include "game/render.h"
 #include "globals/feltzin_challenge_state.h"
 
-extern char *g_path_l05_entry_table, *g_feltzin_target_mobys;
-extern FeltzinChallengeState g_feltzin_challenge_state;
+extern char *g_camera_defs_l05, *g_moby_pool_start_l05;
+extern FeltzinChallengeState g_level_challenge_state_l05;
 extern char g_ship_l05_rumble_waves[];
 extern float g_ship_moby_scale_factor __attribute__((sda));
 extern float g_ship_forward_offset __attribute__((sda));
@@ -44,8 +44,8 @@ void UpdateDrivenMobyTransform_pal(char *obj)
     char look_point[16] __attribute__((aligned(16)));
     char rotation[16] __attribute__((aligned(16)));
     char *input = P(obj, 0x70) + 0x50;
-    Moby *moby = g_feltzin_target_mobys +
-        (I(P(g_path_l05_entry_table + H(obj, 0x84) * 32, 0x1C), 0x20) << 8);
+    Moby *moby = g_moby_pool_start_l05 +
+        (I(P(g_camera_defs_l05 + H(obj, 0x84) * 32, 0x1C), 0x20) << 8);
     char *state = moby->pvars;
     float t, angle;
     float forward;
@@ -73,12 +73,12 @@ void UpdateDrivenMobyTransform_pal(char *obj)
                                   g_ship_lean_spring_damping, 0.0f, state + 0x10);
     FastVecScale(up_offset, obj + 0x20, F(state, 0x254) * F(state, 0xC));
     FastVecAdd(moby->position, moby->position, up_offset);
-    if (g_feltzin_challenge_state.flag) {
-        if (!fast_dec_word_timer(&g_feltzin_challenge_state.timer)) {
+    if (g_level_challenge_state_l05.flag) {
+        if (!fast_dec_word_timer(&g_level_challenge_state_l05.timer)) {
             actuator_play_waves(g_ship_l05_rumble_waves);
         } else {
-            g_feltzin_challenge_state.flag = 0;
-            g_feltzin_challenge_state.timer = 6;
+            g_level_challenge_state_l05.flag = 0;
+            g_level_challenge_state_l05.timer = 6;
         }
     }
     ResolveLinkedMobyMovementCollisions_pal(obj, old_pos);

@@ -5,6 +5,7 @@
 #include "game/audio.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -38,7 +39,7 @@ void tether_anchor_update_pal(Moby *moby) {
         color = FloatToInt((FastSin(anchor->angle) * 4.0f - 3.0f) * 208.0f);
         if (color > 208) color = 208;
         else if (color < 80) color = 80;
-        if (g_hero.ground_moby != 0 && g_hero.ground_moby->oclass == 0xA61 && color >= 101) {
+        if (g_hero.ground_moby != 0 && g_hero.ground_moby->oclass == MOBY_CLASS_PROGRESS_PICKUP && color >= 101) {
             part_spawn_object_following_effect(&vector, moby, 0x20000012, 315000.0f, -1, 0, 0.0f, 12, 0, -1);
             part_spawn_object_following_effect(&vector, moby, 0x20000012, 315000.0f, -1, 1, 0.0f, 12, 0, -1);
         }
@@ -67,7 +68,7 @@ void tether_anchor_update_pal(Moby *moby) {
             }
         }
         direction = -1.0f;
-        if (moby->oclass == 0xAAC) direction = 1.0f;
+        if (moby->oclass == MOBY_CLASS_TETHER_ANCHOR) direction = 1.0f;
         vec_scale_to_length(moby->position, moby->rot_rows, direction * anchor->position);
         FastVecAdd(moby->position, moby->position, anchor);
         break;

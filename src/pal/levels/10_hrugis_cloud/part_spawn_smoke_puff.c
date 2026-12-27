@@ -10,8 +10,8 @@
 #include "vector_math.h"
 #include "structs/camera.h"
 
-extern CameraSystem g_camera_l10_state;
-extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
+extern CameraSystem g_camera_l10;
+extern Particle *SpawnSpinningSparkParticle(float, float, float, float,
                                     void *, int, void *, int, int);
 
 /* Spawns one spinning spark of smoke around an object, thrown away from the camera (PAL copy of part_spawn_smoke_puff, 50 Hz timings). */
@@ -23,8 +23,8 @@ void part_spawn_smoke_puff_pal(Moby *object, int joint, float radius) {
     int one = 1;
 
     vec_copy(initial, object->position);
-    heading = fast_arc_tan(g_camera_l10_state.pos[0] - object->position[0],
-                            g_camera_l10_state.pos[1] - object->position[1]);
+    heading = fast_arc_tan(g_camera_l10.pos[0] - object->position[0],
+                            g_camera_l10.pos[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);

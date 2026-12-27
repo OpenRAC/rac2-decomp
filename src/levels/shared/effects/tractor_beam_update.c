@@ -21,11 +21,10 @@ typedef struct {
     int sound;
 } BeamState;
 extern PadState g_pad_state NOT_SDA;
-extern SoundVoices g_sound_state NOT_SDA;
 extern float g_beam_damping_factor NOT_SDA;
-extern float g_cam_follow_matrix[4][4];
-extern PointLight g_light_table[];
-extern int g_tractor_beam_active __attribute__((sda));
+extern float g_camera_basis_vectors_l00[4][4];
+extern PointLight g_point_lights_l00[];
+extern int g_beam_reset_flag_l00 __attribute__((sda));
 extern int gfx_add_point_light(void *, float, float, int);
 extern void SpawnEffectBurst(void *, int);
 extern void ref_L00_00396288_00(void *, void *);
@@ -52,12 +51,12 @@ void tractor_beam_update(Moby *actor) {
         beam->length += (12.0f - beam->length) * 0.07f;
         if (g_hero.state.current == HERO_STATE_LOOK) {
             offset.f[0] = 1.2f; offset.f[1] = 0; offset.f[2] = 0;
-            matrix_mul_vec3(&offset, &offset, g_cam_follow_matrix);
+            matrix_mul_vec3(&offset, &offset, g_camera_basis_vectors_l00);
             beam->start.f[2] = offset.f[2] + actor->position[2];
             beam->start.f[0] = offset.f[0] + g_hero.motion.pos[0];
             beam->start.f[1] = offset.f[1] + g_hero.motion.pos[1];
             offset.f[0] = beam->length; offset.f[1] = 0; offset.f[2] = 0;
-            matrix_mul_vec3(&offset, &offset, g_cam_follow_matrix);
+            matrix_mul_vec3(&offset, &offset, g_camera_basis_vectors_l00);
             FastVecAdd(&beam->end, &beam->start, &offset);
         } else if (g_hero.item_near_wall == 1) {
             moby_transform_joint_to_world(actor, 0, (char *)&beam->start);
@@ -75,14 +74,14 @@ void tractor_beam_update(Moby *actor) {
     } else
         beam->target = 0;
     if (!active) {
-        g_tractor_beam_active = 1;
+        g_beam_reset_flag_l00 = 1;
         if (beam->fade > 0) beam->fade--;
     }
     switch (actor->state) {
     case 0:
         beam->timer = 16;
         beam->light = gfx_add_point_light(&beam->start, 0, 0, 0);
-        g_tractor_beam_active = 1;
+        g_beam_reset_flag_l00 = 1;
         actor->state = 1;
         beam->cooldown = 20; beam->target = 0; beam->sound = -1;
         PlayMobySound(1, 0, actor);
@@ -119,7 +118,7 @@ void tractor_beam_update(Moby *actor) {
         qzero_nc(&offset);
         offset.f[0] = 2; offset.f[2] = 2;
         matrix_mul_vec3(&offset, &offset, g_hero.basis);
-        lights = g_light_table;
+        lights = g_point_lights_l00;
         lights[beam->light].position[0] = g_hero.motion.pos[0] + offset.f[0];
         lights[beam->light].position[1] = g_hero.motion.pos[1] + offset.f[1];
         lights[beam->light].position[2] = g_hero.motion.pos[2] + offset.f[2];

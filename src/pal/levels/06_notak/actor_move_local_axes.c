@@ -19,7 +19,7 @@ int actor_move_local_axes_pal(Moby *obj, char *unused, char *mat, char *inv,
     float accel = 0.0f, speed, value, dist, limit;
     float y_accel, y_speed, y_value, y_dist;
     int done = 0;
-    FastVecSub((char *)delta, state->goal, obj->position);
+    FastVecSub(delta, state->goal, obj->position);
     transform_vector(delta, delta, inv);
     transform_vector(vel, state->movement, inv);
     if (delta[0] > 0.0f) {

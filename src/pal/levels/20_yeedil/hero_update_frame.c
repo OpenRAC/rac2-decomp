@@ -15,7 +15,7 @@
    threshold becomes 0x97 and the 0x39 hand-off id becomes 0x2F. */
 
 
-extern s32 g_hero_hazard_flag __attribute__((sda));
+extern s32 g_target_lock_disabled_l20 __attribute__((sda));
 extern s32 g_frame_counter __attribute__((sda));
 extern float g_hero_float_param __attribute__((sda));
 extern s32 g_current_map_index;
@@ -54,7 +54,7 @@ void hero_l20_update_frame_pal(void)
         UpdateHeroMotionResponseParameters_pal();
     }
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT) {
-        if (g_hero_hazard_flag == 0) {
+        if (g_target_lock_disabled_l20 == 0) {
             if (g_hero.move_lock_timer == 0) {
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                     if (FastDecTimer(*(int *)((int)g_hero.moby + 0x68) + 0x3BC) != 0) {
@@ -109,7 +109,7 @@ void hero_l20_update_frame_pal(void)
 
         coll_clear_map_bits_around_pos(pos);
         hero_base = pos - 0x80;
-        if (hero_base->vehicle_mode == 4 && g_hero_hazard_flag == 0 && hero_base->move_lock_timer == 0 &&
+        if (hero_base->vehicle_mode == 4 && g_target_lock_disabled_l20 == 0 && hero_base->move_lock_timer == 0 &&
             hero_base->state.current != HERO_STATE_STAND_STILL)
             receiver_bot_start_sequence(((int)hero_base->moby));
     }

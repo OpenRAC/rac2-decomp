@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "pvars/path_platform.h"
 #include "structs/moby.h"
@@ -12,7 +13,7 @@ extern void pushable_moby_update(void *, void *, float, float, float, int);
 extern int PulseColor(int, int, float);
 extern int g_current_map_index;
 extern unsigned short g_path_platform_id NOT_SDA;
-extern int g_oozla_intro_stage __attribute__((sda));
+extern int g_level_frame_count_l01 __attribute__((sda));
 extern int g_platform_pulse_color_a __attribute__((sda));
 extern int g_platform_pulse_color_b;
 /* Moves a path-following moby along its route and carries anything riding on it. */
@@ -26,7 +27,7 @@ void path_platform_update(Moby *moby) {
     moby->flags |= MOBY_IS_TARGET;
     vars->ride.flags |= 1;
     moby->state = 1;
-    if (moby->oclass == 0xE2A /* moby class 3626 */) vars->push.use_distance = 12.0f;
+    if (moby->oclass == MOBY_CLASS_PATH_PLATFORM) vars->push.use_distance = 12.0f;
     break;
     case 1: {
     float scale = moby->scale/ moby->pclass->scale;
@@ -36,7 +37,7 @@ void path_platform_update(Moby *moby) {
     }
     }
     if ((unsigned char)moby->in_view) {
-    float angle = IntToFloat(g_oozla_intro_stage%60);
+    float angle = IntToFloat(g_level_frame_count_l01%60);
     angle = angle*(2 * PI)/IntToFloat(60)-PI;
     moby->glow_color = PulseColor(g_platform_pulse_color_a, g_platform_pulse_color_b, angle);
     }

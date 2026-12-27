@@ -18,7 +18,7 @@ typedef struct {
 
 extern int ref_L22_003FBBF0_00 __attribute__((sda));
 extern float g_effect_anchor_init_length __attribute__((sda));
-extern u8 * g_effect_owner_moby;
+extern Moby *g_effect_owner_moby;
 extern u8 g_effect_anchor_table[], g_effect_anchor_axes[];
 
 /* Initialize the particle slots and their direction tables. */

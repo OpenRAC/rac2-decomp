@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-extern short g_sequence_active_flag;
 /* Finds the request slot for an index and records the index by the slot state. It starts the
    request if it is idle. Returns 1 if the slot was handled. */
 int moby_handle_request_slot_state(int index)
@@ -13,7 +13,7 @@ int moby_handle_request_slot_state(int index)
     int result = 0;
     int state = rows[*key].slot;
     if (state == 0) {
-        if (load_is_class_cached(rows[*key].moby_class[0]) || !g_sequence_active_flag) {
+        if (load_is_class_cached(rows[*key].moby_class[0]) || !g_music_state.read_state) {
             g_hero.pending_item[0] = index;
             if (!load_is_class_cached(rows[*key].moby_class[0])) LoadClassIntoFreeCacheSlot(rows[*key].moby_class[0]);
             result = 1;

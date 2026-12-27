@@ -9,7 +9,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int g_oozla_intro_stage;
+extern int g_level_frame_count_l01;
 extern float level_get_water_height_pal(void);
 extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern float g_water_l01_height[];
@@ -22,7 +22,7 @@ void part_spawn_water_splash_effects_pal(Moby *moby, int bubbles, int drops, int
     OozlaSwampBeastVars *state = moby->pvars;
     void *effect;
     int i, j, type, lifetime;
-    if (g_oozla_intro_stage - state->stage_seen < 11)
+    if (g_level_frame_count_l01 - state->stage_seen < 11)
         return;
     height = level_get_water_height_pal();
     if (splash) {
@@ -61,5 +61,5 @@ void part_spawn_water_splash_effects_pal(Moby *moby, int bubbles, int drops, int
         part_spawn_water_drop_pal(position, velocity, type, lifetime);
       } while (j != 0);
     }
-    state->stage_seen = g_oozla_intro_stage;
+    state->stage_seen = g_level_frame_count_l01;
 }

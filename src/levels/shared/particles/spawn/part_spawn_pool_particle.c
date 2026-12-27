@@ -5,7 +5,7 @@
 
 #define POOL_PARTICLE_COUNT 64
 
-extern PoolParticles *g_pool_particles __attribute__((section(".sdata")));
+extern PoolParticles *g_glow_ring_entries_l00 __attribute__((section(".sdata")));
 
 /* Starts a particle in the first free slot of the pool, in a random direction. It does nothing when the pool is
    full. */
@@ -15,7 +15,7 @@ void part_spawn_pool_particle(void *owner)
     int i;
 
     for (i = 0; i < POOL_PARTICLE_COUNT; i++) {
-        particle = &g_pool_particles[i];
+        particle = &g_glow_ring_entries_l00[i];
         if (particle->owner == 0) {
             particle->direction[0] = math_random_float_range(-1.0f, 1.0f);
             particle->direction[1] = math_random_float_range(-1.0f, 1.0f);

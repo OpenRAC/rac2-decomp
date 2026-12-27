@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/ship_item.h"
 #include "game/gameplay.h"
@@ -28,7 +30,7 @@ typedef struct {
     s32 blinkOn;
 } HudBlinkVars;
 
-extern u8 *g_hud_blink_moby __attribute__((sda));
+extern Moby *g_hud_blink_moby __attribute__((sda));
 extern s32 g_selected_mission_kind __attribute__((sda));
 extern s32 g_hud_boss_flag_latched __attribute__((sda));
 extern s32 g_hud_blink_timer_first __attribute__((sda));
@@ -44,16 +46,16 @@ extern void *g_hud_label_sprite_third __attribute__((sda));
 extern void *g_hud_blink_sprite_first __attribute__((sda));
 extern void *g_hud_blink_sprite_second __attribute__((sda));
 extern void *g_hud_blink_sprite_third __attribute__((sda));
-extern u8 *g_hud_sprite_table_base MACRO_ADDR;
+extern UiState *g_ui_l10 MACRO_ADDR;
 extern s32 g_hud_panel_third_y MACRO_ADDR;
 extern s32 g_hud_panel_second_y MACRO_ADDR;
 extern s32 g_hud_panel_first_y MACRO_ADDR;
-extern f32 g_screen_l10_scale;
-extern s32 g_screen_layout_mode MACRO_ADDR;
+extern f32 g_hud_scale_l10;
+extern s32 g_hud_mode_l10 MACRO_ADDR;
 extern s32 g_screen_width MACRO_ADDR;
 extern s32 g_mission_time_value MACRO_ADDR;
-extern MissionState g_mission_state;
-extern f32 g_hud_label_offset_x, g_hud_label_offset_y;
+extern MissionState g_level_challenge_state_l10;
+extern f32 g_hud_marker_x_l10, g_hud_marker_y_l10;
 extern char g_str_hud_score_format[], g_str_hud_time_format[], g_str_hud_value_format[];
 extern Block g_hud_color_block_first, g_hud_color_block_second, g_hud_color_block_third;
 extern ShipItem g_ship_items_l10[];
@@ -68,7 +70,7 @@ extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
-    f32 scaled = value * g_screen_l10_scale + 0.5f;
+    f32 scaled = value * g_hud_scale_l10 + 0.5f;
 
     if (mode == 1)
         return (s32)(scaled + offset);
@@ -81,9 +83,9 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
    which see the block they end. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_screen_layout_mode;
+    int mode = g_hud_mode_l10;
     float scaled = value * scale + half;
-    int result = (int)scaled;
+    int result = scaled;
     void *copy;
 
     if (mode == active)
@@ -105,14 +107,14 @@ s32 DrawHrugisMissionHud(void) {
     Block gradient_first, gradient_second, gradient_third;
     s32 time_part0, time_part1, time_part2, score, idx, newidx, color, textX;
     void *object;
-    HudBlinkVars *data = ((Moby *)g_hud_blink_moby)->pvars;
+    HudBlinkVars *data = ((Moby *)(u8 *)g_hud_blink_moby)->pvars;
     f32 x, y, ratio, bar_right, base, end, fill, tweenColor;
     void *sprite0, *sprite2;
 
     switch (g_selected_mission_kind) {
     case 0:
         DrawFadingHudIconPairs(0, 1, 0, 1);
-        object = level_find_object_by_class_id(0xf85 /* moby class 3973 */);
+        object = level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BOSS);
         if (object)
             score = group_count_alive(object);
         else
@@ -120,7 +122,7 @@ s32 DrawHrugisMissionHud(void) {
         label = GetLocalizedString(0x31d8);
         sprintf(text, g_str_hud_score_format, label, score);
         textX = g_hud_panel_third_x - 65;
-        text_draw_medium(textX, label_y((void *)textX, g_hud_panel_third_y - 8, g_screen_l10_scale, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(textX, label_y((void *)textX, g_hud_panel_third_y - 8, g_hud_scale_l10, 0.5f, 1), 0x80808080, text, 128);
         if (hrugis_take_boss_flag_a() && g_hud_boss_flag_latched) {
             g_hud_boss_flag_latched = 0;
             g_hud_blink_timer_first = 180;
@@ -143,13 +145,13 @@ s32 DrawHrugisMissionHud(void) {
         DrawFadingHudIconPairs(0, 1, 1, 1);
         label = GetLocalizedString(0x31db);
         fmt = g_str_hud_score_format;
-        sprintf(text, fmt, label, list_count_ready_objects(level_find_object_by_class_id(0xf93 /* moby class 3987 */)));
+        sprintf(text, fmt, label, list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_FLYING_ENEMY_4)));
         textX = g_hud_panel_second_x - 65;
-        text_draw_medium(textX, label_y((void *)textX, g_hud_panel_second_y - 8, g_screen_l10_scale, half, 1), 0x80808080, text, 128);
+        text_draw_medium(textX, label_y((void *)textX, g_hud_panel_second_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
         label = GetLocalizedString(0x31dc);
-        sprintf(text, fmt, label, list_count_ready_objects(level_find_object_by_class_id(0xcbe /* moby class 3262 */)));
+        sprintf(text, fmt, label, list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BEAM)));
         textX = g_hud_panel_third_x - 65;
-        text_draw_medium(textX, label_y((void *)textX, g_hud_panel_third_y - 8, g_screen_l10_scale, half, 1), 0x80808080, text, 128);
+        text_draw_medium(textX, label_y((void *)textX, g_hud_panel_third_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
         break;
     }
     case 2: {
@@ -159,9 +161,9 @@ s32 DrawHrugisMissionHud(void) {
         DrawFadingHudIconPairs(0, 1, 0, 1);
         label = GetLocalizedString(0x31dd);
         fmt = g_str_hud_score_format;
-        sprintf(text, fmt, label, list_count_ready_objects(level_find_object_by_class_id(0xf8e /* moby class 3982 */)));
+        sprintf(text, fmt, label, list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_MISSION_TARGET_SHIP)));
         textX2 = g_hud_panel_third_x - 70;
-        text_draw_medium(textX2, label_y((void *)textX2, g_hud_panel_third_y - 8, g_screen_l10_scale, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(textX2, label_y((void *)textX2, g_hud_panel_third_y - 8, g_hud_scale_l10, 0.5f, 1), 0x80808080, text, 128);
         break;
     }
     case 3: {
@@ -172,25 +174,25 @@ s32 DrawHrugisMissionHud(void) {
         label = GetLocalizedString(0x31d7);
         sprintf(text, g_str_hud_score_format, label, g_gate_frame_counter);
         textX = g_hud_panel_third_x - 65;
-        text_draw_medium(textX, label_y((void *)textX, g_hud_panel_third_y - 8, g_screen_l10_scale, half, 1), 0x80808080, text, 128);
+        text_draw_medium(textX, label_y((void *)textX, g_hud_panel_third_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
         math_split_time_into_parts(g_mission_time_value, &time_part0, &time_part1, &time_part2);
         label = GetLocalizedString(0x2f83);
         sprintf(text, g_str_hud_time_format, label, time_part0, time_part1, time_part2);
         textX2 = g_hud_panel_first_x - 80;
-        text_draw_medium(textX2, label_y((void *)textX2, g_hud_panel_first_y - 8, g_screen_l10_scale, half, 1), 0x80808080, text, 128);
+        text_draw_medium(textX2, label_y((void *)textX2, g_hud_panel_first_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
         break;
     }
     }
 
-    if (g_hud_sprite_table_base) {
-        g_hud_label_sprite_first = image_table_find(g_hud_sprite_table_base + 0x8710, 128);
-        g_hud_label_sprite_second = image_table_find(g_hud_sprite_table_base + 0x8710, 129);
-        g_hud_label_sprite_third = image_table_find(g_hud_sprite_table_base + 0x8710, 130);
-        g_hud_blink_sprite_first = image_table_find(g_hud_sprite_table_base + 0x8710, 131);
-        g_hud_blink_sprite_second = image_table_find(g_hud_sprite_table_base + 0x8710, 132);
-        g_hud_blink_sprite_third = image_table_find(g_hud_sprite_table_base + 0x8710, 133);
+    if (g_ui_l10) {
+        g_hud_label_sprite_first = image_table_find(g_ui_l10->images, 128);
+        g_hud_label_sprite_second = image_table_find(g_ui_l10->images, 129);
+        g_hud_label_sprite_third = image_table_find(g_ui_l10->images, 130);
+        g_hud_blink_sprite_first = image_table_find(g_ui_l10->images, 131);
+        g_hud_blink_sprite_second = image_table_find(g_ui_l10->images, 132);
+        g_hud_blink_sprite_third = image_table_find(g_ui_l10->images, 133);
         x = IntToFloat(g_screen_width) * 0.5f;
-        y = screen_coord(g_screen_layout_mode, 200.0f, 4.0f);
+        y = screen_coord(g_hud_mode_l10, 200.0f, 4.0f);
         gfx_draw_scaled_object(g_hud_label_sprite_first, x, y, 0x60442d00, 1.0f, 0.0f);
         gfx_draw_scaled_object(g_hud_label_sprite_second, x, y, 0x55f0c070, 1.0f, 0.0f);
 
@@ -235,7 +237,7 @@ s32 DrawHrugisMissionHud(void) {
         }
 
         /* Health bar: blinks below 30%. */
-        fill = g_mission_state.health * 0.01f;
+        fill = g_level_challenge_state_l10.health * 0.01f;
         if (fill > 0.3f) {
             data->blinkOn = 1;
         } else if (fast_dec_word_timer(&data->blinkTimer)) {
@@ -288,13 +290,13 @@ s32 DrawHrugisMissionHud(void) {
     }
 
     module_l00_call_handler_2();
-    sprite0 = image_table_find(g_hud_sprite_table_base + 0x8710, 186);
+    sprite0 = image_table_find(g_ui_l10->images, 186);
     /* data, done with, holds the second sprite. */
-    data = image_table_find(g_hud_sprite_table_base + 0x8710, 187);
-    sprite2 = image_table_find(g_hud_sprite_table_base + 0x8710, 188);
-    gfx_draw_scaled_object(sprite0, g_hud_label_offset_x + 4.0f, label_y(sprite0, g_hud_label_offset_y + 4.0f, g_screen_l10_scale, 0.5f, 1), 0x60442d00, 0.8f, 0.0f);
-    gfx_draw_scaled_object(data, g_hud_label_offset_x + 4.0f, label_y(data, g_hud_label_offset_y + 4.0f, g_screen_l10_scale, 0.5f, 1), 0x60241700, 0.8f, 0.0f);
-    gfx_draw_scaled_object(sprite2, g_hud_label_offset_x + 4.0f, label_y(sprite2, g_hud_label_offset_y + 4.0f, g_screen_l10_scale, 0.5f, 1), 0x55f0c070, 0.8f, 0.0f);
+    data = image_table_find(g_ui_l10->images, 187);
+    sprite2 = image_table_find(g_ui_l10->images, 188);
+    gfx_draw_scaled_object(sprite0, g_hud_marker_x_l10 + 4.0f, label_y(sprite0, g_hud_marker_y_l10 + 4.0f, g_hud_scale_l10, 0.5f, 1), 0x60442d00, 0.8f, 0.0f);
+    gfx_draw_scaled_object(data, g_hud_marker_x_l10 + 4.0f, label_y(data, g_hud_marker_y_l10 + 4.0f, g_hud_scale_l10, 0.5f, 1), 0x60241700, 0.8f, 0.0f);
+    gfx_draw_scaled_object(sprite2, g_hud_marker_x_l10 + 4.0f, label_y(sprite2, g_hud_marker_y_l10 + 4.0f, g_hud_scale_l10, 0.5f, 1), 0x55f0c070, 0.8f, 0.0f);
     hud_draw_object_markers();
     return 1;
 }

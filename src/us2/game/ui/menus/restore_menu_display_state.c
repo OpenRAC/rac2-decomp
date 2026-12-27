@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/render.h"
@@ -6,30 +7,8 @@
 #include "structs/vector.h"
 #include "structs/menu.h"
 
-/* RestoreMenuDisplayState_us2, the USA v2.00 copy of RestoreMenuDisplayState: the same C, with a
-   0x30-byte copy, two more calls and a skip on field_1F4. */
-typedef struct {
-    char reserved_000[0x1C];
-    int field_01C;
-    int field_020;
-    char reserved_024[0x2C];
-    VecQuad field_050;
-    VecQuad field_060;
-    char reserved_070[0x60];
-    int field_0D0;
-    char reserved_0D4[0x7];
-    unsigned char field_0DB;
-    char reserved_0DC[0x1C];
-    float field_0F8;
-    char reserved_0FC[0x18];
-    int field_114;
-    int field_118;
-    int field_11C;
-    char reserved_120[0xD4];
-    int field_1F4;
-} GameState;
 
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern float g_fov_tangent[];
 
 extern int flag_is_word_set(void);
@@ -37,26 +16,26 @@ extern int flag_is_word_set(void);
 /* Leaves the pause screen: restores the saved camera and display values and lets the game run normally again (USA v2.00). */
 void RestoreMenuDisplayState_us2(void)
 {
-    GameState *pause_state = (GameState *)(void *)&g_menu_system;
+    MenuSystem *pause_state = &g_menu_system;
     VecQuad *dst;
     int mode;
 
     *(int *)(void *)&g_menu_system = 0;
     gfx_select_packet_buffer_setup();
-    dst = (VecQuad *)g_camera_eye_state;
-    qcopy(dst, &pause_state->field_050);
-    qcopy(dst + 1, &pause_state->field_060);
-    mem_copy_aligned((char *)dst + 0x230, (char *)pause_state + 0x200, 0x30);
-    *(float *)g_fov_tangent = pause_state->field_0F8;
+    dst = (VecQuad *)g_camera.pos;
+    qcopy(dst, &pause_state->saved_camera_pos.q);
+    qcopy(dst + 1, &pause_state->saved_camera_rot.q);
+    mem_copy_aligned((char *)dst + 0x230, pause_state->unk_200, 0x30);
+    *(float *)g_fov_tangent = pause_state->saved_fov;
     UpdateViewContext();
     update_camera_view_matrices();
     select_moby_context(0);
     UpdateFog();
-    mode = pause_state->field_01C;
-    pause_state->field_11C = 0;
-    pause_state->field_114 = 0;
-    pause_state->field_020 = 0;
-    pause_state->field_118 = 0;
+    mode = pause_state->close_request;
+    pause_state->picture_buffer = 0;
+    pause_state->memory = 0;
+    pause_state->background = 0;
+    pause_state->help_text_buffer = 0;
     if (mode == 3 || mode == 4 || mode == 6 || mode == 5) {
         FadeToBlack(0x10);
     }

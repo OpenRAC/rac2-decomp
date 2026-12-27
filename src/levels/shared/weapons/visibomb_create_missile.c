@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -25,10 +26,10 @@ typedef struct {
     int field4c;
 } TetherState;
 /* The moby fields set at spawn (RAC1 struct Moby: state, update_dist, visible, draw_dist). */
-extern int g_cinematic_phase_flag[] __attribute__((sda)), g_visibomb_phase_flag[] __attribute__((sda));
-extern int g_hero_locked_flag;
+extern int g_cinematic_phase_flag[] __attribute__((sda)), g_occl_fallback_mode_l00[] __attribute__((sda));
+extern int g_spherical_world_l00;
 extern float g_visibomb_min_speed __attribute__((sda));
-extern float g_hero_l00_position[4];
+extern CollisionHit g_collision_hit_l00;
 extern void visibomb_start_view(void *);
 extern char *cam_follow_create(void *);
 extern char *tether_create_fin_piece(char *);
@@ -46,7 +47,7 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
         ((Moby *)actor)->in_view = 1;
         ((Moby *)actor)->state = 1;
         ((Moby *)actor)->draw_dist = 0xFF;
-        if (g_hero_locked_flag) {
+        if (g_spherical_world_l00) {
             actor->rot[2] = 0;
             actor->rot[1] = 0;
         } else {
@@ -78,25 +79,25 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
         }
         FastMemSet(state->matrix24, 0, 64);
         FastMemSet(state->matrix28, 0, 64);
-        AttachManipulator((u8 *)actor, 0, state->matrix24);
-        AttachManipulator((u8 *)actor, 1, state->matrix28);
+        AttachManipulator(actor, 0, state->matrix24);
+        AttachManipulator(actor, 1, state->matrix28);
         {
-            char *attachment = tether_create_fin_piece(actor);
+            Moby *attachment = tether_create_fin_piece(actor);
             float dt = g_visibomb_min_speed;
-            state->attachment20 = attachment;
+            state->attachment20 = (char *)attachment;
             state->field48 = dt * PER_SEC(1);
         }
-        moby_copy_hero_light((u8 *)actor);
+        moby_copy_hero_light(actor);
         state->field2c = PlayMobySound(0, 4, actor);
         vec_copy((start), owner->position);
         start[2] = ((float *)position)[2];
         if (CollLine(start, position, 0, g_hero.moby, 0)) {
             actor->command = 1;
-            qcopy(actor->position, g_hero_l00_position);
+            qcopy(actor->position, g_collision_hit_l00.point.f);
         }
-        g_visibomb_phase_flag[0] = 1;
+        g_occl_fallback_mode_l00[0] = 1;
         ForceClaimNotice(6, 0, 1);
-        if (g_hero_locked_flag) {
+        if (g_spherical_world_l00) {
             actor->flags |= MOBY_OWN_MATRIX;
             qcopy(actor->rot_rows, g_hero.facing);
             gravity_get_up_direction(actor->position, actor->rot_rows[2], 1);

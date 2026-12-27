@@ -41,7 +41,7 @@ void path_mover_reset_pal(Moby *moby, int path_index) {
     vars->unk_20 = (float)vars->unk_24;
     vars->unk_256 = 0;
     vars->unk_88 = 0;
-    moby_set_controller_speed_limits((u8 *)moby, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
+    moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
                   PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
     moby_set_state(moby, 3, 0);
     moby->collision = moby->pclass->collision;

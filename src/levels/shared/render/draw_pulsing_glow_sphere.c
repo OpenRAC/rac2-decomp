@@ -21,7 +21,7 @@ typedef struct DrawPulsingGlowSphereVars {
     /* 0x648 */ s32 texture;
 } DrawPulsingGlowSphereVars;
 
-extern int g_game_tick_counter[] __attribute__((sda));
+extern int g_level_frame_count_l04[] __attribute__((sda));
 extern void gfx_l04_draw_billboard_sprite(void *, int, unsigned int, int, float, float, float, float);
 /* Integer and float arguments keep their order within each EE register bank. */
 extern void gfx_draw_flash_quad(void *, int, int, float, float, float, float, float);
@@ -43,7 +43,7 @@ void DrawPulsingGlowSphere(Moby *moby, int alpha)
     int i, j;
     int row_count = 10, column_count = 10;
 
-    t = FastSin(fast_fmod(IntToFloat(g_game_tick_counter[0]), 180.0f) * PER_SEC_SQ(20) * DEG(360));
+    t = FastSin(fast_fmod(IntToFloat(g_level_frame_count_l04[0]), 180.0f) * PER_SEC_SQ(20) * DEG(360));
     t = (t + 1.0f) * 0.5f;
     if (alpha == -1) {
         color = FastTweenColor(0x1fb43264, 0x1f502800, t);
@@ -53,15 +53,15 @@ void DrawPulsingGlowSphere(Moby *moby, int alpha)
         }
         color = FastTweenColor(0x1fb43264, ((unsigned int)alpha << 24) | 0x502800, t);
     }
-    u_scroll = fast_fmod(IntToFloat(g_game_tick_counter[0]), 30.0f) * PER_SEC(2);
+    u_scroll = fast_fmod(IntToFloat(g_level_frame_count_l04[0]), 30.0f) * PER_SEC(2);
     euler_to_matrix(matrix, moby->rot);
     vec_copy(matrix[3], moby->position);
     vec_scale_to_length(matrix[0], matrix[0], 0.4f);
     vec_scale_to_length(matrix[1], matrix[1], 0.35f);
     vec_scale_to_length(matrix[2], matrix[2], 0.35f);
     quad.tex0 = GetEffectTextureDescriptor(21);
-    quad.tex1 = 0xff9000000260ULL;
-    quad.alpha = 0x8000000048ULL;
+    quad.tex1 = GS_TEX1_SMOOTH;
+    quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     quad.clamp = GS_CLAMP_REPEAT;
     for (i = 0; i < row_count; i++) {
         lat0 = IntToFloat(i) * DEG(180) / IntToFloat(row_count) - DEG(90);

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/vector.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -6,12 +8,12 @@
 #include "game/render.h"
 
 extern int g_current_map_index;
-extern Moby *g_feltzin_target_mobys;
+extern Moby *g_moby_pool_start_l05;
 extern int g_level_effect_enabled __attribute__((sda));
 /* The resident level index is also read through its GP address view. */
 extern int current_level_gp SDATA(D_001A79F0);
-extern float g_effect_direction_vec[4] __attribute__((sda));
-extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+extern Vec4 g_zero_vector_l05 __attribute__((sda));
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns and moves the glowing particles that trail behind the object, on some levels only. */
 void UpdateBeamTrailParticles(Moby *object)
@@ -21,11 +23,12 @@ void UpdateBeamTrailParticles(Moby *object)
     char *other_vars;
     char *axis;
     float random_value, sprite_size;
-    char *effect, *detail;
+    Particle *effect;
+    char *detail;
     int kind;
 
     if (g_current_map_index == LEVEL_FELTZIN_SYSTEM || g_current_map_index == LEVEL_WUPASH_NEBULA) {
-        other_vars = ((Moby *)((char *)g_feltzin_target_mobys + (*(int *)(state + 0xA4) << 8)))->pvars;
+        other_vars = ((Moby *)((char *)g_moby_pool_start_l05 + (*(int *)(state + 0xA4) << 8)))->pvars;
         if (g_current_map_index == LEVEL_WUPASH_NEBULA ||
             (!coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 4)) &&
              !coll_is_point_inside_unit_sphere(object->position, *(int *)(other_vars + 8)) &&
@@ -83,21 +86,21 @@ void UpdateBeamTrailParticles(Moby *object)
             vec_scale_to_length(step, step, -random_value);
             *life -= random_value;
             FastVecAdd(state, state, step);
-            effect = SpawnSpinningSparkParticle(state, 2.0f, 1.03f, 1.045f, 1, g_effect_direction_vec, 210000.0f, 0x0A786E64, 0);
+            effect = SpawnSpinningSparkParticle(state, 2.0f, 1.03f, 1.045f, 1, &g_zero_vector_l05, 210000.0f, 0x0A786E64, 0);
             if (effect) {
-                effect[3] = kind;
-                *(short *)(effect + 0xA) = math_random_int_range(40, 70);
+                effect->blend = kind;
+                effect->timer = math_random_int_range(40, 70);
             }
-            effect = SpawnSpinningSparkParticle(state, 1.8f, 1.03f, 1.045f, 1, g_effect_direction_vec, 210000.0f, 0x0AADA196, 0);
+            effect = SpawnSpinningSparkParticle(state, 1.8f, 1.03f, 1.045f, 1, &g_zero_vector_l05, 210000.0f, 0x0AADA196, 0);
             if (effect) {
-                effect[3] = kind;
-                detail = effect + 0x20;
-                *(short *)(effect + 0xA) = math_random_int_range(40, 70);
-                effect[9] = FloatToInt(4.0f) + 0x40;
+                effect->blend = kind;
+                detail = effect->data;
+                effect->timer = math_random_int_range(40, 70);
+                effect->draw_range = FloatToInt(4.0f) + 0x40;
                 *(float *)(detail + 0x1C) = 20.0f;
                 *(int *)(detail + 4) = 3;
                 detail[10] = 0x7F;
-                detail[11] = effect[10];
+                detail[11] = *(char *)&effect->timer;
             }
             state += 16;
             life++;

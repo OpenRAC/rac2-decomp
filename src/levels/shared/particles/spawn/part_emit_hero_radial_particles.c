@@ -14,14 +14,13 @@ extern struct Particle *part_spawn_scaling(void *position, void *velocity, int c
 #define LEVEL_NOTAK 6
 
 /* KEPT: another linker name for vec_build_spherical_offset, which is part of the object. */
-extern char g_hero_position[]; /* the position in g_hero */
 extern int g_current_map_index __attribute__((sda));
 
 /* Throws ten growing puffs up and away from the hero in all directions, from the ground except on Notak. */
 void part_emit_hero_radial_particles(void)
 {
     float position[4], velocity[4];
-    char *hero_position = g_hero_position;
+    char *hero_position = (char *)g_hero.motion.pos;
     Hero *hero = (Hero *)(hero_position - HERO_POSITION_OFFSET);
     int i;
     int size_start, size_gain;
@@ -42,7 +41,7 @@ void part_emit_hero_radial_particles(void)
         yaw = math_random_angle();
         pitch = math_random_float_range(DEG(20) /* 20 degrees */, 1.3962636f /* 80 degrees */);
         radius = math_random_float_range(0.05f, hero->capsule_radius + 0.2f);
-        vec_build_spherical_offset((char *)velocity, speed, yaw, pitch);
+        vec_build_spherical_offset(velocity, speed, yaw, pitch);
         position[0] += FastCos(yaw) * radius;
         position[1] += FastSin(yaw) * radius;
         part_spawn_scaling(position, velocity, 0x7000C0F0, 0x70F0, 40, size_start, size_gain, 1);

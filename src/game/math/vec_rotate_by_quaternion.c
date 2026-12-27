@@ -13,10 +13,10 @@ void vec_rotate_by_quaternion(void *result, void *vector, void *quat)
 {
     QI_002ACDE8 quats[3];
 
-    FastVecScale(&quats[0], quat, -1.0f);
+    FastVecScale(quats, quat, -1.0f);
     *(float *)((char *)&quats[0] + 0xC) = *(float *)((char *)quat + 0xC);
     qcopy(&quats[1], vector);
     ((int *)quats)[7] = 0;
     multiply_quaternions(&quats[2], quat, &quats[1]);
-    multiply_quaternions(result, &quats[2], &quats[0]);
+    multiply_quaternions(result, &quats[2], quats);
 }

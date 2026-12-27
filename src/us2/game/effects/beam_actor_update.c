@@ -22,10 +22,9 @@ typedef struct {
     int sound;
 } BeamState;
 extern PadState g_pad_state NOT_SDA;
-extern SoundVoices g_sound_state NOT_SDA;
 extern float g_beam_scale_factor NOT_SDA;
 extern float g_camera_basis_vectors[4][4];
-extern PointLight g_dynamic_lights[];
+extern PointLight g_point_lights[];
 extern int g_beam_reset_flag __attribute__((sda));
 extern int gfx_add_point_light(void *, int, float, float);
 extern void SpawnEffectBurst(void *, int);
@@ -118,7 +117,7 @@ void beam_actor_update_us2(Moby *actor) {
         qzero_nc(&offset);
         offset.f[0] = 2; offset.f[2] = 2;
         matrix_mul_vec3(&offset, &offset, g_hero.basis);
-        lights = g_dynamic_lights;
+        lights = g_point_lights;
         lights[beam->light].position[0] = g_hero.motion.pos[0] + offset.f[0];
         lights[beam->light].position[1] = g_hero.motion.pos[1] + offset.f[1];
         lights[beam->light].position[2] = g_hero.motion.pos[2] + offset.f[2];

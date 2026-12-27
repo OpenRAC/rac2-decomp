@@ -27,7 +27,7 @@ extern Vec2f g_mission_screen_first_text_offset;
 extern Vec2f g_mission_screen_second_text_offset;
 extern Vec2f g_mission_screen_third_text_offset;
 
-extern int g_game_time __attribute__((sda));
+extern int g_level_frame_count __attribute__((sda));
 extern int g_selected_map_index;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -53,11 +53,11 @@ int mission_screen_place_parts_pal(UiMissionScreen *screen)
     widget_set_position(&screen->labels[1], g1.x + screen->position[0], g1.y + screen->position[1], 0.0f, 0.0f);
     widget_set_position(&screen->labels[2], g2.x + screen->position[0], g2.y + screen->position[1], 0.0f, 0.0f);
     text_format_location_name(screen->name, g_selected_map_index);
-    if (g_game_time >= 11) {
+    if (g_level_frame_count >= 11) {
         if (g_progress_statistics[38].count < 0xffff) g_progress_statistics[38].count++;
     }
     if (PAL_FRAMES(g_frame_counter) > g_progress_statistics[38].last_time) g_progress_statistics[38].last_time = PAL_FRAMES(g_frame_counter);
-    g_progress_statistics[38].level_mask = (g_progress_statistics[38].level_mask | (1u << g_current_map_index)) | 0x80000000u;
+    g_progress_statistics[38].level_mask = (g_progress_statistics[38].level_mask | (1 << g_current_map_index)) | 0x80000000;
     return 0;
 }
 

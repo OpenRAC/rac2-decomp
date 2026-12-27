@@ -7,9 +7,9 @@
 #include "game/math.h"
 
 
-extern int g_ground_check_inhibit MACRO_ADDR;
-extern int g_hero_effect_inhibit MACRO_ADDR;
-/* KEPT: g_hero_effect_inhibit again. Retail reads it by its address for the tests and through $gp for the weight. */
+extern int g_spherical_world MACRO_ADDR;
+extern int g_hollow_world MACRO_ADDR;
+/* KEPT: g_hollow_world again. Retail reads it by its address for the tests and through $gp for the weight. */
 extern int g_hero_effect_inhibit_gp SDATA(D_001A8CA4) __attribute__((sda));
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
@@ -32,9 +32,9 @@ void part_steer_effect_direction(int index, float *direction, void *position)
     if (index < 0) {
         return;
     }
-    on_ground_mode = g_ground_check_inhibit;
+    on_ground_mode = g_spherical_world;
     /* Without these three, up is the same everywhere (assumed). */
-    if (!on_ground_mode && !g_hero_effect_inhibit && !g_hero.magnet_mode) {
+    if (!on_ground_mode && !g_hollow_world && !g_hero.magnet_mode) {
         return;
     }
     slot = &g_effect_slot_table[index];
@@ -63,7 +63,7 @@ void part_steer_effect_direction(int index, float *direction, void *position)
     saved_w = direction[3];
     direction[3] = 0.0f;
     length = FastVecLength(direction);
-    if (g_hero.magnet_mode && !g_hero_effect_inhibit) {
+    if (g_hero.magnet_mode && !g_hollow_world) {
         qcopy(slot->up, g_hero.moby->rot_rows[2]);
     } else {
         gravity_get_up_direction(origin, slot, 1);

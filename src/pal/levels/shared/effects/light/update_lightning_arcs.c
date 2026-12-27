@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -13,7 +14,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern float g_weapon_effect_scale NOT_SDA;
+extern float g_beam_damping_factor_l00 NOT_SDA;
 extern short g_arc_timers[] MACRO_ADDR, g_arc_alphas[] MACRO_ADDR, g_arc_kinds[] MACRO_ADDR, g_arc_flags[] MACRO_ADDR;
 extern int g_arc_duration_ticks_a __attribute__((sda));
 extern int g_arc_duration_ticks_b __attribute__((sda));
@@ -24,7 +25,7 @@ extern Vec4 g_arc_points[][5];
 /* The same arcs seen from 16 bytes before them, as in RAC1 (electric_bolt_branch_points_base). */
 typedef struct { Vec4 hdr; Vec4 p[4]; } ArcBase;
 extern ArcBase g_arc_bases[];
-extern Vec4 g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void UpdateScaledRecords(void);
 /* gfx_add_draw_callback_third in most levels; its address differs per level. */
@@ -37,7 +38,7 @@ void UpdateLightningArcs_pal(Moby *object)
     int i, j, k, active;
     float distance;
     if (g_hero.moby->next_seq != 0x7B)
-        g_weapon_effect_scale = 0.1f;
+        g_beam_damping_factor_l00 = 0.1f;
     switch (object->state) {
     case 0:
         object->state = 2;
@@ -103,7 +104,7 @@ void UpdateLightningArcs_pal(Moby *object)
                 {
                     float sign = 1.0f;
                     for (j = 1; j < 5; j++) {
-                        FastVecSub(&difference, &g_arc_bases[i].p[j - 1], &g_camera_l00_position);
+                        FastVecSub(&difference, &g_arc_bases[i].p[j - 1], g_camera_l00.pos);
                         math_apply_axis_rotation_to_quat(&random, &random, &difference,
                                      math_random_float_range(DEG(10), DEG(45)) * sign);
                         sign = -sign;

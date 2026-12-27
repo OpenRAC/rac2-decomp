@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
@@ -21,7 +22,7 @@ typedef struct {
     float seg[4][4][4];
 } Beam;
 
-extern char g_camera_l13_position[];
+extern CameraSystem g_camera_l13;
 extern int g_electric_beam_texture __attribute__((sda));
 extern int g_electric_beam_tex_flags_a __attribute__((sda));
 extern int g_electric_beam_tex_flags_b __attribute__((sda));
@@ -53,7 +54,7 @@ void gfx_draw_electric_beam(Moby *moby) {
     euler_to_matrix(world_mtx, (char *)beam + 0x650);
     matrix_from_basis_rows(to_local_mtx, world_mtx);
     qcopy_nc(&world_mtx[12], moby->position);
-    FastVecSub(camera_local, g_camera_l13_position, moby->position);
+    FastVecSub(camera_local, g_camera_l13.pos, moby->position);
     matrix_mul_vec3(camera_local, camera_local, to_local_mtx);
     tex = GetEffectTextureDescriptor(g_electric_beam_texture);
     flags = (long)g_electric_beam_tex_flags_a;
@@ -61,7 +62,7 @@ void gfx_draw_electric_beam(Moby *moby) {
     flags |= (long)g_electric_beam_tex_flags_c << 4;
     flags |= (long)g_electric_beam_tex_flags_d << 6;
     flags |= 0x8000L << 24;
-    quads[0].tex1 = quads[1].tex1 = quads[2].tex1 = 0xFF9000000260L;
+    quads[0].tex1 = quads[1].tex1 = quads[2].tex1 = GS_TEX1_SMOOTH;
     quads[0].tex0 = quads[1].tex0 = quads[2].tex0 = tex;
     quads[0].clamp = quads[1].clamp = quads[2].clamp = GS_CLAMP_REPEAT;
     quads[0].alpha = quads[1].alpha = quads[2].alpha = flags;
@@ -116,7 +117,7 @@ void gfx_draw_electric_beam(Moby *moby) {
                 }
                 quads[0].uv[k][0] = g_electric_beam_uv_table[k][0] + IntToFloat(i - i / 4 * 4) * 0.25f;
             }
-            draw_world_quad(&quads[0], world_mtx, mode);
+            draw_world_quad(quads, world_mtx, mode);
         }
     }
     {
@@ -168,7 +169,7 @@ void gfx_draw_electric_beam(Moby *moby) {
                     }
                     quads[0].uv[k][0] = g_electric_beam_uv_table[k][0] + IntToFloat(n - n / 4 * 4) * 0.25f;
                 }
-                draw_world_quad(&quads[0], world_mtx, mode2);
+                draw_world_quad(quads, world_mtx, mode2);
             }
         }
     }

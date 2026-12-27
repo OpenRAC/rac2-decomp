@@ -9,7 +9,7 @@
 /* object_pull_toward_hero_pal, the PAL copy of object_pull_toward_hero: the same C, where rename anim_start_blended becomes anim_start_blended_pal; scale g_pull_decay_value. */
 
 extern u8 g_pull_anim_index;
-extern u8 *g_hero_l04_moby;
+extern u8 *g_active_orb_l04;
 extern f32 g_pull_step_speed __attribute__((sda));
 extern f32 g_pull_side_speed __attribute__((sda));
 extern f32 g_pull_base_scale __attribute__((sda));
@@ -26,14 +26,14 @@ int object_pull_toward_hero_pal(Moby *moby) {
     int result;
     if (moby->next_seq != g_pull_anim_index)
         anim_start_blended_pal(moby, g_pull_anim_index, 0, 8);
-    if (g_hero_l04_moby) {
-        heading = fast_arc_tan(moby->position[0] - *(float *)(g_hero_l04_moby + 0x10),
-                               moby->position[1] - *(float *)(g_hero_l04_moby + 0x14));
+    if (g_active_orb_l04) {
+        heading = fast_arc_tan(moby->position[0] - *(float *)(g_active_orb_l04 + 0x10),
+                               moby->position[1] - *(float *)(g_active_orb_l04 + 0x14));
         angle = FastAddRotations(moby->rot[2],
             fast_subtract_rotations(heading, moby->rot[2]) * 0.1f);
-        target = g_hero_l04_moby + 0x10;
+        target = g_active_orb_l04 + 0x10;
         moby->rot[2] = angle;
-        FastVecSub((char *)delta, (char *)target, moby->position);
+        FastVecSub(delta, target, moby->position);
         delta[2] -= vars->fall_speed;
         length = FastVecLength(delta);
         if (length != 0.0f) {
@@ -59,7 +59,7 @@ int object_pull_toward_hero_pal(Moby *moby) {
             ratio = 1.0f;
         scale = g_pull_base_scale + (vars->info.aim_height - g_pull_base_scale) * ratio;
         {
-            u8 *hero = g_hero_l04_moby;
+            u8 *hero = g_active_orb_l04;
             vars->fall_speed = scale;
             if (!hero || hero[0x20] == 0x5A || (s8)hero[0x20] < 0)
                 result = 1;

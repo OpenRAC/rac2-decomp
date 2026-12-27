@@ -1,4 +1,7 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
+#include "globals/hero_moby_default.h"
+#include "structs/camera.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "structs/font_window.h"
@@ -34,8 +37,8 @@ extern int GetSelectedShopItemPrice(void);
 /* Layouts measured from the selected-item panel. */
 typedef struct { unsigned int word[4]; } PanelColors;
 extern PanelColors g_menu_panel_colors;
-extern VendorState g_level_vendor_state;
-extern float g_menu_slide_scale __attribute__((sda));
+extern VendorState g_vendor_menu_state_l00;
+extern float g_pal_aspect_scale_l00 __attribute__((sda));
 extern int g_menu_call_state_words[] __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
@@ -54,8 +57,6 @@ typedef struct {
     int key;
     int value;
 } KeyValueEntry;
-
-extern KeyValueEntry g_level_entry_table[];
 
 extern SoundStateParams g_sound_state_params[];
 
@@ -87,19 +88,19 @@ void level_copy_data_blocks_to_objects(char *table)
     }
 }
 
-extern char g_level_data_blocks[];
+extern char g_level_checkpoint_mobys_l00[];
 
 /* Applies the level data blocks from the standard table. */
 void level_apply_data_blocks(void)
 {
-    level_copy_data_blocks_to_objects(g_level_data_blocks);
+    level_copy_data_blocks_to_objects(g_level_checkpoint_mobys_l00);
 }
 
-extern int g_sound_table_count __attribute__((sda));
+extern int g_level_sound_count __attribute__((sda));
 
-extern int g_sound_table __attribute__((sda));
+extern int g_level_sounds_alt __attribute__((sda));
 
-extern int g_sound_index_base __attribute__((sda));
+extern int g_global_sound_count_alt __attribute__((sda));
 
 extern char g_sound_slots[];
 
@@ -113,12 +114,12 @@ int snd_start_in_slot(int index, int flags, int moby)
     int slot;
     char *record;
 
-    if (g_sound_table == 0)
+    if (g_level_sounds_alt == 0)
         return -1;
-    index = index + g_sound_index_base;
-    if (index >= g_sound_table_count)
+    index = index + g_global_sound_count_alt;
+    if (index >= g_level_sound_count)
         return -1;
-    slot = AllocateSoundVoice((char *)(g_sound_table + index * 32), flags, moby, 0, 1024);
+    slot = AllocateSoundVoice((char *)(g_level_sounds_alt + index * 32), flags, moby, 0, 1024);
     if (slot >= 0) {
         record = g_sound_slots + slot * 112;
         *(int *)(record + 0x88) = moby;
@@ -136,12 +137,12 @@ int snd_start_from_table_entry(int index, int flags, int emitter, int volume)
     int slot;
     char *record;
 
-    if (index >= g_sound_table_count)
+    if (index >= g_level_sound_count)
         return -1;
-    if (index == 0xFFFFFFFFU) {
+    if (index == 0xFFFFFFFF) {
         return -1;
     } else {
-        slot = AllocateSoundVoice((char *)(g_sound_table + index * 32), flags, 0, emitter + 0x40, volume);
+        slot = AllocateSoundVoice((char *)(g_level_sounds_alt + index * 32), flags, 0, emitter + 0x40, volume);
         if (slot >= 0) {
             record = g_sound_slots + slot * 112;
             *(int *)(record + 0x8C) = emitter;
@@ -161,14 +162,14 @@ int snd_start_from_weights(int set_index, int pair_index, int variant, int flags
     int slot;
     char *record;
 
-    if (set_index == 0xFFFFFFFFU)
+    if (set_index == 0xFFFFFFFF)
         return -1;
     sum = set_index * 4 + pair_index * 2;
     sum += variant;
-    index = sum + g_sound_index_base;
-    if (index >= g_sound_table_count)
+    index = sum + g_global_sound_count_alt;
+    if (index >= g_level_sound_count)
         return -1;
-    slot = AllocateSoundVoice((char *)(g_sound_table + index * 32), flags, moby, 0, volume);
+    slot = AllocateSoundVoice((char *)(g_level_sounds_alt + index * 32), flags, moby, 0, volume);
     if (slot >= 0) {
         record = g_sound_slots + slot * 112;
         *(int *)(record + 0x88) = moby;
@@ -193,14 +194,6 @@ void resolve_lookup_record(Query *query)
     query->index = i;
     query->value = g_sound_lookup_table[i].value;
 }
-
-/* A box of the level (level_cuboids), or a place with a direction. */
-typedef struct LevelCuboid {
-    Vec4 axis[3]; /* 0x00 half of each side */
-    Vec4 pos; /* 0x30 of its middle */
-    u8 inverse[48]; /* 0x40 from a place in the level to one in the box */
-    Vec4 rot; /* 0x70 */
-} LevelCuboid;
 
 /* Sets the screen effect values and marks which parts changed so they get updated. */
 /* rac1-decomp src/overlays/shared/requested_state_changes.c: set_reverb() */
@@ -230,14 +223,14 @@ void mem_store_int_if_not_null(int value, long address) {
 }
 
 typedef void (*DrawCallback)(void *);
-extern int g_game_l00_mode __attribute__((sda));
-extern char *g_launch_moby_list[];
-extern short g_pickup_key_ids[2] MACRO_ADDR;
+extern int g_current_game_mode_l00 __attribute__((sda));
+extern char *g_equipment_pieces_l00[];
+extern short g_robot_part_ids_c_l00[2] MACRO_ADDR;
 extern unsigned int g_equipment_bits __attribute__((sda));
-extern Vec4 g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 extern char g_hero_position[];
 
-extern char g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 extern int g_pickup_request_pending __attribute__((sda));
 extern void UpdateEquipmentPieces(void *);
 /* gfx_add_draw_callback_third in level 0; its address differs in levels 8, 9, 19 and 30. */
@@ -266,13 +259,13 @@ void pickup_update_interactive(Moby *object) {
     char *spawn;
     unsigned int shade;
     int available;
-    if (!g_game_l00_mode) UpdateEquipmentPieces(object);
+    if (!g_current_game_mode_l00) UpdateEquipmentPieces(object);
     if ((unsigned char)object->in_view) {
         ((unsigned char *)private)[0xE] = (unsigned char)((unsigned char *)private)[0xE] + 2;
-        key = g_pickup_key_ids[(g_equipment_bits >> 4) & 1];
-        for (index = 0; g_launch_moby_list[index]; index++) {
-            slot = g_launch_moby_list + index;
-            if (((Moby *)g_launch_moby_list[index])->oclass == key) {
+        key = g_robot_part_ids_c_l00[(g_equipment_bits >> 4) & 1];
+        for (index = 0; g_equipment_pieces_l00[index]; index++) {
+            slot = g_equipment_pieces_l00 + index;
+            if (((Moby *)g_equipment_pieces_l00[index])->oclass == key) {
                 shade = (int)(FastCos(IntToFloat((unsigned char)((unsigned char *)private)[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
                 *(unsigned int *)(*slot + 0x78) = shade | (shade << 8) | (shade << 16);
                 *(unsigned short *)(*slot + 0x34) |= 0x10;
@@ -280,7 +273,7 @@ void pickup_update_interactive(Moby *object) {
             }
         }
         ref_L00_003603C0_00(render_environment_mapped_object, object);
-        if (vec_distance_xy(object->position, &g_camera_l00_position) < 32.0f)
+        if (vec_distance_xy(object->position, g_camera_l00.pos) < 32.0f)
             gfx_add_draw_callback_first(gfx_draw_ground_shadow, object);
     }
     if (private->unk_0C != 0) {
@@ -307,7 +300,7 @@ void pickup_update_interactive(Moby *object) {
             FastVecAdd(&position, &position, object->position);
             position.f[2] = coll_probe_ground_height_below(&position, 0, 0.5f);
             angles.f[2] = FastAddRotations(angles.f[2], object->rot[2]);
-            spawn = g_hero_moby_default + 0x70;
+            spawn = (char *)((u8 *)&g_hero_moby_default + 0x70);
             qcopy(spawn, &position);
             qcopy(spawn + 0x10, &angles);
             level_release_matching_resource(2);
@@ -321,7 +314,7 @@ extern int load_start_disc_read(int value, char *target);
 
 extern s16 snd_pump_music_and_disc_read(int value);
 
-extern int g_tutorial_probe_context[];
+extern ScenePlaybackState g_scene_playback_state_l00;
 
 extern DiscTable g_disc_table;
 
@@ -331,11 +324,11 @@ extern DiscTable g_disc_table;
 int cutscene_start_next_chunk(int index)
 {
     int next_index = index + 1;
-    int *sequence = g_tutorial_probe_context;
+    ScenePlaybackState *sequence = &g_scene_playback_state_l00;
     DiscTable *base = &g_disc_table;
     int *table = base->scenes[0].chunks;
-    int row_offset = sequence[12] * 332;
-    int hold = sequence[28];
+    int row_offset = sequence->selected * 332;
+    int hold = sequence->destination;
     int next_offset = next_index * 4;
     int current = *(int *)((char *)table + (row_offset + index * 4));
     int following = *(int *)((char *)table + (next_offset + row_offset));
@@ -357,12 +350,12 @@ void state_set_flag_one(void) {
 
 #define NOT_SDA __attribute__((section(".data")))
 
-extern void *r1_D_0012F86C_00367720 NOT_SDA;
+extern void *level_libc_state_b NOT_SDA;
 
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
 /* Returns a stored pointer value as a number. */
 void *state_get_stored_pointer_value(void) {
-    return (int)r1_D_0012F86C_00367720;
+    return (int)level_libc_state_b;
 }
 
 /* Original assembly: $at as a working register (lw $at,off($a0)) and lui $ra in the return delay slot. */
@@ -475,32 +468,32 @@ void menu_call_update(void) {
 void DrawSelectedItemInfoPanel(void) {
     PanelColors colors;
     char text[256];
-    char *model = (char *)&g_level_vendor_state;
-    int index = *(int *)(model + 0x80);
+    VendorState *model = &g_vendor_menu_state_l00;
+    int index = model->selected;
     colors = g_menu_panel_colors;
     g_menu_call_state_words[1] = 0;
-    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, (int)(g_menu_slide_scale * 51.0f + 0.5f),
-                  192, (int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
-    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_menu_slide_scale * 51.0f + 0.5f),
-                  -192, (int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
-    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, (int)(g_menu_slide_scale * 243.0f + 0.5f),
-                  192, -(int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
-    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_menu_slide_scale * 243.0f + 0.5f),
-                  -192, -(int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
-    text_draw_right_aligned_medium(270, (int)(g_menu_slide_scale * 218.0f + 0.5f), 0x80F0F0F0ULL,
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, (int)(g_pal_aspect_scale_l00 * 51.0f + 0.5f),
+                  192, (int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_pal_aspect_scale_l00 * 51.0f + 0.5f),
+                  -192, (int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, (int)(g_pal_aspect_scale_l00 * 243.0f + 0.5f),
+                  192, -(int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_pal_aspect_scale_l00 * 243.0f + 0.5f),
+                  -192, -(int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    text_draw_right_aligned_medium(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL,
                   (unsigned char *)GetLocalizedString(0x318C), -1);
-    text_format_number_with_separators(text, g_level_vendor_state.rows.ship_parts[index].price);
-    text_draw_medium(270, (int)(g_menu_slide_scale * 218.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
-    text_draw_centered_medium(g_screen_width >> 1, (int)(g_menu_slide_scale * 277.0f + 0.5f), 0x80F0F0F0ULL,
-                  g_level_vendor_state.rows.ship_parts[index].name, -1);
+    text_format_number_with_separators(text, g_vendor_menu_state_l00.rows.ship_parts[index].price);
+    text_draw_medium(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL, text, -1);
+    text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale_l00 * 277.0f + 0.5f), 0x80F0F0F0ULL,
+                  g_vendor_menu_state_l00.rows.ship_parts[index].name, -1);
     colors.word[3] = 0x60F0F0B0;
     colors.word[2] = 0x60F0F0B0;
     colors.word[1] = 0x60F0F0B0;
     colors.word[0] = 0x60F0F0B0;
     text_format_number_with_separators(text, g_bolt_count);
-    text_draw_right_aligned_small(444, 17, 0x80FFFFFFULL, (unsigned char *)text, -1);
-    hud_draw_sprite_gradient(GetIconFrame(0xEAA2, 3), 458, (int)(g_menu_slide_scale * 15.0f + 0.5f),
-                  32, (int)(g_menu_slide_scale * 32.0f + 0.5f), colors.word);
+    text_draw_right_aligned_small(444, 17, 0x80FFFFFFULL, text, -1);
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA2, 3), 458, (int)(g_pal_aspect_scale_l00 * 15.0f + 0.5f),
+                  32, (int)(g_pal_aspect_scale_l00 * 32.0f + 0.5f), colors.word);
 }
 
 /* Draws the selected purchase prompt, quantity, total price and bolt icon. */
@@ -509,50 +502,50 @@ void DrawVendorPurchasePanel(void) {
     /* This 24-byte workspace becomes the four-color array after drawing text. */
     union { FontWindow layout; unsigned int colors[4]; } seed;
     char text[256];
-    VendorState *model = (VendorState *)&g_level_vendor_state;
+    VendorState *model = &g_vendor_menu_state_l00;
     int index;
     int message;
     unsigned short unit_price;
     if (model->buy_step == 0) return;
     memset(&seed.layout, 0, 24);
     seed.layout.top = 120;
-    seed.layout.bottom = (short)(g_menu_slide_scale * 200.0f + 0.5f);
+    seed.layout.bottom = (short)(g_pal_aspect_scale_l00 * 200.0f + 0.5f);
     seed.layout.left = 160;
     seed.layout.right = 352;
     seed.layout.x = 256;
-    seed.layout.y = (short)(g_menu_slide_scale * 160.0f + 0.5f);
+    seed.layout.y = (short)(g_pal_aspect_scale_l00 * 160.0f + 0.5f);
     seed.layout.text_width = 184;
-    seed.layout.text_height = (short)(g_menu_slide_scale * 72.0f + 0.5f);
+    seed.layout.text_height = (short)(g_pal_aspect_scale_l00 * 72.0f + 0.5f);
     seed.layout.line_height = 16;
     seed.layout.flags = 3;
     copy = seed.layout;
     index = model->selected;
     if (model->rows.items[index].is_ammo == 1) {
         int selected_id = model->rows.items[index].item;
-        unit_price = g_weapon_l00_table[g_item_slot_to_record[selected_id]].round_price;
+        unit_price = g_weapon_table_l00[g_item_slot_to_record[selected_id]].round_price;
         if ((int)unit_price <= g_player_bolts) {
             copy.flags = 1;
-            copy.y = (short)((float)(copy.top + 12) * g_menu_slide_scale + 0.5f);
+            copy.y = (short)((float)(copy.top + 12) * g_pal_aspect_scale_l00 + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x1127), -1);
             sprintf(text, g_str_menu_value_format, g_menu_call_number);
-            copy.y = (short)((float)(copy.top + 40) * g_menu_slide_scale + 0.5f);
-            text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)text, -1);
+            copy.y = (short)((float)(copy.top + 40) * g_pal_aspect_scale_l00 + 0.5f);
+            text_draw_window_medium(&copy, 0x80F0F0F0ULL, text, -1);
             sprintf(text, g_str_number_plain_format, (unsigned int)g_menu_call_number *
-                g_weapon_l00_table[g_item_slot_to_record[model->rows.items[model->selected].item]].round_price);
-            text_draw_right_aligned_medium(256, (int)(g_menu_slide_scale * 180.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
+                g_weapon_table_l00[g_item_slot_to_record[model->rows.items[model->selected].item]].round_price);
+            text_draw_right_aligned_medium(256, (int)(g_pal_aspect_scale_l00 * 180.0f + 0.5f), 0x80F0F0F0ULL, text, -1);
             seed.colors[0] = 0x60F0F0B0;
             seed.colors[1] = 0x60F0F0B0;
             seed.colors[2] = 0x60F0F0B0;
             seed.colors[3] = 0x60F0F0B0;
-            hud_draw_sprite_gradient(GetIconFrame(0x7567, 0), 260, (int)(g_menu_slide_scale * 180.0f + 0.5f),
-                          16, (int)(g_menu_slide_scale * 16.0f + 0.5f), seed.colors);
+            hud_draw_sprite_gradient(GetIconFrame(0x7567, 0), 260, (int)(g_pal_aspect_scale_l00 * 180.0f + 0.5f),
+                          16, (int)(g_pal_aspect_scale_l00 * 16.0f + 0.5f), seed.colors);
             return;
         }
         message = 0x1128;
     } else {
         if (g_player_bolts >= GetSelectedShopItemPrice()) {
             copy.flags = 1;
-            copy.y = (short)((float)(copy.top + 6) * g_menu_slide_scale + 0.5f);
+            copy.y = (short)((float)(copy.top + 6) * g_pal_aspect_scale_l00 + 0.5f);
             message = 0x1129;
         } else goto no_money;
     }
@@ -569,13 +562,13 @@ extern void *memset(void *, int, unsigned int);
 void DrawPurchaseAffordabilityPrompt(void) {
     FontWindow copy;
     FontWindow layout;
-    VendorState *model = (VendorState *)&g_level_vendor_state;
+    VendorState *model = &g_vendor_menu_state_l00;
     int top;
     float scale;
     if (model->buy_step == 0) return;
     memset(&layout, 0, sizeof(layout));
     top = 314;
-    scale = g_menu_slide_scale;
+    scale = g_pal_aspect_scale_l00;
     layout.top = (short)(scale * 120.0f + 0.5f);
     layout.bottom = (short)(scale * top + 0.5f);
     layout.left = top;

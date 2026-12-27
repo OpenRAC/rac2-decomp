@@ -9,9 +9,9 @@
 #include "pvars/yeedil_boss.h"
 #include "structs/vector.h"
 
-extern u16 *g_group_l20_id_lists[];
-extern char *g_group_l20_member_table;
-extern int g_group_count __attribute__((sda));
+extern u16 *g_moby_group_lists_l20[];
+extern Moby *g_moby_pool_start_l20;
+extern int g_moby_group_count_l20 __attribute__((sda));
 extern char *glow_effect_create(char *, char *, int, int);
 
 /* Takes the first usable object of the enemy group, moves it to the given place and starts it with a small effect. Returns that object. */
@@ -21,13 +21,13 @@ char *yeedil_boss_place_group_member(Moby *moby, VecQuad *position) {
     Moby *found = 0;
     Vec4 buf;
 
-    for (rec = g_group_l20_id_lists[state->wave_group];
-         (state->wave_group & 0xFF) != 0xFF && state->wave_group <= g_group_count && rec != 0 &&
-         ((rec != 0 && (s16)rec[-1] >= 0) || rec == g_group_l20_id_lists[state->wave_group]);
+    for (rec = g_moby_group_lists_l20[state->wave_group];
+         (state->wave_group & 0xFF) != 0xFF && state->wave_group <= g_moby_group_count_l20 && rec != 0 &&
+         ((rec != 0 && (s16)rec[-1] >= 0) || rec == g_moby_group_lists_l20[state->wave_group]);
          rec++) {
-        char *e = g_group_l20_member_table + ((*rec & 0x7FFF) << 8);
+        Moby *e = &g_moby_pool_start_l20[*rec & 0x7FFF];
 
-        if (e != 0 && moby_is_state_six(e) != 0)
+        if ((char *)e != 0 && moby_is_state_six(e) != 0)
             found = e;
         break;
     }
@@ -42,7 +42,7 @@ char *yeedil_boss_place_group_member(Moby *moby, VecQuad *position) {
         *(int *)(found_vars + 0xAC) |= 8;
         qcopy(&buf, p);
         buf.f[2] -= 0.5f;
-        glow_effect_create(found, (char *)&buf, 0x168, 0);
+        glow_effect_create(found, &buf, 0x168, 0);
     }
     return found;
 }

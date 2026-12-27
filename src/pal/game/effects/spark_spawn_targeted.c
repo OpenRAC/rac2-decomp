@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -14,8 +15,6 @@
 #include "structs/moby_blocks.h"
 
 extern int g_spark_slot_pool MACRO_ADDR;
-extern char g_default_effect_vector[16] MACRO_ADDR;
-extern u8 *g_moby_pool_start MACRO_ADDR;
 
 /* Starts a new spark on a free slot, flying toward the target with random spin and speed. */
 void spark_spawn_targeted_pal(Moby *self, Moby *target, int count)
@@ -114,7 +113,7 @@ void spark_update_targeted_pal(Moby *owner)
     } packet;
     ThrownShotVars *data = owner->pvars;
     Slot *slot;
-    char *other;
+    TargetInfo *other;
     float ratio;
     float damage;
     float boost = 100.0f;
@@ -150,7 +149,7 @@ void spark_update_targeted_pal(Moby *owner)
             other = moby_get_target_info(slot->target);
             if (other) {
                 gravity_get_dir_at_object(slot->target, offset, 1);
-                FastVecScale(offset, offset, *(float *)(other + 0x10));
+                FastVecScale(offset, offset, other->aim_height);
                 FastVecAdd(slot->pos, offset, slot->target + 0x10);
             } else {
                 qcopy(slot->pos, slot->target + 0x10);

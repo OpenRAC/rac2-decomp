@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -12,13 +13,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern char g_collision_l08_hit_point[], g_str_effect_name[] MACRO_ADDR;
-extern Moby *g_moby_array __attribute__((sda));
+extern CollisionHit g_collision_hit_l08;
+extern Vec4 g_zero_vector_l08 MACRO_ADDR;
+extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern float g_vehicle_bounce_scale_b __attribute__((sda)), g_vehicle_bounce_scale_a __attribute__((sda));
 extern float g_vehicle_collision_probe_z __attribute__((sda));
 extern float g_vehicle_collision_velocity_scale __attribute__((sda)), g_vehicle_fall_speed __attribute__((sda));
 extern float g_vehicle_saved_x MACRO_ADDR, g_vehicle_saved_y MACRO_ADDR;
-extern float g_vehicle_collision_x MACRO_ADDR, g_vehicle_collision_y MACRO_ADDR;
+extern float g_weapon_anim_blend_a_end_l08 MACRO_ADDR, g_weapon_anim_blend_b_end_l08 MACRO_ADDR;
 extern int g_current_map_index;
 extern int coll_test_point(void *,int,float,void *);
 extern int CollLine(void *,void *,int,void *,void *);
@@ -28,7 +30,7 @@ extern int hero_l08_set_move_state_pal(int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void moby_place_at_stored_transform(void *),set_hero_animation_pal(int,int,float);
 
-/* Resolve the movement probes and update the g_collision_l08_hit_point response. */
+/* Resolve the movement probes and update the g_coll_hit_position_l08 response. */
 int vehicle_handle_collision_pal(Moby *object, void *previous)
 {
     Vec4 temporary, point;
@@ -55,36 +57,36 @@ int vehicle_handle_collision_pal(Moby *object, void *previous)
         }
         if (hit) {
             whole=fast_vec_dist(&point,&temporary);
-            part=fast_vec_dist(&point,g_collision_l08_hit_point);
-            FastVecSub(g_collision_l08_hit_point+0x10,&point,&temporary);
-            vec_scale_to_length(g_collision_l08_hit_point+0x10,g_collision_l08_hit_point+0x10,whole-part);
-            FastVecAdd(g_collision_l08_hit_point+0x10,g_collision_l08_hit_point+0x10,&point);
+            part=fast_vec_dist(&point,(char *)g_collision_hit_l08.point.i);
+            FastVecSub((char *)g_collision_hit_l08.pushed.i,&point,&temporary);
+            vec_scale_to_length((char *)g_collision_hit_l08.pushed.i,(char *)g_collision_hit_l08.pushed.i,whole-part);
+            FastVecAdd((char *)g_collision_hit_l08.pushed.i,(char *)g_collision_hit_l08.pushed.i,&point);
         }
     }
     if (hit) {
-        SpawnExplosionEffects_pal(object,g_str_effect_name,g_collision_l08_hit_point,0.0f,0.0f,3,3,3,0.0f,0.0f,9.0f,0.8f,-1,0.0f,0,3,-1,7,0x810001);
+        SpawnExplosionEffects_pal(object,&g_zero_vector_l08,(char *)g_collision_hit_l08.point.i,0.0f,0.0f,3,3,3,0.0f,0.0f,9.0f,0.8f,-1,0.0f,0,3,-1,7,0x810001);
         if (!state->hit_delay) {
             snd_play_from_class_bank(4,0,object,0x988);
             state->hit_delay=12;
         }
         FastVecSub(&point,state,&point);
-        FastVecAdd(g_collision_l08_hit_point+0x10,g_collision_l08_hit_point+0x10,&point);
+        FastVecAdd((char *)g_collision_hit_l08.pushed.i,(char *)g_collision_hit_l08.pushed.i,&point);
         if (g_current_map_index!=LEVEL_DOBBO && (result=GetCollHitMaterial())==1) {
-            g_vehicle_collision_x=g_vehicle_saved_x;
-            g_vehicle_collision_y=g_vehicle_saved_y;
+            g_weapon_anim_blend_a_end_l08=g_vehicle_saved_x;
+            g_weapon_anim_blend_b_end_l08=g_vehicle_saved_y;
             state->boost_frames=0;
             hero_l08_set_move_state_pal(HERO_STATE_IDLE,1);
             if (object->next_seq) anim_start_blended_pal(object,0,0,10);
             index=state->checkpoint_index;
             if (index>0) {
-                qcopy(state,g_moby_array[index].position);
+                qcopy(state,g_moby_pool_start_l08[index].position);
                 moby_place_at_stored_transform(object);
             }
             moby_set_state(object,1,-1);
             g_hero.health.hp=result;
         } else {
-            qcopy(state,g_collision_l08_hit_point+0x10);
-            reflect_vector(state->bounce_velocity,state->bounce_velocity,g_collision_l08_hit_point+0x20);
+            qcopy(state,(char *)g_collision_hit_l08.pushed.i);
+            reflect_vector(state->bounce_velocity,state->bounce_velocity,(char *)g_collision_hit_l08.normal.i);
             FastVecScale(state->bounce_velocity,state->bounce_velocity,g_vehicle_collision_velocity_scale);
             drop=g_vehicle_fall_speed*PAL_ACCEL(PER_SEC_SQ(1));
             state->bounce_velocity[2]-=drop;

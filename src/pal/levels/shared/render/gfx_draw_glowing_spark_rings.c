@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -25,8 +26,8 @@ extern int g_spark_ring_color_b __attribute__((sda));
 extern int g_spark_fade_param __attribute__((sda));
 extern int g_spark_ring_particle_param __attribute__((sda));
 /* The frame counter: absolute loads, $gp in a delay slot. */
-extern int g_frame_l08_counter MACRO_ADDR;
-extern char g_hero_position_vec[];
+extern int g_level_frame_count_l08 MACRO_ADDR;
+extern CameraSystem g_camera_l08;
 
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
@@ -58,14 +59,14 @@ void gfx_draw_glowing_spark_rings_pal(Moby *obj)
             part_spawn_hero_relative(&joint, &velocity, g_spark_hero_type_b, b, math_random_int_below(255), 0, g_spark_hero_scale_b);
         }
     }
-    FastVecSub(&ring, g_hero_position_vec, &joint);
+    FastVecSub(&ring, g_camera_l08.pos, &joint);
     vec_scale_to_length(&ring, &ring, -0.3f);
     vec_scale_to_length(&ring_step, &ring, 0.1f);
     FastVecAdd(&ring, &ring, &joint);
     for (k = 0; k < 4; k++) {
-        t = IntToFloat(0xD4 - PAL_FRAMES((g_frame_l08_counter + k * spacing) & 0xFF));
+        t = IntToFloat(0xD4 - PAL_FRAMES((g_level_frame_count_l08 + k * spacing) & 0xFF));
         color = FastTweenColor(g_spark_ring_color_a, g_spark_ring_color_b, math_fabs(0.5f - t * 0.004716981f));
-        b = g_frame_l08_counter & 0xFF;
+        b = g_level_frame_count_l08 & 0xFF;
         if (k & 2)
             b = b * 2;
         if (k & 1)

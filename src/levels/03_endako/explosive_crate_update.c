@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,10 +20,9 @@ extern CheckpointState g_level_l03_checkpoint;
 
 extern s32 g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];
-extern LinkedEffectEntry *g_linked_effect_records MACRO_ADDR;
-extern s32 g_frame_l03_counter MACRO_ADDR;
-extern char g_camera_pose_buffer[];
-extern CameraSystem g_camera_l03_state;
+extern LinkedEffectEntry *g_cuboids_l03 MACRO_ADDR;
+extern s32 g_level_frame_count_l03 MACRO_ADDR;
+extern CameraSystem g_camera_l03;
 extern void moby_init_effect_track(char *);
 extern int coll_sweep_from_object(char *, char *, f32, s32, f32, f32, s32, s32, s32);
 
@@ -50,13 +50,13 @@ void explosive_crate_update(Moby *moby)
         u16 id;
         vars->drawFlags=actor->glow_color;
         vars->ground=actor->position[2];
-        qcopy((char *)&vars->home,(char *)actor->position);
+        qcopy((char *)&vars->home,actor->position);
         vars->flags|=1;
-        if (actor->oclass==0xB85 /* moby class 2949 */) {
+        if (actor->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_3) {
             id=(u16)actor->uid;
             if (g_level_l03_checkpoint.mobys.gone[(s16)id] ||
                 ((g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)] >> ((id&1)?4:0))&7)) {
-                qcopy((char *)actor->position,g_linked_effect_records[vars->index].position);
+                qcopy(actor->position,g_cuboids_l03[vars->index].position);
             }
         }
         moby_set_state(moby,1,-1);
@@ -64,11 +64,11 @@ void explosive_crate_update(Moby *moby)
     }
     case 1: {
         u16 id;
-        if (!(g_frame_l03_counter&7)) {
-            if (coll_probe_ground_height_below((char *)actor->position,0,0.5f)+0.05f<=actor->position[2])
+        if (!(g_level_frame_count_l03&7)) {
+            if (coll_probe_ground_height_below(actor->position,0,0.5f)+0.05f<=actor->position[2])
                 moby_set_state(moby,3,-1);
         }
-        if (actor->oclass==0xCFC /* moby class 3324 */) {
+        if (actor->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_4) {
             Impact *hit_moby=moby_get_hit(moby,0x10001,0);
             if (hit_moby) {
                 moby_set_state(moby,4,-1);
@@ -81,8 +81,8 @@ void explosive_crate_update(Moby *moby)
                 moby_set_state(moby,4,-1);
         } else if (vars->pending && g_hero.state.current!=HERO_STATE_RIDE) {
             vars->pending=0;
-            if (IsPointInCuboid((char *)actor->position,vars->index)) {
-                qcopy((char *)actor->position,g_linked_effect_records[vars->index].position);
+            if (IsPointInCuboid(actor->position,vars->index)) {
+                qcopy(actor->position,g_cuboids_l03[vars->index].position);
                 id=(u16)actor->uid;
                 if (id&1) {
                     u8 *packed_byte=&g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
@@ -91,7 +91,7 @@ void explosive_crate_update(Moby *moby)
                     u8 *packed_byte=&g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
                     if ((*packed_byte&7)!=7) *packed_byte+=1;
                 }
-            } else path_push_point_away(vars->effect,(char *)actor->position,(char *)actor->position,2.5f);
+            } else path_push_point_away(vars->effect,actor->position,actor->position,2.5f);
         }
         break;
     }
@@ -108,16 +108,16 @@ void explosive_crate_update(Moby *moby)
         }
         vars->displacement[2]-=offset;
         moby_transform_joint_to_world(vars->node,2,temp_pos);
-        FastVecAdd((char *)actor->position,temp_pos,(char *)&vars->displacement);
+        FastVecAdd(actor->position,temp_pos,(char *)&vars->displacement);
         break;
     }
     case 3: {
         vars->velocity[2]-=PER_SEC_SQ(30);
-        FastVecAdd((char *)actor->position,(char *)actor->position,(char *)&vars->velocity);
-        path_push_point_away(vars->effect,(char *)actor->position,(char *)actor->position,1.25f);
-        vars->ground=coll_probe_ground_height_below((char *)actor->position,0,0.5f);
+        FastVecAdd(actor->position,actor->position,(char *)&vars->velocity);
+        path_push_point_away(vars->effect,actor->position,actor->position,1.25f);
+        vars->ground=coll_probe_ground_height_below(actor->position,0,0.5f);
         if (actor->position[2]<=vars->ground) {
-            if (actor->oclass==0xCFC /* moby class 3324 */) {
+            if (actor->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_4) {
                 if (GetCollHitMaterial()==1) moby_set_state(moby,5,-1);
                 else moby_set_state(moby,4,-1);
             } else moby_set_state(moby,1,-1);
@@ -143,7 +143,7 @@ void explosive_crate_update(Moby *moby)
         qcopy(temp_pos,position);
         *(f32 *)(temp_pos+8)+=1.0f;
         snd_play_from_class_bank(1,0,moby,0xCFC);
-        FastVecSub(direction,g_camera_pose_buffer,temp_pos);
+        FastVecSub(direction,(char *)g_camera_l03.pos,temp_pos);
         vec_scale_to_length(direction,direction,1.0f);
         *(VecQuad *)(hit)=0;
         *(f32 *)(hit+8)=1.0f;
@@ -158,8 +158,8 @@ void explosive_crate_update(Moby *moby)
     case 6:
         if (flag_set_first_pending(moby)) vars->respawnDelay=60;
         if (FastDecTimer((char *)&vars->respawnDelay)) {
-            qcopy((char *)actor->position,(char *)&vars->home);
-            qcopy(temp_pos,(char *)actor->position);
+            qcopy(actor->position,(char *)&vars->home);
+            qcopy(temp_pos,actor->position);
             *(f32 *)(temp_pos+8)+=1.3f;
             if (!coll_test_point(temp_pos,0,moby,1.2f) &&
                 (*(f32 *)(temp_pos+8)+=1.0f,!coll_test_point(temp_pos,0,moby,1.2f))) {
@@ -167,17 +167,17 @@ void explosive_crate_update(Moby *moby)
                 actor->glow_color=vars->drawFlags;
                 actor->flags=(actor->flags&~0x41)|0x1000;
                 actor->collision=moby->pclass->collision;
-                moby_fuse_linked_objects(moby,(char *)&vars->home,(char *)actor->rot,0,0);
+                moby_fuse_linked_objects(moby,(char *)&vars->home,actor->rot,0,0);
                 actor->hit_slot=255;
             } else vars->respawnDelay=30;
         }
         break;
     }
     if (fast_dec_word_timer((char *)&vars->effectTimer)==2) {
-        g_camera_l03_state.shake[2].amplitude=0.1f;
-        g_camera_l03_state.shake[2].frames=60;
-        g_camera_l03_state.shake[0].amplitude=0.1f;
-        g_camera_l03_state.shake[0].frames=30;
-        g_camera_l03_state.shake[0].frames_max=0;
+        g_camera_l03.shake[2].amplitude=0.1f;
+        g_camera_l03.shake[2].frames=60;
+        g_camera_l03.shake[0].amplitude=0.1f;
+        g_camera_l03.shake[0].frames=30;
+        g_camera_l03.shake[0].frames_max=0;
     }
 }

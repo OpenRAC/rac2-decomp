@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,7 +18,7 @@
 #include "globals/path_entry_data.h"
 #include "structs/camera.h"
 
-extern PathEntryData *g_path_l11_table[];
+extern LevelPath *g_paths_l11[];
 
 /* Consumes one positive counter selected by the measured class identifier. */
 typedef struct {
@@ -29,7 +32,7 @@ extern u8 g_moby_l11_script_data_2[];
 /* Counts one more frame for the arena and starts its timer. */
 void arena_end_frame(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
-    u16 *counter = (u16 *)&obj->state_time;
+    u16 *counter = &obj->state_time;
     if (*counter <= 0xFFFE) {
         *counter = *counter + 1;
     }
@@ -44,7 +47,7 @@ void arena_end_frame(Moby *obj) {
 void arena_reset_state(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
     s32 i;
-    s32 *word_ptr = (s32 *)state->kill_counts;
+    s32 *word_ptr = state->kill_counts;
     state->challenge = -1;
     state->selected_challenge = 0;
     state->wave = -1;
@@ -60,9 +63,9 @@ void arena_reset_state(Moby *obj) {
 }
 
 /* Finds the class entry the identifier names and hands it to that class's handler. */
-extern u8 *g_group_id_lists[];
+extern u8 *g_moby_group_lists_l11[];
 
-extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
+extern Moby *g_moby_pool_start_l11 __attribute__((section(".sdata")));
 
 extern void joba_rail_reset(u8 *);
 
@@ -79,14 +82,14 @@ u8 *arena_activate_boss_of_class(Moby *obj, s32 id) {
     if (index == 0xFF) {
         return 0;
     }
-    list = g_group_id_lists[index];
+    list = g_moby_group_lists_l11[index];
     if (list == 0) {
         return 0;
     }
     cursor = (u16 *)list;
     do {
         u16 value = *cursor & 0x7FFF;
-        record = g_moby_l11_table + (value << 8);
+        record = &g_moby_pool_start_l11[value];
 
         if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED &&
             record->oclass == id && record->state == 1) {
@@ -114,8 +117,8 @@ typedef struct {
     u8 pad0[0xC0];
     int group;
 } GroupVars;
-extern char *g_moby_group_entries __attribute__((sda));
-extern unsigned short *g_fighter_target_lists[];
+extern Moby *g_moby_pool_start_alt3 __attribute__((sda));
+extern unsigned short *g_moby_group_lists_alt2[];
 extern void enemy_init_state(void *, int, int);
 
 /* Sends the first free fighter of one kind toward a target point. */
@@ -127,17 +130,17 @@ int arena_launch_fighter_toward_target(Moby *object, float *target)
     int group;
     float dx;
 
-    group = ((GroupVars *)((u8 *)object->pvars))->group;
+    group = ((GroupVars *)(object->pvars))->group;
     if (group == 0xFF)
         return 0;
-    list = g_fighter_target_lists[group];
+    list = g_moby_group_lists_alt2[group];
     if (list == 0)
         return 0;
     cursor = list;
     do {
-        member = (Moby *)(g_moby_group_entries + (*cursor & 0x7FFF) * 0x100);
+        member = &g_moby_pool_start_alt3[*cursor & 0x7FFF];
         if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED &&
-            member->oclass == 0xD37 /* moby class 3383 */ && member->state == 1) {
+            member->oclass == MOBY_CLASS_FLYING_ENEMY_2 && member->state == 1) {
             member->parent = object;
             qcopy(member->position, target);
             member->rot[0] = 0.0f;
@@ -184,11 +187,11 @@ s32 arena_add_fighter_to_squad(Moby *obj, Moby *other)
             state->count_2 += 1;
             (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
-        case 0xDF4 /* moby class 3572 */:
+        case MOBY_CLASS_FLAMETHROWER_ROBOT:
             state->count_3 += 1;
             (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
-        case 0xDF7 /* moby class 3575 */:
+        case MOBY_CLASS_DRONE:
             state->count_4 += 1;
             (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
@@ -198,7 +201,7 @@ s32 arena_add_fighter_to_squad(Moby *obj, Moby *other)
             state->count_5 += 1;
             (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
-        case 0xD37 /* moby class 3383 */:
+        case MOBY_CLASS_FLYING_ENEMY_2:
             state->count_6 += 1;
             (*(f32 *)(other->pvars + 0x20)) = 1.0f;
             break;
@@ -258,9 +261,9 @@ void arena_clear_squad_slots_when_done(Moby *obj) {
 }
 
 /* hands every entry of the class list to its measured handler */
-extern u8 *g_group_id_lists[];
+extern u8 *g_moby_group_lists_l11[];
 
-extern u8 *g_moby_l11_table;
+extern Moby *g_moby_pool_start_l11;
 
 extern void security_robot_deactivate(u8 *);
 
@@ -295,7 +298,7 @@ void arena_run_member_handlers(Moby *obj)
 
     if (index == 0xFF)
         return;
-    list = g_group_id_lists[index];
+    list = g_moby_group_lists_l11[index];
     if (list == 0)
         return;
     cursor = (u16 *)list;
@@ -335,28 +338,28 @@ void arena_run_member_handlers(Moby *obj)
 
 /* arena_mark_nearest_fighters_to_attack lives below, after the id-list macros it uses. */
 
-extern CameraSystem g_camera_l11_state;
+extern CameraSystem g_camera_l11;
 
 /* Remembers which boss is in charge of the arena music and its health bar. */
 void arena_set_boss_owner(Moby *object, s32 value) {
     JobaArenaVars *state = object->pvars;
-    if (g_camera_l11_state.follow.look_moby == (s32)state->watched_enemy) {
-        g_camera_l11_state.follow.look_moby = 0;
+    if (g_camera_l11.follow.look_moby == (s32)state->watched_enemy) {
+        g_camera_l11.follow.look_moby = 0;
     }
-    if (value != 0 && g_camera_l11_state.follow.look_moby == 0) {
-        g_camera_l11_state.follow.look_moby = value;
-        g_camera_l11_state.follow.look_frames = 0;
+    if (value != 0 && g_camera_l11.follow.look_moby == 0) {
+        g_camera_l11.follow.look_moby = value;
+        g_camera_l11.follow.look_frames = 0;
     }
     *(s32 *)&state->watched_enemy = value;
 }
 
 /* returns the 128-byte entry selected by the state index, at its 0x30-byte payload */
-extern u8 *g_arena_camera_table __attribute__((sda));
+extern Cuboid *g_cuboids_l11 __attribute__((sda));
 
 /* Returns the position of the arena's center point. */
 u8 *arena_get_center_point(Moby *object) {
     JobaArenaVars *state = object->pvars;
-    return g_arena_camera_table + (state->center_cuboid << 7) + 0x30;
+    return g_cuboids_l11[state->center_cuboid].position;
 }
 
 /* returns zero for a missing state polygon index or dispatches its point query to the integrated crossing-parity helper */
@@ -364,13 +367,13 @@ u8 *arena_get_center_point(Moby *object) {
 s32 arena_is_point_in_polygon(Moby *object, f32 *point) {
     JobaArenaVars *state = object->pvars;
     s32 index = state->current_door;
-    PathEntryData *header;
+    LevelPath *header;
     s32 result;
     if (index == -1) {
         result = 0;
     } else {
-        header = g_path_l11_table[index];
-        result = point_in_path_xy(point, (f32 *)(header + 1), header->count);
+        header = g_paths_l11[index];
+        result = point_in_path_xy(point, header->points, header->count);
     }
     return result;
 }
@@ -423,17 +426,17 @@ void arena_add_waiting_fighter(Moby *object, s32 class_id) {
     }
 }
 
-/* Each group word of the object's state names an id list in g_group_id_lists: halfwords whose low
-   15 bits index the 256-byte records of g_moby_l11_table, the last one with its sign bit set. A
+/* Each group word of the object's state names an id list in g_moby_group_lists_l11: halfwords whose low
+   15 bits index the 256-byte records of g_moby_pool_start_l11, the last one with its sign bit set. A
    walk stops when the group word (re-read after every callback) is 0xFF or above the limit
-   kept at g_tribe_group_limit. */
-extern s32 g_tribe_group_limit[] __attribute__((sda));
+   kept at g_moby_group_count_l11. */
+extern s32 g_moby_group_count_l11[] __attribute__((sda));
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)g_group_id_lists[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= g_tribe_group_limit[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_group_id_lists[GROUP(off)]); \
+    for (p = (u16 *)D_L11_001FC420[GROUP(off)]; \
+         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
          p++)
 
 extern s16 moby_get_vars_counter(u8 *);
@@ -447,11 +450,11 @@ extern void moby_clear_vars_counter(u8 *);
 void arena_set_group_a_active_count(Moby *object, s32 count) {
     u8 *state = object->pvars;
     u16 *cursor;
-    u8 *member;
+    Moby *member;
     s32 active_count = 0;
 
     FOR_EACH_ID(cursor, 0xC8) {
-        member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+        member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
         if (moby_get_vars_counter(member))
@@ -459,7 +462,7 @@ void arena_set_group_a_active_count(Moby *object, s32 count) {
     }
     if (active_count < count) {
         FOR_EACH_ID(cursor, 0xC8) {
-            member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+            member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
             if (member == 0)
                 break;
             if (!moby_get_vars_counter(member)) {
@@ -471,7 +474,7 @@ void arena_set_group_a_active_count(Moby *object, s32 count) {
         }
     } else if (active_count > count) {
         FOR_EACH_ID(cursor, 0xC8) {
-            member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+            member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
             if (member == 0)
                 break;
             if (moby_get_vars_counter(member)) {
@@ -494,11 +497,11 @@ extern void moby_clear_busy_flag(u8 *);
 void arena_set_group_b_active_count(Moby *object, s32 count) {
     u8 *state = object->pvars;
     u16 *cursor;
-    u8 *member;
+    Moby *member;
     s32 active_count = 0;
 
     FOR_EACH_ID(cursor, 0xCC) {
-        member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+        member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
         if (moby_get_busy_flag(member))
@@ -506,7 +509,7 @@ void arena_set_group_b_active_count(Moby *object, s32 count) {
     }
     if (active_count < count) {
         FOR_EACH_ID(cursor, 0xCC) {
-            member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+            member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
             if (member == 0)
                 break;
             if (!moby_get_busy_flag(member)) {
@@ -518,7 +521,7 @@ void arena_set_group_b_active_count(Moby *object, s32 count) {
         }
     } else if (active_count > count) {
         FOR_EACH_ID(cursor, 0xCC) {
-            member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+            member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
             if (member == 0)
                 break;
             if (moby_get_busy_flag(member)) {
@@ -548,7 +551,7 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
     s32 ready_flag;
 
     FOR_EACH_ID(cursor, 0xC0) {
-        member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+        member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
         switch (member->oclass) {
@@ -570,7 +573,7 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
                 arena_add_waiting_fighter(object, member->oclass);
             }
             break;
-        case 0xD37 /* moby class 3383 */:
+        case MOBY_CLASS_FLYING_ENEMY_2:
             if (*(s16 *)(member->pvars + 0x282) == 1) {
                 *(s16 *)(member->pvars + 0x282) = 0;
                 arena_add_waiting_fighter(object, member->oclass);
@@ -583,7 +586,7 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
         nearest = 0;
         best_distance = 10000.0f;
         FOR_EACH_ID(cursor, 0xC0) {
-            member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+            member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
             if (member == 0)
                 break;
             ready_flag = -1;
@@ -597,7 +600,7 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
             case 0xDF9 /* Joba fighter */:
                 ready_flag = *(s16 *)(member->pvars + 0x256);
                 break;
-            case 0xD37 /* moby class 3383 */:
+            case MOBY_CLASS_FLYING_ENEMY_2:
                 ready_flag = *(s16 *)(member->pvars + 0x282);
                 break;
             }
@@ -609,8 +612,8 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
                 continue;
             if (member->state == MOBY_DELETED)
                 continue;
-            if ((s16)(u16)member->oclass != 0xD98 /* Joba security robot */ && (s16)(u16)member->oclass != 0xDCF /* Joba smasher robot */ &&
-                (s16)(u16)member->oclass != 0xDF9 /* Joba fighter */ && (s16)(u16)member->oclass != 0xD37 /* moby class 3383 */)
+            if ((s16)(u16)member->oclass != MOBY_CLASS_SECURITY_ROBOT /* Joba security robot */ && (s16)(u16)member->oclass != MOBY_CLASS_SMASHER_ROBOT /* Joba smasher robot */ &&
+                (s16)(u16)member->oclass != MOBY_CLASS_JOBA_COMBAT_ACTOR /* Joba fighter */ && (s16)(u16)member->oclass != MOBY_CLASS_FLYING_ENEMY_2)
                 continue;
             if (ready_flag == 1)
                 continue;
@@ -641,7 +644,7 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
                 if (arena_consume_waiting_fighter(object, 0xDF9 /* Joba fighter */))
                     *(s16 *)(nearest->pvars + 0x256) = 1;
                 break;
-            case 0xD37 /* moby class 3383 */:
+            case MOBY_CLASS_FLYING_ENEMY_2:
                 if (arena_consume_waiting_fighter(object, 0xD37 /* moby class 3383 */))
                     *(s16 *)(nearest->pvars + 0x282) = 1;
                 break;
@@ -664,7 +667,7 @@ void arena_update_fighters_inside(Moby *object) {
     Moby *member;
 
     FOR_EACH_ID(cursor, 0xC0) {
-        member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+        member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
         if (member->state == MOBY_FREE)
@@ -683,11 +686,11 @@ void arena_update_fighters_inside(Moby *object) {
             moby_set_anim_type_three(member, 0, -1);
             smasher_robot_deactivate(member);
             break;
-        case 0xDF4 /* moby class 3572 */:
+        case MOBY_CLASS_FLAMETHROWER_ROBOT:
             moby_set_anim_type_three(member, 0, -1);
             flamethrower_robot_deactivate(member);
             break;
-        case 0xDF7 /* moby class 3575 */:
+        case MOBY_CLASS_DRONE:
             moby_set_anim_type_three(member, 0, -1);
             drone_reset_to_idle(member);
             break;
@@ -695,11 +698,11 @@ void arena_update_fighters_inside(Moby *object) {
             moby_set_anim_type_three(member, 0, -1);
             part_queue_moby_for_glow(member, 0, fighter_reset_to_idle);
             break;
-        case 0xD37 /* moby class 3383 */:
+        case MOBY_CLASS_FLYING_ENEMY_2:
             moby_set_anim_type_three(member, 0, -1);
             enemy_reset_to_idle(member);
             break;
-        case 0xD4B /* moby class 3403 */:
+        case MOBY_CLASS_TUMBLE_AND_FIRE_STATES:
             if (drone_is_state_at_least_four(member))
                 drone_kill_with_effects(member);
             break;
@@ -720,30 +723,30 @@ void arena_release_spawn_groups(Moby *object) {
     u8 *state = object->pvars;
     u16 *cursor;
     u16 *first_entry;
-    u8 *member;
+    Moby *member;
 
     if (GROUP(0x178) == 0xFF)
         return;
-    first_entry = (u16 *)g_group_id_lists[GROUP(0x178)];
+    first_entry = (u16 *)g_moby_group_lists_l11[GROUP(0x178)];
     if (first_entry == 0)
         return;
-    for (cursor = first_entry; (GROUP(0x178) & 0xFF) != 0xFF && GROUP(0x178) <= g_tribe_group_limit[0] && cursor != 0 &&
-                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_group_id_lists[GROUP(0x178)]);
+    for (cursor = first_entry; (GROUP(0x178) & 0xFF) != 0xFF && GROUP(0x178) <= g_moby_group_count_l11[0] && cursor != 0 &&
+                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[GROUP(0x178)]);
          cursor++) {
-        member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+        member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
         moby_finish_release_child(member);
     }
     if (GROUP(0x174) == 0xFF)
         return;
-    first_entry = (u16 *)g_group_id_lists[GROUP(0x174)];
+    first_entry = (u16 *)g_moby_group_lists_l11[GROUP(0x174)];
     if (first_entry == 0)
         return;
-    for (cursor = first_entry; (GROUP(0x174) & 0xFF) != 0xFF && GROUP(0x174) <= g_tribe_group_limit[0] && cursor != 0 &&
-                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_group_id_lists[GROUP(0x174)]);
+    for (cursor = first_entry; (GROUP(0x174) & 0xFF) != 0xFF && GROUP(0x174) <= g_moby_group_count_l11[0] && cursor != 0 &&
+                ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[GROUP(0x174)]);
          cursor++) {
-        member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
+        member = &g_moby_pool_start_l11[*cursor & 0x7FFF];
         if (member == 0)
             break;
         moby_finish_release_child(member);
@@ -754,7 +757,6 @@ void arena_release_spawn_groups(Moby *object) {
    arena_is_wave_complete.c: they reach the level's globals through $gp. */
 
 /* maps the class index to its measured identifier */
-extern u32 g_level_l11_word_table[];
 
 /* Returns the text number of a challenge's title. */
 s32 arena_get_challenge_title_text_id(s32 index) {

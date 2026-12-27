@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -15,16 +16,15 @@ extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
 
-extern void func_002E6EF8(void (*f)(char *), char *arg);
 extern char *blue_explosion_spawn_pal(void *pos, int a, int b, int c, int d, int e, int f, int g, int h,
                               int k, float scale);
 extern void *part_spawn_spinning_particle_pal(void *pos, void *velocity, float speed, float size,
                               unsigned int colour, unsigned int colour2, int life, int a, int b,
                               int c, int d);
-extern char g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 /* one blue_explosion_spawn_pal effect at pos, then two part_spawn_spinning_particle_pal particles with random
-   velocities; before each, pos moves 0.3 of the way towards g_camera_l00_position (FastVecSub,
+   velocities; before each, pos moves 0.3 of the way towards g_camera_eye_l00 (FastVecSub,
    scale, FastVecAdd) */
 void sheep_shot_spawn_hit_sparks_pal(float *pos, int unused, int mode)
 {
@@ -38,7 +38,7 @@ void sheep_shot_spawn_hit_sparks_pal(float *pos, int unused, int mode)
         heading = math_random_angle();
         speed = math_random_float_range(0.0f, 0.5f);
         vec_build_spherical_offset(velocity, speed * PAL_SPEED(PER_SEC(1)), heading, pitch);
-        FastVecSub(offset, g_camera_l00_position, pos);
+        FastVecSub(offset, g_camera_l00.pos, pos);
         vec_scale_to_length(offset, offset, 0.3f);
         FastVecAdd(pos, pos, offset);
         speed = math_random_float_range(25000.0f, 50000.0f);
@@ -59,8 +59,8 @@ extern void ref_L00_004045E8_00(void (*)(char *),char *);
 extern void shot_handle_impact(void *,void *),part_spawn_spark_trail_between_points_pal(void *,void *,void *),shot_draw_glow_sparks(char *);
 extern char *explosion_spawn_pal(void *,float,int,int,int,int,int,int,int,int,int);
 extern int coll_process_hit(void *,int,void *,int,float);
-extern char *g_area_hit_targets[];
-extern char g_item_slot_to_record[],g_weapon_l00_table[],g_light_table[];
+extern Moby *g_nearby_mobys_l00[];
+extern char g_item_slot_to_record[],g_weapon_table_l00[],g_point_lights_l00[];
 extern void make_hit_descriptor(void *,void *,float,int,void *);
 extern int StartAttachedEffect_pal(void *,int,int);
 
@@ -102,7 +102,7 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
         explosion_spawn_pal(moby->position,0.5f,1,50,40,40,40,90,1,1,1);
         hit_count=coll_process_hit(moby->position,0,moby,0,3.0f);
         if(hit_count>0) {
-            objects=g_area_hit_targets;
+            objects=g_nearby_mobys_l00;
             count=hit_count;
             do {
                 target=*objects;
@@ -111,7 +111,7 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
                     vec_scale_to_length(delta,delta,1.0f);
                     vec_scale_to_length(hit,hit,1.0f);
                     force=10.0f;
-                    weapon=g_weapon_l00_table+224*(unsigned char)g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE];
+                    weapon=g_weapon_table_l00+224*(unsigned char)g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE];
                     boosted=*(int *)weapon && (unsigned char)weapon[4]==3;
                     if(boosted) force=20.0f;
                     make_hit_descriptor(hit,moby,force,0x810000,delta);
@@ -120,7 +120,7 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
                     hit[25]=3; *(int *)(hit+0x20)=1; hit[24]=5;
                     *(unsigned short *)(hit+0x1A)=(u16)target->oclass;
                     QueueMobyImpact(target,hit);
-                    StartAttachedEffect_pal(target,78,*(int *)(((char *)ctx->target)+184));
+                    StartAttachedEffect_pal(target,78,*(int *)((ctx->target)+184));
                 }
                 objects++;
             } while(--count);
@@ -136,13 +136,13 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
     ref_L00_004045E8_00(shot_draw_glow_sparks,moby);
     vec_copy((delta), moby->position);
     part_spawn_spark_trail_between_points_pal(moby,delta,old);
-    FastVecAdd((char *)delta,moby->position,ctx->velocity);
-    FastVecAdd(hit,(char *)old,ctx->velocity);
+    FastVecAdd(delta,moby->position,ctx->velocity);
+    FastVecAdd(hit,old,ctx->velocity);
     part_spawn_spark_trail_between_points_pal(moby,delta,hit);
     if (ctx->light==-1)
         ctx->light=part_l00_alloc_effect_slot_2(moby->position,5.0f,0.0f,1.0f,0.8f,0.25f);
     else {
-        light=g_light_table+32*ctx->light;
+        light=g_point_lights_l00+32*ctx->light;
         qcopy(light+16,moby->position);
         *(float *)(light+0x18)+=1.0f;
         *(float *)(light+0x1C)=5.0f;

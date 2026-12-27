@@ -5,8 +5,8 @@
 #include "vector_math.h"
 #include "structs/camera.h"
 
-extern CameraSystem g_camera_l15_state;
-extern unsigned char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
+extern CameraSystem g_camera_l15;
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns one short-lived puff particle near a joint of the object and flings it away from the camera heading. */
 void gorn_part_spawn_puff(Moby *object, int joint_index, int joint, float radius) {
@@ -17,8 +17,8 @@ void gorn_part_spawn_puff(Moby *object, int joint_index, int joint, float radius
     int one = 1;
 
     moby_transform_joint_to_world(object, joint_index, initial);
-    heading = fast_arc_tan(g_camera_l15_state.pos[0] - object->position[0],
-                            g_camera_l15_state.pos[1] - object->position[1]);
+    heading = fast_arc_tan(g_camera_l15.pos[0] - object->position[0],
+                            g_camera_l15.pos[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);

@@ -5,6 +5,7 @@
 /* Fuse an object with up to three linked objects: record each link, its offset and
    relative angles in the inverse frame, then reset the object to the new pose.
    The object fields are written as expressions at each use. */
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -30,7 +31,7 @@ int moby_fuse_linked_objects(Moby *moby, VecQuad *position, VecQuad *rotation, u
         float full[16];
         struct { float rows[12]; float angles[4]; } view;
     } rotationWork __attribute__((aligned(16)));
-    Moby *fuse_moby = CreateMoby(0x9BB /* moby class 2491 */);
+    Moby *fuse_moby = CreateMoby(MOBY_CLASS_TIMED_CHILD_EFFECTS);
     FuseData *fuse_data;
     u8 *originalMatrix;
     int i;
@@ -47,7 +48,7 @@ int moby_fuse_linked_objects(Moby *moby, VecQuad *position, VecQuad *rotation, u
         if (linked_mobys[i]) {
             fuse_data->owner[i + 1] = linked_mobys[i];
             fuse_data->flags[i + 1] = ((Moby *)linked_mobys[i])->flags;
-            fuse_data->handle[i + 1] = moby_pack_handle((char *)linked_mobys[i]);
+            fuse_data->handle[i + 1] = moby_pack_handle(linked_mobys[i]);
             FastVecSub(relative_offset, linked_mobys[i] + 0x10, (VecQuad *)moby->position);
             matrix_mul_vec3(relative_offset, relative_offset, inverse_rotation);
             vec_pack_to_word(relative_offset, &fuse_data->offset[i]);

@@ -7,7 +7,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #define FIELD(type,p,off) (*(type *)((char *)(p)+(off)))
-extern CameraSystem g_camera_target_view;
+extern CameraSystem g_camera_alt;
 
 /* Places the object at the camera target's position, pushed to the hero's side axis when the hero is
    moving toward it, or to a far default when there is no target. */
@@ -15,15 +15,15 @@ void moby_place_near_camera_target_pal(char *object)
 {
     Vec4 difference, projected;
     float amount;
-    if (g_camera_target_view.current) {
-        FIELD(VecQuad,object,0x10)=FIELD(VecQuad,g_camera_target_view.current,0x30);
+    if (g_camera_alt.current) {
+        FIELD(VecQuad,object,0x10)=FIELD(VecQuad,g_camera_alt.current,0x30);
         FastVecSub(&difference,object+0x10,g_hero.motion.pos);
         amount=FastVecDot(&difference,g_hero.moby->rot_rows[2]);
         FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
         FastVecSub(&difference,&difference,&projected);
         if (math_fabs(amount)<2.5f) {
             if (FastVecLength(&difference)<0.1f ||
-                FastDiffRots(g_hero.motion.rot[2],g_camera_target_view.rot[2])<2.3561947f ||
+                FastDiffRots(g_hero.motion.rot[2],g_camera_alt.rot[2])<2.3561947f ||
                 g_hero.motion.flat_speed<0.002f) {
                 FIELD(float,object,0x10)=FIELD(float,object,0x14)=FIELD(float,object,0x18)=15;
             }

@@ -5,8 +5,6 @@
 #include "game/audio.h"
 #include "structs/camera.h"
 
-extern CameraSystem g_camera_l16_state;
-
 /* start_white_fade_l16: 76 bytes against retail's 88 - the divisions and the stores
    are now in retail's order, but retail's pair of `nop`s before each `div.s` is
    missing.  Deposited in nonmatching/levels/func_L16_002D2D10.c. */

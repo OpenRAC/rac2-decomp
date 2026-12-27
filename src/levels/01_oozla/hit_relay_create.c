@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/relay_helper.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -6,7 +7,7 @@
 
 /* Spawns a helper object linked to a parent object and puts it at the given position. Returns the new object, or nothing if it could not be made. */
 void *hit_relay_create(Moby *parent, void *position, u32 param, f32 size_scale, f32 extra_value) {
-    Moby *spawned = (u8 *)CreateMoby(0x660 /* moby class 1632 */);
+    Moby *spawned = (u8 *)CreateMoby(MOBY_CLASS_HIT_RELAY);
     RelayHelperVars *vars;
 
     if (spawned != 0) {

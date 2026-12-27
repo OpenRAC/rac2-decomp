@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -12,7 +13,7 @@
 #include "structs/vector.h"
 extern u8 g_moby_group_flags[][16];
 extern s32 g_current_map_index[] __attribute__((sda));
-extern u8 *g_path_l11_table[];
+extern LevelPath *g_paths_l11[];
 extern u8 *cam_alloc_override_slot_pal(s32);
 extern void glow_flicker_update_pal(u8 *, void *, s32);
 
@@ -54,11 +55,11 @@ void joba_path_follower_update_pal(Moby *object) {
             (*(u8 **)(state + 0x68))[0x1E] = 1;
             object->state = 1;
             if (g_moby_group_flags[g_current_map_index[0]][object->mission] & 0x80) {
-                u8 *path;
+                LevelPath *path;
                 cam_end_override(*(u8 **)(state + 0x68));
-                path = g_path_l11_table[*(s32 *)(state + 0x60)];
+                path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
                 object->state = 6;
-                *(s32 *)(state + 0x64) = *(s32 *)path - 1;
+                *(s32 *)(state + 0x64) = path->count - 1;
             }
         }
     } else if (object->state == 0) {
@@ -71,7 +72,7 @@ void joba_path_follower_update_pal(Moby *object) {
     }
     if (object->state == 1) {
         u8 *path;
-        path = g_path_l11_table[*(s32 *)(state + 0x60)];
+        path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
         if (*(s32 *)(state + 0x64) >= *(s32 *)path) {
             if (!hero_is_current_selected_id(object)) {
                 object->state = 2;
@@ -86,10 +87,10 @@ void joba_path_follower_update_pal(Moby *object) {
             *(s32 *)(state + 0x70) = -1;
         } else {
             vec_copy((point), path + 0x10 + *(s32 *)(state + 0x64) * 16);
-            FastVecSub(step, point, (((u8 *)object->position)));
+            FastVecSub(step, point, ((object->position)));
             vec_scale_to_length(step, step, 0.040000003f);
-            FastVecAdd((((u8 *)object->position)), (((u8 *)object->position)), step);
-            if (vec_distance_xy((((u8 *)object->position)), point) < 0.05f) ++*(s32 *)(state + 0x64);
+            FastVecAdd(((object->position)), ((object->position)), step);
+            if (vec_distance_xy(((object->position)), point) < 0.05f) ++*(s32 *)(state + 0x64);
         }
         if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x6C))) {
             moby_set_byte_on_group(object->group, 0);
@@ -109,7 +110,7 @@ void joba_path_follower_update_pal(Moby *object) {
     if (object->state == 2) {
         u8 *path;
         if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x6C))) {
-            path = g_path_l11_table[*(s32 *)(state + 0x60)];
+            path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
             moby_set_byte_on_group(object->group, 0);
             vec_copy((position), path + 0x10);
             object->state = 0;
@@ -125,7 +126,7 @@ void joba_path_follower_update_pal(Moby *object) {
     }
     if (object->state == 3) {
         u8 *path;
-        path = g_path_l11_table[*(s32 *)(state + 0x60)];
+        path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
         if (*(s32 *)(state + 0x64) < 0) {
             object->state = 0;
             *(s32 *)(state + 0x64) = 0;
@@ -139,7 +140,7 @@ void joba_path_follower_update_pal(Moby *object) {
     }
     if (object->state == 5) {
         u8 *path;
-        path = g_path_l11_table[*(s32 *)(state + 0x60)];
+        path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
         if (*(s32 *)(state + 0x64) < 0) {
             object->state = 0;
             *(s32 *)(state + 0x64) = 0;
@@ -159,7 +160,7 @@ void joba_path_follower_update_pal(Moby *object) {
     }
     if (object->state == 6) {
         u8 *path;
-        path = g_path_l11_table[*(s32 *)(state + 0x60)];
+        path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
         if (*(s32 *)(state + 0x64) >= *(s32 *)path) {
             if (!hero_is_current_selected_id(object)) {
                 object->state = 2;

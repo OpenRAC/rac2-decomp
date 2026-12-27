@@ -8,8 +8,8 @@
 #include "game/math.h"
 
 typedef struct { unsigned char b[256]; } EffectSlot;
-extern EffectSlot *g_moby_l04_pool;
-extern int g_game_tick_counter __attribute__((section(".data")));
+extern EffectSlot *g_moby_pool_start_l04;
+extern int g_level_frame_count_l04 __attribute__((section(".data")));
 extern void glow_l04_ring_init(unsigned char *);
 extern void *moby_create_at_parent_pose(unsigned char *,void *,float);
 extern void glow_ring_update(void *);
@@ -19,7 +19,7 @@ void rotating_effect_update(Moby *m) {
     float delta=0;
     int mode;
     if(s->trigger_index!=-1) {
-        if ((unsigned)(g_moby_l04_pool[s->trigger_index].b[0x20]-2)>=2) return;
+        if ((unsigned)(g_moby_pool_start_l04[s->trigger_index].b[0x20]-2)>=2) return;
     }
     if(m->state==0) {
         m->position[2]+=0.5f; s->phase=0; s->frames=0;
@@ -34,13 +34,13 @@ void rotating_effect_update(Moby *m) {
     if(!s->first_child||!s->second_child||!s->third_child)return;
     m->rot[2]=FastAddRotations(m->rot[2],PER_SEC(DEG(180)));
     moby_bob(m,&s->phase,&delta,0.01f,PER_SEC(DEG(360)),s->base_height);
-    mode=g_game_tick_counter;
-    *(VecQuad *)(((unsigned char *)s->first_child) + 0x10)=*(VecQuad *)m->position;
-    *(VecQuad *)(((unsigned char *)s->second_child) + 0x10)=*(VecQuad *)m->position;
-    *(VecQuad *)(((unsigned char *)s->third_child) + 0x10)=*(VecQuad *)m->position;
-    *(VecQuad *)(((unsigned char *)s->first_child) + 0xF0)=*(VecQuad *)m->rot;
-    *(VecQuad *)(((unsigned char *)s->second_child) + 0xF0)=*(VecQuad *)m->rot;
-    *(VecQuad *)(((unsigned char *)s->third_child) + 0xF0)=*(VecQuad *)m->rot;
+    mode=g_level_frame_count_l04;
+    vec_copy((((unsigned char *)s->first_child) + 0x10), m->position);
+    vec_copy((((unsigned char *)s->second_child) + 0x10), m->position);
+    vec_copy((((unsigned char *)s->third_child) + 0x10), m->position);
+    vec_copy((((unsigned char *)s->first_child) + 0xF0), m->rot);
+    vec_copy((((unsigned char *)s->second_child) + 0xF0), m->rot);
+    vec_copy((((unsigned char *)s->third_child) + 0xF0), m->rot);
     switch((mode%60)/15) {
     case 0: *(int *)(((unsigned char *)s->first_child) + 0x78)=0x804040FF;*(int *)(((unsigned char *)s->second_child) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->third_child) + 0x78)=0x80000040;break;
     case 1: *(int *)(((unsigned char *)s->first_child) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->second_child) + 0x78)=0x804040FF;*(int *)(((unsigned char *)s->third_child) + 0x78)=0x80000040;break;

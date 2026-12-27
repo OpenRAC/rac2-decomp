@@ -3,8 +3,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern char *g_route_polygons[];
-extern int g_route_node_count __attribute__((sda));
+extern char *g_paths_l02[];
+extern int g_path_count_l02 __attribute__((sda));
 extern int path_find_touching_polygon_corners(int, int, int *, int *);
 
 /* One route node, as struct RouteNode in vec_subtract_vec4.c: polygon index, four neighbour
@@ -40,12 +40,12 @@ int path_build_route_nodes(void *unused, int start, L02RegionLink *regions, int 
     vis = visited;
     for (;;) {
         changed = 0;
-        for (i = 0; i < g_route_node_count; ++i) {
+        for (i = 0; i < g_path_count_l02; ++i) {
             if (vis[i] == depth && count < capacity) {
                 regions[count++].index = i;
-                for (j = 0; j < g_route_node_count; ++j) {
+                for (j = 0; j < g_path_count_l02; ++j) {
                     if (i != j && vis[j] == 0) {
-                        char *candidate = g_route_polygons[j];
+                        char *candidate = g_paths_l02[j];
                         if (*(int *)candidate <= 64 && !(0.2f < fast_vec_dist(candidate + 0x10, candidate + (*(int *)candidate << 4)))) {
                             if (path_find_touching_polygon_corners(i, j, &scratch.edgeA, &scratch.edgeB)) {
                                 vis[j] = depth + 1;
@@ -75,8 +75,8 @@ int path_build_route_nodes(void *unused, int start, L02RegionLink *regions, int 
         for (nodeA = 0; nodeA < count; ++nodeA) {
             for (nodeB = nodeA + 1; nodeB < count; ++nodeB) {
                 if (path_find_touching_polygon_corners(regions[nodeA].index, regions[nodeB].index, &scratch.connectionA, &scratch.connectionB)) {
-                    *(int *)(g_route_polygons[regions[nodeA].index] + (scratch.connectionA << 4) + 0x1C) = 0;
-                    *(int *)(g_route_polygons[regions[nodeB].index] + (scratch.connectionB << 4) + 0x1C) = 0;
+                    *(int *)(g_paths_l02[regions[nodeA].index] + (scratch.connectionA << 4) + 0x1C) = 0;
+                    *(int *)(g_paths_l02[regions[nodeB].index] + (scratch.connectionB << 4) + 0x1C) = 0;
                     {
                         int slotA = 0;
                         do {
@@ -111,7 +111,7 @@ int path_build_route_nodes(void *unused, int start, L02RegionLink *regions, int 
     {
         int node;
         for (node = 0; node < count; ++node) {
-            polygon = g_route_polygons[regions[node].index];
+            polygon = g_paths_l02[regions[node].index];
             vec_clear_128(&scratch.center);
             {
                 int sumVertex;

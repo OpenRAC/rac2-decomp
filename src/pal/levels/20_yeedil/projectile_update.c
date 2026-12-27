@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -6,13 +7,14 @@
 #include "game/moby.h"
 #include "game/collision.h"
 
+#include "moby_classes.h"
 #include "pvars/projectile4850.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void EmitJitteredParticleTrail_pal(char *);
 extern void part_l20_spawn_spark_burst_pal(char *, int, int);
 extern void gfx_draw_projectile_trail(void);
-extern char g_spark_position[];
+extern CollisionHit g_collision_hit_l20;
 
 /* Flies a shot forward each frame, checks what it hits, and on a hit makes sparks and removes the shot. (PAL version) */
 void projectile_l20_update_pal(Moby *moby) {
@@ -27,7 +29,7 @@ void projectile_l20_update_pal(Moby *moby) {
     make_hit_descriptor(buf, (int)moby, 0x10001, velocity, vars->radius);
     if (CollLine(vars, position, 0, (int)moby->parent, buf) != 0
         || fast_dec_word_timer(&vars->life) != 0) {
-        part_l20_spawn_spark_burst_pal(g_spark_position, 0x14, 1);
+        part_l20_spawn_spark_burst_pal((char *)g_collision_hit_l20.point.i, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
         DeleteMoby((int)moby);
     } else {
@@ -41,7 +43,7 @@ void projectile_l20_update_pal(Moby *moby) {
 /* Creates a Yeedil shot at a position with a direction and a size, owned by another object. (PAL version) */
 char *projectile_l20_spawn_pal(char *moby, char *position, char *direction, float radius) {
     Projectile4850Vars *vars;
-    Moby *shot = CreateMoby(0x12F2);
+    Moby *shot = CreateMoby(MOBY_CLASS_PROJECTILE_5);
 
     if (shot != 0) {
         *(int *)&shot->parent = (int)moby;

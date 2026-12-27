@@ -1,11 +1,7 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
 
-
-extern s32 g_trigger_event_list_head __attribute__((sda));
-extern u8 g_unused_level_byte __attribute__((sda));
-extern s32 g_trigger_event_flag __attribute__((sda));
-extern s32 g_unused_l22_level_word __attribute__((sda));
 extern void text_show_message_at_moby(s32, s32, s32);
 
 /* Shows the message effect for this object and clears one of its flags. */

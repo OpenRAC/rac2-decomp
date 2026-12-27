@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/menu.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,7 +14,6 @@
 extern MenuSystem g_menu_system;
 extern int g_extras_menu_cursor __attribute__((sda));
 extern int g_extras_menu_enabled_flags[5] __attribute__((sda));
-extern short g_sequence_active_flag[];
 extern int g_page_clanks_day[], g_page_paintings[], g_page_endorsements[];
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 extern MenuGrid g_extras_list_fields;
@@ -22,7 +22,7 @@ extern FlagTarget *g_extras_list_flag_targets[];
 /* Handles input on the five-entry Extras page: opens a sub-page or spawns a special object for the chosen entry. */
 int random_stuff_page_update(void)
 {
-    int flags = (int)g_pad_state.pressed_unmasked;
+    int flags = g_pad_state.pressed_unmasked;
     int oldCursor = g_extras_menu_cursor;
     int result = 0;
 
@@ -57,8 +57,8 @@ int random_stuff_page_update(void)
                         obj->update_dist = 0xFF;
                         {
                             VecQuad *dst = (VecQuad *)obj->position;
-                            VecQuad *src = (VecQuad *)&g_hero.motion;
-                            *dst = *src;
+                            HeroMotion *src = &g_hero.motion;
+                            *dst = *(VecQuad *)src->pos;
                         }
                         result = 1;
                     }
@@ -85,7 +85,7 @@ int random_stuff_page_update(void)
             menu->right = g_extras_menu_cursor;
             if (g_extras_menu_enabled_flags[g_extras_menu_cursor] != 0) {
                 if (oldCursor == g_extras_menu_cursor) {
-                    if (g_sequence_active_flag[0] == 0) {
+                    if (g_music_state.read_state == 0) {
                         if (menu->down == oldCursor && menu->cols == 2) {
                             g_extras_list_flag_targets[0]->flags &= -5;
                         } else if (menu->left == oldCursor && menu->cols == 4) {

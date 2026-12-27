@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/vector.h"
 #include "structs/particle.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -21,11 +23,11 @@ extern void moby_pulse_axis_scale(char *);
 extern void part_l00_spawn_impact_spark_burst(void *, int, int);
 extern void part_spawn_small_spark_burst(void *);
 extern void ref_PAL_L00_003F1518_00(void *, void *);
-extern CollisionHit g_collision_result;
-extern char g_default_vector[] __attribute__((sda));
-extern unsigned char *g_effect_param_pointer_b;
-extern unsigned char *g_effect_param_pointer_a;
-extern int g_frame_l00_counter __attribute__((sda));
+extern CollisionHit g_collision_hit_l00;
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
+extern unsigned char *g_part_tex_ground_effect_l00;
+extern unsigned char *g_part_tex_drifting_l00;
+extern int g_level_frame_count_l00 __attribute__((sda));
 extern char homing_shot_draw_trail[];
 
 /* Updates the homing shot: it steers toward its target, hits things, leaves a trail and explodes (PAL: 50 Hz timers). */
@@ -36,7 +38,7 @@ void homing_l00_shot_update_2_pal(Moby *obj)
     float particle[4];
     HomingShotVars *state = obj->pvars;
     Moby *target;
-    char *info;
+    TargetInfo *info;
     Particle *spawned;
     float *tracking_delta;
     float length, speed, scale;
@@ -45,7 +47,7 @@ void homing_l00_shot_update_2_pal(Moby *obj)
     qcopy(old, obj->position);
     gravity_get_up_direction(obj->position, scratch, 1);
     qcopy(previous, obj->position);
-    target = (void *)state->target;
+    target = state->target;
     if (target) {
         if (target->state == MOBY_FREE) goto clear_target;
         if (target->state == MOBY_DELETED || weapon_can_target_object(target)) goto clear_target;
@@ -53,16 +55,16 @@ void homing_l00_shot_update_2_pal(Moby *obj)
             { float *t = delta;
             FastVecSub(t, state->target->position, obj->position);
             tracking_delta = t; }
-            info = moby_get_target_info((void *)state->target);
+            info = moby_get_target_info(state->target);
             if (info) {
-                FastVecScale((char *)temp, state->target->rot_rows[2], *(float *)(info + 0x10));
+                FastVecScale(temp, state->target->rot_rows[2], info->aim_height);
                 FastVecAdd(tracking_delta, tracking_delta, temp);
             }
             length = FastVecLength(tracking_delta);
             if (length == 0.0f) goto clear_target;
             {
                 speed = state->velocity[3];
-                FastVecScale(state->velocity, (char *)tracking_delta, speed / length);
+                FastVecScale(state->velocity, tracking_delta, speed / length);
                 state->velocity[3] = speed;
             }
         }
@@ -81,7 +83,7 @@ target_done:
         moby_pulse_axis_scale(obj);
         *(char **)(hit + 0x10) = obj;
         *(int *)(hit + 0x14) = 0x10000;
-        *(float *)(hit + 0x1C) = (&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_SYNTHENOID]])->damage;
+        *(float *)(hit + 0x1C) = (&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_SYNTHENOID]])->damage;
         *(int *)(hit + 0x20) = 1;
         qcopy(hit, state->velocity);
         vec_scale_to_length(hit, hit, 1.0f);
@@ -90,13 +92,13 @@ target_done:
         hit[0x18] = 1;
         hit[0x19] = 1;
         if (CollLine(previous, obj->position, 0, g_hero.moby, hit)) {
-            if (!(char *)g_collision_result.moby) part_l00_spawn_impact_spark_burst(g_collision_result.point.f, 15, 0);
-            else if (*(int *)((char *)g_collision_result.moby + 0x98)) {
-                part_l00_spawn_impact_spark_burst(g_collision_result.point.f, 10, 1);
-                if ((&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_SYNTHENOID]])->level)
-                    weapon_start_health_drain((char *)g_collision_result.moby, 0x3D, (int)obj->parent);
+            if (!g_collision_hit_l00.moby) part_l00_spawn_impact_spark_burst(g_collision_hit_l00.point.f, 15, 0);
+            else if (*(int *)((char *)g_collision_hit_l00.moby + 0x98)) {
+                part_l00_spawn_impact_spark_burst(g_collision_hit_l00.point.f, 10, 1);
+                if ((&g_weapon_table_l00[(unsigned char)(char)g_item_slot_to_record[ITEM_SYNTHENOID]])->level)
+                    weapon_start_health_drain(g_collision_hit_l00.moby, 0x3D, (int)obj->parent);
                 else
-                    weapon_start_health_drain((char *)g_collision_result.moby, 0x1F, (int)obj->parent);
+                    weapon_start_health_drain(g_collision_hit_l00.moby, 0x1F, (int)obj->parent);
             }
             obj->state = 1;
             state->target = 0;
@@ -110,10 +112,10 @@ target_done:
             state->timer = 5;
         }
         work = math_random_int_below(255);
-        spawned = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x202080, work, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
-        if (spawned) spawned->texture = *g_effect_param_pointer_b;
-        spawned = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x202080, (work + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
-        if (spawned) spawned->texture = *g_effect_param_pointer_b;
+        spawned = part_spawn_gravity_fade(obj->position, &g_zero_vector_l00, 2, 0x202080, work, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
+        if (spawned) spawned->texture = *g_part_tex_ground_effect_l00;
+        spawned = part_spawn_gravity_fade(obj->position, &g_zero_vector_l00, 2, 0x202080, (work + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
+        if (spawned) spawned->texture = *g_part_tex_ground_effect_l00;
         work = (int)delta;
         FastVecSub((void *)work, obj->position, previous);
         FastVecScale((char *)work, (char *)work, 0.1f);
@@ -125,12 +127,12 @@ target_done:
             particle[0] = temp[0] + math_random_signed_float_range(0.0f, 0.05f);
             particle[1] = temp[1] + math_random_signed_float_range(0.0f, 0.05f);
             particle[2] = temp[2] + math_random_signed_float_range(0.0f, 0.05f);
-            part_spawn_gravity_fade(particle, g_default_vector, 12, 0x808080, work, 32, 0, scale * 210000.0f, scale * 42000.0f, 0.0f, 1);
+            part_spawn_gravity_fade(particle, &g_zero_vector_l00, 12, 0x808080, work, 32, 0, scale * 210000.0f, scale * 42000.0f, 0.0f, 1);
             FastVecAdd(temp, temp, tracking_delta);
         }
-        if (g_frame_l00_counter % 10 == 0) {
-            spawned = part_spawn_gravity_fade(obj->position, g_default_vector, 25, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
-            if (spawned) spawned->texture = *g_effect_param_pointer_a;
+        if (g_level_frame_count_l00 % 10 == 0) {
+            spawned = part_spawn_gravity_fade(obj->position, &g_zero_vector_l00, 25, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
+            if (spawned) spawned->texture = *g_part_tex_drifting_l00;
         }
         ref_PAL_L00_003F1518_00(homing_shot_draw_trail, obj);
         break;

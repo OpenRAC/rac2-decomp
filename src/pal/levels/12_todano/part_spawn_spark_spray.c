@@ -26,7 +26,7 @@ void part_l12_spawn_spark_spray_pal(unsigned char *object,int positive)
         rotation=-rotation;
     qcopy(position,object+0x10);
     position[2]-=0.25f;
-    first_spark=part_spawn_spinning_spark_pal(position,0.1f,1.0f,0.9f,rotation,velocity,420000.0f,0xDF204080u,0);
+    first_spark=part_spawn_spinning_spark_pal(position,0.1f,1.0f,0.9f,rotation,velocity,420000.0f,0xDF204080,0);
     if(first_spark) {
         unsigned char *data;
         *(unsigned short *)(first_spark+0xA)=8;
@@ -37,7 +37,7 @@ void part_l12_spawn_spark_spray_pal(unsigned char *object,int positive)
         data[0xB]=first_spark[0xA];
     }
     {
-        unsigned char *second_spark=part_spawn_spinning_spark_pal(position,0.1f,1.0f,0.9f,rotation,velocity,420000.0f,0xDF204080u,0);
+        unsigned char *second_spark=part_spawn_spinning_spark_pal(position,0.1f,1.0f,0.9f,rotation,velocity,420000.0f,0xDF204080,0);
         if(second_spark) {
             unsigned char *data=second_spark+0x20;
             /* The retail second_spark allocation updates the first_spark header. */
@@ -48,7 +48,7 @@ void part_l12_spawn_spark_spray_pal(unsigned char *object,int positive)
             data[0xB]=first_spark[0xA];
         }
     }
-    white_spark=part_spawn_spinning_spark_pal(position,0.05f,1.0f,0.97f,16,velocity,210000.0f,0xDFFFFFFFu,0);
+    white_spark=part_spawn_spinning_spark_pal(position,0.05f,1.0f,0.97f,16,velocity,210000.0f,0xDFFFFFFF,0);
     if(white_spark) {
         struct SparkPayloadPrefix *data=(struct SparkPayloadPrefix *)(white_spark+0x20);
         int brightness=FloatToInt(4.0f);

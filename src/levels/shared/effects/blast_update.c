@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,17 +16,17 @@
 
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
-extern void *moby_get_target_info(struct Moby *moby);
+extern TargetInfo *moby_get_target_info(struct Moby *moby);
 typedef float BlastAlignedVec4[4] __attribute__((aligned(16)));
-extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
-extern CameraSystem g_camera_l00_state;
+extern WeaponRow g_weapon_table_l00[] __attribute__((nosda));
+extern CameraSystem g_camera_l00;
 extern char *g_blast_alloc_base __attribute__((sda));
 extern char *g_blast_l00_pool_2;
 extern int *g_blast_l00_ripple_particles_2[] MACRO_ADDR;
 extern float g_blast_scroll_u __attribute__((sda));
 extern float g_blast_scroll_v __attribute__((sda));
 extern char *D_L00_001B2BB4_1 MACRO_ADDR;
-extern char *g_area_hit_targets[];
+extern char *g_nearby_mobys_l00[];
 extern int mem_align_up_sixteen(int);
 extern void part_spawn_trail_record(void *,int,void *,void *,float);
 extern void blast_spawn_burst_particles(void *,void *);
@@ -76,9 +77,9 @@ void blast_l00_update(Moby *object)
         qcopy(query,center);
         query[3]=2.0f;
         if(fast_bsphere_check(query,100.0f)!=-1) {
-            g_camera_l00_state.shake[0].amplitude=0.45f;
-            g_camera_l00_state.shake[0].frames=40;
-            g_camera_l00_state.shake[0].frames_max=0;
+            g_camera_l00.shake[0].amplitude=0.45f;
+            g_camera_l00.shake[0].frames=40;
+            g_camera_l00.shake[0].frames_max=0;
         }
     }
     case 1: {
@@ -92,17 +93,17 @@ void blast_l00_update(Moby *object)
         scale*=6.0f;
         count=coll_process_hit(object->position, scale+0.001f, 0, object, 0);
         for(i=0;i<count;i++) {
-            if((moby_get_target_info(g_area_hit_targets[i]) || (*(unsigned short *)(g_area_hit_targets[i]+0x34)&0x4000)) && g_area_hit_targets[i]!=g_hero.moby && *(short *)(g_area_hit_targets[i]+0xAA)!=MOBY_CLASS_MINI_NUKE) {
-                FastVecSub(direction,g_area_hit_targets[i]+0x10,object->position);
+            if((moby_get_target_info(g_nearby_mobys_l00[i]) || (*(unsigned short *)(g_nearby_mobys_l00[i]+0x34)&0x4000)) && g_nearby_mobys_l00[i]!=g_hero.moby && *(short *)(g_nearby_mobys_l00[i]+0xAA)!=MOBY_CLASS_MINI_NUKE) {
+                FastVecSub(direction,g_nearby_mobys_l00[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);
-                make_hit_descriptor(&hit, object, 0x830000, direction, (&g_weapon_l00_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->damage_more[0]);
+                make_hit_descriptor(&hit, object, 0x830000, direction, (&g_weapon_table_l00[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->damage_more[0]);
                 vec_copy(hit.point, direction);
                 hit.flags=3; hit.type=5; hit.active=1;
                 hit.point[3]=HIT_PUSH_MARK;
-                hit.id=*(short *)(g_area_hit_targets[i]+0xAA);
-                QueueMobyImpact(g_area_hit_targets[i],&hit);
-                StartAttachedEffect(g_area_hit_targets[i],42,(int)object->parent);
+                hit.id=*(short *)(g_nearby_mobys_l00[i]+0xAA);
+                QueueMobyImpact(g_nearby_mobys_l00[i],&hit);
+                StartAttachedEffect(g_nearby_mobys_l00[i],42,(int)object->parent);
             }
         }
         if(fast_dec_word_timer(timer)) {

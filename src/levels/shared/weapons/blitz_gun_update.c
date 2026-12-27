@@ -27,8 +27,8 @@ extern unsigned int g_blitz_cooldown_ticks_a __attribute__((sda));
 extern unsigned int g_blitz_cooldown_ticks_b __attribute__((sda));
 extern int g_blitz_ticks __attribute__((sda));
 extern PadState g_pad_state NOT_SDA;
-extern CameraSystem g_camera_l00_state NOT_SDA;
-extern char *g_area_hit_targets[];
+extern CameraSystem g_camera_l00 NOT_SDA;
+extern Moby *g_nearby_mobys_l00[];
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
 extern void beam_draw_ring_and_core(void *);
 /* The binder: gfx_add_draw_callback_third in 23 programs, its twin gfx_queue_draw_callback in levels 08, 09,
@@ -88,7 +88,7 @@ void blitz_gun_update(Moby *moby)
         hud_add_moby_marker(moby, 1.3f, color, 0, 0x21, 0.0f, -1, 90.0f, 4);
     }
     {
-        char *owner = moby;
+        Moby *owner = moby;
         Moby *self;
         if ((int)g_hero.lock_target)
             g_hero.aim_target = (char *)(int)g_hero.lock_target;
@@ -101,7 +101,7 @@ void blitz_gun_update(Moby *moby)
         if (moby->state == 1 && !g_hero.item_use_locked && state->cooldown_left == 0.0f &&
             g_hero.items[0].ready_frames >= 23 && ready) {
             if ((g_pad_state.held & g_hero.items[0].button_mask) && weapon_spend_ammo(-1,1)) {
-                WeaponRow *weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
+                WeaponRow *weapon = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
                 if (g_hero.moby->next_seq == weapon->fire_anim ||
                     g_hero.state.control_mode || g_hero.item_near_wall) {
                     unsigned short startup = g_blitz_startup_ticks;
@@ -165,16 +165,16 @@ void blitz_gun_update(Moby *moby)
             ref_L00_003A53E8_00(beam_draw_ring_and_core,moby);
             PlayMobySound(0,0,moby);
             if (state->is_firing)
-                SetCameraPulse(&g_camera_l00_state, 0.12f, 30);
+                SetCameraPulse(&g_camera_l00, 0.12f, 30);
             else
-                SetCameraPulse(&g_camera_l00_state, 0.06f, 30);
+                SetCameraPulse(&g_camera_l00, 0.06f, 30);
             return;
         }
         moby->state = 6;
         state->flash_frames = 28;
         {
         unsigned short id = (u16)moby->oclass;
-        WeaponRow *weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
+        WeaponRow *weapon = &g_weapon_table_l00[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
         float power = weapon->damage;
         *(int *)(damage + 0x14) = 0x10000;
         *(int *)(damage + 0x20) = 1;
@@ -190,16 +190,16 @@ void blitz_gun_update(Moby *moby)
         FastVecAdd(probe,probe,side);
         count = coll_process_hit(probe, 1.5f, 1, g_hero.moby, 0);
         for (i = 0; i < count; i++) {
-            if (g_area_hit_targets[i] != g_hero.moby) {
+            if (g_nearby_mobys_l00[i] != g_hero.moby) {
                 FastVecScale(damage,moby->rot_rows[1],-1.5f);
                 *(float *)(damage + 0xC) = HIT_PUSH_MARK;
-                QueueMobyImpact(g_area_hit_targets[i],damage);
-                StartAttachedEffect(g_area_hit_targets[i],26,moby);
+                QueueMobyImpact(g_nearby_mobys_l00[i],damage);
+                StartAttachedEffect(g_nearby_mobys_l00[i],26,moby);
             }
         }
         euler_to_matrix(matrix,g_blitz_gun_euler_angles);
         copy_matrix3x4(orientation,matrix);
-        moby_transform_joint_to_world(moby,0,(char *)origin);
+        moby_transform_joint_to_world(moby,0,origin);
         if (g_hero.item_near_wall == 1) {
             FastVecScale(forward,moby->rot_rows[1],-1.0f);
             FastVecScale(up,self->rot_rows,-1.0f);
@@ -246,7 +246,7 @@ void blitz_gun_update(Moby *moby)
             *(int *)(hits[restoreIndex] + 0x98) = masks[restoreIndex];
         }
         {
-            WeaponRow *weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
+            WeaponRow *weapon = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
             state->cooldown_left = 1.0f / weapon->shots_per_second;
         }
     }

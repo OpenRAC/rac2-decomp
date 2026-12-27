@@ -11,8 +11,7 @@
 extern void SetDeathBits_pal(void *, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 extern void part_spawn_masked_debris_pal(void *, int, void *, int, float, float, float, float);
-extern s32 g_moby_list_start __attribute__((sda));
-extern s32 g_hero_l12_lock_flag __attribute__((sda));
+extern s32 g_spherical_world_l12 __attribute__((sda));
 
 /* Plays the death blast of the hopping enemy: sound, sparks and a puff of smoke, then removes it. */
 void hopping_enemy_play_death_blast_pal(Moby *obj) {
@@ -32,7 +31,7 @@ void hopping_enemy_play_death_blast_pal(Moby *obj) {
     FastVecSub(dir, obj->position, g_hero.motion.pos);
     vec_transform_and_set_height(obj, dir, dir, 0, 0.0f);
     vec_scale_to_length(dir, dir, 0.120000005f);
-    color = g_hero_l12_lock_flag ? math_random_int_below(0xFF) : 0xFF;
+    color = g_spherical_world_l12 ? math_random_int_below(0xFF) : 0xFF;
     part_spawn_masked_debris_pal(obj, color & 0x1F, dir, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
     DeleteMoby(obj);
 }

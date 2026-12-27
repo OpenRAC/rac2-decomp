@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "pvars/trailing_projectile.h"
@@ -12,9 +13,9 @@
 extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
     int has_trail, float size);
 
-extern VecQuad g_projectile_pos_scratch;
+extern CollisionHit g_collision_hit_l05;
 /* Retail holds this table base and reads its texture pointer at+0x184. */
-extern unsigned char g_part_tex_l05_by_type[];
+extern unsigned char g_particle_texture_table_l05[];
 /* Bank contract matches the qualified declaration in path_apply_move_step.c:142 and Barlow 00422240.
  * Original C parameter order is unknown; a0/a1/a2/f12 inputs are unchanged. */
 extern int coll_test_point(char *, int, float, char *);
@@ -44,9 +45,9 @@ void trailing_projectile_update(Moby *object) {
             contact = 0;
             if (coll_test_point(object->position, 16, 1.0f, (void *)state->target)) {
                 contact = 1;
-                *(VecQuad *)object->position = g_projectile_pos_scratch;
+                vec_copy(object->position, ((u8 *)&g_collision_hit_l05 + 0x30));
             }
-            if (!contact && !CollLine(&local.previous, object->position, 16, (void *)state->target, 0)) goto trail;
+            if (!contact && !CollLine(&local.previous, object->position, 16, state->target, 0)) goto trail;
 
         }
         moby_explode_damage_nearby(object);
@@ -57,7 +58,7 @@ trail:
     local.point = local.previous;
     FastVecSub((char *)&local.step, object->position, (char *)&local.previous);
     FastVecScale((char *)&local.step, (char *)&local.step, 0.333f);
-    textures = g_part_tex_l05_by_type;
+    textures = g_particle_texture_table_l05;
     i = 3;
     do {
         FastVecAdd((char *)&local.point, (char *)&local.point, (char *)&local.step);

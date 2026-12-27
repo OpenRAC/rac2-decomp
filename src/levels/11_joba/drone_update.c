@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -9,7 +10,7 @@
 #include "game/hero.h"
 #include "game/render.h"
 /* drone_update: the Joba drone's state machine (patrol path, chase, grab, release, fall).
- * Own -G8 unit: the level gate g_hero_l11_input_blocked and g_drone_target_angle_a are $gp-relative, and its jump
+ * Own -G8 unit: the level gate g_hollow_world_l11 and g_drone_target_angle_a are $gp-relative, and its jump
  * table and float pool need a .rodata of their own.
  * The four spilled pointers (self+0x10, self+0xC0, self+0xF0, pv+0x1B0) are gcse reaching
  * registers; their stack slots follow gcse's hash-bucket order, which depends on the insn count
@@ -70,11 +71,11 @@ typedef struct JobaDroneVars {
 
 typedef struct { VecQuad q; } Vec;
 
-extern s32 g_hero_l11_input_blocked __attribute__((sda));
+extern s32 g_hollow_world_l11 __attribute__((sda));
 extern f32 g_drone_target_angle_a __attribute__((sda));
 extern f32 g_drone_target_angle_b;
 extern f32 g_drone_target_angle_c;
-extern u8 *g_path_l11_table[];
+extern LevelPath *g_paths_l11[];
 
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
@@ -114,13 +115,13 @@ void drone_update(Moby *moby)
     pvars = moby->pvars;
     if (moby->state == 1)
         return;
-    if (pvars->mode != 0 && g_hero_l11_input_blocked == 0 && moby->state != 0xE && moby->state != 0xD)
+    if (pvars->mode != 0 && g_hollow_world_l11 == 0 && moby->state != 0xE && moby->state != 0xD)
         return;
     drone_launcher_update_state(moby);
     if (pvars->unk_1C4 != 0) {
-        *(VecQuad *)target_position = *(VecQuad *)(((u8 *)pvars->unk_1C4) + 0x10);
-        fast_arc_tan(*(f32 *)(((u8 *)pvars->unk_1C4) + 0x10) - moby->position[0],
-                      *(f32 *)(((u8 *)pvars->unk_1C4) + 0x14) - moby->position[1]);
+        vec_copy(target_position, ((pvars->unk_1C4) + 0x10));
+        fast_arc_tan(*(f32 *)((pvars->unk_1C4) + 0x10) - moby->position[0],
+                      *(f32 *)((pvars->unk_1C4) + 0x14) - moby->position[1]);
     } else {
         *(Vec *)target_position = *(Vec *)&g_hero.motion;
         fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
@@ -129,7 +130,7 @@ void drone_update(Moby *moby)
     target_distance = fast_vec_dist(moby->position, target_position);
     if (moby->state == 1)
         return;
-    if (pvars->mode != 0 && g_hero_l11_input_blocked == 0)
+    if (pvars->mode != 0 && g_hollow_world_l11 == 0)
         return;
     center = 0;
     if ((s32)moby->parent != 0)
@@ -162,7 +163,7 @@ void drone_update(Moby *moby)
         moby_set_state(moby, 8, 3);
         break;
     case 7: {
-        u8 *path;
+        LevelPath *path;
         u8 *p;
         s32 i;
         s32 best;
@@ -170,16 +171,16 @@ void drone_update(Moby *moby)
         f32 lim;
 
         if (pvars->mode != 0)
-            path = g_path_l11_table[pvars->unk_1E0];
+            path = g_paths_l11[pvars->unk_1E0];
         else
-            path = g_path_l11_table[pvars->unk_1C0];
+            path = g_paths_l11[pvars->unk_1C0];
         if (flag_set_first_pending(moby) != 0) {
-            p = path + 0x10;
+            p = path->points;
             best = 0;
             turn(moby, PER_SEC_SQ(100), PER_SEC(200));
             pvars->unk_1C8 = math_random_float_range(1.0f, 3.0f);
             d = fast_vec_dist(moby->position, p);
-            for (i = 0; i < *(s32 *)path - 1; i++, p += 0x10) {
+            for (i = 0; i < path->count - 1; i++, p += 0x10) {
                 f32 e = fast_vec_dist(moby->position, p);
                 if (e < d) {
                     d = e;
@@ -189,7 +190,7 @@ void drone_update(Moby *moby)
             pvars->unk_1D4 = best;
             pvars->unk_1E8 = math_random_int_below(2);
         } else {
-            qcopy(work_point, path + 0x10 + (pvars->unk_1D4 << 4));
+            qcopy(work_point, &path->points[pvars->unk_1D4]);
             if (pvars->mode != 0) {
                 FastVecSub(from_center, work_point, center);
                 from_center[2] = 0.0f;
@@ -209,14 +210,14 @@ void drone_update(Moby *moby)
                 if (fast_vec_dist(moby->position, work_point) < lim)
                     pvars->unk_1D4 -= 1;
                 if (pvars->unk_1D4 < 0)
-                    pvars->unk_1D4 = *(s32 *)path - 1;
+                    pvars->unk_1D4 = path->count - 1;
             } else {
                 if (fast_vec_dist(moby->position, work_point) < lim)
                     pvars->unk_1D4 += 1;
-                if (pvars->unk_1D4 >= *(s32 *)path)
+                if (pvars->unk_1D4 >= path->count)
                     pvars->unk_1D4 = 0;
             }
-            if (pvars->unk_1D4 >= *(s32 *)path - 6 && pvars->unk_1D8 >= PER_SEC(6))
+            if (pvars->unk_1D4 >= path->count - 6 && pvars->unk_1D8 >= PER_SEC(6))
                 pvars->unk_1D8 = pvars->unk_1D8 - 0.0025f;
             light_moby_from_zones(moby);
             if (pvars->mode != 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "units.h"
 #include "pvars/joba_dialogue_actor.h"
 #include "structs/moby.h"
@@ -14,12 +15,12 @@
 extern unsigned char g_action_flag, g_cheats;
 extern int g_object_state_flags_e NOT_SDA;
 extern unsigned char g_level_event_flag_c NOT_SDA;
-extern int g_arena_state;
+extern int g_current_game_mode_l11;
 /* Both dialogue states set this gate before polling and clear it on exit. */
-extern volatile int g_arena_script_flags[] MACRO_ADDR;
+extern volatile int g_cinematic_phase_flag_l11[] MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_group_flags[][16];
-extern unsigned char g_request_l11_queue[];
+extern RequestQueue g_request_queue_l11;
 
 /* Updates the Joba Deser Rider who talks with the player. It waits until the player is near, plays two dialogue scenes, then leaves. While talking it turns its head to follow the player. */
 void UpdateJobaDialogueActor(Moby *moby) {
@@ -48,20 +49,20 @@ void UpdateJobaDialogueActor(Moby *moby) {
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
             level_apply_index_for_key((int)moby);
-            if (req_push_queue(g_request_l11_queue, 0x70)) {
-                req_launch_queued(g_request_l11_queue);
+            if (req_push_queue(&g_request_queue_l11, 0x70)) {
+                req_launch_queued(&g_request_queue_l11);
                 moby_set_state(moby, 2, -1);
             }
         }
         break;
     case 2:
-        g_arena_script_flags[0] = 1;
-        if (g_arena_state == 2) {
+        g_cinematic_phase_flag_l11[0] = 1;
+        if (g_current_game_mode_l11 == 2) {
             moby->in_view = 0;
             moby->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
-            g_arena_script_flags[0] = 0;
+            g_cinematic_phase_flag_l11[0] = 0;
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
             moby_set_state(moby, 3, -1);
@@ -71,21 +72,21 @@ void UpdateJobaDialogueActor(Moby *moby) {
         if (g_level_event_flag_c &&
             IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
             level_apply_index_for_key((int)moby);
-            if (req_push_queue(g_request_l11_queue, 0x71)) {
-                req_launch_queued(g_request_l11_queue);
+            if (req_push_queue(&g_request_queue_l11, 0x71)) {
+                req_launch_queued(&g_request_queue_l11);
                 game_set_slowdown_factor();
                 moby_set_state(moby, 4, -1);
             }
         }
         break;
     case 4:
-        g_arena_script_flags[0] = 1;
-        if (g_arena_state == 2) {
+        g_cinematic_phase_flag_l11[0] = 1;
+        if (g_current_game_mode_l11 == 2) {
             moby->in_view = 0;
             moby->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
-            g_arena_script_flags[0] = 0;
+            g_cinematic_phase_flag_l11[0] = 0;
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
             if (!g_action_flag) {

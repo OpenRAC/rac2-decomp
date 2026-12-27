@@ -23,7 +23,7 @@ extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
  * insns: the particle template is passed through tmpl, a register argument, which drops the
  * argument copy gcse leaves for &particle.
  * Also needed: hero target/heading through one symbol (g_hero.motion.pos and
- * g_hero.motion.pos), qcopy() for the matrix row copy, the g_chain_link_palette
+ * g_hero.motion.pos), qcopy() for the matrix row copy, the g_particle_texture_table_l02
  * palette struct (+0x5C), the tail = part + 0x20 local, separate loop counters,
  * cam_hook_return_minus_one taking one argument, coll_sweep_from_object with its first float before the int,
  * int flags from moby_dispatch_action_by_kind, and an explicit goal = state + 0x2C0 local.
@@ -37,7 +37,7 @@ typedef struct {
     u8 reserved_00[0x18]; u8 enabled; u8 count; u8 kind;
     u8 reserved_1b[0x65]; u8 payload[1];
 } SDataCallDispatchContext;
-extern ChainLinkPalette g_chain_link_palette;
+extern ChainLinkPalette g_particle_texture_table_l02;
 extern void flamethrower_robot_update_common(u8 *);
 extern char *arena_get_camera_point(char *);
 extern void robot_pick_random_walk_target(u8 *, void *);
@@ -86,8 +86,8 @@ void flamethrower_l02_robot_update(Moby *object)
             anim_start_blended(object, 3, 0, 10);
     }
     if (state->target) {
-        target.q = *(VecQuad *)(((u8 *)state->target) + 0x10);
-        heading = fast_arc_tan(*(float *)(((u8 *)state->target) + 0x10) - object->position[0], *(float *)(((u8 *)state->target) + 0x14) - object->position[1]);
+        target.q = *(VecQuad *)((state->target) + 0x10);
+        heading = fast_arc_tan(*(float *)((state->target) + 0x10) - object->position[0], *(float *)((state->target) + 0x14) - object->position[1]);
     } else {
         target.q = *(VecQuad *)&g_hero.motion;
         heading = fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
@@ -122,11 +122,11 @@ void flamethrower_l02_robot_update(Moby *object)
         angle = fast_arc_tan(target.f[0] - object->position[0], target.f[1] - object->position[1]);
         if (FastDiffRots(object->rot[2], angle) > DEG(160))
             flamethrower_robot_save_state_turn(object);
-        goal = ((u8 *)state->flame_goal);
+        goal = (state->flame_goal);
         if (!object->command && vec_distance_xy(object->position, goal) < 0.5f)
             object->command = 1;
         else
-            moby_l01_turn_toward_target((char *)object, (char *)goal);
+            moby_l01_turn_toward_target(object, goal);
         break;
     }
     case 4: {
@@ -154,7 +154,7 @@ void flamethrower_l02_robot_update(Moby *object)
                 moby_set_state(object, 4, 2);
                 state->move.area_path = cam_hook_return_minus_one(object->parent);
             }
-            moby_l01_turn_toward_target((char *)object, arena_get_camera_point(object->parent));
+            moby_l01_turn_toward_target(object, arena_get_camera_point(object->parent));
         }
         break;
     case 6:
@@ -179,7 +179,7 @@ void flamethrower_l02_robot_update(Moby *object)
             moby_set_controller_speed_limits(object, PER_SEC_SQ(4), PER_SEC(2), DEG_PER_SEC(2), PER_SEC(DEG(180)));
         } else if (vec_distance_xy(object->position, g_hero.motion.pos) > 2.8f) {
             if (!robot_turn_toward_target(object))
-                moby_turn_toward_target_and_step((char *)object, target.f, state->turn_direction);
+                moby_turn_toward_target_and_step(object, target.f, state->turn_direction);
         } else {
             angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
             moby_step_controller(object, object->position, angle);
@@ -198,9 +198,9 @@ void flamethrower_l02_robot_update(Moby *object)
                 s32 i;
                 s32 j;
                 Vec4 *tmpl;
-                moby_transform_joint_point((char *)object, 4, (char *)matrix);
+                moby_transform_joint_point(object, 4, matrix);
                 qcopy(&bounds[1], &matrix[1]);
-                moby_transform_joint_to_world((char *)object, 4, (char *)&effect);
+                moby_transform_joint_to_world(object, 4, (char *)&effect);
                 vec_scale_to_length(&near_point, bounds + 1, 0.85f);
                 vec_scale_to_length(&far_point, bounds + 1, 1.6f);
                 vec_scale_to_length(&velocity, matrix + 1, 0.25f);
@@ -234,7 +234,7 @@ void flamethrower_l02_robot_update(Moby *object)
                     Particle *part = part_spawn_cloud(&near_point, tmpl, 15, 60, 0x606060, 3,
                         105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
                     if (part) {
-                        part->texture = *g_chain_link_palette.ids;
+                        part->texture = *g_particle_texture_table_l02.ids;
                         part->blend = 0x44;
                         if (math_random_int_range(0, 1)) {
                             u8 *tail;

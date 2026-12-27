@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
@@ -26,10 +27,10 @@ typedef struct DrawExpandingBillboardEffectVars {
 } DrawExpandingBillboardEffectVars;
 
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
-extern char g_camera_l05_position[];
+extern CameraSystem g_camera_l05;
 extern float g_expanding_effect_scales[] __attribute__((sda));
 extern int g_expanding_effect_alphas[] __attribute__((sda));
-extern char g_ground_quad_vertices[];
+extern char g_billboard_corners_l05[];
 extern float g_pickup_vertex_scale __attribute__((sda));
 /* Draws the slot effect, with an optional screen fade and flash quad, then
    expands its billboards while reducing the slot alpha. */
@@ -58,9 +59,9 @@ void DrawExpandingBillboardEffect(Moby *moby)
             quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=color;
             quad.uv[0][0]=0; quad.uv[0][1]=0; quad.uv[1][0]=0; quad.uv[1][1]=1;
             quad.uv[2][0]=1; quad.uv[2][1]=0; quad.uv[3][0]=1; quad.uv[3][1]=1;
-            FastVecSub(work.b,moby->position,g_camera_l05_position);
+            FastVecSub(work.b,moby->position,(char *)g_camera_l05.pos);
             vec_scale_to_length(work.c,work.b,0.1f);
-            FastVecAdd(work.d,g_camera_l05_position,work.c);
+            FastVecAdd(work.d,(char *)g_camera_l05.pos,work.c);
             FastVecCross(work.e,work.b,work.a); vec_scale_to_length(work.e,work.e,0.075f);
             FastVecCross(work.f,work.e,work.b); vec_scale_to_length(work.f,work.f,0.075f);
             FastVecAdd(work.g,work.d,work.f);
@@ -82,7 +83,7 @@ void DrawExpandingBillboardEffect(Moby *moby)
     quad.uv[0][0]=0; quad.uv[0][1]=0; quad.uv[1][0]=0; quad.uv[1][1]=1;
     quad.uv[2][0]=1; quad.uv[2][1]=0; quad.uv[3][0]=1; quad.uv[3][1]=1;
     qcopy(work.d,moby->position);
-    FastVecSub(work.a,g_camera_l05_position,work.d); vec_scale_to_length(work.a,work.a,1);
+    FastVecSub(work.a,(char *)g_camera_l05.pos,work.d); vec_scale_to_length(work.a,work.a,1);
     FastVecCross(work.b,work.a,g_hero.gravity_dir); vec_scale_to_length(work.b,work.b,1);
     FastVecCross(work.c,work.b,work.a);
     *(VecQuad *)work.f = 0;
@@ -90,7 +91,7 @@ void DrawExpandingBillboardEffect(Moby *moby)
     vec_copy(work.e, work.f);
     euler_rotation_basis(work.matrix,work.e); multiply_matrix3x3(work.a,work.a,work.matrix);
     for(i=0;i<4;i++) {
-        FastVecScale(quad.vertex[i],g_ground_quad_vertices+i*16,(g_pickup_vertex_scale*g_expanding_effect_scales[vars->unk_3C])*vars->size);
+        FastVecScale(quad.vertex[i],g_billboard_corners_l05+i*16,(g_pickup_vertex_scale*g_expanding_effect_scales[vars->unk_3C])*vars->size);
         transform_vector(quad.vertex[i],quad.vertex[i],work.a);
         quad.color[i]=i<=1?0x70804040:0x50204090;
     }

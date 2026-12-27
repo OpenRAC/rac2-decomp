@@ -4,10 +4,6 @@
 #include "globals/active_pickup_object.h"
 #include "globals/saved_special_mobys.h"
 
-extern ActivePickupObject *g_active_pickup_object __attribute__((sda));
-
-extern SavedSpecialMobys *g_saved_special_mobys[];
-
 extern void *part_spawn_hero_relative(void *, void *, int, int, float, int, int);
 extern int g_explosion_particle_count __attribute__((sda));
 extern float g_explosion_l00_speed_min __attribute__((sda));

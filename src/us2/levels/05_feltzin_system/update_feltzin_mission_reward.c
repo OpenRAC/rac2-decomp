@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_us2.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
@@ -11,13 +12,12 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-extern u8 *g_feltzin_target_mobys;
-extern int g_game_l05_mode;
-extern int g_feltzin_mission_data __attribute__((sda));
+extern Moby *g_moby_pool_start_l05;
+extern int g_current_game_mode_l05;
+extern UiState *g_ui_l05 __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
 extern int g_feltzin_challenge_data[] MACRO_ADDR;
 extern int g_feltzin_challenge_data_gp[] SDATA(D_L05_001B1350);
-extern int g_feltzin_reward_table[][3];
 extern int g_feltzin_reward_table_gp[][3] SDATA(D_L05_001B13F8);
 extern int g_feltzin_menu_opened __attribute__((sda));
 extern int g_feltzin_intro_done __attribute__((sda));
@@ -37,7 +37,7 @@ typedef struct { u8 pad[0x270]; int id; } MissionState;
 void UpdateFeltzinMissionReward_us2(Moby *actor, int mission)
 {
     FeltzinChallengeVars *state = actor->pvars;
-    Moby *owner = g_feltzin_target_mobys + (state->owner << 8);
+    Moby *owner = &g_moby_pool_start_l05[state->owner];
     MissionState *owner_state = owner->pvars;
     int sound = owner_state->id;
     if (sound != -1) {
@@ -46,11 +46,11 @@ void UpdateFeltzinMissionReward_us2(Moby *actor, int mission)
             snd_stop_voice(sound);
     }
     owner_state->id = -1;
-    if (g_game_l05_mode == GAME_MODE_CUTSCENE)
+    if (g_current_game_mode_l05 == GAME_MODE_CUTSCENE)
         return;
     if (fast_dec_word_timer(&state->fifth) == 0)
         return;
-    if (g_feltzin_mission_data != 0 && g_feltzin_menu_started == 0) {
+    if ((int)g_ui_l05 != 0 && g_feltzin_menu_started == 0) {
         int *count;
         int previous;
         int rank;

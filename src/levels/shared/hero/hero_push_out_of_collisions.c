@@ -1,70 +1,20 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/hero.h"
 #include "game/camera.h"
 
-/* Collision query output; the push-out loop reads position, normal and point. */
-typedef struct {
-    unsigned char pad_0[0x8];
-    void *moby;
-    unsigned char pad_c[0x4];
-    VecQuad point;
-    VecQuad position;
-    VecQuad normal;
-} CollisionView;
-
-extern unsigned char g_collision_view[];
-#define HIT ((CollisionView *)g_collision_view)
+extern CollisionHit g_collision_hit_l00;
 
 /* Field names follow RAC1's hero collision step (hero_collision.c). */
-typedef struct {
-    unsigned char pad_0[0x20];
-    Vec4A basis;
-    unsigned char pad_30[0x50];
-    VecQuad position;
-    unsigned char pad_90[0x156];
-    short locked;
-    unsigned char pad_1e8[0x8];
-    short collision_off_frames;
-    unsigned char pad_1f2[0x26];
-    short timer;
-    unsigned char pad_21a[0x16];
-    VecQuad wall_contact_normal;
-    VecQuad wall_contact_point;
-    float capsule_top;
-    float capsule_bottom;
-    unsigned char pad_258[0xc];
-    float capsule_radius;
-    unsigned char pad_268[0x4];
-    void *coll_hit_moby;
-    unsigned char pad_270[0x17];
-    unsigned char wall_hit;
-    unsigned char pad_288[0x38];
-    Vec4A up;
-    unsigned char pad_2d0[0x1fc0];
-    char *moby;
-    unsigned char pad_2294[0x8];
-    int control_mode;
-    unsigned char pad_22a0[0x14];
-    unsigned char state;
-    unsigned char pad_22b5[0xe];
-    unsigned char gravity_mode;
-    unsigned char pad_22c4[0x23a];
-    short path_constrain_pending;
-} PlayerView;
 
-extern PlayerView D_00189E20_view __asm__("D_00189E20");   /* the player record, as hero_push_out_of_collisions reads it */
-extern int g_hero_l16_block_flag __attribute__((sda));
+extern int g_spherical_world_l16 __attribute__((sda));
 
 extern int coll_test_point(float, void *, int, void *);
 extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
-
-extern int g_current_map_index __attribute__((sda));
-extern int g_arena_l11_active_flag __attribute__((sda));
-extern u8 g_hero_input_enabled __attribute__((sda));
 
 /* Same body as hero_process_input_command, with this function's own callees. */
 
@@ -76,71 +26,71 @@ int hero_push_out_of_collisions(int mode)
     float extent;
     int facingUp, iteration, hit;
 
-    if ((&D_00189E20_view)->collision_off_frames) return 1;
-    qcopy(&previous, &(&D_00189E20_view)->position);
+    if (g_hero.collision_off_frames) return 1;
+    qcopy(&previous, &(*(VecQuad *)&g_hero.motion.pos[0]));
     vec_clear_128(&offset);
-    if ((&D_00189E20_view)->path_constrain_pending) {
+    if (g_hero.path_constrain_pending) {
         hero_check_timed_condition();
-        (&D_00189E20_view)->path_constrain_pending = 0;
+        g_hero.path_constrain_pending = 0;
     }
     facingUp = 0;
-    if (FastVecDot(&(&D_00189E20_view)->basis, &(&D_00189E20_view)->up) > -0.92f) facingUp = 1;
-    switch ((&D_00189E20_view)->control_mode) {
+    if (FastVecDot(&(*(Vec4A *)&g_hero.rot_matrix[8]), &(*(Vec4A *)&g_hero.gravity_dir[0])) > -0.92f) facingUp = 1;
+    switch (g_hero.state.control_mode) {
     case 17:
         break;
     case 15:
         vec_clear_128(&offset);
         offset.z = 0.8f;
-        matrix_mul_vec3(&offset, &offset, (&D_00189E20_view)->moby + 0xc0);
+        matrix_mul_vec3(&offset, &offset, ((char *)g_hero.moby) + 0xc0);
         break;
     default:
-        if ((&D_00189E20_view)->gravity_mode || (&D_00189E20_view)->timer || facingUp) {
-            if ((&D_00189E20_view)->state == 2) {
+        if (g_hero.gravity_mode || g_hero.ground_tilt_timer || facingUp) {
+            if (g_hero.vehicle_mode == 2) {
                 cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 5.0f);
-            } else if ((&D_00189E20_view)->gravity_mode == 1 || (&D_00189E20_view)->timer) {
+            } else if (g_hero.gravity_mode == 1 || g_hero.ground_tilt_timer) {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, 0.6f);
-            } else if (g_hero_l16_block_flag) {
+            } else if (g_spherical_world_l16) {
                 cam_offset_point_in_view_space((VecQuad *)&offset, (VecQuad *)&offset, 0.77f);
             } else {
-                hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, (&D_00189E20_view)->capsule_bottom);
+                hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, g_hero.capsule_bottom);
             }
         } else {
-            offset.z = (&D_00189E20_view)->capsule_bottom;
+            offset.z = g_hero.capsule_bottom;
         }
         break;
     }
-    FastVecAdd(&(&D_00189E20_view)->position, &(&D_00189E20_view)->position, &offset);
+    FastVecAdd(&(*(VecQuad *)&g_hero.motion.pos[0]), &(*(VecQuad *)&g_hero.motion.pos[0]), &offset);
     for (iteration = 0; iteration < 8; ++iteration) {
-        if ((&D_00189E20_view)->control_mode == 17) {
-            if (!coll_test_point(0.6f, &(&D_00189E20_view)->position, 0x24, (&D_00189E20_view)->moby)) break;
-        } else if ((&D_00189E20_view)->control_mode == 15) {
-            if (!coll_test_point(0.45f, &(&D_00189E20_view)->position, 0x24, (&D_00189E20_view)->moby)) break;
+        if (g_hero.state.control_mode == 17) {
+            if (!coll_test_point(0.6f, &(*(VecQuad *)&g_hero.motion.pos[0]), 0x24, g_hero.moby)) break;
+        } else if (g_hero.state.control_mode == 15) {
+            if (!coll_test_point(0.45f, &(*(VecQuad *)&g_hero.motion.pos[0]), 0x24, g_hero.moby)) break;
         } else {
-            PlayerView *player = (&D_00189E20_view);
+            Hero *player = (&g_hero);
             if (player->gravity_mode || facingUp) {
-                hit = coll_test_point(player->capsule_radius, &player->position, 0x24, player->moby);
-                if (!player->locked)
-                    hit |= coll_process_triangles(&player->position, player->capsule_radius);
+                hit = coll_test_point(player->capsule_radius, player->motion.pos, 0x24, player->moby);
+                if (!player->triangles_off_timer)
+                    hit |= coll_process_triangles(player->motion.pos, player->capsule_radius);
                 if (!hit) break;
             } else {
                 extent = player->capsule_top - player->capsule_bottom;
                 if (extent < 0.05f) extent = 0.05f;
-                hit = coll_capsule(player->capsule_radius, &player->position, 0x24,
+                hit = coll_capsule(player->capsule_radius, player->motion.pos, 0x24,
                                         player->moby, extent);
-                if (!player->locked)
-                    hit |= coll_process_triangles(&player->position, player->capsule_radius);
+                if (!player->triangles_off_timer)
+                    hit |= coll_process_triangles(player->motion.pos, player->capsule_radius);
                 if (!hit) break;
             }
         }
-        qcopy(&(&D_00189E20_view)->position, &HIT->position);
-        qcopy(&(&D_00189E20_view)->wall_contact_normal, &HIT->normal);
-        qcopy(&(&D_00189E20_view)->wall_contact_point, &HIT->point);
-        (&D_00189E20_view)->wall_hit = 1;
-        (&D_00189E20_view)->coll_hit_moby = HIT->moby;
+        qcopy(&(*(VecQuad *)&g_hero.motion.pos[0]), &g_collision_hit_l00.pushed.q);
+        qcopy(&(*(VecQuad *)&g_hero.wall_contact_normal[0]), &g_collision_hit_l00.normal.q);
+        qcopy(&(*(VecQuad *)&g_hero.wall_contact_point[0]), &g_collision_hit_l00.point.q);
+        g_hero.wall_hit = 1;
+        g_hero.coll_hit_moby = (void *)g_collision_hit_l00.moby;
     }
-    FastVecSub(&(&D_00189E20_view)->position, &(&D_00189E20_view)->position, &offset);
-    FastVecSub(&displacement, &(&D_00189E20_view)->position, &previous);
-    if (FastVecLength(&displacement) > (&D_00189E20_view)->capsule_radius * 1.5f) {
+    FastVecSub(&(*(VecQuad *)&g_hero.motion.pos[0]), &(*(VecQuad *)&g_hero.motion.pos[0]), &offset);
+    FastVecSub(&displacement, &(*(VecQuad *)&g_hero.motion.pos[0]), &previous);
+    if (FastVecLength(&displacement) > g_hero.capsule_radius * 1.5f) {
         if (mode == 15) {
             if (displacement.x > 512.0f) displacement.x = 512.0f;
             else if (displacement.x < -512.0f) displacement.x = -512.0f;
@@ -148,8 +98,8 @@ int hero_push_out_of_collisions(int mode)
             else if (displacement.y < -512.0f) displacement.y = -512.0f;
             if (displacement.z > 512.0f) displacement.z = 512.0f;
             else if (displacement.z < -512.0f) displacement.z = -512.0f;
-            vec_scale_to_length(&displacement, &displacement, (&D_00189E20_view)->capsule_radius);
-            FastVecAdd(&(&D_00189E20_view)->position, &previous, &displacement);
+            vec_scale_to_length(&displacement, &displacement, g_hero.capsule_radius);
+            FastVecAdd(&(*(VecQuad *)&g_hero.motion.pos[0]), &previous, &displacement);
         }
         return -1;
     }

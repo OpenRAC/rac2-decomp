@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -7,6 +8,7 @@
 #include "vector_math.h"
 #include "game/hero.h"
 
+#include "moby_classes.h"
 #include "pvars/siberius_beam.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -28,7 +30,7 @@ typedef struct {
    velocity and the offset from the owner are kept in the owner's frame. Returns the object. */
 char *SpawnBallisticMoby_pal(char *parent, char *owner, char *spawn_pos, char *target_pos, float extra_value)
 {
-    Moby *moby = (Moby *)CreateMoby(0xE1D);
+    Moby *moby = (Moby *)CreateMoby(MOBY_CLASS_SPARK_TRAIL_SHOT);
 
     if (moby != 0) {
         F43E0Vars *vars;
@@ -61,11 +63,6 @@ char *SpawnBallisticMoby_pal(char *parent, char *owner, char *spawn_pos, char *t
     return (char *)moby;
 }
 
-extern f32 g_unused_float_param __attribute__((sda));
-extern u8 *g_moby_l07_array __attribute__((sda));
-extern f32 g_boss_cam_distance __attribute__((sda));
-extern f32 g_boss_cam_height __attribute__((sda));
-extern u32 g_boss_screen_color __attribute__((sda));
 extern f32 g_bomb_scale __attribute__((sda));
 extern f32 g_beam_fade_in_rate __attribute__((sda));
 extern f32 g_beam_fade_out_rate __attribute__((sda));
@@ -73,20 +70,7 @@ extern f32 g_beam_spin_rate __attribute__((sda));
 extern void beam_get_end_points(void *a, void *b, void *c);
 extern s32 coll_cast_object_line(void *a, void *b, void *c, s32 d, f32 e, f32 f, s32 g, s32 h, s32 i);
 extern char DrawSegmentedBeam[];
-extern f32 g_hero_reset_offset_z;
-extern u8 g_hero_l07_reset_position __attribute__((sda));
-extern u16 **g_group_l07_id_lists;
-extern u8 *g_joint_record_table;
-extern u8 *g_matrix_l07_record_table;
-extern s32 g_ship_phase_state;
-extern f32 g_aim_yaw_turn_accel __attribute__((sda));
-extern f32 g_aim_yaw_max_turn_speed __attribute__((sda));
-extern u8 *g_world_info __attribute__((nosda));
-extern u8 *g_snowfall_target_moby MACRO_ADDR;
-extern u8 g_aim_yaw_init_flag;
-extern u32 g_frame_l07_counter MACRO_ADDR;
 extern f32 g_bomb_scale __attribute__((sda));
-extern u8 *g_hit_object_list[];
 
 /* Advances the object's own state: three step kinds by the 0x20 flag, then the shared
    spin and the two sampled vectors. */

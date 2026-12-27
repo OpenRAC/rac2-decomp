@@ -4,14 +4,14 @@
 /* Own unit: -G8 for the small-data scale factors, -fno-sched-spec for the loop. */
 
 extern char g_spider_ground_probe_offsets[];
-extern char g_global_object_vector[] __attribute__((section(".sdata")));
-extern float g_spider_bot_shadow_size __attribute__((sda));
-extern float g_spider_bot_probe_distance __attribute__((sda));
+extern char g_vehicle_gravity_direction_l00[] __attribute__((section(".sdata")));
+extern float g_ridden_vehicle_probe_radius_l00 __attribute__((sda));
+extern float g_ridden_vehicle_probe_lift_l00 __attribute__((sda));
 
 /* Fills the eight-vector table g_spider_ground_probe_offsets from the object's two axis rows
    (+0xC0, +0xD0): entries 4-7 are row0, -row0, -row1, row1, entries 0-3 the
    four sums of a signed row0 and a signed row1. Every entry is then scaled,
-   moved to the object's position (+0x10) and offset by g_global_object_vector. Writing
+   moved to the object's position (+0x10) and offset by g_vehicle_gravity_direction_l00. Writing
    the table through `base` before the loop and through `out` in it keeps the
    two pointers apart, as retail's allocation needs. */
 /* Works out the eight points around the Turret Spider Bot that are used to test the ground below it. */
@@ -38,9 +38,9 @@ void spider_bot_build_ground_probe_points(char *object)
     for (i = 0; i < 8; i++) {
         if (i < 4)
             FastVecAdd(out, vectors[i >> 1], vectors[2 + (i & 1)]);
-        vec_scale_to_length(out, out, g_spider_bot_shadow_size);
+        vec_scale_to_length(out, out, g_ridden_vehicle_probe_radius_l00);
         FastVecAdd(out, out, pos);
-        vec_scale_to_length(temp, g_global_object_vector, -g_spider_bot_probe_distance);
+        vec_scale_to_length(temp, g_vehicle_gravity_direction_l00, -g_ridden_vehicle_probe_lift_l00);
         FastVecAdd(out, out, temp);
         out += 16;
         FastVecAdd(sum, temp, pos);

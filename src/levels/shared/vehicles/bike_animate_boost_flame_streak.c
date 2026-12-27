@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/collision.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/pad.h"
 #include "pvars/debris_piece2.h"
@@ -36,28 +39,21 @@ typedef struct BikeVars {
     /* 0x1FC */ f32 unk_1FC;
 } BikeVars;
 
-extern unsigned char *g_racer_moby_list __attribute__((sda));
+extern unsigned char *g_moby_list_head_l04 __attribute__((sda));
 
-extern signed char *g_moby_l04_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern void racer_release_sound_handles(int, unsigned char *);
 extern void add_vectors(void *, void *, void *);
 /* Integer and float arguments keep their order within each EE register bank. */
 extern void *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 extern float vector_length_sq(void *);
-extern unsigned char *g_route_path_table[];
-extern int g_game_tick_counter[] __attribute__((sda));
-extern float g_projection_scale_float;
+extern LevelPath *g_paths_l04[];
+extern int g_level_frame_count_l04[] __attribute__((sda));
+extern float g_fov_tangent_l04;
 extern void moby_trail_add_copy(void *, int, int, float);
 extern void UpdateViewContext(void);
 extern void set_identity_matrix(void *);
-typedef struct {
-    unsigned char pad[0x1a8];
-    int primary;
-    int branches[4];
-    int links[4];
-    int parents[4];
-} L04PathState;
 
 /* Frozen Batch A A04-table-select-76; acknowledged claim 8c4d82cfbf43e138ed35e757fdaeee3e7c4651fa684549ba9d5e8ac22c56d111. */
 typedef unsigned char BatchA_A04_u8;
@@ -116,16 +112,16 @@ void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
         target_roll *= -DEG(30);
     }
     math_approach_with_velocity(moby->rot, target_roll, &vars->roll_velocity, rate_scale * 0.035f, 0.45f, rate_scale * DEG_PER_SEC(95), 0);
-    if ((unsigned char *)vars->child) {
-        Moby *child = (unsigned char *)vars->child;
+    if (vars->child) {
+        Moby *child = vars->child;
         if ((child->anim_flags & 2) && child->seq) anim_start_blended(child, 0, 0, 3);
         vars->child->draw_dist = 30;
         ((unsigned char *)vars->child)[0x31] = 1;
         vec_copy(vars->child->position, moby->position);
         vec_copy(vars->child->rot, moby->rot);
         ((unsigned char *)vars->child)[0x30] = 0;
-        MobyAnimAdvance((void *)vars->child);
-        refresh_moby_spatial_bounds((void *)vars->child);
+        MobyAnimAdvance(vars->child);
+        refresh_moby_spatial_bounds(vars->child);
         vars->child->flags |= 6;
     } else vars->child = moby_spawn_at_parent_pose(moby, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
     if (((unsigned char *)vars->target)[0xbc] == 5) {
@@ -153,7 +149,7 @@ extern void part_l00_spawn_explosion_burst(void *, void *, float, float, int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern int coll_test_point(void *, int, float, void *);
 extern void quaternion_to_matrix(void *, void *);
-extern float g_scratch_direction_quad[];
+extern CollisionHit g_collision_hit_l04;
 extern void racer_draw_trail(void *);
 
 /* Moves a flying debris piece, bounces it off the ground and removes it when its timer runs out. */
@@ -208,15 +204,15 @@ void debris_l04_piece_update(Moby *moby)
     matrix_mul_vec3(probe, vars->probe_offset, moby->rot_rows);
     FastVecAdd(probe, probe, moby->position);
     if (coll_test_point(probe, 0, radius, moby)) {
-        vec_scale_to_length(g_scratch_direction_quad, g_scratch_direction_quad, 1.0f);
+        vec_scale_to_length(g_collision_hit_l04.normal.f, g_collision_hit_l04.normal.f, 1.0f);
         speed = FastVecLength(vars);
-        dot = FastVecDot(vars, g_scratch_direction_quad);
+        dot = FastVecDot(vars, g_collision_hit_l04.normal.f);
         if (dot < 0.0f) {
-            reflect_vector(vars, vars, g_scratch_direction_quad);
-            vec_scale_to_length(bounce, g_scratch_direction_quad, dot * 0.5f);
+            reflect_vector(vars, vars, g_collision_hit_l04.normal.f);
+            vec_scale_to_length(bounce, g_collision_hit_l04.normal.f, dot * 0.5f);
             FastVecAdd(vars, vars, bounce);
             vec_scale_to_length(vars, vars, speed);
-            FastVecCross(axis, g_scratch_direction_quad, vars);
+            FastVecCross(axis, g_collision_hit_l04.normal.f, vars);
             vec_scale_to_length(axis, axis, 1.0f);
             math_build_axis_angle_quat(axis, axis, FastVecLength(vars->angles));
             quaternion_to_matrix(axis, matrix);
@@ -268,7 +264,7 @@ void race_increment_course_finish_count(BatchA_A04_u8 *course_index)
     else if (level == LEVEL_JOBA) g_game_flag_table[(BatchA_A04_u32)course_index + 0x5C]++;
 }
 
-extern BatchA_A04_u8 *g_particle_record_pool __attribute__((sda));
+extern BatchA_A04_u8 *g_particle_pool_alt __attribute__((sda));
 
 extern void part_kill(void *);
 
@@ -279,10 +275,10 @@ void part_refresh_active_records(void)
     int i;
 
     for (i = 0; i < 0x800; i++) {
-        BatchA_A04_u8 kind = *(BatchA_A04_u8 *)((i << 6) + (BatchA_A04_u32)g_particle_record_pool);
+        BatchA_A04_u8 kind = *(BatchA_A04_u8 *)((i << 6) + (BatchA_A04_u32)g_particle_pool_alt);
 
         if (kind == 0x4A || kind == 8 || kind == 0xB || kind == 0xF) {
-            part_kill(g_particle_record_pool + (i << 6));
+            part_kill(g_particle_pool_alt + (i << 6));
         }
     }
 }
@@ -292,7 +288,7 @@ void racer_reset_state(Moby *moby, int keep)
 {
     HoverbikeRacerVars *vars = moby->pvars;
     Moby *other_moby;
-    unsigned char *linked_racer;
+    Moby *linked_racer;
     qzero((unsigned char *)vars + 0x2b0);
     vars->up[2] = 1.0f;
     qzero(vars->velocity);
@@ -320,7 +316,7 @@ void racer_reset_state(Moby *moby, int keep)
     vars->has_crashed = 0;
     vars->unk_28C = 90.0f;
     racer_release_sound_handles((int)moby, vars);
-    linked_racer = (unsigned char *)g_moby_l04_pool + (vars->linked_moby << 8);
+    linked_racer = &g_moby_pool_start_l04[vars->linked_moby];
     vars->unk_3A8 = 10;
     vars->scrape_voice = -1;
     vars->sound = -1;
@@ -356,17 +352,17 @@ void racer_reset_state(Moby *moby, int keep)
         vars->race_distance = 0;
         vars->anim_frame = 0;
     }
-    for (other_moby = g_racer_moby_list; other_moby; other_moby = other_moby->next) {
+    for (other_moby = g_moby_list_head_l04; other_moby; other_moby = other_moby->next) {
         unsigned short type = other_moby->oclass;
-        if ((unsigned int)(type - 0xb3d /* moby classes 2877-2880 */) < 4 || (short)type == 0x27f /* moby class 639 */ ||
-            (short)type == 0x70 /* moby class 112 */ || (short)type == 0x7a /* moby class 122 */) {
+        if ((unsigned int)(type - 0xb3d /* moby classes 2877-2880 */) < 4 || (short)type == MOBY_CLASS_FLASH_LIGHT ||
+            (short)type == MOBY_CLASS_GLOW_PARTICLE || (short)type == MOBY_CLASS_FALLING_SPARK) {
             DeleteMoby(other_moby);
         }
     }
     vars->unk_388 = 0;
 }
 
-extern signed char *g_moby_l04_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 
 extern void func_40E248(char *a0, char *a1);
 
@@ -381,7 +377,7 @@ void racer_release_link_state(char *moby, char *vars)
     func_40E248(moby_copy, vars_copy);
     *(int *)(moby_copy + 0x48) = 0;
     if (vars_copy->linked_moby != -1) {
-        *(int *)((vars_copy->linked_moby << 8) + (int)g_moby_l04_pool + 0x48) = 0;
+        g_moby_pool_start_l04[vars_copy->linked_moby].anim_speed = 0;
     }
 }
 
@@ -640,7 +636,7 @@ void racer_update_boost(Moby *moby)
     float wave, active, angle, sine, radius;
     unsigned int color;
     angle = IntToFloat(period);
-    red = g_game_tick_counter[0] % period;
+    red = g_level_frame_count_l04[0] % period;
     {
         float phase = (float)red;
         wave = FastSin(((phase / angle) * 2.0f) * PI + -PI);
@@ -700,19 +696,19 @@ void racer_update_boost(Moby *moby)
         viewAngle *= DEG_PER_SEC(30);
         sine = FastSin(viewAngle);
         sine /= FastCos(viewAngle);
-        g_projection_scale_float = sine;
+        g_fov_tangent_l04 = sine;
         UpdateViewContext();
     }
     if (vars->group_25C != -1) {
         GetFirstMobyInGroup(&pickup_moby, vars->group_25C, 0, 0);
         if (pickup_moby) do {
-            if (pickup_moby->oclass == 0xa99 /* moby class 2713 */) {
+            if (pickup_moby->oclass == MOBY_CLASS_ROTATING_EFFECT) {
                 data = pickup_moby->pvars;
                 FastVecSub(delta, pickup_moby->position, moby->position);
                 if (*data == 0 && vars->unk_33C < 3 && vector_length_sq(delta) < 1.0f) {
                     ++vars->unk_33C;
                     if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
-                    part_l04_spawn_burst((VecQuad *)pickup_moby->position, (VecQuad *)vars->velocity, 8, 0);
+                    part_l04_spawn_burst((VecQuad *)pickup_moby->position, vars->velocity, 8, 0);
                     *data = 300;
                 }
             }
@@ -727,8 +723,8 @@ void racer_update_boost(Moby *moby)
             high |= green << 8;
             color = high | red;
             do {
-                if (boost_moby->oclass == 0x474 /* moby class 1140 */) radius = 1.25f;
-                else if (boost_moby->oclass == 0xcef /* moby class 3311 */) radius = 3.75f;
+                if (boost_moby->oclass == MOBY_CLASS_HOVERBOARD_BOOST_PAD) radius = 1.25f;
+                else if (boost_moby->oclass == MOBY_CLASS_CHILD_MOBY_STREAM) radius = 3.75f;
                 else goto next;
                 boost_moby->flags |= MOBY_GLOWS;
                 boost_moby->glow_color = color;
@@ -776,49 +772,51 @@ void race_recompute_branch_route_links(Moby *moby)
 {
     float delta[4];
     HoverbikeRacerVars *vars = moby->pvars;
-    unsigned char *base, *path, *other;
+    LevelPath *base;
+    LevelPath *path;
+    unsigned char *other;
     int i, j;
     float closest, index, distance;
     if (vars->primary == -1) return;
-    base = g_route_path_table[vars->primary];
-    if (*(int *)base < 3) {
+    base = g_paths_l04[vars->primary];
+    if (base->count < 3) {
         vars->primary = -1;
         return;
     }
-    *(float *)(base + 0x1c) = fast_vec_dist(base + 0x10, base + 0x20);
+    base->points[0].w = fast_vec_dist(base->points, &base->points[1]);
     for (i = 0; i < 4; i++) {
         if (vars->branches[i] == -1) continue;
-        path = g_route_path_table[vars->branches[i]];
-        if (*(int *)path >= 4) {
-            *(float *)(path + 0x1c) = fast_vec_dist(path + 0x10, path + 0x20);
+        path = g_paths_l04[vars->branches[i]];
+        if (path->count >= 4) {
+            path->points[0].w = fast_vec_dist(path->points, &path->points[1]);
             index = 0.0f;
             closest = 999999.0f;
-            if (vars->parents[i] != -1) other = g_route_path_table[vars->branches[vars->parents[i]]];
+            if (vars->parents[i] != -1) other = g_paths_l04[vars->branches[vars->parents[i]]];
             else other = base;
             for (j = 0; j < *(int *)other - 1; j++) {
-                FastVecSub(delta, other + 0x10 + j * 16, path + 0x10);
+                FastVecSub(delta, other + 0x10 + j * 16, path->points);
                 distance = vector_length_sq(delta);
                 if (distance < closest) {
                     index = IntToFloat(j);
                     closest = distance;
                 }
             }
-            *(float *)(path + 0x2c) = index;
-            *(float *)(path + 0x4c) = fast_vec_dist(other + 0x10 + FloatToInt(index) * 16, path + 0x10) + *(float *)(path + 0x2c) * *(float *)(other + 0x1c);
+            path->points[1].w = index;
+            path->points[3].w = fast_vec_dist(other + 0x10 + FloatToInt(index) * 16, path->points) + path->points[1].w * *(float *)(other + 0x1c);
             index = 0.0f;
             closest = 999999.0f;
-            if (vars->links[i] != -1) other = g_route_path_table[vars->branches[vars->links[i]]];
-            else other = base;
+            if (vars->links[i] != -1) other = (unsigned char *)g_paths_l04[vars->branches[vars->links[i]]];
+            else other = (unsigned char *)base;
             for (j = 0; j < *(int *)other - 1; j++) {
-                FastVecSub(delta, other + 0x10 + j * 16, path + *(int *)path * 16);
+                FastVecSub(delta, other + 0x10 + j * 16, (unsigned char *)((u8 *)path + (path->count) * 16));
                 distance = vector_length_sq(delta);
                 if (distance < closest) {
                     index = IntToFloat(j);
                     closest = distance;
                 }
             }
-            *(float *)(path + 0x3c) = index;
-            *(float *)(path + 0x5c) = fast_vec_dist(other + 0x10 + FloatToInt(index) * 16, path + *(int *)path * 16) + *(float *)(path + 0x3c) * *(float *)(other + 0x1c);
+            path->points[2].w = index;
+            path->points[4].w = fast_vec_dist(other + 0x10 + FloatToInt(index) * 16, (unsigned char *)((u8 *)path + (path->count) * 16)) + path->points[2].w * *(float *)(other + 0x1c);
         } else vars->branches[i] = -1;
     }
 }

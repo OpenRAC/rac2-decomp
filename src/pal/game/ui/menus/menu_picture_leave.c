@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "structs/disc_table.h"
@@ -23,7 +24,6 @@ int menu_picture_leave_pal(Handles *object) {
     return 0;
 }
 
-extern short g_sequence_active_flag;
 extern int g_menu_selection_input_state;
 extern DiscTable g_disc_table;
 
@@ -32,7 +32,7 @@ int controls_help_pictures_update_pal(Handles *object)
     switch (object->state) {
     case 0:
         if (object->first != 0) {
-            if (g_sequence_active_flag != 0)
+            if (g_music_state.read_state != 0)
                 break;
             {
                 int offset = g_disc_table.menu_base;
@@ -47,13 +47,13 @@ int controls_help_pictures_update_pal(Handles *object)
         }
         break;
     case 1:
-        if (g_sequence_active_flag != 0)
+        if (g_music_state.read_state != 0)
             break;
         object->state = 2;
         break;
     case 2:
         if (object->second != 0) {
-            if (g_sequence_active_flag != 0)
+            if (g_music_state.read_state != 0)
                 break;
             {
                 int offset = g_disc_table.menu_base;
@@ -68,7 +68,7 @@ int controls_help_pictures_update_pal(Handles *object)
         }
         break;
     case 3:
-        if (g_sequence_active_flag != 0)
+        if (g_music_state.read_state != 0)
             break;
         object->state = 4;
         break;

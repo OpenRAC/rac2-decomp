@@ -6,15 +6,6 @@
 
 extern void moby_init_controller_params_pal();
 extern void moby_update_sway_pal(char *a0, char *a1, s32 a2);
-extern u8  *g_moby_record_base;
-extern u8   g_clank_scene_done_flag;
-extern u8   g_remote_view_done_flag;
-extern u8   g_barlow_hint_inside_flag;
-extern u8   g_unused_byte_c;
-extern u8   g_unused_byte_a;
-extern u8   g_unused_byte_d;
-extern u8   g_unused_byte_b;
-extern u8   g_unused_byte_e;
 
 /* Starts an effect attached to the object and keeps it following the object each frame. */
 void attached_effect_update_pal(Moby *moby)

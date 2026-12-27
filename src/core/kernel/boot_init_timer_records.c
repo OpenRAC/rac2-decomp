@@ -3,21 +3,21 @@
 #include "game/gameplay.h"
 
 
-extern int r1_D_00130420;
+extern int g_malloc_lock_sema;
 
-extern int r1_D_00130424;
+extern int SecondSemaphore;
 
 extern void boot_init_timer_records(void);
 
-extern int r1_func_0011DA08();
+extern int mem_copy_words_boot();
 
-extern void r1_func_0011DB98(int, int);
+extern void initsys_set_syscall(int, int);
 
-extern int r1_func_0011DA80(int, int, void *);
+extern int find_address(int, int, void *);
 
-extern int r1_D_00130410[];
+extern int syscall_table_address_init_bindings[];
 
-extern int r1_D_00130408;
+extern int initsys_kernel_scan_address;
 
 extern void kernel_init_syscall_table(void);
 
@@ -34,8 +34,8 @@ void boot_init_timer_records(void) {
     a[2] = 1;
     b[1] = 1;
     b[2] = 1;
-    r1_D_00130420 = r1_func_00118C70(a);
-    r1_D_00130424 = r1_func_00118C70(b);
+    g_malloc_lock_sema = CreateSema(a);
+    SecondSemaphore = CreateSema(b);
 }
 
 /* rac1-decomp src/core/0011D0D0.c: func_0011D370 */
@@ -44,7 +44,7 @@ void boot_init_timer_records(void) {
  *
  * Exact under 2.9-ee. Retail leaves the loop branch's delay slot empty,
  * and that is 2.9-ee itself: it pads the short loop with nops in its own
- * output and leaves the bnez unfilled (as in libdma's r1_func_001232A8).
+ * output and leaves the bnez unfilled (as in libdma's dma_memclr).
  * Under 2.95.3 reorg fills the slot with the `addiu $4,$4,4` bump, 52
  * bytes against 56, which is what kept this a stub.
  */
@@ -76,36 +76,36 @@ ASM_FUNC("asm/core", func_0011F700);
 /* rac1-decomp src/core/0011D960.c: func_0011DA98 */
 /* InitSystemCallTableAddress (libkernl.a:initsys.o): patches two kernel
    entry points found by scanning for known function bodies
-   (FindAddress = r1_func_0011DA80, matching kCopy = r1_func_0011DA08 and a
+   (FindAddress = find_address, matching kCopy = mem_copy_words_boot and a
    second reference routine, mem_find_word) into the two descriptors of
-   r1_D_00130410 (kFindAddress/r1_func_0011DB98, called once per descriptor),
+   syscall_table_address_init_bindings (kFindAddress/initsys_set_syscall, called once per descriptor),
    then records where the two scans converge (they start from the same
    base and offset by different constants, and are each advanced by 4
    bytes -- whichever trails -- until they land on the same address) in
-   r1_D_00130408. `first_base`/`second_base` have to be unsigned: retail's convergence test is
+   initsys_kernel_scan_address. `first_base`/`second_base` have to be unsigned: retail's convergence test is
    `sltu`. */
 /* Finds the system call table in kernel memory and installs the kernel entries during start-up. */
 void kernel_init_syscall_table(void) {
     unsigned int first_base, second_base;
     int first_match, second_match;
 
-    r1_func_0011DB98(r1_D_00130410[0], r1_D_00130410[1]);
-    r1_func_0011DB98(r1_D_00130410[2], r1_D_00130410[3]);
+    initsys_set_syscall(syscall_table_address_init_bindings[0], syscall_table_address_init_bindings[1]);
+    initsys_set_syscall(syscall_table_address_init_bindings[2], syscall_table_address_init_bindings[3]);
 
-    first_match = r1_func_0011DA80(0x80000000, 0x80080000, (void *)mem_find_word);
-    second_match = r1_func_0011DA80(0x80000000, 0x80080000, (void *)r1_func_0011DA08);
+    first_match = find_address(0x80000000, 0x80080000, mem_find_word);
+    second_match = find_address(0x80000000, 0x80080000, mem_copy_words_boot);
     first_base = first_match - 0x20C;
     second_base = second_match - 0x168;
     while (first_base != second_base) {
         if (first_base < second_base) {
-            first_match = r1_func_0011DA80(first_match + 4, 0x80080000, (void *)mem_find_word);
+            first_match = find_address(first_match + 4, 0x80080000, mem_find_word);
             first_base = first_match - 0x20C;
         } else {
-            second_match = r1_func_0011DA80(second_match + 4, 0x80080000, (void *)r1_func_0011DA08);
+            second_match = find_address(second_match + 4, 0x80080000, mem_copy_words_boot);
             second_base = second_match - 0x168;
         }
     }
-    r1_D_00130408 = first_base;
+    initsys_kernel_scan_address = first_base;
 }
 
 ASM_FUNC("asm/core", func_0011F818);

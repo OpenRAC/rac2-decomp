@@ -16,7 +16,7 @@ void homing_bomb_init(Moby *object, int owner, void *position, float rest_yaw)
     *(int *)&object->parent = owner;
     qcopy(object->position, position);
     qzero(state->pad_50);
-    *(float *)((char *)((u8 *)state) + 0x20) = (float)state->info.max_health;
+    *(float *)((char *)(state) + 0x20) = (float)state->info.max_health;
     state->rest_yaw = rest_yaw;
     state->turn_speed = math_random_signed_float_range(g_bomb_spin_min, g_bomb_spin_max[0]) * DEG(1);
     object->flags = (object->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;

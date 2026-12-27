@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -22,7 +23,7 @@ extern char *g_blast_moby __attribute__((sda));
 char *blast_spawn(VecQuad *position, VecQuad *direction)
 {
     LocalF3E0 local;
-    Moby *p = CreateMoby(0xCE5 /* moby class 3301 */);
+    Moby *p = CreateMoby(MOBY_CLASS_BLAST);
     char *data = p->pvars;
     char *basis;
     char *axis;

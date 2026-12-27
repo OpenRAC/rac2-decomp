@@ -7,6 +7,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "structs/gs_packet.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawAnimatedRingsVars {
@@ -49,7 +50,7 @@ void DrawAnimatedRings(Moby *moby)
     else if (alpha < 0.0f) alpha = 0.0f;
     for (i = 0; i < 3; i++) {
         packets[i].tag[1] = GetEffectTextureDescriptor(g_ring_l12_texture_id);
-        packets[i].tag[2] = 0xff9000000260UL;
+        packets[i].tag[2] = GS_TEX1_SMOOTH;
         packets[i].tag[0] = 5;
         packets[i].tag[3] = ((u64)g_ring_gs_state_a << 2) | ((u64)g_ring_gs_state_b << 6) | 0x8000000000UL;
         radius = pvars->radius - (float)i * 0.05f;

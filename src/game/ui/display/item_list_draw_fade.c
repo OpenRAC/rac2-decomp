@@ -3,11 +3,6 @@
 #include "game/math.h"
 #include "game/render.h"
 
-#ifndef RAC2_T_VEC_F6BF9CE42
-#define RAC2_T_VEC_F6BF9CE42
-
-#endif
-
 extern int g_menu_panel_frame_left __attribute__((sda));
 
 extern int g_menu_panel_frame_top;

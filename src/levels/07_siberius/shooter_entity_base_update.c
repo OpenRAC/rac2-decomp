@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "structs/level_chunks.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -73,9 +75,9 @@ extern void entity_spawn_death_effects(void *);
 extern float g_shooter_turn_rate __attribute__((sda));
 extern unsigned short g_shooter_timer_init __attribute__((sda));
 extern unsigned short g_shooter_timer_table[] __attribute__((sda));
-extern int g_cutscene_l07_active_flag NOT_SDA;
-extern char *g_shooter_path_table[] __attribute__((sda));
-extern char g_hero_position_block[];
+extern LevelChunks g_level_chunks_l07 NOT_SDA;
+extern char *g_areas_l07[] __attribute__((sda));
+extern CameraSystem g_camera_l07;
 
 /* Initialize the entity, handle nearby collision targets, and update its animation. */
 int shooter_entity_base_update(Moby *moby)
@@ -108,14 +110,14 @@ int shooter_entity_base_update(Moby *moby)
         vars->unk_134=g_shooter_timer_table[0];
         ((unsigned char *)vars)[0x2E]=1;
         enemy_spawn_child_parts(moby,(unsigned char *)vars+0x330,0,2);
-        if (moby->position[2]>*(float *)(((char *)&g_cutscene_l07_active_flag) + 0x28)) {
+        if (moby->position[2]>g_level_chunks_l07.plane_points[0][2]) {
             vars->unk_350=1;
             moby->update_dist=255;
         }
         moby->position[2]+=0.5f;
         coll_get_ground_distance_below(moby->position,moby,moby->position);
         if (vars->unk_2B0!=-1) {
-            char *entry=g_shooter_path_table[0]+vars->unk_2B0*0x30;
+            char *entry=g_areas_l07[0]+vars->unk_2B0*0x30;
             if (*(short *)(entry+0x30)) vars->unk_8C=**(int **)(entry+0x3C);
             else vars->unk_8C=-1;
         }
@@ -132,7 +134,7 @@ int shooter_entity_base_update(Moby *moby)
             if (moby->next_seq) anim_start_blended(moby,0,0,0);
         }
     }
-    if (moby->in_view && fast_vec_dist(moby->position,g_hero_position_block)<24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position,(char *)g_camera_l07.pos)<24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range=22;
     }
@@ -150,7 +152,7 @@ int shooter_entity_base_update(Moby *moby)
             entity_spawn_death_effects(moby);
             return 1;
         }
-        if (g_cutscene_l07_active_flag) vars->unk_180=0;
+        if (g_level_chunks_l07.current) vars->unk_180=0;
     }
     if (((unsigned char *)vars)[0x2E]==2) {
         if ((unsigned char *)vars+0x330)
@@ -158,6 +160,6 @@ int shooter_entity_base_update(Moby *moby)
         return 1;
     }
     *(int *)((unsigned char *)vars + 0x2D4)=weapon_select_aim_target(moby, vars->unk_2B0, vars->unk_2B4, 0, 0, 0);
-    if (g_cutscene_l07_active_flag) FastVecAdd(vars->unk_210,vars->unk_210,g_hero.motion.platform_carry);
+    if (g_level_chunks_l07.current) FastVecAdd(vars->unk_210,vars->unk_210,g_hero.motion.platform_carry);
     return 0;
 }

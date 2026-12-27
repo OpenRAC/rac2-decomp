@@ -2,7 +2,7 @@
 #define GLOBALS_RISE_FALL_SPARKS_H
 #include "common.h"
 
-/* One entry of g_rise_fall_sparks: Spark a b random. */
+/* One entry of g_surface_grid_noise_table_l00: Spark a b random. */
 typedef struct RiseFallSparks {
     /* 0x000 */ f32 unk_000;
     /* 0x004 */ f32 unk_004;

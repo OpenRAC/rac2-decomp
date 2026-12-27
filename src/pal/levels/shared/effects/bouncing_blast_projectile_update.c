@@ -39,9 +39,9 @@ extern float g_sweep_radius_a __attribute__((sda));
 extern float g_sweep_radius_b __attribute__((sda));
 extern float g_sweep_fade_a __attribute__((sda));
 extern float g_sweep_fade_b __attribute__((sda));
-extern int g_active_tether_object __attribute__((sda));
-extern int g_hero_locked_flag, g_hero_action_blocked_flag;
-extern char *g_area_hit_targets[];
+extern int g_turret_target_moby_l00 __attribute__((sda));
+extern int g_spherical_world_l00, g_hollow_world_l00;
+extern Moby *g_nearby_mobys_l00[];
 
 extern int coll_process_hit(void *, float, int, void *, int);
 extern int StartAttachedEffect_pal(void *, int, void *);
@@ -61,7 +61,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
     int contacts, contact_kind, triggered;
     float range, fade;
 
-    gravity_get_up_direction(position, (char *)&direction, 1);
+    gravity_get_up_direction(position, &direction, 1);
     vec_transform_or_copy(position, position);
     if (object->state == 0) {
         float sweep_radius, min_facing;
@@ -69,7 +69,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
         qcopy(&previous, position);
         FastVecAdd(position, position, state);
         part_steer_effect_direction(state->unk_28, state, 0);
-        vec_add_object_direction_scaled(position, (float *)state, 0.00584f);
+        vec_add_object_direction_scaled(position, state, 0.00584f);
         /* Set here rather than at its use: sched1 issues this constant right after the call, which
            leaves the %hi of the copy below in $v1 and the list pointer in $a1. */
         min_facing = 1.5f;
@@ -103,15 +103,15 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                 float closest = 10000.0f;
                 best = -1;
                 for (i = 0; i < count; i++) {
-                    char *target = g_area_hit_targets[i];
+                    Moby *target = g_nearby_mobys_l00[i];
                     TargetInfo *description;
-                    if (*(unsigned char *)(target + 0x31) == 0 || moby_is_in_special_class_range(target) != 0)
+                    if (target->in_view == 0 || moby_is_in_special_class_range(target) != 0)
                         continue;
                     description = moby_get_target_info(target);
                     if (description != 0 && !(*(float *)description <= 0.0f) && target != 0 &&
-                        *(char **)(target + 0x24) != 0 &&
-                        *(short *)(*(char **)(target + 0x24) + 0x46) == 5) {
-                        float distance = fast_vec_dist(target + 0x10, object->position);
+                        (char *)target->pclass != 0 &&
+                        *(short *)((char *)target->pclass + 0x46) == 5) {
+                        float distance = fast_vec_dist(target->position, object->position);
                         if (distance < closest) {
                             closest = distance;
                             best = i;
@@ -119,12 +119,12 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                     }
                 }
                 if (best >= 0) {
-                    char *target = g_area_hit_targets[best];
+                    Moby *target = g_nearby_mobys_l00[best];
                     TargetInfo *description = moby_get_target_info(target);
                     float length, projection;
-                    qcopy(&workspace.math.point, target + 0x10);
-                    if (g_hero_locked_flag != 0) {
-                        FastVecScale(&workspace.math.work, target + 0xE0,
+                    qcopy(&workspace.math.point, target->position);
+                    if (g_spherical_world_l00 != 0) {
+                        FastVecScale(&workspace.math.work, target->rot_rows[2],
                                       description->aim_height);
                         FastVecAdd(&workspace.math.point, &workspace.math.point, &workspace.math.work);
                     } else
@@ -160,7 +160,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
         }
         workspace.impact.source = object;
         workspace.impact.flags = 0x830000;
-        workspace.impact.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOUNCER]])->damage_more[0];
+        workspace.impact.damage = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOUNCER]])->damage_more[0];
         workspace.impact.has_push = 1;
         qcopy(&workspace.impact.push, state);
         triggered = 0;
@@ -178,7 +178,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                 int count, i;
                 count = coll_process_hit(object->position, range, 1, g_hero.moby, 0);
                 for (i = 0; i < count; i++) {
-                    char *target = g_area_hit_targets[i];
+                    Moby *target = g_nearby_mobys_l00[i];
                     TargetInfo *description = moby_get_target_info(target);
                     int special = moby_is_in_special_class_range(target);
                     if (special != 0 || (description != 0 && *(float *)description > 0.0f &&
@@ -206,7 +206,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
             blast_range = 0.6f;
             if (state->range != 0)
                 blast_range = 2.4f;
-            SpawnExplosion_pal(object->position, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_active_tether_object,
+            SpawnExplosion_pal(object->position, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_turret_target_moby_l00,
                           blast_range, 20.0f);
             effect_slot_free(state->unk_28);
             DeleteMoby(object);
@@ -216,6 +216,6 @@ void bouncing_blast_projectile_update_pal(Moby *object)
     fade = g_sweep_fade_a;
     if (state->range != 0)
         fade = g_sweep_fade_b;
-    if (g_hero_locked_flag == 0 && g_hero_action_blocked_flag == 0)
+    if (g_spherical_world_l00 == 0 && g_hollow_world_l00 == 0)
         part_queue_ground_shadow(object, fade);
 }

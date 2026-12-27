@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/math.h"
@@ -17,9 +19,8 @@ extern f32 g_turret_aim_velocity_scale __attribute__((sda));
 extern f32 g_turret_aim_speed __attribute__((sda));
 extern s32 g_turret_aim_init_word __attribute__((sda));
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
-extern char g_camera_l16_position[];
-extern char *g_aim_target_moby __attribute__((nosda));
-extern char g_aim_target_position[];
+extern CameraSystem g_camera_l16;
+extern CollisionHit g_collision_hit_l16;
 extern s32 coll_process_hit(char *, s32, char *, s32, f32);
 extern char *SpawnEA7Moby_pal(char *, char *, char *, s32, f32);
 
@@ -37,15 +38,15 @@ void FireAlternatingMuzzleShot_pal(Moby *moby) {
     FastVecAdd(muzzle, muzzle, moby->position);
     matrix_mul_vec3(aim, g_turret_aim_params_gp, moby->rot_rows);
     FastVecAdd(aim, aim, moby->position);
-    vec_scale_to_length(near, g_camera_l16_position + 0x230, 2.0f);
-    FastVecAdd(near, near, g_camera_l16_position);
-    vec_scale_to_length(far, g_camera_l16_position + 0x230, 120.0f);
-    FastVecAdd(far, far, g_camera_l16_position);
+    vec_scale_to_length(near, g_camera_l16.matrix[0], 2.0f);
+    FastVecAdd(near, near, g_camera_l16.pos);
+    vec_scale_to_length(far, g_camera_l16.matrix[0], 120.0f);
+    FastVecAdd(far, far, g_camera_l16.pos);
     moby->collision = 0;
-    if (coll_process_hit(aim, 0, g_hero.moby, 0, g_turret_aim_params[3]) && g_aim_target_moby)
-        FastVecSub(velocity, g_aim_target_moby + 0x10, muzzle);
+    if (coll_process_hit(aim, 0, g_hero.moby, 0, g_turret_aim_params[3]) && (char *)g_collision_hit_l16.moby)
+        FastVecSub(velocity, (char *)g_collision_hit_l16.moby + 0x10, muzzle);
     else if (CollLine(near, far, 0, g_hero.moby, 0))
-        FastVecSub(velocity, g_aim_target_position, muzzle);
+        FastVecSub(velocity, g_collision_hit_l16.point.i, muzzle);
     else
         FastVecSub(velocity, far, muzzle);
     vec_scale_to_length(velocity, velocity, g_turret_aim_velocity_scale * PAL_SPEED(PER_SEC(1)));

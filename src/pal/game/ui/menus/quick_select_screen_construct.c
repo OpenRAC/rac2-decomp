@@ -8,8 +8,6 @@
 
 /* quick_select_screen_construct_pal, the PAL copy of quick_select_screen_construct: the same C, where swap locals *a *f. */
 
-extern RadialMenuPages **g_radial_menu_pages[] __attribute__((sda));
-
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
 char *quick_select_screen_construct_pal(UiQuickSelectScreen *object)
 {
@@ -58,11 +56,6 @@ char *quick_select_screen_construct_pal(UiQuickSelectScreen *object)
 
 /* Fills DrawItemGrid's 23-word descriptor in the order of item_grid_draw_third_mode, with the child at
    o + 0x17C set up by sprite_set_image just before f[10] takes it. */
-typedef struct { unsigned int lo; unsigned int hi; } Word2;
-extern const Word2 g_radial_info_left_word_pair_a;
-extern const Word2 g_radial_info_left_word_pair_b;
-extern const Word2 g_radial_info_left_word_pair_c;
-extern const Word2 g_radial_info_shared_word_pair;
 /* quick_select_screen_add_item follows the menu types below. */
 
 /* a menu's state: the selected entry's column and page, a flag and the entry's value */
@@ -76,7 +69,6 @@ typedef struct {
 
 /* the table, in the memory a program replaces from 0x1A7C80 on: every program has
    its own copy of it at that address */
-extern D001fce0 D_001FCE0[];
 extern void quick_select_screen_add_item(MenuState *, D001fce0 *, int);
 /* Puts the selected entry's item in the next slot of a ring of eight, first clearing a slot
    that already holds it, and calls snd_play_from_global_bank with 4. An item that is 0, has no flag in

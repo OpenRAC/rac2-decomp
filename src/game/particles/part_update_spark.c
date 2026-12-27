@@ -8,8 +8,8 @@
 #include "game/math.h"
 
 
-extern int g_game_time SDATA(D_001B1688);
-extern int g_ground_check_inhibit;
+extern int g_level_frame_count SDATA(D_001B1688);
+extern int g_spherical_world;
 
 extern void *part_spawn_spark(void *position, void *velocity, int color, int color_end, float size, int life,
                               int has_trail, int texture, int blend, int unk_weight);
@@ -41,7 +41,7 @@ void part_update_spark(Particle *particle)
                                                          IntToFloat(particle->timer) / IntToFloat(motion->life));
     FastVecAdd(particle->position, particle->position, motion->velocity);
     position = particle->position;
-    if (g_ground_check_inhibit) {
+    if (g_spherical_world) {
         gravity_get_up_direction(position, gravity, 0);
         FastVecScale(gravity, gravity, motion->gravity);
         FastVecAdd(motion->velocity, motion->velocity, gravity);
@@ -55,7 +55,7 @@ void part_update_spark(Particle *particle)
         }
         particle->position[3] = 2.0f;
     }
-    if (motion->has_trail && (g_game_time & 1)) {
+    if (motion->has_trail && (g_level_frame_count & 1)) {
         *(VecQuad *)random_dir = 0;
         random_dir[0] = math_random_float_range(-1.0f, 1.0f);
         random_dir[1] = math_random_float_range(-1.0f, 1.0f);

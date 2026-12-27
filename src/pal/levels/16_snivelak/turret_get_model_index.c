@@ -1,6 +1,5 @@
 #include "common.h"
 #include "units.h"
-#include "pvars/rotation_cycle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/snivelak_turret.h"

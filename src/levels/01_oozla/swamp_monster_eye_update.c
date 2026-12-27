@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
@@ -9,10 +10,10 @@
 #include "game/gameplay.h"
 extern void swamp_monster_apply_damage(u8 *);
 extern void swamp_monster_release_timers(u8 *);
-extern u8 *D_L01_001B255C_base[] __asm__("D_L01_001B255C") __attribute__((sda));
+extern u8 *g_moby_pool_start_l01[] __attribute__((sda));
 extern void swamp_monster_init_linked_body_part(u8 *);
 extern void swamp_monster_spawn_splash(u8 *, int, int, int);
-extern u8 *g_path_l01_table[];
+extern LevelPath *g_paths_l01[];
 extern float MobySpringTurn(void *, float, void *, float, float, float);
 
 /* Steps the owner state, moving along its path and releasing expired objects.
@@ -88,10 +89,10 @@ void swamp_monster_eye_update(Moby *moby)
         break;
     case 6:
         FastVecAdd(offset,moby->position,state->push);
-        if (point_in_path_xy(offset,g_path_l01_table[state->area_path]+0x10,*(int *)g_path_l01_table[state->area_path]))
+        if (point_in_path_xy(offset,(unsigned char *)g_paths_l01[state->area_path]->points,g_paths_l01[state->area_path]->count))
             qcopy(moby->position,offset);
         else {
-            math_closest_point_on_polygon_edge(moby->position,offset,g_path_l01_table[state->area_path]+0x10,*(int *)g_path_l01_table[state->area_path]);
+            math_closest_point_on_polygon_edge(moby->position,offset,(unsigned char *)g_paths_l01[state->area_path]->points,g_paths_l01[state->area_path]->count);
             FastVecSub(step,state->start_position,moby->position);
             vec_scale_to_length(step,step,PER_SEC(2));
             FastVecAdd(moby->position,moby->position,step);
@@ -115,7 +116,7 @@ void swamp_monster_eye_update(Moby *moby)
         script_queue_keyed_request(state->request_key_D4,state->request_DC);
         if (state->group!=-1) moby_set_byte_on_group(state->group,1);
         SetDeathBits(moby,0x200,3);
-        if (state->linked_index!=-1) DeleteMoby(D_L01_001B255C_base[0]+(state->linked_index<<8));
+        if (state->linked_index!=-1) DeleteMoby(g_moby_pool_start_l01[0]+(state->linked_index<<8));
         state->linked_index=-1;
         DeleteMoby(moby);
         return;

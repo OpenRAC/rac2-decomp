@@ -10,7 +10,7 @@ extern void hud_draw_box_frame(float, float, float, float, int, int);
 extern int D_L04_001B0920_gp __asm__("D_L04_001B0920__gp") __attribute__((section(".sdata")));
 extern char g_str_race_time_label_format[];
 extern char g_str_race_time_label_format_alt[];
-extern float g_race_hud_layout_scale __attribute__((sda));
+extern float g_hud_scale_l04 __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 
 extern int g_race_hud_mode __attribute__((sda));
@@ -61,16 +61,16 @@ void DrawRaceTimerHud(void) {
     active_mode = 1;
     half = 0.5f;
     top_base = 112.0f;
-    hud_scale = g_race_hud_layout_scale;
+    hud_scale = g_hud_scale_l04;
     top = menu_coord(top_base, hud_scale, half, active_mode);
     bottom_base = 142.0f;
     bottom = menu_coord(bottom_base, hud_scale, half, active_mode);
     gfx_draw_rounded_box(top, bottom, 50, g_screen_width - 50, 96, 0x60442D00);
-    hud_scale = g_race_hud_layout_scale;
+    hud_scale = g_hud_scale_l04;
     top_f = (float)menu_coord(top_base, hud_scale, half, active_mode);
     bottom_f = (float)menu_coord(bottom_base, hud_scale, half, active_mode);
     hud_draw_box_frame(top_f, bottom_f, 50.0f, (float)(g_screen_width - 50), 96, 0x55F0C070);
     center_x = g_screen_width / 2;
-    text_y = label_y((void *)center_x, 118.0f, g_race_hud_layout_scale, half, 1);
+    text_y = label_y((void *)center_x, 118.0f, g_hud_scale_l04, half, 1);
     text_draw_centered_large(center_x, text_y, 0x80F0F0F0ULL, text, strlen(text));
 }

@@ -4,7 +4,7 @@
 #include "game/math.h"
 typedef struct { int id; unsigned char links[4]; unsigned char edges[4]; int reserved; Vec4A sphere; } RegionRecord;
 typedef struct { int count; int reserved[3]; Vec4A points[0]; } RegionGeometry;
-extern float (*g_path_l03_entry_table[])[4];
+extern float (*g_paths_l03[])[4];
 extern int path_find_touching_polygon_corners(int, int, int *, int *);
 
 /* Takes a list of region ids, keeps the ones that connect to each other, links neighbours together and gives each region a bounding sphere. Returns how many regions were kept. */
@@ -58,8 +58,8 @@ int path_build_region_link_graph(void *unused, int *ids, RegionRecord *records, 
     for (i = 0; i < count; i++) {
         for (j = i + 1; j < count; j++) {
             if (path_find_touching_polygon_corners(records[i].id, records[j].id, &edgeA, &edgeB)) {
-                ((RegionGeometry *)g_path_l03_entry_table[records[i].id])->points[edgeA].w = 0;
-                ((RegionGeometry *)g_path_l03_entry_table[records[j].id])->points[edgeB].w = 0;
+                ((RegionGeometry *)g_paths_l03[records[i].id])->points[edgeA].w = 0;
+                ((RegionGeometry *)g_paths_l03[records[j].id])->points[edgeB].w = 0;
                 /* Entered at its test: loop.c leaves a loop entered from outside alone. */
                 k = 0;
                 goto find_source_link;
@@ -90,7 +90,7 @@ int path_build_region_link_graph(void *unused, int *ids, RegionRecord *records, 
     }
     { int i, j, k;
     for (i = 0; i < count; i++) {
-        geometry = (RegionGeometry *)g_path_l03_entry_table[records[i].id];
+        geometry = (RegionGeometry *)g_paths_l03[records[i].id];
         vec_clear_128(&center);
         for (j = 0; j < geometry->count; j++)
             FastVecAdd(&center, &center, &geometry->points[j]);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,10 +10,10 @@
 #include "structs/moby_blocks.h"
 #include "game/math.h"
 #include "game/collision.h"
-extern int g_hero_locked_flag;
+extern int g_spherical_world_l00;
 extern float g_sheepinator_target_cone_angle __attribute__((sda)),g_sheepinator_beam_range __attribute__((sda));
-extern char *g_target_l00_list[],*g_hit_l00_result[];
-extern Vec4 g_hero_l00_position;
+extern Moby *g_target_list_l00[],*g_hit_result_l00[];
+extern CollisionHit g_collision_hit_l00;
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
 /* Picks the best enemy for the Sheepinator beam to lock onto and sets the aiming angles toward it. */
@@ -20,7 +21,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
     struct { Vec4 origin,offset,player,target,aim,ray,axis; } frame;
     Vec4 *start=&frame.origin;
     SheepinatorVars *ctx=obj->pvars;
-    char *selected;
+    Moby *selected;
     Moby *candidate;
     TargetInfo *definition;
     char *hit;
@@ -31,11 +32,11 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
     selected=0;
     FastVecAdd(&frame.player,g_hero.moby->position,&frame.offset);
     if(CollLine(&frame.player,start,6,g_hero.moby,0)) {
-        qcopy(start,&g_hero_l00_position);
+        qcopy(start,g_collision_hit_l00.point.i);
         return 0;
     }
     index=0;
-    for (; (candidate=g_target_l00_list[index])!=0; ++index) {
+    for (; (candidate=g_target_list_l00[index])!=0; ++index) {
         if(candidate->state==MOBY_FREE) continue;
         if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; pos=(Vec4 *)candidate->position; qcopy(t,pos); }
@@ -49,7 +50,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
         elevation=fast_arc_tan(vec_distance_xy(start,&frame.target),frame.target.f[2]-start->f[2]);
         delta=FastDiffRots(*yaw,heading);
         distance=fast_vec_dist(start,&frame.target);
-        if(g_hero_locked_flag || g_hero.magnet_mode) {
+        if(g_spherical_world_l00 || g_hero.magnet_mode) {
             if(distance<2.5f) {
             FastVecSub(&frame.ray,pos,g_hero.moby->position);
             dot=FastVecDot(&frame.ray,g_hero.moby->rot_rows[2]);
@@ -69,7 +70,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
-        if((distance>best && candidate!=(void *)ctx->owner) || distance>g_sheepinator_beam_range) continue;
+        if((distance>best && candidate!=ctx->owner) || distance>g_sheepinator_beam_range) continue;
         vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero.ground_pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
@@ -82,11 +83,11 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
         if(angle<g_sheepinator_target_cone_angle*DEG(1)) {
             visible=1;
             if(CollLine(start,&frame.target,6,obj,0)) {
-                hit=g_hit_l00_result[0];
+                hit=(Moby *)g_collision_hit_l00.moby;
                 if(!hit || hit!=candidate) visible=0;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==(void *)ctx->owner) break; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==ctx->owner) break; }
         }
     }
-    return selected;
+    return (char *)selected;
 }

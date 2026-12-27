@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pvars/path_hazard.h"
 #include "structs/moby.h"
@@ -8,16 +9,14 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-extern char *g_path_l17_table[];
+extern LevelPath *g_paths_l17[];
 /* One storage identity supplies the absolute loop entry and GP backedge load. */
-extern int g_flash_frame_counter[] __attribute__((sda));
+extern int g_level_frame_count_l17[] __attribute__((sda));
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 /* Both declarations preserve the EE interface: a0/a1/a2 and f12/f13/f14/f15,
    with no stack arguments. The pitch call interleaves the two register banks. */
-extern float func_002AAA00_pitch(void *, float, void *, float, float, float, int)
-    __asm__("func_002AAA00");
 
-/* A path of g_path_l17_table. */
+/* A path of g_paths_l17. */
 typedef struct {
     int count;                  /* 0x00 */
     u8 pad04[0x10 - 0x04];
@@ -28,7 +27,7 @@ typedef struct ChainMoby ChainMoby;
 
 /* The instance data of a chain link; the first link leads. */
 typedef struct {
-    int path;                   /* 0x00: index in g_path_l17_table, -1 for none */
+    int path;                   /* 0x00: index in g_paths_l17, -1 for none */
     u8 pad04[0x14 - 0x04];
     float pitchSpeed;           /* 0x14 */
     float headingSpeed;         /* 0x18 */
@@ -67,15 +66,15 @@ int PlacePathFollowerChainAtStart(ChainMoby *moby)
     int flash;
     ChainVars *vars = moby->vars;
     ChainMoby *link = vars->next;
-    ChainPath *path;
+    LevelPath *path;
     ChainVars *linkVars;
 
     if (vars->path == -1)
         return 0;
-    path = (ChainPath *)g_path_l17_table[vars->path];
-    start.q = path->points[0].q;
-    angle = fast_arc_tan(path->points[1].f[0] - path->points[0].f[0],
-                          path->points[1].f[1] - path->points[0].f[1]);
+    path = g_paths_l17[vars->path];
+    start.q = *(VecQuad *)path->points;
+    angle = fast_arc_tan(path->points[1].x - path->points[0].x,
+                          path->points[1].y - path->points[0].y);
     moby->position.q = start.q;
     qzero_nc(&moby->rotation);
     moby->rotation.f[2] = FastAddRotations(angle, DEG(90));
@@ -89,7 +88,7 @@ int PlacePathFollowerChainAtStart(ChainMoby *moby)
     FastVecAdd(&rear, &rear, &moby->position);
 
     while (link) {
-        flash = (g_flash_frame_counter[0] + link->uid) % 60 < 15;
+        flash = (g_level_frame_count_l17[0] + link->uid) % 60 < 15;
         link->color = flash ? 0x80FFFFFF : 0x80404040;
         linkVars = link->vars;
 
@@ -134,21 +133,22 @@ int UpdatePathFollowerChain(Moby *obj)
     float low, middle, high;
     PathHazardVars *vars = obj->pvars;
     Moby *next_link = vars->link;
-    char *path, *next_vars;
+    LevelPath *path;
+    char *next_vars;
 
     if (vars->path == -1)
         return 0;
-    path = g_path_l17_table[vars->path];
-    length = IntToFloat(*(int *)path) * *(float *)(path + 0x1C);
+    path = g_paths_l17[vars->path];
+    length = IntToFloat(path->count) * path->points[0].w;
     vars->phase += vars->phase_speed * PER_SEC(1);
     if (length < vars->phase)
         vars->phase = length - vars->phase;
-    anim_sample_key_track(vars->phase, *(float *)(path + 0x1C),
+    anim_sample_key_track(vars->phase, path->points[0].w,
                  path, &index, &fraction, obj->position);
     phase = vars->phase + vars->phase_offset;
     if (length < phase)
         phase -= length;
-    anim_sample_key_track(phase, *(float *)(path + 0x1C), path, &index, &fraction, &target);
+    anim_sample_key_track(phase, path->points[0].w, path, &index, &fraction, &target);
     heading = &obj->rot[2];
     pitch = &obj->rot[1];
     low = DEG_PER_SEC_SQ(90);
@@ -170,7 +170,7 @@ int UpdatePathFollowerChain(Moby *obj)
         low = DEG_PER_SEC(3);
         middle = DEG_PER_SEC(6);
         high = PER_SEC(DEG(360));
-        flash = (g_flash_frame_counter[0] + next_link->uid) % 60 < 15;
+        flash = (g_level_frame_count_l17[0] + next_link->uid) % 60 < 15;
         next_link->glow_color = flash ? 0x80FFFFFF : 0x80404040;
         next_vars = next_link->pvars;
         qzero(&other);
@@ -191,7 +191,7 @@ int UpdatePathFollowerChain(Moby *obj)
         math_approach_target_with_direction_mode(nextHeading, angle, next_vars + 0x18, low, middle, high, 0);
         angle = fast_arc_tan(vec_distance_xy(next_link->position, &desired),
                              desired.f[2] - next_link->position[2]);
-        func_002AAA00_pitch(nextPitch, angle, next_vars + 0x14, low, middle, high, 0);
+        math_approach_target_with_direction_mode(nextPitch, angle, next_vars + 0x14, low, middle, high, 0);
         MobyAnimAdvance(next_link);
         refresh_moby_spatial_bounds(next_link);
         *(int *)(next_vars + 0x34) = 1;

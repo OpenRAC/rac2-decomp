@@ -4,11 +4,12 @@
 #include "game/collision.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
 extern void part_l13_spawn_explosion_pal(char *, char *);
-extern CameraSystem g_camera_l00_state;
+extern CameraSystem g_camera_l00;
 typedef struct SpawnState {
     short life;
     short timer;
@@ -23,7 +24,7 @@ typedef struct SpawnState {
 char *part_l13_spawn_flash_pal(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     VecQuad direction[1], up[1], sphere[1], difference[1];
-    Moby *object = CreateMoby(0xEAE);
+    Moby *object = CreateMoby(MOBY_CLASS_EXPLOSION);
     SpawnState *state;
     Moby *moby;
     char *camera;
@@ -36,10 +37,10 @@ char *part_l13_spawn_flash_pal(float size, char *position, int trigger, int kind
         object->state = 0;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        camera = g_camera_l00_state.pos;
+        camera = g_camera_l00.pos;
         FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object->position, (char *)up, 1);
+        gravity_get_up_direction(object->position, up, 1);
         qcopy(object->rot_rows, direction);
         FastVecCross(object->rot_rows[1], object->rot_rows, up);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
@@ -70,9 +71,9 @@ char *part_l13_spawn_flash_pal(float size, char *position, int trigger, int kind
                 *(volatile int *)(manager + 0x168) = 33;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object->position, g_camera_l00_state.pos);
+                FastVecSub(difference, object->position, g_camera_l00.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = FastArcSin(FastVecDot(difference, g_camera_l00_state.matrix[0]));
+                angle = FastArcSin(FastVecDot(difference, g_camera_l00.matrix[0]));
                 if ((PI / 2) - angle < DEG(26))
                     state->flags = 1;
                 else

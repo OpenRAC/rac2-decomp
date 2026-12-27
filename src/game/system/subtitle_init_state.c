@@ -54,8 +54,8 @@ extern char *g_moby_pool_start_current __attribute__((sda));
 extern int g_moby_context_state __attribute__((sda));
 extern char *g_moby_pool_start;
 extern char *g_moby_pool_end;
-extern int g_moby_context_aux;
-extern int g_moby_context_extra;
+extern int g_moby_pool_last;
+extern int g_moby_memory_end;
 extern char *g_moby_context_first;
 extern char *g_moby_context_second;
 extern int g_moby_context_third;
@@ -76,16 +76,16 @@ void select_moby_context(int requested)
         active_first = *(char *volatile *)&g_moby_pool_end;
         second = *(char *volatile *)&g_moby_context_second;
         *(char *volatile *)&g_moby_context_second = active_first;
-        active_first = (char *)g_moby_context_aux;
+        active_first = (char *)g_moby_pool_last;
         third = *(volatile int *)&g_moby_context_third;
-        active_fourth = *(volatile int *)&g_moby_context_extra;
+        active_fourth = *(volatile int *)&g_moby_memory_end;
         fourth = *(volatile int *)&g_moby_context_fourth;
         *(volatile int *)&g_moby_context_state = requested;
         *(char *volatile *)&g_moby_pool_start = first;
         *(char *volatile *)&g_moby_pool_end = second;
-        g_moby_context_aux = third;
+        g_moby_pool_last = third;
         g_moby_context_third = (int)active_first;
-        g_moby_context_extra = fourth;
+        g_moby_memory_end = fourth;
         g_moby_context_fourth = active_fourth;
     }
 }

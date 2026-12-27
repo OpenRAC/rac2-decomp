@@ -40,7 +40,7 @@ void moby_l00_probe_surface_and_move_pal(Moby *self)
     int negative, count;
     char *rowD, *rowE;
     float *inverse_ptr, *end_ptr;
-    char *result;
+    CollisionHit *result;
     int i;
     float angle, sine;
 
@@ -52,7 +52,7 @@ void moby_l00_probe_surface_and_move_pal(Moby *self)
     count = 0;
     FastVecAdd(origin, origin, self->position);
     if (!g_surface_probe_skip && coll_process_triangles(origin, g_vehicle_probe_radius)) {
-        FastVecSub(offset, g_coll_hit_point, origin);
+        FastVecSub(offset, g_collision_hit.pushed.f, origin);
         FastVecAdd(self->position, offset, self->position);
     }
     end_ptr = end;
@@ -79,13 +79,13 @@ void moby_l00_probe_surface_and_move_pal(Moby *self)
         if (CollLine(origin, end, 0, self, 0)) {
             count++;
             FastVecScale(opposite, g_gravity_direction, -1.0f);
-            FastVecScale(normal, g_coll_hit_position + 8, 0.0009765625f);
+            FastVecScale(normal, g_collision_hit.normal.f, 0.0009765625f);
             vec_scale_to_length(normal, normal, 1.0f);
-            FastVecSub(hit, g_coll_hit_position, end_ptr);
+            FastVecSub(hit, g_collision_hit.point.f, end_ptr);
             FastVecAdd(total, total, hit);
-            result = (char *)&g_collision_hit;
-            if (*(char **)(result + 0x18) != 0
-                && *(short *)(*(char **)(*(char **)(result + 0x18) + 0x24) + 0x46) == 5) {
+            result = &g_collision_hit;
+            if ((char *)result->moby != 0
+                && *(short *)(*(char **)((char *)result->moby + 0x24) + 0x46) == 5) {
                 self->state = 9;
                 state->unk_20 = 8;
             }

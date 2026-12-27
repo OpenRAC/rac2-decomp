@@ -16,7 +16,7 @@ typedef struct Anim28DF80_State {
     s32 start_time;
 } Anim28DF80_State;
 extern Anim28DF80_Frame *g_hud_element_table __attribute__((sda));
-extern s32 g_game_time __attribute__((sda));
+extern s32 g_level_frame_count __attribute__((sda));
 
 /* Picks the frame of an animation record: clamp, loop, ping-pong or one-shot. */
 s32 hud_pick_anim_frame_pal(Anim28DF80_State *anim) {
@@ -29,10 +29,10 @@ s32 hud_pick_anim_frame_pal(Anim28DF80_State *anim) {
             frame = record->first_frame;
             break;
         case 1:
-            frame = record->first_frame + (g_game_time - anim->start_time) / record->frame_time % record->frame_count;
+            frame = record->first_frame + (g_level_frame_count - anim->start_time) / record->frame_time % record->frame_count;
             break;
         case 2:
-            frame = (g_game_time - anim->start_time) / record->frame_time % (record->frame_count * 2 - 2);
+            frame = (g_level_frame_count - anim->start_time) / record->frame_time % (record->frame_count * 2 - 2);
             if (frame >= record->frame_count) {
                 s32 offset = frame + 2;
                 frame = record->frame_count * 2 - offset;
@@ -40,8 +40,8 @@ s32 hud_pick_anim_frame_pal(Anim28DF80_State *anim) {
             frame += record->first_frame;
             break;
         case 3:
-            if (anim->start_time < g_game_time) {
-                frame = (g_game_time - anim->start_time) / record->frame_time;
+            if (anim->start_time < g_level_frame_count) {
+                frame = (g_level_frame_count - anim->start_time) / record->frame_time;
                 if (frame < record->frame_count * 2 - 2) {
                     if (frame >= record->frame_count) {
                         s32 offset = frame + 2;

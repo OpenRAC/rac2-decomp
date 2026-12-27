@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
 #include "pvars/destructible_smoke_burst.h"
 #include "structs/moby.h"
@@ -8,7 +9,7 @@
 #include "game/particles.h"
 
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, float, int, int, float, int, int, int);
-extern void *moby_get_hit(void *,unsigned int,int);
+extern Impact *moby_get_hit(void *,unsigned int,int);
 extern void moby_set_state(unsigned char *,int,int);
 /* Mixed arguments preserve the EE ABI order within each register bank. */
 extern void part_l00_spawn_spark_burst(void *,void *,float,void *,float,int,int,float,float,float);
@@ -35,15 +36,15 @@ void destructible_smoke_burst_update(Moby *object)
         break;
     case 1:
         FastVecScale(position,position,object->scale);
-        state->child=(int)part_spawn_object_following_effect(position, object, 0x28202080u, object->scale*3780000.0f, -1, 1, 0.75f, 2, 0, 0x60);
-        if(moby_get_hit(object,0x4010000u,0)!=0 && state->unk_00==0) moby_set_state((unsigned char *)object,2,-1);
+        state->child=(int)part_spawn_object_following_effect(position, object, 0x28202080, object->scale*3780000.0f, -1, 1, 0.75f, 2, 0, 0x60);
+        if(moby_get_hit(object,0x4010000,0)!=0 && state->unk_00==0) moby_set_state((unsigned char *)object,2,-1);
         object->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(object,g_destructible_smoke_params_c,g_destructible_smoke_params_b,g_destructible_smoke_params_a,0xffff,0,g_destructible_smoke_group_bit,0,0xffff,0xff,0);
         part_l00_spawn_spark_burst(object,position,0.2f,velocity,PER_SEC(7),40,1,1.0f,5.0f,1.0f);
         *(VecQuad *)zero=0;
-        vec_local_offset_to_world(object,(char *)position,13.0f,0.0f,14.0f);
+        vec_local_offset_to_world(object,position,13.0f,0.0f,14.0f);
         SpawnExplosionEffects(object, zero, position, 0.0f, 0.0f, 10, 3, 5, 0.0f, 1.0f, 9.0f, 0.75f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         if(state->child!=0) part_kill((void *)state->child);
         moby_l00_spawn_child(object,0x10f2,0);

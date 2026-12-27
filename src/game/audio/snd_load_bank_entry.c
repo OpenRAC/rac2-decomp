@@ -11,8 +11,8 @@ extern void load_store_callback_result(int, long);
 /* Load a table entry and write its completion result to the next bank status slot. */
 void snd_load_bank_entry(int index)
 {
-    int *d = (int *)&g_disc_table;
-    int offset = ((DiscTable *)d)->level_banks[index].sector;
+    DiscTable *d = &g_disc_table;
+    int offset = d->level_banks[index].sector;
     BankStatuses *b;
 
     if (offset) {
@@ -22,7 +22,7 @@ void snd_load_bank_entry(int index)
         b->status[index + 1] = -1;
         out = (unsigned int)((unsigned long)(unsigned int)((BankCallbackStatuses *)b)->status
                              + index * 4);
-        snd_BankLoadByLoc_CB((void *)(offset + d[0x14a7]), 0, load_store_callback_result,
+        snd_BankLoadByLoc_CB((void *)(offset + d->level_base), 0, load_store_callback_result,
                       (unsigned long)(unsigned int)out);
     } else {
         g_sound_state.banks[index + 1] = 0;

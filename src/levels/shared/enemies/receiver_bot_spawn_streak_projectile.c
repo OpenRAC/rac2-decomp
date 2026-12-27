@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/spark_shot4707.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,7 +12,7 @@ extern char *part_spawn_sized(char *, int, float, unsigned int, float, int);
 char *receiver_bot_spawn_streak_projectile(void *position, Moby *owner, float *direction,
                        int kind, int flags, float x, float y, float z)
 {
-    Moby *object = CreateMoby(0x1263 /* moby class 4707 */);
+    Moby *object = CreateMoby(MOBY_CLASS_SPARK_SHOT_2);
     SparkShot4707Vars *state;
     float angle;
     int lifetime;

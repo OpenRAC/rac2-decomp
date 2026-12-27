@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/impact.h"
 #include "game/moby.h"
@@ -58,10 +59,10 @@ void barlow_effect_emitter_update_pal(Moby *moby)
     }
 }
 
-extern u8 *g_moby_l04_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_barlow_enemy_data_block[8] __attribute__((sda));
-extern u8 g_camera_l04_position[];
+extern CameraSystem g_camera_l04;
 extern void MoveCtl_Init(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
@@ -161,7 +162,7 @@ void barlow_enemy_update_common_pal(Moby *moby)
         moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         qzero_nc(moby->rot);
         if (vars->i328 != -1) {
-            moby->position[2] = *(float *)((u8 *)(g_moby_l04_pool + vars->i328 * 256) + 0x18) + 1.4f;
+            moby->position[2] = g_moby_pool_start_l04[vars->i328].position[2] + 1.4f;
             moby->flags |= 0x41;
             moby->collision = 0;
         }
@@ -215,7 +216,7 @@ void barlow_enemy_update_common_pal(Moby *moby)
         if (moby->next_seq)
             anim_start_blended_pal(moby, 0, 0, 0);
     }
-    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l04_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l04.pos) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }

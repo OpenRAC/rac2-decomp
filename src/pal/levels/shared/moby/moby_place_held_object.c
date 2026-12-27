@@ -1,14 +1,11 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 
-
-extern u32 g_emitter_pair_table;
 extern void moby_set_state(u8 *, u8, s32);
-extern f32 g_timer_tick_step __attribute__((sda));
-extern u8 *g_moby_record_base __attribute__((sda));
 extern void route_choose_target_point(u8 *, void *, f32 *);
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -40,16 +37,7 @@ typedef struct {
     s32 f98;
 } L03_5EE8Moby;
 s32 route_check_points(u32 a0, u8 *first, u8 *second);
-extern s32 FindRouteNodeIndex(u32, f32 *);
-extern u32 g_path_puzzle_adjacency;
-extern s32 ref_L03_003E3750_00(u8 *, u32);
-extern u8 *CreateMoby(s32);
-extern s32 g_activeGadgetItem;
-extern f32 g_gadget_scale;
-extern f32 g_gadget_approach_value __attribute__((sda));
-extern u32 path_build_region_link_graph(u8 *, u8 *, u8 *, s32);
 s32 route_check_object_points(u8 *, u8 *, u8 *);
-extern f32 g_effect_aim_offset_scale;
 
 /* Finds a safe spot for the object this one is holding and puts it down there. If the spot is blocked, it keeps holding the object. */
 void moby_place_held_object_pal(L03_5EE8Moby *moby) {

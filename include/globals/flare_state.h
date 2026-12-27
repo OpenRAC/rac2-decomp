@@ -2,7 +2,7 @@
 #define GLOBALS_FLARE_STATE_H
 #include "common.h"
 
-/* The record of g_flare_state: FlareState active intensity texture. */
+/* The record of g_lens_flare_state_l00: FlareState active intensity texture. */
 typedef struct FlareState {
     /* 0x000 */ void *target;
     /* 0x004 */ s32 active;

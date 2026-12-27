@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/lamp.h"
 #include "structs/moby.h"
@@ -7,7 +8,6 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/math.h"
-extern unsigned char g_camera_target_view[];
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, float, int, int, float, int, int, int);
 extern void part_l00_spawn_spark_burst(void *, void *, float, void *, float, int, int, float, float, float);
 /* Two complete vectors supply the lower and upper component ranges. */
@@ -31,7 +31,7 @@ void lamp_update(Moby *object)
         object->hit_slot=MOBY_NO_HIT; break;
     case 2:
         part_explode_object_into_pieces(object,g_lamp_piece_vectors,g_lamp_piece_params_b,g_lamp_piece_params_c,65535,0,g_lamp_piece_color,0,65535,255,0);
-        zero.q=0; vec_local_offset_to_world((char *)object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);
+        zero.q=0; vec_local_offset_to_world(object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);
         acceleration.q=0; acceleration.f[2]=-PER_SEC(5);
         part_l00_spawn_spark_burst(object, &velocity, object->scale+object->scale, &acceleration, PER_SEC(12), 40, 0, 1, 5, 1);
         DeleteMoby(object); break;

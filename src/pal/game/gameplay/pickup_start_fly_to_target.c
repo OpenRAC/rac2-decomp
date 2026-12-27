@@ -9,7 +9,6 @@ extern void F213135aa_FUN_00282F20(char *a, char *b, float f);
 extern void F213135aa_FUN_00282CF0(char *a, char *b, char *c);
 extern void F213135aa_FUN_00282DD8(char *a, char *b, char *c);
 extern void F213135aa_FUN_002AB668(char *a, char *b, float f);
-extern Vec4f g_surface_grid_height_points[];
 
 /* Starts a pickup flying toward a target object, with a random sideways and upward kick. */
 int pickup_start_fly_to_target_pal(Moby *obj, char *obj2, float x, float y)

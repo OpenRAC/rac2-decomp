@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -14,10 +17,10 @@
 #include "structs/vector.h"
 
 extern void destructible_update_pal(void *,void *);
-extern int g_frame_l08_counter;
-extern u8 g_hero_position_vec[];
-extern u8 *g_path_list_table[];
-extern u8 *g_collision_box_table __attribute__((sda));
+extern int g_level_frame_count_l08;
+extern CameraSystem g_camera_l08;
+extern LevelPath *g_paths_l08[];
+extern Cuboid *g_cuboids_l08 __attribute__((sda));
 extern float g_spawner_speed_divisor __attribute__((sda));
 extern u8 g_normalize_length_vec[] MACRO_ADDR;
 extern int list_count_entries(void *,void *);
@@ -36,12 +39,12 @@ void spawner_l08_update_pal(Moby *moby)
     void *ids_ptr,*target_pos;
     int id_count,target_id;
     destructible_update_pal(moby,vars);
-    if(moby->in_view && fast_vec_dist(moby->position,g_hero_position_vec)<24.0f) {
+    if(moby->in_view && fast_vec_dist(moby->position,g_camera_l08.pos)<24.0f) {
         moby_update_ground_check(moby);moby->shadow_range=0x16;
     }
     switch(moby->state) {
     case 0:
-        if(g_frame_l08_counter) {
+        if(g_level_frame_count_l08) {
             int i;
             found=0;
             for(i=0;i<2;i++) {
@@ -52,11 +55,11 @@ void spawner_l08_update_pal(Moby *moby)
         vars->info.unk_09=1;
         break;
     case 1:
-        if(!FastDecTimer((s16 *)&vars->timer)) break;
+        if(!FastDecTimer(&vars->timer)) break;
         if(!math_random_int_below(7)) {
             ids_ptr=0;id_count=0;target_pos=0;target_id=0;
             if(vars->anchor!=-1) {ids_ptr=&vars->anchor;id_count=1;}
-            if(vars->path!=-1) {u8 *obj=g_path_list_table[vars->path];target_id=*(int *)((u8 *)obj);target_pos=obj+0x10;}
+            if(vars->path!=-1) {LevelPath *obj=g_paths_l08[vars->path];target_id=obj->count;target_pos=(unsigned char *)obj->points;}
             FindHeroOrMobyTarget(moby,vars->target_position,ids_ptr,id_count,target_pos,target_id,vars->radius);
         } else {
             Moby *obj=(void *)vars->target;
@@ -71,7 +74,7 @@ void spawner_l08_update_pal(Moby *moby)
         }
         break;
     case 2: {
-        u8 *chosen;
+        Cuboid *chosen;
         float speed;
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
             moby->state=1;
@@ -86,9 +89,9 @@ void spawner_l08_update_pal(Moby *moby)
             best=100000.0f;
             for(i=0;i<4;i++) {
                 if(((FVars *)vars)->targets[i]!=-1) {
-                    u8 *obj=g_collision_box_table+((FVars *)vars)->targets[i]*128;
-                    dist=fast_vec_dist(g_hero.motion.pos,obj+0x30);
-                    if(dist<best) {chosen=obj;best=dist;}
+                    Cuboid *obj=&g_cuboids_l08[((FVars *)vars)->targets[i]];
+                    dist=fast_vec_dist(g_hero.motion.pos,obj->position);
+                    if(dist<best) {chosen=(unsigned char *)obj;best=dist;}
                 }
             }
             if(!chosen) {
@@ -97,14 +100,14 @@ void spawner_l08_update_pal(Moby *moby)
                 if(vars->radius>3.0f) clamp_vector_length(&frame.target,&frame.target,3.0f);
                 if(FastVecLength(&frame.target)<3.0f) vec_scale_to_length(&frame.target,&frame.target,3.0f);
                 FastVecAdd(&frame.target,&frame.target,moby->position);
-            } else qcopy(&frame.target,chosen+0x30);
+            } else qcopy(&frame.target,chosen->position);
         } else {
             int k=math_random_int_range(0,3);
             int i;
             for(i=0;i<4;i++) {
                 int slot=(i+k)%4;
                 if(((FVars *)vars)->targets[slot]!=-1) {
-                    chosen=g_collision_box_table+((FVars *)vars)->targets[slot]*128;
+                    chosen=&g_cuboids_l08[((FVars *)vars)->targets[slot]];
                     break;
                 }
             }
@@ -112,12 +115,12 @@ void spawner_l08_update_pal(Moby *moby)
                 float radius=vars->radius;if(radius<3.0f) radius=3.0f;
                 math_random_planar_offset(&frame.target,radius);
                 FastVecAdd(&frame.target,&frame.target,moby->position);
-            } else qcopy(&frame.target,chosen+0x30);
+            } else qcopy(&frame.target,chosen->position);
         }
         if(chosen) {
             FastVecScale(&frame.direction,chosen,math_random_float_range(-1.0f,1.0f));
             FastVecAdd(&frame.target,&frame.target,&frame.direction);
-            FastVecScale(&frame.direction,chosen+0x10,math_random_float_range(-1.0f,1.0f));
+            FastVecScale(&frame.direction,chosen->axes[1],math_random_float_range(-1.0f,1.0f));
             FastVecAdd(&frame.target,&frame.target,&frame.direction);
         }
         {float height=coll_probe_ground_height_below(&frame.target,0,0.5f);

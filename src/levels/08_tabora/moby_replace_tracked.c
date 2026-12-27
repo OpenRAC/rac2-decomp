@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 
-extern char *g_moby_array SDATA(D_L08_001B29DC);
+extern Moby *g_moby_pool_start_l08 SDATA(D_L08_001B29DC);
 
 /* Replaces a tracked object with a fresh one of another kind that copies its position, rotation and size, then removes the old one. */
 void moby_replace_tracked(Moby *object)
@@ -14,7 +14,7 @@ void moby_replace_tracked(Moby *object)
     Moby *replacement;
     float scale, numerator, denominator, ratio;
     if (state->linked_moby != -1) {
-        source = g_moby_array + state->linked_moby * 256;
+        source = &g_moby_pool_start_l08[state->linked_moby];
         replacement = CreateMoby(0x131d /* moby class 4893 */);
         scale = replacement->scale;
         replacement->draw_dist = (unsigned short)source->draw_dist;
@@ -30,7 +30,7 @@ void moby_replace_tracked(Moby *object)
         vec_copy(replacement->position, source->position);
         refresh_moby_spatial_bounds(replacement);
         if (state->linked_moby != -1)
-            DeleteMoby(g_moby_array + state->linked_moby * 256);
+            DeleteMoby(&g_moby_pool_start_l08[state->linked_moby]);
         state->linked_moby = -1;
     }
 }

@@ -2,7 +2,7 @@
 #define GLOBALS_UPDATE_RECORD_ENTRY_H
 #include "common.h"
 
-/* One entry of g_update_record_table: key busy fields. */
+/* One entry of g_hud_elements_l00: key busy fields. */
 typedef struct UpdateRecordEntry {
     /* 0x000 */ u32 fields[25];
     /* 0x064 */ s32 key;

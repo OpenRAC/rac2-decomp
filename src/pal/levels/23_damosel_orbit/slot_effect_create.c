@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/slot_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -39,7 +40,7 @@ void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 val
     }
     g_active_slot_effect_count += 1.0f;
     g_slot_effect_in_use[i] = 1;
-    effect = CreateMoby(0x11DF);
+    effect = CreateMoby(MOBY_CLASS_SLOT_EFFECT);
     if (effect != 0) {
         vars = effect->pvars;
         effect->update_dist = 0xFF;

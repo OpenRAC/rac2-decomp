@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -12,8 +14,8 @@ extern CheckpointState g_level_l19_checkpoint;
 
 #include "pvars/homing_collectible.h"
 extern int g_current_map_index __attribute__((sda));
-extern Moby *g_moby_l19_array __attribute__((sda));
-extern u8 g_hit_matrix_buf[];
+extern Moby *g_moby_pool_start_l19 __attribute__((sda));
+extern CollisionHit g_collision_hit_l19;
 extern u8 g_moby_nibble_table[];
 extern void SetDeathBits_pal(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
@@ -21,7 +23,7 @@ extern void gfx_update_color_fade_pal(void *,void *);
 extern float moby_update_aim_target_strength_pal(void *,void *);
 extern void gfx_start_color_fade_pal(void *,void *);
 extern int g_active_yeti_count MACRO_ADDR;
-extern Moby *g_leviathan_other_moby MACRO_ADDR;
+extern Moby *g_moby_list_head_l19 MACRO_ADDR;
 extern int weapon_select_aim_target(void *,int,float,int,float,int);
 typedef struct {
     u8 pad0[0x20];
@@ -100,7 +102,7 @@ int leviathan_update_helper_pal(Moby *moby)
         moby->collision=0;
         moby->flags=(moby->flags|1)&0xEFFF;
         state->w304=0;
-        if (state->sourceIndex!=-1) state->source=g_moby_l19_array+state->sourceIndex;
+        if (state->sourceIndex!=-1) state->source=g_moby_pool_start_l19+state->sourceIndex;
         else {
             state->source=CreateMoby(0x1178);
             if (!state->source) {
@@ -114,7 +116,7 @@ int leviathan_update_helper_pal(Moby *moby)
             qcopy(top,moby->position); qcopy(bottom,moby->position);
             top[2]+=1.f; bottom[2]-=10.f;
             CollLine(top,bottom,2,moby,0);
-            mat_align_to_dir(state->source->rot_rows,g_hit_matrix_buf,0);
+            mat_align_to_dir(state->source->rot_rows,(unsigned char *)g_collision_hit_l19.normal.i,0);
         }
         {
         state->height=state->previousHeight=moby->position[2];
@@ -157,7 +159,7 @@ int leviathan_update_helper_pal(Moby *moby)
         u16 id;
         u8 *count;
         SetDeathBits_pal(moby,0,3);
-        spawn=CreateMoby(0x1266);
+        spawn=CreateMoby(MOBY_CLASS_HOMING_COLLECTIBLE);
         if(!spawn) goto success;
         id=moby->uid;
         if(id&1) { count=((s16)id>>1)+(g_current_map_index<<10)+g_moby_nibble_table; if(((*count>>4)&7)!=7) *count+=16;}
@@ -212,7 +214,7 @@ int leviathan_update_helper_pal(Moby *moby)
         }
     }
     if(g_hero.state.current==HERO_STATE_RIDE) qcopy(state->targetPosition,g_hero.motion.pos);
-    other=g_leviathan_other_moby;
+    other=g_moby_list_head_l19;
     while(other) {
         if(other->oclass==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && state->health>0.f) {
             if(moby->state==7 && moby->state_time>=16) break;

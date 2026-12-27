@@ -75,7 +75,7 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
     segment_length = g_ribbon_length / g_ribbon_l01_segment_count;
     scroll = (g_ribbon_scroll_rate * (1.0f/60.0f)) / segment_length;
     start_offset = -(g_ribbon_length*0.5f);
-    quad.tex1 = 0xFF9000000260ULL;
+    quad.tex1 = GS_TEX1_SMOOTH;
     alpha_blend = (long)g_ribbon_l01_blend_a | ((long)g_ribbon_l01_blend_b << 2);
     alpha_blend |= (long)g_ribbon_l01_blend_c << 4;
     alpha_blend |= (long)g_ribbon_l01_blend_d << 6;

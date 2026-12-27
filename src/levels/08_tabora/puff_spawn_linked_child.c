@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 
@@ -21,16 +23,16 @@ typedef struct SpawnedObjectPrefix {
 /* Creates a new object of class 2439 at the parent's position and links it back to the parent. */
 void *puff_spawn_linked_child(SpawnedObjectPrefix *parent)
 {
-    SpawnedObjectPrefix *child = CreateMoby(0x987 /* moby class 2439 */);
+    Moby *child = CreateMoby(MOBY_CLASS_PUFF);
     if (child != 0) {
-        SpawnedObjectPrefix **child_vars = child->payload;
-        child->unk30 = parent->unk30;
-        child->unk32 = parent->unk32;
-        child->unk31 = 1;
-        child->unk7C = 0x7F;
+        SpawnedObjectPrefix **child_vars = child->pvars;
+        child->update_dist = parent->unk30;
+        child->draw_dist = parent->unk32;
+        child->in_view = 1;
+        child->parts_left = 0x7F;
         child->state = 0;
         *child_vars = parent;
-        child->position = parent->position;
+        *(VecQuad *)child->position = parent->position;
         refresh_moby_spatial_bounds(child);
     }
     return child;

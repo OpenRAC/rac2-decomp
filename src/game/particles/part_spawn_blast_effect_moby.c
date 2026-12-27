@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -26,7 +28,7 @@ typedef struct {
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
 extern void part_emit_blast_and_shake(void *moby, void *unused);
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern float g_blast_moby_height_limit __attribute__((sda));
 extern short g_blast_moby_first_id_a __attribute__((sda));
 extern short g_blast_moby_second_id __attribute__((sda));
@@ -42,7 +44,7 @@ extern int g_blast_moby_extra_word __attribute__((sda));
 Moby *part_spawn_blast_effect_moby(int unused, float *position, float *direction, float ground_height)
 {
     float up[4], offset[4], sphere[4];
-    Moby *moby = CreateMoby(0xD4E /* moby class 3406 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_TIMED_PARTICLE_EMITTER);
     BlastEffect *blast;
     float value;
     unsigned short time, second_time;
@@ -91,7 +93,7 @@ Moby *part_spawn_blast_effect_moby(int unused, float *position, float *direction
         blast->second_rest = blast->second_time - time;
         blast->first_rest_rate = value;
         blast->second_rest_rate = 1.0f / IntToFloat(blast->second_rest);
-        if (CollLine(moby->position, g_camera_eye_state, 18, 0, 0)) {
+        if (CollLine(moby->position, g_camera.pos, 18, 0, 0)) {
             blast->seen_time = 0;
         } else {
             blast->seen_time = g_blast_moby_state_short_a;

@@ -8,7 +8,6 @@
 
 extern void level_draw_helper(void *dst, void *a, void *b);
 
-typedef unsigned int Quad __attribute__((mode(TI), aligned(16)));
 
 /* Builds the rotation by angle about axis, I + sin(angle) K + (1 - cos(angle)) K K
    with K the skew matrix of axis, and hands it to mat_get_euler_angles with this
@@ -16,7 +15,7 @@ typedef unsigned int Quad __attribute__((mode(TI), aligned(16)));
    16-byte arguments passed by value arrive. */
 /* Turns an object by an angle around an axis. */
 /* rac1-decomp src/overlays/l03_kerwan/rotate_point_about_axis.c: axis_angle_rotation_to_euler() */
-void mat_build_axis_angle_rotation(Quad *axis, Quad *point, float angle) {
+void mat_build_axis_angle_rotation(VecQuad *axis, VecQuad *point, float angle) {
     float axis_v[4] __attribute__((aligned(16)));
     float point_v[4] __attribute__((aligned(16)));
     float skew[4][4] __attribute__((aligned(16)));
@@ -25,8 +24,8 @@ void mat_build_axis_angle_rotation(Quad *axis, Quad *point, float angle) {
     float cos_part[4][4] __attribute__((aligned(16)));
     float rot[4][4] __attribute__((aligned(16)));
     float *point_p = point_v;
-    *(Quad *)axis_v = *axis;
-    *(Quad *)point_p = *point;
+    *(VecQuad *)axis_v = *axis;
+    *(VecQuad *)point_p = *point;
     skew[0][0] = 0.0f;
     skew[1][0] = -axis_v[2];
     skew[2][0] = axis_v[1];

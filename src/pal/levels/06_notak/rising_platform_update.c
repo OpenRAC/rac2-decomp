@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/audio.h"
@@ -15,8 +16,8 @@
 
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { unsigned char prefix[0x80]; Vector position; } PlayerPosition;
-extern char *g_hit_l06_result;
-extern int g_game_l06_frame_counter MACRO_ADDR;
+extern CollisionHit g_collision_hit_l06;
+extern int g_level_frame_count_l06 MACRO_ADDR;
 
 /* Raise and lower a platform while maintaining its motion sound. */
 void rising_l06_platform_update_pal(Moby *moby)
@@ -77,7 +78,7 @@ void rising_l06_platform_update_pal(Moby *moby)
     }
     if (coll_test_point(moby->position, 1, moby, 2.1f) &&
         !(moby->position[2] <= ((PlayerPosition *)&g_hero)->position[2]) &&
-        (!g_hit_l06_result || *(short *)(g_hit_l06_result + 0xAA) != 0xEA3))
+        (!(char *)g_collision_hit_l06.moby || *(short *)((char *)g_collision_hit_l06.moby + 0xAA) != 0xEA3))
         goto stop;
     {
         VoicePoolRow *sound = VOICE_ROW(state->handle);
@@ -119,7 +120,7 @@ stop:
     }
     state->handle = -1;
     }
-    time = (float)g_game_l06_frame_counter * (0.02f);
+    time = (float)g_level_frame_count_l06 * (0.02f);
     phase = (int)time;
     wave = time - (float)phase;
     if (!(phase & 1))

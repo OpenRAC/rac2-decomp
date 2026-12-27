@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
@@ -27,8 +29,8 @@ extern PlayerBolts g_player_bolts __attribute__((sda));
 extern unsigned g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern PositionView g_camera_l18_position;
-extern int g_hero_frozen_flag __attribute__((sda));
+extern CameraSystem g_camera_l18;
+extern int g_target_lock_disabled_l18 __attribute__((sda));
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern int g_receiver_targeting_frames __attribute__((sda));
 extern float g_receiver_targeting_distance __attribute__((sda));
@@ -50,7 +52,7 @@ void receiver_bot_update_targeting(Moby *moby) {
             return;
         }
     }
-    if (moby->in_view && fast_vec_dist(moby->position, &g_camera_l18_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l18.pos) < 24.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }
@@ -61,7 +63,7 @@ void receiver_bot_update_targeting(Moby *moby) {
         state->head_turn.scale = 0.5f / g_enemy_smooth_time;
         joint_turn_update(moby,&state->head_turn,4,1.0f,1.0f);
     }
-    if (moby->behavior != RECEIVER_BOT_IS_CONTROLLED && moby->command != 1 && moby->behavior != RECEIVER_BOT_IS_TAKEN && !g_hero_frozen_flag && g_hero.state.current != HERO_STATE_STAND_STILL) {
+    if (moby->behavior != RECEIVER_BOT_IS_CONTROLLED && moby->command != 1 && moby->behavior != RECEIVER_BOT_IS_TAKEN && !g_target_lock_disabled_l18 && g_hero.state.current != HERO_STATE_STAND_STILL) {
         hit = moby_apply_damage_to_object(moby,&state->reaction,0);
         if (hit) {
             moby_apply_pending_speed_limits(moby);
@@ -76,19 +78,19 @@ void receiver_bot_update_targeting(Moby *moby) {
         weapon_select_aim_target(moby, state->sight_area_now, 0.0f, 0.0f, 0, 0);
         {
             int id = state->aim.moby->oclass;
-            state->target_is_bot = id == 0xEC0 /* moby class 3776 */ || id == 0xED4 /* moby class 3796 */ || id == MOBY_CLASS_RECEIVER_BOT;
+            state->target_is_bot = id == MOBY_CLASS_RECEIVER_BOT_2 || id == 0xED4 /* moby class 3796 */ || id == MOBY_CLASS_RECEIVER_BOT;
         }
         if (!moby->command && moby->behavior != RECEIVER_BOT_IS_TAKEN && flag_is_third_pending_set(moby)) {
             moby->update_dist = 255;
             level_store_value_pair(0,0);
             moby_apply_pending_speed_limits(moby);
-            SetCamera5Pose(&g_camera_l18_position,g_camera_l18_position.b+0x10,1,0,0);
-            object_copy_vector_to_selected(&g_camera_l18_position);
-            cam_set_state_rotation(g_camera_l18_position.b+0x10);
+            SetCamera5Pose((PositionView *)g_camera_l18.pos,(unsigned char *)g_camera_l18.rot,1,0,0);
+            object_copy_vector_to_selected((PositionView *)g_camera_l18.pos);
+            cam_set_state_rotation((unsigned char *)g_camera_l18.rot);
             if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
                 hero_l18_set_move_state(HERO_STATE_IDLE, 1);
             g_hero.move_lock_timer = 20;
-            state->camera_speed = (vec_distance_xy(moby->position,&g_camera_l18_position)-g_receiver_targeting_distance) / g_receiver_targeting_frames;
+            state->camera_speed = (vec_distance_xy(moby->position,(PositionView *)g_camera_l18.pos)-g_receiver_targeting_distance) / g_receiver_targeting_frames;
             if (g_statistics_table.uh[0x294/2] < 65535)
                 ++g_statistics_table.uh[0x294/2];
             if (g_frame_counter[0] > g_statistics_table.ui[0x298/4])
@@ -97,7 +99,7 @@ void receiver_bot_update_targeting(Moby *moby) {
             moby_set_flag_bit(moby,0);
             state->take_over_timer = g_receiver_targeting_frames;
             moby_start_or_forward_anim(moby,16,0,10.0f);
-            g_hero_frozen_flag = 1;
+            g_target_lock_disabled_l18 = 1;
             TryClaimNotice(6,0,20);
             moby_set_state(moby,0,RECEIVER_BOT_IS_TAKEN);
         }

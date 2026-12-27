@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
 #include "structs/pad.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
@@ -21,13 +23,13 @@ typedef struct {
 
 /* The hero fields SelectCurrentOrPreferredTarget reads. */
 
-extern char *SelectBestTargetInCone(void *origin, void *direction, float angle0, float angle1, int *count, Moby **candidates, int capacity, int, float range, float angle2, float angle3, int, void *config);
+extern Moby *SelectBestTargetInCone(void *origin, void *direction, float angle0, float angle1, int *count, Moby **candidates, int capacity, int, float range, float angle2, float angle3, int, void *config);
 
 extern Moby *D_L06_001B2820_1 __attribute__((sda));
 
 extern Moby *D_L06_001B2824_1 __attribute__((sda));
 
-extern Moby *g_compared_object __attribute__((sda));
+extern Moby *g_scene_switch_moby_l06 __attribute__((sda));
 
 typedef struct NODE {
     char pad0[0x8];
@@ -57,7 +59,7 @@ extern float g_pair_game_wrap_half_height __attribute__((sda));
 
 extern void UpdatePairedActorMovement();
 extern void pair_game_resolve_collisions();
-extern char g_cam_follow_matrix[];
+extern CameraSystem g_camera_l00;
 
 /* Updates the minigame's two ships: advances their movement and collisions, places each at its
    offset from the follow camera and rebuilds its rotation matrix. */
@@ -76,9 +78,9 @@ void UpdatePairedObjects(NODE *object)
     offset = scratch + 0x10;
     ship_ref = pvars;
     for (i = 1; i >= 0; i--) {
-        matrix_mul_vec3((char *)*ship_ref + 0x10, offset, g_cam_follow_matrix);
+        matrix_mul_vec3((char *)*ship_ref + 0x10, offset, g_camera_l00.matrix[0]);
         offset += 0x10;
-        FastVecAdd((char *)*ship_ref + 0x10, (char *)*ship_ref + 0x10, g_cam_follow_matrix - 0x230);
+        FastVecAdd((char *)*ship_ref + 0x10, (char *)*ship_ref + 0x10, g_camera_l00.pos);
         scratch = (char *)*ship_ref + 0xF0;
         euler_rotation_basis((char *)*ship_ref + 0xC0, scratch);
         refresh_moby_spatial_bounds(*ship_ref);
@@ -89,7 +91,7 @@ void UpdatePairedObjects(NODE *object)
 /* Removes the two ships and every other object of the same kind when the minigame ends. */
 void pair_game_destroy_objects(NODE *object)
 {
-    void **b = (void **)object->f68;
+    void **b = object->f68;
     Moby *p;
     short key;
 
@@ -98,7 +100,7 @@ void pair_game_destroy_objects(NODE *object)
     if (b[1] != 0)
         DeleteMoby(b[1]);
 
-    key = g_compared_object->oclass;
+    key = g_scene_switch_moby_l06->oclass;
     for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (Moby *)((char *)p + 0x100)) {
         if (p == 0)
             continue;
@@ -108,7 +110,7 @@ void pair_game_destroy_objects(NODE *object)
             continue;
         if (p->state == MOBY_DELETED)
             continue;
-        if (p == g_compared_object)
+        if (p == g_scene_switch_moby_l06)
             continue;
         DeleteMoby(p);
     }
@@ -137,7 +139,7 @@ void pair_game_wrap_coordinates(float *value_a, float *value_b)
 void moby_update_same_class(void *object)
 {
     Moby *p;
-    short key = g_compared_object->oclass;
+    short key = g_scene_switch_moby_l06->oclass;
 
     for (p = D_L06_001B2820_1; p < D_L06_001B2824_1; p = (Moby *)((char *)p + 0x100)) {
         if (p == 0)
@@ -148,7 +150,7 @@ void moby_update_same_class(void *object)
             continue;
         if (p->state == MOBY_DELETED)
             continue;
-        if (p == g_compared_object)
+        if (p == g_scene_switch_moby_l06)
             continue;
         p->update(p);
     }
@@ -179,7 +181,7 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
     Moby *candidates[20];
     int count;
     Moby *current;
-    float *info;
+    TargetInfo *info;
     Moby *candidate;
     TargetVars *vars;
     int i;
@@ -190,7 +192,7 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
     current = g_hero.lock_target;
     if (current && current->state != MOBY_FREE && current->state != MOBY_DELETED) {
         info = moby_get_target_info(current);
-        if (info && *info > 0.0f)
+        if (info && info->health > 0.0f)
             return g_hero.lock_target;
     }
 

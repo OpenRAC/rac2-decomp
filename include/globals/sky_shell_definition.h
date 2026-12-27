@@ -2,7 +2,7 @@
 #define GLOBALS_SKY_SHELL_DEFINITION_H
 #include "common.h"
 
-/* One entry of g_sky_shell_definition: sky shell pages. */
+/* One entry of g_sky_data: sky shell pages. */
 typedef struct SkyShellDefinition {
     /* 0x000 */ s32 unk_000;
     /* 0x004 */ s16 unk_004;

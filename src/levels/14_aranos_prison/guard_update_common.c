@@ -1,4 +1,5 @@
-/* -G8 for the $gp reads of g_aim_l14_blocked_flag and g_guard_frame_scale; -frac2-qcopy for
+#include "names.h"
+/* -G8 for the $gp reads of g_spherical_world_l14 and g_guard_frame_scale; -frac2-qcopy for
  * the position copy into +0x2E0.
  * Absolute data uses incomplete sda arrays (tied lui/lw and a single la macro).
  * The state is a struct so its field stores do not alias g_guard_frame_scale.
@@ -6,6 +7,7 @@
  * needs (shared constants' first uses first; 0.05 early so it gets $f0).
  */
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -20,11 +22,11 @@ extern void group_marker_alert_guards(unsigned char *);
 extern int weapon_select_aim_target(char *self, int index, float range, float height, void *point, int force);
 
 extern int g_current_map_index[] __attribute__((sda));
-extern int g_aim_l14_blocked_flag;
+extern int g_spherical_world_l14;
 extern float g_guard_frame_scale __attribute__((sda));
-extern char *g_guard_entry_tables[] __attribute__((sda));
-extern char g_guard_reference_point[] __attribute__((sda));
-extern char g_tether_l14_origin_vec[];
+extern char *g_areas_l14[] __attribute__((sda));
+extern char g_spherical_world_center_l14[] __attribute__((sda));
+extern CameraSystem g_camera_l14;
 
 /* Shared guard logic: sets up its stats on the first frame, then checks for the player getting close, damage and the path to the player. */
 void guard_update_common(Moby *self)
@@ -34,13 +36,13 @@ void guard_update_common(Moby *self)
 
     if (self->state == 0) {
         if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && self->position[2] > 400.0f) {
-            if (g_aim_l14_blocked_flag == 0)
+            if (g_spherical_world_l14 == 0)
                 return;
             coll_get_ground_distance_below(self->position, self, self->position);
             vars->walks_on_ship = 1;
             self->ray_collision = 3;
             self->flags |= 0x100;
-            vars->reaction.min_height = fast_vec_dist(self->position, g_guard_reference_point) - 1.5f;
+            vars->reaction.min_height = fast_vec_dist(self->position, g_spherical_world_center_l14) - 1.5f;
         } else {
             self->ray_collision = 12;
             vars->reaction.min_height = self->position[2] - 1.0f;
@@ -50,7 +52,7 @@ void guard_update_common(Moby *self)
             return;
         }
         {
-            char *entry = g_guard_entry_tables[0] + vars->entry * 0x30;
+            char *entry = g_areas_l14[0] + vars->entry * 0x30;
             if (*(short *)((u8 *)entry + 0x30) != 0) {
                 vars->move.area_path = vars->path = **(int **)(entry + 0x3C);
             } else {
@@ -99,7 +101,7 @@ void guard_update_common(Moby *self)
     }
 
     if (self->in_view != 0) {
-        if (fast_vec_dist(self->position, g_tether_l14_origin_vec) < 24.0f) {
+        if (fast_vec_dist(self->position, g_camera_l14.pos) < 24.0f) {
             moby_update_ground_check(self);
             self->shadow_range = 22;
         }

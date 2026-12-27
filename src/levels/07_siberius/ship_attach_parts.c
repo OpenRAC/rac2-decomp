@@ -19,9 +19,9 @@ void ship_attach_parts(Moby *moby)
     }
     refresh_moby_spatial_bounds(vars->main_part);
     if ((void *)vars->child != 0) {
-        moby_transform_joint_point((char *)moby, 0, (char *)&transform);
+        moby_transform_joint_point(moby, 0, (char *)&transform);
         copy_matrix3x4(vars->child->rot_rows, transform.basis);
         qcopy(vars->child->position, transform.translation);
     }
-    refresh_moby_spatial_bounds((void *)vars->child);
+    refresh_moby_spatial_bounds(vars->child);
 }

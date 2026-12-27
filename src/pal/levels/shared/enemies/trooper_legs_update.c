@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -17,7 +18,7 @@ extern int g_trooper_debug_flag __attribute__((sda));
 extern int g_trooper_spawn_delay_min __attribute__((sda));
 extern int g_trooper_spawn_delay_max __attribute__((sda));
 extern float g_trooper_move_speed __attribute__((sda));
-extern int g_frame_l09_counter __attribute__((sda));
+extern int g_level_frame_count_l09 __attribute__((sda));
 extern float g_trooper_attack_range __attribute__((sda));
 extern int g_trooper_fire_chance __attribute__((sda));
 extern int g_trooper_frame_min __attribute__((sda));
@@ -25,8 +26,8 @@ extern int g_trooper_frame_max __attribute__((sda));
 extern int g_trooper_anim_period __attribute__((sda));
 extern int g_trooper_timer_min __attribute__((sda));
 extern int g_trooper_timer_max __attribute__((sda));
-extern s32 g_moby_record_table MACRO_ADDR;
-extern char *g_path_l09_table[];
+extern Moby *g_moby_pool_start_l09 MACRO_ADDR;
+extern LevelPath *g_paths_l09[];
 extern char g_str_trooper_debug_anim[];
 extern char g_str_trooper_debug_msg[];
 
@@ -75,8 +76,8 @@ void trooper_legs_update_pal(Moby *self)
         int k;
         vars->torso_yaw = self->rot[2];
         k = vars->waits_for_moby;
-        if (k == -1 || ((u8 *)((k << 8) + g_moby_record_table))[0x20] == 0xFE
-            || ((u8 *)((k << 8) + g_moby_record_table))[0x20] == 0xFD) {
+        if (k == -1 || g_moby_pool_start_l09[k].state == 0xFE
+            || g_moby_pool_start_l09[k].state == 0xFD) {
             if (vars->aim.found == 1 || vars->alert_timer != 0) {
                 vars->area = vars->awake_area;
                 if ((vars->wake_flags ^ 1) & 1) {
@@ -161,7 +162,7 @@ void trooper_legs_update_pal(Moby *self)
         break;
     case TROOPER_IS_BLIND:
         vars->torso_yaw = FastAddRotations(vars->torso_yaw,
-            (FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l09_counter) * 0.02f)) + 2.0f) * 0.027925273f);
+            (FastSin(math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l09) * 0.02f)) + 2.0f) * 0.027925273f);
         break;
     case TROOPER_IS_HIT: {
         int flags;
@@ -220,7 +221,7 @@ void trooper_legs_update_pal(Moby *self)
         break;
     case TROOPER_TURNS_TO_PATH:
         if (vars->path != -1) {
-            char *p = g_path_l09_table[vars->path] + vars->move.path_point * 0x10;
+            char *p = (char *)((u8 *)g_paths_l09[vars->path] + (vars->move.path_point) * 16);
             moby_step_at_own_position_factor(self, fast_arc_tan(*(float *)(p + 0x10) - self->position[0],
                                               *(float *)(p + 0x14) - self->position[1]));
         }

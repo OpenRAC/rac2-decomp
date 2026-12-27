@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -12,8 +13,8 @@
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
 
-extern CameraSystem g_camera_l05_state;
-extern CollisionHit g_collision_l05_result;
+extern CameraSystem g_camera_l05;
+extern CollisionHit g_collision_hit_l05;
 extern void hero_apply_damage_pal(float value);
 extern char g_beam_burst_colors[8];
 extern char *part_spawn_spinning_spark_pal(char *, float, float, float, float, int, char *, int, int);
@@ -45,11 +46,11 @@ void beam_fire_burst_pal(Moby *object)
     vec_scale_to_length(end, delta, 5.0f);
     FastVecAdd(end, end, position);
     if (CollLine(position, end, 0, object, 0)) {
-        Moby *hit = g_collision_l05_result.moby;
-        if (hit && hit->oclass == 0xFBF) {
-            g_camera_l05_state.shake[0].amplitude = 0.05f;
-            g_camera_l05_state.shake[0].frames = 25;
-            g_camera_l05_state.shake[0].frames_max = 0;
+        Moby *hit = g_collision_hit_l05.moby;
+        if (hit && hit->oclass == MOBY_CLASS_EQUIPMENT_HOLDER) {
+            g_camera_l05.shake[0].amplitude = 0.05f;
+            g_camera_l05.shake[0].frames = 25;
+            g_camera_l05.shake[0].frames_max = 0;
             hero_apply_damage_pal(1.0f);
         }
     }

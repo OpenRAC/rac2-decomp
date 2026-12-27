@@ -1,3 +1,4 @@
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "game/math.h"
 
@@ -20,7 +21,7 @@ typedef struct {
 Moby *part_create_interpolated_emitter(Moby *parent, int joint, void *position, void *offset, void *velocity,
                                        int duration, int timer, int ray_mask)
 {
-    Moby *moby = CreateMoby(0x9DF /* moby class 2527 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_INTERPOLATED_PARTICLE_EMITTER);
     EmitterVars *vars;
 
     if (moby != 0) {

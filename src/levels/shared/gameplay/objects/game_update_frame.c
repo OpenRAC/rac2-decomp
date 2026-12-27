@@ -11,7 +11,7 @@
 
 #include "structs/hero.h"
 
-extern int g_hero_l01_control_mode MACRO_ADDR;
+extern int g_current_game_mode_l01 MACRO_ADDR;
 
 extern void hero_update_subsystems(void);
 extern void hero_read_input_command_flags(void);
@@ -32,7 +32,7 @@ void game_update_frame(void) {
     hero_read_input_command_flags();
     ProbeLedgeGrab(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     hero_l01_update_state_transitions();
-    if (g_hero_l01_control_mode == 2 || g_hero_l01_control_mode == 6) {
+    if (g_current_game_mode_l01 == 2 || g_current_game_mode_l01 == 6) {
         if (g_hero.hide_hero != 0)
             hero_set_objects_flag_bit();
         else

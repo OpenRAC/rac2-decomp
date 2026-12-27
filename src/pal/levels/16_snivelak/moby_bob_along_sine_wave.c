@@ -13,11 +13,11 @@ extern void RequestVoiceLine(u8 *, s32);
 
 /* Steers the object toward the next point of its path (the state's table and cursor at
    0x294/0x2A4); advances the cursor once within half a unit, and returns 1 when the path is done. */
-extern s32 g_frame_l16_counter MACRO_ADDR;
+extern s32 g_level_frame_count_l16 MACRO_ADDR;
 extern void snivelak_emit_fire_burst_pal(u8 *);
 extern void group_wake_members(u8 *);
 /* Object update: on the first frame (+0x20 still zero) sets the state's defaults and
-   rates; then, with +0x31 set and the object within 32 units of g_camera_l16_position, runs
+   rates; then, with +0x31 set and the object within 32 units of g_camera_eye_l16, runs
    moby_update_ground_check and sets +0x6F to 30; marks the group when moby_apply_damage_to_object reports, and
    runs weapon_select_aim_target on the state's two slots, keeping the object's +0x18 across them. */
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
@@ -43,7 +43,7 @@ void moby_bob_along_sine_wave_pal(Moby *moby)
     bob_height = 10.0f;
     if (self->state == 0xD || self->state == 0xF || self->state == 0xE || self->state == 0x11)
         bob_height = 25.0f;
-    bob_height = bob_height + FastSin((float)(g_frame_l16_counter % FloatToInt(100.0f)) / period * (2 * PI) - PI);
+    bob_height = bob_height + FastSin((float)(g_level_frame_count_l16 % FloatToInt(100.0f)) / period * (2 * PI) - PI);
     math_step_value_toward_target(&self->position[2], &state->rise_speed, state->initial_height + bob_height,
                   0.012f, PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
     snivelak_emit_fire_burst_pal(self);
@@ -66,7 +66,7 @@ void snd_play_unplayed_voice_line(u8 *moby, s32 start, s32 end);
 /* State 0: moves by the state's velocity and frees itself when the state's timer (+0x30)
    runs out, unless +0x31 is set. State 2: moves, lowers the velocity's third component by
    +0x34, turns its basis by the state's rotation and ages; on a collision record, or past
-   90 frames when coll_test_point reports, it runs its impact effects toward g_camera_l16_position,
+   90 frames when coll_test_point reports, it runs its impact effects toward g_camera_eye_l16,
    spawns six particles and frees itself. */
 /* Prepares a 16-byte record from the handle and reports one when the queried value
    does not exceed zero. */

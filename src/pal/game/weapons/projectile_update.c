@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "moby_classes.h"
 #include "structs/move_query.h"
@@ -28,9 +29,9 @@ typedef struct ProjectileVars {
     /* 0x40 */ s32 unk_40;
 } ProjectileVars;
 
-extern int g_hero_effect_inhibit MACRO_ADDR;
-extern Vec4 g_coll_hit_normal;
-extern u16 g_projectile_moby_index_list[] MACRO_ADDR;
+extern int g_hollow_world MACRO_ADDR;
+extern CollisionHit g_collision_hit;
+extern u16 g_decoy_moby_index_list[] MACRO_ADDR;
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void moby_spring_away_from_player_game_pal(char *), moby_apply_hit_damage_game_pal(char *);
@@ -86,7 +87,7 @@ void projectile_update_pal(Moby *moby) {
         collision = CollideSweptSphere(&scratch.phase.query);
         qcopy(moby->position, &scratch.phase.query.end);
         qcopy(state->destination, &scratch.phase.query.velocity);
-        if (g_hero_effect_inhibit && moby->position[2] < 462.43f) {
+        if (g_hollow_world && moby->position[2] < 462.43f) {
             vec_add_random_offset(scratch.scatter.f, PAL_SPEED(0.5f));
             SpawnExplosionEffects_pal(moby, &scratch.scatter, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
@@ -100,7 +101,7 @@ void projectile_update_pal(Moby *moby) {
             state->unk_38 = hit;
         }
         {
-            FastVecScale(&scratch.desired, &g_coll_hit_normal, 0.0009765625f);
+            FastVecScale(&scratch.desired, g_collision_hit.normal.i, 0.0009765625f);
             vec_scale_to_length(&scratch.desired, &scratch.desired, 1);
             vec_scale_to_length(&scratch.forward, moby->rot_rows[2], 1);
             FastVecCross(&scratch.axis, &scratch.forward, &scratch.desired);
@@ -140,7 +141,7 @@ response_done:
         break;
     case 6:
         effect_slot_free(state->unk_20);
-        if (!state->unk_40) RemoveMobyFromIndexList((int)moby, g_projectile_moby_index_list);
+        if (!state->unk_40) RemoveMobyFromIndexList((int)moby, g_decoy_moby_index_list);
         DeleteMoby(moby);
         return;
     }

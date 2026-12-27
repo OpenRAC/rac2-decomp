@@ -11,7 +11,7 @@ int cam_offset_point_by_vector(Camera *self, void *src, void *dst, int mode)
 {
     VecQuad local;
     int ret = 1;
-    FollowCameraTarget *vector = ((char *)self->state_buf) + 0x60;
+    FollowCameraTarget *vector = (self->state_buf) + 0x60;
     switch (mode) {
     case 3:
     case 4:

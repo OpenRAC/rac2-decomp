@@ -3,7 +3,6 @@
 #include "game/render.h"
 
    /* current buffer */
-extern short r1_D_0015EDC4;
 extern void hud_request_letterbox_bars(void);
 extern int g_letterbox_grow_flag __attribute__((sda));
 
@@ -11,7 +10,6 @@ extern int g_letterbox_grow_flag __attribute__((sda));
 void hud_request_letterbox_bars(void) {
     g_letterbox_grow_flag = 1;
 }
-
 
 extern int g_letterbox_level __attribute__((sda));
 extern int g_letterbox_grow_flag __attribute__((sda));

@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
 #include "units.h"
-#include "pvars/crawler.h"
 #include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "pvars/glider.h"
-#include "pvars/thrown_object.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -34,10 +34,10 @@
 /* 128-bit copies reach lq/sq only through TImode. */
 
 extern u8 g_inventory_have_flags[] __attribute__((sda));
-extern u8 g_request_l08_queue[];
-extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
+extern RequestQueue g_request_queue_l08;
+extern s32 g_current_game_mode_l08[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
-extern u8 *g_collision_box_table[] __attribute__((sda));
+extern Cuboid *g_cuboids_l08[] __attribute__((sda));
 extern void part_spawn_sparkles_and_glow_rings(u8 *);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself. */
@@ -58,8 +58,8 @@ void glider_update_us2(Moby *self) {
     case 1:
         self->rot[2] = FastAddRotations(self->rot[2], DEG_PER_SEC(270));
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
-            if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
-                req_launch_queued(g_request_l08_queue);
+            if (req_push_queue(&g_request_queue_l08, 0x5B) != 0) {
+                req_launch_queued(&g_request_queue_l08);
                 self->state = 2;
             }
         }
@@ -68,7 +68,7 @@ void glider_update_us2(Moby *self) {
         break;
     case 2:
         g_glider_flag_table[10] = 1;
-        if (g_cutscene_l08_active_flag[0] == 2) {
+        if (g_current_game_mode_l08[0] == 2) {
             self->in_view = 0;
             self->flags |= 1;
         }
@@ -76,7 +76,7 @@ void glider_update_us2(Moby *self) {
             break;
         g_glider_flag_table[10] = 0;
         self->in_view = 1;
-        entry = g_collision_box_table[0];
+        entry = g_cuboids_l08[0];
         self->flags &= 0xFFFE;
         entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);

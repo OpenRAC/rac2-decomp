@@ -1,6 +1,8 @@
 /* blast_update_pal, the PAL copy of blast_update: the same C, where the 60, 120, 10 and 40 frame
  * counts become 50, 100, 8 and 33 and the 0.0523599 spin step becomes 0.0628319 (x6/5). */
 #include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/point_light.h"
 #include "structs/moby.h"
@@ -12,13 +14,12 @@
 #include "game/collision.h"
 #include "structs/vector.h"
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct {
     int done;
     int timer;
-    char *first;
-    char *second;
+    struct Moby *first;
+    struct Moby *second;
     int light;
     float radius;
 } BlastState;
@@ -32,8 +33,9 @@ typedef struct {
 } Blast;
 
 extern TexCoord g_blast_uv_angles[];
-extern char g_coll_hit_position[], g_camera_eye_state[];
-extern PointLight g_dynamic_lights[];
+extern CollisionHit g_collision_hit;
+extern CameraSystem g_camera;
+extern PointLight g_point_lights[];
 extern int g_nearby_mobys[];
 extern int g_blast_state_flag __attribute__((sda));
 extern int coll_process_hit(void *,int,void *,int,float);
@@ -86,7 +88,7 @@ void blast_update_pal(Blast *self)
             vec_build_spherical_offset(v, state->radius, a, b);
             FastVecAdd(v, v, g_hero.motion.body_center);
             if (CollLine(g_hero.motion.body_center, v, 0, g_hero.moby, 0))
-                qcopy(v, g_coll_hit_position);
+                qcopy(v, g_collision_hit.point.i);
             part_claim_lightning_bolt_pal(self, v, 8);
         }
         if (state->timer < 8 && !(state->timer & 7))
@@ -107,13 +109,13 @@ void blast_update_pal(Blast *self)
                         vec_scale_to_length(v, v, 1.0f);
                         vec_scale_to_length(info, info, 1.0f);
                         make_hit_descriptor(info, self, 0x830000, v, 30.0f);
-                        *(Quad *)hit.direction = *(Quad *)v;
+                        vec_copy(hit.direction, v);
                         hit.enabled = 1;
                         hit.direction[3] = 5627.925f;
                         hit.kind = 5;
                         hit.mode = 3;
                         hit.classid = *(short *)((char *)list[i] + 0xAA);
-                        QueueMobyImpact((char *)list[i], info);
+                        QueueMobyImpact(list[i], info);
                     }
                 }
             }
@@ -149,27 +151,27 @@ void blast_update_pal(Blast *self)
     t = (FastCos(phase - PI) + 1.0f) * 0.5f;
     if (state->first) {
         i = FloatToInt(t * 32.0f);
-        **(int **)(state->first + 0x68) = i;
-        *(float *)(state->first + 0xF8) = FastAddRotations(*(float *)(state->first + 0xF8), 0.062831864f);
-        euler_rotation_basis(state->first + 0xC0, state->first + 0xF0);
-        *(float *)(state->first + 0xC0) *= 0.5f;
-        *(float *)(state->first + 0xD4) *= 0.5f;
-        *(float *)(state->first + 0xE8) = t * 1.5f;
-        qcopy(state->first + 0x10, g_hero.moby->position);
+        *((int **)state->first->pvars) = i;
+        state->first->rot[2] = FastAddRotations(state->first->rot[2], 0.062831864f);
+        euler_rotation_basis(state->first->rot_rows, state->first->rot);
+        state->first->rot_rows[0][0] *= 0.5f;
+        state->first->rot_rows[1][1] *= 0.5f;
+        state->first->rot_rows[2][2] = t * 1.5f;
+        qcopy(state->first->position, g_hero.moby->position);
     }
     if (state->second) {
         i = FloatToInt(t * 32.0f);
-        **(int **)(state->second + 0x68) = i;
-        *(float *)(state->second + 0xF8) = fast_subtract_rotations(*(float *)(state->second + 0xF8), 0.062831864f);
-        euler_rotation_basis(state->second + 0xC0, state->second + 0xF0);
-        *(float *)(state->second + 0xE8) = t;
-        qcopy(state->second + 0x10, g_hero.moby->position);
+        *((int **)state->second->pvars) = i;
+        state->second->rot[2] = fast_subtract_rotations(state->second->rot[2], 0.062831864f);
+        euler_rotation_basis(state->second->rot_rows, state->second->rot);
+        state->second->rot_rows[2][2] = t;
+        qcopy(state->second->position, g_hero.moby->position);
     }
     if (state->light != -1) {
-        light = &g_dynamic_lights[state->light];
+        light = &g_point_lights[state->light];
         vec_scale_to_length(v, g_hero.ground_normal, 0.5f);
         FastVecAdd(&light->position, g_hero.moby->position, v);
-        FastVecSub(v, g_camera_eye_state, &light->position);
+        FastVecSub(v, g_camera.pos, &light->position);
         vec_scale_to_length(v, v, 0.15f);
         FastVecAdd(&light->position, &light->position, v);
         light->blue = t;

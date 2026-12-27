@@ -1,23 +1,13 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 
-extern u32 g_emitter_pair_table;
-extern f32 g_timer_tick_step __attribute__((sda));
-extern u8 *g_moby_record_base __attribute__((sda));
 s32 route_check_points(u32 a0, u8 *first, u8 *second);
-extern s32 FindRouteNodeIndex(u32, f32 *);
-extern u32 g_path_puzzle_adjacency;
-extern s32 ref_L03_003E3750_00(u8 *, u32);
-extern s32 g_activeGadgetItem;
-extern f32 g_gadget_scale;
-extern f32 g_gadget_approach_value __attribute__((sda));
-extern u32 path_build_region_link_graph(u8 *, u8 *, u8 *, s32);
 s32 route_check_object_points(u8 *, u8 *, u8 *);
-extern f32 g_effect_aim_offset_scale;
 
 /* While the object is active, keeps turning its two spin angles (PAL: 50 Hz steps). */
 void moby_spin_angles_update_pal(Moby *moby) {

@@ -28,11 +28,6 @@ typedef struct {
 } ParticleTrail;
 
 /* The part of the owner's own data that this file uses. */
-typedef struct {
-    u8 unk_00[0x64];
-    /* 0x64 */ s32 trail_count; /* how many are on their way */
-} OwnerVars;
-
 
 #define WEAPON_ID 0x29 /* the weapon of these shots; its name is not known */
 

@@ -17,8 +17,8 @@ extern u8 g_moby_nibble_table[];
 extern s32 g_current_map_index;
 extern s32 g_debris_sound_handle MACRO_ADDR;
 extern s32 g_debris_sound_owner MACRO_ADDR;
-extern s32 g_frame_l12_counter;
-extern Cuboid *g_path_waypoint_table MACRO_ADDR;
+extern s32 g_level_frame_count_l12;
+extern Cuboid *g_cuboids_l12 MACRO_ADDR;
 extern s32 g_frame_l12_counter_gp SDATA(D_L12_001B29C8);
 extern s32 g_pulse_color_a0_gp SDATA(D_L12_001B1E00);
 extern s32 g_pulse_color_b0_gp SDATA(D_L12_001B1E08);
@@ -51,7 +51,7 @@ void UpdateTodanoPathMover(Moby *self) {
     case 1:
         pushable_moby_update(self, st->push_velocity, 1.5f, 1.5f, 0.1f, st->extent);
         if (st->waypoint != -1) {
-            qcopy(temp, g_path_waypoint_table[st->waypoint].position);
+            qcopy(temp, g_cuboids_l12[st->waypoint].position);
             if (vec_distance_xy(self->position, temp) < 1.0f) {
                 self->flags &= ~MOBY_IS_TARGET;
                 st->push_speed = FastVecLength(st->push_velocity);
@@ -61,7 +61,7 @@ void UpdateTodanoPathMover(Moby *self) {
         break;
     case 2: {
         f32 angle;
-        FastVecSub(delta, g_path_waypoint_table[st->waypoint].position, self->position);
+        FastVecSub(delta, g_cuboids_l12[st->waypoint].position, self->position);
         angle = FastVecLength(delta);
         math_approach_target_with_braking(angle, PER_SEC_SQ(20), PER_SEC_SQ(20), PER_SEC(4), &st->push_speed);
         vec_scale_to_length(temp, delta, st->push_speed);
@@ -81,14 +81,14 @@ void UpdateTodanoPathMover(Moby *self) {
         ((Moby *)self)->glow_color = PulseColor(g_pulse_color_a0_gp, g_pulse_color_a1, phase - PI);
     }
     if (self->in_view && self->state == 3) {
-        f32 phase = IntToFloat(g_frame_l12_counter % 60);
+        f32 phase = IntToFloat(g_level_frame_count_l12 % 60);
         f32 period = IntToFloat(60);
         phase *= 2 * PI;
         phase /= period;
         ((Moby *)self)->glow_color = PulseColor(g_pulse_color_b0_gp, g_pulse_color_b1, phase - PI);
     }
     if (self->in_view && self->state == 4) {
-        f32 phase = IntToFloat(g_frame_l12_counter % 60);
+        f32 phase = IntToFloat(g_level_frame_count_l12 % 60);
         f32 period = IntToFloat(60);
         phase *= 2 * PI;
         phase /= period;

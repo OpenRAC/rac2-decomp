@@ -2,7 +2,7 @@
 #define GLOBALS_GORN_STAGE_STATE_H
 #include "common.h"
 
-/* The record of g_gorn_stage_state: count objects frame busy. */
+/* The record of g_scene_playback_state_l15: count objects frame busy. */
 typedef struct GornStageState {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 busy;

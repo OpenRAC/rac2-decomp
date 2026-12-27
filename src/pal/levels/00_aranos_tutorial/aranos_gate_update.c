@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -7,9 +8,9 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
-extern short *g_turn_state_table[];
-extern Moby *g_moby_array_base;
-extern char g_default_vector[] MACRO_ADDR;
+extern short *g_moby_group_lists_l00[];
+extern Moby *g_moby_pool_start_l00;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern int coll_test_point(void *,float,int,void *);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
@@ -27,9 +28,9 @@ void aranos_gate_update_pal(Moby *moby)
     float step_b[4] __attribute__((aligned(16)));
     float step_c[4] __attribute__((aligned(16)));
     if(moby->state==0) {
-        if(g_turn_state_table[ctx->group] && moby_count_group_not_in_state(ctx->group,-1)>=2) {
-            Moby *base=g_moby_array_base;
-            short *ids=g_turn_state_table[ctx->group];
+        if(g_moby_group_lists_l00[ctx->group] && moby_count_group_not_in_state(ctx->group,-1)>=2) {
+            Moby *base=g_moby_pool_start_l00;
+            short *ids=g_moby_group_lists_l00[ctx->group];
             do {
                 Moby *other=base+(*ids&0x7fff);
                 other->flags|=0x43;
@@ -42,9 +43,9 @@ void aranos_gate_update_pal(Moby *moby)
             moby->state=1; moby->glow_color=0x24c102;
             if(moby->next_seq!=1) anim_start_blended_pal(moby,1,0,0);
             moby->collision=0;
-            if(g_turn_state_table[ctx->group] && moby_count_group_not_in_state(ctx->group,-1)>=2) {
-                Moby *base=g_moby_array_base;
-                short *ids=g_turn_state_table[ctx->group];
+            if(g_moby_group_lists_l00[ctx->group] && moby_count_group_not_in_state(ctx->group,-1)>=2) {
+                Moby *base=g_moby_pool_start_l00;
+                short *ids=g_moby_group_lists_l00[ctx->group];
                 do {
                     Moby *other=base+(*ids&0x7fff);
                     other->flags&=0xffbc;
@@ -54,7 +55,7 @@ void aranos_gate_update_pal(Moby *moby)
         } else if(IsPointInCuboid(g_hero.motion.pos,ctx->close_volume)) moby->state=5;
         for(i=0;i<4;i++) {
             if(ctx->child[i]!=-1) {
-                Moby *other=g_moby_array_base+ctx->child[i];
+                Moby *other=g_moby_pool_start_l00+ctx->child[i];
                 if(other->behavior || (s8)other->state<0) {
                     if(ctx->destroy_on_child) {
                         {
@@ -63,7 +64,7 @@ void aranos_gate_update_pal(Moby *moby)
     PlayMobySound(2,0,moby);
     point_a[0]=FastCos(moby->rot[2]-1.5707965f)*0.36f;
     point_a[1]=FastSin(moby->rot[2]-1.5707965f)*0.36f;point_a[2]=0;
-    SpawnExplosionEffects_pal(moby,g_default_vector,temp,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
+    SpawnExplosionEffects_pal(moby,&g_zero_vector_l00,temp,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris_pal(moby,255,point_a,3,6,3,6,255);
 
     DeleteMoby(moby);return;
@@ -93,7 +94,7 @@ void aranos_gate_update_pal(Moby *moby)
         FastVecAdd(point_b,point_b,step_b);FastVecAdd(point_c,point_c,step_c);
         if(coll_test_point(point_a,0.6f,0,moby) || coll_test_point(point_b,0.68f,0,moby) || coll_test_point(point_c,0.68f,0,moby)) {
             PlayMobySound(2,0,moby);
-            SpawnExplosionEffects_pal(moby,g_default_vector,point_a,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
+            SpawnExplosionEffects_pal(moby,&g_zero_vector_l00,point_a,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
             {
     DeleteMoby(moby);return;
 }
@@ -105,7 +106,7 @@ void aranos_gate_update_pal(Moby *moby)
     PlayMobySound(2,0,moby);
     point_a[0]=FastCos(moby->rot[2]-1.5707965f)*0.36f;
     point_a[1]=FastSin(moby->rot[2]-1.5707965f)*0.36f;point_a[2]=0;
-    SpawnExplosionEffects_pal(moby,g_default_vector,temp,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
+    SpawnExplosionEffects_pal(moby,&g_zero_vector_l00,temp,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris_pal(moby,255,point_a,3,6,3,6,255);
     DeleteMoby(moby);return;
 closing:

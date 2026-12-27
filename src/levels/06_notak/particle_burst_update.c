@@ -29,7 +29,7 @@ void particle_burst_update(Moby *object)
         velocity.f[2] = -PER_SEC(3);
         SpawnTintedEffects(object, object->position, 1.5f, 0x12, 1, &velocity, 3.0f, 0.75f, 0x80404040, 1.5f, 0);
         part_spawn_scaled_bolts(object, 1, 0.0f);
-        PlayMobySound(0, 0, (char *)object);
+        PlayMobySound(0, 0, object);
         DeleteMoby(object);
         break;
     }

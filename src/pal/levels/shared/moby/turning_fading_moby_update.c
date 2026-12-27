@@ -34,7 +34,7 @@ void turning_fading_moby_update_pal(char *object)
         moby_fade_colour_by_countdown_pal(moby);
         break;
     case 1:
-        vec_transform_or_copy((char *)moby->position, (char *)moby->position);
+        vec_transform_or_copy(moby->position, moby->position);
         shop_trigger_current_state_effect(vars, vars);
         weapon_update_hit_sweep_pal(moby);
         break;

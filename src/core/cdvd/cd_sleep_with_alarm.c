@@ -2,127 +2,122 @@
 #include "structs.h"
 
 
-extern int r1_func_00118C70(void *);
+extern int CreateSema(void *);
 
-extern void r1_func_001208E4();
+extern void cd_delay_alarm_handler_base();
 
-extern void r1_func_00118B20(int, void *, int);
+extern void SetAlarm(int, void *, int);
 
-extern void r1_func_00118C80(int);
+extern int DeleteSema(int);
 
 extern int sceCdSyncS(int);
 
-extern int r1_func_0011D960(void);
+extern int DIntr(void);
 
-extern void r1_func_0011D9A8(void);
+extern void EIntr(void);
 
-extern void *r1_D_00159840;
+extern void *cd_user_callback;
 
 /*
  * _sceCd_cd_callback: the N-command completion callback. Latch *arg0 into
- * r1_D_00131414 and r1_D_00131418; status 0xB clears r1_D_00131414/r1_D_001313F0 and
- * returns; otherwise signal the r1_D_001313E8 semaphore (r1_func_00118CA0,
- * iSignalSema, int return) and r1_D_001313E0 too if r1_D_001313D4 and the
- * handler r1_D_00159840 are set, else clear r1_D_001313F0; finally clear
- * r1_D_00131414.
+ * cd_callback_num and native_cd_last_command_state; status 0xB clears cd_callback_num/cd_read_pending and
+ * returns; otherwise signal the cd_ncmd_sema semaphore (iSignalSema,
+ * iSignalSema, int return) and cd_callback_sema too if cd_callback_thread_id and the
+ * handler cd_user_callback are set, else clear cd_read_pending; finally clear
+ * cd_callback_num.
  *
  * Every global it touches is read and written as `volatile`, through
  * `__asm__` aliases (the file's plain `extern int` declarations below
- * stay as they are). That gives retail's two reloads of r1_D_00131414, the
+ * stay as they are). That gives retail's two reloads of cd_callback_num, the
  * bare `nop`s after both jal (the semaphore-id loads cannot go into the
  * slots) and the unfilled `b` slot; with fewer volatiles the size
  * changes. Exact under 2.9-ee only: 2.95.3's GCSE copies the %hi of
- * r1_D_00131414 into $16 (`lui $2` + `move $16,$2`) where retail loads
+ * cd_callback_num into $16 (`lui $2` + `move $16,$2`) where retail loads
  * `lui $16` directly (SIZE 164/160).
  */
-extern volatile int r1_D_00131414_v __asm__("r1_D_00131414");
+extern volatile int cd_callback_num;
 
-extern volatile int r1_D_00131418_v __asm__("r1_D_00131418");
+extern volatile int native_cd_last_command_state;
 
-extern volatile int r1_D_001313D4_v __asm__("r1_D_001313D4");
 
-extern volatile int r1_D_001313E0_v __asm__("r1_D_001313E0");
+extern volatile int cd_callback_sema_v __asm__("D_001363A0");
 
-extern volatile int r1_D_001313E8_v __asm__("r1_D_001313E8");
+extern volatile int cd_ncmd_sema_v __asm__("D_001363A8");
 
-extern volatile int r1_D_001313F0_v __asm__("r1_D_001313F0");
 
-extern void *volatile r1_D_00159840_v __asm__("r1_D_00159840");
 
-extern int r1_func_00118CA0(int);
+extern int iSignalSema(int);
 
-extern int r1_D_001313E0;
+extern int cd_callback_sema;
 
-extern int r1_D_001313E8;
+extern int cd_ncmd_sema;
 
-extern int r1_D_001313F0;
+extern volatile int cd_read_pending;
 
-extern int r1_D_001313D4;
+extern int cd_callback_thread_id;
 
-extern int r1_D_001313EC;
+extern int cd_scmd_sema;
 
 /* DeleteSema returns int; declared void, the lui after each call would take
    $v0 instead of retail's $v1. */
-extern int r1_func_00118C80_i(int) __asm__("r1_func_00118C80");
 
-extern s32 r1_func_00118C90(int);
+extern s32 SignalSema(int);
 
-extern void r1_func_0011AA68(int);
+extern void sif_cmd_remove_handler(int);
 
-extern void r1_func_0011AA38(int arg0, int arg1, int arg2);
+extern void sceSifAddCmdHandler(int arg0, int arg1, int arg2);
 
-extern int r1_D_001313E4;
+extern int g_cd_callback_saved;
 
-extern int r1_D_001313FC;
+extern int cd_poweroff_installed;
 
-extern void r1_func_00120C58(void);
+extern void cd_call_saved_callback(void);
 
 typedef struct {
     char pad[0x24];
     void *serve;
 } SifRpcClientData;
 
-extern int r1_func_00120B28(void);
 
-extern int r1_func_00118CC0(int);
+extern int PollSema(int);
 
-extern int r1_func_00118BF0(int, void *);
+extern int ReferThreadStatus(int, void *);
 
-extern void r1_func_0011AE20(int);
+extern void sceSifInitRpc(int);
 
-extern int r1_func_0011B2F8(void *, unsigned int, int);
+extern int sceSifBindRpc(void *, unsigned int, int);
 
-extern void r1_func_0011A6C8();
+extern void printf_to_deci2_console();
 
-extern int r1_D_001313DC;
+extern int cd_ncmd_keep_cmd;
 
-extern int r1_D_001313D0;
+extern int cd_debug;
 
-extern int r1_D_001313F8;
+extern int cd_ncmd_rpc_bound;
 
-extern int r1_D_00159850;
+extern int cd_thread_id;
 
-extern char r1_D_00159858[];
+extern char cd_thread_status[];
 
-extern char r1_D_00152FB0[];
+extern char cd_ncmd_sema_fail_msg[];
 
-extern char r1_D_00152FD8[];
+extern char cd_ncmd_bind_error_message[];
 
-extern char r1_D_00132590[];
+extern char cd_ncmd_client[];
 
 extern int cd_scmd_check_ready(int);
 
 /* rac1-decomp src/core/libgcc/eh_find_handler.c: func_00120910 */
 /* sceCdDelayThread: sleep on an alarm. Same stack-descriptor idiom as
-   r1_func_0011BBF0 (a SemaParam: initCount [2] = 0, maxCount [1] = 1,
-   option [5] = 0). The second argument to r1_func_00118B20 (SetAlarm) is the
-   address of r1_func_001208E4's *second* instruction -- retail builds it as
-   one %hi/%lo pair on `r1_func_001208E4 + 4`, so it is a code address the
+   fs_call_sema_init (a SemaParam: initCount [2] = 0, maxCount [1] = 1,
+   option [5] = 0). The second argument to SetAlarm (SetAlarm) is the
+   address of cd_delay_alarm_handler_base's *second* instruction -- retail builds it as
+   one %hi/%lo pair on `cd_delay_alarm_handler_base + 4`, so it is a code address the
    source names by symbol, not a separate label. `unsigned short arg0` is
    what puts `andi $17,$4,0xFFFF` in the prologue.
 
    Exact under 2.9-ee with the stores written initCount, maxCount, option
-   (as r1_func_0011B710). Under 2.95.3 it was 24/104: that build front-loads
+   (as iop_file_init_semaphores). Under 2.95.3 it was 24/104: that build front-loads
    `sd $31` where retail interleaves the descriptor stores between the
    `$16` and `$31` saves. */
 /* Sleeps for a number of ticks by setting an alarm that wakes this thread, then waiting on it. */
@@ -132,10 +127,10 @@ void cd_sleep_with_alarm(unsigned short delay_ticks) {
     sema_param[2] = 0;
     sema_param[1] = 1;
     sema_param[5] = 0;
-    alarm_sema = r1_func_00118C70(sema_param);
-    r1_func_00118B20(delay_ticks, (char *)r1_func_001208E4 + 4, alarm_sema);
-    r1_func_00118CB0(alarm_sema);
-    r1_func_00118C80(alarm_sema);
+    alarm_sema = CreateSema(sema_param);
+    SetAlarm(delay_ticks, (char *)cd_delay_alarm_handler_base + 4, alarm_sema);
+    WaitSema(alarm_sema);
+    DeleteSema(alarm_sema);
 }
 
 /* rac1-decomp src/core/libgcc/eh_find_handler.c: func_00120978 */
@@ -146,11 +141,11 @@ void *sceCdCallback(void *new_handler) {
     if (sceCdSyncS(1) != 0) {
         return 0;
     }
-    intr_was_on = r1_func_0011D960();
-    old_handler = r1_D_00159840;
-    r1_D_00159840 = new_handler;
+    intr_was_on = DIntr();
+    old_handler = cd_user_callback;
+    cd_user_callback = new_handler;
     if (intr_was_on != 0) {
-        r1_func_0011D9A8();
+        EIntr();
     }
     return old_handler;
 }
@@ -158,20 +153,20 @@ void *sceCdCallback(void *new_handler) {
 /* rac1-decomp src/core/libgcc/eh_find_handler.c: func_001209D8 */
 /* Runs when a CD command finishes. Records the status and wakes up the thread waiting for the result. */
 void cd_command_done_callback(int *cmd_status) {
-    r1_D_00131414_v = *cmd_status;
-    r1_D_00131418_v = r1_D_00131414_v;
-    if (r1_D_00131414_v == 0xB) {
-        r1_D_00131414_v = 0;
-        r1_D_001313F0_v = 0;
+    cd_callback_num = *cmd_status;
+    native_cd_last_command_state = cd_callback_num;
+    if (cd_callback_num == 0xB) {
+        cd_callback_num = 0;
+        cd_read_pending = 0;
         return;
     }
-    r1_func_00118CA0(r1_D_001313E8_v);
-    if (r1_D_001313D4_v != 0 && r1_D_00159840_v != 0) {
-        r1_func_00118CA0(r1_D_001313E0_v);
+    iSignalSema(cd_ncmd_sema_v);
+    if (cd_callback_thread_id != 0 && cd_user_callback != 0) {
+        iSignalSema(cd_callback_sema_v);
     } else {
-        r1_D_001313F0_v = 0;
+        cd_read_pending = 0;
     }
-    r1_D_00131414_v = 0;
+    cd_callback_num = 0;
 }
 
 typedef struct {
@@ -182,7 +177,7 @@ typedef struct {
     char buf0[0x40];
     char buf1[0x40];
 } CdRecv;
-extern void r1_func_001209D8(int *arg0);
+extern void cd_command_done_callback(int *arg0);
 
 /* rac1-decomp src/core/libgcc/eh_find_handler.c: func_001246D0 */
 /* Copies the two small result buffers from the CD reply packet to their destinations, then finishes the command. */
@@ -198,14 +193,14 @@ void cd_copy_reply_buffers(int buf_addr) {
         char *dst1 = recv->dst1;
         for (i = 0; i < recv->n1; i++) dst1[i] = recv->buf1[i];
     }
-    r1_func_001209D8((int *)&r1_D_00131414_v);
+    cd_command_done_callback((int *)&cd_callback_num);
 }
 
-extern int r1_func_00118C70(void *);
-extern int r1_D_001313E0;
-extern int r1_D_001313E8;
-extern int r1_D_001313EC;
-extern int r1_D_001313F0;
+extern int CreateSema(void *);
+extern int cd_callback_sema;
+extern int cd_ncmd_sema;
+extern int cd_scmd_sema;
+extern int cd_read_pending;
 struct SemaParam_120B28 {
     s32 currentCount;
     s32 maxCount;
@@ -214,23 +209,22 @@ struct SemaParam_120B28 {
     u32 attr;
     u32 option;
 };
-extern volatile s32 r1_D_001313E0_120B28[] __asm__("r1_D_001313E0");
-extern s32 r1_D_001313E8_120B28[] __asm__("r1_D_001313E8");
-extern s32 r1_D_001313EC_120B28[] __asm__("r1_D_001313EC");
-extern volatile s32 r1_D_001313F0_120B28[] __asm__("r1_D_001313F0");
-extern s32 r1_func_00118C70_120B28(struct SemaParam_120B28 *) __asm__("r1_func_00118C70");
+extern volatile s32 cd_callback_sema_120B28[] __asm__("D_001363A0");
+extern s32 cd_ncmd_sema_120B28[] __asm__("D_001363A8");
+extern s32 cd_scmd_sema_120B28[] __asm__("D_001363AC");
+extern volatile s32 cd_read_pending_120B28[] __asm__("D_001363B0");
 
 
 /* rac1-decomp src/core/libgcc/eh_find_handler.c: func_00124780 */
 /* cmd_sem_init: unless both command semaphores already exist, create them
    (count 1, max 1) and the completion semaphore (count 0) through
-   r1_func_00118C70 (CreateSema), then clear r1_D_001313F0.
+   CreateSema (CreateSema), then clear cd_read_pending.
    Adapted from Lombyte's project (GPL-3.0): src/sdk/library/cmd_sem_init.c, cmd_sem_init. */
 /* Creates the CD command semaphores if they do not exist yet. */
 void cd_create_semaphores(void) {
     struct SemaParam_120B28 sema;
 
-    if ((r1_D_001313E8_120B28[0] != -1) && (r1_D_001313EC_120B28[0] != -1)) {
+    if ((cd_ncmd_sema_120B28[0] != -1) && (cd_scmd_sema_120B28[0] != -1)) {
         return;
     }
     sema.option = 0;
@@ -239,18 +233,18 @@ void cd_create_semaphores(void) {
     /* Both results use the same record; storing the first handle inside
        the second call's argument puts the store in that jal's delay slot,
        as retail has it (the open residual of the old near-miss). */
-    r1_D_001313EC_120B28[0] = r1_func_00118C70_120B28(
-        (r1_D_001313E8_120B28[0] = r1_func_00118C70_120B28(&sema)) ? &sema : &sema);
+    cd_scmd_sema_120B28[0] = CreateSema(
+        (cd_ncmd_sema_120B28[0] = CreateSema(&sema)) ? &sema : &sema);
     sema.initCount = 0;
-    r1_D_001313E0_120B28[0] = r1_func_00118C70_120B28(&sema);
-    r1_D_001313F0_120B28[0] = 0;
+    cd_callback_sema_120B28[0] = CreateSema(&sema);
+    cd_read_pending_120B28[0] = 0;
 }
 
 /* rac1-decomp src/core/libgcc/eh_find_handler.c: func_00120BC0 */
 /*
  * cdvd_exit (libcdvd.a cdvd000.o): if the callback thread exists
- * (r1_D_001313D4, cb_thid), set the callback number (r1_D_00131414,
- * sceCdCbfunc_num) to -1 and SignalSema its semaphore (r1_D_001313E0,
+ * (cd_callback_thread_id, cb_thid), set the callback number (cd_callback_num,
+ * sceCdCbfunc_num) to -1 and SignalSema its semaphore (cd_callback_sema,
  * cb_semid); DeleteSema the N-command, S-command and callback
  * semaphores; then remove SIF command handler 0x80000012 with interrupts
  * off, re-enabling them if DIntr said they were on.
@@ -263,19 +257,19 @@ void cd_create_semaphores(void) {
 /* Shuts down the CD system: wakes the callback thread, deletes the semaphores and removes the command handler. */
 void cd_shutdown(void) {
     int intr_was_on;
-    if (r1_D_001313D4 != 0) {
+    if (cd_callback_thread_id != 0) {
         do {
-            r1_D_00131414_v = -1;
+            cd_callback_num = -1;
         } while (0);
-        r1_func_00118C90(r1_D_001313E0);
+        SignalSema(cd_callback_sema);
     }
-    r1_func_00118C80_i(r1_D_001313E8);
-    r1_func_00118C80_i(r1_D_001313EC);
-    r1_func_00118C80_i(r1_D_001313E0);
-    intr_was_on = r1_func_0011D960();
-    r1_func_0011AA68(0x80000012);
+    DeleteSema(cd_ncmd_sema);
+    DeleteSema(cd_scmd_sema);
+    DeleteSema(cd_callback_sema);
+    intr_was_on = DIntr();
+    sif_cmd_remove_handler(0x80000012);
     if (intr_was_on != 0) {
-        r1_func_0011D9A8();
+        EIntr();
     }
 }
 
@@ -285,14 +279,14 @@ void cd_shutdown(void) {
 int cd_install_command_handler(void) {
     int intr_was_on;
 
-    r1_D_001313E4 = 1;
-    intr_was_on = r1_func_0011D960();
-    r1_func_0011AA38(0x80000012, (int)((char *)r1_func_00120C58 + 8), 0);
+    g_cd_callback_saved = 1;
+    intr_was_on = DIntr();
+    sceSifAddCmdHandler(0x80000012, (int)cd_call_saved_callback, 0);
     if (intr_was_on != 0) {
-        r1_func_0011D9A8();
+        EIntr();
     }
-    r1_D_001313E4 = 0;
-    r1_D_001313FC = 1;
+    g_cd_callback_saved = 0;
+    cd_poweroff_installed = 1;
     return 1;
 }
 
@@ -302,40 +296,40 @@ int cd_install_command_handler(void) {
 /* Checks that a CD system command can start. Takes the lock and connects to the CD server, retrying until it answers. */
 int cd_scmd_check_ready(int cmd_id) {
     int spin;
-    volatile int *sem = &r1_D_001313E8;
+    volatile int *sem = &cd_ncmd_sema;
 
-    r1_func_00120B28();
-    if (*sem != r1_func_00118CC0(*sem)) {
-        if (r1_D_001313D0 > 0) {
-            r1_func_0011A6C8(r1_D_00152FB0, cmd_id, r1_D_001313DC);
+    cd_create_semaphores();
+    if (*sem != PollSema(*sem)) {
+        if (cd_debug > 0) {
+            printf_to_deci2_console(cd_ncmd_sema_fail_msg, cmd_id, cd_ncmd_keep_cmd);
         }
         return 0;
     }
-    r1_D_001313DC = cmd_id;
-    r1_func_00118BF0(r1_D_00159850, r1_D_00159858);
+    cd_ncmd_keep_cmd = cmd_id;
+    ReferThreadStatus(cd_thread_id, cd_thread_status);
     if (sceCdSyncS(1) != 0) {
-        r1_func_00118C90(*sem);
+        SignalSema(*sem);
         return 0;
     }
-    r1_func_0011AE20(0);
-    if (r1_D_001313F8 >= 0) {
+    sceSifInitRpc(0);
+    if (cd_ncmd_rpc_bound >= 0) {
         return 1;
     }
     while (1) {
-        if (r1_func_0011B2F8(r1_D_00132590, 0x80000595, 0) < 0) {
-            if (r1_D_001313D0 > 0) {
-                r1_func_0011A6C8(r1_D_00152FD8);
+        if (sceSifBindRpc(cd_ncmd_client, 0x80000595, 0) < 0) {
+            if (cd_debug > 0) {
+                printf_to_deci2_console(cd_ncmd_bind_error_message);
             }
             for (spin = 0x100000; spin != -1; spin--)
                 ;
         } else {
-            if (((SifRpcClientData *)r1_D_00132590)->serve != 0) {
+            if (((SifRpcClientData *)cd_ncmd_client)->serve != 0) {
                 break;
             }
             for (spin = 0x100000; spin != -1; spin--)
                 ;
         }
     }
-    r1_D_001313F8 = 0;
+    cd_ncmd_rpc_bound = 0;
     return 1;
 }

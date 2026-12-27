@@ -17,7 +17,7 @@ take over (`Camera.activation`). `cam_update_active` does this once a frame:
 4. It calls the `update` hook of the current camera, which moves it, and keeps its place in `prev_pos`.
 5. It runs the queue of functions that wait for the camera (`script_run_delayed_call_list`).
 
-The view of the game is in `CameraSystem`: `g_active_camera` in the executable, `g_camera_l00_state` in level 00 and one
+The view of the game is in `CameraSystem`: `g_camera` in the executable, `g_camera_l00` in level 00 and one
 more in each other level. `CameraSystem.current` is the slot in use, `CameraSystem.follow` is what is tracked of the
 hero, and `CameraSystem.blend` is the blend that runs.
 
@@ -86,7 +86,7 @@ again in each frame. Without one the camera eases back to its defaults. All do n
 **Walls.** `follow_camera_keep_reach` and `cam_follow_constrain_distance` ease `collision.pull_in`, how much closer than
 normal the camera is. `cam_follow_sweep_probe` tests growing spheres from the centre to the camera, and
 `cam_push_point_out_of_walls` pushes the end point out, in up to three tries. Camera volumes (`CameraVolume` in RAC1)
-are in a grid of 64 by 64 cells, `g_collision_grid_data`.
+are in a grid of 64 by 64 cells, `g_camera_collision_grid`.
 
 ## The other cameras
 
@@ -112,5 +112,5 @@ a time: `cam_claim_request_slot` gives it to the higher priority, `cam_release_r
 
 ## What is still raw
 
-`Camera.type_data` holds something else for each type, so some code still reads it by offset. `g_camera_def_table` is
+`Camera.type_data` holds something else for each type, so some code still reads it by offset. `g_camera_defs_l00` is
 not typed yet in most files. See `UpdatePathCamera` for both.

@@ -8,13 +8,13 @@
 #include "vector_math.h"
 #include "globals/shooter_mount_entry.h"
 
-extern ShooterMountEntry *g_shooter_mount_table __attribute__((nosda));
+extern ShooterMountEntry *g_cuboids_l07 __attribute__((nosda));
 
 /* Resets the object and snaps it to its current path point. It also remembers where it started and which way it must turn to reach the path point. */
 void path_reset_follower_to_point(Moby *moby)
 {
     VecQuad scratch;
-    char *moby_alias = moby;
+    Moby *moby_alias = moby;
     LauncherSequenceVars *vars;
     MobyClass *definition;
     unsigned short flags;
@@ -35,15 +35,15 @@ void path_reset_follower_to_point(Moby *moby)
         scale_vector(&scratch, moby_alias, 0.0009765625f);
         path_index = fast_bsphere_check(&scratch, 128.0f);
         if (path_index != -1) {
-            qcopy(moby->position, &g_shooter_mount_table[vars->mount_cuboid].pad_000[0x30]);
+            qcopy(moby->position, &g_cuboids_l07[vars->mount_cuboid].pad_000[0x30]);
         }
     }
 
     path_index = vars->path_index;
-    path_point = (char *)(path_index * 128 + (int)g_shooter_mount_table);
+    path_point = (char *)(path_index * 128 + (int)g_cuboids_l07);
     pos_x = moby->position[0];
     pos_y = moby->position[1];
     vars->rotation[2] = fast_arc_tan(*(float *)(path_point + 0x30) - pos_x, *(float *)(path_point + 0x34) - pos_y);
     qcopy(vars->offset, moby->position);
-    qcopy(vars->anchor, &g_shooter_mount_table[vars->path_index].pad_000[0x30]);
+    qcopy(vars->anchor, &g_cuboids_l07[vars->path_index].pad_000[0x30]);
 }

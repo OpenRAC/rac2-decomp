@@ -5,6 +5,7 @@
  * with sw 0x88 before swc1 0x60 as in retail. */
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
@@ -244,7 +245,7 @@ void mothership_update(Moby *moby) {
                     state->m614 = obj;
                 } else if (class_id == MOBY_CLASS_MOTHERSHIP_BOSS_PART) {
                     g_mothership_part_moby = obj;
-                } else if (class_id == 0xF6E /* moby class 3950 */) {
+                } else if (class_id == MOBY_CLASS_TRIGGER_ZONE) {
                     L23Tint *tint;
                     g_mothership_moby = obj;
                     obj->update_dist = 255;
@@ -329,7 +330,7 @@ void mothership_update(Moby *moby) {
         }
         if (!state->m620) {
             for (scan = g_mothership_moby_list; scan; scan = scan->next) {
-                if (scan->oclass == 0x1252 /* moby class 4690 */) {
+                if (scan->oclass == MOBY_CLASS_COUNTER_EFFECT) {
                     state->m620 = scan;
                     break;
                 }
@@ -337,7 +338,7 @@ void mothership_update(Moby *moby) {
         }
         if (!state->m624) {
             for (scan = g_mothership_moby_list; scan; scan = scan->next) {
-                if (scan->oclass == 0x1251 /* moby class 4689 */) {
+                if (scan->oclass == MOBY_CLASS_EFFECT_CONTROLLER) {
                     state->m624 = scan;
                     break;
                 }

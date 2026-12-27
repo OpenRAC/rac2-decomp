@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/vector.h"
@@ -20,10 +21,9 @@ extern float g_explosion_burst2_inner_scale __attribute__((sda)), g_explosion_bu
 extern int g_explosion_burst2_flash_life __attribute__((sda));
 /* Keep the full vector size: sda selects symbolic address formation in cc1,
  * while the assembler keeps this 16 - byte object absolute under -G8. */
-extern float g_default_vector[4] __attribute__((sda));
-typedef struct Cam_00435CE8 Cam_00435CE8;
-extern CameraSystem g_camera_l00_state;
-extern PartTexByType g_part_tex_l00_by_type NOT_SDA;
+extern Vec4 g_zero_vector_l00 __attribute__((sda));
+extern CameraSystem g_camera_l00;
+extern PartTexByType g_particle_texture_table_l00 NOT_SDA;
 /* Integer and FP arguments retain their respective EE ABI bank order. */
 typedef struct BurstPayload {
     u8 pad00[4];
@@ -40,7 +40,7 @@ typedef struct BurstParticle {
     u8 pad0C[0x14];
     BurstPayload payload;
 } BurstParticle;
-extern u8 *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
 typedef struct BurstSettings {
     u8 pad00[0x14];
     float scale;
@@ -59,24 +59,24 @@ void part_l00_spawn_explosion_burst_2_pal(Moby *object)
     {
         float inner, outer;
         int i;
-        u8 *effect;
+        Particle *effect;
         inner = g_explosion_burst2_inner_scale * state->scale * 210000.0f;
         outer = g_explosion_burst2_outer_scale * state->scale * 210000.0f;
-        effect = part_spawn_gravity_fade(object->position, g_default_vector, PAL_FRAMES(g_explosion_burst2_flash_life), 0x388EF7, 0, 100, 0, inner,
+        effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l00, PAL_FRAMES(g_explosion_burst2_flash_life), 0x388EF7, 0, 100, 0, inner,
             outer, 0.0f, 0);
-        if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[0];
-        effect = part_spawn_gravity_fade(object->position, g_default_vector, PAL_FRAMES(g_explosion_burst2_flash_life), 0x63F7, 0, 100, 0, inner,
+        if (effect) effect->texture = g_particle_texture_table_l00.fire_colors[0];
+        effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l00, PAL_FRAMES(g_explosion_burst2_flash_life), 0x63F7, 0, 100, 0, inner,
             outer, 0.0f, 0);
-        if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[0];
+        if (effect) effect->texture = g_particle_texture_table_l00.fire_colors[0];
         for (i = 0; i < 2; i++) {
-            effect = part_spawn_gravity_fade(object->position, g_default_vector, PAL_FRAMES(g_explosion_burst2_flash_life), 0x388EF7, 0, 127, 0,
+            effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l00, PAL_FRAMES(g_explosion_burst2_flash_life), 0x388EF7, 0, 127, 0,
                 inner, outer, 0.0f, 0);
-            if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[5];
+            if (effect) effect->texture = g_particle_texture_table_l00.fire_colors[5];
         }
         for (i = 0; i < 2; i++) {
-            effect = part_spawn_gravity_fade(object->position, g_default_vector, PAL_FRAMES(g_explosion_burst2_flash_life), 0x388EF7, 0, 127, 0,
+            effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l00, PAL_FRAMES(g_explosion_burst2_flash_life), 0x388EF7, 0, 127, 0,
                 inner, outer, 0.0f, 0);
-            if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[6];
+            if (effect) effect->texture = g_particle_texture_table_l00.fire_colors[6];
         }
     }
     {
@@ -86,9 +86,9 @@ void part_l00_spawn_explosion_burst_2_pal(Moby *object)
              * for the later vertical component. */
             float heading, angle, size, speed;
             int phase, lifetime;
-            u8 *effect;
-            heading = fast_arc_tan(g_camera_l00_state.pos[0] - object->position[0],
-                g_camera_l00_state.pos[1] - object->position[1]);
+            Particle *effect;
+            heading = fast_arc_tan(g_camera_l00.pos[0] - object->position[0],
+                g_camera_l00.pos[1] - object->position[1]);
             phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             lifetime = math_random_int_range(30, 50);
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -107,7 +107,7 @@ void part_l00_spawn_explosion_burst_2_pal(Moby *object)
             phase *= 2;
             effect = part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0x20FF, -phase, 48, 48, size * 1260000.0f,
                 state->scale * 4200.0f, 0.00584f, 0);
-            if (effect) effect[2] = g_part_tex_l00_by_type.spark_colors[0];
+            if (effect) effect->texture = g_particle_texture_table_l00.spark_colors[0];
         }
     }
     {
@@ -115,8 +115,8 @@ void part_l00_spawn_explosion_burst_2_pal(Moby *object)
         for (i = 0; i < state->count24; i++) {
             float heading, angle, size, speed;
             int phase, lifetime;
-            heading = fast_arc_tan(g_camera_l00_state.pos[0] - object->position[0],
-                g_camera_l00_state.pos[1] - object->position[1]);
+            heading = fast_arc_tan(g_camera_l00.pos[0] - object->position[0],
+                g_camera_l00.pos[1] - object->position[1]);
             phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             lifetime = math_random_int_range(30, 50);
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -139,8 +139,8 @@ void part_l00_spawn_explosion_burst_2_pal(Moby *object)
         for (i = 0; i < state->count28; i++) {
             float heading, angle, size, speed;
             int phase, lifetime;
-            heading = fast_arc_tan(g_camera_l00_state.pos[0] - object->position[0],
-                g_camera_l00_state.pos[1] - object->position[1]);
+            heading = fast_arc_tan(g_camera_l00.pos[0] - object->position[0],
+                g_camera_l00.pos[1] - object->position[1]);
             phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             lifetime = math_random_int_range(30, 50);
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -181,16 +181,16 @@ void part_l00_spawn_explosion_burst_2_pal(Moby *object)
         vec_copy(position, velocity);
         part_spawn_shockwave_ring(object, object->position, position, PAL_FRAMES(16), 255, 0, 0, 40, state->scale * 3.5f);
     }
-    SpawnExplosionEffects(object, g_default_vector, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1,
+    SpawnExplosionEffects(object, &g_zero_vector_l00, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1,
         state->scale * 20.0f, 0, 0, -1, 0, 0x810001);
     {
         int sign = 1, i;
         float angle;
-        angle = fast_arc_tan(g_camera_l00_state.pos[0] - object->position[0],
-            g_camera_l00_state.pos[1] - object->position[1]);
+        angle = fast_arc_tan(g_camera_l00.pos[0] - object->position[0],
+            g_camera_l00.pos[1] - object->position[1]);
         for (i = 0; i < state->count2C; i++) {
             float radius, roll, turn;
-            u8 *effect;
+            Particle *effect;
             position[0] = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
             sign = -sign;
             position[1] = object->position[1] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;

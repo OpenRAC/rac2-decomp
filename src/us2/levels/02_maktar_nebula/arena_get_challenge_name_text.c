@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
 /* arena_get_challenge_name_text_us2, the USA v2.00 copy of arena_get_challenge_name_text: the same C. */
 
 
-extern char *g_moby_l02_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 
-extern u32 g_entity_group_lists[];
+extern u32 g_moby_group_lists_l02[];
 
 extern void enemy_release_effect_record(char *);
 
@@ -21,7 +22,7 @@ extern void blade_ball_explode(char *);
 extern s32 arena_start_announcer_message(char *, s32);
 
 
-/* Runs sway_update_piece_mask first when bit 0 of g_frame_l02_counter is set. The angle at +0x88 is stepped
+/* Runs sway_update_piece_mask first when bit 0 of g_level_frame_count_l02 is set. The angle at +0x88 is stepped
    (ApproachValue, 0.05 degree) towards the target at +0x8C when fast_dec_word_timer reports the timer at
    +0x90 idle or just run out, and towards zero while it is still counting down. When the target lies
    between zero and the angle, the timer gets a random 30..90 and the target a random size with the
@@ -40,8 +41,8 @@ extern s32 arena_register_spawned_enemy(char *, char *);
    is 1; records A0 as that entity's owner and returns arena_register_spawned_enemy's result for it.
    The walk is arena_claim_boss's `do { ... } while ((s16)*p++ >= 0);`: a `for (;;)` with the
    test and the increment in the body makes this cc1 annul the loop-bottom slot (`bgezl`). */
-extern char *g_moby_l02_pool __attribute__((sda));
-extern u32 g_entity_group_lists[];
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
+extern u32 g_moby_group_lists_l02[];
 /* Looks through the entity list the object's state names for one of kind A1 whose byte at +0x20
    is 1; for the kinds 0x9F8 and 0xA44 it records A0 as that entity's owner, runs the kind's start
    function, counts it in the state and returns it. */
@@ -49,8 +50,8 @@ extern u32 g_entity_group_lists[];
 s32 arena_register_spawned_enemy(char *a0, char *a1);
 
 /* True when every occupied slot of the list at +0xA8 has content; then the list is cleared. */
-extern char *g_moby_l02_pool __attribute__((sda));
-extern u32 g_entity_group_lists[];
+extern Moby *g_moby_pool_start_l02 __attribute__((sda));
+extern u32 g_moby_group_lists_l02[];
 extern void enemy_release_effect_record(char *);
 extern void chainblade_reset_to_idle(char *);
 extern void brawler_switch_off_actor(char *);
@@ -60,7 +61,7 @@ extern void blade_ball_explode(char *);
 
 /* Walks the 16-bit stream the object's table entry points at and calls the handler of the
    entity type each word names; a negative word ends the stream. */
-extern s32 g_group_max_index[] __attribute__((sda));
+extern s32 g_moby_group_count_l02[] __attribute__((sda));
 extern void IncrementMaktarTypeCounter(char *, s32);
 
 /* The test of the entity walks below: the group word at +0x40 is read again for every condition,
@@ -73,8 +74,8 @@ extern void IncrementMaktarTypeCounter(char *, s32);
 /* Counts down one of the four timers named by a1; true when it was still running. */
 void IncrementMaktarTypeCounter(char *a0, s32 a1);
 
-extern char *g_moby_l02_pool __attribute__((section(".sdata")));
-extern s32 g_group_max_index[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
+extern s32 g_moby_group_count_l02[] __attribute__((sda));
 /* Counts the entities of the object's group (state word 0x48) for which moby_get_vars_counter holds, then
    sets (moby_set_vars_counter_to_1) or clears (moby_clear_vars_counter) entities until the count equals A1. */
 /* Counts the entities of the object's group (state word 0x4C) for which moby_get_busy_flag holds, then
@@ -87,7 +88,7 @@ extern int arena_get_challenge_save_index(int);
 /* Starts the actor: calls arena_start_announcer_message with 0x25 plus a random pick below 2, sets state 1,
    releases the object held at +0xC0 and, by a per-slot flag, hands a vector whose third float
    is -1.59 or 2.16, with the matching 128-byte record, to hero_reset_position_and_direction; ends by setting
-   g_arena_challenge_index to -1. */
+   g_arena_challenge_index_l02 to -1. */
 /* Runs moby_finish_release_child on every entity of the object's two groups (state words 0xC8 and
    0xC4); an empty group, or a group word of 0xFF, ends the function. */
 /* Maps a value below 14 to an id (0x2F48 to 0x2F51, 0x2F6E and 0x3240 to 0x3242, in no regular
@@ -130,7 +131,7 @@ s32 arena_get_challenge_name_text_us2(u32 index) {
 /* Timer for one of the thirty-nine messages, refused while one is running. */
 s32 arena_start_announcer_message(char *a0, s32 a1);
 
-/* Walks the list of objects at g_moby_l02_list_head (linked through +0x28) and hands each one to the
+/* Walks the list of objects at g_moby_list_head_l02 (linked through +0x28) and hands each one to the
    handler of its kind, the half-word at +0xAA. */
 /* True when the field at +0xAA is 0xB59, the global at D_0017A80 is 1 and bit 3 of the
    byte at +0x20 is clear. */

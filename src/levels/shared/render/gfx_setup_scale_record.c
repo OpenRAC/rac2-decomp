@@ -2,14 +2,14 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-extern char *g_scale_record_table __attribute__((section(".sdata")));
-extern char *g_moby_pool_base __attribute__((section(".sdata")));
+extern char *g_tie_table __attribute__((section(".sdata")));
+extern char *g_tie_matrix_table __attribute__((section(".sdata")));
 extern char *g_tie_class_table[];
 /* Sets up a size and scale record from a matrix block, and can mark it as done. */
 void gfx_setup_scale_record(int index, int flag)
 {
-    char *rec = g_scale_record_table + index * 32;
-    char *blk = g_moby_pool_base + index * 64;
+    char *rec = g_tie_table + index * 32;
+    char *blk = g_tie_matrix_table + index * 64;
     float a, m;
     matrix_mul_vec3(rec, g_tie_class_table[(unsigned char)rec[0x1D]] + 0x50, blk);
     a = FastVecLength(blk);

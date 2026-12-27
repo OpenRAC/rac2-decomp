@@ -107,7 +107,7 @@ void item_gauge_beam_update_pal(Moby *moby)
             } else {
                 part_spawn_flying_chunk_a_pal((int)moby, vars->position, dir);
             }
-            snd_play_from_class_bank(1, 0, (char *)moby, 0xFB0);
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (vars->reverse) {
                 vars->countdown = 12;
             } else {
@@ -131,7 +131,7 @@ void item_gauge_beam_update_pal(Moby *moby)
             } else {
                 part_spawn_flying_chunk_a_pal((int)moby, vars->position, spread);
             }
-            snd_play_from_class_bank(1, 0, (char *)moby, 0xFB0);
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (vars->reverse) {
                 vars->countdown = 12;
             } else {

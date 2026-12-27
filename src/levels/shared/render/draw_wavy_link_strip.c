@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -18,10 +19,10 @@ typedef struct DrawWavyLinkStripVars {
 /* -g is the file's reason to exist: its line labels give the second division below the two nops
    retail has in front of it, so the first division must stay on one line with its multiply. */
 
-extern char g_camera_l01_position[];
+extern CameraSystem g_camera_l01;
 
 /* Draws a wavy textured strip from the moby at data + 0x14 to this one, a quad per 0.2 units,
-   with its width perpendicular to the view from g_camera_l01_position. */
+   with its width perpendicular to the view from g_camera_eye_l01. */
 void DrawWavyLinkStrip(Moby *moby)
 {
     WorldQuad strip;
@@ -42,7 +43,7 @@ void DrawWavyLinkStrip(Moby *moby)
     if (!data) return;
     strip.tex0 = GetEffectTextureDescriptor(15);
     strip.colors[0] = strip.colors[1] = strip.colors[2] = strip.colors[3] = 0x80808080;
-    strip.tex1 = 0xFF9000000260UL;
+    strip.tex1 = GS_TEX1_SMOOTH;
     strip.clamp = GS_CLAMP_EDGE;
     strip.alpha = 0xFF00000044UL;
     strip.uv[0][0] = 0; strip.uv[0][1] = 0;
@@ -50,7 +51,7 @@ void DrawWavyLinkStrip(Moby *moby)
     strip.uv[2][0] = 0; strip.uv[2][1] = 1;
     strip.uv[3][0] = 1; strip.uv[3][1] = 1;
     moby_transform_joint_to_world(moby, 0, origin);
-    qcopy(start, ((char *)data->unk_14) + 0x10);
+    qcopy(start, (data->unk_14) + 0x10);
     qcopy(current, start);
     FastVecSub(direction, origin, start);
     progress = 0;
@@ -79,7 +80,7 @@ void DrawWavyLinkStrip(Moby *moby)
         FastVecAdd(current, current, direction);
         qcopy(strip.corners[1], current);
         qcopy(strip.corners[3], current);
-        FastVecSub(view, g_camera_l01_position, current);
+        FastVecSub(view, g_camera_l01.pos, current);
         FastVecCross(width, view, direction);
         vec_scale_to_length(width, width, 0.05f);
         FastVecAdd(strip.corners[1], strip.corners[1], width);

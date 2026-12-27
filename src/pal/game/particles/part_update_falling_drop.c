@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -6,7 +7,7 @@
 
 #include "structs/vector.h"
 extern float g_frame_time_scale __attribute__((sda));
-extern char g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern char *part_spawn_falling_drop(void *,void *,int,int,float,int,int);
 typedef struct { float v[4]; } GravityTable;
 extern GravityTable g_falling_drop_gravity;
@@ -25,7 +26,7 @@ void part_update_falling_drop_pal(char *p)
  f=IntToFloat(*(short *)(p+0xA));
  *(int *)(p+4)=color_tween(*(int *)(q+0x14),*(int *)(q+0x10),f/IntToFloat(*(short *)(q+0x18)));
  alpha=*(int *)(p+4)>>24;
- d=fast_vec_dist(pos,g_camera_eye_state);
+ d=fast_vec_dist(pos,(char *)g_camera.pos);
  if(*(short *)(p+0xA)<5) alpha=alpha* *(short *)(p+0xA)/5;
  if(d<4.0f) {part_kill(p);return;}
  if(d<8.0f) alpha=FloatToInt(IntToFloat(alpha)*(d-4.0f)*0.25f);

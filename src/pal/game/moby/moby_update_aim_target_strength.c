@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/collision.h"
 #include "game/moby.h"
 #include "game/math.h"
 
-extern s32 g_collision_hit[];
 typedef struct RecordView {
     char pad0[4];
     short s4;
@@ -22,29 +23,29 @@ extern u8 moby_get_kind_slot(u8 *);
 
 /* Tracks which target the player is aiming at and returns an updated strength value, with a short delay before switching (PAL). */
 f32 moby_update_aim_target_strength_pal(s32 id, SourceView *src) {
-    RecordView *aim = moby_get_target_info(id);
+    TargetInfo *aim = moby_get_target_info(id);
     f32 strength = 0.0f;
     if (aim != 0) {
-        u8 *old_target = aim->p18;
+        u8 *old_target = (u8 *)aim->attacker;
         if (old_target != 0) {
             u8 old_kind = old_target[0x20];
             if (old_kind != 0xFE) {
                 if (old_kind == 0xFD) {
-                    aim->s1C = 0;
-                    aim->p18 = 0;
+                    aim->attack_time = 0;
+                    aim->attacker = 0;
                 }
             } else {
-                aim->s1C = 0;
-                aim->p18 = 0;
+                aim->attack_time = 0;
+                aim->attacker = 0;
             }
         }
         {
-            short timer = aim->s1C;
+            short timer = aim->attack_time;
             if (timer != 0) {
-                aim->s1C = (unsigned short)aim->s1C + 1;
+                aim->attack_time = (unsigned short)aim->attack_time + 1;
                 if (timer >= 0x65) {
-                    aim->p18 = 0;
-                    aim->s1C = 0;
+                    aim->attacker = 0;
+                    aim->attack_time = 0;
                 }
             }
         }
@@ -52,27 +53,27 @@ f32 moby_update_aim_target_strength_pal(s32 id, SourceView *src) {
             u8 *new_target = src->p20;
             strength = src->f2C;
             if (new_target != 0) {
-                if (aim->p18 != new_target) {
-                    aim->p18 = new_target;
-                    aim->b17 = moby_get_kind_slot(src->p20);
-                    aim->s1C = 1;
+                if ((u8 *)aim->attacker != new_target) {
+                    aim->attacker = new_target;
+                    aim->hit_kind = moby_get_kind_slot(src->p20);
+                    aim->attack_time = 1;
                 } else {
                     if (src->b28 == 9) {
-                        if (aim->s1C < 0x32) strength = 0.0f;
-                        else aim->s1C = 1;
+                        if (aim->attack_time < 0x32) strength = 0.0f;
+                        else aim->attack_time = 1;
                     } else {
-                        if (aim->s1C < 8) strength = 0.0f;
-                        aim->s1C = 1;
+                        if (aim->attack_time < 8) strength = 0.0f;
+                        aim->attack_time = 1;
                     }
                 }
             }
-            if ((f32)aim->s4 <= 1.0f && strength > 0.0f && strength < 1.0f) strength = 1.0f;
+            if ((f32)aim->max_health <= 1.0f && strength > 0.0f && strength < 1.0f) strength = 1.0f;
             if (src->f24 & 0x100000) {
-                u8 *other_state = moby_get_hit_reaction(id);
-                if (other_state != 0) other_state[0x18] = 1;
+                HitReaction *other_state = moby_get_hit_reaction(id);
+                if (other_state != 0) other_state->burns = 1;
             } else {
-                u8 *other_state = moby_get_hit_reaction(id);
-                if (other_state != 0) other_state[0x18] = 0;
+                HitReaction *other_state = moby_get_hit_reaction(id);
+                if (other_state != 0) other_state->burns = 0;
             }
         }
     }

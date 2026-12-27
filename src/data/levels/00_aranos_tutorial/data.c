@@ -19,7 +19,7 @@ HeroItemAttach D_L00_0025BE10[40] DATA_SECTION(D_L00_0025BE10) = {
 #include "data_inc/D_L00_0025BE10.inc"
 };
 
-Rec2C g_hero_l00_action_table[9] DATA_SECTION(D_L00_0025D990) = {
+Rec2C g_hero_state_params[9] DATA_SECTION(D_L00_0025D990) = {
 #include "data_inc/D_L00_0025D990.inc"
 };
 

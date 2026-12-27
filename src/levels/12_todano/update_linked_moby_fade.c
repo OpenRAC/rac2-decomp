@@ -19,10 +19,10 @@ extern char g_moby_nibble_table[];
 extern u8 g_level_event_flag_b[];
 
 extern s32 g_current_map_index MACRO_ADDR;
-extern u8 *g_moby_list_start __attribute__((sda));
+extern Moby *g_moby_pool_start_l12 __attribute__((sda));
 extern f32 g_guard_state_decrement __attribute__((sda));
 extern s32 g_guard_alarm_bit_shift __attribute__((sda));
-extern s32 g_frame_l12_counter MACRO_ADDR;
+extern s32 g_level_frame_count_l12 MACRO_ADDR;
 
 /* Each object has a three-bit counter in one half of a packed byte. */
 #define OBJECT_COUNTERS(o) \
@@ -91,13 +91,13 @@ dispatch:
             state->sound = PlayMobySound(0, 4, object);
         {
             s32 id = state->group_flag;
-            u8 *linked;
+            Moby *linked;
 
             if (id != -1) {
-                linked = g_moby_list_start + (id << 8);
-                if (!linked || linked[0x20] == 0xFE || linked[0x20] == 0xFD)
+                linked = &g_moby_pool_start_l12[id];
+                if (!linked || linked->state == 0xFE || linked->state == 0xFD)
                     goto activate;
-                index = *(u16 *)(linked + 0xB2);
+                index = linked->uid;
                 bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
                 if (index & 1) {
                     if ((bits >> 4) & 7) goto activate;
@@ -151,6 +151,6 @@ update:
         state->turn += 0x1000;
         delta = 0x10C0;
     }
-    if (!(g_frame_l12_counter << g_guard_alarm_bit_shift))
+    if (!(g_level_frame_count_l12 << g_guard_alarm_bit_shift))
         offset_moby_class_point_pairs(object->pclass, delta, 0);
 }

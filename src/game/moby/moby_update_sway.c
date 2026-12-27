@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 
-extern void *moby_get_ride(struct Moby *moby);
+extern MobyRide *moby_get_ride(struct Moby *moby);
 extern void moby_ride_from_poses(void *info, void *movement, void *old_rotation, void *rotation);
 /* moby_update_sway (1,248 bytes, 28 places): the camera sway update. The offset copy uses qcopy_nc
  * although work[2] is read right after it (the generated code still reloads it from memory);
@@ -50,7 +51,7 @@ void moby_update_sway(Moby *self, Sway *sway, float *target)
     float moved[4];
     float shift[4];
     float step[4];
-    char *body;
+    MobyRide *body;
     float roll;
     int i;
     int kick_axis;
@@ -117,7 +118,7 @@ update:
         roll = -sway->limit[2];
     gravity_offset_object_position(self, self->position, self->position, roll);
     body = moby_get_ride(self);
-    if (body != 0) {
+    if ((char *)body != 0) {
         FastVecSub(step, self->position, old_position);
         moby_ride_from_poses(body, step, old_rotation, self->rot);
     }

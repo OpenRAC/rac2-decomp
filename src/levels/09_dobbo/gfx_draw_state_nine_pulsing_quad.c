@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -6,7 +7,7 @@
 #include "enums/level.h"
 #include "globals/glow_context.h"
 extern int g_current_map_index[3] __attribute__((sda));
-extern GlowContext g_glow_context;
+extern ScenePlaybackState g_scene_playback_state_l09;
 extern float g_glow_rotation __attribute__((sda));
 extern float g_glow_quad_matrix[4][4] MACRO_ADDR;
 
@@ -26,7 +27,7 @@ void gfx_draw_state_nine_pulsing_quad(char *moby)
         return;
 
     id = -1;
-    if ((unsigned int)(g_glow_context.frame - 2) <= 998)
+    if ((unsigned int)(g_scene_playback_state_l09.frame - 2) <= 998)
         id = 0x47;
     if (id == -1)
         return;
@@ -46,7 +47,7 @@ void gfx_draw_state_nine_pulsing_quad(char *moby)
         dest += 4;
     }
 
-    phase = g_glow_context.frame % 120;
+    phase = g_scene_playback_state_l09.frame % 120;
     {
         float denom = IntToFloat(120);
         float angle = (float)phase * DEG(360);

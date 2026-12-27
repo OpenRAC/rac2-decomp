@@ -24,7 +24,7 @@ float EvaluateQuantizedHeight(float *position, float *velocity, int *out_steps, 
     }
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:
     case HERO_GRAVITY_TOWARD_REFERENCE_POINT: {
-        int steps = FloatToInt(cam_get_view_space_height((char *)velocity) / step);
+        int steps = FloatToInt(cam_get_view_space_height(velocity) / step);
 
         if (out_steps)
             *out_steps = steps;

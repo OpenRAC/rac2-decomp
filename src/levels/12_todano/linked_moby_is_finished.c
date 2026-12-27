@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/path.h"
 #include "units.h"
 #include "pvars/flying_boss.h"
 #include "pvars/todano_path_wandering.h"
@@ -27,7 +29,7 @@ void linked_moby_trigger_burst(u8 *moby) {
     u16 raw_id;
 
     FastVecSub(vec, self->position, g_hero.motion.pos);
-    vec_transform_and_set_height((char *)self, (char *)vec, (char *)vec, 0, 0.0f);
+    vec_transform_and_set_height(self, vec, vec, 0, 0.0f);
     vec_scale_to_length(vec, vec, PER_SEC(6));
     part_spawn_masked_debris(self, 31, vec, 6.0f, 12.0f, 6.0f, 12.0f, 255);
 
@@ -48,11 +50,9 @@ void linked_moby_trigger_burst(u8 *moby) {
     PlayMobySound(1, 0, self);
 }
 
-extern s32 *g_path_zone_table[];
+extern LevelPath *g_paths_l12[];
 
-extern s32 *g_path_zone_table[];
-
-/* Picks the first point of the object's list (g_path_zone_table, chosen by the state's +0x298)
+/* Picks the first point of the object's list (g_paths_l12, chosen by the state's +0x298)
    other than the current one (+0x2B0) that it can see: both ends are raised by 0.5, and a
    zero result from the sight test means clear. Returns that point's index, or the current
    one when none is clear. */
@@ -61,15 +61,15 @@ s32 path_find_visible_point(Moby *object)
     f32 from[4] __attribute__((aligned(16)));
     f32 to[4] __attribute__((aligned(16)));
     TodanoPathWanderingVars *state = object->pvars;
-    s32 *list = g_path_zone_table[state->zone];
+    LevelPath *list = g_paths_l12[state->zone];
     s32 i;
 
     qcopy(from, object->position);
     from[2] += 0.5f;
-    for (i = 0; i < list[0]; i++) {
+    for (i = 0; i < list->count; i++) {
         if (i == state->number)
             continue;
-        qcopy(to, (VecQuad *)list + i + 1);
+        qcopy(to, &list->points[i]);
         to[2] += 0.5f;
         if (CollLine(from, to, 2, object, 0) == 0)
             return i;
@@ -77,24 +77,20 @@ s32 path_find_visible_point(Moby *object)
     return state->number;
 }
 
-extern s32 *g_path_zone_table[];
-
 /* Looks along the path for a point at the hero's height that the hero is close to, and remembers it as the target point. */
 void path_find_nearby_point_at_hero_height(Moby *self) {
     TodanoPathWanderingVars *state = self->pvars;
     s32 i = state->target + 1;
-    u32 *entry = g_path_zone_table[state->zone];
+    LevelPath *entry = g_paths_l12[state->zone];
 
-    while (i < *(s32 *)entry) {
-        if (math_fabs(*(f32 *)((u8 *)entry + (i * 16 + 0x18)) - *(f32 *)((u8 *)entry + 0x18)) < 2.0f) {
-            if (vec_distance_xy(g_hero.motion.pos, (u8 *)entry + (i * 16 + 0x10)) < 6.0f)
+    while (i < entry->count) {
+        if (math_fabs(entry->points[i].z - entry->points[0].z) < 2.0f) {
+            if (vec_distance_xy(g_hero.motion.pos, &entry->points[i]) < 6.0f)
                 state->target = i;
         }
         i++;
     }
 }
-
-extern s32 g_spark_timer_min __attribute__((sda));
 
 extern u8 g_zone_event_flag;
 
@@ -114,7 +110,7 @@ void zone_event_trigger_update(u8 *moby) {
     }
 }
 
-extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u32, s32);
+extern Particle *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
 /* Retail tests the first allocation again after its second and third calls;
  * preserve that behavior instead of changing the test to the newer pointer. */
@@ -124,8 +120,8 @@ void part_spawn_three_sparks(Moby *self)
     FlyingBossVars *state = self->pvars;
     f32 pos[4];
     f32 velocity[4];
-    u8 *spark1;
-    u8 *spark2;
+    Particle *spark1;
+    Particle *spark2;
 
     qcopy(pos, self->position);
     pos[2] = state->floor_height;
@@ -133,36 +129,36 @@ void part_spawn_three_sparks(Moby *self)
     velocity[2] = PER_SEC(5);
     spark1 = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF202020, 0);
     if (spark1) {
-        u8 *payload = spark1 + 0x20;
-        *(u16 *)(spark1 + 0xA) = 10;
-        spark1[9] = FloatToInt(4.0f) + 0x70;
+        u8 *payload = spark1->data;
+        spark1->timer = 10;
+        spark1->draw_range = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
-        payload[11] = spark1[10];
-        spark1[3] = 0x44;
+        payload[11] = *(u8 *)&spark1->timer;
+        spark1->blend = 0x44;
     }
     math_random_planar_offset(velocity, 0.5f);
     velocity[2] = PER_SEC(5);
     spark2 = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF208080, 0);
     if (spark1) {
-        u8 *payload = spark2 + 0x20;
-        *(u16 *)(spark2 + 0xA) = 10;
-        spark2[9] = FloatToInt(4.0f) + 0x70;
+        u8 *payload = spark2->data;
+        spark2->timer = 10;
+        spark2->draw_range = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
-        payload[11] = spark2[10];
-        spark2[3] = 0x48;
+        payload[11] = *(u8 *)&spark2->timer;
+        spark2->blend = 0x48;
     }
     math_random_planar_offset(velocity, PER_SEC(20));
     velocity[2] = PER_SEC(5);
     spark2 = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF808080, 0);
     if (spark1) {
-        u8 *payload = spark2 + 0x20;
-        *(u16 *)(spark2 + 0xA) = 10;
-        spark2[9] = FloatToInt(4.0f) + 0x70;
+        u8 *payload = spark2->data;
+        spark2->timer = 10;
+        spark2->draw_range = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
-        payload[11] = spark2[10];
-        spark2[3] = 0x44;
+        payload[11] = *(u8 *)&spark2->timer;
+        spark2->blend = 0x44;
     }
 }

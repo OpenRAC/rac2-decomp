@@ -30,9 +30,9 @@ void hero_start_timed_state_for_mode_pal(int mode)
 }
 
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int g_ring_animation_counter[] __attribute__((sda)), g_frame_l00_counter[] __attribute__((sda));
+extern int g_play_frame_count_l00[] __attribute__((sda)), g_level_frame_count_l00[] __attribute__((sda));
 extern void ApplyHeroEquipmentRequest_pal(int);
-extern int g_ring_animation_counter[] __attribute__((sda));
+extern int g_play_frame_count_l00[] __attribute__((sda));
 
 /* Per-frame pass over the seven 80-byte slots at +0x1220: an empty slot is released; in
  * state 2 a slot counts a tick, is released and, for a flagged entry whose animation set
@@ -62,7 +62,7 @@ void UpdateHeroSlotCallbacks_pal(void)
             case 3:
                 ++slot[0x123B];
                 if ((entry->anim_flags & 2) || i == 1 || i == 0)
-                    hero_release_item_slot(i, g_ring_animation_counter[0] + 2);
+                    hero_release_item_slot(i, g_play_frame_count_l00[0] + 2);
                 break;
             }
             {

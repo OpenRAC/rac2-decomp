@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -40,28 +42,6 @@ typedef struct RouteInitVars {
 } RouteInitVars;
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct MobyInitVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x10];
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-} MobyInitVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobySetVars {
-    /* 0x00 */ u8 pad_00[0x2C];
-    /* 0x2C */ u32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x10];
-    /* 0x40 */ u32 unk_40;
-} MobySetVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct InfiltratorBallVars {
     /* 0x00 */ u8 pad_00[0x58];
     /* 0x58 */ u32 child;
@@ -96,14 +76,10 @@ extern void choice_list_build(u8 *);
    class, enumeration, allocation or field-name declaration. */
 extern void moby_set_state(u8 *, u8, s32);
 
-extern CallbackTimer g_callback_timer;
-
-extern f32 g_timer_tick_step __attribute__((sda));
-
 /* Four-byte pointer in the resident image (0x001B2A1C).  The retail reads it
    with a per-site `lui $r,%hi` + `lw $r,%lo($r)` pair, which is gas's expansion
    of the bare-symbol macro cc1 emits only for an `sda` symbol. */
-extern u8 *g_moby_record_base __attribute__((sda));
+extern Moby *g_moby_pool_start_l03 __attribute__((sda));
 
 /* Copies one 16-byte quadword from src to dst. */
 extern void route_choose_target_point(u8 *, void *, f32 *);
@@ -195,7 +171,6 @@ u32 moby_check_against_stored_value(Moby *moby, u8 *other) {
 
 /* Checks two points against the route graph of the indexed record. */
 s32 route_check_points(u32 poolIndex, u8 *first, u8 *second);
-extern void moby_compute_opposite_points(u8 *, f32 *, f32 *);
 extern s32 FindRouteNodeIndex(u32, f32 *);
 
 /* Copies one of the two points moby_compute_opposite_points computes into out: the first
@@ -379,7 +354,7 @@ extern f32 g_gadget_scale;
 
 /* The retail materialises this one's address with `lui $at`, which is gas's expansion of the
    bare-symbol macro cc1 only emits for an `sda` symbol. */
-extern f32 g_gadget_approach_value __attribute__((sda));
+extern f32 g_white_fade_alt __attribute__((sda));
 
 /* Hands the entity's gadget class id to the active-gadget global, clears the entity's
  * gadget state and releases the resident class it was holding. */
@@ -393,7 +368,7 @@ void gadget_reset_state(Moby *moby) {
     cam_set_value_target(1, 0, scale, 0.005f, 0.2f, zero);
     vars->unk_6C = zero;
     g_activeGadgetItem = vars->active_gadget_item;
-    g_gadget_approach_value = zero;
+    g_white_fade_alt = zero;
     if (*(u8 **)((u8 *)vars + 0x58) != 0) {
         DeleteMoby(vars->unk_58);
         vars->unk_58 = 0;
@@ -458,7 +433,7 @@ void route_init_pool_record(Moby *moby) {
    up first if needed. Enabling the node clears the low bit of its flags at +0x8C; disabling sets
    it. Does nothing if no node holds the point. */
 void route_set_node_enabled_flag(u32 pool_index, u8 *point, s32 enabled) {
-    Moby *moby = (u8 *)g_moby_record_base + (pool_index << 8);
+    Moby *moby = &g_moby_pool_start_l03[pool_index];
     u8 *vars = moby->pvars;
     s32 node_index;
 
@@ -476,7 +451,7 @@ void route_set_node_enabled_flag(u32 pool_index, u8 *point, s32 enabled) {
 /* Asks the route graph of the indexed record about two points and a heading. Passes along the margin and tolerance. */
 s32 route_query_graph_heading(u32 poolIndex, u8 *first, u8 *second, u8 *heading, s32 *firstIndex, s32 *secondIndex,
                      float margin, float tolerance) {
-    u8 *vars = *(u8 **)((u8 *)g_moby_record_base + (poolIndex << 8) + 0x68);
+    u8 *vars = *(u8 **)((u8 *)g_moby_pool_start_l03 + (poolIndex << 8) + 0x68);
 
     return ComputeRegionRouteHeading(first, second, heading, vars + 0x80, *(s32 *)(vars + 0x480), firstIndex, secondIndex,
                             margin, tolerance);
@@ -484,7 +459,7 @@ s32 route_query_graph_heading(u32 poolIndex, u8 *first, u8 *second, u8 *heading,
 
 /* Returns the value stored for a route node, or -1 if there is no node. */
 s32 route_get_node_value(u32 poolIndex, s32 nodeIndex) {
-    u8 *vars = *(u8 **)((u8 *)g_moby_record_base + (poolIndex << 8) + 0x68);
+    u8 *vars = *(u8 **)((u8 *)g_moby_pool_start_l03 + (poolIndex << 8) + 0x68);
     u8 *node;
 
     if (nodeIndex != -1) {
@@ -496,7 +471,7 @@ s32 route_get_node_value(u32 poolIndex, s32 nodeIndex) {
 
 /* Finds which node of the route graph holds a point and writes its index. */
 void route_lookup_node_index(u32 poolIndex, u8 *point, u8 *outIndex) {
-    u8 *vars = *(u8 **)((u8 *)g_moby_record_base + (poolIndex << 8) + 0x68);
+    u8 *vars = *(u8 **)((u8 *)g_moby_pool_start_l03 + (poolIndex << 8) + 0x68);
 
     path_find_route_node_containing_point(point, vars + 0x80, *(s32 *)(vars + 0x480), (s32 *)outIndex);
 }
@@ -506,7 +481,7 @@ s32 route_check_object_points(Moby *, u8 *, u8 *);
 /* Asks the route graph of the indexed moby about two points and returns the result of that
    query, which callers treat as a yes or no. */
 s32 route_check_points(u32 pool_index, u8 *first, u8 *second) {
-    return route_check_object_points((u8 *)g_moby_record_base + (pool_index << 8), first, second);
+    return route_check_object_points(&g_moby_pool_start_l03[pool_index], first, second);
 }
 
 /* The route graph a pool record points to. Reading count through the struct matters:
@@ -533,10 +508,10 @@ s32 route_check_object_points(Moby *object, u8 *first, u8 *second) {
 
 /* Returns the node of the indexed record's route graph that holds a1, or -1. */
 s32 FindRouteNodeIndex(u32 a0, f32 *a1) {
-    L03RouteState *state = *(L03RouteState **)((u8 *)g_moby_record_base + (a0 << 8) + 0x68);
+    L03RouteState *state = *(L03RouteState **)((u8 *)g_moby_pool_start_l03 + (a0 << 8) + 0x68);
     s32 out = -1;
 
-    path_find_route_node_containing_point((u8 *)a1, state->nodes, state->count, &out);
+    path_find_route_node_containing_point(a1, state->nodes, state->count, &out);
     return out;
 }
 
@@ -589,7 +564,7 @@ void moby_set_packed_fields(Moby *, u32);
    the two setup helpers, and writes into the resident block the size the word at 0x001A79F0
    selects. */
 u8 *moby_create_configured(void *position, void *velocity, u32 packed, Moby *parent, u32 param, u32 keepTimer) {
-    Moby *moby = CreateMoby(0x13BA /* moby class 5050 */);
+    Moby *moby = CreateMoby(MOBY_CLASS_EFFECT_WITH_CHILD);
     EffectWithVars *vars;
 
     if (moby != 0) {
@@ -636,33 +611,24 @@ typedef struct {
     void (*e)(void);
 } DistanceCallbackRecord;
 
-extern DistanceCallbackRecord r1_D_L02_00167680_FBB10 __asm__("r1_D_L02_00167680");
+extern DistanceCallbackRecord level_camera_target_FBB10 __asm__("level_camera_target");
 
-extern void r1_func_L02_002FBB48(void);
+extern void cam_apply_target_offset(void);
 
-typedef struct {
-    int a;
-    int b;
-    float c;
-    float d;
-} DistanceRecordView;
-
-extern DistanceRecordView r1_D_L02_00167680;
-
-extern void r1_func_L02_002FBB48();
+extern void cam_apply_target_offset();
 
 /* rac1-decomp src/overlays/shared/vendor_002A5218.c: func_L02_002FBB10 */
 /* Adapted from Lombyte (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay_vendor_002ec308.c, FUN_L02_002fa6d8. */
 /* Resets a global record to zero, sets a large distance value and stores a callback. */
 void global_record_reset(void) {
-    r1_D_L02_00167680_FBB10.a = 0;
-    r1_D_L02_00167680_FBB10.b = 0;
-    r1_D_L02_00167680_FBB10.c = 10000.0f;
-    r1_D_L02_00167680_FBB10.d = 0;
-    r1_D_L02_00167680_FBB10.e = r1_func_L02_002FBB48;
+    level_camera_target_FBB10.a = 0;
+    level_camera_target_FBB10.b = 0;
+    level_camera_target_FBB10.c = 10000.0f;
+    level_camera_target_FBB10.d = 0;
+    level_camera_target_FBB10.e = cam_apply_target_offset;
 }
 
-extern f32 g_effect_aim_offset_scale;
+extern CameraSystem g_camera_l03;
 
 extern void register_camera_update_callback(void *);
 
@@ -670,8 +636,8 @@ extern void timer_tick_countdown(void);
 
 /* If a strength value is set, starts a timed effect scaled by it and registers a callback. */
 void cam_apply_target_offset(void) {
-    if (g_effect_aim_offset_scale != 0.0f) {
-        follow_camera_set_look_height(1, g_effect_aim_offset_scale * 0.35f, 0.005f);
+    if (g_camera_l03.target_look.strength != 0.0f) {
+        follow_camera_set_look_height(1, g_camera_l03.target_look.strength * 0.35f, 0.005f);
         register_camera_update_callback(timer_tick_countdown);
     }
 }
@@ -679,7 +645,7 @@ void cam_apply_target_offset(void) {
 extern void timer_tick_countdown(void);
 
 /* rac1-decomp src/game/stub.c: func_001E97C8 */
-/* Takes an argument (callers pass one, e.g. r1_func_001EC210) and ignores
+/* Takes an argument (callers pass one, e.g. cam_push_hero_collision) and ignores
    it -- the unused parameter costs no codegen, still 0/8. */
 /* Does nothing and returns 0. */
 int util_return_zero(void *unusedArg) {

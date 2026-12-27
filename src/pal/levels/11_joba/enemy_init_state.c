@@ -38,7 +38,7 @@ extern void func_PAL_002A0F68(char *);
 void enemy_init_state_pal(Moby *object, int mode, int active) {
     JobaEnemyInitVars *state = object->pvars;
     unsigned short flags;
-    char *definition;
+    MobyClass *definition;
     int cache;
 
     state->unk_282 = 0;
@@ -49,7 +49,7 @@ void enemy_init_state_pal(Moby *object, int mode, int active) {
                   PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(720))));
     flags = object->flags;
     definition = object->pclass;
-    cache = *(int *)(definition + 0x10);
+    cache = definition->collision;
     object->flags = (flags | 0x1000) & 0xFFB9;
     object->collision = cache;
     object->unk_7F = 0;

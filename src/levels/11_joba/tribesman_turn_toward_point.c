@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/joba_tribesman.h"
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
@@ -26,7 +28,7 @@ int tribesman_turn_toward_point(Moby *object, char *point, f32 value, f32 rate, 
     f32 stepRate;
     int result = 0;
 
-    FastVecSub(toTarget, (f32 *)point, object->position);
+    FastVecSub(toTarget, point, object->position);
     toTarget[2] = 0.0f;
     distance = FastVecLength(toTarget);
     stepRate = rate * PER_SEC_SQ(3);
@@ -54,7 +56,7 @@ int tribesman_turn_toward_point(Moby *object, char *point, f32 value, f32 rate, 
     }
     vec_scale_to_length(scaled, object->rot_rows, vars->walk_speed);
     FastVecAdd(nextPos, scaled, object->position);
-    if (moby_move_over_ground(object, object->position, (char *)nextPos, 0.75f, 0.75f, 0.4f,
+    if (moby_move_over_ground(object, object->position, nextPos, 0.75f, 0.75f, 0.4f,
                      DEG(30), 0) == 0) {
         vars->stuck_frames = vars->stuck_frames + 1;
     }
@@ -81,8 +83,8 @@ void tribesman_rearm_guard_nodes(Moby *object)
     joint_turn_set_cheat_scale(object, &vars->joint4_turn, 4, 1, 3.5f);
 }
 
-extern s16 *g_group_id_lists[];
-extern int g_moby_l11_table __attribute__((sda));
+extern s16 *g_moby_group_lists_l11[];
+extern Moby *g_moby_pool_start_l11 __attribute__((sda));
 
 /* Walks the object's group list and, for every live member of class 0xCF5 (Joba Tribesman) or 0xCF6,
    marks it (0x266 = 1) and counts the visit at 0x560; class 0xCF5 members also count
@@ -91,22 +93,22 @@ void tribesman_alert_group(Moby *object)
 {
     s16 *list;
     s16 *cursor;
-    char *mobyTable;
+    Moby *mobyTable;
     Moby *member;
     JobaTribesmanVars *vars;
 
     if (((u8 *)object)[0x21] == 0xFF) {
         return;
     }
-    list = g_group_id_lists[((u8 *)object)[0x21]];
+    list = g_moby_group_lists_l11[((u8 *)object)[0x21]];
     object = object->pvars;
     if (list == 0) {
         return;
     }
-    mobyTable = (char *)g_moby_l11_table;
+    mobyTable = g_moby_pool_start_l11;
     cursor = list;
     do {
-        member = mobyTable + ((*(u16 *)cursor & 0x7FFF) << 8);
+        member = (char *)&mobyTable->bsphere[((*(u16 *)cursor & 0x7FFF)) * 64];
         if (((s8 *)member)[0x20] >= 0 && member->oclass == MOBY_CLASS_JOBA_TRIBESMAN) {
             vars = member->pvars;
             vars->was_hit = 1;
@@ -115,7 +117,7 @@ void tribesman_alert_group(Moby *object)
                 vars->is_mounted += 1;
             }
         }
-        if (((s8 *)member)[0x20] >= 0 && member->oclass == 0xCF6 /* moby class 3318 */) {
+        if (((s8 *)member)[0x20] >= 0 && member->oclass == MOBY_CLASS_TRIBE_FIGHTER) {
             vars = member->pvars;
             vars->was_hit = 1;
             vars->start_path_count += 1;
@@ -128,10 +130,10 @@ void tribesman_alert_group(Moby *object)
 int tribesman_tick_linked_clock(Moby *object)
 {
     TribeFighterVars *vars = object->pvars;
-    char *node = moby_get_hit((void *)vars->child_280, 0x10000, 0);
+    Impact *node = moby_get_hit(vars->child_280, 0x10000, 0);
 
-    if (node != 0) {
-        vars->info.health = vars->info.health - *(float *)(node + 0x2C);
+    if ((char *)node != 0) {
+        vars->info.health = vars->info.health - node->damage;
         return 1;
     }
     return 0;

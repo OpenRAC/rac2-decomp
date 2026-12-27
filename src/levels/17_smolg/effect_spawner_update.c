@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/impact.h"
@@ -97,7 +99,7 @@ void hit_l17_burst_update(Moby *moby)
     }
 }
 
-extern char *g_moby_l17_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l17 __attribute__((sda));
 
 /* The 0x30-byte record MoveCtl_Init fills with its defaults. */
 typedef struct {
@@ -189,7 +191,7 @@ typedef struct {
 
 extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
-extern u8 g_tether_origin_pos[];
+extern CameraSystem g_camera_l17;
 extern char g_str_returned_null[]; /* "returned null\n" */
 extern void MoveCtl_Init(void *);
 extern void moby_l17_set_group_alert_flag(void *);
@@ -216,7 +218,7 @@ void grulch_init_state_check_hits(Moby *obj)
         obj->scale = radius;
         qzero_nc(obj->rot);
         if (vars->i428 != -1) {
-            obj->position[2] = *(float *)((u8 *)((u8 *)g_moby_l17_pool + vars->i428 * 256) + 0x18) + 1.4f;
+            obj->position[2] = g_moby_pool_start_l17[vars->i428].position[2] + 1.4f;
             obj->flags |= 0x41;
             obj->collision = 0;
         }
@@ -270,7 +272,7 @@ void grulch_init_state_check_hits(Moby *obj)
             anim_start_blended(obj, 0, 0, 0);
         vars->i450 = vars->i428;
     }
-    if (obj->in_view && fast_vec_dist(obj->position, g_tether_origin_pos) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_camera_l17.pos) < 24.0f) {
         moby_update_ground_check(obj);
         obj->shadow_range = 22;
     }
@@ -306,7 +308,7 @@ extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
 
 /* Paths: a count, then 16-byte points from 0x10. */
-extern u8 *g_path_l17_table[];
+extern LevelPath *g_paths_l17[];
 
 extern s32 hero_l13_set_move_state(s32, s32);
 
@@ -315,7 +317,7 @@ typedef struct {
     s32 group;                  /* 0x0: handed to cam_lock_entry once, then -1 */
     f32 phase;                  /* 0x4: colour pulse angle */
     s32 cuboid;                 /* 0x8: IsPointInCuboid index, negative for none */
-    s32 linked;                 /* 0xC: 0x100-byte record at g_moby_l17_pool, -1 for none */
+    s32 linked;                 /* 0xC: 0x100-byte record at g_moby_pool_start_l17, -1 for none */
     f32 speed;                  /* 0x10: given to the player block when nonzero */
 } L17PadVars;
 
@@ -367,7 +369,7 @@ void target_pad_update(Moby *obj)
                                 *counter += 1;
                         }
                         if (pad_vars->linked != -1)
-                            moby_set_flag_bit(g_moby_l17_pool + (pad_vars->linked << 8), 1);
+                            moby_set_flag_bit(&g_moby_pool_start_l17[pad_vars->linked], 1);
                         pad_vars->group = -1;
                     }
                 }
@@ -388,14 +390,12 @@ void target_pad_update(Moby *obj)
 
 /* switch_l17_update's state record. */
 typedef struct {
-    s32 path;                   /* 0x0: index into g_path_l17_table, -1 for none */
+    s32 path;                   /* 0x0: index into g_paths_l17, -1 for none */
     f32 marker;                 /* 0x4: point w values equal to it are cleared */
     s32 trigger;                /* 0x8: nonzero activates the object as well */
     f32 phase;                  /* 0xC: colour pulse angle */
 } L17SwitchVars;
 
-/* A path seen from its i-th point, i * 16 bytes in: the points follow a 16-byte header. */
-typedef struct { u8 header[0x10]; f32 x, y, z, w; } L17PathPoint;
 
 /* Starts at a random phase and goes straight to the active state when its level flag
    (g_moby_group_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
@@ -423,9 +423,9 @@ void switch_l17_update(Moby *obj)
             if (vars->path != -1) {
                 s32 i;
 
-                for (i = 0; i < *(s32 *)g_path_l17_table[vars->path]; i++) {
-                    if (((L17PathPoint *)(g_path_l17_table[vars->path] + (i << 4)))->w == vars->marker)
-                        ((L17PathPoint *)(g_path_l17_table[vars->path] + (i << 4)))->w = 0;
+                for (i = 0; i < g_paths_l17[vars->path]->count; i++) {
+                    if (g_paths_l17[vars->path]->points[i].w == vars->marker)
+                        g_paths_l17[vars->path]->points[i].w = 0;
                 }
             }
         } else
@@ -453,9 +453,9 @@ void switch_l17_update(Moby *obj)
             if (vars->path != -1) {
                 s32 i;
 
-                for (i = 0; i < *(s32 *)g_path_l17_table[vars->path]; i++) {
-                    if (((L17PathPoint *)(g_path_l17_table[vars->path] + (i << 4)))->w == vars->marker)
-                        ((L17PathPoint *)(g_path_l17_table[vars->path] + (i << 4)))->w = 0;
+                for (i = 0; i < g_paths_l17[vars->path]->count; i++) {
+                    if (g_paths_l17[vars->path]->points[i].w == vars->marker)
+                        g_paths_l17[vars->path]->points[i].w = 0;
                 }
             }
         }

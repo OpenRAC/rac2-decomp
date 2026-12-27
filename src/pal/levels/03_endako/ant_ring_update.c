@@ -7,18 +7,7 @@
 #include "pvars/ant_ring.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern char g_sound_l03_slot_table[];
-extern u8  *g_moby_record_base;
-extern u8   g_clank_scene_done_flag;
-extern u8   g_remote_view_done_flag;
-extern u8   g_barlow_hint_inside_flag;
-extern u8   g_unused_byte_c;
-extern u8   g_unused_byte_a;
-extern u8   g_unused_byte_d;
-extern u8   g_unused_byte_b;
-extern u8   g_unused_byte_e;
-extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
-
+#include "structs/voice.h"
 
 /* Picks the actor's next motion slot: case 0 draws a random turn rate, case 1
    re-checks the 0x70-stride table entry before refreshing the aim. */
@@ -37,9 +26,8 @@ void ant_ring_update_pal(char *moby)
         s32 has_sound = vars->active;
 
         if (has_sound != 0) {
-            char *slot = g_sound_l03_slot_table + vars->sound * 0x70;
 
-            if (*(char **)(slot + 0x88) != obj || *(u8 *)(slot + 0x74) == 0)
+            if (g_sound_state.voices[vars->sound].moby != obj || g_sound_state.voices[vars->sound].state == 0)
                 vars->sound = PlayMobySound(0, 4, obj);
         }
         obj->rot[2] = FastAddRotations(obj->rot[2],

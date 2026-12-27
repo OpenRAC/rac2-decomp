@@ -1,13 +1,14 @@
 #include "common.h"
 #include "units.h"
 #include "pal_frames.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-extern u8 *g_moby_l18_table MACRO_ADDR;
+extern Moby *g_moby_pool_start_l18 MACRO_ADDR;
 extern int g_moby_l18_table_base __attribute__((sda));
 extern int g_enemy_timer_reset_value __attribute__((sda));
 extern int g_receiver_wander_timer __attribute__((sda));
@@ -30,12 +31,12 @@ void receiver_bot_move_toward_target_pal(Moby *moby) {
     int link_index = vars->carrier_slot;
     if (link_index != -1) {
         Moby *link_moby = ((link_index << 8) + g_moby_l18_table_base);
-        if (link_moby->oclass == 0x114D && link_moby->state != MOBY_FREE && link_moby->state != MOBY_DELETED)
+        if (link_moby->oclass == MOBY_CLASS_GRELBIN_LIFT && link_moby->state != MOBY_FREE && link_moby->state != MOBY_DELETED)
             link_moby->collision = 0;
     }
     if (moby->behavior == RECEIVER_BOT_STEPS_OUT) {
-        vec_scale_to_length(dir, g_moby_l18_table + (vars->carrier_slot<<8) + 0xC0, 5.0f);
-        add_vectors(point, dir, g_moby_l18_table + (vars->carrier_slot<<8) + 0x10);
+        vec_scale_to_length(dir, g_moby_pool_start_l18[vars->carrier_slot].rot_rows[0], 5.0f);
+        add_vectors(point, dir, g_moby_pool_start_l18[vars->carrier_slot].position);
         dir[2] = moby->position[2];
         vars->move.max_speed *= 10.0f;
         vars->move.accel *= 10.0f;
@@ -66,7 +67,7 @@ void receiver_bot_move_toward_target_pal(Moby *moby) {
                         moby_start_or_forward_anim_pal(moby,2,0,10.0f);
                         moby_set_state(moby,RECEIVER_BOT_MOVES,RECEIVER_BOT_FIGHTS);
                     }
-                    if (moby->oclass != 0xEC0 /* moby class 3776 */) enemy_try_notice_player_pal(moby);
+                    if (moby->oclass != MOBY_CLASS_RECEIVER_BOT_2) enemy_try_notice_player_pal(moby);
                     break;
                 case RECEIVER_BOT_SLEEPS:
                     moby_toggle_anim_helper(moby);
@@ -77,7 +78,7 @@ void receiver_bot_move_toward_target_pal(Moby *moby) {
                     break;
                 }
             }
-                if (moby->oclass == 0xEC0 /* moby class 3776 */ && (unsigned)(moby->behavior-5) < 2) {
+                if (moby->oclass == MOBY_CLASS_RECEIVER_BOT_2 && (unsigned)(moby->behavior-5) < 2) {
                     if (vec_distance_xy(moby->position, vars->aim.moby->position) < vars->stop_distance) {
                         vars->path = -1;
                         moby_set_state(moby,RECEIVER_BOT_MOVES,RECEIVER_BOT_FIGHTS);
@@ -108,7 +109,7 @@ restore:
         { int link_index2 = vars->carrier_slot;
         if (link_index2 != -1) {
             Moby *link_moby = ((link_index2 << 8) + g_moby_l18_table_base);
-            if (link_moby->oclass == 0x114D && link_moby->state != MOBY_FREE && link_moby->state != MOBY_DELETED)
+            if (link_moby->oclass == MOBY_CLASS_GRELBIN_LIFT && link_moby->state != MOBY_FREE && link_moby->state != MOBY_DELETED)
                 link_moby->collision = link_moby->pclass->collision;
         } }
     }

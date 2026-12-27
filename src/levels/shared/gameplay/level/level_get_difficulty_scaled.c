@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 
@@ -30,14 +32,14 @@ extern float g_map_difficulty_scales[][3];
 /* Scales the health and glow of a spawned object by a per-level factor, except for crates. */
 void moby_scale_by_difficulty(Moby *object)
 {
-    char *glow;
+    TargetInfo *glow;
 
     if (g_extras_unlocked_flag == 0)
         return;
     {
         short classId = object->oclass;
 
-        if (classId == MOBY_CLASS_CRATE || classId == 0x1F6 /* moby class 502 */ || classId == MOBY_CLASS_EXPLOSIVE_CRATE || classId == MOBY_CLASS_PURPLE_NANOTECH_CRATE)
+        if (classId == MOBY_CLASS_CRATE || classId == MOBY_CLASS_METAL_CRATE || classId == MOBY_CLASS_EXPLOSIVE_CRATE || classId == MOBY_CLASS_PURPLE_NANOTECH_CRATE)
             return;
     }
     if (g_current_map_index >= 0x1C)
@@ -46,27 +48,27 @@ void moby_scale_by_difficulty(Moby *object)
     if (object->full_bolts < 0)
         object->full_bolts = 0x7FFF;
     glow = moby_get_target_info(object);
-    if (glow != 0) {
+    if ((char *)glow != 0) {
         int i = g_current_map_index;
-        float size = *(short *)(glow + 4);
-        float red = (unsigned char)glow[0x14];
-        float green = (unsigned char)glow[0x15];
-        float blue = (unsigned char)glow[0x16];
+        float size = glow->max_health;
+        float red = (unsigned char)(char)glow->damage;
+        float green = (unsigned char)(char)glow->attack_damage[0];
+        float blue = (unsigned char)(char)glow->attack_damage[1];
         int v;
 
-        *(short *)(glow + 4) = (int)(g_map_difficulty_scales[i][0] * size);
-        *(float *)glow = *(short *)(glow + 4);
+        glow->max_health = (int)(g_map_difficulty_scales[i][0] * size);
+        glow->health = glow->max_health;
         v = (int)(g_map_difficulty_scales[i][2] * red);
         if (v > 0xFF)
             v = 0xFF;
-        glow[0x14] = v;
+        glow->damage = v;
         v = (int)(g_map_difficulty_scales[g_current_map_index_word][2] * green);
         if (v > 0xFF)
             v = 0xFF;
-        glow[0x15] = v;
+        glow->attack_damage[0] = v;
         v = (int)(g_map_difficulty_scales[g_current_map_index_word][2] * blue);
         if (v > 0xFF)
             v = 0xFF;
-        glow[0x16] = v;
+        glow->attack_damage[1] = v;
     }
 }

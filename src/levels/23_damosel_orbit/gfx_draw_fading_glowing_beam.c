@@ -58,7 +58,7 @@ extern s32 g_beam_fade_value_copy __attribute__((sda));
 extern float g_beam_length_near __attribute__((sda));
 extern float g_beam_length_far __attribute__((sda));
 extern float g_beam_length_extra NOT_SDA;
-extern float g_camera_l23_position[];
+extern float g_camera_eye_l23[];
 
 extern void effect_init_transform_record(WorldQuad *);
 
@@ -131,7 +131,7 @@ void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unu
     if (vars->scroll >= 4.0f) {
         vars->scroll -= 4.0f;
     }
-    FastVecSub(rel, (float *)pos, g_camera_l23_position);
+    FastVecSub(rel, (float *)pos, g_camera_eye_l23);
     vec_scale_to_length(axis, vars->dir, -g_fading_beam_axis_length_a);
     FastVecAdd(tip, (float *)pos, axis);
     FastVecCross(side, rel, axis);

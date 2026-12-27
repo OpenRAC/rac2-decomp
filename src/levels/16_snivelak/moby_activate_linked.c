@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/rotation_cycle.h"
 #include "pvars/linked_activator.h"
 #include "structs/moby.h"
@@ -9,8 +10,9 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/hero.h"
+#include "structs/gs_packet.h"
 
-extern char *g_moby_instance_table __attribute__((sda));
+extern char *g_moby_pool_start_l16 __attribute__((sda));
 extern char *D_L16_001B2B1C_2;
 
 /* runs the object's start-up state once and marks the four sub-objects it carries as alive */
@@ -35,46 +37,15 @@ void moby_activate_linked(Moby *moby) {
     if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
         return;
     if (vars->linked_moby != -1)
-        *(u8 *)(g_moby_instance_table + (vars->linked_moby << 8) + 0xBC) = 1;
+        *(u8 *)(g_moby_pool_start_l16 + (vars->linked_moby << 8) + 0xBC) = 1;
     if (vars->linked_moby_2 != -1)
-        *(u8 *)(g_moby_instance_table + (vars->linked_moby_2 << 8) + 0xBC) = 1;
+        *(u8 *)(g_moby_pool_start_l16 + (vars->linked_moby_2 << 8) + 0xBC) = 1;
     if (vars->linked_moby_3 != -1)
-        *(u8 *)(g_moby_instance_table + (vars->linked_moby_3 << 8) + 0xBC) = 1;
+        *(u8 *)(g_moby_pool_start_l16 + (vars->linked_moby_3 << 8) + 0xBC) = 1;
     if (vars->linked_moby_4 != -1)
-        *(u8 *)(g_moby_instance_table + (vars->linked_moby_4 << 8) + 0xBC) = 1;
+        *(u8 *)(g_moby_pool_start_l16 + (vars->linked_moby_4 << 8) + 0xBC) = 1;
     moby->state = 2;
 }
-
-extern s32 g_level_l16_word_c __attribute__((sda));
-extern s32 g_level_l16_word_a __attribute__((sda));
-extern s32 g_level_l16_word_b __attribute__((sda));
-extern s32 g_level_word_d __attribute__((sda));
-extern s32 g_unused_word_2 __attribute__((nosda));
-extern f32 g_level_l16_float_param __attribute__((sda));
-extern s32 func_003219A0(char *);
-extern void func_00313DD0(char *, s32, s32);
-extern f32 func_002E73F8(f32);
-extern void func_0041ECF8(char *, f32);
-
-extern f32 g_spark_dir_speed_min __attribute__((sda));
-extern f32 g_float_data_unused_a __attribute__((nosda));
-extern f32 g_float_data_unused_b __attribute__((nosda));
-extern f32 g_float_data_unused_c __attribute__((nosda));
-extern f32 g_spark_first_scale __attribute__((sda));
-extern f32 g_float_data_unused_d __attribute__((nosda));
-extern s32 g_spark_first_part_id __attribute__((sda));
-extern s32 g_word_data_unused_a __attribute__((nosda));
-extern s32 g_spark_first_kind_min __attribute__((sda));
-extern s32 g_word_data_unused_b __attribute__((nosda));
-extern s32 g_word_data_unused_c __attribute__((nosda));
-extern s32 g_unused_word __attribute__((nosda));
-extern s32 g_spark_count __attribute__((sda));
-extern void func_003140C0(char *, f32, f32);
-extern s32 func_00313EE0(s32, s32);
-extern s32 func_00313EA0(s32);
-extern s32 func_003320E0(char *, char *, u32, u32, f32, u32, u32);
-extern f32 func_00313F38(f32, f32);
-extern void func_002E7450(char *);
 
 extern s32 g_snivelak_target __attribute__((sda));
 
@@ -131,7 +102,7 @@ void gfx_init_quad_packet_table(char *table) {
     *(float *)(table + 0x6C) = 1.0f;
     *(float *)(table + 8) = first;
     *(float *)(table + 0x18) = second;
-    *(long long *)(table + 128) = 0x0000FF9000000260LL;
+    *(long long *)(table + 128) = GS_TEX1_SMOOTH;
     *(float *)(table + 0x28) = first;
     *(float *)(table + 4) = third;
     *(float *)(table + 0x24) = fourth;
@@ -148,13 +119,13 @@ void gfx_init_quad_packet_table(char *table) {
     *(float *)(table + 0x3C) = 1.0f;
 }
 
-/* The id-list walk below reads g_moby_instance_table as a bare symbol (a second name for the 4-byte
+/* The id-list walk below reads g_moby_pool_start_l16 as a bare symbol (a second name for the 4-byte
    `sda` pointer above, declared as a 12-byte array so the assembler keeps its loads absolute),
-   while g_group_id_limit is a plain int: its `.extern` comes last in the file, which leaves a load
+   while g_moby_group_count_l16 is a plain int: its `.extern` comes last in the file, which leaves a load
    in a branch delay slot on $gp and every other load on `lui`/`lw`. */
 extern unsigned char *D_L16_001B2B1C_base[3] __asm__("D_L16_001B2B1C") __attribute__((sda));
-extern s32 g_group_id_limit;
-extern unsigned short *g_group_l16_id_lists[];
+extern s32 g_moby_group_count_l16;
+extern unsigned short *g_moby_group_lists_l16[];
 extern s32 g_moby_spin_offset_vec __attribute__((sda));
 
 /* Builds a transform in buf0 from the object's +0xC0 and +0x10 blocks, then, for every entity of
@@ -170,11 +141,11 @@ void moby_spin_group_entities(Moby *self, f32 spin) {
     Moby *entity;
     f32 spinValue;
 
-    matrix_mul_vec3(buf0, (char *)&g_moby_spin_offset_vec, self->rot_rows);
+    matrix_mul_vec3(buf0, &g_moby_spin_offset_vec, self->rot_rows);
     FastVecAdd(buf0, buf0, self->position);
-    for (idList = g_group_l16_id_lists[self->group];
-         self->group != MOBY_NO_GROUP && self->group <= g_group_id_limit && idList != 0 &&
-         ((idList != 0 && (short)idList[-1] >= 0) || idList == g_group_l16_id_lists[self->group]);
+    for (idList = g_moby_group_lists_l16[self->group];
+         self->group != MOBY_NO_GROUP && self->group <= g_moby_group_count_l16 && idList != 0 &&
+         ((idList != 0 && (short)idList[-1] >= 0) || idList == g_moby_group_lists_l16[self->group]);
          idList++) {
         entity = (char *)D_L16_001B2B1C_base[0] + ((*idList & 0x7FFF) << 8);
         if (entity == 0)
@@ -182,7 +153,7 @@ void moby_spin_group_entities(Moby *self, f32 spin) {
         FastVecSub(buf1, buf0, entity->position);
         vec_transform_by_object_or_given(entity, buf2, buf1, 0);
         spinValue = spin;
-        if (entity->oclass == 0x125D)
+        if (entity->oclass == MOBY_CLASS_SWING_TO_ANGLE)
             spinValue = -spinValue;
         entity->rot[1] = spinValue;
         euler_rotation_basis(entity->rot_rows, entity->rot);
@@ -198,7 +169,7 @@ extern s32 g_player_stats;
 void trigger_box_update(Moby *moby) {
     char buf[0x30];
     char extent[0x10];
-    char *lockedTarget;
+    Moby *lockedTarget;
 
     if (moby->state == 0) {
         moby->state = 1;
@@ -208,7 +179,7 @@ void trigger_box_update(Moby *moby) {
     if (moby->state != 1)
         return;
     lockedTarget = g_hero.ground_moby;
-    if (lockedTarget == 0 || lockedTarget != moby)
+    if ((char *)lockedTarget == 0 || lockedTarget != moby)
         return;
     if (g_hero.grounded_frames == 0)
         return;

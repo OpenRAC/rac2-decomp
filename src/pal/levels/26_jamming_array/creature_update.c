@@ -16,7 +16,7 @@
 #include "structs/vector.h"
 
 typedef struct { int action[4]; } ActionChoices;
-extern int g_hero_tether_enabled;
+extern int g_spherical_world_l26;
 extern ActionChoices g_creature_action_choices;
 extern float g_creature_float_threshold __attribute__((sda));
 extern int flying_creature_update_state_pal(unsigned char *);
@@ -39,7 +39,7 @@ void creature_update_pal(Moby *object) {
     float time;
     int next;
     int i;
-    if (!g_hero_tether_enabled) return;
+    if (!g_spherical_world_l26) return;
     private = object->pvars;
     if (flying_creature_update_state_pal(object)) { DeleteMoby(object); return; }
     switch (object->behavior) {
@@ -69,17 +69,17 @@ void creature_update_pal(Moby *object) {
     case 3:
         flags = moby_dispatch_action_by_kind(object, &private->reaction.fade.timer);
         if (((flags & 1UL) == 1UL) || private->info.health <= 0.0f) {
-            group_destroy_attached_parts((char *)object, private->wobble_270);
+            group_destroy_attached_parts(object, private->wobble_270);
             SetDeathBits_pal(object, 0, 3);
             seed.q = 0;
             seed.f[2] = 1.0f;
             matrix_mul_vec3(&workspace.position, &seed, object->rot_rows);
             FastVecAdd(&workspace.position, &workspace.position, object->position);
-            PlayMobySound(13, 0, (char *)object);
+            PlayMobySound(13, 0, object);
             SpawnExplosion_pal(&workspace.position, 0, 25, 20, 20, 20, 45, 0, 0, 1, 0, 0, 0.8f, 20.0f);
             mat_get_euler_angles(object->rot_rows, object->rot);
             vec_scale_to_length(&velocity, private->reaction.velocity, PAL_SPEED(PER_SEC(5)));
-            part_spawn_masked_debris_pal((char *)object, 0x3F8, velocity.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+            part_spawn_masked_debris_pal(object, 0x3F8, velocity.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             DeleteMoby(object);
             return;
         }
@@ -98,7 +98,7 @@ void creature_update_pal(Moby *object) {
         workspace.choices = g_creature_action_choices;
         if (flag_set_first_pending(object) && object->next_seq != workspace.choices.action[math_random_int_below(4)])
             anim_start_blended_pal(object, workspace.choices.action[math_random_int_below(4)], 0, 17);
-        moby_check_target_point_from_offset((char *)object, g_hero.motion.pos);
+        moby_check_target_point_from_offset(object, g_hero.motion.pos);
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             next = workspace.choices.action[math_random_int_below(4)];
             if (next == object->next_seq) next = (next + math_random_int_below(3)) % 4;
@@ -113,7 +113,7 @@ void creature_update_pal(Moby *object) {
     case 5:
         if (flag_set_first_pending(object) && object->next_seq != 8)
             anim_start_blended_pal(object, 8, 0, 17);
-        moby_aim_at_target_offset_pal((char *)object, private->aim.position);
+        moby_aim_at_target_offset_pal(object, private->aim.position);
         if ((private->move.target_distance < g_creature_float_threshold) &&
             (math_fabs(coll_sample_height_at_position(object, private->aim.position, private->plane_out)) < DEG(10)))
             moby_set_state(object, 6, -1);
@@ -122,7 +122,7 @@ void creature_update_pal(Moby *object) {
         if (flag_set_first_pending(object) && object->next_seq != 9)
             anim_start_blended_pal(object, 9, 8, 17);
         if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 5, -1);
-        time = moby_get_anim_value((char *)object);
+        time = moby_get_anim_value(object);
         if (object->seq == object->next_seq && time >= 18.0f && time <= 24.0f) {
             for (i = 0; i < 2; i++)
                 coll_sweep_from_object(object, *(char **)((char *)private + 0x270 + i * 4) + 0x10,

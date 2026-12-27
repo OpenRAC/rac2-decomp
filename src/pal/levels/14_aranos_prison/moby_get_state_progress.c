@@ -22,22 +22,17 @@ typedef struct AranosMobyGetVars {
 } AranosMobyGetVars;
 
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
-extern CollisionHit g_projectile_l14_collision;
-extern WeaponRow g_weapon_l14_table[];
 
-
-extern MobList g_l14_mob_list;
 /* Walks the level's list of mobs like level_update_moby_list_effects; when the game state is 0xE and the
    list's word at +0x30 is zero it then runs two more calls, the second with the list's word at +0x194. */
 
-
 extern void entity_apply_corrected_pos(char *e, void *v);
 
-extern unsigned short *g_group_entity_lists[];
+extern unsigned short *g_moby_group_lists_l14[];
 
-extern unsigned char *g_moby_l14_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 
-extern int g_group_link_limit __attribute__((sda));
+extern int g_moby_group_count_l14 __attribute__((sda));
 
 /* The twin of lift_clamp_group_riders for the group word at +0x64: the same pass over the entities
    of the owner's group (not the states 0xFE and 0xFD, not the class 0xA59, accepted by
@@ -49,14 +44,13 @@ extern int g_group_link_limit __attribute__((sda));
    and 3 ease it up and down and stop the sound on arrival. Riders follow its movement. */
 /* swinging_glow_update is in its -g8 unit. */
 
-
 extern void entity_apply_corrected_pos(char *e, void *v);
 
-extern unsigned short *g_group_entity_lists[];
+extern unsigned short *g_moby_group_lists_l14[];
 
-extern unsigned char *g_moby_l14_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 
-extern int g_group_link_limit __attribute__((sda));
+extern int g_moby_group_count_l14 __attribute__((sda));
 
 /* For every entity of the owner's group (state word 0x68), other than the two states 0xFE and
    0xFD, that entity_is_flag_set accepts: takes its offset from the owner in the owner's frame;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/charged_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -42,7 +43,7 @@ u8 *keyed_object_create(Moby *hero, VecQuad *position) {
     ChargedShotVars *payload;
     s32 *slot;
 
-    obj = CreateMoby(0x5F3 /* moby class 1523 */);
+    obj = CreateMoby(MOBY_CLASS_CHARGED_SHOT);
     slot = &g_charged_shot_moby_other;
     if (hero == (u8 *)(u32)g_hero.moby) {
         slot = &g_charged_shot_moby_player;

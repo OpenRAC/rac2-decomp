@@ -1,3 +1,4 @@
+#include "names.h"
 /* Build object-relative transforms for grouped instances and optional joint attachments. */
 #include "common.h"
 #include "structs/moby.h"
@@ -8,12 +9,12 @@
 
 extern void moby_transform_joint_point(void *, int, void *);
 extern int coll_find_closest_joint_record(void *, void *, int, void *, void *, void *, void *);
-extern int g_moby_l00_group_count;
-extern short *g_turn_state_table[];
-extern char *g_moby_array_base;
+extern int g_moby_group_count_l00;
+extern short *g_moby_group_lists_l00[];
+extern Moby *g_moby_pool_start_l00;
 extern int g_tie_group_count;
-extern short **g_level_reloc_record __attribute__((sda));
-extern char *g_tie_matrix_table;
+extern short **g_instance_groups __attribute__((sda));
+extern char *g_tie_matrix_table_l00;
 extern int g_shrub_group_count __attribute__((sda));
 extern short **g_shrub_group_table;
 extern char *g_shrub_matrix_table;
@@ -44,7 +45,7 @@ void BuildObjectAttachmentTransforms(Moby *object, AttachmentEntry *entries, int
     }
     joint_count = 0;
     if (attachment) {
-        char *joint_header = ((char *)attachment->pclass->retarget_table);
+        char *joint_header = (attachment->pclass->retarget_table);
         if (joint_header) joint_count = *(int *)joint_header;
         if (!joint_count || joint_count > 40) return;
         for (i = 0; i < joint_count; ++i) moby_transform_joint_point(attachment, i, joints[i]);
@@ -56,12 +57,12 @@ void BuildObjectAttachmentTransforms(Moby *object, AttachmentEntry *entries, int
     copy_matrix3x4(inverse, transpose);
     qcopy(work.matrix, object->position);
     count = 0;
-    if (moby_group != -1 && moby_group < g_moby_l00_group_count && g_turn_state_table[moby_group]) {
+    if (moby_group != -1 && moby_group < g_moby_group_count_l00 && g_moby_group_lists_l00[moby_group]) {
         Moby *moby_item;
-        short *moby_ids = g_turn_state_table[moby_group];
+        short *moby_ids = g_moby_group_lists_l00[moby_group];
         do {
             int id = *moby_ids & 0x7FFF;
-            moby_item = g_moby_array_base + id * 256;
+            moby_item = &g_moby_pool_start_l00[id];
             if (count >= capacity) goto finish;
             entries[count].index = id;
             entries[count].end = 2;
@@ -86,12 +87,12 @@ void BuildObjectAttachmentTransforms(Moby *object, AttachmentEntry *entries, int
     if (tie_group != -1) {
         phase = 0;
         if (period > 0) phase = math_random_int_range(0, period);
-        if (tie_group < g_tie_group_count && g_level_reloc_record[tie_group]) {
+        if (tie_group < g_tie_group_count && g_instance_groups[tie_group]) {
             char *tie_item;
-            short *tie_ids = g_level_reloc_record[tie_group];
+            short *tie_ids = g_instance_groups[tie_group];
             do {
                 int id = *tie_ids & 0x7FFF;
-                tie_item = g_tie_matrix_table + id * 64;
+                tie_item = g_tie_matrix_table_l00 + id * 64;
                 if (count >= capacity) goto finish;
                 entries[count].type = 1;
                 entries[count].index = id;

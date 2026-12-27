@@ -4,28 +4,7 @@
 #include "game/math.h"
 #include "globals/racer_trail_entry.h"
 
-extern s32 func_00342228(u8 *a0, s32 a1);
-extern f32 func_0030FE40(f32 x, f32 y);
-extern f32 func_0030F3A0(f32 x);
-extern f32 func_0030F3B8(f32 x);
 extern RacerTrailEntry g_racer_trail_pool[];
-typedef struct RankState {
-    u8 pad0[0xA2];
-    u8 rank;
-    u8 count;
-    u8 padA4[0x11C - 0xA4];
-    f32 progress;
-    s32 unk_120;
-    s32 unk_124;
-    u8 pad128[0x160 - 0x128];
-    s32 lap;
-    u8 pad164[0x1E4 - 0x164];
-    s32 slots[21];
-    u8 pad238[0x244 - 0x238];
-    s32 unk_244;
-} RankState;
-extern Moby *g_moby_l04_pool __attribute__((sda));
-extern f32 UpdateNearestRoutePoint(Moby *, RankState *, s32 *, s32 *, s32, s32);
 /* trail_update_active_entries is a near miss: nonmatching/levels/func_L04_00415E28.c */
 
 /* trail_clear_by_owner is a near miss: nonmatching/levels/func_L04_00415EA8.c */

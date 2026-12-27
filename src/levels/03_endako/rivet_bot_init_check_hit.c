@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
@@ -9,7 +10,7 @@
 extern float g_rivet_bot_rate_c __attribute__((sda));
 extern float g_rivet_bot_rate_a __attribute__((sda));
 extern float g_rivet_bot_rate_b __attribute__((sda));
-extern u8 g_camera_pose_buffer[];
+extern CameraSystem g_camera_l03;
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void rivet_bot_mark_stream(u8 *);
 
@@ -46,7 +47,7 @@ void rivet_bot_init_check_hit(Moby *self) {
             anim_start_blended(self, 0, 0, 0);
     }
     if (self->in_view != 0) {
-        if (fast_vec_dist(self->position, g_camera_pose_buffer) < 48.0f) {
+        if (fast_vec_dist(self->position, g_camera_l03.pos) < 48.0f) {
             moby_update_ground_check(self);
             self->shadow_range = 0x2D;
         }

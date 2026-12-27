@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "game/moby.h"
 #include "game/camera.h"
@@ -45,7 +47,6 @@ void fan_l03_update(Moby *moby)
 extern void moby_build_effect_packet(char *a0);
 
 extern f32 g_fan_float_table[] SDATA(D_L03_001B0350);
-extern f32 g_trail_projectile_scale __attribute__((sda));
 
 /* case 0 makes the object opaque and moves it to state 1; case 1 scrolls the three
    offsets in its vars by the table's rates per frame (wrapping below -1) and queues
@@ -90,7 +91,7 @@ void UpdateThreeScrollOffsets(Moby *moby)
 extern CameraOverrideSlot *g_camera_override_slot __attribute__((sda));
 extern u32 g_shared_record_pending;
 
-extern u8  *g_moby_record_base;
+extern u8  *g_moby_pool_start_l03;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 
@@ -110,7 +111,7 @@ void ant_bridge_update(char *moby)
         if (vars->anchor_moby != -1) {
             moby_set_state(self, 2, -1);
             offset = ((char *)vars->anchor_offset);
-            FastVecSub(offset, g_moby_record_base + vars->anchor_moby * 0x100 + 0x10, self->position);
+            FastVecSub(offset, g_moby_pool_start_l03 + vars->anchor_moby * 0x100 + 0x10, self->position);
             vars->sound = -1;
             vars->frames = 0;
             matrix_from_basis_rows(buf, self->rot_rows);
@@ -122,7 +123,7 @@ void ant_bridge_update(char *moby)
     case 2: {
         VoicePoolRow *sound_slot;
 
-        if (flag_is_third_pending_set(g_moby_record_base + vars->anchor_moby * 0x100) == 0) {
+        if (flag_is_third_pending_set(g_moby_pool_start_l03 + vars->anchor_moby * 0x100) == 0) {
             break;
         }
         sound_slot = VOICE_ROW(vars->sound);
@@ -164,7 +165,7 @@ void ant_bridge_update(char *moby)
                 moby_set_state(self, 5, -1);
             }
         }
-        anchor_pos = g_moby_record_base + vars->anchor_moby * 0x100 + 0x10;
+        anchor_pos = g_moby_pool_start_l03 + vars->anchor_moby * 0x100 + 0x10;
         matrix_mul_vec3(anchor_pos, vars->anchor_offset, self->rot_rows);
         FastVecAdd(anchor_pos, anchor_pos, self->position);
         break;
@@ -234,17 +235,9 @@ void shared_record_reset_update(char *moby)
 }
 
 extern s32  g_camera_trigger_active __attribute__((sda));
-extern char g_camera_pose_buffer[];
+extern CameraSystem g_camera_l03;
 
-typedef struct {
-    s32 index;
-    u8 pad04[0x14];
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-} L03_22C8State;
-
-extern PathEntryEntry *g_path_l03_entry_table[];
+extern LevelPath *g_paths_l03[];
 extern void cam_compute_aim_and_angles(char *a0, f32 *a1, f32 *a2);
 extern f32 math_approach_target_with_direction_mode(char *a0, f32 a3, f32 *a1, f32 a4, f32 a5, f32 a6, s32 a2);
 
@@ -270,25 +263,25 @@ void camera_trigger_area_update(Moby *moby)
         }
         break;
     case 1:
-        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->point_count) != 0) {
-            SetCamera5Pose(g_camera_pose_buffer, g_camera_pose_buffer + 0x10, 1, 0, 0);
+        if (point_in_path_xy(g_hero.motion.pos, ((unsigned char *)g_paths_l03[vars->index]->points), (u32)g_paths_l03[vars->index]->count) != 0) {
+            SetCamera5Pose((char *)g_camera_l03.pos, g_camera_l03.rot, 1, 0, 0);
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
         follow_rate = PER_SEC_SQ(10);
         cam_compute_aim_and_angles(moby, target_pos, target_angles);
-        FastVecSub(offset, target_pos, g_camera_pose_buffer);
+        FastVecSub(offset, target_pos, g_camera_l03.pos);
         turn_rate = DEG_PER_SEC(3);
         len = FastVecLength(offset);
         math_approach_target_with_braking(&vars->unk_18, len, follow_rate, follow_rate, 1.0f);
         vec_scale_to_length(offset, offset, vars->unk_18);
-        FastVecAdd(g_camera_pose_buffer, offset, g_camera_pose_buffer);
-        object_copy_vector_to_selected(g_camera_pose_buffer);
-        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, target_angles[1], &vars->unk_1C, turn_rate, turn_rate, 1.0f, 0);
-        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, target_angles[2], &vars->unk_20, turn_rate, turn_rate, 1.0f, 0);
-        cam_set_state_rotation(g_camera_pose_buffer + 0x10);
-        if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->point_count) == 0) {
+        FastVecAdd((char *)g_camera_l03.pos, offset, g_camera_l03.pos);
+        object_copy_vector_to_selected((char *)g_camera_l03.pos);
+        math_approach_target_with_direction_mode((char *)&g_camera_l03.rot[1], target_angles[1], &vars->unk_1C, turn_rate, turn_rate, 1.0f, 0);
+        math_approach_target_with_direction_mode((char *)&g_camera_l03.rot[2], target_angles[2], &vars->unk_20, turn_rate, turn_rate, 1.0f, 0);
+        cam_set_state_rotation((char *)g_camera_l03.rot);
+        if (point_in_path_xy(g_hero.motion.pos, ((unsigned char *)g_paths_l03[vars->index]->points), (u32)g_paths_l03[vars->index]->count) == 0) {
             cam_set_mode_state(1);
             moby_set_state(moby, 1, -1);
         }

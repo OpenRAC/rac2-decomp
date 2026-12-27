@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -15,7 +16,7 @@ typedef struct GfxDraw16Vars {
 /* The 144-byte quad packet draw_world_quad draws: four vertices, their colours,
    their UVs and four GS words. */
 
-extern Vec4 g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 extern int g_ring_effect_flag_bits_a __attribute__((sda));
 extern int g_ring_effect_flag_bits_b __attribute__((sda));
 extern int g_ring_effect_flag_bits_c __attribute__((sda));
@@ -23,17 +24,17 @@ extern int g_ring_effect_flag_bits_d __attribute__((sda));
 extern int g_ring_effect_flag_bits_e __attribute__((sda));
 extern int g_ring_effect_texture_id __attribute__((sda));
 extern unsigned int g_ring_l00_effect_color __attribute__((sda));
-extern float g_ring_effect_duration __attribute__((sda));
+extern float g_shockwave_ring_duration_l00 __attribute__((sda));
 /* 48 quads of a flat ring of 98 vertices: per corner a vertex index and an
    index into the angle table, which holds an angle and its step. */
 extern short g_ring_effect_face_indices[][4][2];
 extern Vec4 g_ring_effect_vertices[];
 extern float g_ring_effect_angles[][2];
 
-/* Draws the object's ring facing the camera (g_camera_l00_position), scaled by its
+/* Draws the object's ring facing the camera (g_camera_eye_l00), scaled by its
    state's size, with each corner's UV taken from its screen position and
    pushed along a rotating angle; the push weakens as the size nears
-   g_ring_effect_duration. Then advances every angle. */
+   g_shockwave_ring_duration_l00. Then advances every angle. */
 void gfx_draw_ring_effect(Moby *object)
 {
     WorldQuad packet;
@@ -49,7 +50,7 @@ void gfx_draw_ring_effect(Moby *object)
     up.q = 0;
     up.f[2] = 1.0f;
     packet.tex0 = GetEffectTextureDescriptor(g_ring_effect_texture_id);
-    packet.tex1 = 0xFF9000000260LL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     flags = (long long)g_ring_effect_flag_bits_a;
     flags |= (long long)g_ring_effect_flag_bits_b << 2;
     flags |= (long long)g_ring_effect_flag_bits_c << 4;
@@ -57,7 +58,7 @@ void gfx_draw_ring_effect(Moby *object)
     flags |= (long long)g_ring_effect_flag_bits_e << 32;
     packet.alpha = flags;
     packet.clamp = GS_CLAMP_REPEAT;
-    FastVecSub(matrix, &g_camera_l00_position, object->position);
+    FastVecSub(matrix, g_camera_l00.pos, object->position);
     vec_scale_to_length(matrix, matrix, 1.0f);
     FastVecCross(&matrix[1], matrix, &up);
     vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
@@ -81,10 +82,10 @@ void gfx_draw_ring_effect(Moby *object)
             transform_vector((Vec4 *)packet.corners[corner], (Vec4 *)packet.corners[corner], matrix);
             gfx_world_to_screen_unit((Vec4 *)packet.corners[corner], packet.uv[corner], &packet.uv[corner][1]);
             c = FastCos(g_ring_effect_angles[angle_index][0]);
-            delta = c * math_ease_out_quad((1.0f - state->unk_64 / g_ring_effect_duration) * 0.0125f);
+            delta = c * math_ease_out_quad((1.0f - state->unk_64 / g_shockwave_ring_duration_l00) * 0.0125f);
             *u_coord += delta;
             s = FastSin(g_ring_effect_angles[angle_index][0]);
-            scale = math_ease_out_quad((1.0f - state->unk_64 / g_ring_effect_duration) * 0.0125f);
+            scale = math_ease_out_quad((1.0f - state->unk_64 / g_shockwave_ring_duration_l00) * 0.0125f);
             delta = -s;
             delta *= scale;
             *v_coord += delta;

@@ -12,8 +12,6 @@
 
 extern unsigned char *g_part_tex_flash, *g_part_tex_white_flash;
 
-#ifndef RAC2_T_REC_F4EC78016
-#define RAC2_T_REC_F4EC78016
 typedef struct RecordView {
     int f0;
     unsigned char pad4[6];
@@ -21,18 +19,12 @@ typedef struct RecordView {
     unsigned char pad12[20];
     int f32;
 } RecordView;
-#endif
 
-#ifndef RAC2_T_SLOT_F4EC78016
-#define RAC2_T_SLOT_F4EC78016
 typedef struct Slot {
     int f0;
     unsigned char pad4[108];
 } Slot;
-#endif
 
-#ifndef RAC2_T_GLOBALS_F4EC78016
-#define RAC2_T_GLOBALS_F4EC78016
 typedef struct Globals {
     unsigned char pad0[108];
     short h108;
@@ -41,7 +33,6 @@ typedef struct Globals {
     unsigned char pad114[18];
     int f132;
 } Globals;
-#endif
 
 extern Slot g_sound_voice_records[];
 
@@ -65,7 +56,6 @@ extern int Fb77d67f1_FUN_00282948(char *p);
 
 extern void Fb77d67f1_FUN_002B9180(char *p);
 
-
 extern int Fd1c348f5_FUN_00282978(char *p);
 
 extern int Fd1c348f5_FUN_00283CF0(float v);
@@ -78,8 +68,6 @@ extern void F3c007b59_FUN_002B9180(void *p);
 
 extern unsigned int F3c007b59_FUN_00283CF0(float x);
 
-#ifndef RAC2_T_OBJ_F3C007B59
-#define RAC2_T_OBJ_F3C007B59
 typedef struct {
     unsigned char pad0[4];
     unsigned int w04;
@@ -95,8 +83,6 @@ typedef struct {
     float f40;
     float f44;
 } OBJ;
-#endif
-
 
 extern int Fc10c1216_FUN_00282978(char *);
 
@@ -108,11 +94,7 @@ extern void Fc10c1216_FUN_00282CC0(char *, char *, char *);
 
 extern void snd_start_music_stream(s32, s32, s32);
 
-extern short g_request_prev_state;
-
 #define NOT_SDA __attribute__((section(".data")))
-
-extern short r1_D_001517F0 NOT_SDA;
 
 extern void STUB_printf(const char *, ...);
 extern char g_str_request_result_message[];
@@ -126,21 +108,18 @@ typedef struct {
 } FileLoadVoiceState;
 extern FileLoadVoiceState g_fileLoadVoiceState;
 
-
 extern int g_current_map_index MACRO_ADDR;
 extern float g_particle_ground_vector[] MACRO_ADDR;
 
 extern unsigned char *g_fading_texture_indices;
 
-
 extern unsigned char *g_color_blend_textures;
-
 
 /* Stores the incoming handle into the record's first word and, for a non-negative index, into the next slot of a 112-byte-stride table, then either bumps a state short from 1 to 2 or passes three shorts and one word of a global block to a helper. */
 /* Called when a loading request gets its result. It stores the result in the request and moves the request on to its next step. */
 void request_store_result_and_advance(void *result, long request_addr)
 {
-    RecordView *request = (RecordView *)request_addr;
+    RecordView *request = request_addr;
     Slot *slot;
     int slot_index;
 
@@ -163,7 +142,7 @@ void request_store_result_and_advance(void *result, long request_addr)
 /* Called when a loading request gets its result. It stores the result and moves the request on to its next step. */
 void request_store_result_and_advance_alt(s32 result, long request_addr)
 {
-    s32 request = (s32)request_addr;
+    s32 request = request_addr;
     if (request == 0)
         return;
     *(s32 *)request = result;
@@ -178,7 +157,6 @@ void request_store_result_and_advance_alt(s32 result, long request_addr)
     }
 }
 
-
 /* Called when a request gets its result. A good result moves the request to state 4, and a zero result resets it. */
 /* rac1-decomp src/game/audio/stream.c: music_transition_start_callback() */
 void request_store_result_move_to_done(int stream, long arg) {
@@ -190,7 +168,7 @@ void request_store_result_move_to_done(int stream, long arg) {
             if (state == STREAM_STARTING) {
                 channel->state = STREAM_PLAYING;
                 if (channel->crossfade_enabled != 0) {
-                    g_request_prev_state = state; /* KEPT: CROSSFADE_BRIDGE_STARTS, which has the same number */
+                    g_music_state.crossfade_state = state; /* KEPT: CROSSFADE_BRIDGE_STARTS, which has the same number */
                 }
             }
         } else {
@@ -198,7 +176,6 @@ void request_store_result_move_to_done(int stream, long arg) {
         }
     }
 }
-
 
 /* Called when a request gets its result. A pending request in state 9 is moved to state 4, and a zero result resets it. */
 /* rac1-decomp src/game/audio/stream.c: music_primary_replace_callback() */
@@ -212,7 +189,7 @@ void request_resume_pending_result(int stream, long arg) {
             if (channel->state == STREAM_TO_BODY) {
                 channel->state = STREAM_PLAYING;
                 if (channel->crossfade_enabled != 0) {
-                    r1_D_001517F0 = CROSSFADE_BRIDGE_STARTS;
+                    g_music_state.crossfade_state = CROSSFADE_BRIDGE_STARTS;
                 }
             }
         } else {
@@ -236,7 +213,6 @@ void request_store_result_move_to_end(int stream, long arg) {
         }
     }
 }
-
 
 /* Stores the result into a request that is still waiting. Prints an error if the request already had a result. */
 /* rac1-decomp src/game/audio/stream.c: set_sound_handle_id() */
@@ -340,8 +316,8 @@ ASM_FUNC("asm/game", part_process_batch);
 /* Moves a falling particle and removes it when it sinks below its floor or leaves the map. */
 void part_update_falling(Particle *particle)
 {
-    float *fields = (float *)particle;
-    float *motion = fields + 0xC;
+    Particle *fields = particle;
+    float *motion = (float *)&fields->data[16];
     float floor_height = motion[3];
     float step[4] __attribute__((aligned(16)));
     VecQuad pos1, pos2;
@@ -349,29 +325,29 @@ void part_update_falling(Particle *particle)
     float ground_height;
 
     if (g_current_map_index == LEVEL_GORN) {
-        if (fields[6] < floor_height) {
+        if (fields->position[2] < floor_height) {
             part_kill(particle);
             return;
         }
-    } else if (fields[6] < floor_height || fields[4] < 0.0f || fields[5] < 0.0f || fields[4] > 1024.0f || fields[5] > 1024.0f) {
+    } else if (fields->position[2] < floor_height || fields->position[0] < 0.0f || fields->position[1] < 0.0f || fields->position[0] > 1024.0f || fields->position[1] > 1024.0f) {
         part_kill(particle);
         return;
     }
-    old_x = (int)fields[8];
-    old_y = (int)fields[9];
-    FastVecAdd((char *)step, (char *)motion, (char *)g_particle_ground_vector);
-    FastVecAdd((char *)(fields + 8), (char *)(fields + 8), (char *)step);
-    FastVecAdd((char *)(fields + 4), (char *)(fields + 4), (char *)step);
-    if (particle->timer != 2 && (old_x != (int)fields[8] || old_y != (int)fields[9])) {
-        pos1 = *(VecQuad *)(fields + 8);
+    old_x = (int)*(float *)fields->data;
+    old_y = (int)*(float *)&fields->data[4];
+    FastVecAdd(step, motion, g_particle_ground_vector);
+    FastVecAdd((char *)fields->data, fields->data, step);
+    FastVecAdd((char *)fields->position, fields->position, step);
+    if (particle->timer != 2 && (old_x != (int)*(float *)fields->data || old_y != (int)*(float *)&fields->data[4])) {
+        pos1 = *(VecQuad *)fields->data;
         ground_height = coll_get_heightmap_height(&pos1);
         if (ground_height >= g_particle_ground_vector[4]) {
-            pos2 = *(VecQuad *)(fields + 8);
+            pos2 = *(VecQuad *)fields->data;
             floor_height = coll_get_heightmap_height(&pos2);
         } else {
             floor_height = g_particle_ground_vector[4];
         }
-        if (fields[10] < floor_height) {
+        if (*(float *)&fields->data[8] < floor_height) {
             part_kill(particle);
             return;
         }
@@ -384,7 +360,7 @@ void part_update_falling(Particle *particle)
 void part_update_fading_texture(Particle *particle)
 {
     int alpha = particle->timer * *(int *)((char *)particle + 0x20) / 27;
-    particle->color = (particle->color & 0xFFFFFFu) | (alpha << 24);
+    particle->color = (particle->color & 0xFFFFFF) | (alpha << 24);
     if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
     } else {
@@ -427,14 +403,14 @@ void part_update_rising_fade(u8 *particle)
     u8 *head = particle;
     u8 *motion = particle + 0x20;
 
-    if (fast_dec_word_timer((char *)motion) != 0) {
-        part_kill((char *)head);
+    if (fast_dec_word_timer(motion) != 0) {
+        part_kill(head);
         return;
     }
     {
         u8 *position = head + 0x10;
 
-        vec_transform_or_copy((char *)position, (char *)position);
+        vec_transform_or_copy(position, position);
     }
     *(f32 *)(head + 0xC) = *(f32 *)(head + 0xC) + *(f32 *)(motion + 4);
     if (*(s32 *)motion < 6) {
@@ -442,7 +418,6 @@ void part_update_rising_fade(u8 *particle)
             | ((unsigned int)(*(s32 *)motion * 127 / 6) << 24);
     }
 }
-
 
 /* Grows a particle and fades it out at the end of its life. */
 void part_update_growing_fade(char *particle)
@@ -513,7 +488,6 @@ void part_update_sparkle(Particle *particle)
     particle->spin = particle->spin - 1;
 }
 
-
 /* Creates a flashing particle near a point. It spins in a random direction and grows each frame. */
 char *part_spawn_flash(char *pos, int spin, int color, float spread, float low, float high, float accel, float size)
 {
@@ -579,7 +553,6 @@ void part_update_flash(Particle *particle)
     }
 }
 
-
 /* Does nothing. This particle kind needs no update. */
 void part_update_noop_b(void) {
 }
@@ -604,7 +577,7 @@ void part_update_pulsing(OBJ *particle)
             motion[1] = pulse + negated * 0.013f;
         }
         particle->f12 = particle->f12 + 8190.0f;
-        particle->w04 = (particle->w04 & 0xFFFFFFu) |
+        particle->w04 = (particle->w04 & 0xFFFFFF) |
                  (F3c007b59_FUN_00283CF0(motion[1] * 255.0f) << 24);
         motion[2] = motion[2] + 0.012f;
         if (motion[2] > 1.0f)
@@ -632,7 +605,6 @@ void part_update_streak(Particle *particle)
     if (color < 0)
         part_kill(particle);
 }
-
 
 /* calls a three-argument helper on the sub-objects at +16 and +32, then packs ((v[6]*v[4])/v[5])<<24 into the low 24 bits of the word at +4 and conditionally calls a second helper on +48 before a final call. */
 /* Moves a particle and fades its colour in step with its timer. Removes it when it is done. */

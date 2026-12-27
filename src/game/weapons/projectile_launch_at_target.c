@@ -9,7 +9,7 @@
 typedef struct __attribute__((packed, aligned(4))) { u64 a; u32 b; } SpawnParams;
 extern float g_projectile_target_range __attribute__((sda));
 extern SpawnParams g_projectile_spawn_params;
-extern char *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, void *);
+extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, void *);
 /* While the object has no target, looks for one and switches to state 4 when found. Once it has
    a target or was triggered, copies its aim direction and clears the trigger; with no target it
    first picks a random velocity near that direction with some upward tilt. */

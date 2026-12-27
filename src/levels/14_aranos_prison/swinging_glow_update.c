@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "pvars/swinging_glow.h"
 #include "structs/moby.h"
@@ -11,9 +12,9 @@
 /* Widen the packed high channels before combining the low channel, retaining
  * the original color-expression grouping with the pinned compiler. */
 
-extern char *g_moby_l14_pool __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 /* One unsplit `la`: it cannot fill the guard branch's delay slot, so the slot comes from the target. */
-extern char g_identity_l14_matrix[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l14 MACRO_ADDR;
 
 /* Updates a moby of class 2791: a glowing light that pulses, swings around to a half turn and then settles, carrying a linked object with it. */
 void swinging_glow_update(Moby *self) {
@@ -24,7 +25,7 @@ void swinging_glow_update(Moby *self) {
     switch ((unsigned char)(s8)self->state) {
     case 0:
         if (vars->linked_moby >= 0) {
-            vars->pivot_moby = g_moby_l14_pool + (vars->linked_moby << 8);
+            vars->pivot_moby = &g_moby_pool_start_l14[vars->linked_moby];
             self->glow_color = 0x80404040;
             self->flags |= MOBY_GLOWS;
             vars->glow_frames = 0;
@@ -65,10 +66,10 @@ void swinging_glow_update(Moby *self) {
             self->rot[2] += vars->unk_04;
         }
         if (vars->pivot_moby) {
-            qcopy(link_pos, g_identity_l14_matrix);
+            qcopy(link_pos, &g_zero_vector_l14);
             link_pos[2] -= 0.5f;
             moby_rotate_about_point(vars->pivot_moby, link_pos, vars->unk_04, 0.0f, 0.0f);
-            euler_rotation_basis(((char *)vars->pivot_moby) + 0xC0, ((char *)vars->pivot_moby) + 0xF0);
+            euler_rotation_basis((vars->pivot_moby) + 0xC0, (vars->pivot_moby) + 0xF0);
         }
         break;
     case 3:

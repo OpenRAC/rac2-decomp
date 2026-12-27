@@ -65,9 +65,8 @@ s64 mpeg_get_pts_dts_flags(void *decoder, void *picture, void *pts_out, void *dt
 }
 
 extern void mpeg_output_picture();
-extern long r1_func_00129CA0(void *s, void *t, void *o1, void *o3, void *o4);
-extern unsigned int r1_D_00132F98[];
-extern void r1_func_0012A7E8(void *arg0, void *arg1);
+extern unsigned int display_values_by_picture_flags[];
+extern void mpeg_store_reference_image(void *arg0, void *arg1);
 
 /* rac1-decomp src/core/00125630.c: func_0012DC50 */
 /* Hands a decoded MPEG picture over to the video output and starts the copy to the screen. */
@@ -76,11 +75,11 @@ void mpeg_output_picture(MpegDecoder *dec, MpegRefImage *pic) {
     long flags;
 
     transfer = dec->mpeg;
-    r1_func_00129CA0(dec, pic, &transfer->pts, &transfer->dts, &transfer->flags);
+    mpeg_get_pts_dts_flags(dec, pic, &transfer->pts, &transfer->dts, &transfer->flags);
     transfer = dec->mpeg;
     flags = transfer->flags;
     dec->last_pts = transfer->pts;
-    dec->last_fields = r1_D_00132F98[(int)(flags >> 5) & 0xF];
+    dec->last_fields = display_values_by_picture_flags[(int)(flags >> 5) & 0xF];
     dec->out_display_width = pic->display_horizontal_size;
     dec->out_display_height = pic->display_vertical_size;
     dec->out_horizontal_offset[0] = pic->frame_centre_horizontal_offset[0];
@@ -89,14 +88,14 @@ void mpeg_output_picture(MpegDecoder *dec, MpegRefImage *pic) {
     dec->out_vertical_offset[0] = pic->frame_centre_vertical_offset[0];
     dec->out_vertical_offset[1] = pic->frame_centre_vertical_offset[1];
     dec->out_vertical_offset[2] = pic->frame_centre_vertical_offset[2];
-    if (r1_func_00129948(dec, pic) == 0) return;
+    if (mpeg_check_picture_fits_heap(dec, pic) == 0) return;
     if (pic->status != 1) return;
     if (dec->csc_output != 0) {
-        r1_func_0012A7E8(dec, pic);
+        mpeg_store_reference_image(dec, pic);
     } else {
-        r1_func_001299E8((void *)dec, (void *)pic);
+        mpeg_copy_picture_to_screen(dec, pic);
     }
-    r1_func_00129C78(dec);
+    mpeg_finish_reference_image(dec);
 }
 
 ASM_FUNC("asm/core", mpeg_convert_picture_colors);

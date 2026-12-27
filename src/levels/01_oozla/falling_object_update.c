@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,7 +13,7 @@ extern f32 g_falling_object_target_scale __attribute__((sda));
 extern f32 g_falling_object_scale_blend __attribute__((sda));
 extern f32 g_falling_object_spin_rate __attribute__((sda));
 extern f32 g_falling_object_collision_radius __attribute__((sda));
-extern u8 *g_hit_l01_result __attribute__((nosda));
+extern CollisionHit g_collision_hit_l01 __attribute__((nosda));
 extern void part_spawn_debris_burst(void *);
 extern f32 level_get_water_height(void);
 /* EE argument banks retain three integer arguments and one float argument. */
@@ -32,7 +33,7 @@ void falling_l01_object_update(Moby *obj) {
     if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->next_seq != 1) anim_start_blended(obj, 1, 0, 10);
     height = level_get_water_height();
     if ((coll_test_point(obj->position, 0, g_falling_object_collision_radius, state->owner) &&
-          (!g_hit_l01_result || *(s16 *)(g_hit_l01_result + 0xAA) != 0x660)) || obj->position[2] < height) {
+          (!(u8 *)g_collision_hit_l01.moby || *(s16 *)((u8 *)g_collision_hit_l01.moby + 0xAA) != 0x660)) || obj->position[2] < height) {
         part_l01_spawn_explosion_particles(obj, state);
         qcopy(bottom, obj->position);
         bottom[2] -= 6.0f;

@@ -31,7 +31,7 @@ extern unsigned int g_electric_particle_color __attribute__((sda));
 extern unsigned int g_electric_ribbon_color_a __attribute__((sda));
 extern unsigned int g_electric_ribbon_color_b __attribute__((sda));
 extern float g_electric_trail_param __attribute__((sda));
-extern unsigned char g_orb_trail_levels[];
+extern unsigned char g_particle_texture_table_l20[];
 
 /* Updates and draws the eight lightning trails of the electric orb, adding sparks at their tips. */
 void electric_orb_update_trails_pal(Moby *object) {
@@ -39,7 +39,7 @@ void electric_orb_update_trails_pal(Moby *object) {
     Vec4 origin, offset, rotation;
     int i = 0;
     int *counts = g_orb_trail_counts;
-    unsigned char *level = g_orb_trail_levels;
+    unsigned char *level = g_particle_texture_table_l20;
     ElectricOrbUpdateTrailsVars *state = object->pvars;
     Particle *particle;
     int j, last;

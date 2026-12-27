@@ -1,13 +1,14 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 
 /* snd_compute_voice_pan_us2, the USA v2.00 copy of snd_compute_voice_pan: the same C, where adding the yaw at
-   g_camera_l00_position[6] to the angle becomes rotating buf by invert_rotation_matrix of the matrix at +0x230. */
+   g_camera_eye_l00[6] to the angle becomes rotating buf by invert_rotation_matrix of the matrix at +0x230. */
 
-extern float g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 
 
 void snd_compute_voice_pan_us2(void *self, void *other)
@@ -19,8 +20,8 @@ void snd_compute_voice_pan_us2(void *self, void *other)
     float w;
     float r;
 
-    FastVecSub(buf, other, g_camera_l00_position);
-    invert_rotation_matrix(m, (char *)g_camera_l00_position + 0x230);
+    FastVecSub(buf, other, g_camera_l00.pos);
+    invert_rotation_matrix(m, g_camera_l00.matrix[0]);
     matrix_mul_vec3(buf, buf, m);
     w = -fast_arc_tan(buf[0], buf[1]);
     if (w < 0.0f)

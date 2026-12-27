@@ -2,17 +2,18 @@
 #include "game/math.h"
 #include "vector_math.h"
 
+#include "moby_classes.h"
 #include "pvars/aranos_prison_swing.h"
 #include "structs/moby.h"
 
 extern void entity_apply_corrected_pos(char *e, void *v);
-extern unsigned short *g_group_entity_lists[];
-extern unsigned char *g_moby_l14_pool __attribute__((sda));
-extern int g_group_link_limit __attribute__((sda));
+extern unsigned short *g_moby_group_lists_l14[];
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
+extern int g_moby_group_count_l14 __attribute__((sda));
 extern void entity_apply_corrected_pos(char *e, void *v);
-extern unsigned short *g_group_entity_lists[];
-extern unsigned char *g_moby_l14_pool __attribute__((sda));
-extern int g_group_link_limit __attribute__((sda));
+extern unsigned short *g_moby_group_lists_l14[];
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
+extern int g_moby_group_count_l14 __attribute__((sda));
 
 /* The twin of lift_clamp_group_riders for the group word at +0x64: the same pass over the entities
    of the owner's group (not the states 0xFE and 0xFD, not the class 0xA59, accepted by
@@ -28,17 +29,17 @@ void lift_clamp_group_riders_wide_pal(Moby *self) {
     int clamped;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
-    for (list = g_group_entity_lists[state->group_index];
-         (state->group_index & 0xFF) != 0xFF && state->group_index <= g_group_link_limit &&
-         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[state->group_index]);
+    for (list = g_moby_group_lists_l14[state->group_index];
+         (state->group_index & 0xFF) != 0xFF && state->group_index <= g_moby_group_count_l14 &&
+         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_moby_group_lists_l14[state->group_index]);
          list++) {
-        rider = g_moby_l14_pool + ((*list & 0x7FFF) << 8);
+        rider = &g_moby_pool_start_l14[*list & 0x7FFF];
         if (rider == 0)
             break;
         if (rider->state != MOBY_FREE) {
             if (rider->state != MOBY_DELETED) {
-                if (rider->oclass != 0xA59) {
-                    if (entity_is_flag_set((char *)rider) != 0) {
+                if (rider->oclass != MOBY_CLASS_BOT_2) {
+                    if (entity_is_flag_set(rider) != 0) {
                         FastVecSub(off, rider->position, self->position);
                         clamped = 0;
                         vec_transform_by_object_or_given(self, off, off, mtx);

@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -23,7 +24,7 @@ typedef struct {
 } SpeedRange;
 
 extern int g_last_explode_frame __attribute__((sda));
-extern int g_frame_l00_counter;
+extern int g_level_frame_count_l00;
 extern int g_explode_piece_counter;
 /* g_explode_piece_counter. KEPT: retail writes it through $gp but reads it by its full address. */
 extern int ref_L00_0032A258_00 __attribute__((sda));
@@ -42,8 +43,8 @@ void part_explode_object_into_pieces(Moby *moby, SpeedRange *speed, float *spin_
     int part_flags, part_count, i;
     Moby *piece;
 
-    if (g_last_explode_frame != g_frame_l00_counter) {
-        g_last_explode_frame = g_frame_l00_counter;
+    if (g_last_explode_frame != g_level_frame_count_l00) {
+        g_last_explode_frame = g_level_frame_count_l00;
         g_explode_piece_counter = 0;
     }
     ref_L00_0032A258_00 = g_explode_piece_counter + 1;

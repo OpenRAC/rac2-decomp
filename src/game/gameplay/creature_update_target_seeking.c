@@ -21,9 +21,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/target_seeking_creature.h"
 
-extern int g_turret_target_moby;
-extern int g_ground_check_inhibit, g_hero_effect_inhibit;
+extern Moby *g_turret_target_moby;
+extern int g_spherical_world, g_hollow_world;
 extern CollisionHit g_collision_hit;
 extern void *FindBestTargetByReach(void *, float, float, float, float);
 extern void MobySpringTurn(void *, float, void *, float, float, float);
@@ -32,7 +33,7 @@ extern void MobySpringTurn(void *, float, void *, float, float, float);
 void creature_update_target_seeking(Moby *object)
 {
     float end[4], offset[4], scratch[4], front[4], back[4], matrix[4];
-    char *state = object->pvars;
+    TargetSeekingCreatureVars *state = object->pvars;
     Moby *target;
     char *position;
     float angle, choice;
@@ -45,7 +46,7 @@ void creature_update_target_seeking(Moby *object)
         qcopy(object->rot,offset);
     }
     if (moby_get_hit(object,0x4010000,0)) moby_explode_and_hurt_nearby(object);
-    (*(int *)((u8 *)state + 0x78))++;
+    (state->frames)++;
     angle=fast_arc_tan(object->position[0]-g_hero.motion.pos[0],object->position[1]-g_hero.motion.pos[1]);
     part_queue_ground_shadow(object,0.5f);
     switch (object->state) {
@@ -58,49 +59,49 @@ void creature_update_target_seeking(Moby *object)
             if (choice>=0.0f && choice<25.0f) anim_start_blended(object,0,0,10);
             if (choice>=25.0f && choice<50.0f) anim_start_blended(object,4,0,10);
             if (choice>=50.0f && choice<75.0f) anim_start_blended(object,1,0,10);
-            if (choice>=75.0f && choice<100.0f && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
+            if (choice>=75.0f && choice<100.0f && !g_hollow_world && !g_spherical_world) {
                 vec_copy(scratch, object->position);
-                *(char **)((u8 *)state + 0x7C)=FindBestTargetByReach(scratch,1.5707965f,999.0f,-1.0f,-1.0f);
-                if (*(char **)((u8 *)state + 0x7C)) {
+                *(char **)((u8 *)&state->target)=FindBestTargetByReach(scratch,1.5707965f,999.0f,-1.0f,-1.0f);
+                if (*(char **)((u8 *)&state->target)) {
                     moby_set_state(object,8,-1);
                     anim_start_blended(object,5,0,1);
                     object->anim_speed=1.7f;
                 }
             }
         }
-        if (vec_distance_xy(object->position,g_hero.motion.pos)<2.0f && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
+        if (vec_distance_xy(object->position,g_hero.motion.pos)<2.0f && !g_hollow_world && !g_spherical_world) {
             moby_set_state(object,2,-1);
             anim_start_blended(object,5,0,1);
             object->anim_speed=1.7f;
         }
-        if (fast_dec_word_timer(state+0x70)) {
-            if (g_hero_effect_inhibit) return;
-            if (!g_ground_check_inhibit) {
+        if (fast_dec_word_timer(&state->pick_timer)) {
+            if (g_hollow_world) return;
+            if (!g_spherical_world) {
                 if (math_random_int_below(2)) {
                     moby_set_state(object,5,-1);
-                    *(int *)((u8 *)state + 0x70)=math_random_int_range(400,600);
+                    state->pick_timer=math_random_int_range(400,600);
                     anim_start_blended(object,2,0,10);
                 } else {
                     moby_set_state(object,6,-1);
-                    *(int *)((u8 *)state + 0x70)=math_random_int_range(180,360);
+                    state->pick_timer=math_random_int_range(180,360);
                     anim_start_blended(object,3,0,10);
                 }
             }
         }
         break;
     case 8:
-        target=*(char **)((u8 *)state + 0x7C);
+        target=*(char **)((u8 *)&state->target);
         choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
-        MobySpringTurn(object, choice, state+0x58, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(60)));
+        MobySpringTurn(object, choice, &state->turn_speed, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(60)));
         vec_scale_to_length(offset,object->rot_rows,1.0f/24.0f);
         FastVecAdd(end,object->position,offset);
         if (!moby_move_over_ground(object,object->position,end,0.5f,0.6f,0.25f,DEG(30),0)) moby_explode_and_hurt_nearby(object);
         break;
     case 6:
         if (object->anim_flags&2) anim_start_blended(object,3,0,10);
-        if (fast_dec_word_timer(state+0x70)) {
+        if (fast_dec_word_timer(&state->pick_timer)) {
             moby_set_state(object,1,-1);
-            *(int *)((u8 *)state + 0x70)=math_random_int_range(120,600);
+            state->pick_timer=math_random_int_range(120,600);
             anim_start_blended(object,math_random_int_below(2),0,10);
         }
         break;
@@ -110,32 +111,32 @@ void creature_update_target_seeking(Moby *object)
             moby_set_state(object,2,-1);
             anim_start_blended(object,5,0,1);
         }
-        if (fast_dec_word_timer(state+0x70)) {
+        if (fast_dec_word_timer(&state->pick_timer)) {
             moby_set_state(object,1,-1);
-            *(int *)((u8 *)state + 0x70)=math_random_int_range(400,600);
+            state->pick_timer=math_random_int_range(400,600);
         }
-        MobySpringTurn(object, FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*DEG(1)), state+0x58, DEG_PER_SEC_SQ(30), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+        MobySpringTurn(object, FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*DEG(1)), &state->turn_speed, DEG_PER_SEC_SQ(30), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
         vec_scale_to_length(offset,object->rot_rows,1.0f/240.0f);
         FastVecAdd(end,object->position,offset);
         if (!moby_move_over_ground(object,object->position,end,0.1f,0.5f,0.25f,DEG(30),0)) {
-            MobySpringTurn(object, FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*DEG(1)), state+0x58, DEG_PER_SEC_SQ(10), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+            MobySpringTurn(object, FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*DEG(1)), &state->turn_speed, DEG_PER_SEC_SQ(10), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
         }
         break;
     case 2:
         position=((char *)object->position);
         vec_copy(scratch, object->position);
-        *(char **)((u8 *)state + 0x7C)=FindBestTargetByReach(scratch,1.5707965f,999.0f,-1.0f,-1.0f);
-        target=*(char **)((u8 *)state + 0x7C);
+        *(char **)((u8 *)&state->target)=FindBestTargetByReach(scratch,1.5707965f,999.0f,-1.0f,-1.0f);
+        target=*(char **)((u8 *)&state->target);
         if (target) {
             choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
-            MobySpringTurn(object, choice, state+0x58, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(60)));
+            MobySpringTurn(object, choice, &state->turn_speed, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(60)));
             vec_scale_to_length(offset,object->rot_rows,1.0f/24.0f);
             FastVecAdd(end,position,offset);
         }
         if (!moby_move_over_ground(object,position,end,0.5f,0.6f,0.25f,DEG(30),0)) {
             moby_explode_and_hurt_nearby(object);
         } else if (FastDiffRots(angle,object->rot[2])>DEG(30)) {
-            MobySpringTurn(object, angle, state+0x58, DEG_PER_SEC_SQ(80), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
+            MobySpringTurn(object, angle, &state->turn_speed, DEG_PER_SEC_SQ(80), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
         }
         break;
     case 4:
@@ -148,11 +149,11 @@ void creature_update_target_seeking(Moby *object)
             if (g_collision_hit.moby!=(int)g_hero.moby) qcopy(object->position,g_collision_hit.point.f);
         }
         hit=GetCollHitMaterial();
-        if (hit>0 && hit!=10 && !g_hero_effect_inhibit) {moby_explode_and_hurt_nearby(object);return;}
+        if (hit>0 && hit!=10 && !g_hollow_world) {moby_explode_and_hurt_nearby(object);return;}
         moby_set_state(object,1,-1);
         break;
     }
-    if (!g_hero_effect_inhibit && !g_ground_check_inhibit) {
+    if (!g_hollow_world && !g_spherical_world) {
         qcopy(scratch,object->position);
         scratch[2]+=0.5f;
         object->position[2]=coll_probe_ground_height_below(scratch,0,0.5f);

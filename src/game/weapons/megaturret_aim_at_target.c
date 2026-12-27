@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -13,14 +14,14 @@ void megaturret_aim_at_target(Moby *object)
 {
     float vec[28];
     MegaturretVars *vars = object->pvars;
-    char *target_info = moby_get_target_info((void *)vars->target);
+    TargetInfo *target_info = moby_get_target_info(vars->target);
     Moby *target;
 
     moby_get_facing_direction(object->position, &vec[4]);
-    target = (void *)vars->target;
+    target = vars->target;
     qcopy(vec, target->position);
-    if (target_info != 0) {
-        FastVecScale((char *)&vec[12], target->rot_rows[2], *(float *)(target_info + 0x10));
+    if ((char *)target_info != 0) {
+        FastVecScale((char *)&vec[12], target->rot_rows[2], target_info->aim_height);
         FastVecAdd(vec, vec, &vec[12]);
     }
     if ((void *)vars->target == 0

@@ -1,3 +1,4 @@
+#include "names.h"
 /* chickenbot_state_machine_update_pal, the PAL copy of chickenbot_state_machine_update: the same C at 50 Hz, with the speeds and
  * turn rates scaled by 6/5 or 36/25, the random timers by 5/6 and the frame counts rescaled. */
 #include "common.h"
@@ -13,7 +14,7 @@
 #include "game/math.h"
 
 
-extern int g_frame_l02_counter;
+extern int g_level_frame_count_l02;
 
 /* The distance bound is read absolutely in state 3 and through GP in state 4.
  * Both symbols resolve to the same word in each of the three programs. */
@@ -251,7 +252,7 @@ void chickenbot_state_machine_update_pal(Moby *o)
         if (flag_set_first_pending(o)) {
             if (o->next_seq != 10)
                 anim_start_blended_pal(o, 10, 0, 5);
-            p->move.last_frame = g_frame_l02_counter;
+            p->move.last_frame = g_level_frame_count_l02;
         }
         vec_scale_to_length(&temp, p->move.velocity, 1);
         moby_run_entry_hook_by_mode_pal(o, &temp, 0);

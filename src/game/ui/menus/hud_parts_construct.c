@@ -41,11 +41,8 @@ extern void F0a76d85b_FUN_00283360(char *p);
 
 extern void F0a76d85b_FUN_00279D18(void);
 
-extern void UpdateItemStatusHud(void *);
-extern void resident_update_bolt_counter(void);
-
 /* lot15 -- first CALL-BEARING body: the call family is now open. */
-extern void RotateThreadReadyQueue(s32);
+extern int RotateThreadReadyQueue(s32);
 
 /* lot15 -- two twins of the first call-bearing body (same form, 32 bytes).
    The matched wrappers use a `nop` delay slot and return 1; the slot alone does not establish the callee parameter list. */
@@ -57,7 +54,7 @@ extern s32 snd_ResetMovieSound(void);
 
 extern s32 snd_UpdateMovieADPCM(s32, s32);
 
-extern volatile unsigned int g_mpeg_field_flag __attribute__((sda));
+extern volatile unsigned int g_mpeg_field_wait_flag_l00 __attribute__((sda));
 
 typedef struct { int pos; int used; int size; } Ring;
 
@@ -380,12 +377,6 @@ void hud_reset_render_state(void *owner)
 /* The two "slot" sub-objects of a level object: each holds an index into the
    entry table, and the entry gives the packet the slot writes to. */
 
-typedef struct {
-    u8 pad00[8];
-    u8 f08;
-    u8 pad09[0x3f];
-    u32 *f48[8];
-} EntryTable;
 
 typedef struct {
     u8 pad00[0x10];
@@ -405,17 +396,17 @@ void menu_attach_slot_packets(char *menu)
     stub_empty_16(slots_address, 0);
     MobyAnimAdvance(slots_address);
     if (slots->seq != 0xFF) {
-        EntryTable *table = slots->pclass;
-        Entry *entry = table->f48[slots->seq];
+        MobyClass *table = slots->pclass;
+        Entry *entry = table->seqs[slots->seq];
         u32 *target = (u32 *)((char *)&entry->f1c[entry->f10] + entry->f13 * 4);
-        evaluate_moby_anim_pose(target, entry->f1c[slots->frame], (long long)menu, table->f08);
+        evaluate_moby_anim_pose(target, entry->f1c[slots->frame], (long long)menu, table->joint_count);
         slots->cur_frame_data = menu;
     }
     if (slots->next_seq != 0xFF) {
-        EntryTable *table = slots->pclass;
-        Entry *entry = table->f48[slots->next_seq];
+        MobyClass *table = slots->pclass;
+        Entry *entry = table->seqs[slots->next_seq];
         u32 *target = (u32 *)((char *)&entry->f1c[entry->f10] + entry->f13 * 4);
-        evaluate_moby_anim_pose(target, entry->f1c[slots->next_frame], (long long)(menu + 0x600), table->f08);
+        evaluate_moby_anim_pose(target, entry->f1c[slots->next_frame], (long long)(menu + 0x600), table->joint_count);
         slots->next_frame_data = menu + 0x600;
     }
     refresh_moby_spatial_bounds(slots_address);
@@ -424,20 +415,20 @@ void menu_attach_slot_packets(char *menu)
 extern volatile int g_screen_offset_x __attribute__((sda));
 extern volatile int g_screen_offset_y __attribute__((sda));
 extern char g_shadowed_sprite_packet[];
-extern char *g_render_list_tail[] __attribute__((sda));
+extern char *g_dma_packet_cursor_l00[] __attribute__((sda));
 /* Draws a menu sprite twice, first shifted for a shadow, then in place. */
 void gfx_draw_shadowed_sprite(void *unused, char *sprite)
 {
     char *packet = g_shadowed_sprite_packet;
     *(int *)(packet + 0x20) = g_screen_offset_x + *(short *)(sprite + 0xB4);
     *(int *)(packet + 0x24) = g_screen_offset_y + *(short *)(sprite + 0xB6);
-    FastMemCopy(g_render_list_tail[0], packet, 48);
-    g_render_list_tail[0] += 48;
+    FastMemCopy(g_dma_packet_cursor_l00[0], packet, 48);
+    g_dma_packet_cursor_l00[0] += 48;
     tex_upload_object_textures(sprite, 1);
     *(int *)(packet + 0x20) = g_screen_offset_x;
     *(int *)(packet + 0x24) = g_screen_offset_y;
-    FastMemCopy(g_render_list_tail[0], packet, 48);
-    g_render_list_tail[0] += 48;
+    FastMemCopy(g_dma_packet_cursor_l00[0], packet, 48);
+    g_dma_packet_cursor_l00[0] += 48;
 }
 
 /* Starts the movie sound transfer. */
@@ -469,14 +460,12 @@ void proceedAudio(void) {
     mpeg_update_audio_if_active((int *)(g_movie_player_state[0] + 0xD9100));
 }
 
-
 /* Resets the movie sound transfer and reports success. */
 /* rac1-decomp src/game/movie/videodec.c: videoDecSetStream() */
 int mpeg_reset_audio_dma(VideoDec *dec, int type, int number, int (*callback)(void *, void *, void *), void *arg) {
     snd_close_movie_sound(dec, type, number, (int)callback, (int)arg);
     return 1;
 }
-
 
 /* Starts playing the movie sound. */
 /* rac1-decomp src/game/movie/audiodec.c: audioDecStart() */
@@ -499,7 +488,6 @@ void mpeg_stop_audio_playback(volatile AudioDec *audio) {
     audio->sent_bytes = 0;
     audio->unk_58 = 0;
 }
-
 
 /* Returns the two regions (address and length) where new movie sound data can be written: the
    rest of the header while it is incomplete, then the free space of the ring buffer. */
@@ -645,7 +633,7 @@ void mpeg_send_audio_blocks(void *decoder_ptr) {
                 p[1] = 6;
                 p[0x11] = 2;
             }
-            mpeg_send_audio_block_to_spu((u8 *)decoder, g_movie_audio_buffer, 0x400, (i << 12) + decoder[24]);
+            mpeg_send_audio_block_to_spu(decoder, g_movie_audio_buffer, 0x400, (i << 12) + decoder[24]);
         }
         free_bytes = remaining;
         decoder[15] -= decoder[6] * 1024;
@@ -669,7 +657,7 @@ void mpeg_wait_for_field_start(int value)
 
 /* A19-sda-scalar-store-16 freshly exact-verified under family reservation */
 /* Clears a movie flag. */
-void mpeg_clear_flag(void) { g_mpeg_field_flag = 0; }
+void mpeg_clear_flag(void) { g_mpeg_field_wait_flag_l00 = 0; }
 
 /* Copies a chunk of movie sound data into the sound buffer. */
 int mpeg_copy_packet_to_audio_buffer(void *unused, int *packet, char *read_buffer)
@@ -690,12 +678,11 @@ int mpeg_copy_packet_to_audio_buffer(void *unused, int *packet, char *read_buffe
     if (length < first_size)
         first_size = length;
     second_size = length - first_size;
-    mpeg_get_audio_write_pointers((s32 *)(g_movie_player_state[0] + 0xD9100), (s32 *)&first_address, &first_count, (s32 *)&second_address, &second_count);
+    mpeg_get_audio_write_pointers((s32 *)(g_movie_player_state[0] + 0xD9100), &first_address, &first_count, &second_address, &second_count);
     copied = mpeg_copy_split_buffer(first_address, first_count, second_address, second_count, source, first_size, read_buffer, second_size);
     audioDecEndPut((s32 *)(g_movie_player_state[0] + 0xD9100), copied);
     return copied > 0;
 }
-
 
 /* Sets up an empty read buffer. */
 /* rac1-decomp src/game/movie/readbuf.c: readBufCreate() */

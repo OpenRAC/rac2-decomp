@@ -4,46 +4,42 @@
 extern void *memset(void *, int, int);
 #include <stdarg.h>
 
-extern int r1_func_0011B2F8();
+extern int sceSifBindRpc();
 
-extern int r1_func_0011B4C8();
+extern int sceSifCallRpc();
 
 extern void *memcpy(void *, const void *, unsigned int);
 
-extern int r1_D_0012FDB0;
+extern int g_iop_loadfile_state;
 
-extern char r1_D_00158500[];
+extern char lf_rpc_client[];
 
-extern char r1_D_00158300[];
+extern char lf_rpc_buffer[];
 
-extern char r1_D_00158528[];
+extern char g_iop_loadfile_state_2[];
 
-extern int r1_func_001151B4();
+extern int memcmp();
 
-extern char r1_D_0012FCEC[];
+extern char g_iop_loadfile_reference[];
 
-extern char r1_D_001580A8[];
-
-extern int r1_D_0012FDA8;
-
-extern int r1_func_0011CDE0();
+extern int iop_loadfile_buffers_equal();
 
 struct SifLoadCmd {
     int module_addr;
     int arg_len;
 };
 
-#define SIFCMD ((struct SifLoadCmd *) r1_D_00158300)
+#define SIFCMD ((struct SifLoadCmd *) lf_rpc_buffer)
 
 extern int sceSifLoadModuleBuffer(int arg0, int arg1, int arg2, void *arg3);
 
 /* rac1-decomp src/core/0011CCE0.c: func_0011CCE0 */
-/* _lf_bind (libkernl.a eeloadfile.o): unless already bound (r1_D_0012FDB0
- * >= 0), bind the IOP loadfile RPC server (r1_func_0011B2F8, 0x80000006),
+/* _lf_bind (libkernl.a eeloadfile.o): unless already bound (g_iop_loadfile_state
+ * >= 0), bind the IOP loadfile RPC server (sceSifBindRpc, 0x80000006),
  * busy-waiting 0x100000 counts between tries until its server pointer
  * (+0x24) is set; a failed bind returns -1. Then mark it bound, call
- * function 0xFF (r1_func_0011B4C8) for the 4-byte reply at r1_D_00158300
- * (-0x10001 if the call fails) and copy it to r1_D_00158528.
+ * function 0xFF (sceSifCallRpc) for the 4-byte reply at lf_rpc_buffer
+ * (-0x10001 if the call fails) and copy it to g_iop_loadfile_state_2.
  *
  * The success path has its own `return 0`: its $v0 = 0 is scheduled
  * ahead of the inlined memcpy, which moves the copy's registers up by
@@ -52,18 +48,18 @@ extern int sceSifLoadModuleBuffer(int arg0, int arg1, int arg2, void *arg3);
 int iop_loadfile_bind_server(void) {
     int i;
 
-    if (r1_D_0012FDB0 < 0) {
+    if (g_iop_loadfile_state < 0) {
         for (;;) {
-            char *slot = r1_D_00158500;
+            char *slot = lf_rpc_client;
 
-            if (r1_func_0011B2F8(slot, 0x80000006, 0) < 0)
+            if (sceSifBindRpc(slot, 0x80000006, 0) < 0)
                 return -1;
 
             if (*(int *)(slot + 0x24) != 0) {
-                r1_D_0012FDB0 = 0;
-                if (r1_func_0011B4C8(slot, 0xFF, 0, 0, 0, r1_D_00158300, 4, 0, 0) < 0)
+                g_iop_loadfile_state = 0;
+                if (sceSifCallRpc(slot, 0xFF, 0, 0, 0, lf_rpc_buffer, 4, 0, 0) < 0)
                     return 0xFFFEFFFF;
-                memcpy(r1_D_00158528, r1_D_00158300, 4);
+                memcpy(g_iop_loadfile_state_2, lf_rpc_buffer, 4);
                 return 0;
             }
 
@@ -91,7 +87,6 @@ int iop_loadfile_buffers_equal(void) {
     return result;
 }
 
-
 extern int g_iop_loadfile_state;
 extern char g_iop_loadfile_state_2[];
 
@@ -114,22 +109,22 @@ int sceSifLoadModuleBuffer(int module_addr, int arg_len, int args, void *out_arg
     if (iop_loadfile_bind_server() < 0) {
         return error_code;
     }
-    if (r1_func_0011CDE0() != 0) {
+    if (iop_loadfile_buffers_equal() != 0) {
         return 0xFFFEFFFC;
     }
     SIFCMD->module_addr = module_addr;
     if (args != 0) {
         if (arg_len >= 0xFD) {
-            memcpy(r1_D_00158300 + 0x104, (void *) args, 0xFC);
+            memcpy(lf_rpc_buffer + 0x104, (void *) args, 0xFC);
             SIFCMD->arg_len = 0xFC;
         } else {
-            memcpy(r1_D_00158300 + 0x104, (void *) args, arg_len);
+            memcpy(lf_rpc_buffer + 0x104, (void *) args, arg_len);
             SIFCMD->arg_len = arg_len;
         }
     } else {
         SIFCMD->arg_len = 0;
     }
-    if (r1_func_0011B4C8(r1_D_00158500, 6, 0, r1_D_00158300, 0x200, r1_D_00158300, 8, 0, 0) < 0) {
+    if (sceSifCallRpc(lf_rpc_client, 6, 0, lf_rpc_buffer, 0x200, lf_rpc_buffer, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
     module_result = SIFCMD->module_addr;

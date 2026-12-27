@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/glow_rings.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -11,7 +12,6 @@
    0x1040FF40. */
 extern unsigned char g_pickup_glow_away_point[];
 
-typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
 
 /* Draws four pulsing glow sprites trailing behind the object, each fading in and out (PAL: 50 Hz scale). */
 void glow_ring_draw_pulsing_sprites_2_pal(Moby *actor)
@@ -32,7 +32,7 @@ void glow_ring_draw_pulsing_sprites_2_pal(Moby *actor)
     for (i = 0; i < 4; i++) {
         float v = state->spin[i] + state->spin_speed[i];
         void *color;
-        Sprite *sprite;
+        Particle *sprite;
         state->spin[i] = v;
         if (v >= 255.0f)
             state->spin[i] = v - 255.0f;
@@ -44,7 +44,7 @@ void glow_ring_draw_pulsing_sprites_2_pal(Moby *actor)
         color = FastTweenColor(0x5040FF40, 0x1040FF40, v);
         sprite = part_spawn_fading(sprite_pos, color, FloatToInt(state->spin[i]) & 0xFF, 0x35, 1, 2, 0, state->size[i]);
         if (sprite)
-            sprite->fade = FloatToInt(1.0f) + 0x60;
+            sprite->draw_range = FloatToInt(1.0f) + 0x60;
         FastVecAdd(sprite_pos, sprite_pos, step);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -17,8 +18,8 @@ typedef struct { Vec4 row[3], position; } DrawFrame;
 extern float g_ground_quad_offset_scale __attribute__((sda));
 extern float g_ground_quad_vertex_scale __attribute__((sda));
 extern int g_ground_quad_texture __attribute__((sda));
-extern Vec4 g_ground_quad_vertices[4];
-extern char g_camera_l05_position[];
+extern Vec4 g_billboard_corners_l05[4];
+extern CameraSystem g_camera_l05;
 
 /* Draws a flat tiled textured quad facing the camera at the object's position. */
 void gfx_draw_tiled_ground_quad(Moby *object)
@@ -55,13 +56,13 @@ void gfx_draw_tiled_ground_quad(Moby *object)
     packet.extra.f[2] = 1.0f;
     packet.extra.f[3] = 1.0f;
     qcopy(&frame.position, &position);
-    FastVecSub(frame.row, g_camera_l05_position, &frame.position);
+    FastVecSub(frame.row, g_camera_l05.pos, &frame.position);
     vec_scale_to_length(frame.row, frame.row, 1.0f);
     FastVecCross(&frame.row[1], frame.row, &packet.extra);
     vec_scale_to_length(&frame.row[1], &frame.row[1], 1.0f);
     FastVecCross(&frame.row[2], &frame.row[1], frame.row);
     for (i = 0; i < 4; i++) {
-        FastVecScale(&packet.vertex[i], &g_ground_quad_vertices[i], g_ground_quad_vertex_scale);
+        FastVecScale(&packet.vertex[i], &g_billboard_corners_l05[i], g_ground_quad_vertex_scale);
         transform_vector(&packet.vertex[i], &packet.vertex[i], &frame);
     }
     draw_world_quad(&packet, 0, 0);

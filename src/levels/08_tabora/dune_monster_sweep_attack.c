@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,7 +11,7 @@
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern s32 TransitionTaboraSlot(void *, void *, void *);
-extern char *g_hero_moby_target;
+extern CollisionHit g_collision_hit_l08;
 extern volatile float g_ground_probe_height_offset[] __attribute__((sda));
 
 /* Aims the Desert Dune Monster's sweeping attack at its target and hurts whatever it hits on the way. */
@@ -68,8 +69,8 @@ void dune_monster_sweep_attack(Moby *actor) {
             end[2] = start[2] = coll_probe_ground_height_below(vars->goal, 0, 0.5f) + g_ground_probe_height_offset[0];
         else
             end[2] = start[2] = coll_probe_ground_height_below(g_hero.ship_moby->position, 0, 0.5f) + g_ground_probe_height_offset[0];
-        if (g_hero.ship_moby && g_hero_moby_target == g_hero.ship_moby)
-            end[2] = start[2] = ((Moby *)g_hero_moby_target)->position[2] + g_ground_probe_height_offset[0];
+        if (g_hero.ship_moby && (char *)g_collision_hit_l08.moby == g_hero.ship_moby)
+            end[2] = start[2] = ((Moby *)(char *)g_collision_hit_l08.moby)->position[2] + g_ground_probe_height_offset[0];
         if (!CollLine(start, end, 0, actor, hit)) {
             start[2] -= 0.5f;
             end[2] -= 0.5f;

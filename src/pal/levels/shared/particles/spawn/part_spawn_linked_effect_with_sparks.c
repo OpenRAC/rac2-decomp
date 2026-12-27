@@ -1,3 +1,4 @@
+#include "names.h"
 /* part_spawn_linked_effect_with_sparks_pal, the PAL copy of part_spawn_linked_effect_with_sparks: the same C with the 30-frame lifetime
    becomes 25; the callees are PAL's part_spawn_sparks_along_segment_pal and SpawnProjectile_pal. */
 #include "common.h"
@@ -30,7 +31,7 @@ void part_spawn_linked_effect_with_sparks_pal(Moby *obj, char *pos, void *direct
     Moby *spawned;
 
     qcopy(dir, direction);
-    entry = (WeaponRow *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
+    entry = (WeaponRow *)&g_weapon_table_l00[g_hoverbomb_weapon_index[0]].is_weapon;
     scale = entry->damage;
     ref_L00_003FEAC8_00(obj, pos, direction);
     length = ref_L00_003FEAC8_01(dir);

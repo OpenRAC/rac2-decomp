@@ -8,7 +8,7 @@
 #include "game/math.h"
 
 extern char g_str_swamp_monster_hold_debug[];
-extern int g_oozla_intro_stage[] __attribute__((sda));
+extern int g_level_frame_count_l01[] __attribute__((sda));
 extern void STUB_printf(const char *, ...);
 
 /* Holds the player in the monster's grip, pulling him to the monster's hand and stopping him moving. */
@@ -27,7 +27,7 @@ void swamp_monster_hold_hero(Moby *moby)
         moby->collision = 0;
         SetHeroMoveState(0x6F, 1);
         set_hero_animation(HERO_ANIM_FALL_LOW, 0, 10.0f);
-        STUB_printf(g_str_swamp_monster_hold_debug, g_oozla_intro_stage[0]);
+        STUB_printf(g_str_swamp_monster_hold_debug, g_level_frame_count_l01[0]);
         g_hero.hide_hero = saved_flag;
     }
     g_hero.collision_off_frames = 2;

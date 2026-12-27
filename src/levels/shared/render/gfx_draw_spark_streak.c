@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -13,7 +14,7 @@ typedef struct GfxDraw3Vars {
 } GfxDraw3Vars;
 
 extern void ref_L02_004230B0_00(void *);
-extern Vec4 g_camera_l02_position;
+extern CameraSystem g_camera_l02;
 extern unsigned int g_spark_streak_inner_color __attribute__((sda));
 extern unsigned int g_spark_streak_outer_color __attribute__((sda));
 
@@ -34,7 +35,7 @@ void gfx_draw_spark_streak(Moby *object, Vec4 *start)
     vec_scale_to_length(&end, &end, math_random_float_range(0.25f, 0.65f));
     FastVecAdd(&end, start, &end);
     first.tex0 = GetEffectTextureDescriptor(23);
-    first.tex1 = 0xFF9000000260UL;
+    first.tex1 = GS_TEX1_SMOOTH;
     first.clamp = GS_CLAMP_REPEAT;
     test = ((unsigned long)(rand() % 2 + 1) << 2) | 0x8000000040UL;
     first.colors[0] = first.colors[1] = g_spark_streak_inner_color;
@@ -43,8 +44,8 @@ void gfx_draw_spark_streak(Moby *object, Vec4 *start)
     second.tex0 = GetEffectTextureDescriptor(23);
     nearSize.q = 0;
     farSize.q = 0;
-    second.tex1 = 0xFF9000000260UL;
-    second.alpha = 0x8000000048UL;
+    second.tex1 = GS_TEX1_SMOOTH;
+    second.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     second.clamp = GS_CLAMP_REPEAT;
     second.colors[0] = second.colors[1] = g_spark_streak_outer_color;
     second.colors[2] = second.colors[3] = g_spark_streak_outer_color & 0xFFFFFF;
@@ -69,7 +70,7 @@ void gfx_draw_spark_streak(Moby *object, Vec4 *start)
         second.uv[2][0] = 1; second.uv[2][1] = 1; second.uv[3][0] = 1; second.uv[3][1] = 0;
     }
     FastVecSub(basis, &end, start); vec_scale_to_length(basis, basis, 1);
-    FastVecSub(&basis[1], &g_camera_l02_position, start); FastVecCross(&basis[2], &basis[1], basis);
+    FastVecSub(&basis[1], g_camera_l02.pos, start); FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);
     basis[3].q = (VecQuad)start->q;
     *(VecQuad *)first.corners[0] = (VecQuad)nearSize.q; *(VecQuad *)second.corners[0] = (VecQuad)farSize.q;

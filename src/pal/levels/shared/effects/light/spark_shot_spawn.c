@@ -1,6 +1,7 @@
 /* spark_shot_spawn_pal, the PAL copy of spark_shot_spawn: the same C with the 90-frame timer
    becomes 75. */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -17,7 +18,7 @@ extern f32 g_spark_shot_speed_scale __attribute__((sda));
 
 u8 *spark_shot_spawn_pal(u8 *owner, void *position, f32 *velocity, s32 value)
 {
-    Moby *object = CreateMoby(0xA72);
+    Moby *object = CreateMoby(MOBY_CLASS_SPARK_SHOT);
     SpawnVars *vars;
     if (object != 0) {
         vars = object->pvars;

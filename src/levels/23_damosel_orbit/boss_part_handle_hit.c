@@ -21,7 +21,7 @@
    - the particle emitter is enemy_handle_hit_sparks's, with its constants in the same order (90.0f,
      1/60, pi/180 as locals of the loop body) and `vec[2]` stored twice. */
 
-extern u8 *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 
 extern s32 g_charged_l23_blast_timer __attribute__((sda));
 
@@ -38,7 +38,7 @@ extern s32 mothership_is_held(void);
 extern void boss_start_fight_once(void);
 
 
-extern u8 *cam_moby_create(u8 *, s32, s32, s32, u8 *, u8 *, float *, float, float, s32);
+extern Moby *cam_moby_create(u8 *, s32, s32, s32, u8 *, u8 *, float *, float, float, s32);
 
 extern void moby_fade_out_update(void);
 
@@ -84,15 +84,15 @@ void boss_part_handle_hit(Moby *moby) {
 
                     if ((mask >> i) & 1) {
                         float angle, speed;
-                        u8 *piece;
-                        u8 *base = (u8 *)&g_camera_l23_state;
+                        Moby *piece;
+                        CameraSystem *base = &g_camera_l23_state;
                         float spread = 90.0f;
                         float per_tick = PER_SEC(1);
                         float to_rad = DEG(1);
 
                         moby->parts_left = mask & ~(1 << i);
                         angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,
-                                              *(float *)(base + 0x158));
+                                              base->rot[2]);
                         speed = math_random_float_range(2.0f, 4.0f) * per_tick;
                         vec[0] = FastCos(angle) * speed;
                         vec[1] = FastSin(angle) * speed;
@@ -100,8 +100,8 @@ void boss_part_handle_hit(Moby *moby) {
                         vec[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
                         piece = cam_moby_create(moby, 1, moby->oclass, i, moby->position, moby->rot,
                                           vec, spread, 15.0f, 0xFF);
-                        if (piece != 0)
-                            *(void (**)(void))(piece + 0x64) = moby_fade_out_update;
+                        if ((unsigned char *)piece != 0)
+                            piece->update = moby_fade_out_update;
                     }
                 }
             }

@@ -1,3 +1,5 @@
+#include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -8,7 +10,7 @@ typedef struct {
     /* 0x90 */ f32 impact_position[4];
 } ImpactTrailVars;
 
-extern float g_unit_dir_vec[]; /* which way the ship flies (assumed) */
+extern CameraSystem g_camera_l05;
 extern int g_ship_trail_texture SDATA(D_L05_001B1C24);
 extern int g_ship_trail_blend SDATA(D_L05_001B1C28); /* the colour */
 extern float g_ship_trail_start_size SDATA(D_L05_001B1C2C);
@@ -27,7 +29,7 @@ void part_spawn_impact_trail(Moby *moby)
     float fraction, size, angle, per_step;
     int i;
 
-    FastVecScale(step, g_unit_dir_vec, -g_ship_trail_step_scale);
+    FastVecScale(step, g_camera_l05.matrix[0], -g_ship_trail_step_scale);
     qcopy(position, vars->impact_position);
     per_step = 1.0f / IntToFloat(g_ship_trail_step_count);
     for (i = 0; i < g_ship_trail_step_count; i++) {

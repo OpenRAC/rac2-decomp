@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "pvars/endako_boss.h"
 #include "structs/moby.h"
@@ -10,7 +11,7 @@ extern u8 *cam_alloc_override_slot_pal(s32 a0);
 extern f32 math_approach_target_with_direction_mode(void *a0, void *a1, f32 a3, f32 a4, f32 a5, f32 a6, void *a2);
 extern f32 g_endako_boss_view_angle_x __attribute__((sda));
 extern f32 g_endako_boss_view_angle_y __attribute__((sda));
-extern u8 *g_endako_boss_state_ptr __attribute__((nosda));
+extern CameraSystem g_camera_l03 __attribute__((nosda));
 
 /* Eases the camera view angle toward the angle between the boss and the hero, then sets the
    camera override's tilt from it. */
@@ -34,11 +35,11 @@ void endako_boss_ease_view_angle_pal(Moby *entity) {
     obj = state->camera_override;
     { f32 x = g_endako_boss_view_angle_x; f32 y = g_endako_boss_view_angle_y;
     *(f32 *)obj = x;
-    *(f32 *)(((u8 *)state->camera_override) + 4) = y; }
+    *(f32 *)((state->camera_override) + 4) = y; }
 
     arg_a = entity->position[0] - g_hero.motion.pos[0];
     arg_b = entity->position[1] - g_hero.motion.pos[1];
-    parts = *(u8 **)(g_endako_boss_state_ptr + 0x70);
+    parts = *(u8 **)((u8 *)g_camera_l03.current + 0x70);
     first = fast_arc_tan(arg_a, arg_b);
     /* The base moves on between the two reads: combine cannot then fold the
      * second read's address, so retail's addiu and based load remain. */

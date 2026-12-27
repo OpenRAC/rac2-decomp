@@ -15,7 +15,7 @@ extern void ipu_write_in_dma_control(unsigned int);
 /* rac1-decomp src/core/0012CC90.c: func_0012CC90 */
 /*
  * Write a CHCR value to IPU DMA channel 3 (fromIPU, 0x1000B000) or 4
- * (toIPU, 0x1000B400): with interrupts off (r1_func_0011D960/r1_func_0011D9A8),
+ * (toIPU, 0x1000B400): with interrupts off (DIntr/EIntr),
  * set D_ENABLEW.CPND (0x1000F590 = D_ENABLER | 0x10000) to hold the DMAC,
  * store the value, release the hold. The final EI is a tail call.
  *
@@ -26,19 +26,19 @@ extern void ipu_write_in_dma_control(unsigned int);
  */
 /* Safely writes the control register of the picture output DMA channel. */
 void ipu_write_out_dma_control(unsigned int chcr) {
-    r1_func_0011D960();
+    DIntr();
     D_ENABLEW = D_ENABLER | 0x10000;
     D3_CHCR = chcr;
     D_ENABLEW = D_ENABLER & 0xFFFEFFFF;
-    r1_func_0011D9A8();
+    EIntr();
 }
 
 /* rac1-decomp src/core/0012CC90.c: func_0012CCF8 */
 /* Safely writes the control register of the picture input DMA channel. */
 void ipu_write_in_dma_control(unsigned int chcr) {
-    r1_func_0011D960();
+    DIntr();
     D_ENABLEW = D_ENABLER | 0x10000;
     D4_CHCR = chcr;
     D_ENABLEW = D_ENABLER & 0xFFFEFFFF;
-    r1_func_0011D9A8();
+    EIntr();
 }

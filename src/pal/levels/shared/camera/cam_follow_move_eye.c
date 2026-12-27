@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -7,7 +8,8 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "vector_math.h"
-extern char g_camera_move_state[], g_hero_l00_position[], g_collision_position[];
+extern CameraSystem g_camera_l00;
+extern CollisionHit g_collision_hit_l00;
 extern int g_current_map_index;
 extern float g_cam_eye_spring_stiffness __attribute__((sda)), g_cam_eye_spring_damping __attribute__((sda));
 extern float g_cam_eye_turn_spring_stiffness __attribute__((sda)), g_cam_eye_turn_spring_damping __attribute__((sda));
@@ -18,7 +20,7 @@ void cam_follow_move_eye_pal(char *camera_moby)
     FollowCameraState *vars=*(char **)((u8 *)camera_moby + 0x70);
     FollowCameraOrbit *rates=&vars->orbit;
     FollowCameraTarget *follow=&vars->target;
-    CameraFollow *view=g_camera_move_state;
+    CameraFollow *view=(char *)g_camera_l00.follow.pos;
     char wanted_vertical[16],wanted_flat[16],current_vertical[16],current_flat[16],side[16],direction[16],height_offset[16],pivot[16],unpushed_position[16],push[16];
     float spring,damping;
     float wanted_length,length,wanted_up,wanted_elevation,elevation,dot2,len,yaw_step,eased_elevation;
@@ -80,7 +82,7 @@ void cam_follow_move_eye_pal(char *camera_moby)
         while(j<3) {
             if(coll_test_point(camera_moby+48,54,0,0.3f)) {
                 pushed=1;
-                qcopy(camera_moby+48,g_collision_position);
+                qcopy(camera_moby+48,(char *)g_collision_hit_l00.pushed.i);
                 j++;
             } else break;
         }
@@ -88,11 +90,11 @@ void cam_follow_move_eye_pal(char *camera_moby)
         i=0;
         do {
             if(!coll_test_point(camera_moby+48,54,0,0.25f)) break;
-            FastVecSub(push,g_hero_l00_position,camera_moby+48);
+            FastVecSub(push,(char *)g_collision_hit_l00.point.i,camera_moby+48);
             vec_scale_to_length(push,push,1.0f);
             if(math_fabs(FastVecDot(camera_moby+32,push))<=0.5f) break;
             pushed=1;
-            qcopy(camera_moby+48,g_collision_position);
+            qcopy(camera_moby+48,(char *)g_collision_hit_l00.pushed.i);
         } while(++i<3);
     }
     if(pushed) {

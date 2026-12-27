@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/collision.h"
@@ -12,12 +13,12 @@
 #include "game/render.h"
 
 
-extern char *g_path_l05_entry_table;
-extern Moby *g_feltzin_target_mobys;
+extern Moby *g_camera_defs_l05;
+extern Moby *g_moby_pool_start_l05;
 extern int g_current_map_index MACRO_ADDR;
-extern CollisionHit g_collision_l05_result;
+extern CollisionHit g_collision_hit_l05;
 extern char g_ship_l05_rumble_waves[];
-extern int g_feltzin_mission_index;
+extern int g_level_frame_count_l05;
 extern float g_ship_hit_value __attribute__((sda));
 extern float g_ship_hit_event_amount __attribute__((sda));
 extern float g_ship_hit_damage __attribute__((sda));
@@ -46,15 +47,15 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
         HitInfo message;
         float rotation[3][4];
     } event;
-    char *record = *(char **)(g_path_l05_entry_table + *(short *)(obj + 0x84) * 32 + 0x1C);
-    Moby *moby = &g_feltzin_target_mobys[*(int *)(record + 0x20)];
+    char *record = *(char **)((u8 *)g_camera_defs_l05 + *(short *)(obj + 0x84) * 32 + 0x1C);
+    Moby *moby = &g_moby_pool_start_l05[*(int *)(record + 0x20)];
     float distance, divisor;
     int count, i;
 
     fast_dec_word_timer(record + 0x58);
     if (g_current_map_index == LEVEL_HRUGIS_CLOUD && coll_test_point(moby->position, 16, moby, 0.5f) &&
-        (char *)g_collision_l05_result.moby &&
-        ((Moby *)g_collision_l05_result.moby)->oclass == 0xF86 /* moby class 3974 */) {
+        (char *)g_collision_hit_l05.moby &&
+        ((Moby *)g_collision_hit_l05.moby)->oclass == MOBY_CLASS_HANGING_OBJECT) {
         hero_apply_damage(1000);
         ship_start_crash_recovery(obj);
         return;
@@ -80,40 +81,40 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
         if (!coll_test_point(pos, 16, moby, g_ship_beam_step_distance) || GetCollHitMaterial() == 6)
             continue;
 
-        if ((char *)g_collision_l05_result.moby && !level_has_pending_inner_flag((char *)g_collision_l05_result.moby)) {
-            if ((char *)g_collision_l05_result.moby) {
-                char *link = ((Moby *)g_collision_l05_result.moby)->pclass;
+        if ((char *)g_collision_hit_l05.moby && !level_has_pending_inner_flag((char *)g_collision_hit_l05.moby)) {
+            if (g_collision_hit_l05.moby) {
+                MobyClass *link = ((Moby *)g_collision_hit_l05.moby)->pclass;
 
-                if (link && *(short *)(link + 0x46) == 11) {
-                    FastVecSub(dir, moby->position, (char *)g_collision_l05_result.moby + 0x10);
+                if (link && link->type == 11) {
+                    FastVecSub(dir, moby->position, (char *)g_collision_hit_l05.moby + 0x10);
                     vec_scale_to_length(dir, dir, 1);
-                    qcopy(hit, (char *)g_collision_l05_result.moby + 0x10);
+                    qcopy(hit, (char *)g_collision_hit_l05.moby + 0x10);
                     direction = dir;
                     goto impact;
                 }
             }
-            if ((char *)g_collision_l05_result.moby && g_current_map_index == LEVEL_HRUGIS_CLOUD &&
-                ((Moby *)g_collision_l05_result.moby)->oclass == 0x1315 /* moby class 4885 */)
+            if ((char *)g_collision_hit_l05.moby && g_current_map_index == LEVEL_HRUGIS_CLOUD &&
+                ((Moby *)g_collision_hit_l05.moby)->oclass == MOBY_CLASS_CLOUD_OBJECT)
                 return;
             {
-                int kind = ((Moby *)g_collision_l05_result.moby)->oclass;
+                int kind = ((Moby *)g_collision_hit_l05.moby)->oclass;
 
-                if (kind == 0x1327 /* moby class 4903 */)
+                if (kind == MOBY_CLASS_CLOUD_OBJECT_2)
                     return;
-                if (kind == 0x1328 /* moby class 4904 */)
+                if (kind == MOBY_CLASS_CLOUD_OBJECT_3)
                     return;
             }
-            FastVecSub(move, g_collision_l05_result.pushed.f, pos);
+            FastVecSub(move, g_collision_hit_l05.pushed.f, pos);
             FastVecAdd(moby->position, moby->position, move);
             FastVecAdd(obj + 0x30, obj + 0x30, move);
-            qcopy(pos, g_collision_l05_result.pushed.f);
+            qcopy(pos, g_collision_hit_l05.pushed.f);
             {
                 float facing;
 
-                if (((Moby *)g_collision_l05_result.moby)->flags & 0x100) {
-                    facing = FastVecDot((char *)g_collision_l05_result.moby + 0xC0, moby->rot_rows[0]);
+                if (((Moby *)g_collision_hit_l05.moby)->flags & 0x100) {
+                    facing = FastVecDot((char *)g_collision_hit_l05.moby + 0xC0, moby->rot_rows[0]);
                 } else {
-                    euler_rotation_basis(event.rotation, (char *)g_collision_l05_result.moby + 0xF0);
+                    euler_rotation_basis(event.rotation, (char *)g_collision_hit_l05.moby + 0xF0);
                     facing = FastVecDot(event.rotation, moby->rot_rows[0]);
                 }
                 if (facing > 0)
@@ -124,38 +125,38 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
                 event.message.damage = g_ship_hit_event_amount;
                 event.message.has_push = 1;
                 event.message.source = moby;
-                FastVecSub(&event.message, (char *)g_collision_l05_result.moby + 0x10, moby->position);
+                FastVecSub(&event.message, (char *)g_collision_hit_l05.moby + 0x10, moby->position);
                 vec_scale_to_length(&event.message, &event.message, 1);
                 event.message.push.f[3] = HIT_PUSH_MARK;
                 event.message.kind = 1;
                 event.message.strength = 1;
                 event.message.source_class = (unsigned short)moby->oclass;
-                QueueMobyImpact((char *)g_collision_l05_result.moby, &event.message);
+                QueueMobyImpact(g_collision_hit_l05.moby, &event.message);
                 hero_apply_damage(g_ship_hit_damage);
                 *(int *)(record + 0x58) = g_ship_record_word;
             }
             actuator_play_waves(g_ship_l05_rumble_waves);
-            qcopy(((char *)moby->pvars) + 0x90, g_collision_l05_result.point.f);
+            qcopy((moby->pvars) + 0x90, g_collision_hit_l05.point.f);
             gfx_add_draw_callback_third(part_spawn_impact_trail, moby);
             continue;
         }
-        FastVecScale(dir, g_collision_l05_result.normal.f, 0.0009765625f);
+        FastVecScale(dir, g_collision_hit_l05.normal.f, 0.0009765625f);
         vec_scale_to_length(dir, dir, 1);
-        qcopy(hit, g_collision_l05_result.point.f);
+        qcopy(hit, g_collision_hit_l05.point.f);
         direction = dir;
 impact:
         if (math_fabs(FastVecDot(direction, moby->rot_rows[0])) > 0.75f) {
             ship_start_crash_recovery(obj);
             continue;
         }
-        FastVecScale(g_collision_l05_result.pushed.f, direction, g_ship_beam_step_distance);
-        FastVecAdd(g_collision_l05_result.pushed.f, g_collision_l05_result.point.f, g_collision_l05_result.pushed.f);
-        FastVecSub(move, g_collision_l05_result.pushed.f, pos);
+        FastVecScale(g_collision_hit_l05.pushed.f, direction, g_ship_beam_step_distance);
+        FastVecAdd(g_collision_hit_l05.pushed.f, g_collision_hit_l05.point.f, g_collision_hit_l05.pushed.f);
+        FastVecSub(move, g_collision_hit_l05.pushed.f, pos);
         FastVecAdd(moby->position, moby->position, move);
         FastVecAdd(obj + 0x30, obj + 0x30, move);
-        qcopy(pos, g_collision_l05_result.pushed.f);
+        qcopy(pos, g_collision_hit_l05.pushed.f);
         actuator_play_waves(g_ship_l05_rumble_waves);
-        if (!(g_feltzin_mission_index & 3)) {
+        if (!(g_level_frame_count_l05 & 3)) {
             float value = g_ship_hit_value;
 
             if (hero_is_state_flag_set())
@@ -166,7 +167,7 @@ impact:
             char *state = moby->pvars;
 
             FastVecScale(move, direction, g_ship_beam_step_distance * 0.8f);
-            FastVecAdd(state + 0x90, move, g_collision_l05_result.point.f);
+            FastVecAdd(state + 0x90, move, g_collision_hit_l05.point.f);
         }
         gfx_add_draw_callback_third(part_spawn_impact_trail, moby);
         if (fast_vec_dist(target, moby->position) < 0.1f)

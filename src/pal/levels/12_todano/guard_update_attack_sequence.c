@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 
+#include "moby_classes.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 extern s32 g_guard_attack_sequence_value __attribute__((sda));
@@ -59,7 +60,7 @@ void guard_update_attack_sequence_pal(Moby *self)
         }
     } else if(vars->keeps_moving && self->behavior==TROOPER_FIGHTS) {
         Moby *helper=vars->torso;
-        if(helper && helper->oclass==0x114B /* moby class 4427 */ && helper->state!=MOBY_FREE && helper->state!=MOBY_DELETED) {
+        if(helper && helper->oclass==MOBY_CLASS_TROOPER_TORSO && helper->state!=MOBY_FREE && helper->state!=MOBY_DELETED) {
             vars->checks_other_arm=0;
             vars->shoots_up=1;
             if(helper->seq==10) guard_aim_hand_helper_at_target_pal(self);

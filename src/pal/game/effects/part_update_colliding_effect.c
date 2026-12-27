@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -35,7 +36,7 @@ typedef struct Particle_BB100 {
     ParticleMotion_BB100 motion;
 } Particle_BB100;
 extern void vec_add_along_axis(void *, void *, void *, float);
-extern float g_coll_hit_normal[];
+extern CollisionHit g_collision_hit;
 static __inline__ int frac_byte(float value, float scale)
 {
     float scaled = value * scale;
@@ -64,10 +65,10 @@ void part_update_colliding_effect_pal(Particle_BB100 *p)
     cfg = q->config;
     if ((cfg->flags&1) && CollLine(p->position,next,4,p,0)) {
         velocity[0]=q->velocity[0]; velocity[1]=q->velocity[1]; velocity[2]=q->velocity[2];
-        vec_add_along_axis(temp,velocity,g_coll_hit_normal,cfg->bounce);
+        vec_add_along_axis(temp,velocity,g_collision_hit.normal.f,cfg->bounce);
         q->velocity[0]=temp[0]; q->velocity[1]=temp[1]; q->velocity[2]=temp[2];
-        vec_scale_to_length(offset,g_coll_hit_normal,0.055f);
-        FastVecAdd((char *)p->position,(char *)(g_coll_hit_normal-8),(char *)offset);
+        vec_scale_to_length(offset,g_collision_hit.normal.f,0.055f);
+        FastVecAdd(p->position,(char *)g_collision_hit.point.i,offset);
     } else vec_copy(p->position, next);
     if (cfg->flags&2) {
         r=Fe617c30b_FUN_00283CE0((*(u8 *)((u8 *)p + 4)<<8)|q->fractional[0])* (1.0f/65535.0f);
@@ -107,7 +108,7 @@ void part_update_colliding_effect_pal(Particle_BB100 *p)
             euler_to_matrix(matrix,cfg->owner+0xf0);
             transform_vector(temp,cfg,matrix);
         } else vec_copy(temp, cfg);
-        FastVecAdd((char *)next,(char *)next,(char *)temp);
+        FastVecAdd(next,next,temp);
         clamp_vector_length(next,next,cfg->damping);
         q->velocity[0]=next[0];q->velocity[1]=next[1];q->velocity[2]=next[2];
     }
@@ -115,5 +116,5 @@ void part_update_colliding_effect_pal(Particle_BB100 *p)
     if(p->size<cfg->sizeMin)p->size=cfg->sizeMin;
     if(p->size>cfg->sizeMax)p->size=cfg->sizeMax;
     q->spin+=cfg->spinStep*1.2f;
-    if(q->alpha<=0.0f || FastDecTimer(&p->life) || p->position[0]<cfg->minimum[0] || p->position[1]<cfg->minimum[1] || p->position[2]<cfg->minimum[2] || p->position[0]>cfg->maximum[0] || p->position[1]>cfg->maximum[1] || p->position[2]>cfg->maximum[2]) part_kill((char *)p);
+    if(q->alpha<=0.0f || FastDecTimer(&p->life) || p->position[0]<cfg->minimum[0] || p->position[1]<cfg->minimum[1] || p->position[2]<cfg->minimum[2] || p->position[0]>cfg->maximum[0] || p->position[1]>cfg->maximum[1] || p->position[2]>cfg->maximum[2]) part_kill(p);
 }

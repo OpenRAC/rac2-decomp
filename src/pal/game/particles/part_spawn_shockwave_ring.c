@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 
+#include "moby_classes.h"
 #include "pvars/debris_shrinking_spinning.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -15,7 +16,7 @@ char *part_spawn_shockwave_ring_pal(char *parent, char *position, char *child_po
     char spin_vec[16];
     float angles[3];
 
-    moby = CreateMoby(0x70);
+    moby = CreateMoby(MOBY_CLASS_GLOW_PARTICLE);
     if (moby != 0) {
         child_vars = moby->pvars;
         *(VecQuad *)angles = 0;

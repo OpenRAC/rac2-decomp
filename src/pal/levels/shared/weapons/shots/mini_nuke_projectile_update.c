@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -26,7 +27,7 @@ extern char *ref_L00_003E7270_00(VecQuad *, VecQuad *);
 extern float g_nuke_move_speed;
 extern float g_mini_nuke_collision_response __attribute__((sda));
 extern float g_mini_nuke_collision_friction __attribute__((sda));
-extern unsigned char g_hero_l00_position[] __attribute__((nosda));
+extern CollisionHit g_collision_hit_l00 __attribute__((nosda));
 typedef struct {
     Vec4 previous;
     int excluded[2];
@@ -85,19 +86,19 @@ void mini_nuke_projectile_update_pal(Moby *object) {
                 FastVecScale(&work.normal, &work.normal, -3.0f);
                 FastVecAdd(&work.normal, &work.normal, &work.point);
                 object->state = 2;
-                qcopy(object->position, g_hero_l00_position);
-                qcopy(state->timer, g_hero_l00_position + 0x20);
+                qcopy(object->position, g_collision_hit_l00.point.i);
+                qcopy(state->timer, g_collision_hit_l00.normal.i);
                 vec_scale_to_length(state->timer, state->timer, 1.0f);
                 if (CollLine(&work.point, &work.normal, 2, work.query.hit, 0)) {
-                    qcopy(object->position, g_hero_l00_position);
-                    qcopy(state->timer, g_hero_l00_position + 0x20);
+                    qcopy(object->position, g_collision_hit_l00.point.i);
+                    qcopy(state->timer, g_collision_hit_l00.normal.i);
                     vec_scale_to_length(state->timer, state->timer, 1.0f);
                 }
             }
         }
         break;
     case 2:
-        PlayMobySound(0, 0, (char *)object);
+        PlayMobySound(0, 0, object);
         spawn = ref_L00_003E7270_00((VecQuad *)object->position, (VecQuad *)state->timer);
         *(int *)(spawn + 0xB8) = state->shooter;
         effect_slot_free(state->effect_slot);

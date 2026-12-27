@@ -23,7 +23,7 @@ typedef struct {
     f32 cell_width;
     f32 cell_height;
 } SurfaceHeightGrid;
-extern SurfaceHeightTile * g_surface_height_tiles[] __attribute__((sda));
+extern SurfaceHeightTile * g_ripple_surfaces[] __attribute__((sda));
 extern SurfaceHeightGrid g_surface_height_grid __attribute__((sda));
 extern int g_surface_height_layer __attribute__((sda));
 extern s32 coll_find_surface_box_at_point(f32, f32, f32);
@@ -51,7 +51,7 @@ s32 SampleSurfaceHeightMap(f32 *height, f32 *normal, f32 x, f32 y, f32 z) {
     if (tile_index < 0) {
         return 0;
     }
-    tile = &g_surface_height_tiles[0][tile_index];
+    tile = &g_ripple_surfaces[0][tile_index];
     fraction_x = tile->x;
     fraction_y = tile->y;
     fraction_x += g_surface_height_grid.origin_x;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/request_queue.h"
 #include "enums/game_mode.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
@@ -49,11 +50,11 @@ extern u32 g_scene_played_bits[];
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern WeaponRow g_weapon_l04_table[];
-extern char *g_moby_l04_pool[] __attribute__((sda));
-extern int g_game_tick_counter, g_game_l04_mode;
-extern int g_cutscene_flags[] __attribute__((sda));
-extern char g_request_l04_queue[];
+extern WeaponRow g_weapon_table_l04[];
+extern Moby *g_moby_pool_start_l04[] __attribute__((sda));
+extern int g_level_frame_count_l04, g_current_game_mode_l04;
+extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
+extern RequestQueue g_request_queue_l04;
 
 typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
 extern void moby_reset_matching_effects_alt(char *);
@@ -64,7 +65,7 @@ extern void value_set_entry_by_index_pal(int,int);
 
 /* Offers the item in slot 0x27 of g_item_slot_to_record for sale: compares the currency with
    its cost, and on purchase plays a cutscene, charges the cost and clears the
-   linked moby's flags. g_cutscene_flags[1] is set while the cutscene runs. */
+   linked moby's flags. g_weapon_wheel_slot_seven_l04[1] is set while the cutscene runs. */
 void barlow_item_vendor_update_pal(Moby *moby)
 {
     BarlowItemVendorUpdateVars *vars = moby->pvars;
@@ -77,12 +78,12 @@ void barlow_item_vendor_update_pal(Moby *moby)
     switch ((u8)(s8)moby->state) {
     case 0: {
         char *child;
-        if (g_game_tick_counter < 2) return;
+        if (g_level_frame_count_l04 < 2) return;
         if (g_skill_point_zone_flag) {
             Moby *other;
             unsigned index;
             int save;
-            other = g_moby_l04_pool[0] + vars->unk_124*256;
+            other = &g_moby_pool_start_l04[0][vars->unk_124];
             other->state = 2;
             (((OtherVars *)other->pvars))->x9c = 0;
             save = g_current_map_index<<10;
@@ -96,7 +97,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
                 if (index&1) value = flags & 0x8f;
                 *entry = value;
             }
-            if (vars->unk_12C != -1) DeleteMoby(g_moby_l04_pool[0] + vars->unk_12C*256);
+            if (vars->unk_12C != -1) DeleteMoby(&g_moby_pool_start_l04[0][vars->unk_12C]);
             DeleteMoby(moby);
             return;
         }
@@ -109,36 +110,36 @@ void barlow_item_vendor_update_pal(Moby *moby)
         child = vars->child;
         if (child) {
             (((char *)vars->child))[0x30] = (s8)moby->update_dist;
-            *(u16 *)((u8 *)((char *)vars->child) + 0x32) = (u16)moby->draw_dist;
+            *(u16 *)((u8 *)(vars->child) + 0x32) = (u16)moby->draw_dist;
             (((char *)vars->child))[0x31] = 1;
             refresh_moby_spatial_bounds(vars->child);
-            moby_copy_hero_light((u8 *)vars->child);
+            moby_copy_hero_light(vars->child);
         }
         moby_set_state(moby,1,-1);
         if (g_scene_played_bits[0x38 / sizeof(u32)] & 0x8000000) {
             if (((u8 *)moby)[0x43] != 1) anim_start_blended_pal(moby,1,0,10);
             moby_set_state(moby,4,-1);
             if (vars->unk_12C != -1)
-                DeleteMoby(g_moby_l04_pool[0] + vars->unk_12C*256);
+                DeleteMoby(&g_moby_pool_start_l04[0][vars->unk_12C]);
         }
         break;
     }
     case 1: {
-        Moby *other = g_moby_l04_pool[0] + vars->unk_12C*256;
-        if (hero_is_reachable_for_count((u8 *)moby,10,4.0f) &&
+        Moby *other = &g_moby_pool_start_l04[0][vars->unk_12C];
+        if (hero_is_reachable_for_count(moby,10,4.0f) &&
             (!other || (u8)(char)other->state == MOBY_FREE || (u8)(char)other->state == MOBY_DELETED)) {
             g_level_event_flag = 1;
             moby->anim_speed = 1.0f;
             level_apply_index_for_key((int)moby);
-            req_push_queue((u8 *)g_request_l04_queue,59);
-            req_launch_queued(g_request_l04_queue);
+            req_push_queue(&g_request_queue_l04,59);
+            req_launch_queued(&g_request_queue_l04);
             moby_set_state(moby,2,-1);
         }
         break;
     }
     case 2:
-        g_cutscene_flags[1] = 1;
-        if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_seven_l04[1] = 1;
+        if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
@@ -149,33 +150,33 @@ void barlow_item_vendor_update_pal(Moby *moby)
             qcopy(&rotation, moby->rot);
             rotation.f[2] = FastAddRotations(rotation.f[2],3.141593f);
             hero_reset_position_and_direction_pal(&target,&rotation,0,1);
-            g_cutscene_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l04[1] = 0;
             moby->in_view = 1;
             moby->flags &= 0xfffe;
             if (((u8 *)moby)[0x43] != 1) anim_start_blended_pal(moby,1,0,10);
-            if (g_player_bolts[0] < (&g_weapon_l04_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price) moby_set_state(moby,3,-1);
+            if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price) moby_set_state(moby,3,-1);
             else moby_set_state(moby,4,-1);
         }
         break;
     case 3:
-        if ((&g_weapon_l04_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price < g_player_bolts[0]) moby_set_state(moby,4,-1);
-        else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f)) {
+        if ((&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price < g_player_bolts[0]) moby_set_state(moby,4,-1);
+        else if (hero_is_reachable_for_count(moby,10,2.5f)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x12F2,(&g_weapon_l04_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
+            text_print_localized_formatted(0x12F2,(&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
             level_apply_index_for_key((int)moby);
         }
         break;
     case 4:
-        if (g_player_bolts[0] < (&g_weapon_l04_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price) {
+        if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price) {
             module_call_table_handler(150);
             moby_set_state(moby,3,-1);
-        } else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
+        } else if (hero_is_reachable_for_count(moby,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             module_call_table_handler(150);
-            text_print_localized_formatted(0x12F1,(&g_weapon_l04_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
+            text_print_localized_formatted(0x12F1,(&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
             level_apply_index_for_key((int)moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                req_push_queue((u8 *)g_request_l04_queue,60);
-                req_launch_queued(g_request_l04_queue);
+                req_push_queue(&g_request_queue_l04,60);
+                req_launch_queued(&g_request_queue_l04);
                 moby_set_state(moby,5,-1);
             }
         }
@@ -184,8 +185,8 @@ void barlow_item_vendor_update_pal(Moby *moby)
         Moby *other;
         unsigned index;
         int save;
-        g_cutscene_flags[1] = 1;
-        if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
+        g_weapon_wheel_slot_seven_l04[1] = 1;
+        if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
@@ -196,19 +197,19 @@ void barlow_item_vendor_update_pal(Moby *moby)
             qcopy(&rotation, moby->rot);
             rotation.f[2] = FastAddRotations(rotation.f[2],-1.5707965f);
             hero_reset_position_and_direction_pal(&target,&rotation,0,1);
-            g_cutscene_flags[1] = 0;
+            g_weapon_wheel_slot_seven_l04[1] = 0;
             moby->in_view = 1;
             moby->flags &= 0xfffe;
             if (((u8 *)moby)[0x21] != 255) moby_set_byte_on_group(((u8 *)moby)[0x21],1);
             if (!g_skill_point_zone_flag) {
-                g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_l04_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price;
+                g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price;
                 module_call_table_handler(150);
                 help_unlock_entry(39);
                 moby_handle_request_slot_state(39);
                 value_set_entry_by_index_pal(0x122a,-1);
             }
-            if (vars->unk_128 != -1) g_moby_l04_pool[0][vars->unk_128*256+0xbc] = 1;
-            other = g_moby_l04_pool[0] + vars->unk_124*256;
+            if (vars->unk_128 != -1) g_moby_pool_start_l04[0][vars->unk_128].command = 1;
+            other = &g_moby_pool_start_l04[0][vars->unk_124];
             other->state = 2;
             (((OtherVars *)other->pvars))->x9c = 0;
             save = g_current_map_index<<10;

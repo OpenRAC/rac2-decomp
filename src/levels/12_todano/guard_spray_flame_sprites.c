@@ -1,12 +1,13 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/particles.h"
 
 
-extern s32 g_frame_l12_counter[];
+extern s32 g_level_frame_count_l12[];
 
 extern float math_random_float_range(char *, float, float);
 extern s32 math_random_int_range(s32, s32);
@@ -20,17 +21,17 @@ void guard_spray_flame_sprites(Moby *moby)
     Moby *partner = vars->torso;
     s32 big_size, small_size, partner_state;
 
-    if (partner != 0 && partner->oclass == 0x114B /* moby class 4427 */) {
+    if (partner != 0 && partner->oclass == MOBY_CLASS_TROOPER_TORSO) {
         partner_state = partner->state;
         if (partner_state != MOBY_FREE) {
             if (partner_state != MOBY_DELETED) {
                 offset.q = 0;
                 offset.f[2] = -(math_random_float_range(partner, 1.7f, 3.0f) * PER_SEC(1));
                 origin.q = (VecQuad)offset.q;
-                FastVecAdd(&origin, &origin, &vars->move.velocity[0]);
+                FastVecAdd(&origin, &origin, vars->move.velocity);
                 moby_transform_joint_to_world(vars->torso, 5, &hand_a);
                 moby_transform_joint_to_world(vars->torso, 6, &hand_b);
-                if (g_frame_l12_counter[0] & 1) {
+                if (g_level_frame_count_l12[0] & 1) {
                     part_spawn_scaling(&hand_a, &origin, 0xCF0000FF, 0xCF, math_random_int_range(0x12, 0x16), 0x28, -10, 1);
                     part_spawn_scaling(&hand_b, &origin, 0xCF0000FF, 0xCF, math_random_int_range(0x12, 0x16), 0x28, -10, 1);
                 } else {

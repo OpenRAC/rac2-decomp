@@ -1,8 +1,12 @@
 #include "common.h"
+#include "globals/request_queue.h"
+#include "structs/camera.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "pvars/maktar_beam_emitter.h"
 #include "structs/moby.h"
+#include "structs/voice.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -10,18 +14,12 @@
 #include "game/render.h"
 #include "game/math.h"
 
-extern char g_sound_l02_record_table[];
-extern char g_camera_l02_position[];
-extern u8 g_unlock_flag_c __attribute__((sda));
-extern u8 g_message_sequence_flags[];
-extern u8 g_message_queue[];
+extern CameraSystem g_camera_l02;
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u16 g_beam_emitter_id;
 extern void part_throw_front_sparks_pal(u8 *);
 extern void beam_draw_wavy_to_target_pal(u8 *);
-extern s32 g_hovering_object_count __attribute__((sda));
-extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 releases it (DeleteMoby) when the table byte
@@ -30,7 +28,7 @@ extern int g_current_map_index __attribute__((sda));
    by math_random_int_below(2), starts state 1 and draws the block's two phases (+4 and +0x14) with
    math_random_angle. Kind 1 keeps its slot record (the index at +0x18 of the block) alive, eases the
    block's float at +0xC to 0 or 1 by whether vec_distance_xy puts the actor farther than 64.0 from
-   g_camera_l02_position, registers beam_draw_wavy_to_target_pal while it is nonzero, and when the entity found by
+   g_camera_eye_l02, registers beam_draw_wavy_to_target_pal while it is nonzero, and when the entity found by
    moby_get_hit (a record whose halfword at +0xAA is 0x9C8) is within 5.0 starts state 2 and gives
    the slot up. Kind 2 only runs the common tail, which steps the two phases (FastAddRotations), puts
    0.5 * sin(phase) + the base at +8 into the actor's float at +0x18 and runs the counter at +0x10
@@ -63,22 +61,21 @@ void beam_emitter_update_pal(Moby *moby) {
         if (moby->in_view != 0)
             part_throw_front_sparks_pal(moby);
         {
-            u8 *own_record = (u8 *)g_sound_l02_record_table + vars->sound * 0x70;
 
-            if (*(u8 **)(own_record + 0x88) != moby || own_record[0x74] == 0)
+            if (g_sound_state.voices[vars->sound].moby != moby || g_sound_state.voices[vars->sound].state == 0)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
-        value = vec_distance_xy(moby->position, g_camera_l02_position);
+        value = vec_distance_xy(moby->position, g_camera_l02.pos);
         if (value > 64.0f)
             ApproachValue(&vars->power, 0.0f, PAL_SPEED(PER_SEC(1)));
         else
             ApproachValue(&vars->power, 1.0f, PAL_SPEED(PER_SEC(1)));
         if (vars->power != 0.0f)
-            gfx_add_draw_callback_first((void *)beam_draw_wavy_to_target_pal, moby);
+            gfx_add_draw_callback_first(beam_draw_wavy_to_target_pal, moby);
         contact = moby_get_hit(moby, 0x10000, 0);
         if (contact != 0) {
             target = contact->source;
-            if (target != 0 && target->oclass == 0x9C8 &&
+            if (target != 0 && target->oclass == MOBY_CLASS_COUNTDOWN_EXPLOSIVE &&
                 fast_vec_dist(moby->position, target->position) < 5.0f) {
                 g_beam_emitter_id = 0xFFFF;
                 moby_set_state(moby, 2, -1);
@@ -86,9 +83,8 @@ void beam_emitter_update_pal(Moby *moby) {
                 moby->collision = 0;
                 slot = vars->sound;
                 if (slot != -1) {
-                    u8 *sound_record = (u8 *)g_sound_l02_record_table + slot * 0x70;
 
-                    if (*(u8 **)(sound_record + 0x88) == moby && sound_record[0x74] != 0)
+                    if (g_sound_state.voices[slot].moby == moby && g_sound_state.voices[slot].state != 0)
                         snd_stop_voice(slot);
                 }
                 vars->sound = -1;

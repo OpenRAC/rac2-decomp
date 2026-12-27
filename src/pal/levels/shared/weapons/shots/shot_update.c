@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 /* shot_update_pal, the PAL copy of space_debris_update_piece: the same C, where rename cam_shake_if_object_near becomes cam_shake_if_object_near_pal; rename space_debris_emit_on_hit becomes shot_spawn_impact_bursts_pal; wrap (g_burst_velocity_scale - 1.0f) (({e}) * 1.2f). */
+#include "moby_classes.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 
@@ -64,8 +65,8 @@ void shot_update_pal(Moby *obj)
                 else
                     space_drop_random_reward(obj, 0, 5);
             } else {
-                if (obj->oclass == 0x954) snd_play_from_class_bank(0, 0, obj, 0x954);
-                if (obj->oclass == 0x955) snd_play_from_class_bank(0, 0, obj, 0x955);
+                if (obj->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE) snd_play_from_class_bank(0, 0, obj, 0x954);
+                if (obj->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE_2) snd_play_from_class_bank(0, 0, obj, 0x955);
             }
             DeleteMoby(obj);
         }

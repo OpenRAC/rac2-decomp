@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "pvars/rotating_trigger_burst.h"
 #include "structs/moby.h"
@@ -31,7 +32,7 @@ void rotating_trigger_burst_update(Moby *obj)
         hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit != 0) {
             hit_moby = hit->source;
-            if (hit_moby != 0 && hit_moby->oclass == 0x12C4 /* moby class 4804 */) {
+            if (hit_moby != 0 && hit_moby->oclass == MOBY_CLASS_BREAKABLE_MACHINE) {
                 vars->state_id = state_id;
             }
             moby_set_state(obj, 2, -1);
@@ -46,8 +47,8 @@ void rotating_trigger_burst_update(Moby *obj)
             offset[0] = PER_SEC(10);
         }
         matrix_mul_vec3(offset, offset, obj->rot_rows);
-        part_spawn_masked_debris((char *)obj, 7, offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
-        PlayMobySound(0, 0, (char *)obj);
+        part_spawn_masked_debris(obj, 7, offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
+        PlayMobySound(0, 0, obj);
         DeleteMoby(obj);
         break;
     }

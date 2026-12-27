@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
@@ -11,32 +12,32 @@
 #include "structs/vector.h"
 
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
-extern CollisionHit g_collision_l12_result;
+extern CollisionHit g_collision_hit_l12;
 
 /* Mirrors its linked object, then moves and destroys the detached fragment. */
 void mirrored_fragment_update_pal(Moby *moby) {
     MirroredFragmentVars *vars=moby->pvars;Moby *tracked=vars->tracked;
-    if(tracked && tracked->oclass==0x184 && tracked->state!=MOBY_FREE && tracked->state!=MOBY_DELETED) {
+    if(tracked && tracked->oclass==MOBY_CLASS_UNMARKED_COUNTED_TARGET && tracked->state!=MOBY_FREE && tracked->state!=MOBY_DELETED) {
         moby->flags&=~(MOBY_HIDDEN | MOBY_NO_UPDATE);
-        moby->flags|=*(u16 *)(((u8 *)vars->tracked)+0x34)&3;
+        moby->flags|=*(u16 *)((vars->tracked)+0x34)&3;
         switch(moby->state) {
         case 0: moby->state=1; qzero_nc(vars->velocity);break;
         case 1:
             tracked=vars->tracked;
             moby->scale=moby->pclass->scale*tracked->scale / tracked->pclass->scale;
-            moby->light=*(u64 *)(((u8 *)vars->tracked)+0x38);break;
+            moby->light=*(u64 *)((vars->tracked)+0x38);break;
         case 2: return;
         default: break;
         case 3:
             FastVecAdd(moby->position,moby->position,vars->direction);
             FastVecScale(vars->direction,vars->direction,0.995f);
             if(coll_test_point(moby->position,0,moby,2.0f)) {
-                Moby *hit=g_collision_l12_result.moby;
+                Moby *hit=g_collision_hit_l12.moby;
                 if(hit) {
                     int class_id=hit->oclass;
                     if(class_id==0x191 || class_id==0x184 || class_id==0x185 || class_id==0x186 || class_id==0x187 || class_id==0x188 || class_id==0x189 || class_id==0x18A || class_id==0x18B || class_id==0x18C || class_id==0x18F || class_id==0x190) goto rotate;
                 }
-                reflect_vector(vars->direction,vars->direction,g_collision_l12_result.normal.f);moby->state=4;
+                reflect_vector(vars->direction,vars->direction,g_collision_hit_l12.normal.f);moby->state=4;
             }
 rotate:
             moby->rot[0]=FastAddRotations(moby->rot[0],vars->spin_x);

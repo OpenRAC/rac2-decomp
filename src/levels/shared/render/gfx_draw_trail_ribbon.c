@@ -1,11 +1,13 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "structs/gs_packet.h"
+#include "structs/world_quad.h"
 
-typedef struct { Vec4 vertex[4]; unsigned color[4]; union { float uv[4][2]; unsigned uvBits[4][2]; } tex; unsigned long long flags,texture,mode,prim; } Packet;
-extern char g_camera_l00_state[];
+extern CameraSystem g_camera_l00;
 extern int g_trail_ribbon_shade;
 extern void ref_L00_00418230_00(void *,int), ref_L00_00418230_01(void *);
 /* Draws a glowing trail as two ribbons through a list of points. The second one is wider and fainter. */
@@ -14,7 +16,7 @@ void gfx_l00_draw_trail_ribbon(Moby *object,int alpha,Vec4 *points,int count)
     /* As in the resident trail renderer, retail never initializes wide.color[1].
        The assembly consumer transfers that packet word unchanged. The caller
        does not read it as narrow C value or claim narrow fully initialized packet. */
-    Packet narrow,wide;
+    WorldQuad narrow,wide;
     Vec4 frame[4], inner,outer;
     unsigned color;
     Vec4 *previous;
@@ -22,68 +24,68 @@ void gfx_l00_draw_trail_ribbon(Moby *object,int alpha,Vec4 *points,int count)
     float u_start,u_end;
     if(*(int *)(object->pvars+4)==0) color=0x800000ff;
     else { int shade=g_trail_ribbon_shade*10; color=((unsigned)alpha<<24)|((unsigned)shade<<16)|(unsigned)(255-shade); }
-    narrow.texture=GetEffectTextureDescriptor(43);
-    narrow.mode=0xff9000000260ULL;
-    narrow.prim=((unsigned long long)alpha<<32)|0x68;
+    narrow.tex0=GetEffectTextureDescriptor(43);
+    narrow.tex1=GS_TEX1_SMOOTH;
+    narrow.alpha=((unsigned long long)alpha<<32)|0x68;
     previous=points+1;
-    narrow.color[0]=narrow.color[1]=0x7fffffff;
-    narrow.flags=0;
-    wide.texture=GetEffectTextureDescriptor(43);
-    wide.mode=0xff9000000260ULL;
-    wide.flags=0;
-    wide.prim=((unsigned long long)(alpha/3)<<32)|0x68;
+    narrow.colors[0]=narrow.colors[1]=0x7fffffff;
+    narrow.clamp=0;
+    wide.tex0=GetEffectTextureDescriptor(43);
+    wide.tex1=GS_TEX1_SMOOTH;
+    wide.clamp=0;
+    wide.alpha=((unsigned long long)(alpha/3)<<32)|0x68;
     inner.q=0; outer.q=0;
     inner.f[2]=.04f; outer.f[2]=.16f;
-    narrow.color[1]=color; wide.color[0]=color;
+    narrow.colors[1]=color; wide.colors[0]=color;
     inner.f[3]=1; outer.f[3]=1;
     ref_L00_00418230_00(points,count);
     ref_L00_00418230_01(&narrow);
     ref_L00_00418230_01(&wide);
-    narrow.tex.uvBits[0][0]=0; narrow.tex.uvBits[0][1]=0; narrow.tex.uvBits[1][0]=0;
-    narrow.tex.uv[1][1]=1; narrow.tex.uv[2][0]=1; narrow.tex.uvBits[2][1]=0;
-    narrow.tex.uv[3][0]=1; narrow.tex.uv[3][1]=1;
-    wide.tex.uvBits[0][0]=0; wide.tex.uvBits[0][1]=0; wide.tex.uvBits[1][0]=0;
-    wide.tex.uv[1][1]=1; wide.tex.uv[2][0]=.33f; wide.tex.uvBits[2][1]=0;
-    wide.tex.uv[3][0]=.33f;wide.tex.uv[3][1]=1;
+    narrow.uv[0][0]=0; narrow.uv[0][1]=0; narrow.uv[1][0]=0;
+    narrow.uv[1][1]=1; narrow.uv[2][0]=1; narrow.uv[2][1]=0;
+    narrow.uv[3][0]=1; narrow.uv[3][1]=1;
+    wide.uv[0][0]=0; wide.uv[0][1]=0; wide.uv[1][0]=0;
+    wide.uv[1][1]=1; wide.uv[2][0]=.33f; wide.uv[2][1]=0;
+    wide.uv[3][0]=.33f;wide.uv[3][1]=1;
     FastVecSub(frame,previous,points);
     vec_scale_to_length(frame,frame,1);
-    FastVecSub(&frame[1],g_camera_l00_state+0x140,points);
+    FastVecSub(&frame[1],(char *)g_camera_l00.pos,points);
     FastVecCross(&frame[2],&frame[1],frame);
     vec_scale_to_length(&frame[2],&frame[2],1);
     FastVecCross(&frame[1],frame,&frame[2]);
     qcopy(&frame[3],points);
-    qcopy(narrow.vertex,&inner);
-    FastVecScale(&narrow.vertex[1],narrow.vertex,-1);
-    transform_vector(narrow.vertex,narrow.vertex,frame);
-    transform_vector(&narrow.vertex[1],&narrow.vertex[1],frame);
-    qcopy(wide.vertex,&outer);
-    FastVecScale(&wide.vertex[1],wide.vertex,-1);
-    transform_vector(wide.vertex,wide.vertex,frame);
-    transform_vector(&wide.vertex[1],&wide.vertex[1],frame);
+    qcopy(narrow.corners[0],&inner);
+    FastVecScale(narrow.corners[1],narrow.corners[0],-1);
+    transform_vector(narrow.corners[0],narrow.corners[0],frame);
+    transform_vector(narrow.corners[1],narrow.corners[1],frame);
+    qcopy(wide.corners[0],&outer);
+    FastVecScale(wide.corners[1],wide.corners[0],-1);
+    transform_vector(wide.corners[0],wide.corners[0],frame);
+    transform_vector(wide.corners[1],wide.corners[1],frame);
     for(i=1;i<count-1;i++) {
-        qcopy(&narrow.vertex[2],&inner);
-        FastVecScale(&narrow.vertex[3],&narrow.vertex[2],-1);
-        qcopy(&wide.vertex[2],&outer);
-        FastVecScale(&wide.vertex[3],&wide.vertex[2],-1);
+        qcopy(narrow.corners[2],&inner);
+        FastVecScale(narrow.corners[3],narrow.corners[2],-1);
+        qcopy(wide.corners[2],&outer);
+        FastVecScale(wide.corners[3],wide.corners[2],-1);
         FastVecSub(frame,&points[i+1],&points[i]);
         vec_scale_to_length(frame,frame,1);
-        FastVecSub(&frame[1],g_camera_l00_state+0x140,&points[i]);
+        FastVecSub(&frame[1],(char *)g_camera_l00.pos,&points[i]);
         FastVecCross(&frame[2],&frame[1],frame);
         vec_scale_to_length(&frame[2],&frame[2],1);
         FastVecCross(&frame[1],frame,&frame[2]);
         qcopy(&frame[3],&points[i]);
-        transform_vector(&narrow.vertex[2],&narrow.vertex[2],frame);
-        transform_vector(&narrow.vertex[3],&narrow.vertex[3],frame);
-        transform_vector(&wide.vertex[2],&wide.vertex[2],frame);
-        transform_vector(&wide.vertex[3],&wide.vertex[3],frame);
-        narrow.color[2]=narrow.color[3]=0x7f7f7f7f;
-        wide.color[2]=wide.color[3]=color;
+        transform_vector(narrow.corners[2],narrow.corners[2],frame);
+        transform_vector(narrow.corners[3],narrow.corners[3],frame);
+        transform_vector(wide.corners[2],wide.corners[2],frame);
+        transform_vector(wide.corners[3],wide.corners[3],frame);
+        narrow.colors[2]=narrow.colors[3]=0x7f7f7f7f;
+        wide.colors[2]=wide.colors[3]=color;
         draw_world_quad(&narrow,0,0);draw_world_quad(&wide,0,0);
         u_start=IntToFloat(i)*.33f;u_end=u_start+.33f;
         if(u_start>=1){u_start-=1;u_end-=1;}
-        wide.tex.uv[1][0]=wide.tex.uv[0][0]=u_start;
-        wide.tex.uv[3][0]=wide.tex.uv[2][0]=u_end;
-        qcopy(narrow.vertex,&narrow.vertex[2]);qcopy(&narrow.vertex[1],&narrow.vertex[3]);
-        qcopy(wide.vertex,&wide.vertex[2]);qcopy(&wide.vertex[1],&wide.vertex[3]);
+        wide.uv[1][0]=wide.uv[0][0]=u_start;
+        wide.uv[3][0]=wide.uv[2][0]=u_end;
+        qcopy(narrow.corners[0],narrow.corners[2]);qcopy(narrow.corners[1],narrow.corners[3]);
+        qcopy(wide.corners[0],wide.corners[2]);qcopy(wide.corners[1],wide.corners[3]);
     }
 }

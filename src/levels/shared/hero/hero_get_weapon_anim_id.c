@@ -6,9 +6,9 @@
 typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32; typedef unsigned int u32; typedef float f32;
 typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; } Hero;
 
-extern char g_hero[];
+extern Hero g_hero;
 extern u8 g_item_slot_to_record[];
-extern char g_weapon_l01_table[];
+extern char g_weapon_table_l01[];
 extern int hero_slot_item_id(int);
 
 typedef struct {
@@ -20,11 +20,11 @@ typedef struct {
    hero fields allow it. Otherwise returns 0x51 if the hero word at 0x24CC is 1, and 0 if not. */
 int hero_get_weapon_anim_id(char *a0)
 {
-    if (a0 != 0 && ((Hero *)g_hero)->b[0x22BA] != 0 && ((Hero *)g_hero)->h[0x24EC / 2] == 0) {
+    if (a0 != 0 && g_hero.b[0x22BA] != 0 && g_hero.h[0x24EC / 2] == 0) {
         int item_id = hero_slot_item_id(0);
-        return ((WeaponEntry *)(g_weapon_l01_table + g_item_slot_to_record[item_id] * 224))->v;
+        return ((WeaponEntry *)(g_weapon_table_l01 + g_item_slot_to_record[item_id] * 224))->v;
     }
-    if (((Hero *)g_hero)->i[0x24CC / 4] != 1)
+    if (g_hero.i[0x24CC / 4] != 1)
         return 0;
     return 0x51;
 }

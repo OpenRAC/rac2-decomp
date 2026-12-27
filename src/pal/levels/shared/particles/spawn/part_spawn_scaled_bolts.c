@@ -35,7 +35,7 @@ void part_reset_effects_pal(void)
     resident_msg_box_init_localized();
 }
 
-extern char *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, unsigned char, float, float);
+extern Moby *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void glow_fade_update_pal(char *);
 
 /* Spawn count effects around origin, tinted by color (0xAABBGGRR). */

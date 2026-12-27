@@ -4,10 +4,6 @@
  * (origin/main 69c3e42d). The software-double helper identities and the
  * complete 64-bit value passed to func_0011C000 follow the RAC2 callers.
  */
-extern int dpcmp(double, double) __asm__("func_00123028");
-extern double dpsub(double, double) __asm__("func_00122A98");
-extern double dpmul(double, double) __asm__("func_00122B00");
-extern double dpdiv(double, double) __asm__("func_00122DA8");
 extern unsigned long __fixunsdfdi(double);
 extern int printf_double_to_digits(unsigned long);
 extern void (*g_printf_putc_callback)(int);

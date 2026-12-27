@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/vector.h"
 #include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -9,7 +11,7 @@
 /* State update of a level 18 object. Its own unit for two profile reasons: -G8 for the $gp
  * limit below and -frac2-gcse-unsplit-edges, because the repeated object+0x10 and state+0x700
  * are shared by PRE (no locals): retail's saved s4/s5 and the copy after case 6's qcopy are
- * its reaching registers. g_explosion_effect_desc is sda so its address is one insn for the scheduler.
+ * its reaching registers. g_zero_vector_l18 is sda so its address is one insn for the scheduler.
  */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,11 +21,11 @@
 extern int path_advance_waypoint_index(u8 *, u8 *, int, float, s16 *, int);
 extern int protopet_try_use_counter(int);
 extern void protopet_increment_counter(int);
-extern u8 g_explosion_effect_desc[] __attribute__((sda));
-extern u16 *g_condition_target_lists[];
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern int g_max_l18_group_index __attribute__((sda));
-extern u8 *g_waypoint_table[] __attribute__((sda));
+extern Vec4 g_zero_vector_l18 __attribute__((sda));
+extern u16 *g_moby_group_lists_l18[];
+extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
+extern int g_moby_group_count_l18 __attribute__((sda));
+extern Cuboid *g_cuboids_l18[] __attribute__((sda));
 
 typedef struct { u8 pad[0x30]; u8 pos[0x10]; u8 rest[0x40]; } TargetRecord;
 
@@ -142,10 +144,10 @@ enter_pause:
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended(object, math_random_int_below(2)+6, 0, 10);
             best = 1000.0f;
-            for (target_id=g_condition_target_lists[state->prey_group];
-                 (state->prey_group&255)!=255 && state->prey_group<=g_max_l18_group_index && target_id &&
-                 ((target_id != 0 && (s16)target_id[-1]>=0) || target_id==g_condition_target_lists[state->prey_group]); target_id++) {
-                entity=g_moby_l18_table[0]+((*target_id&0x7FFF)<<8);
+            for (target_id=g_moby_group_lists_l18[state->prey_group];
+                 (state->prey_group&255)!=255 && state->prey_group<=g_moby_group_count_l18 && target_id &&
+                 ((target_id != 0 && (s16)target_id[-1]>=0) || target_id==g_moby_group_lists_l18[state->prey_group]); target_id++) {
+                entity=&g_moby_pool_start_l18[0][*target_id&0x7FFF];
                 if (!entity) break;
                 distance=vec_distance_squared_xy(object->position, entity->position);
                 if (distance<best) { state->prey=entity; best=distance; }
@@ -168,7 +170,7 @@ enter_pause:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended(object, math_random_int_below(2)+6, 0, 10);
-            qcopy(state->goal, ((TargetRecord *)g_waypoint_table[0])[state->home_point].pos);
+            qcopy(state->goal, ((TargetRecord *)g_cuboids_l18[0])[state->home_point].pos);
         }
         state->has_goal=1;
         if (vec_distance_squared_xy(object->position, state->goal)<0.25f)
@@ -179,7 +181,7 @@ enter_pause:
         if ((object->seq==9 && math_random_int_below(30)==0) || (hit&1)) {
                 if (object->prev_state==6) protopet_increment_counter((int)object->parent);
                 SetDeathBits(object, 0, 3);
-                SpawnExplosionEffects(object, g_explosion_effect_desc, object->position, 0.0f, 0.0f, 20, 0, 10,
+                SpawnExplosionEffects(object, &g_zero_vector_l18, object->position, 0.0f, 0.0f, 20, 0, 10,
                              0.0f, 0.0f, 9.0f, 1.0f, -1, 3.0f, 1, 5, -1, 0, 0x810001);
                 if (state->respawns>=4) DeleteMoby(object);
                 else { state->respawns++; protopet_reset_to_start_anim(object); }

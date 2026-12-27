@@ -73,7 +73,7 @@ extern VecQuad g_trail_ribbon_vertices[];
 
 extern VecQuad g_trail_ribbon_dirs[];
 
-extern VecQuad g_camera_l23_position[];
+extern VecQuad g_camera_eye_l23[];
 
 /* releases the held handle, spawns a new one from jittered values, updates the globals, then
    draws one quad for every live entry of the 72-entry table, tilted by the spin state */
@@ -132,7 +132,7 @@ void hero_draw_trail_ribbons(Moby *moby) {
         quad.alpha = alpha_blend;
         g_trail_alpha_scale = (float)pvars->alpha * g_trail_alpha_factor;
         texture = GetEffectTextureDescriptor(g_trail_effect_texture);
-        quad.tex1 = 0xFF9000000260LL;
+        quad.tex1 = GS_TEX1_SMOOTH;
         quad.tex0 = texture;
         quad.clamp = GS_CLAMP_REPEAT;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
@@ -157,7 +157,7 @@ void hero_draw_trail_ribbons(Moby *moby) {
                 half_width = g_trail_alpha_scale;
                 transform_vector(base, &g_trail_ribbon_vertices[i], &matrix);
                 matrix_mul_vec3(direction, &g_trail_ribbon_dirs[i], mp);
-                FastVecSub(from_camera, base, g_camera_l23_position);
+                FastVecSub(from_camera, base, g_camera_eye_l23);
                 FastVecCross(side, direction, from_camera);
                 vec_scale_to_length(side, side, half_width);
                 f = FastVecLength(from_camera);

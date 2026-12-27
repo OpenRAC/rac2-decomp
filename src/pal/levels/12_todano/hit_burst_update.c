@@ -1,6 +1,5 @@
 #include "common.h"
 #include "pvars/burst4372.h"
-#include "pvars/zone_color_pulse.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"

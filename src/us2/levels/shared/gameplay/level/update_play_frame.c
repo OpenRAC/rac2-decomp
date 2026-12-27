@@ -20,20 +20,20 @@
 
 extern PadState g_pad_state;
 
-extern int g_game_l00_mode MACRO_ADDR;
+extern int g_current_game_mode_l00 MACRO_ADDR;
 extern int g_pad_press_window MACRO_ADDR;
-extern int g_hero_locked_flag MACRO_ADDR;
+extern int g_spherical_world_l00 MACRO_ADDR;
 extern int g_pad_device_idle_flag MACRO_ADDR;
-extern int g_pad_hold_frame_count MACRO_ADDR;
+extern int g_level_loop_count_l00 MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern u32 g_frame_counter MACRO_ADDR;
 extern int g_pickup_request_pending MACRO_ADDR;
 extern UsageStat g_progress_statistics[];
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern int g_save_menu_flags __attribute__((sda));
-extern int g_input_block_flag __attribute__((sda));
-extern int g_hero_action_blocked_flag __attribute__((sda));
-extern float g_level_black_fade __attribute__((sda));
+extern int g_notice_owner_l00 __attribute__((sda));
+extern int g_hollow_world_l00 __attribute__((sda));
+extern float g_black_fade_l00 __attribute__((sda));
 
 extern int level_get_flag_b(void);
 /* The neighbouring stub in most programs; another function in six of them. */
@@ -67,10 +67,10 @@ void update_play_frame_us2(void)
 
     if (level_get_flag_b() && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0))
         return;
-    if (level_get_int_value_b_us2() && !g_game_l00_mode && (g_save_menu_flags & 0x600)
+    if (level_get_int_value_b_us2() && !g_current_game_mode_l00 && (g_save_menu_flags & 0x600)
         && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0))
         return;
-    if (mode_is_two_us2() && !g_game_l00_mode && level_get_int_value_b_us2()
+    if (mode_is_two_us2() && !g_current_game_mode_l00 && level_get_int_value_b_us2()
         && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0))
         return;
     if (ref_L00_0036F488_00())
@@ -90,10 +90,10 @@ void update_play_frame_us2(void)
     blocked |= level_is_special_mode_active() != 0;
     level_update_countdown_state_machine();
 
-    if (PadPressedWithin(PAD_TRIANGLE, g_pad_press_window, 0) && g_pad_hold_frame_count >= 8) {
+    if (PadPressedWithin(PAD_TRIANGLE, g_pad_press_window, 0) && g_level_loop_count_l00 >= 8) {
         if (g_hero.state.current != HERO_STATE_STAND_STILL && !game_mode_is_98_to_100_us2() && g_hero.items[0].switch_lock != 2
-            && g_hero.state.current != HERO_STATE_RIDE && blocked && g_hero.state.current != HERO_STATE_VISIBOMB && !g_game_l00_mode
-            && g_level_black_fade < 0.2f && g_hero.vehicle_mode < 2 && !g_input_block_flag && g_language_settings[3]) {
+            && g_hero.state.current != HERO_STATE_RIDE && blocked && g_hero.state.current != HERO_STATE_VISIBOMB && !g_current_game_mode_l00
+            && g_black_fade_l00 < 0.2f && g_hero.vehicle_mode < 2 && !g_notice_owner_l00 && g_language_settings[3]) {
             hud_request_open();
             if (hud_is_open_done()) {
                 if (g_hero.vehicle_mode != HERO_AS_CLANK)
@@ -106,11 +106,11 @@ void update_play_frame_us2(void)
 
     if (!level_is_counter_positive()) {
         if ((g_pad_state.pressed & PAD_START) || g_pad_device_idle_flag) {
-            if (g_pad_hold_frame_count < 8)
+            if (g_level_loop_count_l00 < 8)
                 goto normal;
             if (g_hero.state.current != HERO_STATE_STAND_STILL && !game_mode_is_98_to_100_us2()
                 && (g_hero.items[0].switch_lock != 2 || g_hero.items[0].item_id == ITEM_WRENCH)) {
-                if (blocked && !g_game_l00_mode) {
+                if (blocked && !g_current_game_mode_l00) {
                     if (!game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 1, 0, 0)) {
                         level_set_global_setting_value(level_get_setting_value() != 0);
                         snd_play_from_global_bank(18, 0, 0);
@@ -120,15 +120,15 @@ void update_play_frame_us2(void)
             }
         }
     }
-    if (g_pad_hold_frame_count >= 8 && (g_pad_state.pressed & (PAD_SELECT | PAD_R3))) {
+    if (g_level_loop_count_l00 >= 8 && (g_pad_state.pressed & (PAD_SELECT | PAD_R3))) {
         if (g_hero.state.control_mode != 22 && g_hero.state.current != HERO_STATE_STAND_STILL && !game_mode_is_98_to_100_us2()
             && blocked && g_hero.state.current != HERO_STATE_VISIBOMB
-            && !g_game_l00_mode) {
+            && !g_current_game_mode_l00) {
             if (level_is_mode_in_set()) {
                 if (level_run_mode_update_zero())
                     goto normal;
             }
-            if (g_hero_locked_flag && !g_hero_action_blocked_flag) {
+            if (g_spherical_world_l00 && !g_hollow_world_l00) {
                 if ((g_current_map_index == LEVEL_JAMMING_ARRAY || (g_hero.state.current != HERO_STATE_GIANT_CLANK_JUMP && g_hero.state.current != HERO_STATE_GIANT_CLANK_FALL))
                     && game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 6, 0, 0)) {
                     if (g_progress_statistics[35].count < 0xFFFF)

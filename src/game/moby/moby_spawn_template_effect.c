@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 
 extern void moby_copy_hero_light(struct Moby *moby);
 /* moby_spawn_template_effect: refresh_moby_spatial_bounds takes the object alone (every caller passes one argument);
@@ -12,7 +13,7 @@ extern void refresh_moby_spatial_bounds(char *);
 /* Spawns object 0x27F at the given position and fills its descriptor from a template record. */
 char *moby_spawn_template_effect(LightTemplate *tmpl, void *pos, int value, void *origin)
 {
-    Moby *obj = CreateMoby(0x27F /* moby class 639 */);
+    Moby *obj = CreateMoby(MOBY_CLASS_FLASH_LIGHT);
     AnimatedPointLightVars *d;
 
     if (obj != 0) {

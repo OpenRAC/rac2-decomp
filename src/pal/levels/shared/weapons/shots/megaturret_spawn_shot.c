@@ -1,4 +1,4 @@
-/* megaturret_spawn_shot_pal, the PAL copy of megaturret_spawn_shot: the same C, where scale g_megaturret_shot_value. */
+/* megaturret_spawn_shot_pal, the PAL copy of megaturret_spawn_shot: the same C, where scale g_megaturret_shot_param_l00. */
 #include "common.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -16,7 +16,7 @@
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
 
-extern int g_megaturret_shot_value __attribute__((sda));
+extern int g_megaturret_shot_param_l00 __attribute__((sda));
 
 typedef struct {
     VecQuad velocity;
@@ -66,7 +66,7 @@ char *megaturret_spawn_shot_pal(void *owner, Vec4 *position, Vec4 *velocity)
         work->f44 = 0;
         work->f60 = 10;
         work->f4C = 1;
-        work->f40 = PAL_FRAMES(g_megaturret_shot_value);
+        work->f40 = PAL_FRAMES(g_megaturret_shot_param_l00);
         vec_clear_128(work->basis);
         *(float *)work->basis = 1;
         work->basis[2] = work->basis[0];

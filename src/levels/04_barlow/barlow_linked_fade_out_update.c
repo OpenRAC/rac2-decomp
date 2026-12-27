@@ -35,7 +35,7 @@ void barlow_linked_fade_out_update(Moby *obj)
             }
         }
         if (found == 0 || (g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80)) {
-            PlayMobySound(0, 0, (char *)obj);
+            PlayMobySound(0, 0, obj);
             obj->state = 2;
         }
     }

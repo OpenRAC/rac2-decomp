@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -9,62 +11,11 @@
 #include "pvars/space_tourist.h"
 extern float g_creature_float_param __attribute__((sda));
 extern int g_tourist_wait_counter __attribute__((sda));
-extern u8 *g_path_waypoint_table[] __attribute__((sda));
-extern u8 g_hero_prev_position[];
+extern Cuboid *g_cuboids_l12[] __attribute__((sda));
+extern CameraSystem g_camera_l12;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void gfx_add_two_glow_sprites(u8 *);
-typedef struct TodanoInitState {
-    u8 pad0[0x28];
-    u8 f28;
-    u8 pad29[0x47];
-    u8 f70;
-    u8 f71;
-    u8 f72;
-    u8 pad73[0x3];
-    u8 f76;
-    u8 f77;
-    u8 pad78[0x4];
-    float f7C;
-    float f80;
-    float f84;
-    float f88;
-    float f8C;
-    float f90;
-    float f94;
-    u8 pad98[0x4];
-    float f9C;
-    u8 padA0[0x8];
-    int fA8;
-    u8 padAC[0x20];
-    u8 fCC;
-    u8 fCD;
-    u8 fCE;
-    u8 fCF;
-    u8 padD0[0x2];
-    u8 fD2;
-    u8 fD3;
-    u8 padD4[0x43C];
-    int f510;
-    u8 pad514[0x4];
-    int f518;
-    u8 pad51C[0x34];
-    float f550;
-    float f554;
-    float f558;
-    float f55C;
-    float f560;
-    u8 pad564[0x18];
-    float f57C;
-    float f580;
-    float f584;
-    int f588;
-    int f58C;
-    u8 pad590[8];
-    u8 *f598, *f59C;
-    u8 pad5A0[0x1F0];
-    int f790;
-} TodanoInitState;
 
 /* Updates a Todano creature: on the first frame sets up its movement tuning, path route and timers, then keeps it near the hero and draws its glow sprites. */
 void todano_creature_update_pal(Moby *moby) {
@@ -108,8 +59,8 @@ void todano_creature_update_pal(Moby *moby) {
         vars->move.flags |= 1;
         moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(720))));
         qcopy(vars->pad_760, moby->position);
-        FastVecSub(vars->seat_offset, moby->position, g_path_waypoint_table[0] + (vars->unk_518 << 7) + 0x30);
-        matrix_mul_vec3(vars->seat_offset, vars->seat_offset, g_path_waypoint_table[0] + (vars->unk_518 << 7) + 0x40);
+        FastVecSub(vars->seat_offset, moby->position, g_cuboids_l12[0][vars->unk_518].position);
+        matrix_mul_vec3(vars->seat_offset, vars->seat_offset, g_cuboids_l12[0][vars->unk_518].inverse[0]);
         vars->move.body_turns[0] = &vars->joint1_turn;
         vars->move.body_turns[1] = &vars->joint0_turn;
         vars->route_end = path_build_route_nodes(moby, vars->unk_510, vars->route_nodes, 32);
@@ -119,7 +70,7 @@ void todano_creature_update_pal(Moby *moby) {
         if (moby->next_seq)anim_start_blended_pal(moby, 0, 0, 0);
         g_tourist_wait_counter = 0;
     }
-    if (moby->in_view && fast_vec_dist(moby->position, g_hero_prev_position) < 24) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l12.pos) < 24) {
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }

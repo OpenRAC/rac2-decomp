@@ -34,7 +34,7 @@ void hero_play_footstep_sound_dust_pal(int kind, int side, int play_sound, int d
     if (g_current_map_index != LEVEL_GRELBIN) return;
     if (g_hero.ground_sound_class != 2) return;
 effect:
-    moby_transform_joint_to_world(g_hero.moby, side + 22, (char *)point);
+    moby_transform_joint_to_world(g_hero.moby, side + 22, point);
     point[0] += FastCos(g_hero.motion.rot[2]) * 0.05f;
     point[1] += FastSin(g_hero.motion.rot[2]) * 0.05f;
     point[2] = coll_probe_ground_height_below(point, 0, 0.5f) + 0.057f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -7,12 +8,12 @@
 #include "globals/player_stats.h"
 
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_render_command_flags[] __attribute__((section(".sdata")));
+extern unsigned char g_mission_flags[] __attribute__((section(".sdata")));
 extern char g_bolt_pickup_limit_marker[];
 extern int g_bolt_pickup_enabled;
 extern PlayerStats g_player_stats __attribute__((section(".sdata")));
 extern int g_level_idle_frame_counts[], g_level_bolt_scores[];
-extern char *g_path_table[];
+extern LevelPath *g_paths[];
 extern char g_str_bolt_pickup_message_a[], g_str_bolt_pickup_message_b[], g_str_bolt_pickup_message_c[], g_str_bolt_pickup_message_d[];
 extern void STUB_printf(char *, ...);
 extern double __extendsfdf2(float);
@@ -31,7 +32,7 @@ void moby_spawn_bolt_pickups(Moby *object, int low, int high, int flags, int sur
         (unsigned int)((u16)object->oclass-500) >= 41)
         {
             unsigned int index=(unsigned char)(s8)object->mission;
-            unsigned char *table = g_render_command_flags;
+            unsigned char *table = g_mission_flags;
             g_bolt_pickup_enabled = table[index] >> 7;
         }
     {
@@ -119,7 +120,7 @@ void moby_spawn_bolt_pickups(Moby *object, int low, int high, int flags, int sur
         position[2]+=height;
         if(surface>=0){
             duration=120;
-            if((float)math_solve_quadratic(&root_high,&root_low,-0.0015f,velocity[2]-(-0.0015f),position[2]-*(float *)(g_path_table[surface]+24))>=1 && root_high>0 && root_high<duration)duration=root_high;
+            if((float)math_solve_quadratic(&root_high,&root_low,-0.0015f,velocity[2]-(-0.0015f),position[2]-g_paths[surface]->points[0].z)>=1 && root_high>0 && root_high<duration)duration=root_high;
             FastVecScale(end,velocity,duration);
             FastVecAdd(end,end,object->position);
             SegmentCrossPolyline(surface,object->position,end,hit);

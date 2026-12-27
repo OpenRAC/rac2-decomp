@@ -8,11 +8,9 @@
 
      /* DeleteSema */
 
-typedef signed int s32_1B4C8;
+extern char fio_iob[];
 
-extern char r1_D_00157E80[];
-
-extern int r1_D_0012FD94;
+extern int FsResetState;
 
 typedef struct {
     int handle;
@@ -28,13 +26,12 @@ typedef struct {
     int option;
 } CloseSema;
 
-extern R1D00156980 r1_D_00156980;
+extern R1D00156980 fs_rpc_send_buffer;
 
-extern char r1_D_001575C0[];
+extern char fio_rpc_result[];
 
-extern char r1_D_00158080[];
+extern char fio_rpc_client[];
 
-extern int r1_func_0011BC40_arg(int) __asm__("func_0011DD98");
 
 /* rac1-decomp src/core/00119D88.c: func_0011C208 */
 /* sceClose: close a SIF file handle, adapted from Lombyte (GPL-3.0) for PAL. */
@@ -45,11 +42,11 @@ int sceClose(unsigned int fd) {
     int sid;
     int rpcResult;
     CloseIob *iob;
-    R1D00156980 *state = &r1_D_00156980;
+    R1D00156980 *state = &fs_rpc_send_buffer;
 
     iob = iop_file_get_slot(fd);
-    r1_func_0011BC40_arg(1);
-    if (r1_D_0012FD94 == 0) {
+    iop_file_lock(1);
+    if (FsResetState == 0) {
         iop_file_unlock();
         return -1;
     }
@@ -59,29 +56,29 @@ int sceClose(unsigned int fd) {
     }
     state->handle = iob->handle;
     sema.maxCount = 1;
-    state->unk_010 = ((char *)iob - r1_D_00157E80) >> 4;
+    state->unk_010 = ((char *)iob - fio_iob) >> 4;
     sema.initialCount = 0;
     sema.option = 0;
-    sid = r1_func_00118C70(&sema);
+    sid = CreateSema(&sema);
     state->sema = sid;
     state->result = (int)&result;
     state->size = 4;
-    rpcResult = r1_func_0011B4C8(r1_D_00158080, 1, 0, state, 0x14,
-                                r1_D_001575C0, 4, 0, 0);
+    rpcResult = sceSifCallRpc(fio_rpc_client, 1, 0, state, 0x14,
+                                fio_rpc_result, 4, 0, 0);
     if (rpcResult < 0) {
-        r1_func_00118C80(sid);
+        DeleteSema(sid);
         iop_file_unlock();
         return -11;
     }
     iob->active = 0;
-    rpcResult = *(int *)((unsigned int)r1_D_001575C0 | 0x20000000);
+    rpcResult = *(int *)((unsigned int)fio_rpc_result | 0x20000000);
     iop_file_unlock();
     if (rpcResult == 0) {
-        r1_func_00118C80(sid);
+        DeleteSema(sid);
         return -11;
     }
-    r1_func_00118CB0(sid);
-    r1_func_00118C80(sid);
+    WaitSema(sid);
+    DeleteSema(sid);
     if (result < 0) {
         return result;
     }

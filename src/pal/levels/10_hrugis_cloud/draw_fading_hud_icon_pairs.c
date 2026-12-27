@@ -26,15 +26,15 @@ extern int g_hud_last_map_value __attribute__((sda));
 /* The count shown beside the icon is the fourth word of this block. Read as an element, it stays a
    two-word load, which keeps it out of the timer test's delay slot as in retail. */
 extern int g_current_map_index[] __attribute__((sda));
-extern u8 *g_hud_sprite_table_base;
+extern u8 *g_ui_l10;
 extern IsPalVideo g_is_pal_video __attribute__((sda));
 /* the selected kind, -2 for none */
 extern s32 g_selected_mission_kind __attribute__((sda));
 extern int g_hud_panel_first_x __attribute__((sda)), g_hud_icon_x __attribute__((sda));
 extern int g_hud_panel_second_x __attribute__((sda)), g_hud_panel_third_x __attribute__((sda));
 extern int g_hud_panel_first_y, g_hud_icon_y, g_hud_panel_second_y, g_hud_panel_third_y;
-extern float g_screen_l10_scale;
-extern int g_screen_layout_mode;
+extern float g_hud_scale_l10;
+extern int g_hud_mode_l10;
 extern Block g_hud_color_block_active;
 extern char g_str_hud_map_format[] MACRO_ADDR;
 /* (sprite, color, x, y, scale, alpha, angle) */
@@ -43,7 +43,7 @@ extern s32 sprintf(char *, const char *, ...);
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
-    f32 scaled = value * g_screen_l10_scale + 0.5f;
+    f32 scaled = value * g_hud_scale_l10 + 0.5f;
 
     if (mode == 1)
         return (s32)(scaled + offset);
@@ -56,7 +56,7 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
    which see the block they end. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_screen_layout_mode;
+    int mode = g_hud_mode_l10;
     float scaled = value * scale + half;
     int result = (int)scaled;
     void *copy;
@@ -74,9 +74,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* One sprite of a pair at (x, y): its y scaled for the display. */
 #define HUD_SPRITE(id, color, x, y, scale, alpha, angle)                                       \
     {                                                                                          \
-        sprite = image_table_find(g_hud_sprite_table_base + 0x8710, id);                                   \
+        sprite = image_table_find(D_L10_001A904C + 0x8710, id);                                   \
         gfx_draw_scaled_object_two_axes(sprite, color, (f32)(x),                                                 \
-                      (f32)label_y(sprite, (f32)(y), g_screen_l10_scale, 0.5f, 1), scale, alpha, angle); \
+                      (f32)label_y(sprite, (f32)(y), D_L10_001B2D84, 0.5f, 1), scale, alpha, angle); \
     }
 
 /* The fourth pair's sprite in the language-3/4 layout: moved right and enlarged, its y scaled for the
@@ -85,10 +85,10 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
     {                                                                                          \
         s32 x;                                                                                 \
                                                                                                \
-        sprite = image_table_find(g_hud_sprite_table_base + 0x8710, id);                                   \
+        sprite = image_table_find(D_L10_001A904C + 0x8710, id);                                   \
         x = g_hud_panel_third_x;                                                                    \
         gfx_draw_scaled_object_two_axes(sprite, color, (f32)(g_is_pal_video.language == 4 ? x + 28 : x + 19),        \
-                      (f32)label_y(sprite, (f32)g_hud_panel_third_y, g_screen_l10_scale, 0.5f, 1),      \
+                      (f32)label_y(sprite, (f32)g_hud_panel_third_y, D_L10_001B2D84, 0.5f, 1),      \
                       g_is_pal_video.language == 4 ? 1.7f : 1.55f, 1.0f, 0.0f);                    \
     }
 
@@ -105,7 +105,7 @@ void draw_fading_hud_icon_pairs_pal(s32 first, s32 second, s32 third, s32 fourth
         g_hud_last_map_value = g_current_map_index[3];
         g_hud_first_draw_done = 1;
     }
-    if (g_hud_sprite_table_base == 0)
+    if (g_ui_l10 == 0)
         return;
     if (first) {
         HUD_SPRITE(0xBD, 0x60442D00, g_hud_panel_first_x, g_hud_panel_first_y, -1.0f, 1.0f, 0.0f);
@@ -136,10 +136,10 @@ void draw_fading_hud_icon_pairs_pal(s32 first, s32 second, s32 third, s32 fourth
                 HUD_SPRITE(0xC0, 0x55F0C070, g_hud_icon_x, g_hud_icon_y, 1.0f, 1.0f, 0.0f);
                 color = g_hud_color_block_active;
                 hud_draw_sprite_gradient(GetIconFrame(0xEAA2, 3), g_hud_icon_x - 51,
-                              screen_coord(g_screen_layout_mode, (f32)(g_hud_icon_y - 13), 1.0f), 28, 28, &color);
+                              screen_coord(g_hud_mode_l10, (f32)(g_hud_icon_y - 13), 1.0f), 28, 28, &color);
                 sprintf(text, g_str_hud_map_format, g_current_map_index[3]);
                 text_x = g_hud_icon_x + 5;
-                text_draw_medium(text_x, label_y((void *)text_x, (f32)(g_hud_icon_y + 2), g_screen_l10_scale, 0.5f, 1),
+                text_draw_medium(text_x, label_y((void *)text_x, (f32)(g_hud_icon_y + 2), g_hud_scale_l10, 0.5f, 1),
                               0x80808080, text, 128);
             }
         } else {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/vector.h"
@@ -13,7 +14,7 @@
 
 extern void *part_spawn_cloud_pal(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void UpdateCollisionRing_pal(u8 *);
-extern u8 g_hit_position[];
+extern CollisionHit g_collision_hit_l07;
 extern f32 g_trail_axis_turn_rate __attribute__((sda)), g_trail_growth_rate __attribute__((sda));
 extern f32 g_trail_growth_limit __attribute__((sda)), g_trail_fade_rate __attribute__((sda));
 extern f32 g_trail_jitter_step __attribute__((sda));
@@ -79,7 +80,7 @@ void spark_trail_shot_update_pal(Moby *moby)
                          life, 500.0f, 1.0f, 0.0f, 1.0f);
         }
         if (CollLine(&previous_position, moby->position, 2, moby, 0)) {
-            qcopy(moby->position, g_hit_position);
+            qcopy(moby->position, g_collision_hit_l07.point.i);
             moby_set_state(moby, 1, -1);
         } else {
             unsigned int timer = moby->state_time;

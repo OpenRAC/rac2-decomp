@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_frames.h"
 #include "structs/tether.h"
 #include "pvars/lock_on_tether.h"
@@ -96,16 +97,19 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
     int sn;
     float dist, ang, sa2, cs, sm, score, proj, fa, fb;
     float d0;
-    float *ia, *ib;
+    TargetInfo *ia;
+    TargetInfo *ib;
     Moby *ta, *tb;
     float length, blend;
     float amp, height, angle, old, cd;
     int fa2;
     Moby *ht;
-    float *hinfo;
-    float *tv, apj, *ainfo;
+    TargetInfo *hinfo;
+    float *tv, apj;
+    TargetInfo *ainfo;
     int an;
-    float bpj, *binfo;
+    float bpj;
+    TargetInfo *binfo;
     int bn;
     float ksize, kf, ks;
     int j1, j2;
@@ -212,7 +216,7 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
         ia = moby_get_target_info(rope->first_target);
         ta = rope->first_target;
         qcopy(target_pos, ta->position);
-        FastVecScale(va, ta->rot_rows[2], ia[4]);
+        FastVecScale(va, ta->rot_rows[2], ia->aim_height);
         FastVecAdd(target_pos, target_pos, va);
         len = fast_vec_dist(rope, target_pos);
         reach = len * 0.05f;
@@ -221,7 +225,7 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
         ib = moby_get_target_info(rope->second_target);
         tb = rope->second_target;
         qcopy(va, tb->position);
-        FastVecScale(vb, tb->rot_rows[2], ib[4]);
+        FastVecScale(vb, tb->rot_rows[2], ib->aim_height);
         FastVecAdd(va, va, vb);
         reach = (fast_vec_dist(target_pos, va) + len) * 0.05f;
     }
@@ -375,7 +379,7 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
                 ht = g_collision_l22_hit.moby;
                 if (ht != 0) {
                     hinfo = moby_get_target_info(ht);
-                    if (hinfo == 0) {
+                    if ((float *)hinfo == 0) {
                         QueueMobyImpact(ht, &hit1);
                     } else if (ht->pclass == 0 || ht->pclass->type != 5) {
                         QueueMobyImpact(ht, &hit1);
@@ -403,7 +407,7 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
     }
     }
     for (n = 0; n < nheld; n++)
-        held[n]->collision = (int)held[n]->pclass->collision;
+        held[n]->collision = held[n]->pclass->collision;
     if (got == 0)
         qcopy(rope->end, &g_tether_l22_anchor_vec);
     if (rope->first_target != 0 && (rope->u.q & 0x0000FFFF0000FFFFUL) == 0) {
@@ -425,8 +429,8 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
         an = 5;
         QueueMobyImpact(rope->first_target, &hb.a.r);
         ainfo = moby_get_target_info(rope->first_target);
-        if (ainfo != 0) {
-            if (((short *)ainfo)[2] == 1)
+        if ((float *)ainfo != 0) {
+            if (ainfo->max_health == 1)
                 an = 1;
         }
         {
@@ -452,8 +456,8 @@ void lock_on_update_tether_chain_l22_pal(Moby *self)
         bn = 5;
         QueueMobyImpact(rope->second_target, &hb.b.r);
         binfo = moby_get_target_info(rope->second_target);
-        if (binfo != 0) {
-            if (((short *)binfo)[2] == 1)
+        if ((float *)binfo != 0) {
+            if (binfo->max_health == 1)
                 bn = 1;
         }
         {

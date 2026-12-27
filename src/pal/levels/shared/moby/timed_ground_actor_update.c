@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/ui_pal.h"
+#include "structs/camera.h"
 #include "moby_classes.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
@@ -25,26 +27,25 @@ typedef union {
         Vec4f angles, adjusted, transform[4];
     } attachment;
 } UpdateWorkspace;
-extern char g_global_object_vector[] MACRO_ADDR;
-extern CollisionHit g_collision_result;
-extern char g_hero_l00_velocity[];
-extern char *g_follow_camera_object __attribute__((nosda));
-extern int g_bolt_counter_base[] MACRO_ADDR;
-extern int g_game_l00_mode __attribute__((sda));
+extern char g_vehicle_gravity_direction_l00[] MACRO_ADDR;
+extern CollisionHit g_collision_hit_l00;
+extern CameraSystem g_camera_l00 __attribute__((nosda));
+extern UiState *g_ui_l00[] MACRO_ADDR;
+extern int g_current_game_mode_l00 __attribute__((sda));
 extern float g_global_object_timer_rate __attribute__((sda));
 extern char *g_global_object_data __attribute__((sda));
 extern int g_global_object_initial_state __attribute__((sda));
-extern float g_spider_bot_probe_distance __attribute__((sda));
-extern float g_spider_bot_shadow_size __attribute__((sda));
+extern float g_ridden_vehicle_probe_lift_l00 __attribute__((sda));
+extern float g_ridden_vehicle_probe_radius_l00 __attribute__((sda));
 extern int g_global_object_timer[] MACRO_ADDR;
 extern int update_timer SDATA(D_L00_001B2C10);
 extern int g_global_object_flag[] MACRO_ADDR;
 extern int update_collision SDATA(D_L00_001B2C14);
-extern int g_global_object_state[] MACRO_ADDR;
+extern int g_vehicle_probe_skip_l00[] MACRO_ADDR;
 extern int update_water SDATA(D_L00_001B2C18);
 extern int g_object_effect_slot[] MACRO_ADDR;
 extern int update_handle SDATA(D_L00_001B2C28);
-extern char *g_active_tether_object[] MACRO_ADDR;
+extern char *g_turret_target_moby_l00[] MACRO_ADDR;
 extern float g_ring_effect_angles[][2];
 extern void level_store_value_pair_pal(int, void (*)(void *));
 extern int spider_bot_draw_timer(void *);
@@ -75,18 +76,18 @@ void timed_ground_actor_update_pal(Moby *obj)
     float (*particles)[2];
 
     if (STATE(((char *)obj)) >= 2)
-    moby_forward_position_call(obj, g_global_object_vector, 1);
+    moby_forward_position_call(obj, g_vehicle_gravity_direction_l00, 1);
     else
-    moby_get_facing_direction(((Moby *)obj)->position, g_global_object_vector);
-    FastVecScale(g_global_object_vector, g_global_object_vector, -1.0f);
-    FastVecScale(&scratch.ahead, ((Moby *)obj)->rot_rows[2], g_spider_bot_probe_distance);
+    moby_get_facing_direction(((Moby *)obj)->position, g_vehicle_gravity_direction_l00);
+    FastVecScale(g_vehicle_gravity_direction_l00, g_vehicle_gravity_direction_l00, -1.0f);
+    FastVecScale(&scratch.ahead, ((Moby *)obj)->rot_rows[2], g_ridden_vehicle_probe_lift_l00);
     FastVecAdd(&scratch.ahead, ((Moby *)obj)->position, &scratch.ahead);
     FastVecScale(&scratch.behind, ((Moby *)obj)->rot_rows[2], -1.0f);
     FastVecAdd(&scratch.behind, ((Moby *)obj)->position, &scratch.behind);
     if (CollLine(&scratch.ahead, &scratch.behind, 2, obj, 0)) {
         if (GetCollHitMaterial() == 2) {
-            FastVecScale(g_global_object_vector, g_hero_l00_velocity, 0.0009765625f);
-            vec_scale_to_length(g_global_object_vector, g_global_object_vector, -1.0f);
+            FastVecScale(g_vehicle_gravity_direction_l00, g_collision_hit_l00.normal.i, 0.0009765625f);
+            vec_scale_to_length(g_vehicle_gravity_direction_l00, g_vehicle_gravity_direction_l00, -1.0f);
             g_global_object_flag[0] = 1;
         } else {
             update_collision = 0;
@@ -97,7 +98,7 @@ void timed_ground_actor_update_pal(Moby *obj)
         update_water = 0;
     } else {
         update_collision = 0;
-        g_global_object_state[0] = 0;
+        g_vehicle_probe_skip_l00[0] = 0;
     }
     ForceClaimNotice(6, 0, 1);
     switch (STATE(((char *)obj))) {
@@ -113,12 +114,12 @@ void timed_ground_actor_update_pal(Moby *obj)
             particles++;
         }
         update_timer = 1500;
-        if (g_bolt_counter_base[0])
+        if (g_ui_l00[0])
             level_store_value_pair_pal(0, spider_bot_draw_timer);
         /* fall through */
     case 1:
         action = g_hero.state.current;
-        if (action == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
+        if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode_l00 == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             ref_L00_003FFBA0_00();
             STATE(((char *)obj)) = 7;
@@ -136,10 +137,10 @@ void timed_ground_actor_update_pal(Moby *obj)
         shop_trigger_current_state_effect(vars, vars);
         vec_add_object_direction_scaled(((Moby *)obj)->position, vars, 0.0044f);
         if (CollLine(&scratch.previous, ((Moby *)obj)->position, 0, obj, 0)) {
-            Moby *other = (char *)g_collision_result.moby;
+            Moby *other = g_collision_hit_l00.moby;
             if (other && (other == g_hero.moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
                 break;
-            qcopy(((Moby *)obj)->position, (Vec4f *)&g_collision_result.point);
+            qcopy(((Moby *)obj)->position, g_collision_hit_l00.point.i);
             ForceClaimNotice(6, 0, 1);
             hero_l00_set_move_state_pal(HERO_STATE_VISIBOMB, 1);
             cam_switch_to_camera_27(((Moby *)obj)->position, ((Moby *)obj)->rot, obj);
@@ -151,7 +152,7 @@ void timed_ground_actor_update_pal(Moby *obj)
     case 2:
         STATE(((char *)obj)) = 3;
         PlayMobySound(2, 0, obj);
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             ref_L00_003FFBA0_00();
             STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
@@ -171,7 +172,7 @@ void timed_ground_actor_update_pal(Moby *obj)
             STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 8;
         }
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             ref_L00_003FFBA0_00();
             STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
@@ -223,7 +224,7 @@ void timed_ground_actor_update_pal(Moby *obj)
             part_spawn_blast_effect_moby_pal(obj, ((Moby *)obj)->position, &scratch.rotation, obj->position[2]);
             STATE(((char *)obj)) = 6;
             obj->flags |= 0x41;
-            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
+            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
                 ref_L00_003FFBA0_00();
                 *(int *)((u8 *)vars + 0x60) = 0;
             } else
@@ -244,7 +245,7 @@ void timed_ground_actor_update_pal(Moby *obj)
     case 8:
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
             hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
-        if (*(short *)(g_follow_camera_object + 0x86) == 27)
+        if (*(short *)((char *)g_camera_l00.current + 0x86) == 27)
             ref_L00_003FFBA0_00();
         effect_slot_free(update_handle);
         manipulator_free(*(int *)((u8 *)vars + 0x6C));
@@ -255,10 +256,10 @@ void timed_ground_actor_update_pal(Moby *obj)
         DeleteMoby(obj);
         return;
     }
-    if (STATE(((char *)obj)) >= 2 && g_active_tether_object[0]) {
+    if (STATE(((char *)obj)) >= 2 && g_turret_target_moby_l00[0]) {
         copy_matrix_rotation(scratch.workspace.attachment.transform, ((Moby *)obj)->rot_rows);
         mat_get_euler_angles(scratch.workspace.attachment.transform, &scratch.workspace.attachment.angles);
-        moby_transform_point_and_rotation_by_parent(obj, g_active_tether_object[0], ((Moby *)obj)->position,
+        moby_transform_point_and_rotation_by_parent(obj, g_turret_target_moby_l00[0], ((Moby *)obj)->position,
                      &scratch.workspace.attachment.angles, ((Moby *)obj)->position,
                      &scratch.workspace.attachment.adjusted);
         euler_rotation_basis(((Moby *)obj)->rot_rows, &scratch.workspace.attachment.adjusted);
@@ -266,5 +267,5 @@ void timed_ground_actor_update_pal(Moby *obj)
     if ((unsigned int)(STATE(((char *)obj)) - 2) < 2)
         vehicle_update_gun_aiming_pal(obj);
     gfx_register_final_draw_callback(part_draw_ring_effect_and_trail_pal, obj);
-    part_queue_ground_shadow(obj, g_spider_bot_shadow_size);
+    part_queue_ground_shadow(obj, g_ridden_vehicle_probe_radius_l00);
 }

@@ -12,7 +12,7 @@ int hero_get_weapon_or_form_id(Hero *useWeapon)
         return 0;
     if (useWeapon != 0 && g_hero.item_anim_held != 0 && g_hero.item_near_wall == 0) {
         int weaponSlot = hero_slot_item_id(0);
-        return (&g_weapon_l00_table[g_item_slot_to_record[weaponSlot]])->fire_anim;
+        return (&g_weapon_table_l00[g_item_slot_to_record[weaponSlot]])->fire_anim;
     }
     useWeapon = &g_hero;
     if (useWeapon->health.hp != 1)

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
@@ -18,8 +20,8 @@ typedef struct OozlaPartSpawn2Vars {
     /* 0x224 */ f32 unk_224;
 } OozlaPartSpawn2Vars;
 
-extern char *g_path_l01_table[];
-extern char g_coll_line_hit_point[];
+extern LevelPath *g_paths_l01[];
+extern CollisionHit g_collision_hit_l01;
 
 typedef struct Buffer {
     float x;
@@ -95,11 +97,6 @@ void part_spawn_water_splash_particles(Moby *moby)
     }
 }
 
-typedef struct {
-    char pad0[0x280];
-    int f280;
-    int f284;
-} State;
 
 /* Switches on the linked trigger groups of the moby and flags it as triggered. */
 void moby_trigger_linked_groups(Moby *moby)
@@ -151,14 +148,14 @@ void moby_choose_wander_destination(void *object)
                 qcopy(vars->goal, vars->ground_point);
                 vars->goal[2] += 1.7f;
             }
-            math_closest_point_on_polygon_edge(vars->goal, vars->goal, g_path_l01_table[index] + 0x10, *(int *)g_path_l01_table[index]);
+            math_closest_point_on_polygon_edge(vars->goal, vars->goal, (char *)g_paths_l01[index]->points, g_paths_l01[index]->count);
         } else {
             vars->goal[0] = FastCos(math_random_float_range(-PI, PI)) * 1.2f;
             vars->goal[1] = FastSin(math_random_float_range(-PI, PI)) * 1.2f;
             *(int *)((char *)vars + 0x1E8) = 0;
             FastVecAdd(vars->goal, vars->goal, g_hero.motion.pos);
             vars->goal[2] += 1.7f;
-            math_closest_point_on_polygon_edge(vars->goal, vars->goal, g_path_l01_table[index] + 0x10, *(int *)g_path_l01_table[index]);
+            math_closest_point_on_polygon_edge(vars->goal, vars->goal, (char *)g_paths_l01[index]->points, g_paths_l01[index]->count);
         }
         if ((vars->call_delay && vec_distance_xy(vars->goal, g_hero.motion.pos) < 3.0f) || vec_distance_xy(vars->goal, moby->position) < 0.5f) {
             offset = math_random_float_range(3.0f, 5.0f);
@@ -170,9 +167,9 @@ void moby_choose_wander_destination(void *object)
         }
     }
     if (CollLine(moby->position, vars->goal, 2, moby, 0)) {
-        FastVecSub(vars->goal, g_coll_line_hit_point, vars->goal);
+        FastVecSub(vars->goal, g_collision_hit_l01.point.i, vars->goal);
         vec_scale_to_length(vars->goal, vars->goal, 2.0f);
-        FastVecAdd(vars->goal, vars->goal, g_coll_line_hit_point);
+        FastVecAdd(vars->goal, vars->goal, g_collision_hit_l01.point.i);
     }
 }
 
@@ -215,7 +212,7 @@ void firefly_update_timers_and_color(Moby *moby)
     /* Pack the current colour as 0x80BBGGRR, then blend it towards the target. */
     get_moby_color(moby, &red, &green, &blue);
     {
-        unsigned int alpha_green = (green << 8) | 0x80000000u;
+        unsigned int alpha_green = (green << 8) | 0x80000000;
         unsigned int alpha_blue_green = (blue << 16) | alpha_green;
         color = alpha_blue_green | red;
     }

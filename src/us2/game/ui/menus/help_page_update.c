@@ -4,7 +4,6 @@
 #include "structs/pad.h"
 #include "game/ui.h"
 
-typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 extern UiState *g_ui;
 extern int resident_tab_screen_update(int);
 
@@ -12,8 +11,8 @@ extern int resident_tab_screen_update(int);
 int help_page_update_us2(void)
 {
     struct { short reserved; unsigned short key; int value; } message;
-    CallbackMenuState *state = (CallbackMenuState *)&g_pad_state;
-    int flags = state->flags;
+    PadState *state = &g_pad_state;
+    int flags = state->pressed_unmasked;
     int result = 0;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
@@ -22,7 +21,7 @@ int help_page_update_us2(void)
         result = 1;
     } else {
         resident_tab_screen_update(flags);
-        if ((state->flags & 0x40) && g_ui != 0) {
+        if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
             char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);

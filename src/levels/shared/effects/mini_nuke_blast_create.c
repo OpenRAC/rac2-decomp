@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -19,7 +20,7 @@ extern char *g_mini_nuke_blast_moby __attribute__((sda));
 char *mini_nuke_blast_create(VecQuad *position, VecQuad *direction)
 {
     Local51C0 local;
-    Moby *blast = CreateMoby(0xC06 /* moby class 3078 */);
+    Moby *blast = CreateMoby(MOBY_CLASS_MINI_NUKE_BLAST);
     char *data = blast->pvars;
     char *basis;
     char *axis;

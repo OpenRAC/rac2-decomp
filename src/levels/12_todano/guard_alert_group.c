@@ -22,13 +22,14 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "moby_classes.h"
 #include "structs/moby.h"
 #ifndef NULL
 #define NULL 0
 #endif
 
 extern s8 *g_todano_moby_group_lists[];
-extern s8 *g_todano_moby_pool_base;
+extern Moby *g_todano_moby_pool_base;
 
 /* Marks every guard in the given group as having been alerted. */
 void guard_alert_group(void *arg0, s32 group) {
@@ -42,8 +43,8 @@ void guard_alert_group(void *arg0, s32 group) {
         if (table != NULL) {
             entry = table;
             do {
-                record = g_todano_moby_pool_base + ((*(u16 *)entry & 0x7FFF) << 8);
-                if ((s8)record->state >= 0 && record->oclass == 0xF31 /* moby class 3889 */) {
+                record = &g_todano_moby_pool_base[*(u16 *)entry & 0x7FFF];
+                if ((s8)record->state >= 0 && record->oclass == MOBY_CLASS_TODANO_GUARD) {
                     *(u8 *)(record->pvars + 0x2EA) = 1;
                 }
                 entry_value = *(s16 *)entry;

@@ -3,7 +3,7 @@
 #include "structs/flight_motion.h"
 #include "globals/feltzin_challenge_state.h"
 
-extern void *moby_get_motion_data(struct Moby *);
+extern FlightMotion *moby_get_motion_data(struct Moby *);
 extern void moby_init_spawned_sub_object(struct Moby *object, int flag);
 extern void moby_reset_action_state(struct Moby *moby);
 
@@ -12,7 +12,7 @@ extern void moby_reset_action_state(struct Moby *moby);
 
 extern int g_level_object_count __attribute__((sda));
 
-extern char *g_feltzin_target_mobys;
+extern Moby *g_moby_pool_start_l05;
 
 extern int g_level_object_list[];
 
@@ -20,15 +20,11 @@ extern int g_level_object_data[];
 
 extern int g_level_object_extras[];
 
-extern char *g_moby_l05_list_head __attribute__((nosda));
+extern FeltzinChallengeState g_level_challenge_state_l05;
 
-extern FeltzinChallengeState g_feltzin_challenge_state;
-
-extern int g_spawn_list_table[];
-
+extern int g_moby_group_lists_l05[];
 
 extern int level_get_saved_value(void);
-
 
 extern /* Sets up one effect entry: calls the callbacks of matching registered objects, then spawns each object in its list. */
 void entry_spawn_list_objects(int entry);
@@ -43,8 +39,8 @@ void entry_init_all_registered(void)
 
     for (i = 0; i < g_level_object_count; i++)
         entry_spawn_list_objects(g_level_object_list[i]);
-    g_feltzin_challenge_state.objectives = 0;
-    ((int *)&g_feltzin_challenge_state)[3] = 0;
+    g_level_challenge_state_l05.objectives = 0;
+    ((int *)&g_level_challenge_state_l05)[3] = 0;
     effect_remove_family_mobys();
 }
 
@@ -52,13 +48,13 @@ void entry_init_all_registered(void)
    every object the list names is looked up and set. */
 void entry_spawn_list_objects(int entry)
 {
-    Moby *obj = (unsigned char *)entry;
+    Moby *obj = entry;
     int count;
     int i;
     unsigned short *p;
     int off;
 
-    if (g_spawn_list_table[obj->group] == 0)
+    if (g_moby_group_lists_l05[obj->group] == 0)
         return;
 
     count = level_get_saved_value();
@@ -73,14 +69,14 @@ void entry_spawn_list_objects(int entry)
         }
     }
 
-    p = (unsigned short *)g_spawn_list_table[obj->group];
+    p = (unsigned short *)g_moby_group_lists_l05[obj->group];
     do {
         char *base;
 
         off = (p[0] & 0x7FFF) << 8;
-        base = g_feltzin_target_mobys;
+        base = g_moby_pool_start_l05;
         if (moby_get_motion_data(base + off) != 0) {
-            base = g_feltzin_target_mobys;
+            base = g_moby_pool_start_l05;
             moby_reset_action_state(base + off);
         }
     } while (*(short *)p++ >= 0);
@@ -91,13 +87,13 @@ void entry_spawn_list_objects(int entry)
 /* Same as the entry setup above, but spawns the listed objects with a given flag. */
 void entry_spawn_list_objects_with_flag(char *object, int handler)
 {
-    Moby *obj = (unsigned char *)object;
+    Moby *obj = object;
     int count;
     int i;
     unsigned short *p;
     int off;
 
-    if (g_spawn_list_table[obj->group] == 0)
+    if (g_moby_group_lists_l05[obj->group] == 0)
         return;
 
     count = level_get_saved_value();
@@ -112,14 +108,14 @@ void entry_spawn_list_objects_with_flag(char *object, int handler)
         }
     }
 
-    p = (unsigned short *)g_spawn_list_table[obj->group];
+    p = (unsigned short *)g_moby_group_lists_l05[obj->group];
     do {
         char *base;
 
         off = (p[0] & 0x7FFF) << 8;
-        base = g_feltzin_target_mobys;
+        base = g_moby_pool_start_l05;
         if (moby_get_motion_data(base + off) != 0) {
-            base = g_feltzin_target_mobys;
+            base = g_moby_pool_start_l05;
             moby_init_spawned_sub_object(base + off, handler);
         }
     } while (*(short *)p++ >= 0);
@@ -136,18 +132,18 @@ char *SpawnFreeLevelObjectById(int id, int flag)
     char *spawned = 0;
 
     for (i = 0; i < g_level_object_count; i++) {
-        Moby *obj = (char *)g_level_object_list[i];
+        Moby *obj = g_level_object_list[i];
         if (obj->oclass == id) {
             short *entry;
-            int list = g_spawn_list_table[obj->group];
+            int list = g_moby_group_lists_l05[obj->group];
             if (list == 0)
                 return 0;
             entry = (short *)list;
             do {
                 unsigned int offset = (*entry & 0x7FFF) << 8;
-                FlightMotion *v = moby_get_motion_data(g_feltzin_target_mobys + offset);
+                FlightMotion *v = moby_get_motion_data((u8 *)g_moby_pool_start_l05 + offset);
                 if (v != 0 && v->is_active == 0) {
-                    spawned = g_feltzin_target_mobys + offset;
+                    spawned = (u8 *)g_moby_pool_start_l05 + offset;
                     moby_init_spawned_sub_object(spawned, flag);
                     break;
                 }

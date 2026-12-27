@@ -1,17 +1,19 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/hero.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 
-extern s32 g_cutscene_l15_started_flag __attribute__((sda));
-extern char *g_gorn_path_first_node __attribute__((sda));
-extern char *g_gorn_path_next_node __attribute__((sda));
-extern s32 g_gorn_challenge_vars[];
-extern u8 *g_scene_object_base[] __attribute__((sda));
-extern s32 g_gorn_challenge_count[] __attribute__((sda));
+extern s32 g_mission_initialized_l15 __attribute__((sda));
+extern char *g_gate_first_l15 __attribute__((sda));
+extern char *g_gate_second_l15 __attribute__((sda));
+extern s32 g_level_challenge_state_l15[];
+extern Cuboid *g_spheres_l15[] __attribute__((sda));
+extern s32 g_level_frame_count_l15[] __attribute__((sda));
 
 extern void entry_spawn_list_objects_with_flag_pal(void *object, int handler);
 extern void *SpawnFreeLevelObjectById_pal(int, int);
@@ -27,9 +29,9 @@ void scene_trigger_update_pal(void *self) {
     s32 object_count;
     s32 i;
 
-    if (g_cutscene_l15_started_flag == 0) {
-        g_cutscene_l15_started_flag = 1;
-        g_gorn_challenge_vars[0x2C / 4] = 0;
+    if (g_mission_initialized_l15 == 0) {
+        g_mission_initialized_l15 = 1;
+        g_level_challenge_state_l15[0x2C / 4] = 0;
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
@@ -38,8 +40,8 @@ void scene_trigger_update_pal(void *self) {
         for (i = 0; i < object_count; i++) {
             if (list[i]->oclass == 0x957) {
                 entry_spawn_list_objects_with_flag_pal(list[i], 1);
-                moby_scatter_group_on_radius(list[i], g_scene_object_base[0] + g_gorn_challenge_vars[0] * 128 + 0x30, 64.0f);
-                moby_set_group_random_push(list[i], g_scene_object_base[0] + g_gorn_challenge_vars[0] * 128 + 0x30, 64.0f);
+                moby_scatter_group_on_radius(list[i], g_spheres_l15[0][g_level_challenge_state_l15[0]].position, 64.0f);
+                moby_set_group_random_push(list[i], g_spheres_l15[0][g_level_challenge_state_l15[0]].position, 64.0f);
             }
         }
         spawned = SpawnFreeLevelObjectById_pal(0x1211, 1);
@@ -47,16 +49,16 @@ void scene_trigger_update_pal(void *self) {
             gorn_ships_reset_pal(spawned);
             gorn_path_mover_wait_init_pal(spawned);
         }
-        if (g_gorn_path_first_node != 0) {
-            DeleteMoby(g_gorn_path_first_node);
-            g_gorn_path_first_node = 0;
+        if (g_gate_first_l15 != 0) {
+            DeleteMoby(g_gate_first_l15);
+            g_gate_first_l15 = 0;
         }
-        if (g_gorn_path_next_node != 0) {
-            DeleteMoby(g_gorn_path_next_node);
-            g_gorn_path_next_node = 0;
+        if (g_gate_second_l15 != 0) {
+            DeleteMoby(g_gate_second_l15);
+            g_gate_second_l15 = 0;
         }
     }
-    if (CountActiveLinkedListObjects(level_find_object_by_class_id(0x1211)) == 0 && g_gorn_challenge_count[0] >= 6) {
+    if (CountActiveLinkedListObjects(level_find_object_by_class_id(MOBY_CLASS_GORN_SHIP)) == 0 && g_level_frame_count_l15[0] >= 6) {
         gorn_finish_challenge_stage_pal(self, 2);
     }
 }

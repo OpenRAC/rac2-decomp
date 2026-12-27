@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/audio.h"
@@ -17,9 +18,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern SoundVoices g_sound_state NOT_SDA;
-extern u8 *g_hit_l13_result;
-extern int g_game_l13_frame_counter MACRO_ADDR;
+extern CollisionHit g_collision_hit_l13;
+extern int g_level_frame_count_l13 MACRO_ADDR;
 extern u8 *cam_alloc_override_slot_pal(int);
 void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
     BoldanVerticalPlatformVars *vars=moby->pvars;
@@ -56,16 +56,16 @@ void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
             if(moby->position[2]==vars->upper_position[2]) {
                 if(vars->unk_B4) {
                     vars->camera=cam_alloc_override_slot_pal(5);
-                    *(float *)((u8 *)((u8 *)vars->camera))=1.0f;
-                    *(float *)((u8 *)((u8 *)vars->camera) + 4)=4.5f;
+                    *(float *)((u8 *)(vars->camera))=1.0f;
+                    *(float *)((u8 *)(vars->camera) + 4)=4.5f;
                     vars->has_camera=1;
                 }
                 moby_set_state(moby,2,-1);
             } else {
                 if(vars->unk_B4) {
                     vars->camera=cam_alloc_override_slot_pal(5);
-                    *(float *)((u8 *)((u8 *)vars->camera))=1.0f;
-                    *(float *)((u8 *)((u8 *)vars->camera) + 4)=4.5f;
+                    *(float *)((u8 *)(vars->camera))=1.0f;
+                    *(float *)((u8 *)(vars->camera) + 4)=4.5f;
                     vars->has_camera=1;
                 }
                 moby_set_state(moby,3,-1);
@@ -84,7 +84,7 @@ void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
             vars->sound_id=-1;
             if(!hero_is_current_selected_id(moby)) moby->state=1;
         } else if(!coll_test_point(moby->position,1,moby,2.8f) ||
-            (moby->position[2]<=g_hero.motion.pos[2] || (g_hero.ground_moby!=0 && g_hero.ground_moby==moby) || (g_hit_l13_result && *(short *)(g_hit_l13_result+0xAA)==0xEA3))) {
+            (moby->position[2]<=g_hero.motion.pos[2] || (g_hero.ground_moby!=0 && g_hero.ground_moby==moby) || ((u8 *)g_collision_hit_l13.moby && *(short *)((u8 *)g_collision_hit_l13.moby+0xAA)==0xEA3))) {
             { VoicePoolRow *sound = VOICE_ROW(vars->sound_id); if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound_id=PlayMobySound(0,4,moby); }
             math_step_value_toward_target(&moby->position[2],&vars->speed,vars->lower_position[2],PAL_ACCEL(PER_SEC_SQ(7)),PAL_ACCEL(PER_SEC_SQ(6)),0.120000005f);
         } else {
@@ -110,7 +110,7 @@ void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
         if(voice_index!=-1) { VoicePoolRow *sound = VOICE_ROW(voice_index); if((u8 *)sound->voice.moby==moby && sound->voice.state) snd_stop_voice(voice_index); }
         vars->sound_id=-1; break;
     }
-    phase=(float)g_game_l13_frame_counter*(0.02f);
+    phase=(float)g_level_frame_count_l13*(0.02f);
     tick_phase=(int)phase;
     phase-=(float)tick_phase;
     if(!(tick_phase&1)) phase=1.0f-phase;

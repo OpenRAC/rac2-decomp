@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/collision.h"
@@ -11,9 +12,9 @@
 #include "structs/vector.h"
 
 extern float g_falling_breakable_rate __attribute__((sda));
-extern int g_aim_hit_result NOT_SDA;
+extern CollisionHit g_collision_hit_l17 NOT_SDA;
 extern unsigned char g_breakable_model_index[];
-extern char *g_breakable_model_table[];
+extern char *g_moby_classes_l17[];
 
 /* Falling breakable (PAL): drops to the ground while idle, and after it is hit it swaps to its broken model, plays the break animation, and removes itself when the timer runs out. */
 void falling_breakable_update_pal(Moby *self) {
@@ -26,7 +27,7 @@ void falling_breakable_update_pal(Moby *self) {
     case 0:
         if (data->respawn_group != -1) {
             ground = coll_probe_ground_height_below(self->position, 0, 0.5f);
-            data->hit_moby = g_aim_hit_result;
+            data->hit_moby = g_collision_hit_l17.moby;
             if (ground < self->position[2]) {
                 data->fall_speed += g_falling_breakable_rate * PAL_ACCEL(PER_SEC_SQ(1));
                 self->position[2] -= data->fall_speed;
@@ -41,7 +42,7 @@ void falling_breakable_update_pal(Moby *self) {
             self->oclass = 0x921;
             index = g_breakable_model_index[0];
             self->class_slot = index;
-            self->pclass = g_breakable_model_table[self->class_slot];
+            self->pclass = g_moby_classes_l17[self->class_slot];
             self->collision = self->pclass->collision;
             anim_start_immediate(self, 0, 0);
             self->state = 2;

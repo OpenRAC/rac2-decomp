@@ -16,13 +16,13 @@ void cam_end_override(Moby *object) {
 }
 
 
-extern char g_camera_l00_state[];
-extern float g_fast_math_ratio;
+extern CameraSystem g_camera_l00;
+extern float g_fov_tangent_l00;
 
 /* Initialize the shared blend fields and the quotient of the two helper results. */
 /* Sets up the starting camera blend values when a level begins. */
 void cam_l00_init_blend_values(void) {
-    CameraSystem *camState = g_camera_l00_state;
+    CameraSystem *camState = (char *)&g_camera_l00;
     float blendValue = 1.1243411f;
     float angle = 0.56217057f;
     float first, second;
@@ -32,7 +32,7 @@ void cam_l00_init_blend_values(void) {
     camState->unk_3D8 = blendValue;
     first = FastSin(angle);
     second = FastCos(angle);
-    g_fast_math_ratio = first / second;
+    g_fov_tangent_l00 = first / second;
     UpdateViewContext();
     camState->unk_3DC = 0.005f;
     camState->unk_3E0 = 0.2f;

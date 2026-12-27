@@ -38,13 +38,13 @@ typedef struct {
 /* The frame counter is an incomplete array: it keeps its absolute address
    load, while the complete tuning scalars use GP addressing. The -g profile
    keeps retail's div.s hazards. */
-extern int g_flash_frame_counter[] __attribute__((sda));
+extern int g_level_frame_count_l17[] __attribute__((sda));
 extern float g_motion_bob_period __attribute__((sda));
 extern float g_motion_bob_amplitude __attribute__((sda));
 extern float g_motion_sway_amplitude __attribute__((sda));
 extern float g_motion_sway_period __attribute__((sda));
 extern float g_motion_tilt_period __attribute__((sda));
-extern char g_effect_color_params[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l17 MACRO_ADDR;
 
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int,
                           int, int, int, float, float);
@@ -62,7 +62,7 @@ void bobbing_spinning_object_update_pal(Moby *moby)
     int flash;
 
     /* Flash bright for 12 frames of every 50, phased by the instance id. */
-    flash = (g_flash_frame_counter[0] + moby->uid) % 50 < 12;
+    flash = (g_level_frame_count_l17[0] + moby->uid) % 50 < 12;
     color = flash ? 0x80FFFFFF : 0x80404040;
     moby->glow_color = color;
     if (vars->stopped == 1)
@@ -162,7 +162,7 @@ void bobbing_spinning_object_update_pal(Moby *moby)
 
     if (moby_get_hit(moby, 0x4010000, 0)) {
         SpawnExplosion(moby->position, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 10.0f, 20.0f);
-        part_spawn_masked_debris(moby, 127, g_effect_color_params, 255, 3.0f, 6.0f, 3.0f, 6.0f);
+        part_spawn_masked_debris(moby, 127, &g_zero_vector_l17, 255, 3.0f, 6.0f, 3.0f, 6.0f);
         part_spawn_scaled_bolts(moby, 9, 0);
         DeleteMoby(moby);
     } else {

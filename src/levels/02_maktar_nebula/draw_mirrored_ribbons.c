@@ -13,7 +13,7 @@ typedef struct DrawMirroredRibbonsVars {
     /* 0x50 */ s32 unk_50;
 } DrawMirroredRibbonsVars;
 
-extern char *g_moby_l02_pool;
+extern Moby *g_moby_pool_start_l02;
 extern char g_tether_local_offset[] SDATA(D_L02_001B0BC0);
 extern float g_tether_ribbon_uv_scroll __attribute__((sda));
 extern float g_tether_ribbon_scroll_speed __attribute__((sda));
@@ -40,7 +40,7 @@ extern void tether_draw_ribbon(float, void *, float, int, float, int, int);
    real live length and gives it $s1 ahead of the hoisted actor + 0x10. */
 void DrawMirroredRibbons(Moby *actor) {
     DrawMirroredRibbonsVars *state = actor->pvars;
-    Moby *record = g_moby_l02_pool + *(int *)state * 0x100;
+    Moby *record = &g_moby_pool_start_l02[*(int *)state];
     float inverse[16];
     int color0, color1;
     int side, nextSide;

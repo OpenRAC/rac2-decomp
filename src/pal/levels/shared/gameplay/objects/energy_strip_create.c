@@ -1,16 +1,16 @@
 #include "common.h"
 #include "pal_frames.h"
 
+#include "moby_classes.h"
 #include "pvars/lightning_strip_call_ctor.h"
 #include "structs/moby.h"
 extern short g_lightning_strip_timers[4];
-extern u8 g_lightning_draw_callback_data[];
 
 /* Creates a strip-effect object with its supplied vectors and rendering parameters. */
 void *energy_strip_create_pal(void *position, void *direction, s32 duration, s32 kind,
                        s32 first, s32 second, float jitter, s32 third, s32 texture,
                        float width, float height, float fade) {
-    Moby *object = CreateMoby(0x133E);
+    Moby *object = CreateMoby(MOBY_CLASS_LIGHTNING_STRIP_REFRESH_CALL_CTOR);
     LightningStripCallCtorVars *state;
     int i;
     if (object) {

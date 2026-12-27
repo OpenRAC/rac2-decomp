@@ -9,7 +9,7 @@ extern void SetupGifPaging(int);
 
 extern int g_grid_cell_width __attribute__((sda)), g_grid_cell_height __attribute__((sda)), g_grid_cell_gap __attribute__((sda));
 extern int g_menu_panel_fill_color __attribute__((sda));
-extern int g_frame_counter_3;
+extern int g_play_frame_count;
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_game_flag_table[];
 extern unsigned int help_find_record_marker_by_class(unsigned int);
@@ -86,8 +86,8 @@ int DrawMenuItemGrid(char *object)
                         menu_row_icon_draw(object, record, column, row, x >> 4, (y >> 4) + 36);
                 }
                 if (active && *(int *)(object + 0x3C) == index) {
-                    pulse = (unsigned int)(((subtract_integer_with_clamp((g_frame_counter_3 & 63) - 32) + 64) * 0x10202) | 0x80000000u);
-                    colour = state == 4 ? (unsigned long)(int)0x80101010u : (unsigned long)g_menu_panel_fill_color;
+                    pulse = (unsigned int)(((subtract_integer_with_clamp((g_play_frame_count & 63) - 32) + 64) * 0x10202) | 0x80000000);
+                    colour = state == 4 ? (unsigned long)(int)0x80101010 : (unsigned long)g_menu_panel_fill_color;
                     AppendScreenRectPacket(x - 48, y - 48, right + 48, bottom + 48, pulse, 1);
                     AppendScreenRectPacket(x - 16, y - 16, right + 16, bottom + 16, colour, 1);
                 }
@@ -98,7 +98,7 @@ int DrawMenuItemGrid(char *object)
                 if (state == 2)
                     AppendScreenRectPacket(x - 64, y - 64, right + 64, bottom + 64, 0x60202020UL, 1);
             } else if (active && *(int *)(object + 0x3C) == index) {
-                pulse = (unsigned int)(((subtract_integer_with_clamp((g_frame_counter_3 & 63) - 32) + 64) * 0x10202) | 0x80000000u);
+                pulse = (unsigned int)(((subtract_integer_with_clamp((g_play_frame_count & 63) - 32) + 64) * 0x10202) | 0x80000000);
                 colour = (unsigned long)g_menu_panel_fill_color;
                 AppendScreenRectPacket(x - 48, y - 48, right + 48, bottom + 48, pulse, 1);
                 AppendScreenRectPacket(x - 16, y - 16, right + 16, bottom + 16, colour, 1);

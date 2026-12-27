@@ -15,8 +15,8 @@ typedef struct {
     int arg20;
 } AreaMessage;
 
-extern int g_frame_l00_counter;
-extern char *g_moby_l00_list_head __attribute__((sda));
+extern int g_level_frame_count_l00;
+extern char *g_moby_list_head_l00 __attribute__((sda));
 extern float g_blast_message_radius __attribute__((sda));
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern void ref_L00_003B3AF8_00(void *, void *);
@@ -28,7 +28,7 @@ void blast_broadcast_area_message(Moby *object)
     AreaMessage msg;
     Moby *cursor;
 
-    if (g_frame_l00_counter & 1) {
+    if (g_level_frame_count_l00 & 1) {
         msg.source = object;
         msg.flags = 0x10000;
         msg.kind = 8;
@@ -39,8 +39,8 @@ void blast_broadcast_area_message(Moby *object)
         msg.v[3] = HIT_PUSH_MARK;
         msg.arg20 = 0;
         coll_process_hit(object->position, g_blast_message_radius, 0, g_hero.moby, &msg);
-        if (g_frame_l00_counter & 1) {
-            cursor = g_moby_l00_list_head;
+        if (g_level_frame_count_l00 & 1) {
+            cursor = g_moby_list_head_l00;
             while (cursor) {
                 int kind = cursor->state;
                 if (kind == 0xfe) return;

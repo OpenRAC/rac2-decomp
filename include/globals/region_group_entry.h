@@ -2,7 +2,7 @@
 #define GLOBALS_REGION_GROUP_ENTRY_H
 #include "common.h"
 
-/* One entry of g_region_group_table: region groups data. */
+/* One entry of g_areas_l00: region groups data. */
 typedef struct RegionGroupEntry {
     /* 0x000 */ s32 count;
     /* 0x004 */ char *unk_004;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/vector.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "pvars/colliding_trail_projectile.h"
 #include "pvars/meteor_gun.h"
@@ -12,14 +14,14 @@
 #include "game/render.h"
 #include "structs/hero.h"
 
-extern int g_spider_bot_moby __attribute__((sda));
+extern int g_hud_timer_a_state_l00 __attribute__((sda));
 
 extern int g_tracked_moby_flag __attribute__((sda));
 
 /* Returns 1 when the tracked object exists and is in one of its three active states (5 to 7). */
 int tracked_moby_is_active(void)
 {
-    char *tracked = (char *)g_spider_bot_moby;
+    char *tracked = (char *)g_hud_timer_a_state_l00;
 
     if (tracked == 0)
         return 0;
@@ -29,7 +31,7 @@ int tracked_moby_is_active(void)
 /* Returns the tracked object's flag value, or 0 when there is no tracked object. */
 int tracked_moby_get_flag(void)
 {
-    if (g_spider_bot_moby == 0)
+    if (g_hud_timer_a_state_l00 == 0)
         return 0;
     return g_tracked_moby_flag;
 }
@@ -40,7 +42,7 @@ extern void helper_set_active_flag(void);
  * updater run, then writes the caller's value in the object's slot - 10 when it is -1. */
 void tracked_moby_set_state(int use_first_state, int slot_value)
 {
-    Moby *tracked = (char *)g_spider_bot_moby;
+    Moby *tracked = (char *)g_hud_timer_a_state_l00;
     int value = slot_value;
     char *vars;
 
@@ -58,9 +60,9 @@ void tracked_moby_set_state(int use_first_state, int slot_value)
         *(int *)(vars + 0x20) = 10;
 }
 
-extern int g_frame_l00_counter[] __attribute__((sda));
+extern int g_level_frame_count_l00[] __attribute__((sda));
 
-extern char *g_moby_l00_list_head[] __attribute__((sda));
+extern char *g_moby_list_head_l00[] __attribute__((sda));
 
 extern float g_same_kind_min_distance __attribute__((sda));
 
@@ -73,10 +75,10 @@ void moby_find_nearby_same_kind(char *target)
 {
     char *entry;
 
-    if ((g_frame_l00_counter[0] & 1) == 0)
+    if ((g_level_frame_count_l00[0] & 1) == 0)
         return;
 
-    for (entry = g_moby_l00_list_head[0]; entry != 0; entry = *(char **)(entry + 0x28)) {
+    for (entry = g_moby_list_head_l00[0]; entry != 0; entry = *(char **)(entry + 0x28)) {
         unsigned char state = *(unsigned char *)(entry + 0x20);
 
         if (state == 0xFE)
@@ -175,12 +177,12 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
 extern int coll_sweep_from_object(int, void *, float, int, float, float, int, int, int);
 extern int moby_get_parent_transformed_point(void *, int, void *, void *);
 extern void part_spawn_bursts_at_moby(void *);
-extern int g_hit_l00_result NOT_SDA;
+extern CollisionHit g_collision_hit_l00 NOT_SDA;
 extern int g_small_projectile_particle_color __attribute__((sda));
-extern char g_default_vector[] MACRO_ADDR;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
 /* state 0: advances the object by its data's velocity; a collision deals damage and destroys it unless
-   g_hit_l00_result equals the data's type, otherwise it spawns three trail particles and grows its scale
+   g_hit_result_l00 equals the data's type, otherwise it spawns three trail particles and grows its scale
    factor; state 1: spawns an explosion and deletes the object */
 /* Per-frame update of a small flying projectile. It moves, damages what it hits, leaves a smoke trail, and explodes when it hits something. */
 void small_projectile_update(Moby *object)
@@ -206,8 +208,8 @@ void small_projectile_update(Moby *object)
         make_hit_descriptor(query, vars->owner, 1, vars, vars->damage);
         *(unsigned short *)(query + 0x1a) = (u16)object->oclass;
         if (CollLine(object->position, next, 0, object, query) || coll_test_point(object->position, 0, object, 0.3f)) {
-            if (g_hit_l00_result) {
-                if (g_hit_l00_result != vars->owner) {
+            if (g_collision_hit_l00.moby) {
+                if (g_collision_hit_l00.moby != vars->owner) {
                     coll_sweep_from_object(vars->owner, object->position, 0.3f, 0x10001, vars->damage, 0, 0, 1, 0);
                     moby_set_state(object, 1, -1);
                     return;
@@ -250,7 +252,7 @@ void small_projectile_update(Moby *object)
         }
         break;
     case 1:
-        SpawnExplosionEffects(object, g_default_vector, object->position, 0.0f, 0.0f, 10, 0, 16, 0.0f, 0.0f, 9.0f, 1.0f, -1,
+        SpawnExplosionEffects(object, &g_zero_vector_l00, object->position, 0.0f, 0.0f, 10, 0, 16, 0.0f, 0.0f, 9.0f, 1.0f, -1,
                       15.0f, 0, 9, -1, 0, 0x810001);
         DeleteMoby(object);
         return;

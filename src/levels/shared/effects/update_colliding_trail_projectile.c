@@ -29,17 +29,17 @@ typedef struct {
 } HitInfo;
 
 extern unsigned char g_hit_scale_weapon_index __attribute__((nosda));
-extern CollisionHit g_collision_result;
-extern struct { Vec4 position; Vec4 unk; Vec4 normal; } g_hero_l00_position;
-extern Vec4 g_hero_l00_velocity;
+extern CollisionHit g_collision_hit_l00;
+extern struct { Vec4 position; Vec4 unk; Vec4 normal; } g_coll_hit_position_l00;
+extern Vec4 g_coll_hit_normal_l00;
 extern float g_direction_step_scale __attribute__((sda));
-extern float g_default_vector;
+extern float g_zero_vector_l00;
 
 extern void part_spawn_white_flash(void *, void *, int, float);
 extern void EmitRingAndDirectionalParticles(char *, int, void *, void *, float);
 extern unsigned char *part_spawn_accelerated_puff(void *, void *, void *, float, int, int);
 extern void gfx_draw_directional_sprite(char *, int, float, int, int, int, char *, float);
-extern u8 *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
+extern Particle *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
 extern void effect_clear_finished_entry(char *);
 extern void ref_L00_003DB118_00(void *, void *);
@@ -119,7 +119,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
         else
             collision = coll_test_point(moby->position, 0, moby, 0.05f) != 0;
         if (collision) {
-            Moby *target = g_collision_result.moby;
+            Moby *target = g_collision_hit_l00.moby;
             if (target != 0) {
                 Moby *hero;
                 if ((*(long long *)&target->update_dist & ((long long)0xA000 << 31)) && target != (hero = g_hero.moby)
@@ -127,7 +127,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                     FastVecSub(scratch_a, target->position, hero->position);
                     vec_scale_to_length(scratch_a, scratch_a, 1.0f);
                     vec_scale_to_length(&hit, &hit, PER_SEC(7));
-                    make_hit_descriptor(&hit, moby, 0x910000, scratch_a, (&g_weapon_l00_table[g_hit_scale_weapon_index])->damage);
+                    make_hit_descriptor(&hit, moby, 0x910000, scratch_a, (&g_weapon_table_l00[g_hit_scale_weapon_index])->damage);
                     {
                     VecQuad hitPosition = *(VecQuad *)scratch_a;
                     hit.kind = 5;
@@ -135,21 +135,21 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                     hit.pos.f[3] = 5627.925f;
                     hit.count = 1;
                     hit.flag = 1;
-                    hit.type = *(unsigned short *)(g_collision_result.moby + 0xAA);
-                    QueueMobyImpact(g_collision_result.moby, &hit);
+                    hit.type = *(unsigned short *)(g_collision_hit_l00.moby + 0xAA);
+                    QueueMobyImpact(g_collision_hit_l00.moby, &hit);
                     }
-                    StartAttachedEffect(g_collision_result.moby, 0x3F, (int)moby->parent);
-                    vec_copy(scratch_b, g_collision_result.moby + 0x10);
+                    StartAttachedEffect(g_collision_hit_l00.moby, 0x3F, (int)moby->parent);
+                    vec_copy(scratch_b, g_collision_hit_l00.moby + 0x10);
                     scratch_b[2] = scratch_b[2] + 5.0f;
                     vec_copy(scratch_a, scratch_b);
                     scratch_a[2] = scratch_a[2] - 10.0f;
-                    *(VecQuad *)moby->position = (VecQuad)g_collision_result.point.q;
+                    *(VecQuad *)moby->position = (VecQuad)g_collision_hit_l00.point.q;
                     moby->state = 2;
                     moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                    *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_result.normal.q;
+                    *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_hit_l00.normal.q;
                     vars->has_hit = 1;
                     for (i = 0; i < 3; i++) {
-                        vec_scale_to_length(spark_velocity, &g_hero_l00_velocity, math_random_float_range(PER_SEC(10), PER_SEC(20)));
+                        vec_scale_to_length(spark_velocity, &g_coll_hit_normal_l00, math_random_float_range(PER_SEC(10), PER_SEC(20)));
                         spark_velocity[0] += math_random_float_range(-0.15f, 0.15f);
                         spark_velocity[1] += math_random_float_range(-0.15f, 0.15f);
                         spark_velocity[2] += math_random_float_range(-0.15f, 0.15f);
@@ -157,12 +157,12 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                         part_spawn_white_flash(moby->position, spark_velocity, 0, -1.0f);
                     }
                 } else {
-                    *(VecQuad *)moby->position = (VecQuad)g_hero_l00_position.position.q;
+                    *(VecQuad *)moby->position = (VecQuad)g_coll_hit_position_l00.position.q;
                     moby->state = 2;
                     moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                    *(VecQuad *)vars->hit_normal = (VecQuad)g_hero_l00_position.normal.q;
+                    *(VecQuad *)vars->hit_normal = (VecQuad)g_coll_hit_position_l00.normal.q;
                     for (i = 0; i < 6; i++) {
-                        vec_scale_to_length(scratch_a, &g_hero_l00_velocity, math_random_float_range(PER_SEC(10), PER_SEC(20)));
+                        vec_scale_to_length(scratch_a, &g_coll_hit_normal_l00, math_random_float_range(PER_SEC(10), PER_SEC(20)));
                         scratch_a[0] += math_random_float_range(-0.15f, 0.15f);
                         scratch_a[1] += math_random_float_range(-0.15f, 0.15f);
                         scratch_a[2] += math_random_float_range(-0.15f, 0.15f);
@@ -171,12 +171,12 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                     }
                 }
             } else {
-                *(VecQuad *)moby->position = (VecQuad)g_collision_result.point.q;
+                *(VecQuad *)moby->position = (VecQuad)g_collision_hit_l00.point.q;
                 moby->state = 2;
                 moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_result.normal.q;
+                *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_hit_l00.normal.q;
                 for (i = 0; i < 6; i++) {
-                    vec_scale_to_length(scratch_a, &g_hero_l00_velocity, math_random_float_range(PER_SEC(10), PER_SEC(20)));
+                    vec_scale_to_length(scratch_a, &g_coll_hit_normal_l00, math_random_float_range(PER_SEC(10), PER_SEC(20)));
                     scratch_a[0] += math_random_float_range(-0.15f, 0.15f);
                     scratch_a[1] += math_random_float_range(-0.15f, 0.15f);
                     scratch_a[2] += math_random_float_range(-0.15f, 0.15f);
@@ -185,7 +185,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                 }
             }
             vars->timer = 15;
-            EmitRingAndDirectionalParticles(moby, 15, moby->position, &g_hero_l00_velocity, PER_SEC(5));
+            EmitRingAndDirectionalParticles(moby, 15, moby->position, &g_coll_hit_normal_l00, PER_SEC(5));
         }
         }
         }
@@ -224,7 +224,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
     if (moby->state == 1) {
         for (i = 0; i < 4; i++) {
             int n = math_random_int_below(5);
-            particle = SpawnSpinningSparkParticle(moby->position, 0.2f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 210000.0f, 0x7F204080, 1);
+            particle = SpawnSpinningSparkParticle(moby->position, 0.2f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 210000.0f, 0x7F204080, 1);
             if (particle) {
                 u8 *particle_data = particle->data;
                 particle->timer = 5;
@@ -236,7 +236,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
         }
         for (i = 0; i < 3; i++) {
             int n = math_random_int_below(3);
-            particle = SpawnSpinningSparkParticle(moby->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 157500.0f, 0x7F4080FF, 1);
+            particle = SpawnSpinningSparkParticle(moby->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 157500.0f, 0x7F4080FF, 1);
             if (particle) {
                 u8 *particle_data = particle->data;
                 particle->timer = 2;
@@ -248,7 +248,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
         }
         for (i = 0; i < 2; i++) {
             int n = math_random_int_below(3);
-            particle = SpawnSpinningSparkParticle(moby->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 105000.0f, 0x7FFFFFFF, 1);
+            particle = SpawnSpinningSparkParticle(moby->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 105000.0f, 0x7FFFFFFF, 1);
             if (particle) {
                 u8 *particle_data = particle->data;
                 particle->timer = 2;

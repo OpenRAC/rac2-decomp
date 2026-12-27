@@ -9,11 +9,11 @@
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_crash_recovery_time __attribute__((sda));
 extern int g_ship_transition_timer __attribute__((sda));
-extern int g_ship_fade_level_a MACRO_ADDR, g_ship_fade_level_b MACRO_ADDR;
+extern int g_black_fade_l05 MACRO_ADDR, g_white_fade_l05 MACRO_ADDR;
 typedef struct { char pad[0x20]; int model; } Entry;
 typedef struct { char data[256]; } ModelRecord;
-extern PathEntryEntryData *g_path_l05_entry_table MACRO_ADDR;
-extern ModelRecord *g_feltzin_target_mobys MACRO_ADDR;
+extern PathEntryEntryData *g_camera_defs_l05 MACRO_ADDR;
+extern ModelRecord *g_moby_pool_start_l05 MACRO_ADDR;
 extern char g_ship_record_position[] __attribute__((aligned(16))) MACRO_ADDR;
 extern char g_ship_saved_euler[] __attribute__((aligned(16))) MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
@@ -26,19 +26,19 @@ void ship_start_record_playback_pal(char *obj)
     Entry *entry;
     float scale;
     if (g_ship_state != 6) {
-        PathEntryEntryData *slots = g_path_l05_entry_table;
-        ModelRecord *models = g_feltzin_target_mobys;
+        PathEntryEntryData *slots = g_camera_defs_l05;
+        ModelRecord *models = g_moby_pool_start_l05;
         {
             int index = *(short *)(obj + 0x84);
 
             g_ship_state = 6;
             entry = slots[index].entry;
         }
-        g_ship_fade_level_a = 0;
+        g_black_fade_l05 = 0;
         {
             int index = entry->model;
 
-            g_ship_fade_level_b = 0;
+            g_white_fade_l05 = 0;
             space_explosion_allocate_slot(models[index].data + 0x10, 0, 1);
         }
         qcopy(g_ship_record_position, obj + 0x30);

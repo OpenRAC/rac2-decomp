@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
 
-extern float g_camera_eye_state[];
+extern CameraSystem g_camera;
 extern unsigned char *g_part_tex_following_glow_table;
 
 /* Follows an animated source joint, easing size and alpha toward their limits.
@@ -61,7 +62,7 @@ void part_update_joint_following_glow_pal(char *p)
         (FloatToInt(*(float *)(q + 4) * 256.0f) << 24);
     *(float *)(q + 0x14) += (1.0f - *(float *)(q + 0x14)) * 0.21000001f;
     moby_transform_joint_to_world(*(void **)q, *(short *)(q + 0xE), a);
-    FastVecSub(b, g_camera_eye_state, a);
+    FastVecSub(b, g_camera.pos, a);
     vec_scale_to_length(b, b, *(float *)(q + 0x14));
-    FastVecAdd(p + 16, (char *)a, (char *)b);
+    FastVecAdd(p + 16, a, b);
 }

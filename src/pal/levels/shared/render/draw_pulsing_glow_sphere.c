@@ -21,7 +21,7 @@ typedef struct DrawPulsingGlowSphere2Vars {
     /* 0x648 */ s32 texture;
 } DrawPulsingGlowSphere2Vars;
 
-extern int g_game_tick_counter[] __attribute__((sda));
+extern int g_level_frame_count_l04[] __attribute__((sda));
 extern void gfx_l04_draw_billboard_sprite(void *, int, unsigned int, int, float, float, float, float);
 /* Integer and float arguments keep their order within each EE register bank. */
 extern void gfx_draw_flash_quad(void *, int, int, float, float, float, float, float);
@@ -44,7 +44,7 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
     int i, j;
     int rows = 10, cols = 10;
 
-    t = FastSin(fast_fmod(IntToFloat(g_game_tick_counter[0]), 150.33334f) * 0.0066518844f * 6.283186f);
+    t = FastSin(fast_fmod(IntToFloat(g_level_frame_count_l04[0]), 150.33334f) * 0.0066518844f * 6.283186f);
     t = (t + 1.0f) * 0.5f;
     if (alpha == -1) {
         color = FastTweenColor(0x1fb43264, 0x1f502800, t);
@@ -54,15 +54,15 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
         }
         color = FastTweenColor(0x1fb43264, ((unsigned int)alpha << 24) | 0x502800, t);
     }
-    offset = fast_fmod(IntToFloat(g_game_tick_counter[0]), 25.333334f) * 0.039473683f;
+    offset = fast_fmod(IntToFloat(g_level_frame_count_l04[0]), 25.333334f) * 0.039473683f;
     euler_to_matrix(matrix, moby->rot);
     vec_copy(matrix[3], moby->position);
     vec_scale_to_length(matrix[0], matrix[0], 0.4f);
     vec_scale_to_length(matrix[1], matrix[1], 0.35f);
     vec_scale_to_length(matrix[2], matrix[2], 0.35f);
     packet.tex0 = GetEffectTextureDescriptor(21);
-    packet.tex1 = 0xff9000000260ULL;
-    packet.alpha = 0x8000000048ULL;
+    packet.tex1 = GS_TEX1_SMOOTH;
+    packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     packet.clamp = GS_CLAMP_REPEAT;
     for (i = 0; i < rows; i++) {
         lat0 = IntToFloat(i) * 3.141593f / IntToFloat(rows) - 1.5707965f;

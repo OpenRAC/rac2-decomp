@@ -32,9 +32,9 @@ extern float g_sweep_radius_a __attribute__((sda));
 extern float g_sweep_radius_b __attribute__((sda));
 extern float g_sweep_fade_a __attribute__((sda));
 extern float g_sweep_fade_b __attribute__((sda));
-extern int g_active_tether_object __attribute__((sda));
-extern int g_hero_locked_flag, g_hero_action_blocked_flag;
-extern char *g_area_hit_targets[];
+extern int g_turret_target_moby_l00 __attribute__((sda));
+extern int g_spherical_world_l00, g_hollow_world_l00;
+extern Moby *g_nearby_mobys_l00[];
 
 extern int coll_process_hit(void *, float, int, void *, int);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
@@ -95,7 +95,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
                 float closest = 10000.0f;
                 best = -1;
                 for (i = 0; i < count; i++) {
-                    Moby *target = g_area_hit_targets[i];
+                    Moby *target = g_nearby_mobys_l00[i];
                     TargetInfo *description;
                     if (target->in_view == 0 || moby_is_in_special_class_range(target) != 0)
                         continue;
@@ -111,11 +111,11 @@ void UpdateBouncingBlastProjectile(Moby *object)
                     }
                 }
                 if (best >= 0) {
-                    Moby *target = g_area_hit_targets[best];
+                    Moby *target = g_nearby_mobys_l00[best];
                     TargetInfo *description = moby_get_target_info(target);
                     float length, projection;
                     qcopy(&workspace.math.point, target->position);
-                    if (g_hero_locked_flag != 0) {
+                    if (g_spherical_world_l00 != 0) {
                         FastVecScale(&workspace.math.work, target->rot_rows[2],
                                       description->aim_height);
                         FastVecAdd(&workspace.math.point, &workspace.math.point, &workspace.math.work);
@@ -152,7 +152,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
         }
         workspace.impact.source = object;
         workspace.impact.flags = 0x830000;
-        workspace.impact.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOUNCER]])->damage_more[0];
+        workspace.impact.damage = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOUNCER]])->damage_more[0];
         workspace.impact.has_push = 1;
         qcopy(&workspace.impact.push, state);
         triggered = 0;
@@ -170,7 +170,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
                 int count, i;
                 count = coll_process_hit(object->position, range, 1, g_hero.moby, 0);
                 for (i = 0; i < count; i++) {
-                    Moby *target = g_area_hit_targets[i];
+                    Moby *target = g_nearby_mobys_l00[i];
                     TargetInfo *description = moby_get_target_info(target);
                     int special = moby_is_in_special_class_range(target);
                     if (special != 0 || (description != 0 && *(float *)description > 0.0f &&
@@ -198,7 +198,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
             blast_range = 0.6f;
             if (state->range != 0)
                 blast_range = 2.4f;
-            SpawnExplosion(object->position, blast_range, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_active_tether_object, 20.0f);
+            SpawnExplosion(object->position, blast_range, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_turret_target_moby_l00, 20.0f);
             effect_slot_free(state->effect_slot);
             DeleteMoby(object);
             return;
@@ -207,6 +207,6 @@ void UpdateBouncingBlastProjectile(Moby *object)
     fade = g_sweep_fade_a;
     if (state->range != 0)
         fade = g_sweep_fade_b;
-    if (g_hero_locked_flag == 0 && g_hero_action_blocked_flag == 0)
+    if (g_spherical_world_l00 == 0 && g_hollow_world_l00 == 0)
         part_queue_ground_shadow(object, fade);
 }

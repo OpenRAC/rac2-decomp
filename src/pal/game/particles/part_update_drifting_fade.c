@@ -20,7 +20,7 @@ void part_update_drifting_fade_pal(unsigned char *p)
 
     n = *(int *)(p + 4) + (int)0xFE000000;
     *(int *)(p + 4) = n;
-    if (((unsigned)(n & 0xFF000000) - 1) > 0x5EFFFFFFu || Fa2a84657_FUN_00282978((char *)p + 0xA) != 0) {
+    if (((unsigned)(n & 0xFF000000) - 1) > 0x5EFFFFFF || Fa2a84657_FUN_00282978((char *)p + 0xA) != 0) {
         Fa2a84657_FUN_002B9180(p);
     } else {
         float f0;

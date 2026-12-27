@@ -27,8 +27,8 @@ void moby_rescale_vector(unsigned char *moby) {
     char buf[16];
     FastVecSub((f32 *)buf, (const f32 *)point_a, (const f32 *)point_b);
     FastVecScale(buf, buf, g_rescale_vector_factor);
-    FastVecAdd((char *)point_b, (char *)point_b, buf);
-    FastVecAdd((char *)self->position, (char *)self->position, (char *)point_b);
+    FastVecAdd(point_b, point_b, buf);
+    FastVecAdd(self->position, self->position, point_b);
 }
 
 /* The pulse table's entry count, reached as 0x21E8($gp). */
@@ -65,13 +65,13 @@ void gfx_update_color_pulse_table(Moby *moby) {
 }
 
 /* The walk below reads the group count through $gp; the group table of id lists is absolute and
-   the entity base (the level's record table, g_moby_record_table) is the bare `lui`/`lw` pair here, a
+   the entity base (the level's record table, g_moby_pool_start_l09) is the bare `lui`/`lw` pair here, a
    second name sized over 8 bytes with `sda` in this -G8 unit. */
-extern int g_max_l09_group_id __attribute__((sda));
+extern int g_moby_group_count_l09 __attribute__((sda));
 
 extern unsigned char *D_L09_001B285C_1[3] __attribute__((sda));
 
-extern unsigned short *g_track_entry_table[];
+extern unsigned short *g_moby_group_lists_l09[];
 
 /* Flags the peers of the object: sets the byte at +0x440 of the private state of every entity of
    the object's group whose own word at +0x310 equals the object's. Nothing happens when the
@@ -88,9 +88,9 @@ void group_flag_peers(Moby *moby) {
         return;
     if (state->squad == 0xFF)
         return;
-    for (track_entry = g_track_entry_table[moby->group];
-         moby->group != MOBY_NO_GROUP && moby->group <= g_max_l09_group_id && track_entry != 0 &&
-         ((track_entry != 0 && (short)track_entry[-1] >= 0) || track_entry == g_track_entry_table[moby->group]);
+    for (track_entry = g_moby_group_lists_l09[moby->group];
+         moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l09 && track_entry != 0 &&
+         ((track_entry != 0 && (short)track_entry[-1] >= 0) || track_entry == g_moby_group_lists_l09[moby->group]);
          track_entry++) {
         peer = D_L09_001B285C_1[0] + ((*track_entry & 0x7FFF) << 8);
         if (peer == 0)
@@ -125,7 +125,7 @@ void moby_blend_pos_toward_target(unsigned char *moby, f32 blend) {
     v[1] = v[1] + (v[1] / math_fabs(v[1])) *
         (vars->sag - math_fabs(v[1])) * blend;
     matrix_mul_vec3(v, v, (f32 *)(vars->target + 0xC0));
-    FastVecAdd((char *)self->position, (char *)v, (char *)(vars->target + 0x10));
+    FastVecAdd(self->position, v, (char *)(vars->target + 0x10));
     self->position[2] = self->position[2] +
         (*(f32 *)(vars->target + 0x18) + g_blend_target_height_offset - self->position[2]) * blend;
 }

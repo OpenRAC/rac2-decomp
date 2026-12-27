@@ -1,35 +1,15 @@
 #include "common.h"
+#include "structs/path.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 
 #include "structs/hero.h"
-extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
-extern unsigned char g_contact_hit_flag MACRO_ADDR;
-extern unsigned char g_bolt_multiplier MACRO_ADDR;
+extern float g_disturb_grid_params_l04 MACRO_ADDR, g_surface_box_origin_y_l04 MACRO_ADDR;
 extern void STUB_printf(void *, int, int, int, int);
-extern void func_002FD1B8_ripple(void *, int, int, float, float, float, float) __asm__("func_002FD1B8");
 extern char g_str_water_controller_fmt[];
-extern char *g_route_path_table[];
-extern int g_hero_height_zone_active MACRO_ADDR;
-extern float g_hero_airborne_speed_limit MACRO_ADDR;
-typedef struct {
-    u8 pad00[0x7A8];
-    f32 unk_7A8;
-    f32 unk_7AC;
-    f32 unk_7B0;
-    f32 unk_7B4;
-    u8 pad7B8[0x2290 - 0x7B8];
-    u32 unk_2290;
-    u32 unk_2294;
-} D00189E20;
-extern u32 g_part_tex_sparkle;
-extern u32 g_part_tex_streak;
-extern u8 *g_part_tex_joint_follow[];
-extern f32 g_water_texture_coords[];
-extern f32 g_water_base_texture_coords[];
-extern s32 g_water_scroll_flags[];
+extern LevelPath *g_paths_l04[];
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];
@@ -51,7 +31,6 @@ extern u16 g_particle_fade_out_timers[];
 extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
-extern u32 g_running_total __attribute__((sda));
 
 /* Toggle the water controller, animate its height, and disturb its ripple tiles. */
 void water_update_controller_pal(char *moby) {
@@ -74,23 +53,23 @@ void water_update_controller_pal(char *moby) {
                 x = *(float *)((u8 *)*(char **)((u8 *)moby + 8) + i * 0x1190);
                 x += jitter;
                 y = *(float *)((u8 *)*(char **)((u8 *)moby + 8) + i * 0x1190 + 4) + math_random_float_range(-4.0f, 4.0f);
-                func_002FD1B8_ripple(*(char **)((u8 *)moby + 8) + i * 0x1190, 1, 1,
+                RippleDisturb(*(char **)((u8 *)moby + 8) + i * 0x1190, 1, 1,
                                      x, y, 1.0f, -0.05f);
             }
         }
     }
     if (*(unsigned char *)((u8 *)vars + 0x14)) return;
     if (*(int *)((u8 *)vars + 0x20) != -1) {
-        char *path = g_route_path_table[*(int *)((u8 *)vars + 0x20)];
-        if (point_in_path_xy(g_hero.motion.pos, path + 0x10, *(int *)((u8 *)path)))
-            *(float *)((u8 *)((D00189E20 *)&g_hero) + 0x330) = *(float *)((u8 *)*(char **)((u8 *)moby + 0x28) + 0x18);
+        LevelPath *path = g_paths_l04[*(int *)((u8 *)vars + 0x20)];
+        if (point_in_path_xy(g_hero.motion.pos, path->points, path->count))
+            *(float *)((u8 *)((Hero *)&g_hero) + 0x330) = *(float *)((u8 *)*(char **)((u8 *)moby + 0x28) + 0x18);
     }
-    half = (*(float *)((u8 *)vars) - *(float *)((u8 *)vars + 4)) * 0.5f;
+    half = (*(float *)(vars) - *(float *)((u8 *)vars + 4)) * 0.5f;
     *(float *)((u8 *)*(char **)((u8 *)moby + 0x28) + 0x18) =
         *(float *)((u8 *)vars + 4) + (FastCos(*(float *)((u8 *)vars + 8)) * half + half);
-    if ((u32)(*(Hero *)((D00189E20 *)&g_hero)).state.control_mode != 20 && (u32)(*(Hero *)((D00189E20 *)&g_hero)).state.control_mode != 25 &&
-        (u32)(*(Hero *)((D00189E20 *)&g_hero)).state.current != HERO_STATE_DYING && (u32)(*(Hero *)((D00189E20 *)&g_hero)).state.current != HERO_STATE_DEADLY_GROUND_SINK &&
-        (u32)(*(Hero *)((D00189E20 *)&g_hero)).state.current != HERO_STATE_BURN_DEATH)
+    if ((u32)g_hero.state.control_mode != 20 && (u32)g_hero.state.control_mode != 25 &&
+        (u32)g_hero.state.current != HERO_STATE_DYING && (u32)g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
+        (u32)g_hero.state.current != HERO_STATE_BURN_DEATH)
         *(float *)((u8 *)vars + 8) = FastAddRotations(*(float *)((u8 *)vars + 8), *(float *)((u8 *)vars + 0xC));
     if (*(int *)((u8 *)vars + 0x10) >= 0 && !math_random_int_below(200)) {
         int i;
@@ -99,7 +78,7 @@ void water_update_controller_pal(char *moby) {
             x = *(float *)((u8 *)*(char **)((u8 *)moby + 8) + i * 0x1190);
             x += jitter;
             y = *(float *)((u8 *)*(char **)((u8 *)moby + 8) + i * 0x1190 + 4) + math_random_float_range(-4.0f, 4.0f);
-            func_002FD1B8_ripple(*(char **)((u8 *)moby + 8) + i * 0x1190, 1, 1,
+            RippleDisturb(*(char **)((u8 *)moby + 8) + i * 0x1190, 1, 1,
                                  x, y, 1.0f, -0.05f);
         }
     }

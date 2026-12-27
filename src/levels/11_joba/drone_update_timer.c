@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/cuboid.h"
+#include "structs/level_chunks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "pvars/joba_fighter.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -19,19 +23,12 @@
 #include "globals/carrier_entry_entry.h"
 
 extern int moby_apply_damage_to_object(struct Moby *object, struct HitReaction *state, int special);
-extern void *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern Impact *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 extern void moby_update_ground_check(struct Moby *moby);
 
 /* The actor object: position, stage and flags at fixed offsets, its state block behind `state`. */
 
-/* What moby_get_hit finds: the object that was hit, and a field cleared on it. */
-typedef struct {
-    u8 pad00[0x20];
-    Moby *object;
-    u8 pad24[8];
-    s32 f2C;
-} HitRecord;
 
 /* State block of the main actor (offsets as the retail code reads them). */
 typedef struct {
@@ -90,8 +87,7 @@ typedef struct {
 
 extern int coll_process_hit(int, float, int, void *, int);
 extern void moby_queue_hit(void *, void *, int, float, float *, float *);
-extern Moby *g_damage_target_list[];
-extern char g_camera_l11_position[];
+extern Moby *g_nearby_mobys_l11[];
 
 extern int coll_sweep_from_object(void *a0, void *a1, float f12, int a2, float f13, float f14, int a3, int t0, int t1);
 extern void gfx_l11_draw_beam_strips();
@@ -104,31 +100,10 @@ extern void arena_add_waiting_fighter(char *p, int id);
 
 extern int arena_consume_waiting_fighter(char *p, int id);
 
-extern void refresh_moby_spatial_bounds(void *a0);
-
-extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
-extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
-extern CarrierEntryEntry g_carrier_entry_table[];
-extern char *g_moby_l11_table[] NOT_SDA __attribute__((sda));
-extern char *g_arena_camera_table[] NOT_SDA __attribute__((sda));
 /* Lower and upper bound of a random value. */
-extern float g_carrier_float_params[] NOT_SDA __attribute__((sda));
-extern char g_carrier_particle_c[] NOT_SDA __attribute__((sda));
-extern char g_carrier_particle_b[] NOT_SDA __attribute__((sda));
 extern char g_carrier_particle_a[] SDATA(g_carrier_particle_a);
 
-extern void gfx_draw_spinning_glow_sprites(char *p);
-
-extern int g_enemy_freeze_flag;
-
-extern int g_pulse_last_value;
-
-extern int g_arena_progress_level;
-
-extern void part_draw_billboard_sprite(char *a0, void *a1, void *a2, int a3, int t0, float f12,
-                              float f13);
-
-extern CameraSystem g_camera_l11_state;
+extern CameraSystem g_camera_l11;
 
 extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
@@ -173,7 +148,7 @@ void drone_update_lock_on(Moby *moby) {
             vars->unk_1EA = weapon_select_aim_target(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
             vars->target = vars->aim.moby;
         } else {
-            if (moby->in_view != 0 && arena_consume_waiting_fighter(moby->parent, moby->oclass) != 0) {
+            if (moby->in_view != 0 && arena_consume_waiting_fighter(moby->parent, moby->oclass) != MOBY_CLASS_RATCHET) {
                 vars->unk_1EC = 1;
                 vars->unk_1EA = weapon_select_aim_target(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
                 vars->target = vars->aim.moby;
@@ -268,7 +243,7 @@ void drone_reset_to_idle(Moby *moby)
 void fighter_update_contacts(Moby *obj)
 {
     JobaActorState *state = obj->pvars;
-    HitRecord *hit;
+    Impact *hit;
     Moby *other;
 
     if (obj->state == 0) {
@@ -291,30 +266,30 @@ void fighter_update_contacts(Moby *obj)
         state->f28 = 3;
         state->f30 = 0.75f;
         state->f29 = 1;
-        fighter_reset_to_idle((char *)obj);
+        fighter_reset_to_idle(obj);
     }
 
     if (obj->in_view) {
         if (obj->state >= 3) {
             hit = moby_get_hit(obj, 0x10000, 1);
-            if (hit && (other = hit->object) && !obj->in_view) {
-                if (other->oclass == 0xDF9 /* moby class 3577 */ || other->oclass == 0xB89 /* moby class 2953 */)
-                    hit->f2C = 0;
+            if (hit && (other = hit->source) && !obj->in_view) {
+                if (other->oclass == MOBY_CLASS_JOBA_COMBAT_ACTOR || other->oclass == MOBY_CLASS_BEAM_HAZARD)
+                    *(s32 *)&hit->damage = 0;
             }
             if (moby_apply_damage_to_object(obj, state->contact, 0) == 5) {
                 state->fE0 = 0;
                 state->fE4 = PER_SEC(DEG(2880));
             }
         }
-        if (obj->in_view && fast_vec_dist(obj->position, g_camera_l11_position) < 24.0f) {
+        if (obj->in_view && fast_vec_dist(obj->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(obj);
             obj->shadow_range = 22;
         }
     }
 
     if (obj->state >= 2 && state->f2E == 2)
-        fighter_reset_to_idle((char *)obj);
-    fighter_update_lock_on((char *)obj);
+        fighter_reset_to_idle(obj);
+    fighter_update_lock_on(obj);
 }
 
 /* Counts one more frame for the object and checks what it touches. */
@@ -342,7 +317,7 @@ void fighter_update_lock_on(Moby *moby) {
             weapon_select_aim_target(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
     } else {
-        if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == 0)
+        if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == MOBY_CLASS_RATCHET)
             goto done;
         state->is_awake = 1;
         state->unk_254 =
@@ -375,13 +350,13 @@ void fighter_reset_to_idle(Moby *moby)
 
 /* Same body as actor_pick_approach_point, with this function's own callees. */
 /* Picks a random goal spot about eight units from the target and stores it. */
-void fighter_pick_goal_near_target(Moby *moby, char *target_pos) {
+void fighter_pick_goal_near_target(Moby *moby, float *target_pos) {
     JobaFighterVars *state;
     float angle;
     float radius;
 
-    angle = fast_arc_tan(moby->position[0] - *(float *)target_pos,
-                          moby->position[1] - *(float *)(target_pos + 4));
+    angle = fast_arc_tan(moby->position[0] - target_pos[0],
+                          moby->position[1] - target_pos[1]);
     angle += math_random_float_range(-DEG(45), DEG(45));
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     state = moby->pvars;
@@ -409,7 +384,7 @@ void joba_damage_objects_in_radius(Moby *source, int kind, float radius, float p
     if (count != 0) {
         if (count > 0) {
             impulse = impulseStorage;
-            entry = g_damage_target_list;
+            entry = g_nearby_mobys_l11;
             remaining = count;
             do {
                 target = *entry;
@@ -422,7 +397,7 @@ void joba_damage_objects_in_radius(Moby *source, int kind, float radius, float p
                     damage = playerDamage;
                     point = target->position;
                 } else {
-                    if (target->oclass == 0xDF9 /* moby class 3577 */)
+                    if (target->oclass == MOBY_CLASS_JOBA_COMBAT_ACTOR)
                         goto next;
                     qcopy_nc(pos, target->position);
                     point = target->position;
@@ -468,7 +443,7 @@ void joba_ring_effect_update(Moby *obj)
     }
 
     if (obj->state == 1) {
-        gfx_add_draw_callback_third(joba_ring_effect_draw_sprites, (char *)obj);
+        gfx_add_draw_callback_third(joba_ring_effect_draw_sprites, obj);
         for (j = 0; j < state->count; j++) {
             point = state->points[j];
             FastVecSub(scratch, obj->position, point);
@@ -638,7 +613,7 @@ void vec_scale_four_alt(char *vectors, float scale)
 /* Builds a 144-byte packet, aims a quaternion at the level's vector from pos through three
    float helpers, derives an offset basis by a fourth, writes the last matrix row from pos
    plus that offset, then dispatches the packet. */
-void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, int blend_flags,
+void gfx_draw_aimed_packet(float *pos, int color_base, int alpha, char *texture, int blend_flags,
                        float scale, float roll, float offset_scale)
 {
     WorldQuad pkt;
@@ -651,7 +626,7 @@ void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, 
     r = GetEffectTextureDescriptor(texture);
 
     pkt.alpha = ((long long)blend_flags << 2) | 0x8000000040LL;
-    pkt.tex1 = 280993940374112LL;
+    pkt.tex1 = GS_TEX1_SMOOTH;
     pkt.colors[3] = color_base + (alpha << 24);
     pkt.colors[2] = color_base + (alpha << 24);
     pkt.colors[1] = color_base + (alpha << 24);
@@ -660,19 +635,19 @@ void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, 
     pkt.tex0 = r;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l11_state.pos[0] - *(float *)pos,
-                           g_camera_l11_state.pos[1] - *(float *)(pos + 4));
-    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l11_state.pos[0]),
-                             g_camera_l11_state.pos[2] - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l11.pos[0] - pos[0],
+                           g_camera_l11.pos[1] - pos[1]);
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, g_camera_l11.pos),
+                             g_camera_l11.pos[2] - pos[2]);
     quat[0] = roll;
 
     euler_to_matrix(m, quat);
-    FastVecSub(off, &g_camera_l11_state.pos[0], pos);
+    FastVecSub(off, g_camera_l11.pos, pos);
     vec_scale_to_length(off, off, offset_scale);
 
-    m[12] = *(float *)pos + off[0];
-    m[13] = *(float *)(pos + 4) + off[1];
-    m[14] = *(float *)(pos + 8) + off[2];
+    m[12] = pos[0] + off[0];
+    m[13] = pos[1] + off[1];
+    m[14] = pos[2] + off[2];
     m[15] = 1.0f;
 
     vec_scale_four_alt(&pkt, scale);

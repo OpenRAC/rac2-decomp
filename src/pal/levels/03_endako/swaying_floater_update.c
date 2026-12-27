@@ -34,7 +34,7 @@ extern float g_floater_local_offset __attribute__((sda));
 extern char g_level_data_block_c_gp[] SDATA(D_L03_001B0B10);
 extern char g_level_data_block_b_gp[] SDATA(D_L03_001B0B08);
 extern char g_level_data_block_a_gp[] SDATA(D_L03_001B0B00);
-extern char g_effect_descriptor_default[] __attribute__((sda));
+extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern int g_floater_effect_arg __attribute__((sda));
 
 /* Swaying floater: drifts and tilts around its start point, turns to face the hero when near, and
@@ -89,14 +89,14 @@ void swaying_floater_update_pal(Moby *obj)
             }
         }
         if (vec_distance_squared_xy(obj->position, g_hero.motion.pos) < 200.0f) {
-            char *hero_base = &g_hero;
-            angle = FastAddRotations(fast_arc_tan(*(float *)(hero_base + 0x80) - obj->position[0],
-                                            *(float *)(hero_base + 0x84) - obj->position[1]),
+            Hero *hero_base = &g_hero;
+            angle = FastAddRotations(fast_arc_tan(hero_base->motion.pos[0] - obj->position[0],
+                                            hero_base->motion.pos[1] - obj->position[1]),
                               (PI / 2));
             math_approach_target_with_direction_mode(&obj->rot[2], vars->pad_34, 0, angle, vars->accel,
                           vars->accel, vars->max_speed);
             angle = fast_arc_tan(vec_distance_xy(g_hero.motion.pos, obj->position),
-                              obj->position[2] - *(float *)(hero_base + 0x88)) * 0.63661975f;
+                              obj->position[2] - hero_base->motion.pos[2]) * 0.63661975f;
             if (angle > 1.0f)
                 angle = 1.0f;
             else if (angle < 0.0f)
@@ -140,7 +140,7 @@ void swaying_floater_update_pal(Moby *obj)
             DeleteMoby(child);
         }
         vec_local_offset_to_world(obj, vec, g_floater_local_offset, D_L03_001B0B30_1[1], D_L03_001B0B30_1[2]);
-        SpawnExplosionEffects_pal(obj, g_effect_descriptor_default, vec, 0.0f, 0.0f, 10, 5, 15, 0.0f, 0.0f, 9.0f,
+        SpawnExplosionEffects_pal(obj, &g_zero_vector_l03, vec, 0.0f, 0.0f, 10, 5, 15, 0.0f, 0.0f, 9.0f,
                       obj->scale * 30.0f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
         DeleteMoby(obj);
         break;

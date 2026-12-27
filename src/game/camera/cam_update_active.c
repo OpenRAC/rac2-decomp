@@ -4,7 +4,7 @@
 typedef void (*ObjectDispatch)(void *);
 typedef struct { ObjectDispatch entries[5]; } ObjectDispatchRecord;
 extern ObjectDispatchRecord g_object_dispatch_table[];
-extern char *g_camera_state_ptr;
+extern CameraSystem g_camera;
 extern char g_camera_records[];
 extern void moby_call_handler_fourth(char *);
 extern int g_camera_active_flags[];
@@ -15,7 +15,7 @@ extern void script_run_delayed_call_list(void);
 /* Pick the best live object over the current one, then refresh and dispatch it. */
 int cam_update_active(void)
 {
-    Camera *best = (Camera *)g_camera_state_ptr;
+    Camera *best = (Camera *)(char *)g_camera.current;
     int changed;
     int i;
     ObjectDispatch callback;

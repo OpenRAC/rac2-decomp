@@ -12,7 +12,7 @@
 
 extern unsigned int ref_L00_0036F480_00(void);
 extern u8 *build_resident_visibility_list(void);
-extern u8 *g_moby_l00_list_head __attribute__((sda));
+extern u8 *g_moby_list_head_l00 __attribute__((sda));
 extern void UpdateObjectPreviewSequence(void);
 extern u32 g_save_menu_flags __attribute__((sda));
 extern int g_level_game_mode __attribute__((sda));
@@ -34,7 +34,7 @@ void update_weapon_upgrade_frame_us2(void)
         return;
     game_reset_frame_counters();
     UpdateSoundVoices();
-    g_moby_l00_list_head = head = build_resident_visibility_list();
+    g_moby_list_head_l00 = head = build_resident_visibility_list();
     object = (Moby *)head;
     if (object != 0) {
         while (object != 0) {
@@ -47,7 +47,7 @@ void update_weapon_upgrade_frame_us2(void)
                 } else if (id == MOBY_CLASS_SYNTHENOID || id == MOBY_CLASS_KILONOID
                            || id == 0x259 /* moby class 601 */
                            || id == MOBY_CLASS_SHIELD_CHARGER || id == MOBY_CLASS_TESLA_BARRIER) {
-                    MobyAnimAdvance((char *)object);
+                    MobyAnimAdvance(object);
                     refresh_moby_spatial_bounds(object);
                 }
             }

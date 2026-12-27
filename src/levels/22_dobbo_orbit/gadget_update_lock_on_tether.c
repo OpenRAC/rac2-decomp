@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/tether.h"
 #include "pvars/lock_on_tether.h"
@@ -96,16 +97,19 @@ void gadget_l22_update_lock_on_tether(Moby *moby)
     int candidate_index;
     float lateral_distance, heading_error, side_angle, side_dot, side_length, score, along_aim, angle_closeness, distance_closeness;
     float first_distance;
-    float *lock_info_a, *lock_info_b;
+    TargetInfo *lock_info_a;
+    TargetInfo *lock_info_b;
     Moby *target_a, *target_b;
     float to_target_length, blend;
     float amp, height, spiral_angle, previous_height, links_left;
     int mirror_index;
     Moby *struck;
-    float *struck_info;
-    float *tv, along_a, *impact_info_a;
+    TargetInfo *struck_info;
+    float *tv, along_a;
+    TargetInfo *impact_info_a;
     int rehit_delay_a;
-    float along_b, *impact_info_b;
+    float along_b;
+    TargetInfo *impact_info_b;
     int rehit_delay_b;
     float bolt_scale, kf, bend_sign;
     int joint, jitter_joint;
@@ -212,7 +216,7 @@ void gadget_l22_update_lock_on_tether(Moby *moby)
         lock_info_a = moby_get_target_info(rope->first_target);
         target_a = rope->first_target;
         qcopy(lock_point_a, target_a->position);
-        FastVecScale(lock_point_b, target_a->rot_rows[2], lock_info_a[4]);
+        FastVecScale(lock_point_b, target_a->rot_rows[2], lock_info_a->aim_height);
         FastVecAdd(lock_point_a, lock_point_a, lock_point_b);
         first_length = fast_vec_dist(rope, lock_point_a);
         point_spacing = first_length * 0.05f;
@@ -221,7 +225,7 @@ void gadget_l22_update_lock_on_tether(Moby *moby)
         lock_info_b = moby_get_target_info(rope->second_target);
         target_b = rope->second_target;
         qcopy(lock_point_b, target_b->position);
-        FastVecScale(work_vec, target_b->rot_rows[2], lock_info_b[4]);
+        FastVecScale(work_vec, target_b->rot_rows[2], lock_info_b->aim_height);
         FastVecAdd(lock_point_b, lock_point_b, work_vec);
         point_spacing = (fast_vec_dist(lock_point_a, lock_point_b) + first_length) * 0.05f;
     }
@@ -375,7 +379,7 @@ void gadget_l22_update_lock_on_tether(Moby *moby)
                 struck = g_collision_l22_hit.moby;
                 if (struck != 0) {
                     struck_info = moby_get_target_info(struck);
-                    if (struck_info == 0) {
+                    if ((float *)struck_info == 0) {
                         QueueMobyImpact(struck, &hit_desc);
                     } else if (struck->pclass == 0 || struck->pclass->type != 5) {
                         QueueMobyImpact(struck, &hit_desc);
@@ -403,7 +407,7 @@ void gadget_l22_update_lock_on_tether(Moby *moby)
     }
     }
     for (restore_index = 0; restore_index < skipped_count; restore_index++)
-        skipped_targets[restore_index]->collision = (int)skipped_targets[restore_index]->pclass->collision;
+        skipped_targets[restore_index]->collision = skipped_targets[restore_index]->pclass->collision;
     if (line_hit == 0)
         qcopy(rope->end, &g_tether_l22_anchor_vec);
     if (rope->first_target != 0 && (rope->u.q & 0x0000FFFF0000FFFFUL) == 0) {
@@ -425,8 +429,8 @@ void gadget_l22_update_lock_on_tether(Moby *moby)
         rehit_delay_a = 5;
         QueueMobyImpact(rope->first_target, &hb.a.r);
         impact_info_a = moby_get_target_info(rope->first_target);
-        if (impact_info_a != 0) {
-            if (((short *)impact_info_a)[2] == 1)
+        if ((float *)impact_info_a != 0) {
+            if (impact_info_a->max_health == 1)
                 rehit_delay_a = 1;
         }
         {
@@ -452,8 +456,8 @@ void gadget_l22_update_lock_on_tether(Moby *moby)
         rehit_delay_b = 5;
         QueueMobyImpact(rope->second_target, &hb.b.r);
         impact_info_b = moby_get_target_info(rope->second_target);
-        if (impact_info_b != 0) {
-            if (((short *)impact_info_b)[2] == 1)
+        if ((float *)impact_info_b != 0) {
+            if (impact_info_b->max_health == 1)
                 rehit_delay_b = 1;
         }
         {

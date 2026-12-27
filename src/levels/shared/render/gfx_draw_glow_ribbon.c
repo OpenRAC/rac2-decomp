@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -39,7 +40,7 @@ extern int FastTweenColor(int, int, float);
 extern void FastVecCross(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern Vec4A g_glow_ribbon_offset;
-extern Vec4A g_camera_pose_buffer;
+extern CameraSystem g_camera_l03;
 
 /* Draws a glowing ribbon through a list of points: a bright inner strip with a wider glow, brighter where a pulse passes. */
 void gfx_draw_glow_ribbon(Moby *object, Vec4A *points, int count,
@@ -112,7 +113,7 @@ void gfx_draw_glow_ribbon(Moby *object, Vec4A *points, int count,
             if (reach < state->unk_B0)
                 width = state->width * (1.0f - reach / state->unk_B0) + 1.0f;
         }
-        FastVecSub(&view, &points[i], &g_camera_pose_buffer);
+        FastVecSub(&view, &points[i], g_camera_l03.pos);
         FastVecSub(&direction, &points[i + 1], &points[i]);
         length = FastVecLength(&direction);
         FastVecCross(&side, &direction, &view);

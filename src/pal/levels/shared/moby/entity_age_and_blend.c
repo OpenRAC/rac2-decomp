@@ -16,9 +16,9 @@ extern f32 g_moby_hit_radius_scale __attribute__((sda));
 /* Same body as entity_age_and_blend, with this function's own callees. */
 void entity_l01_age_and_blend_pal(Moby *moby) {
     EntityL01AgeAndBlendVars *vars = moby->pvars;
-    u8 *owner = moby->pclass;
+    MobyClass *owner = moby->pclass;
 
-    moby->scale = *(f32 *)(owner + 0x24) * g_moby_hit_radius_scale;
+    moby->scale = owner->scale * g_moby_hit_radius_scale;
     vars->unk_08 = vars->unk_08 - 0.006f;
     FastVecAdd(moby->position, moby->position, vars);
     FastVecAdd(moby->rot, moby->rot, vars->unk_10);

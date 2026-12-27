@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -18,25 +19,25 @@ void miniturret_fire_shot_pal(Moby *moby)
 {
     V4_F305058 up_dir, target_pos, shot_velocity, muzzle_pos, target_motion;
     MiniturretVars *vars = moby->pvars;
-    char *target_info;
-    char *target;
+    TargetInfo *target_info;
+    Moby *target;
     float speed;
-    char *weapon_def;
+    WeaponRow *weapon_def;
 
     moby_transform_joint_to_world(moby, 1, muzzle_pos);
     moby_get_facing_direction(moby->position, up_dir);
     if (vars->timer_5C == 0.0f) {
         if (vars->recoil_frames != 0) {
             if ((void *)vars->target != 0) {
-                target_info = moby_get_target_info((void *)vars->target);
-                target = (void *)vars->target;
-                qcopy(target_pos, target + 0x10);
-                if (target_info != 0) {
-                    FastVecScale(target_motion, target + 0xE0, *(float *)(target_info + 0x10));
+                target_info = moby_get_target_info(vars->target);
+                target = vars->target;
+                qcopy(target_pos, target->position);
+                if ((char *)target_info != 0) {
+                    FastVecScale(target_motion, target->rot_rows[2], target_info->aim_height);
                     FastVecAdd(target_pos, target_pos, target_motion);
                 }
                 weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
-                speed = *(float *)(weapon_def + 0x50) * PAL_SPEED(PER_SEC(1));
+                speed = weapon_def->shot_speed * PAL_SPEED(PER_SEC(1));
                 FastVecSub(shot_velocity, target_pos, muzzle_pos);
                 vec_scale_to_length(shot_velocity, shot_velocity, speed);
                 vec_add_transformed_or_copy(shot_velocity, shot_velocity, muzzle_pos);
@@ -47,7 +48,7 @@ void miniturret_fire_shot_pal(Moby *moby)
                 if (--vars->shot_delay <= 0)
                     moby->state = 8;
                 weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
-                vars->timer_5C = 1.0f / *(float *)(weapon_def + 0x54);
+                vars->timer_5C = 1.0f / weapon_def->shots_per_second;
             }
         }
     }

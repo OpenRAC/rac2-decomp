@@ -26,7 +26,7 @@ void gfx_call_engine_routine_zero(void) {
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-extern int r1_D_0015F564_002E6CF0 MACRO_ADDR;
+extern int first_draw_callback_count MACRO_ADDR;
 
  /* GetEffectTex(int, int) */
 
@@ -38,9 +38,9 @@ extern int r1_D_0015F564_002E6CF0 MACRO_ADDR;
  */
 typedef void (*DrawCallback_r002E6CF0)(void *);
 
-extern DrawCallback_r002E6CF0 r1_D_0018DC40_002E6CF0[];
+extern DrawCallback_r002E6CF0 first_draw_callback_funcs[];
 
-extern void *r1_D_0018DD40_002E6CF0[];
+extern void *first_draw_callback_args[];
 
 /* Functions that draw something in this frame, in four lists for four moments of it. */
 typedef void (*DrawCallback)(void *);
@@ -49,28 +49,28 @@ typedef void (*DrawCallback)(void *);
 /* Adds a draw callback and its argument to the first list, if there is room. */
 /* rac1-decomp src/game/render/draw.c: AddDrawCallback() */
 void gfx_add_draw_callback_first(DrawCallback fn, void *arg) {
-    int count = r1_D_0015F564_002E6CF0;
+    int count = first_draw_callback_count;
     if (count < DRAW_CALLBACKS) {
-        r1_D_0018DC40_002E6CF0[count] = fn;
-        r1_D_0018DD40_002E6CF0[count] = arg;
-        r1_D_0015F564_002E6CF0 = count + 1;
+        first_draw_callback_funcs[count] = fn;
+        first_draw_callback_args[count] = arg;
+        first_draw_callback_count = count + 1;
     }
 }
 
 /* Runs every callback in the first list with its argument. */
 typedef void (*Callback_r002E6D40)(void *);
-extern volatile int g_draw_callback_count_first __attribute__((sda));
+extern volatile int g_world_draw_callback_count_l00 __attribute__((sda));
 extern Callback_r002E6D40 g_draw_callbacks_first[];
 extern void *g_draw_callback_args_first[];
 void gfx_run_draw_callbacks_first(void) {
     int i;
-    for (i = 0; i < g_draw_callback_count_first; i++)
+    for (i = 0; i < g_world_draw_callback_count_l00; i++)
         g_draw_callbacks_first[i](g_draw_callback_args_first[i]);
 }
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-extern int r1_D_0015F564_002E6DB8 MACRO_ADDR;
+extern int second_draw_callback_count MACRO_ADDR;
 
  /* GetEffectTex(int, int) */
 
@@ -82,46 +82,46 @@ extern int r1_D_0015F564_002E6DB8 MACRO_ADDR;
  */
 typedef void (*DrawCallback_r002E6DB8)(void *);
 
-extern DrawCallback_r002E6DB8 r1_D_0018DC40_002E6DB8[];
+extern DrawCallback_r002E6DB8 second_draw_callback_funcs[];
 
-extern void *r1_D_0018DD40_002E6DB8[];
+extern void *second_draw_callback_args[];
 
 /* Adds a draw callback and its argument to the second list, if there is room. */
 /* rac1-decomp src/game/render/draw.c: AddDrawCallback() */
 void gfx_add_draw_callback_second(DrawCallback_r002E6DB8 fn, void *arg) {
-    int count = r1_D_0015F564_002E6DB8;
+    int count = second_draw_callback_count;
     if (count < DRAW_CALLBACKS) {
-        r1_D_0018DC40_002E6DB8[count] = fn;
-        r1_D_0018DD40_002E6DB8[count] = arg;
-        r1_D_0015F564_002E6DB8 = count + 1;
+        second_draw_callback_funcs[count] = fn;
+        second_draw_callback_args[count] = arg;
+        second_draw_callback_count = count + 1;
     }
 }
 
 /* Runs every callback in the second list with its argument. */
 typedef void (*Callback_r002E6E08)(void *);
-extern volatile int g_draw_callback_count_second __attribute__((sda));
+extern volatile int g_early_draw_callback_count_l00 __attribute__((sda));
 extern Callback_r002E6E08 g_draw_callbacks_second[];
 extern void *g_draw_callback_args_second[];
 void gfx_run_draw_callbacks_second(void) {
     int i;
-    for (i = 0; i < g_draw_callback_count_second; i++)
+    for (i = 0; i < g_early_draw_callback_count_l00; i++)
         g_draw_callbacks_second[i](g_draw_callback_args_second[i]);
 }
 
 /* Runs every callback in the fourth list with its argument. */
 typedef void (*Callback_r002E6E80)(void *);
-extern volatile int g_draw_callback_count_fourth __attribute__((sda));
+extern volatile int g_late_draw_callback_count_l00 __attribute__((sda));
 extern Callback_r002E6E80 g_draw_callbacks_fourth[];
 extern void *g_draw_callback_args_fourth[];
 void gfx_run_draw_callbacks_fourth(void) {
     int i;
-    for (i = 0; i < g_draw_callback_count_fourth; i++)
+    for (i = 0; i < g_late_draw_callback_count_l00; i++)
         g_draw_callbacks_fourth[i](g_draw_callback_args_fourth[i]);
 }
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-extern int r1_D_0015F564_002E6EF8 MACRO_ADDR;
+extern int third_draw_callback_count MACRO_ADDR;
 
  /* GetEffectTex(int, int) */
 
@@ -133,60 +133,60 @@ extern int r1_D_0015F564_002E6EF8 MACRO_ADDR;
  */
 typedef void (*DrawCallback_r002E6EF8)(void *);
 
-extern DrawCallback_r002E6EF8 r1_D_0018DC40_002E6EF8[];
+extern DrawCallback_r002E6EF8 third_draw_callback_funcs[];
 
-extern void *r1_D_0018DD40_002E6EF8[];
+extern void *third_draw_callback_args[];
 
 /* Adds a draw callback and its argument to the third list, if there is room. */
 /* rac1-decomp src/game/render/draw.c: AddDrawCallback() */
 void gfx_add_draw_callback_third(DrawCallback_r002E6EF8 fn, void *arg) {
-    int count = r1_D_0015F564_002E6EF8;
+    int count = third_draw_callback_count;
     if (count < DRAW_CALLBACKS) {
-        r1_D_0018DC40_002E6EF8[count] = fn;
-        r1_D_0018DD40_002E6EF8[count] = arg;
-        r1_D_0015F564_002E6EF8 = count + 1;
+        third_draw_callback_funcs[count] = fn;
+        third_draw_callback_args[count] = arg;
+        third_draw_callback_count = count + 1;
     }
 }
 
 /* Runs every callback in the third list with its argument. */
 typedef void (*Callback_r002E6F48)(void *);
-extern volatile int g_draw_callback_count_third __attribute__((sda));
+extern volatile int g_overlay_draw_callback_count_l00 __attribute__((sda));
 extern Callback_r002E6F48 g_draw_callbacks_third[];
 extern void *g_draw_callback_args_third[];
 void gfx_run_draw_callbacks_third(void) {
     int i;
-    for (i = 0; i < g_draw_callback_count_third; i++)
+    for (i = 0; i < g_overlay_draw_callback_count_l00; i++)
         g_draw_callbacks_third[i](g_draw_callback_args_third[i]);
 }
 
 extern int measure_text_width(char *text, int length, char *charset);
-extern char g_text_font_first_set[];
+extern char g_font_glyphs_small_l00[];
 
 /* Measures the width of text using the first character set. */
 int text_measure_width_first_set(char *text, int length) {
- return measure_text_width(text, length, g_text_font_first_set);
+ return measure_text_width(text, length, g_font_glyphs_small_l00);
 }
 
-extern char g_text_font_second_set[];
+extern char g_font_glyphs_medium_l00[];
 
 /* Measures the width of text using the second character set. */
 int text_measure_width_second_set(char *text, int length) {
- return measure_text_width(text, length, g_text_font_second_set);
+ return measure_text_width(text, length, g_font_glyphs_medium_l00);
 }
 
-extern char g_text_font_third_set[];
+extern char g_font_glyphs_large_l00[];
 
 /* Measures the width of text using the third character set. */
 int text_measure_width_third_set(char *text, int length) {
- return measure_text_width(text, length, g_text_font_third_set);
+ return measure_text_width(text, length, g_font_glyphs_large_l00);
 }
 
 extern int text_measure_width_scaled(void *a0, void *a1, void *a2);
-extern char g_text_font_first_set[];
+extern char g_font_glyphs_small_l00[];
 
 /* Runs a text helper on two buffers with the first character set. */
 int text_measure_width_first_font(void *first, void *second) {
- return text_measure_width_scaled(first, second, g_text_font_first_set);
+ return text_measure_width_scaled(first, second, g_font_glyphs_small_l00);
 }
 
 extern unsigned long GetEffectTextureDescriptor(int);
@@ -194,7 +194,7 @@ extern unsigned long GetEffectTextureDescriptor(int);
 /* Draws coloured text at a screen position using the third character set. */
 void text_draw_coloured(int x, int y, unsigned long colour, char *text, int length) {
  unsigned long texture = GetEffectTextureDescriptor(3);
- text_draw_line(x, y, colour, text, length, texture, g_text_font_third_set);
+ text_draw_line(x, y, colour, text, length, texture, g_font_glyphs_large_l00);
 }
 
 extern void gfx_init_view_context(void);
@@ -263,7 +263,7 @@ void level_no_op(void)
 {
 }
 
-extern ParticleEffectSlotsData g_particle_l00_effect_slots[];
+extern ParticleEffectSlotsData g_glow_table_l00[];
 
 extern float ref_L00_002ED808_00(float, float);
 
@@ -272,7 +272,7 @@ extern void ref_L00_002ED808_01(void *, int, int);
 /* Steps the sixteen slots: eases the angle down by five degrees a tick and drops a slot
    when its countdown reaches zero. DEG(5) is 0x3DB2B8C4 as retail materialises it. */
 void part_l00_update_effect_slots(void) {
-    ParticleEffectSlotsData *entry = g_particle_l00_effect_slots;
+    ParticleEffectSlotsData *entry = g_glow_table_l00;
     int i = 15;
 
     do {

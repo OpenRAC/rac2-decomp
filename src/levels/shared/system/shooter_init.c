@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
@@ -82,7 +84,7 @@ int shooter_init(Moby *object)
     state->move.weave_max_frames=120; state->move.weave_min_frames=180;
     state->move.weave_angle=randomAngle*DEG(1);
     {
-        void *initialPosition=&state->wander;
+        WanderState *initialPosition=&state->wander;
         void *position=(unsigned char *)object->position;
         qcopy(initialPosition,position);
     }
@@ -102,7 +104,7 @@ int shooter_init(Moby *object)
     moby_apply_pending_speed_limits(object);
     moby_release_shared_resource(object);
     switch(object->oclass) {
-    case 0xec0 /* moby class 3776 */: state->part_kind=0; state->blocks.parts=0; break;
+    case MOBY_CLASS_RECEIVER_BOT_2: state->part_kind=0; state->blocks.parts=0; break;
     case 0xed4 /* moby class 3796 */:
     case MOBY_CLASS_RECEIVER_BOT: state->part_kind=2; break;
     }

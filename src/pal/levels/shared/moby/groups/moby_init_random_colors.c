@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_frames.h"
 #include "pvars/nanotech_upgrade.h"
 #include "structs/moby.h"
@@ -41,7 +42,6 @@ void moby_init_random_colors_pal(Moby *moby)
 }
 
 extern unsigned char ref_L03_00425108_00[];
-typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
 
 /* Spawns four fading glow sprites in a row next to the object, their brightness pulsing (PAL: 50 Hz timings). */
 void gfx_draw_glow_ring_sprites_pal(Moby *moby)
@@ -61,7 +61,7 @@ void gfx_draw_glow_ring_sprites_pal(Moby *moby)
     for (i = 0; i < 4; i++) {
         float value = glow->phase[i] + glow->rate[i];
         void *color;
-        Sprite *sprite;
+        Particle *sprite;
         glow->phase[i] = value;
         if (value >= 255.0f)
             glow->phase[i] = value - 255.0f;
@@ -73,7 +73,7 @@ void gfx_draw_glow_ring_sprites_pal(Moby *moby)
         color = FastTweenColor(0x50C04020, 0x10804020, value);
         sprite = part_spawn_fading(point, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
         if (sprite)
-            sprite->fade = FloatToInt(1.0f) + 0x60;
+            sprite->draw_range = FloatToInt(1.0f) + 0x60;
         FastVecAdd(point, point, randoms);
     }
 }

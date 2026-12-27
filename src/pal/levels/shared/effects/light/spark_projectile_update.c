@@ -1,8 +1,10 @@
+#include "names.h"
 /* spark_projectile_update_pal, the PAL copy of projectile_update_trail_impact: the same C, where the literals
    0.10471977f, 0.016666668f and 1.6666667f become 0.12566373f, 0.020000001f and 2.0000002f, the
    arguments 7 and 13 become 6 and 11, and part_spawn_cloud and SpawnExplosionEffects become
    part_spawn_cloud_pal and SpawnExplosionEffects_pal. */
 #include "common.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -33,11 +35,11 @@ typedef struct {
 typedef char Impact_L09_003A01D8_extent[sizeof(Impact) == 0x28 ? 1 : -1];
 
 
-extern float g_hero_busy_amount_b MACRO_ADDR;
-extern float g_hero_busy_amount_a MACRO_ADDR;
-extern int g_frame_l09_counter MACRO_ADDR;
-extern u8 *g_collision_hit_object NOT_SDA;
-extern float g_default_particle_vec[] MACRO_ADDR;
+extern float g_draw_frame_time_ratio_l09 MACRO_ADDR;
+extern float g_frame_time_scale_l09 MACRO_ADDR;
+extern int g_level_frame_count_l09 MACRO_ADDR;
+extern CollisionHit g_collision_hit_l09 NOT_SDA;
+extern Vec4 g_zero_vector_l09 MACRO_ADDR;
 extern void *part_spawn_cloud_pal(void *position, void *velocity, int a2, int a3, int color, int t1,
                            float f12, float f13, float f14, float f15, float f16);
 extern void make_hit_descriptor(void *impact, int attacker, int flags, float damage, void *direction);
@@ -74,8 +76,8 @@ void spark_projectile_update_pal(Moby *object)
         return;
     object->rot[0] = FastAddRotations(object->rot[0], 0.12566373f);
     FastVecAdd(scratch.predicted, object->position, state);
-    busy = g_hero_busy_amount_a > 0.9f || g_hero_busy_amount_b > 0.9f;
-    if (!busy || !(g_frame_l09_counter & 1)) {
+    busy = g_frame_time_scale_l09 > 0.9f || g_draw_frame_time_ratio_l09 > 0.9f;
+    if (!busy || !(g_level_frame_count_l09 & 1)) {
         length = FastVecLength(state);
         scratch.payload.effects.axis.q = 0;
         scratch.payload.effects.axis.f[0] = math_random_float_range(-1.0f, 1.0f);
@@ -111,7 +113,7 @@ void spark_projectile_update_pal(Moby *object)
     collision = CollLine(object->position, scratch.predicted, 0, object, &scratch.payload.impact);
     if (collision || coll_test_point(object->position, 1, object, 0.3f)
         || fast_dec_word_timer(state + 0x38)) {
-        hit = g_collision_hit_object;
+        hit = (Moby *)g_collision_hit_l09.moby;
         if (hit) {
             if (hit == *(u8 **)(state + 0x3C)) {
                 qcopy(object->position, scratch.predicted);
@@ -121,12 +123,12 @@ void spark_projectile_update_pal(Moby *object)
                 coll_process_hit(object->position, 0, *(u8 **)(state + 0x3C), &scratch.payload.impact, 0.5f);
             /* The calls are written out per arm: a call ending a block that falls into a label
                gets a (use 0) from flow, which stops jump2 from cross-jumping the tails. */
-            SpawnExplosionEffects_pal(object, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f,
+            SpawnExplosionEffects_pal(object, &g_zero_vector_l09, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f,
                           0.666f, -1, 0.0f, 0, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, object);
             DeleteMoby(object);
         } else {
-            SpawnExplosionEffects_pal(object, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 8, 0.0f, 0.0f, 9.0f,
+            SpawnExplosionEffects_pal(object, &g_zero_vector_l09, 0, 0.0f, 0.0f, 0, 2, 8, 0.0f, 0.0f, 9.0f,
                           0.5f, -1, 0.0f, 0, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, object);
             DeleteMoby(object);

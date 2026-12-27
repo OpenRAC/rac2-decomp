@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "enums/game_mode.h"
 #include "game/save.h"
 #include "game/gameplay.h"
@@ -6,7 +7,6 @@
 #include "structs/menu.h"
 #include "structs/weapon_row.h"
 extern MenuSystem g_menu_system;
-extern short g_sequence_active_flag;
 extern int g_selected_map_index;
 extern s16 snd_pump_music_and_disc_read_pal(int);
 
@@ -19,7 +19,7 @@ void menu_handle_pause_fade_timer_pal(void)
         g_menu_system.timer = fade_timer - 1;
     if (g_menu_system.timer != 0)
         return;
-    if (g_sequence_active_flag != 0)
+    if (g_music_state.read_state != 0)
         return;
     if (g_menu_system.close_request == MENU_CLOSE_TRAVEL) {
         game_mode_end(0, g_selected_map_index);

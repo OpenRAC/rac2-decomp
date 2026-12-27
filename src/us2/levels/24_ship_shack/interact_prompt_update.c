@@ -28,7 +28,7 @@ void interact_prompt_update_us2(Moby *object)
     case 1:
         permitted = 1;
         selected = 0;
-        math_store_angle_update_result((char *)object, animation,
+        math_store_angle_update_result(object, animation,
                           g_prompt_angle_a, g_prompt_angle_b, DEG_PER_SEC(150));
         if (g_hero.state.control_mode && g_hero.state.current != HERO_STATE_STOP) {
             if (g_hero.state.control_mode != HERO_MODE_RUN) permitted = 0;

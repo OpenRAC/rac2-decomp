@@ -1,3 +1,4 @@
+#include "names.h"
 /* KEPT: built with -g (config/cflags.txt), whose line labels change the code. */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -5,7 +6,7 @@
 #include "game/hero.h"
 
 
-extern Moby *g_area_hit_targets[];
+extern Moby *g_nearby_mobys_l00[];
 extern void part_l00_spawn_spark_pairs_pal(void *position, int count);
 
 /* Returns the kind of a moby's class, or 0 when it has none. */
@@ -31,7 +32,7 @@ void part_emit_effects_at_nearby_mobys_pal(void *source, int count)
         }
         if (count > 0) {
             targets_left = count;
-            target = g_area_hit_targets;
+            target = g_nearby_mobys_l00;
             do {
                 kind = moby_kind(*target);
                 if (kind == 5 || kind == 9) {

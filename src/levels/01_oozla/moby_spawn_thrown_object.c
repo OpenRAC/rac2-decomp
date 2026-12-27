@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -21,7 +22,7 @@ u8 *moby_spawn_thrown_object(u8 *spawn_position, u8 *target_position, u8 *owner_
     Moby *new_moby;
     SpawnState *state;
 
-    new_moby = CreateMoby(0xB24 /* moby class 2852 */);
+    new_moby = CreateMoby(MOBY_CLASS_FALLING_OBJECT_2);
     if (new_moby != 0) {
         new_moby->update_dist = 0xFF;
         new_moby->draw_dist = 0xFF;

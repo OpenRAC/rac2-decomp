@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 /* transfer_state_to_nearest_eligible_object_pal, the PAL copy of TransferStateToNearestEligibleObject: the same C, where the frame count stored at 0x2E0 is scaled for 50 Hz. */
@@ -6,14 +7,14 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int g_max_l09_group_id __attribute__((sda));
+extern int g_moby_group_count_l09 __attribute__((sda));
 
 /* An absolute view of the canonical pool pointer; its extent stays unknown. */
-extern unsigned char *D_L09_001B285C_base[] __asm__("D_L09_001B285C") __attribute__((sda));
+extern unsigned char *g_moby_pool_start_l09[] __attribute__((sda));
 
-extern unsigned short *g_track_entry_table[];
+extern unsigned short *g_moby_group_lists_l09[];
 
-extern unsigned char *g_path_l09_table[];
+extern LevelPath *g_paths_l09[];
 
 extern int g_trooper_spawn_delay_max __attribute__((sda));
 
@@ -41,15 +42,15 @@ void transfer_state_to_nearest_eligible_object_pal(Moby *object) {
     target_index = source_data->woken_path;
     if (target_index == -1)
         return;
-    qcopy(&position, g_path_l09_table[target_index] + 0x10);
-    list = g_track_entry_table[object->group];
+    qcopy(&position, (unsigned char *)g_paths_l09[target_index]->points);
+    list = g_moby_group_lists_l09[object->group];
     best = 0;
     best_distance = 100000.0f;
     for (;
-         object->group != MOBY_NO_GROUP && object->group <= g_max_l09_group_id && list != 0 &&
-         ((list != 0 && (short)list[-1] >= 0) || list == g_track_entry_table[object->group]);
+         object->group != MOBY_NO_GROUP && object->group <= g_moby_group_count_l09 && list != 0 &&
+         ((list != 0 && (short)list[-1] >= 0) || list == g_moby_group_lists_l09[object->group]);
          list++) {
-        pool = D_L09_001B285C_base[0];
+        pool = g_moby_pool_start_l09[0];
         candidate = pool + ((*list & 0x7FFF) << 8);
         if (candidate == 0)
             break;

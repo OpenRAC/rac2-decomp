@@ -49,11 +49,11 @@ void gfx_draw_screen_quad(Vec4 *position, float size, float offset, float roll,
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)frame.row, (char *)&g_museum_screen_quad_camera_position, (char *)&frame.position);
-    vec_scale_to_length((char *)frame.row, (char *)frame.row, 1.0f);
-    FastVecCross((char *)&frame.row[1], (char *)frame.row, g_hero.gravity_dir);
+    FastVecSub(frame.row, (char *)&g_museum_screen_quad_camera_position, (char *)&frame.position);
+    vec_scale_to_length(frame.row, frame.row, 1.0f);
+    FastVecCross((char *)&frame.row[1], frame.row, g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
-    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)frame.row);
+    FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], frame.row);
     if (roll != 0.0f) {
         scratch.angles.q = 0;
         scratch.angles.f[0] = roll;
@@ -94,7 +94,7 @@ void gfx_draw_screen_quad(Vec4 *position, float size, float offset, float roll,
         }
         FastVecScale(&scratch.u.projection.center, &scratch.u.projection.center, 0.25f);
         for (i = 0; i < 4; ++i) {
-            FastVecSub((char *)&scratch.u.projection.point, (char *)packet.corners[i],
+            FastVecSub((char *)&scratch.u.projection.point, packet.corners[i],
                           (char *)&scratch.u.projection.center);
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,

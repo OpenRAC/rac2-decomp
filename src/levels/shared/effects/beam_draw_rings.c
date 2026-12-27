@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
@@ -27,8 +28,6 @@ extern float g_beam_ring_side_length_a __attribute__((sda));
 extern float g_beam_ring_side_length_b __attribute__((sda));
 extern u32 g_beam_ring_color_e __attribute__((sda));
 extern int g_beam_l00_ring_alpha_scale_2 __attribute__((sda));
-extern float g_trail_u_scroll_step __attribute__((sda));
-extern float g_moby_offset_x __attribute__((sda));
 extern int g_beam_ring_alpha_max_a __attribute__((sda));
 extern int g_beam_ring_alpha_max_b __attribute__((sda));
 
@@ -38,7 +37,7 @@ extern u32 g_beam_ring_color_d __attribute__((sda));
 extern u32 g_beam_ring_color_c __attribute__((sda));
 extern u32 g_beam_ring_color_f __attribute__((sda));
 extern BeamVector g_beam_ring_vertices[];
-extern BeamVector g_camera_l00_position;
+extern CameraSystem g_camera_l00;
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
 
@@ -114,7 +113,7 @@ void beam_draw_rings(Moby *object)
         quad.uv[3][0] = 0.5f;
         quad.uv[2][0] = 0.5f;
         col = g_beam_ring_color_c;
-        FastVecSub(temp, &g_camera_l00_position, rings[ring].origin[0]);
+        FastVecSub(temp, g_camera_l00.pos, rings[ring].origin[0]);
         FastVecCross(matrix[1], matrix[0], temp);
         vec_scale_to_length(side, matrix[1], g_beam_ring_side_length_a);
         for (j = 0; j < 2; j++) {

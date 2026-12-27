@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/player_stats.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -19,14 +20,14 @@
 #include "structs/vector.h"
 /* Two five-part windows share this ten-pointer table. */
 typedef struct { u8 prefix[0x358]; char *parts[10]; } PartState;
-extern char *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_boss_moby __attribute__((sda));
 extern int g_boss_phase_timer_base __attribute__((sda));
 extern int g_boss_damage_phase_started __attribute__((sda));
-extern char *g_mothership_moby __attribute__((sda));
+extern Moby *g_mothership_moby __attribute__((sda));
 extern float g_boss_debris_speed __attribute__((sda));
 extern int g_boss_debris_countdown;
 /* PlayerStats. */
-extern u8 g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern void mothership_destroy_parts_us2(void);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void moby_fade_out_update(u8 *);
@@ -36,11 +37,11 @@ void boss_update_damage_phases_us2(Moby *object) {
     struct { VecQuad velocity, matrix[4], random; } local;
     /* The encounter state becomes a cursor into its part table in each phase. */
     union { PartState *state; char **parts; } cursor;
-    char *particle;
+    Moby *particle;
     unsigned short timer;
     float scale;
-    cursor.state = ((Moby *)g_mothership_boss_moby)->pvars;
-    if (g_player_stats[0xFD]) {
+    cursor.state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
+    if (*(u8 *)((u8 *)&g_player_stats + 0xFD)) {
         if (object->state_time > g_boss_phase_timer_base + 60) {
             SetDeathBits_us2(object, 0, 3);
             mothership_destroy_parts_us2();
@@ -52,10 +53,10 @@ void boss_update_damage_phases_us2(Moby *object) {
             mothership_destroy_parts_us2();
             return;
         }
-        if (!g_player_stats[0xFD] && object->state_time > g_boss_phase_timer_base + 60) {
+        if (!*(u8 *)((u8 *)&g_player_stats + 0xFD) && object->state_time > g_boss_phase_timer_base + 60) {
             char *entryState;
             if (!g_mothership_moby) return;
-            entryState = ((Moby *)g_mothership_moby)->pvars;
+            entryState = ((Moby *)(u8 *)g_mothership_moby)->pvars;
             entryState[13] = 1;
             entryState[8] = 0;
             moby_set_flag_bit((unsigned char *)g_mothership_moby, 1);
@@ -75,15 +76,15 @@ void boss_update_damage_phases_us2(Moby *object) {
                 PlayMobySound(12, 0, object);
             } else if (*cursor.parts) {
                 int debrisIndex = 10 - g_boss_debris_countdown;
-                moby_transform_joint_point(object, i - 4, (char *)local.matrix);
-                FastVecScale((char *)&local.velocity, (char *)&local.matrix[1], g_boss_debris_speed);
+                moby_transform_joint_point(object, i - 4, local.matrix);
+                FastVecScale((char *)&local.velocity, &local.matrix[1], g_boss_debris_speed);
                 scale = math_random_float_range(0.0f, g_boss_debris_speed * 0.5f);
                 FastVecScale((char *)&local.random, object->rot_rows[2], scale);
-                FastVecAdd((char *)&local.velocity, (char *)&local.velocity, (char *)&local.random);
+                FastVecAdd((char *)&local.velocity, &local.velocity, &local.random);
                 {
                     Moby *oldPart = *cursor.parts;
-                    particle = cam_moby_create(oldPart, 1, oldPart->oclass, debrisIndex, oldPart->position, oldPart->rot, (float *)&local.velocity, 255, 140.0f, 25.0f);
-                    if (particle) *(void (**)(u8 *))(particle + 0x64) = moby_fade_out_update;
+                    particle = cam_moby_create(oldPart, 1, oldPart->oclass, debrisIndex, oldPart->position, oldPart->rot, &local.velocity, 255, 140.0f, 25.0f);
+                    if (particle) particle->update = moby_fade_out_update;
                 }
             }
         }
@@ -129,7 +130,7 @@ void boss_update_damage_phases_us2(Moby *object) {
             int parity;
             scale = math_random_float_range(4.0f, 12.0f);
             FastVecScale((char *)&local.velocity, direction, scale);
-            FastVecAdd((char *)&local.velocity, (char *)&local.velocity, *slot + 16);
+            FastVecAdd((char *)&local.velocity, &local.velocity, *slot + 16);
             scale = math_random_float_range(2.3f, 3.7f);
             parity = index & 1;
             SpawnExplosion(&local.velocity, scale, parity, 20, 10, 14, 15, 25, 0, parity, 0, 0, 0, 20.0f);
@@ -146,7 +147,7 @@ void boss_update_damage_phases_us2(Moby *object) {
         int parity;
         scale = math_random_float_range(4.0f, 12.0f);
         FastVecScale((char *)&local.velocity, direction, scale);
-        FastVecAdd((char *)&local.velocity, (char *)&local.velocity, *slot + 16);
+        FastVecAdd((char *)&local.velocity, &local.velocity, *slot + 16);
         scale = math_random_float_range(2.3f, 3.7f);
         parity = index & 1;
         SpawnExplosion(&local.velocity, scale, parity, 20, 10, 14, 15, 25, 0, parity, 0, 0, 0, 20.0f);

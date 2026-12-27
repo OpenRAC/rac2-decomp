@@ -16,10 +16,10 @@ extern ViewParams g_view_params;
 typedef struct { char pad[0x64]; int variant; } SceneMenu;
 extern SceneMenu g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state;
-extern char *g_transition_effect_list MACRO_ADDR;
-extern int g_frame_counter_3 MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
+extern Moby *g_transition_effect_list MACRO_ADDR;
+extern int g_play_frame_count MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
 extern int g_loaded_vu1_program __attribute__((sda));
-extern float g_screen_fade MACRO_ADDR;
+extern float g_black_fade MACRO_ADDR;
 extern int g_screen_height;
 extern void cam_build_view_transforms(void);
 extern void SetupGifPaging(int);
@@ -62,31 +62,31 @@ void transition_render_scene(void) {
         if (alpha>128) alpha = 128;
         hud_draw_planet_name(alpha);
     }
-    if (!g_transition_effect_list || *(short *)(g_transition_effect_list + 0xAA)==0xD54 /* moby class 3412 */) {
+    if (!g_transition_effect_list || g_transition_effect_list->oclass==0xD54 /* moby class 3412 */) {
         object = g_scene_playback_state.objects[0];
         if (object->behavior>16) {
             ship_draw_engine_flames(object);
             render_environment_mapped_object(object);
             part_draw_effect_records();
         }
-        else STUB_printf(g_str_transition_debug, object->behavior, g_frame_counter_3);
+        else STUB_printf(g_str_transition_debug, object->behavior, g_play_frame_count);
 
     } else if (*(unsigned char *)((g_scene_playback_state.objects[0]) + 0x95)>16) part_draw_effect_records();
-    if (g_transition_effect_list && ((unsigned short)(*(short *)(g_transition_effect_list + 0xAA)-0x128C /* moby class 4748 */)<2 || *(short *)(g_transition_effect_list + 0xAA)==0x1342 /* moby class 4930 */)) ship_spawn_thruster_particles(g_transition_effect_list);
+    if (g_transition_effect_list && ((unsigned short)(g_transition_effect_list->oclass-0x128C /* moby class 4748 */)<2 || g_transition_effect_list->oclass==0x1342 /* moby class 4930 */)) ship_spawn_thruster_particles(g_transition_effect_list);
     if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME || g_transition_force_flag) {
         float y, angle;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_ALWAYS);
         DrawTexturedQuad(0x2C, g_screen_height-0x60, 64, 64, 0, 0, 64, 64, 0x80808080ULL, GetEffectTextureDescriptor(3));
         y = (float)((g_screen_height-0x40)<<4);
-        angle = (g_frame_counter_3%55)*-0.11423973f;
+        angle = (g_play_frame_count%55)*-0.11423973f;
         DrawRotatedSprite(1216.0f, y, 272.0f, 272.0f, angle, 64, 64, GetEffectTextureDescriptor(4));
         if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME) g_transition_force_flag = 30;
         else g_transition_force_flag = g_transition_force_flag-1;
     }
     DoGifPaging();
-    if (g_screen_fade>0.0f) {
-        if (g_screen_fade>1.0f) g_screen_fade = 1.0f;
-        gfx_set_clear_color_packet(0, 0, 0, FloatToInt(g_screen_fade*128.0f));
+    if (g_black_fade>0.0f) {
+        if (g_black_fade>1.0f) g_black_fade = 1.0f;
+        gfx_set_clear_color_packet(0, 0, 0, FloatToInt(g_black_fade*128.0f));
     }
     VU1_syncChain(CHAIN_MOBYS);
     PatchMobyGifs();

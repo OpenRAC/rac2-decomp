@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "enums/level.h"
 #include "enums/game_mode.h"
@@ -25,7 +27,6 @@
 #include "structs/pad.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef int Quad __attribute__((mode(TI)));
 
 extern int g_current_map_index MACRO_ADDR;
 extern int g_arena_state_flag MACRO_ADDR;
@@ -36,15 +37,15 @@ extern int g_race_state_value MACRO_ADDR;
 extern int g_race_state_flags MACRO_ADDR;
 /* The race flag words; [5] is the flag UpdateRacerRouteChoice sets. */
 extern int D_L04_001A8ED0_flags[] __asm__("D_L04_001A8ED0") MACRO_ADDR;
-extern int g_game_l04_mode MACRO_ADDR;
-extern int g_requested_l04_game_mode MACRO_ADDR;
+extern int g_current_game_mode_l04 MACRO_ADDR;
+extern int g_requested_game_mode_l04 MACRO_ADDR;
 extern int g_current_lap MACRO_ADDR;
 extern int g_race_time_ticks MACRO_ADDR;
 extern void *g_race_callback_a MACRO_ADDR;
 extern void *g_race_callback_b MACRO_ADDR;
 extern void *g_race_callback_c MACRO_ADDR;
 extern void *g_race_callback_d MACRO_ADDR;
-extern u8 *g_race_bike_child_moby __attribute__((sda));
+extern Moby *g_race_bike_child_moby __attribute__((sda));
 extern int g_race_bike_mode __attribute__((sda));
 extern int g_race_extra_ticks __attribute__((sda));
 extern int g_race_voice_busy_flag __attribute__((sda));
@@ -63,16 +64,16 @@ extern int g_race_state_flag_d __attribute__((sda));
 extern int g_race_trick_state __attribute__((sda));
 extern int g_level_l04_event_flag __attribute__((sda));
 extern int g_race_mode_started_flag __attribute__((sda));
-extern float g_level_float_setting __attribute__((sda));
-extern int g_game_tick_counter __attribute__((sda));
-extern u8 *g_moby_l04_pool MACRO_ADDR;
-extern u8 *g_linked_record_table MACRO_ADDR;
+extern float g_black_fade_l04 __attribute__((sda));
+extern int g_level_frame_count_l04 __attribute__((sda));
+extern Moby *g_moby_pool_start_l04 MACRO_ADDR;
+extern Cuboid *g_cuboids_l04 MACRO_ADDR;
 extern int g_race_warning_stage MACRO_ADDR;
 extern char g_route_frame_delta[] MACRO_ADDR;
-extern char g_camera_l04_state[];
-extern char g_camera_l04_position[];
-extern Quad g_collision_quad;
-extern float g_projection_scale_float NOT_SDA;
+extern char g_camera_l04[];
+extern char g_camera_eye_l04[];
+extern CollisionHit g_collision_hit_l04;
+extern float g_fov_tangent_l04 NOT_SDA;
 extern int level_release_matching_resource(int);
 extern void part_refresh_active_records(void *);
 extern void racer_activate_linked(void *);
@@ -103,12 +104,12 @@ extern s32 DrawRaceStandingsHud(void);
 #define F(p, o) M_(p, float, o)
 #define H(p, o) M_(p, unsigned short, o)
 #define P(p, o) M_(p, u8 *, o)
-#define Q(p, o) M_(p, Quad, o)
+#define Q(p, o) M_(p, VecQuad, o)
 typedef struct { u8 b[0x100]; } MobyRec;
 typedef struct { int v[1]; } IdList;
 typedef struct { u8 b[0x80]; } NodeRec;
-#define MOBY(i) (((MobyRec *)g_moby_l04_pool)[i].b)
-#define NODE(i) (((NodeRec *)g_linked_record_table)[i].b)
+#define MOBY(i) (((MobyRec *)D_L04_001B24DC)[i].b)
+#define NODE(i) (((NodeRec *)D_L04_001B25CC)[i].b)
 
 /* The hoverbike race controller of Barlow and Joba: spawns the bikes and the course, waits for
    the hero to mount, runs the countdown, the race and the finish, and puts everything back. */
@@ -124,17 +125,17 @@ void UpdateHoverbikeRace(Moby *self)
     int index;
     float hero_distance;
 
-    if (self->in_view != 0 && fast_vec_dist(self->position, g_camera_l04_position) < 24.0f) {
+    if (self->in_view != 0 && fast_vec_dist(self->position, g_camera_eye_l04) < 24.0f) {
         moby_update_ground_check(self);
         self->shadow_range = 22;
     }
-    if ((g_requested_l04_game_mode == GAME_MODE_CUTSCENE || g_game_l04_mode == GAME_MODE_CUTSCENE) && g_race_mode_started_flag == 0 && g_current_map_index != LEVEL_JOBA) {
+    if ((g_requested_game_mode_l04 == GAME_MODE_CUTSCENE || g_current_game_mode_l04 == GAME_MODE_CUTSCENE) && g_race_mode_started_flag == 0 && g_current_map_index != LEVEL_JOBA) {
         H(self, 0x34) = (H(self, 0x34) | 0x41) & ~0x1000;
         I(self, 0x98) = 0;
         g_race_mode_started_flag = 1;
         return;
     }
-    if (g_requested_l04_game_mode != GAME_MODE_CUTSCENE && g_game_l04_mode != GAME_MODE_CUTSCENE && g_race_mode_started_flag != 0) {
+    if (g_requested_game_mode_l04 != GAME_MODE_CUTSCENE && g_current_game_mode_l04 != GAME_MODE_CUTSCENE && g_race_mode_started_flag != 0) {
         H(self, 0x34) = (H(self, 0x34) & ~0x41) | 0x1000;
         I(self, 0x98) = I(P(self, 0x24), 0x10);
         g_race_mode_started_flag = 0;
@@ -168,8 +169,8 @@ void UpdateHoverbikeRace(Moby *self)
         } else {
             g_race_voice_busy_flag = 0;
         }
-        *(Quad *)pvars->unk_2D0 = Q(self, 0x10);
-        *(Quad *)pvars->unk_2E0 = Q(self, 0xF0);
+        *(VecQuad *)pvars->unk_2D0 = Q(self, 0x10);
+        *(VecQuad *)pvars->unk_2E0 = Q(self, 0xF0);
         qzero(pvars->velocity);
         qzero(pvars->last_velocity);
         pvars->anim_id = -1;
@@ -244,12 +245,12 @@ void UpdateHoverbikeRace(Moby *self)
         }
         hero_distance = fast_vec_dist(g_hero.motion.pos, self->position);
         if (g_race_voice_busy_flag == 0) {
-            if (!ready || !(hero_distance < 5.5f) || g_game_tick_counter < 4) {
+            if (!ready || !(hero_distance < 5.5f) || g_level_frame_count_l04 < 4) {
                 return;
             }
             if (I((char *)&g_hero, 0x229C) == 0x1F || I((char *)&g_hero, 0x2294) == 0x1D
                 || I((char *)&g_hero, 0x2294) == 0x1C || I((char *)&g_hero, 0x2294) == 1
-                || g_game_l04_mode == GAME_MODE_CUTSCENE || g_requested_l04_game_mode == GAME_MODE_CUTSCENE) {
+                || g_current_game_mode_l04 == GAME_MODE_CUTSCENE || g_requested_game_mode_l04 == GAME_MODE_CUTSCENE) {
                 return;
             }
             if (g_race_voice_pending == 0 && snd_is_voice_playing_for_owner(self, pvars->sound) == 0) {
@@ -518,10 +519,10 @@ void UpdateHoverbikeRace(Moby *self)
                 Q(temp_position, 0) = Q(NODE(I(pvars, 0x198)), 0x30);
                 Q(temp_rotation, 0) = Q(NODE(I(pvars, 0x198)), 0x70);
             }
-            g_level_float_setting = 1.0f;
+            g_black_fade_l04 = 1.0f;
             cam_set_transition_frames(10.0f);
             if (coll_test_point(temp_position, 4, self, pvars->move.radius) != 0) {
-                Q(temp_position, 0) = g_collision_quad;
+                Q(temp_position, 0) = *(VecQuad *)((u8 *)&g_collision_hit_l04 + 0x30);
             }
             racer_reset_state(self, 1);
             trail_clear_by_owner(self);
@@ -572,7 +573,7 @@ void UpdateHoverbikeRace(Moby *self)
                 ahead = along + 5.0f;
             }
             pvars->ahead = ahead;
-            anim_sample_key_track(ahead, F(P(pvars, 0x6D0), 0x1C), pvars->path, (u8 *)pvars + 0x654, (u8 *)pvars + 0x6D4, &pvars->route_point[0]);
+            anim_sample_key_track(ahead, F(P(pvars, 0x6D0), 0x1C), pvars->path, (u8 *)pvars + 0x654, (u8 *)pvars + 0x6D4, pvars->route_point);
             FindNearestRoutePoint(self, pvars, &pvars->anim_id, &pvars->anim_frame, &pvars->race_distance, g_current_lap);
         }
         level_store_value_pair(0, DrawRaceStandingsHud);
@@ -597,11 +598,11 @@ void UpdateHoverbikeRace(Moby *self)
         return;
     case 4:
         g_race_state_flags = 1;
-        I(g_camera_l04_state, 0x160) = 0;
-        I(g_camera_l04_state, 0x168) = 0;
-        I(g_camera_l04_state, 0x180) = 0;
-        I(g_camera_l04_state, 0x188) = 0;
-        I(g_camera_l04_state, 0x16C) = 0;
+        I(g_camera_l04, 0x160) = 0;
+        I(g_camera_l04, 0x168) = 0;
+        I(g_camera_l04, 0x180) = 0;
+        I(g_camera_l04, 0x188) = 0;
+        I(g_camera_l04, 0x16C) = 0;
         if (g_race_init_flag == 0) {
             g_race_init_flag = 1;
             g_race_float_param = 0.05f;
@@ -650,7 +651,7 @@ void UpdateHoverbikeRace(Moby *self)
                 {
                     float q = FastSin(0.56217057f) / FastCos(0.56217057f);
 
-                    g_projection_scale_float = q;
+                    g_fov_tangent_l04 = q;
                 }
                 UpdateViewContext();
                 for (k = 0; k < 21; k++) {

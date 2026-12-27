@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
 typedef struct { int id[16]; } ParticleIds;
-extern char *g_linked_effect_records MACRO_ADDR;
+extern Cuboid *g_cuboids_l03 MACRO_ADDR;
 extern float g_effect_count_scale __attribute__((sda)), g_effect_lower_bound __attribute__((sda));
 extern float g_effect_upper_bound __attribute__((nosda)), g_effect_param_min __attribute__((nosda)), g_effect_param_max __attribute__((nosda));
 extern float g_effect_velocity_min __attribute__((sda)), g_effect_velocity_max __attribute__((nosda)), g_effect_spread_min __attribute__((nosda)), g_effect_spread_max __attribute__((nosda));
@@ -18,7 +19,7 @@ void linked_effect_spawn_particles(Moby *moby)
     ParticleIds *ids = moby->pvars;
     for (i = 0; i < 16; i++) {
         int index = ids->id[i];
-        char *base = g_linked_effect_records;
+        char *base = g_cuboids_l03;
         if (index != -1) {
             char *entry = (char *)(index * 128 + (unsigned int)base);
             float count = g_effect_count_scale * *(float *)(entry + 0x7C);
@@ -32,8 +33,8 @@ void linked_effect_spawn_particles(Moby *moby)
                     velocity[0] = math_random_float_range(-0.9f, 0.9f);
                     velocity[1] = math_random_float_range(-0.9f, 0.9f);
                     vec_copy(position, velocity);
-                    matrix_mul_vec3(position, position, g_linked_effect_records + ids->id[i] * 128);
-                    FastVecAdd(position, position, g_linked_effect_records + ids->id[i] * 128 + 0x30);
+                    matrix_mul_vec3(position, position, &g_cuboids_l03[ids->id[i]]);
+                    FastVecAdd(position, position, g_cuboids_l03[ids->id[i]].position);
                     qzero_nc(velocity);
                     {
                         float upper = g_effect_upper_bound;

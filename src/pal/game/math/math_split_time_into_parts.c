@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/flight_motion.h"
 #include "pal_units.h"
 #include "vector_math.h"
 
@@ -6,7 +7,7 @@
 
 
 /* follower_get_state: owner ABI/declaration review retained. */
-extern char *moby_get_motion_data(unsigned char *owner);
+extern FlightMotion *moby_get_motion_data(unsigned char *owner);
 
 /* scene_get_state_word: owner ABI/declaration review retained. */
 /* Decomposes a float returned by a bound producer into hours, minutes and hundredths written through three pointer arguments, rounding each step with a bound helper and clamping the last field at 99. */
@@ -34,4 +35,4 @@ int math_split_time_into_parts_pal(int value, int *out_hours, int *out_minutes, 
     return hundredths;
 }
 
-char *moby_get_motion_data(u8 *a0);
+FlightMotion *moby_get_motion_data(u8 *a0);

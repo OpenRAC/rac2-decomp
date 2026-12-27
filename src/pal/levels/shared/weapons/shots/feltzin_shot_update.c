@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/flight_motion.h"
+#include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -28,8 +30,8 @@ extern float g_turn_rate __attribute__((sda));
 extern float g_turn_l05_limit __attribute__((sda));
 extern float g_collision_radius_normal __attribute__((sda));
 extern float g_collision_radius_alt __attribute__((sda));
-extern char g_projectile_pos_scratch[], g_projectile_target_pos[];
-extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
+extern CollisionHit g_collision_hit_l05;
+extern u8 *g_particle_texture_table_l05[] NOT_SDA;
 extern void moby_build_timer_vectors_from_matrix(void *,void *,void *,void *,float,float,float);
 extern void feltzin_shot_hit_pal(void *,void *,void *);
 
@@ -41,15 +43,15 @@ void feltzin_shot_update_pal(Moby *obj)
     int collision, i;
     float length;
     qcopy(&old, obj->position);
-    if (data->target && *(int *)(moby_get_motion_data(data->target)+0x110)==1) {
+    if (data->target && moby_get_motion_data(data->target)->is_active==1) {
         if (data->timer<FloatToInt(1.0f / data->unk_1C)-3) {
             length=FastVecLength(data);
-            FastVecSub(data,((char *)data->target)+0x10,obj->position);
+            FastVecSub(data,(data->target)+0x10,obj->position);
             vec_scale_to_length(data,data,length);
         } else {
             float turn = g_turn_rate;
             if (data->unk_24) {
-                FastVecSub(&temp, ((char *)data->target) + 0x10, obj->position);
+                FastVecSub(&temp, (data->target) + 0x10, obj->position);
                 length = FastVecLength(data);
                 vec_scale_to_length(data, &temp, length);
             } else {
@@ -83,7 +85,7 @@ void feltzin_shot_update_pal(Moby *obj)
             collision = 0;
             if (coll_test_point(obj->position,16,data->unk_20,data->unk_24?g_collision_radius_alt:g_collision_radius_normal)) {
                 collision = 1;
-                qcopy(obj->position, g_projectile_pos_scratch);
+                qcopy(obj->position, g_collision_hit_l05.pushed.i);
             }
             if (collision || CollLine(&old,obj->position,16,data->unk_20,0)) goto impact;
         }
@@ -93,7 +95,7 @@ impact:
     {
         feltzin_shot_hit_pal(obj,data,obj->position);
         snd_play_from_class_bank(7,0,obj,0xfbf);
-        qcopy(obj->position,g_projectile_target_pos);
+        qcopy(obj->position,(char *)g_collision_hit_l05.point.i);
 destroy:
         DeleteMoby(obj);
         return;
@@ -112,15 +114,15 @@ emit:
         if (data->unk_24) {
             effect=part_spawn_trailing_spark(&temp,&velocity,0x4fff0040,0x1fff0040,8,1,30000.0f);
             if (effect)
-                effect->texture = g_part_tex_l05_by_type[97][7];
+                effect->texture = g_particle_texture_table_l05[97][7];
             effect=part_spawn_trailing_spark(&temp,&velocity,0x4fff2040,0x1fff2040,8,1,15000.0f);
         } else {
             effect=part_spawn_trailing_spark(&temp,&velocity,0x4f00ffff,0x1f00ffff,8,1,30000.0f);
             if (effect)
-                effect->texture = g_part_tex_l05_by_type[97][7];
+                effect->texture = g_particle_texture_table_l05[97][7];
             effect=part_spawn_trailing_spark(&temp,&velocity,0x4f20ffff,0x1f20ffff,8,1,15000.0f);
         }
         if (effect)
-            effect->texture = g_part_tex_l05_by_type[97][7];
+            effect->texture = g_particle_texture_table_l05[97][7];
     }
 }

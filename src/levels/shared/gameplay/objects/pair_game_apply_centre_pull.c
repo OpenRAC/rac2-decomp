@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/pair_game.h"
 #include "structs/moby.h"
@@ -121,8 +122,8 @@ extern int g_background_particle_colors[2];
 extern float g_background_particle_spread_y __attribute__((sda));
 extern float g_background_particle_spread_z;
 extern float g_background_particle_speed_range[2];
-extern char g_camera_l00_position[];
-extern char g_default_vector[] MACRO_ADDR;
+extern CameraSystem g_camera_l00;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
 /* Spawns a few random particles in front of the camera each frame for the minigame background. */
 void pair_game_spawn_background_particles(Moby *object)
@@ -142,13 +143,13 @@ void pair_game_spawn_background_particles(Moby *object)
         vectors[1].f[1] = math_random_signed_float_range(0.0f, g_background_particle_spread_y);
         vectors[1].f[2] = math_random_signed_float_range(0.0f, g_background_particle_spread_z);
         vectors[0].q = vectors[1].q;
-        matrix_mul_vec3(vectors, vectors, g_camera_l00_position + 0x230);
-        FastVecAdd(vectors, vectors, g_camera_l00_position);
+        matrix_mul_vec3(vectors, vectors, g_camera_l00.matrix[0]);
+        FastVecAdd(vectors, vectors, g_camera_l00.pos);
         speed = math_random_float_range(g_background_particle_speed_range[0], g_background_particle_speed_range[1]);
         blend = math_random_float_range(0.0f, 1.0f);
         color = FastTweenColor(g_background_particle_colors[0], g_background_particle_colors[1], blend);
         random = math_random_int_below(255);
-        part_spawn_hero_relative(vectors, g_default_vector, color, speed, 2, random, 0);
+        part_spawn_hero_relative(vectors, &g_zero_vector_l00, color, speed, 2, random, 0);
     }
     srand(saved);
 }

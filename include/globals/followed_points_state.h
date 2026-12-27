@@ -2,7 +2,7 @@
 #define GLOBALS_FOLLOWED_POINTS_STATE_H
 #include "common.h"
 
-/* The record of g_followed_points_state: type obj slot fields. */
+/* The record of g_scene_playback_state_l07: type obj slot fields. */
 typedef struct FollowedPointsState {
     /* 0x000 */ u8 pad_000[0x30];
     /* 0x030 */ s32 type;

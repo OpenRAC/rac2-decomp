@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "enums/level.h"
@@ -14,47 +15,26 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "structs/camera.h"
+#include "structs/gs_packet.h"
 extern float g_glow_trail_drift __attribute__((sda));
 extern void *part_spawn_hero_relative(void *, void *, int, float, u8, u8, int);
 extern void part_draw_glow_trail(void *);
 /* Measured level-state prefix; no full allocation size is inferred. */
-typedef struct {
-    u8 before_mode[0x30];
-    int mode, state;
-    u8 before_count[0xC];
-    s16 count;
-    u8 before_objects[0x146];
-    union {
-        void *objects[0];
-        struct {
-            u8 before_target[0xC];
-            void *target;
-            int owner;
-            u8 before_alternate[8];
-            void *alternate;
-            u8 before_secondary_owner[8];
-            int secondary_owner;
-            void *secondary_target;
-        } named;
-    } refs;
-} YeedilStatePrefix;
-extern YeedilStatePrefix g_yeedil_state_prefix;
+extern ScenePlaybackState g_scene_playback_state_l20;
 extern u32 g_current_map_index;
-extern u8 g_hero_matrix[];
 typedef struct {
     Vec4 origin, point;
     float unknown20, scale;
 } YeedilCameraPrefix;
-extern YeedilCameraPrefix g_yeedil_camera_prefix;
-extern u8 g_level_script_matrix[];
-extern CameraSystem g_camera_l20_state;
+extern YeedilCameraPrefix g_beam_level_params_second_l20;
+extern CameraSystem g_camera_l20;
 extern int g_level_script_state_limit __attribute__((sda));
 extern int g_level_script_lower_a __attribute__((sda));
 extern int g_level_script_upper_a __attribute__((sda));
 extern int g_level_script_lower_b __attribute__((sda));
 extern int g_level_script_upper_b __attribute__((sda));
 extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
-extern int g_level_script_flags[] __attribute__((sda));
+extern int g_beam_reset_flag_l20[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 /* Updates the glowing particle effect (moby class 4802). It fades the effect in while its owner is close, spawns drifting sparks
@@ -85,7 +65,7 @@ void UpdateYeedilParticleEmitter(Moby *moby)
         if (moby->parent->flags & 1)
             goto pathA;
     }
-    if (vec_distance_xy((void *)moby->position,
+    if (vec_distance_xy(moby->position,
                       (void *)((u32)moby->parent + 0x10)) > 0.1f) {
 pathA:
         ApproachValue((float *)vars, 0.0f, PER_SEC(1));
@@ -149,27 +129,27 @@ void level_script_update(void *incoming)
     anim_start_startup_animations(incoming);
     {
         int i;
-        for (i = 0; i < g_yeedil_state_prefix.count; ++i) {
+        for (i = 0; i < g_scene_playback_state_l20.count; ++i) {
             Moby *object;
-            object = g_yeedil_state_prefix.refs.objects[i];
+            object = (void *)g_scene_playback_state_l20.objects[i];
             if (object && object->oclass == 0xE29 /* moby class 3625 */)
                 object->flags |= 0x800;
             if (object->oclass == 0xD54 /* moby class 3412 */)
                 UpdateEquipmentPieces(object);
             if (object && object->oclass == MOBY_CLASS_TV_SCREENS && object->pvars)
-                math_store_angle_update_result((char *)object,(float *)(((u8 *)object->pvars)+0xC),
+                math_store_angle_update_result(object,(float *)((object->pvars)+0xC),
                                   0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
         }
     }
     if (g_current_map_index != LEVEL_YEEDIL) return;
-    if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
+    if ((u32)(g_scene_playback_state_l20.selected-4) < 2) {
         {
             Hero *hero = ((Hero *)&g_hero);
-            int owner = g_yeedil_state_prefix.refs.named.owner;
+            int owner = (int)g_scene_playback_state_l20.objects[4];
             hero->lock_moby = owner;
-            if (g_yeedil_state_prefix.mode == 4) {
-                hero->lock_moby = g_yeedil_state_prefix.refs.named.secondary_owner;
-                target = g_yeedil_state_prefix.refs.named.secondary_target;
+            if (g_scene_playback_state_l20.selected == 4) {
+                hero->lock_moby = (int)g_scene_playback_state_l20.objects[10];
+                target = (void *)g_scene_playback_state_l20.objects[11];
                 lower = g_level_script_lower_a;
                 upper = g_level_script_upper_a;
             } else {
@@ -177,36 +157,36 @@ void level_script_update(void *incoming)
                 /* Same value as the store above. It leaves no instruction of its
                  * own, but it keeps owner live into this arm. */
                 hero->lock_moby = owner;
-                target = g_yeedil_state_prefix.refs.named.alternate;
+                target = (void *)g_scene_playback_state_l20.objects[7];
                 upper = g_level_script_upper_b;
             }
             {
-                YeedilCameraPrefix *camera = &g_yeedil_camera_prefix;
-                if (g_yeedil_state_prefix.state == lower) {
+                YeedilCameraPrefix *camera = &g_beam_level_params_second_l20;
+                if (g_scene_playback_state_l20.frame == lower) {
                     FastMemSet(camera,0,0x50);
-                    g_level_script_flags[0] = 1;
+                    g_beam_reset_flag_l20[0] = 1;
                     camera->scale = 0.8f;
                 }
-                if (lower < g_yeedil_state_prefix.state && g_yeedil_state_prefix.state < upper) {
+                if (lower < g_scene_playback_state_l20.frame && g_scene_playback_state_l20.frame < upper) {
                     moby_transform_joint_point(target,0,matrix);
-                    copy_matrix3x4(g_hero_matrix,matrix);
+                    copy_matrix3x4((unsigned char *)g_hero.basis[0],matrix);
                     value = camera->scale;
                     value += (12.0f-value)*0.07f;
                     camera->scale = value;
                     moby_transform_joint_to_world(target,0,camera);
-                    vec_scale_to_length(&camera->point,g_hero_matrix,camera->scale);
+                    vec_scale_to_length(&camera->point,(unsigned char *)g_hero.basis[0],camera->scale);
                     FastVecAdd(&camera->point,camera,&camera->point);
                     InitializeBoltPointChain(target);
                     beam_update_chain_points(target);
                     gfx_add_draw_callback_third(beam_draw_ribbons_level,target);
-                    if (g_yeedil_state_prefix.mode == 5 && g_yeedil_state_prefix.state == upper-1) {
+                    if (g_scene_playback_state_l20.selected == 5 && g_scene_playback_state_l20.frame == upper-1) {
                         offset.q = 0;
                         offset.f[0] = 18.0f; offset.f[1] = -2.5f; offset.f[2] = 1.0f;
-                        matrix_mul_vec3(&offset,&offset,g_level_script_matrix);
-                        FastVecAdd(&offset,&offset,g_level_script_matrix-0x230);
-                        FastVecSub(&work,g_level_script_matrix-0x230,&offset);
+                        matrix_mul_vec3(&offset,&offset,(unsigned char *)g_camera_l20.matrix[0]);
+                        FastVecAdd(&offset,&offset,(unsigned char *)g_camera_l20.pos);
+                        FastVecSub(&work,(unsigned char *)g_camera_l20.pos,&offset);
                         vec_scale_to_length(&work,&work,1.0f);
-                        part_spawn_blast_effect_moby(*(void **)(g_hero_matrix-0x170),&offset,&work,0.0f);
+                        part_spawn_blast_effect_moby((void *)g_hero.lock_moby,&offset,&work,0.0f);
                     }
                 } else g_hero.lock_moby = 0;
             }
@@ -215,27 +195,27 @@ void level_script_update(void *incoming)
     {
         int i;
         Moby *object;
-        if ((u32)(g_yeedil_state_prefix.mode-2) < 3) {
-            for (i = 0; i < g_yeedil_state_prefix.count; ++i) {
+        if ((u32)(g_scene_playback_state_l20.selected-2) < 3) {
+            for (i = 0; i < g_scene_playback_state_l20.count; ++i) {
                 u16 word;
-                object = g_yeedil_state_prefix.refs.objects[i];
+                object = (void *)g_scene_playback_state_l20.objects[i];
                 word = (u16)object->oclass;
                 if ((u32)(word-0xD0E /* Megacorp Trooper Torso, Legs */) < 2) {
                     object->parts_left = word = (s16)word == MOBY_CLASS_MEGACORP_TROOPER_LEGS ? 15 : 0x3FF;
                 }
-                if (object->oclass == 0xCE0 /* moby class 3296 */ && (g_yeedil_state_prefix.mode != 3 || g_yeedil_state_prefix.state < g_level_script_state_limit))
+                if (object->oclass == 0xCE0 /* moby class 3296 */ && (g_scene_playback_state_l20.selected != 3 || g_scene_playback_state_l20.frame < g_level_script_state_limit))
                     EmitScaledObjectParticles(object);
             }
         }
-        if (g_yeedil_state_prefix.mode == 3 && g_yeedil_state_prefix.state == g_level_script_state_limit) {
-            qcopy(matrix,(u8 *)g_yeedil_state_prefix.refs.named.target+0x10);
+        if (g_scene_playback_state_l20.selected == 3 && g_scene_playback_state_l20.frame == g_level_script_state_limit) {
+            qcopy(matrix,(u8 *)(void *)g_scene_playback_state_l20.objects[3]+0x10);
             FastVecAdd(matrix,matrix,&g_level_script_offset_vec);
             SpawnExplosion(matrix, 1.0f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
-            g_camera_l20_state.shake[0].amplitude = 0.09f;
-            g_camera_l20_state.shake[0].frames = 0x37;
-            g_camera_l20_state.shake[2].amplitude = 0.08f;
-            g_camera_l20_state.shake[2].frames = 0x46;
-            g_camera_l20_state.shake[0].frames_max = 0;
+            g_camera_l20.shake[0].amplitude = 0.09f;
+            g_camera_l20.shake[0].frames = 0x37;
+            g_camera_l20.shake[2].amplitude = 0.08f;
+            g_camera_l20.shake[2].frames = 0x46;
+            g_camera_l20.shake[0].frames_max = 0;
         }
     }
 }
@@ -262,7 +242,7 @@ void level_script_update(void *incoming)
  */
 /* 9 November 2026 (o81, PRE slot solve): fresh -dG dump: 135 buckets, 268 insns at gcse (266 at addressof + jump if-conversion cmov setup). Retail slot order sp+304, sp+64, sp+208, sp+80, sp+84, sp+256, obj+16, sp+272, sp+288 (ours sp+288 first, obj+16 before sp+256). Over S 11..799 only S=129 works (max_cuid 256..259, need 9..12 fewer insns) and the obj+16 base pseudo (PRE copy at end of bb 5, after loop 1) must be 113..127, 242..256 or 371..385 (ours 85). In our numbering 113..127 is the middle of loop 1 and a late declaration lands at ~149, so the base cannot move there by declaration order; not a small change, no C tried. */
 /* 9 November 2026 (Sonnet round, s48): re-measured 1252/1252, 3 masked / 27 unmasked rows (all PRE spill-slot order). Every -frac2-* and -fno-gcse/-fno-cse-follow-jumps/-fno-rerun-loop-opt singly and in pairs: none better (qcopy, -fno-gcse break size; zero-ti-barrier 55). do-while(0) groups of 1-3 statements around each simple statement (116 variants): none better. */
-/* 8 November 2026 (Sonnet round, lesson 49 + declaration sweep): re-measured 1252/1252, 28 differing words. Locals checked: object/arg copy (writing ((char *)arg) everywhere is byte-identical, pseudo numbers do not move), width as expression (204/123 words, worse), vars set later (300, worse), negw temp (28, tie). Every single declaration move among packet/matrix/rotated/direction/tangent/normal/vars/color: no gain. Permuter (-j2, 1500 s) only junk (undefined helpers). Still the PRE slot order plus the loop-3 neg.s register. */
+/* 8 November 2026 (Sonnet round, lesson 49 + declaration sweep): re-measured 1252/1252, 28 differing words. Locals checked: object/arg copy (writing (arg) everywhere is byte-identical, pseudo numbers do not move), width as expression (204/123 words, worse), vars set later (300, worse), negw temp (28, tie). Every single declaration move among packet/matrix/rotated/direction/tangent/normal/vars/color: no gain. Permuter (-j2, 1500 s) only junk (undefined helpers). Still the PRE slot order plus the loop-3 neg.s register. */
 /* 8 November 2026 (Sonnet round, lesson 48 sweep): every single statement move of 1-6 places inside a run of simple statements, every top-level simple statement moved up to 6 top-level items, and pairs of the best singles: no variant beats the base (27 words); moves either tie or get worse. */
 /* 8 November 2026 (named-local slot order, the part_draw_trail_ribbon technique): slots 0x148..0x168 hold, in retail, &normal, &packet.color, rotated, &uv.x, &uv.y, rotated+12, (obj+0x10 at 0x160), &direction, &tangent; ours put &tangent first, the rest in the same order. Named locals take slots before every PRE register (arg 0x140, vars 0x144 already do), so one named pointer can only move &tangent earlier, not last; moving it last would need eight named stack pointers, which get hard registers or fold back (as in part_l00_spawn_impact_burst and gfx_draw_electric_beam). Not pursued further. */
 /* 8 November 2026 (round 12): size is already 1252/1252; only the PRE spill-slot order and the loop-3 neg.s register differ. gcse hash of (plus (reg R) c) is (14029 + R + c) mod N (frame reg 1); over N 11..999 only N=129 (max_cuid 256..259, ours 268..271) gives retail's order, with the obj+0x10 base pseudo in 113..127. A late `char *object = arg;` after loop 1 (top uses via arg) gives base 149, plus per-iteration pos/color pointers 133, code unchanged but the insn count is not. Pointer-cursor loops reach base 113/115 and 261..265 insns but give 1212/1228 bytes (retail reloads sp+0x40/0x50/0x54 from PRE slots before loop 2, so its loops are indexed). Single-table `D_L20_001AEC80_gp[i].y` / `D_L20_001AECB8_gp[i].y` with -Wa,--r5900-la-addend=sn gives the same output as the D_..84/BC NOT_SDA views. No -f flag tried (cse-follow-jumps, expensive-optimizations, force-addr, thread-jumps, ...) gives 129 buckets; the color ternary on loads or an if/else around the loop-3 call changes size. No RAC1 twin found. */
@@ -304,7 +284,6 @@ extern float g_glow_trail_z_offset __attribute__((sda)), g_glow_trail_width_a __
 extern u32 g_glow_trail_tween_colors_gp SDATA(D_L20_001AECD8) __attribute__((sda));
 extern u32 g_glow_trail_tween_colors[] __attribute__((sda));
 extern float g_glow_trail_quad_scale_a __attribute__((sda)), g_glow_trail_quad_scale_b;
-extern float g_camera_l20_position[4];
 /* Draws the glowing trail for the particle effect: two crossed ribbons and some sparkles, faded by the effect's strength. */
 void part_draw_glow_trail(void *arg)
 {
@@ -318,8 +297,8 @@ void part_draw_glow_trail(void *arg)
     qcopy(matrix + 12, object->position);
     packet.descriptor[1] = GetEffectTextureDescriptor(g_glow_trail_texture_a);
     packet.descriptor[0] = 0;
-    packet.descriptor[2] = 0xff9000000260ULL;
-    packet.descriptor[3] = 0x8000000048ULL;
+    packet.descriptor[2] = GS_TEX1_SMOOTH;
+    packet.descriptor[3] = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     {
         int i;
         for (i = 0; i < 4; i++) {
@@ -339,7 +318,7 @@ void part_draw_glow_trail(void *arg)
     rotated[14] = 0.19634955f;
     euler_rotation_basis(rotated, rotated + 12);
     gfx_transform_and_draw_entries(&packet, 1, rotated, 32, matrix);
-    FastVecSub(&direction, g_camera_l20_position, object->position);
+    FastVecSub(&direction, g_camera_l20.pos, object->position);
     vec_transform_by_object_or_given(object, (char *)&direction, (char *)&direction, 0);
     normal.q = 0;
     normal.f[0] = direction.f[1];

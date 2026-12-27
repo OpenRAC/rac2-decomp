@@ -2,6 +2,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 /* Set the initial state, then trigger the event when no active class 0xD3D remains. */
+#include "moby_classes.h"
 #include "structs/moby.h"
 
 extern s32 g_trigger_event_list_head __attribute__((sda));
@@ -17,14 +18,14 @@ void moby_wait_no_active_trigger_event(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        moby_set_state((u8 *)moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1: {
         s32 active_found = 0;
         s32 other = g_trigger_event_list_head;
 
         while (other != 0) {
-            if (((Moby *)other)->oclass == 0xD3D /* moby class 3389 */) {
+            if (((Moby *)other)->oclass == MOBY_CLASS_BARRIER_PIECES) {
                 if (((Moby *)other)->state != 3)
                     active_found = 1;
             }

@@ -66,7 +66,7 @@ void meteor_gun_update(Moby *self)
                 shot->parent = self;
             {
                 int selected = g_item_slot_to_record[ITEM_LAVA_GUN];
-                WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[selected].is_weapon;
+                WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[selected].is_weapon;
                 *(float *)&vars->charge = 1.0f / entry->shots_per_second;
             }
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) &&

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -12,10 +14,9 @@
    copy on their own side of it. */
 
 extern unsigned int scene_get_state_word(void);
-extern VecQuad g_coll_hit_position;
-extern VecQuad g_coll_hit_point;
-extern char *g_follower_tuning_table __attribute__((sda));
-extern int g_moby_motion_state_words[];
+extern CollisionHit g_collision_hit;
+extern Cuboid *g_spheres __attribute__((sda));
+extern int g_level_challenge_state[];
 
 /* Keeps the follower's push vector inside its allowed range and stops it from going into walls or the ground. */
 void follower_clamp_push_vector(Moby *owner)
@@ -27,7 +28,7 @@ void follower_clamp_push_vector(Moby *owner)
     float newPos[4];
     FlightMotion *object;
     char *pos;
-    char *table;
+    Cuboid *table;
     float dist;
 
     if (scene_get_state_word() != 0)
@@ -36,24 +37,24 @@ void follower_clamp_push_vector(Moby *owner)
     if (object == 0)
         return;
     pos = object->goal;
-    table = g_follower_tuning_table + g_moby_motion_state_words[0] * 128;
-    FastVecSub(offset, pos, table + 0x30);
-    dist = FastVecLength((char *)offset);
-    if (*(float *)table < dist) {
-        vec_scale_to_length((VecQuad *)offset, (char *)offset, dist - (dist - *(float *)table));
-        FastVecAdd(pos, (VecQuad *)offset, table + 0x30);
+    table = &g_spheres[g_level_challenge_state[0]];
+    FastVecSub(offset, pos, table->position);
+    dist = FastVecLength(offset);
+    if (table->axes[0][0] < dist) {
+        vec_scale_to_length((VecQuad *)offset, offset, dist - (dist - table->axes[0][0]));
+        FastVecAdd(pos, (VecQuad *)offset, table->position);
     }
     if (CollLine(owner->position, pos, 2, owner, 0)) {
         VecQuad *pd = (VecQuad *)oldPos;
         VecQuad *pe;
-        *pd = g_coll_hit_position;
-        FastVecScale((char *)pushDir, (char *)&g_coll_hit_position + 0x20, 0.00097656f);
-        vec_scale_to_length((VecQuad *)pushVec, (char *)pushDir, 5.0f);
+        *pd = *(VecQuad *)((u8 *)&g_collision_hit + 0x20);
+        FastVecScale(pushDir, g_collision_hit.normal.i, 0.00097656f);
+        vec_scale_to_length((VecQuad *)pushVec, pushDir, 5.0f);
         pe = (VecQuad *)newPos;
-        FastVecAdd((char *)pe, pd, (char *)pushVec);
+        FastVecAdd(pe, pd, pushVec);
         *(VecQuad *)pos = *pe;
     }
     if (coll_test_point(pos, 2, owner, 5.0f)) {
-        *(VecQuad *)pos = g_coll_hit_point;
+        vec_copy(pos, ((u8 *)&g_collision_hit + 0x30));
     }
 }

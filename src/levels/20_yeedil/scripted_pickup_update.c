@@ -13,23 +13,16 @@
 extern CheckpointState g_level_l20_checkpoint;
 
 /* scripted_pickup_update: a scripted moby's three states. Its unit is -G8, so the global
-   loads are single macro instructions (absolute for g_group_l20_member_table, $gp for the
+   loads are single macro instructions (absolute for g_moby_pool_start_l20, $gp for the
    g_current_map_index read the assembler finds in a delay slot), and -g (retail has the two
    nops -g leaves before the div.s). */
 
 extern void group_raise_from_saved_heights(void *);
 extern void group_lower_save_heights(void *);
 
-extern char *g_group_l20_member_table;
+extern Moby *g_moby_pool_start_l20;
 extern u8 g_moby_nibble_table[] NOT_SDA;
 extern s32 g_current_map_index[] __attribute__((sda));
-
-typedef struct {
-    s32 group, timer;
-    f32 inverseDuration;
-    s32 target, parameter;
-    u8 expectedState, flag15, exitVehicle, flag17;
-} ScriptState;
 
 /* Updates moby class 1352: a scripted pickup. It waits for a linked moby to reach a state, records it in the save data, plays a sound, and finishes after two seconds. */
 void scripted_pickup_update(Moby *self) {
@@ -61,7 +54,7 @@ void scripted_pickup_update(Moby *self) {
     case 1: {
         u16 uid;
 
-        if (*(u8 *)((state->target << 8) + (s32)g_group_l20_member_table + 0x20) == state->expected_state) {
+        if (g_moby_pool_start_l20[state->target].state == state->expected_state) {
             uid = (u16)self->uid;
         } else {
             if (!state->unk_15 || !flag_is_third_pending_set(self))

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -11,6 +13,7 @@
  * -frac2-frame-pointer-liveness (config/cflags.txt): without the option flow keeps $fp, which
  * holds the rider index here, live after the loop, and reorg annuls the slot of the first
  * player-mode test (bnel where retail has bne, docs/build/compiler-notes.md). */
+#include "moby_classes.h"
 #include "pvars/siberius_ship.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -21,10 +24,10 @@ extern void snow_emitter_update_effect(f32);
 extern void swingshot_nodes_update_attached(void *);
 extern void path_upload_points_to_world(void *,s32);
 extern void ship_update_attached_parts(void *);
-extern s32 *g_path_l07_table[];
-extern u8 *g_snowfall_target_moby MACRO_ADDR;
+extern LevelPath *g_paths_l07[];
+extern u8 *g_turret_target_moby_l07 MACRO_ADDR;
 extern u8 g_ship_sound_table[];
-extern u8 g_hero_position_block[];
+extern CameraSystem g_camera_l07;
 extern f32 g_ship_rider_height_step __attribute__((sda));
 extern f32 g_ship_rider_turn_step __attribute__((sda));
 extern f32 g_ship_rider_bend __attribute__((sda));
@@ -40,17 +43,17 @@ void ship_move_riders_along_path(Moby *moby)
  SiberiusShipVars *vars=moby->pvars;
  VoicePoolRow *sound;
  s32 pathid=vars->pathid;
- s32 *path;
+ LevelPath *path;
  State *path_state=(State *)vars;
- g_snowfall_target_moby=0;
- path=g_path_l07_table[pathid];
+ g_turret_target_moby_l07=0;
+ path=(int *)g_paths_l07[pathid];
  target=path_state->target;
  speed=path_state->speed;
  ApproachValue(&vars->fly_height,target,speed);
  sound=VOICE_ROW(vars->sound);
  if((u8 *)sound->voice.moby!=moby || !sound->voice.state) vars->sound=PlayMobySound(2,12,moby);
  sound_id=vars->sound;
- if(sound_id!=-1) qcopy(g_ship_sound_table+sound_id*0x70,g_hero_position_block);
+ if(sound_id!=-1) qcopy(g_ship_sound_table+sound_id*0x70,g_camera_l07.pos);
  {
  s32 i;
  for(i=0;i<5;i++) {
@@ -58,29 +61,29 @@ void ship_move_riders_along_path(Moby *moby)
   state=child->pvars;
   qcopy_nc(oldpos,child->position);
   qcopy_nc(oldrot,child->rot);
-  path_sample_position(path,1,child->position,child->rot,0,path_state->pathpos[i]);
+  path_sample_position((int *)path,1,child->position,child->rot,0,path_state->pathpos[i]);
   bend=g_ship_rider_bend;
   child->position[2]+=g_ship_rider_height_step;
-  path_compute_heading_and_tilt(path,path_state->pathpos[i],child->rot,bend);
+  path_compute_heading_and_tilt((int *)path,path_state->pathpos[i],child->rot,bend);
   refresh_moby_spatial_bounds(child);
   path_state->pathpos[i]+=vars->fly_height;
-  if(path_state->pathpos[i]>=(f32)path[0]) path_state->pathpos[i]-=(f32)path[0];
+  if(path_state->pathpos[i]>=(f32)path->count) path_state->pathpos[i]-=(f32)path->count;
   step=g_ship_rider_turn_step*DEG_PER_SEC(1);
   for(joint_index=0;joint_index<8;joint_index++) *(f32 *)(state+0x15b4+joint_index*0x20)=FastAddRotations(*(f32 *)(state+0x15b4+joint_index*0x20),step);
   FastVecSub(delta,child->position,oldpos);
   moby_ride_from_poses(state+0x20,delta,oldrot,child->rot);
   if(g_hero.platform_moby==child || (*(u8 **)(state+0x108) && g_hero.platform_moby==*(u8 **)(state+0x108)) || (*(u8 **)(state+0x10c) && g_hero.platform_moby==*(u8 **)(state+0x10c))) {
-   g_snowfall_target_moby=child;
+   g_turret_target_moby_l07=child;
    snow_emitter_update_effect(path_state->pathpos[i]);
   }
   cam_mode_noop(child);
   swingshot_nodes_update_attached(child);
   path_upload_points_to_world(child,i);
   moby_build_matrix(child);
-  if(child->oclass==0x11d9 /* moby class 4569 */ || child->oclass==0x11db /* moby class 4571 */) ship_update_attached_parts(child);
-  if(g_snowfall_target_moby) {
-   FastVecSub(relative,g_hero.motion.pos,g_snowfall_target_moby+0x10);
-   vec_transform_by_object_or_given(g_snowfall_target_moby,relative,relative,0);
+  if(child->oclass==MOBY_CLASS_SIBERIUS_SHIP || child->oclass==MOBY_CLASS_SIBERIUS_SHIP_3) ship_update_attached_parts(child);
+  if(g_turret_target_moby_l07) {
+   FastVecSub(relative,g_hero.motion.pos,g_turret_target_moby_l07+0x10);
+   vec_transform_by_object_or_given(g_turret_target_moby_l07,relative,relative,0);
    if(relative[2]<-3.0f && g_hero.ground_moby==0) hero_record_play_counters();
   }
   if(g_hero.ground_moby==0 && g_hero.ground_distance<1.0f) hero_record_play_counters();

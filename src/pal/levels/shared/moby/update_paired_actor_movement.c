@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_frames.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -22,7 +23,7 @@ typedef struct {
 #define PAD_LEFT   0x8000
 extern PadState g_pad_state;
 extern PadState g_pad_device_state;
-extern float g_cam_follow_matrix[12];
+extern CameraSystem g_camera_l00;
 extern float g_pair_game_turn_rate __attribute__((sda));
 extern float g_pair_game_turn_accel __attribute__((sda));
 extern float g_pair_game_thrust __attribute__((sda));
@@ -64,7 +65,7 @@ void update_paired_actor_movement_pal(Moby *object)
     pressed[0] = g_pad_state.pressed;
     pressed[1] = g_pad_device_state.pressed;
 
-    matrix_from_basis_rows(inverse, g_cam_follow_matrix);
+    matrix_from_basis_rows(inverse, g_camera_l00.matrix[0]);
     for (i = 0; i < 2; ++i) {
         actor = context->actors[i];
         if (actor->flags & 1)
@@ -98,7 +99,7 @@ void update_paired_actor_movement_pal(Moby *object)
             matrix_mul_vec3(&muzzle, &g_pair_game_muzzle_offset, actor->rot_rows);
             FastVecAdd(&muzzle, &muzzle, actor->position);
             vec_scale_to_length(&impulse, actor->rot_rows[0], g_pair_game_shot_speed * 0.020000001f);
-            matrix_mul_vec3(&local, &local, g_cam_follow_matrix);
+            matrix_mul_vec3(&local, &local, g_camera_l00.matrix[0]);
             FastVecAdd(&impulse, &impulse, &local);
             pair_game_spawn_shot(actor, &muzzle, &impulse, (void *)i);
             context->timers[i] = PAL_FRAMES(g_pair_game_shot_interval);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -11,7 +12,7 @@ extern char g_tweak_item_types[16] MACRO_ADDR;
    16-entry tables */
 char *museum_tweak_menu_spawn(Moby *owner)
 {
-    Moby *menu = CreateMoby(0x118A /* moby class 4490 */);
+    Moby *menu = CreateMoby(MOBY_CLASS_MUSEUM_TWEAK_MENU);
     int i;
 
     if (menu != 0) {

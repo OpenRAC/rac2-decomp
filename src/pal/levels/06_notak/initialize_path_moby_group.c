@@ -1,13 +1,14 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 #include "globals/moby_entry_data.h"
 /* initialize_path_moby_group_pal, the PAL copy of InitializePathMobyGroup: the same C, where expr 0.016666668f becomes 0.020000001f; wrap state PAL_FRAMES({e}); rewrap math_random_int_range(g_spawn_timer_min, g_spawn_timer_max). */
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
 #include "structs/moby.h"
-extern unsigned short *g_group_l06_id_lists[];
-extern MobyEntryData *g_moby_l06_table;
-extern char *g_path_list[];
+extern unsigned short *g_moby_group_lists_l06[];
+extern MobyEntryData *g_moby_pool_start_l06;
+extern LevelPath *g_paths_l06[];
 /* Tuning ranges, read only here. The upper bounds are read-only declarations: retail schedules
    their loads ahead of the stores before them and keeps them absolute; the lower bounds go to
    the call slots, where the assembler addresses them through $gp. */
@@ -19,29 +20,30 @@ extern const float g_spawn_spin_max;
 /* Space the group's objects around a path and initialize their movement. */
 void initialize_path_moby_group_pal(int group)
 {
-    unsigned short *entry = g_group_l06_id_lists[group];
-    char *path, *state, *last;
+    unsigned short *entry = g_moby_group_lists_l06[group];
+    LevelPath *path;
+    char *state, *last;
     float reciprocal, path_length;
     int count, reverse, closed;
     if (!entry)
         return;
-    state = g_moby_l06_table[*entry & 0x7FFF].state;
-    path = g_path_list[*(int *)state];
+    state = g_moby_pool_start_l06[*entry & 0x7FFF].state;
+    path = (char *)g_paths_l06[*(int *)state];
     count = 0;
-    reciprocal = fast_vec_dist(path + 0x10, path + 0x20);
+    reciprocal = fast_vec_dist((char *)path->points, &path->points[1]);
     reciprocal = 1.0f / reciprocal;
-    path_length = (float)*(int *)path;
+    path_length = (float)path->count;
     closed = 1;
-    if (!(fast_vec_dist(path + 0x10, path + (*(int *)path << 4)) < 5.0f))
+    if (!(fast_vec_dist((char *)path->points, (char *)((u8 *)path + (path->count) * 16)) < 5.0f))
         closed = 0;
     do {
-        last = (char *)&g_moby_l06_table[*entry & 0x7FFF];
+        last = (char *)&g_moby_pool_start_l06[*entry & 0x7FFF];
         count++;
     } while ((short)*entry++ >= 0);
-    entry = g_group_l06_id_lists[group];
+    entry = g_moby_group_lists_l06[group];
     reverse = count - 1;
     do {
-        Moby *moby = (char *)&g_moby_l06_table[*entry & 0x7FFF];
+        Moby *moby = (char *)&g_moby_pool_start_l06[*entry & 0x7FFF];
         float position;
         state = moby->pvars;
         *(float *)(state + 0x14) = (reciprocal * (0.020000001f)) *
@@ -54,7 +56,7 @@ void initialize_path_moby_group_pal(int group)
         position *= path_length;
         *(char **)(state + 0x34) = last;
         *(float *)(state + 0x60) = reciprocal;
-        *(char **)(state + 0x30) = path;
+        *(char **)(state + 0x30) = (char *)path;
         *(int *)(state + 0x40) = closed;
         *(float *)(state + 0x38) = *(float *)(state + 0x14);
         *(float *)(state + 0x5C) = *(float *)(state + 0x14);

@@ -13,17 +13,15 @@ extern void mpeg_skip_bits(void *, int);
 
 extern int mpeg_decode_macroblock_modes(void *, int *, int *, int *, void *, void *, void *);
 
-extern char r1_D_00153998[];
+extern char invalid_macroblock_type_error_message[];
 
 extern int mpeg_read_bits(void *, int);
 
 extern void mpeg_read_motion_vector(void *, int *, int *, int, int, int, int, int);
 
-extern void r1_func_00128270_x(void *, int *, int *, int *, int, int, int, int, int, int, int) __asm__("func_0012C090");
 
 extern void mpeg_start_ipu_to_memory_dma(void *, int);
 
-extern void mpeg_send_ipu_command(char *, unsigned int);
 
 
 extern void mpeg_decode_motion_vector(int *, int, int, int, int);
@@ -54,7 +52,7 @@ int mpeg_decode_macroblock_modes(void *decoder_ptr, int *mb_type_out, int *motio
     mb_type_bits = mpeg_read_ipu_vlc_code((int)decoder, 1);
     *mb_type_out = mb_type_bits;
     if (mb_type_bits == 0) {
-        r1_func_0012C468(decoder, r1_D_00153998);
+        mpeg_report_error(decoder, invalid_macroblock_type_error_message);
         decoder->slice_error = 1;
         return 0;
     }
@@ -92,7 +90,7 @@ int mpeg_decode_macroblock_modes(void *decoder_ptr, int *mb_type_out, int *motio
     }
     if ((*mb_type_out & 8) || ((*mb_type_out & 1) && decoder->concealment_motion_vectors != 0)) {
         if (decoder->is_mpeg2 != 0) {
-            r1_func_00128270_x(decoder, predictors, dmvector_out, field_select, 0, motion_vector_count, mv_format, decoder->f_code_forward_h - 1, decoder->f_code_forward_v - 1, dual_prime, mv_scale);
+            mpeg_read_motion_vectors(decoder, predictors, dmvector_out, field_select, 0, motion_vector_count, mv_format, decoder->f_code_forward_h - 1, decoder->f_code_forward_v - 1, dual_prime, mv_scale);
         } else {
             f_code_fwd = decoder->forward_f_code - 1;
             mpeg_read_motion_vector(decoder, predictors, dmvector_out, f_code_fwd, f_code_fwd, 0, 0, decoder->full_pel_forward_vector);
@@ -103,7 +101,7 @@ int mpeg_decode_macroblock_modes(void *decoder_ptr, int *mb_type_out, int *motio
     }
     if (*mb_type_out & 4) {
         if (decoder->is_mpeg2 != 0) {
-            r1_func_00128270_x(decoder, predictors, dmvector_out, field_select, 1, motion_vector_count, mv_format, decoder->f_code_backward_h - 1, decoder->f_code_backward_v - 1, 0, mv_scale);
+            mpeg_read_motion_vectors(decoder, predictors, dmvector_out, field_select, 1, motion_vector_count, mv_format, decoder->f_code_backward_h - 1, decoder->f_code_backward_v - 1, 0, mv_scale);
         } else {
             f_code_bwd = decoder->backward_f_code - 1;
             mpeg_read_motion_vector(decoder, predictors + 2, dmvector_out, f_code_bwd, f_code_bwd, 0, 0, decoder->full_pel_backward_vector);
@@ -120,7 +118,7 @@ int mpeg_decode_macroblock_modes(void *decoder_ptr, int *mb_type_out, int *motio
         mpeg_wait_ipu_idle(decoder);
         intra_and_quant_bits = ((*mb_type_out & 1) << 27) | (decoder->quantiser_scale_code << 16);
         command_and_dc_bits = (decoder->dc_reset << 26) | 0x20000000;
-        mpeg_send_ipu_command((char *)decoder, (intra_and_quant_bits | command_and_dc_bits) | (*dct_type_ptr << 25));
+        mpeg_send_ipu_command(decoder, (intra_and_quant_bits | command_and_dc_bits) | (*dct_type_ptr << 25));
     } else {
         decoder->mb_buf[decoder->mb_buf_index].skipped = 1;
     }

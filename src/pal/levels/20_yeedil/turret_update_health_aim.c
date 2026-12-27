@@ -19,7 +19,7 @@ extern void turret_death_burst_pal(char *);
 void turret_update_health_aim_pal(Moby *moby) {
     YeedilTurretVars *state;
     Impact *p;
-    u32 *q;
+    Moby *q;
     short t;
     float f;
 
@@ -39,8 +39,8 @@ void turret_update_health_aim_pal(Moby *moby) {
     p = moby_get_hit(moby, 0x10000, 0);
     if (p != 0) {
         q = p->source;
-        if (q != 0) {
-            t = *(short *)((char *)q + 0xAA);
+        if ((unsigned int *)q != 0) {
+            t = q->oclass;
             if (t == 0x12F2 || t == 0x12EF) {
                 p = 0;
             }
@@ -73,9 +73,9 @@ void turret_update_health_aim_pal(Moby *moby) {
         return;
     }
     {
-        u32 *base = (u32 *)((u32 *)&g_hero);
-        *(u32 *)&state->aim.moby = base[0x8A4];
-        qcopy(state->aim.position, ((char *)base + 0xD0));
+        Hero *base = ((u32 *)&g_hero);
+        *(u32 *)&state->aim.moby = (u32)base->moby;
+        qcopy(state->aim.position, ((char *)base->motion.near_ground_point));
     }
 }
 

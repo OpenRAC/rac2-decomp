@@ -8,9 +8,8 @@
 #include "structs/camera.h"
 #include "structs/world_quad.h"
 
-typedef int EffectWord __attribute__((mode(TI)));
 
-#define EFFECT_COPY(destination, source) (*(EffectWord *)(destination) = *(EffectWord *)(source))
+#define EFFECT_COPY(destination, source) (*(VecQuad *)(destination) = *(VecQuad *)(source))
 
 extern CameraSystem g_twin_beam_camera_view;
 
@@ -30,19 +29,19 @@ void gfx_l00_draw_twin_beam_ribbons(Moby *owner)
     FastVecAdd(&endPoint, &endPoint, &joint);
     part_l00_draw_camera_facing_flash(owner, (float *)&startPoint);
     narrow.tex0 = GetEffectTextureDescriptor(23);
-    narrow.tex1 = 0x0000ff9000000260UL;
+    narrow.tex1 = GS_TEX1_SMOOTH;
     narrow.clamp = GS_CLAMP_REPEAT;
-    narrow.alpha = 0x0000008000000048UL;
+    narrow.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     narrow.colors[0] = narrow.colors[1] = 0x7f103080;
     narrow.colors[2] = narrow.colors[3] = 0x00103080;
     wide.tex0 = GetEffectTextureDescriptor(23);
-    wide.tex1 = 0x0000ff9000000260UL;
+    wide.tex1 = GS_TEX1_SMOOTH;
     wide.clamp = GS_CLAMP_REPEAT;
-    wide.alpha = 0x0000008000000048UL;
+    wide.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
     wide.colors[2] = wide.colors[3] = 0x00103080;
     wide.colors[0] = wide.colors[1] = 0x3f103080;
-    *(EffectWord *)&thinWidth = 0;
-    *(EffectWord *)&wideWidth = 0;
+    *(VecQuad *)&thinWidth = 0;
+    *(VecQuad *)&wideWidth = 0;
     thinWidth.w = 1.0f;
     wideWidth.w = 1.0f;
     thinWidth.z = math_random_float_range(0.1f, 0.3f);
@@ -84,12 +83,12 @@ void gfx_l00_draw_twin_beam_ribbons(Moby *owner)
         wide.uv[3][0] = 1.0f;
         wide.uv[3][1] = 0;
     }
-    FastVecSub(&basis[0], &endPoint, &startPoint);
-    vec_scale_to_length(&basis[0], &basis[0], 1.0f);
+    FastVecSub(basis, &endPoint, &startPoint);
+    vec_scale_to_length(basis, basis, 1.0f);
     FastVecSub(&basis[1], &g_twin_beam_camera_view.pos, &startPoint);
-    FastVecCross(&basis[2], &basis[1], &basis[0]);
+    FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1.0f);
-    FastVecCross(&basis[1], &basis[0], &basis[2]);
+    FastVecCross(&basis[1], basis, &basis[2]);
     EFFECT_COPY(&basis[3], &startPoint);
     EFFECT_COPY(narrow.corners[0], &thinWidth);
     EFFECT_COPY(wide.corners[0], &wideWidth);

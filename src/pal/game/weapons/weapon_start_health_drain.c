@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pal_frames.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -59,33 +60,33 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
         if((signed char)object->state<0) return 1;
         if(!object->collision) return 1;
         {
-            float *health=moby_get_target_info(object);
-            if(!health || *health<=0.0f) return 1;
+            TargetInfo *health=moby_get_target_info(object);
+            if(!health || health->health<=0.0f) return 1;
         }
         if(moby_find_entry_index_by_id((int)object)!=-1) return 1;
         {
             for(i=0;i<30;i++) {
                 if(!g_health_drain_slots[i].object) {
                     HealthDrainSlotsData *slot=&g_health_drain_slots[i];
-                    float *health;
+                    TargetInfo *health;
                     slot->state=0;
                     slot->timer=PAL_FRAMES(g_health_drain_table[mode][id].frames*60);
                     slot->unk_010=g_health_drain_table[mode][id].unk_004; slot->unk_014=((g_health_drain_table[mode][id].unk_00C) * 5.0f + 2.0f) * 0.16666667f;
                     slot->object=object;slot->owner=owner;
                     health=moby_get_target_info(object);
-                    *health-=g_health_drain_table[mode][id].cost;
+                    health->health-=g_health_drain_table[mode][id].cost;
                     {
                     int colored=0;
                     if(*(unsigned short *)(slot->object+0x34)&0x20) {
                         char *tint=*(char **)((u8 *)*(char **)((u8 *)slot->object + 0x68) + 0x10);
-                        if(tint && *(short *)((u8 *)tint)) {r=*(unsigned char *)((u8 *)tint + 4);g=*(unsigned char *)((u8 *)tint + 5);b=*(unsigned char *)((u8 *)tint + 6);colored=1;}
+                        if(tint && *(short *)(tint)) {r=*(unsigned char *)((u8 *)tint + 4);g=*(unsigned char *)((u8 *)tint + 5);b=*(unsigned char *)((u8 *)tint + 6);colored=1;}
                     }
                     if(!colored) get_moby_color(slot->object,&r,&g,&b);
                     }
                     slot->color=(b<<16)+(g<<8)+r;
                     slot->alpha=0xff0000;slot->zero=0.0f;slot->active=1;
                     result=0;
-                    if(*health<=slot->zero && g_health_drain_attacker) {
+                    if(health->health<=slot->zero && g_health_drain_attacker) {
                         FastVecScale(backwards,slot->object+0xc0,-1.0f);
                         vec_scale_to_length(damage.push.f,damage.push.f,0.002f);
                         g_health_drain_attacker->owner=slot->owner;

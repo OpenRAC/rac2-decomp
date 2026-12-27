@@ -1,3 +1,4 @@
+#include "names.h"
 /* hero_reset_carried_objects: hero_reset_carried_objects behind a reset of the hero's carried objects. */
 #include "common.h"
 #include "structs/moby.h"
@@ -15,11 +16,11 @@ extern int weapon_wheel_draw(void *menu);
 extern void weapon_wheel_update_select(void *selector);
 
 
-extern char g_str_carried_object_a[];
+extern char g_hero_current_anim_buffer_l02[];
 
-extern char g_str_carried_object_b[];
+extern char g_hero_next_anim_buffer_l02[];
 
-extern int g_area_start_mode;
+extern int g_current_game_mode_alt2;
 
 
 /* Clears the hero's carried objects and state, then restores the normal setup. */
@@ -61,14 +62,14 @@ void hero_reset_carried_objects(void) {
     hero_moby = g_hero.moby;
     if (hero_moby->seq != 0xFF) {
         handle = anim_copy_entry_data(hero_moby, hero_moby->seq,
-                              hero_moby->frame, g_str_carried_object_a);
+                              hero_moby->frame, g_hero_current_anim_buffer_l02);
         g_hero.moby->cur_frame_data = handle;
     }
     hero_moby = g_hero.moby;
     handle = anim_copy_entry_data(hero_moby, hero_moby->next_seq,
-                          hero_moby->next_frame, g_str_carried_object_b);
+                          hero_moby->next_frame, g_hero_next_anim_buffer_l02);
     g_hero.moby->next_frame_data = handle;
     if (g_hero.state.current != HERO_STATE_CUTSCENE ||
-        (g_area_start_mode != 2 && g_area_start_mode != 6))
+        (g_current_game_mode_alt2 != 2 && g_current_game_mode_alt2 != 6))
         hero_l00_set_move_state(HERO_STATE_IDLE, 1);
 }

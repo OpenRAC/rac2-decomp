@@ -7,7 +7,7 @@
 #include "structs/vector.h"
 extern char *part_spawn_debris_pal(void *, int, int, int, int, int, int, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
-extern char *g_particle_pool_base[] __attribute__((sda));
+extern char *g_particle_pool[] __attribute__((sda));
 extern int rand(void);
 void part_kill(void *);
 int FastDecTimer(short *);
@@ -53,7 +53,7 @@ void part_update_burst_effect_pal(char *p) {
   *(int *)(p+4)=FastTweenColor((*(unsigned char *)(q+0x16)<<24)|0x4060,0x8fafff,f);
   if(f<0.6f)*(float *)(p+0xC)+=10836.001f;else *(float *)(p+0xC)-=20160.0f;
   p[2]=g_part_tex_burst_ember_table[rand()&7];
-  if((((p-g_particle_pool_base[0])>>6)&1))p[8]++;else p[8]--;
+  if((((p-g_particle_pool[0])>>6)&1))p[8]++;else p[8]--;
   if(FastDecTimer((short *)(p+10)))part_kill(p);
   break;
  }

@@ -14,17 +14,6 @@
 #include "structs/hero.h"
 extern Hero g_hero;
 
-
-extern int g_current_map_index;
-
-extern int g_hero_aim_speed_start;
-
-
-extern WeaponRow g_weapon_l22_table[];
-
-extern char g_pickup_entry_table[];
-
-
 /* Loads the level's tuning constants and starts the two subsystems. */
 
 extern int player_slot_has_object(void *);
@@ -156,10 +145,7 @@ void hero_update_effect_slot(void) {
 
 #undef HERO
 
-
-
 extern void hero_l22_update_speed_targets(void);
-
 
 /* the three routines the tuning table points at; their places differ per level */
 extern void ref_L22_002B70F8_00(void);
@@ -168,7 +154,6 @@ extern void ref_L22_002B70F8_01(void);
 
 extern void ref_L22_002B70F8_02(void);
 
-
 /* Restarts the run: resets the racer's state block, plays the two subsystem
    start-ups, then arms the racer for the mode the caller asked for.
    The state block is reached through three block-scoped copies of its address,
@@ -176,25 +161,25 @@ extern void ref_L22_002B70F8_02(void);
    live across the calls; the three table entries are the routines the tuning
    table points at, whose places differ from level to level. */
 void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
-    char *hero = (u8 *)&g_hero;
+    Hero *hero = &g_hero;
 
     cancel_hero_item_animation();
-    hero[0x22B6] = 1;
+    hero->force_wrench = 1;
     UpdateHeroSlotCallbacks();
-    *(int *)(hero + 0x2290) = *(int *)(hero + 0xC18);
-    moby_trail_end(hero + 0x18E0);
-    moby_trail_end(hero + 0x1A30);
-    *(int *)(*(int *)(hero + 0x2290) + 0x9C) = -1;
-    if (mode != 4 || *(u8 *)(hero + 0x22B4) != mode)
+    *(int *)&hero->moby = (int)hero->own_moby;
+    moby_trail_end(hero->trail.pos[0]);
+    moby_trail_end(hero->wrench_trail.pos[0]);
+    *(int *)((int)hero->moby + 0x9C) = -1;
+    if (mode != 4 || hero->vehicle_mode != mode)
         hero_set_objects_flag_bit();
     hero_clear_tracked_slots();
     attachment_reset_all();
     {
-        char *heroAfter = (u8 *)&g_hero;
+        Hero *heroAfter = &g_hero;
 
-        *(u8 *)(heroAfter + 0x22B4) = (u8)mode;
-        *(int *)(heroAfter + 0xC14) = (int)mobyArg;
-        *(int *)(heroAfter + 0x2290) = (int)mobyArg;
+        heroAfter->vehicle_mode = (u8)mode;
+        *(int *)&heroAfter->vehicle_moby = (int)mobyArg;
+        *(int *)&heroAfter->moby = (int)mobyArg;
     }
     if ((mode & 0xFF) == 1) {
         if (g_pad_state.held & PAD_TRIANGLE) {
@@ -205,79 +190,78 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
     }
     hero_l22_update_speed_targets();
     {
-        char *heroInit = (u8 *)&g_hero;
+        Hero *heroInit = &g_hero;
 
-        *(f32 *)(heroInit + 0x250) = *(f32 *)(heroInit + 0x258);
-        *(f32 *)(heroInit + 0x254) = *(f32 *)(heroInit + 0x25C);
-        *(u16 *)(*(int *)(heroInit + 0x2290) + 0x34) |= 6;
-        *(f32 *)(heroInit + 0xC20) = 1.0f;
-        *(f32 *)(heroInit + 0xC24) = 1.0f;
+        heroInit->capsule_top = heroInit->capsule_top_target;
+        heroInit->capsule_bottom = heroInit->capsule_bottom_target;
+        *(u16 *)((int)heroInit->moby + 0x34) |= 6;
+        heroInit->anim_speed = 1.0f;
+        heroInit->anim_frame_rate = 1.0f;
         hero_clear_queued_anim();
-        light_moby_from_zones(*(int *)(heroInit + 0x2290));
-        *(u16 *)(heroInit + 0x24F2) = (u16)entryId;
+        light_moby_from_zones((int)heroInit->moby);
+        heroInit->condition_anim = (u16)entryId;
         switch (mode) {
         case 1:
-            *(u16 *)(heroInit + 0x24D4) = *(u16 *)(heroInit + 0x24CC);
-            *(int *)(heroInit + 0x24CC) = *(int *)(heroInit + 0x24D0);
-            if (*(int *)(heroInit + 0x24D0) >= 5)
-                *(int *)(heroInit + 0x24CC) = 4;
+            heroInit->health.saved_hp = *(u16 *)&heroInit->health.hp;
+            heroInit->health.hp = heroInit->health.vehicle_mode_hp;
+            if (heroInit->health.vehicle_mode_hp >= 5)
+                heroInit->health.hp = 4;
             break;
         case 2:
-            *(int *)(heroInit + 0x1874) = 0x4B0;
+            heroInit->vehicle_hud_time = 0x4B0;
             break;
         }
     }
     hero_l22_set_move_state(entryId, 2);
 }
 
-
 /* Sets the hero's movement speed targets for the current mode and eases the current speeds toward them. */
 void hero_l22_update_speed_targets(void) {
-    char *g = (u8 *)&g_hero;
-    switch (*(u8 *)(g + 0x22B4)) {
+    Hero *g = &g_hero;
+    switch (g->vehicle_mode) {
     case 0:
-        *(float *)(g + 0x258) = 0.8f;
-        *(float *)(g + 0x25C) = 0.7f;
-        *(float *)(g + 0x260) = 0.45f;
+        g->capsule_top_target = 0.8f;
+        g->capsule_bottom_target = 0.7f;
+        g->capsule_radius_target = 0.45f;
         break;
     case 1:
-        *(float *)(g + 0x258) = 0.59999996f;
-        *(float *)(g + 0x25C) = 0.45000002f;
-        *(float *)(g + 0x260) = 0.3f;
+        g->capsule_top_target = 0.59999996f;
+        g->capsule_bottom_target = 0.45000002f;
+        g->capsule_radius_target = 0.3f;
         break;
     case 2:
-        *(float *)(g + 0x258) = 5.25f;
-        *(float *)(g + 0x25C) = 4.45f;
-        *(float *)(g + 0x260) = 3.75f;
+        g->capsule_top_target = 5.25f;
+        g->capsule_bottom_target = 4.45f;
+        g->capsule_radius_target = 3.75f;
         break;
     }
     {
-        char *g = (u8 *)&g_hero;
-        if (*(int *)(g + 0x229C) == 4) {
-            if (*(short *)(g + 0x4AC) < *(int *)(g + 0x1B8) && !*(u8 *)(g + 0x49E))
-                *(float *)(g + 0x25C) = *(float *)(g + 0x4B8);
-        } else if (*(int *)(g + 0x2294) == 6) {
-            *(float *)(g + 0x25C) = 0.5f;
-        } else if (*(int *)(g + 0x2294) == 4) {
-            *(float *)(g + 0x258) = 0.35000002f;
-        } else if ((unsigned)(*(int *)(g + 0x229C) - 17) < 2) {
-            *(float *)(g + 0x258) = 0;
-            *(float *)(g + 0x25C) = 0;
-        } else if (*(u8 *)(g + 0x1492) && *(int *)(g + 0x340)) {
-            *(float *)(g + 0x258) = 0.8f;
-            *(float *)(g + 0x25C) = 0.9f;
+        Hero *g = &g_hero;
+        if (g->state.control_mode == 4) {
+            if (g->takeoff_frame < g->state_timer && !g->past_jump_apex)
+                g->capsule_bottom_target = g->jump_capsule_bottom;
+        } else if (g->state.current == 6) {
+            g->capsule_bottom_target = 0.5f;
+        } else if (g->state.current == 4) {
+            g->capsule_top_target = 0.35000002f;
+        } else if ((unsigned)(g->state.control_mode - 17) < 2) {
+            g->capsule_top_target = 0;
+            g->capsule_bottom_target = 0;
+        } else if (g->on_ice_ground && g->grounded_frames) {
+            g->capsule_top_target = 0.8f;
+            g->capsule_bottom_target = 0.9f;
         } else {
-            char *g = (u8 *)&g_hero;
-            if (*(int *)(g + 0x2294) == 0x7C)
-                *(float *)(g + 0x260) = 0.8f;
+            Hero *g = &g_hero;
+            if (g->state.current == 0x7C)
+                g->capsule_radius_target = 0.8f;
         }
     }
     {
-        char *g = (u8 *)&g_hero;
-        if (*(u8 *)(g + 0x287) && *(int *)(g + 0x22A4) != 18 && *(int *)(g + 0x22B0) != 18 &&
-            (*(u8 *)(g + 0x22B4) != 0 || !(*(float *)(g + 0x254) < 0.53f)) &&
-            *(int *)(g + 0x229C) != 17 && !*(u8 *)(g + 0x1494) &&
-            !(vec_distance_xy(g + 0x240, g + 0x80) > *(float *)(g + 0x264) * 0.5f))
+        Hero *g = &g_hero;
+        if (g->wall_hit && g->state.prev_control_mode != 18 && g->state.prev2_control_mode != 18 &&
+            (g->vehicle_mode != 0 || !(g->capsule_bottom < 0.53f)) &&
+            g->state.control_mode != 17 && !g->in_water &&
+            !(vec_distance_xy(g->wall_contact_point, g->motion.pos) > g->capsule_radius * 0.5f))
             return;
     }
     {
@@ -289,9 +273,7 @@ void hero_l22_update_speed_targets(void) {
     }
 }
 
-
 extern unsigned char g_screen_mode_flag;
-
 
 /* plays one of three resident messages, picked by the type byte; the second argument
    is 1 or 2 depending on the caller's flag */

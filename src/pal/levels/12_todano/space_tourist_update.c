@@ -1,3 +1,4 @@
+#include "names.h"
 /* space_l12_tourist_update_pal, the PAL copy of space_l12_tourist_update: the same C, where frame counts and
  * timers shrink by 5/6 (the random ones at run time) and speeds grow by 6/5. */
 #include "common.h"
@@ -28,12 +29,12 @@ extern int gate_compute_sight_points(void *,void *,void *);
 extern int moby_step_at_own_position_factor_pal(void *,f32);
 extern s32 g_tourist_hit_count __attribute__((sda));
 extern s32 g_tourist_wait_counter __attribute__((sda));
-extern Cuboid *g_path_waypoint_table MACRO_ADDR;
-extern s32 g_moby_list_start MACRO_ADDR;
+extern Cuboid *g_cuboids_l12 MACRO_ADDR;
+extern s32 g_moby_pool_start_l12 MACRO_ADDR;
 /* Per-entry flag table; other code indexes it too. An element access keeps the
  * store two words long, so it stays out of the call's delay slot, as in retail. */
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern s32 g_tourist_active_flag;
+extern s32 g_scene_trigger_flag_l12;
 #define ANIM(o,n,t) { if ((o)[0x43]!=(n)) anim_start_blended_pal(o,n,0,t); }
 /* Waypoint-following state machine for a level 12 object: walks a path of 0x80-byte
  * waypoints, looks at targets, and counts hits in g_tourist_hit_count (50/100/150/200). */
@@ -76,8 +77,8 @@ void space_l12_tourist_update_pal(Moby *moby) {
         goto add;
     case 3: {
         WaypointPath *path=(WaypointPath *)((u8 *)vars+0x518);
-        matrix_mul_vec3(vec,vars->seat_offset,&g_path_waypoint_table[path->points[vars->path_point]]);
-        FastVecAdd(vec,vec,g_path_waypoint_table[path->points[vars->path_point]].position);
+        matrix_mul_vec3(vec,vars->seat_offset,&g_cuboids_l12[path->points[vars->path_point]]);
+        FastVecAdd(vec,vec,g_cuboids_l12[path->points[vars->path_point]].position);
         ComputeRegionRouteHeading(moby->position,vec,&angle,vars->route_nodes,vars->route_end,0.0f,vars->target_node,&vars->route_node,&vars->route_next);
         if (vars->current_point && vars->current_point==vars->path_point-1) {
             speed=0.060000002f;
@@ -127,9 +128,9 @@ void space_l12_tourist_update_pal(Moby *moby) {
                     g_item_enabled_flags[ITEM_WRENCH]=1;
                     snd_play_from_global_bank(1,0,0);
                     value_set_entry_by_index_pal(0x1233,-1);
-                    g_tourist_active_flag=1;
+                    g_scene_trigger_flag_l12=1;
                 }
-                gate_compute_sight_points((Moby *)(g_moby_list_start+(vars->route_target<<8)),vars->goal,vars->route_position);
+                gate_compute_sight_points((Moby *)(g_moby_pool_start_l12+(vars->route_target<<8)),vars->goal,vars->route_position);
                 moby_set_state(moby,5,-1);
                 ANIM(((u8 *)moby),4,17);
             } else {
@@ -142,9 +143,9 @@ void space_l12_tourist_update_pal(Moby *moby) {
         }
         if (moby->state_time<2 || fast_dec_word_timer(&vars->idle_frames)) {
             if ((u32)((vars->path_point)-1)<4 && (moby->state_time<2 || math_random_int_below(2))) {
-                qcopy(&vars->look_x,g_path_waypoint_table[(*(s32 *)((u8 *)((u8 *)vars+((u32)((vars->path_point)-1)<<2))+0x530))].position);
+                qcopy(&vars->look_x,g_cuboids_l12[(*(s32 *)((u8 *)((u8 *)vars+((u32)((vars->path_point)-1)<<2))+0x530))].position);
             } else {
-                target=(Moby *)((vars->goal_index<<8)+g_moby_list_start);
+                target=(Moby *)((vars->goal_index<<8)+g_moby_pool_start_l12);
                 if ((target->flags^1)&1) { qcopy(&vars->look_x,target->position); vars->look_z+=0.5f; }
                 else {
                     f32 random_yaw=math_random_angle();

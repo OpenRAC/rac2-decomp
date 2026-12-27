@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal_units.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -38,7 +39,7 @@ void UpdateChildMobyStream_pal(Moby *moby)
     int i;
     VecQuad shift;
 
-    if (moby->oclass == 0xCEF) {
+    if (moby->oclass == MOBY_CLASS_CHILD_MOBY_STREAM) {
         first = -2;
         spacing = 0.85f;
         start = -2;

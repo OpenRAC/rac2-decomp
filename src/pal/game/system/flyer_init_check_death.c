@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 /* flyer_init_check_death_pal, the PAL copy of flyer_init_check_death: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename flyer_alert_group_on_death becomes flyer_alert_group_on_death_pal. */
 #include "pvars/path_walker.h"
@@ -11,13 +12,9 @@
 /* In its own unit: level 00's copy calls heavy_lancer_update where the boot calls
    flyer_alert_group_on_death_pal, so that callee must stay an external here. */
 
-#ifndef RAC2_T_STATE_001B5200
-#define RAC2_T_STATE_001B5200
-#endif
-
-extern CameraSystem g_active_camera;
+extern CameraSystem g_camera;
 extern short *g_moby_group_lists[];
-extern u8 *g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
@@ -80,7 +77,7 @@ int flyer_init_check_death_pal(Moby *self)
         moby_set_state(self, 2, 0);
         if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0);
     }
-    if (self->in_view && fast_vec_dist(self->position, g_active_camera.pos) < 48.0f) {
+    if (self->in_view && fast_vec_dist(self->position, g_camera.pos) < 48.0f) {
         moby_update_ground_check(self); self->shadow_range = 45;
     }
     is_dead = (unsigned char)data->info.morph == 2;
@@ -91,8 +88,8 @@ int flyer_init_check_death_pal(Moby *self)
             if ((unsigned char)(s8)self->group <= g_moby_group_count && moby_count_group_not_in_state((unsigned char)(s8)self->group, -1) >= 2) {
                 list = g_moby_group_lists[(unsigned char)(s8)self->group];
                 do {
-                    other = g_moby_pool_start + ((*list & 0x7FFF) << 8);
-                    if (other->oclass == 0x99C) {
+                    other = &g_moby_pool_start[*list & 0x7FFF];
+                    if (other->oclass == MOBY_CLASS_PATH_WALKER) {
                         PathWalkerVars *other_data = other->pvars;
                         if (!other_data->can_attack) {
                             other_data->can_attack = 1;

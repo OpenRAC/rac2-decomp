@@ -35,7 +35,7 @@ void option_list_draw_rows_us2(UiOptionList *menu)
                     gfx_draw_screen_rectangle(x,y,(int)(position[0]-(float)(label_get_width(&menu->label)>>1)-2.0f-16.0f+8.0f),(int)(position[1]-2.0f+16.0f),0,&colors);
                 }
                 if(menu->selected==i) {
-                    *(int *)widget_get_colors((u8 *)menu)=menu->selected_color;
+                    *(int *)widget_get_colors(menu)=menu->selected_color;
                     if(menu->marks_selected) {
                         int x,y;
                         second.second=second.first=((unsigned int)menu->selected_color&0xffffff)|0x20000000;
@@ -44,8 +44,8 @@ void option_list_draw_rows_us2(UiOptionList *menu)
                         y=(int)(position[1]-2.0f);
                         gfx_draw_screen_rectangle(x,y,(int)(position[0]+(float)(label_get_width(&menu->label)>>1)+9.0f),(int)(position[1]+2.0f+16.0f),0,&colors);
                     }
-                } else *(int *)widget_get_colors((u8 *)menu)=menu->normal_color;
-            } else *(int *)widget_get_colors((u8 *)menu)=menu->disabled_color;
+                } else *(int *)widget_get_colors(menu)=menu->normal_color;
+            } else *(int *)widget_get_colors(menu)=menu->disabled_color;
         }
         label_draw_us2(&menu->label);
     }

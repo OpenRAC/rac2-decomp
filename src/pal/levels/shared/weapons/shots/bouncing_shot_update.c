@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/collision.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/move_query.h"
@@ -17,25 +19,20 @@
 #include "game/hero.h"
 #include "game/audio.h"
 
-typedef struct EffectParticle {
-    unsigned char prefix[10];
-    short life;
-    unsigned char gap[20];
-} EffectParticle;
 typedef struct EffectParticleExtension {
     int color, mode;
     short spin;
     unsigned char alpha, life;
 } EffectParticleExtension;
-extern EffectParticle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned, int);
-extern float g_default_vector[4] MACRO_ADDR;
+extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned, int);
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 
 
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern void shot_spawn_fragments(void *);
 extern unsigned char g_bouncer_weapon_index[];
-extern void *g_area_hit_targets[];
-extern int g_hero_locked_flag[] MACRO_ADDR, g_hero_action_blocked_flag[] MACRO_ADDR;
+extern Moby *g_nearby_mobys_l00[];
+extern int g_spherical_world_l00[] MACRO_ADDR, g_hollow_world_l00[] MACRO_ADDR;
 extern float g_bouncing_shot_query_scale __attribute__((sda));
 extern float g_bouncing_shot_fade_radius __attribute__((sda));
 extern float g_bouncing_shot_radius __attribute__((sda));
@@ -43,7 +40,7 @@ extern float g_bouncing_shot_speed_scale __attribute__((sda));
 extern float g_bouncing_shot_alt_radius __attribute__((sda));
 extern float g_bouncing_shot_scale __attribute__((sda));
 extern int g_bouncing_shot_timer __attribute__((sda));
-extern char g_collision_position[];
+extern CollisionHit g_collision_hit_l00;
 extern unsigned char g_bouncing_shot_excluded_ids[8] NOT_SDA;
 
 
@@ -82,7 +79,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
         if (state->trail) {
             for (i = 0; i < 3; i++) {
                 int id;
-                EffectParticle *spark;
+                Particle *spark;
                 float spark_speed;
                 float unused_f;
                 float third = 0.3333f;
@@ -93,14 +90,14 @@ void bouncing_l00_shot_update_pal(Moby *self)
                     id = -id;
                 }
                 spark_speed = (float)state->trail / IntToFloat(42) * 65000.0f + 10000.0f;
-                spark = SpawnSpinningSparkParticle(work.params.point.f, 0.025f, 1.0f, 1.0f, id, g_default_vector, spark_speed, 0x80808080, 1);
+                spark = SpawnSpinningSparkParticle(work.params.point.f, 0.025f, 1.0f, 1.0f, id, &g_zero_vector_l00, spark_speed, 0x80808080, 1);
                 if (spark) {
                     short life = 42;
-                    EffectParticleExtension *extension = (EffectParticleExtension *)(spark + 1);
-                    spark->life = life;
+                    EffectParticleExtension *extension = (EffectParticleExtension *)spark->data;
+                    spark->timer = life;
                     extension->mode = 2;
                     extension->alpha = 127;
-                    { int life_byte = spark->life & 0xFF; extension->life = life_byte; }
+                    { int life_byte = spark->timer & 0xFF; extension->life = life_byte; }
                 }
             }
         }
@@ -139,7 +136,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
         vec_rotate_by_quaternion(self->rot_rows[2], self->rot_rows[2], state->axis.f);
         work.hit.source = self;
         work.hit.flags = 0x830000;
-        { WeaponRow *entry = (WeaponRow *)&g_weapon_l00_table[g_bouncer_weapon_index[0]].is_weapon; work.hit.damage = entry->damage; }
+        { WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_bouncer_weapon_index[0]].is_weapon; work.hit.damage = entry->damage; }
         work.hit.has_push = 1;
         qcopy(work.hit.push.f, state);
         vec_scale_to_length(work.hit.push.f, work.hit.push.f, 1.0f);
@@ -151,7 +148,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
         if (result) {
             if (state->mode) {
                 if (result > 0) {
-                    targets = g_area_hit_targets;
+                    targets = g_nearby_mobys_l00;
                     remaining = result;
                     do {
                         StartAttachedEffect(*targets, 0x4C, self->parent);
@@ -160,7 +157,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
                 }
             } else {
                 if (result > 0) {
-                    targets = g_area_hit_targets;
+                    targets = g_nearby_mobys_l00;
                     remaining = result;
                     do {
                         StartAttachedEffect(*targets, 0x25, self->parent);
@@ -181,7 +178,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
             PlayMobySound(1, 0, self);
             state->bounces += 1;
             if (state->bounces >= 4) {
-                qcopy(self->position, g_collision_position);
+                qcopy(self->position, g_collision_hit_l00.pushed.i);
                 self->state = 1;
                 state->unk_20 = PAL_FRAMES(g_bouncing_shot_timer);
                 speed = g_bouncing_shot_fade_radius * PAL_SPEED(PER_SEC(DEG(180)));
@@ -218,7 +215,7 @@ void bouncing_l00_shot_update_pal(Moby *self)
     if (state->mode) {
         fade_radius *= g_bouncing_shot_speed_scale;
     }
-    if (g_hero_locked_flag[0] == 0 && g_hero_action_blocked_flag[0] == 0) {
+    if (g_spherical_world_l00[0] == 0 && g_hollow_world_l00[0] == 0) {
         part_queue_ground_shadow(self, fade_radius);
     }
 }

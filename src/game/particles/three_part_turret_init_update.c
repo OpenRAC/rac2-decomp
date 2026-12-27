@@ -1,7 +1,8 @@
 /* KEPT: built with -G8, as retail reads g_moby_group_count and g_turret_part_scale through $gp. */
+#include "common.h"
+#include "structs/collision.h"
 #include "structs/three_part_turret.h"
 #include "units.h"
-#include "names.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -19,9 +20,9 @@ typedef struct {
 
 extern void three_part_turret_alert_group(Moby *moby);
 extern u16 *g_moby_group_lists[]; /* each entry: the number of a moby, the last one with the top bit set */
-extern char *g_moby_pool_start;
-extern char g_coll_hit_position[];
-extern char *g_vec_record_table; /* records of 0x80 bytes with a position at 0x30 */
+extern Moby *g_moby_pool_start;
+extern CollisionHit g_collision_hit;
+extern char *g_cuboids; /* records of 0x80 bytes with a position at 0x30 */
 extern float g_turret_part_scale __attribute__((sda));
 extern int g_moby_group_count __attribute__((sda));
 extern int hero_check_distance_zones(void *moby, Moby **out_hero, int near_area, int far_area, void *position, float near_distance, float far_distance);
@@ -95,7 +96,7 @@ void three_part_turret_init_update(Moby *moby)
         vars->landing[2] += 20.0f;
         moby_transform_joint_to_world(moby, 3, vars->center);
         if (CollLine(vars->center, vars->landing, 0, moby, 0)) {
-            qcopy(vars->landing, g_coll_hit_position);
+            qcopy(vars->landing, g_collision_hit.point.i);
         }
         if ((vars->starts_hovering == 0) && (vars->landing_place == -1)) {
             moby->position[2] = coll_probe_ground_height_below(position, 0, 0.5f);
@@ -112,7 +113,7 @@ void three_part_turret_init_update(Moby *moby)
         if (vars->landing_place != -1) {
             moby_set_state(moby, TURRET_IDLES, TURRET_BEHAVIOR_WAIT);
             /* KEPT: by its offset; as a field of a record the bytes change. */
-            qcopy(vars->landing, g_vec_record_table + (vars->landing_place << 7) + 0x30);
+            qcopy(vars->landing, g_cuboids + (vars->landing_place << 7) + 0x30);
             moby->update_dist = 0x80;
         }
         /* The rotors. Moby 0x30 is the distance it is updated at, 0x31 that it is in view, 0x32 the draw distance
@@ -170,7 +171,7 @@ void three_part_turret_init_update(Moby *moby)
             && (moby_count_group_not_in_state(moby->group, -1) >= 2)) {
             member = g_moby_group_lists[moby->group];
             for (;;) {
-                other = (Moby *)(g_moby_pool_start + ((*member & 0x7FFF) << 8));
+                other = &g_moby_pool_start[*member & 0x7FFF];
                 if (other->oclass == OTHER_CLASS) {
                     other_vars = other->pvars;
                     if (((OtherVars *)other_vars)->may_attack == 0) {
@@ -198,7 +199,7 @@ void three_part_turret_init_update(Moby *moby)
         if (moby_count_group_not_in_state(moby->group, -1) >= 2) {
             member = g_moby_group_lists[moby->group];
             for (;;) {
-                other = (Moby *)(g_moby_pool_start + ((*member & 0x7FFF) << 8));
+                other = &g_moby_pool_start[*member & 0x7FFF];
                 if (other->oclass == OTHER_CLASS) {
                     other_vars = other->pvars;
                     if (((OtherVars *)other_vars)->may_attack == 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "vector_math.h"
 
@@ -18,7 +19,7 @@ extern float g_spark_ring_size __attribute__((sda));
 extern int g_spark_ring_color __attribute__((sda));
 extern unsigned char g_spark_ring_alpha __attribute__((sda));
 extern float g_spark_ring_max_growth __attribute__((sda));
-extern float g_camera_l00_position[];
+extern CameraSystem g_camera_l00;
 extern u8 *part_spawn_spinning_spark_pal(u8 *p, float fa, float fb, float fc, float fd, int v, void *local, int a3, int t0);
 
 /* Spawns a ring of sparks around the object, spread evenly around the line to the camera. (PAL: 50
@@ -34,7 +35,7 @@ void part_l00_spawn_spark_ring_pal(u8 *obj)
 
     axis.q = 0;
     axis.f[2] = g_spark_ring_radius;
-    FastVecSub(&to_camera, g_camera_l00_position, obj + 0x10);
+    FastVecSub(&to_camera, g_camera_l00.pos, obj + 0x10);
     step = (2 * PI) / IntToFloat(g_spark_ring_spark_count);
     for (i = 0; i < g_spark_ring_spark_count; i++) {
         u8 *effect;

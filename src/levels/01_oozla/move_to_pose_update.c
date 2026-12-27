@@ -21,8 +21,8 @@ typedef struct {
     int sound;                      /* 0x90 */
 } PoseMotion;
 
-extern MobyEntry *g_moby_l01_table __attribute__((sda));
-extern SwampPatrolPositions *g_swamp_patrol_positions MACRO_ADDR;
+extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
+extern SwampPatrolPositions *g_cuboids_l01 MACRO_ADDR;
 extern unsigned char g_hero_input_enabled[];
 extern unsigned char g_hero_override_flag[];
 
@@ -48,8 +48,8 @@ void move_to_pose_update(Moby *moby)
         break;
     case 1:
         if (moby->command || p->link == -1 ||
-            g_moby_l01_table[p->link].bytes[0x20] == 0xfe ||
-            g_moby_l01_table[p->link].bytes[0x20] == 0xfd ||
+            g_moby_pool_start_l01[p->link].bytes[0x20] == 0xfe ||
+            g_moby_pool_start_l01[p->link].bytes[0x20] == 0xfd ||
             !g_hero_input_enabled[0] || g_hero_override_flag[0])
             moby_set_state(moby, 2, -1);
         moby->hit_slot = 255;
@@ -58,12 +58,12 @@ void move_to_pose_update(Moby *moby)
         p->t += 1.0f / p->duration;
         if (p->t > 1.0f) p->t = 1.0f;
         blend = (1.0f - FastCos(p->t * PI)) * 0.5f;
-        FastVecSub(delta, g_swamp_patrol_positions[p->index].position, p->start_position);
+        FastVecSub(delta, g_cuboids_l01[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(moby->position, p->start_position, delta);
-        moby->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_swamp_patrol_positions[p->index].inverse[3].f[2], blend);
-        moby->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_swamp_patrol_positions[p->index].inverse[3].f[1], blend);
-        moby->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_swamp_patrol_positions[p->index].inverse[3].f[0], blend);
+        moby->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_cuboids_l01[p->index].inverse[3].f[2], blend);
+        moby->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_cuboids_l01[p->index].inverse[3].f[1], blend);
+        moby->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_cuboids_l01[p->index].inverse[3].f[0], blend);
         if (p->t >= 1.0f) moby_set_state(moby, 3, -1);
         break;
     case 3:

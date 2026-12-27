@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
-extern u8 g_hero_prev_position[];
+extern CameraSystem g_camera_l12;
 extern float g_sparkle_trail_velocity_a __attribute__((sda)),g_sparkle_trail_velocity_b __attribute__((sda)),g_sparkle_trail_delta_a __attribute__((sda)),g_sparkle_trail_delta_b __attribute__((sda));
 extern u8 g_sparkle_trail_spawn_flag __attribute__((sda));
 extern int g_sparkle_trail_part_type_a __attribute__((sda)),g_sparkle_trail_part_type_b __attribute__((sda));
@@ -12,7 +13,7 @@ extern int g_sparkle_trail_color_a __attribute__((sda)),g_sparkle_trail_color_b 
 extern float g_sparkle_trail_base_offset __attribute__((sda)),g_sparkle_trail_step __attribute__((sda));
 extern int g_sparkle_trail_fade_param_a __attribute__((sda)),g_sparkle_trail_fade_param_b __attribute__((sda));
 extern float g_sparkle_trail_local_offset[4] __attribute__((sda));
-extern int g_frame_l12_counter MACRO_ADDR;
+extern int g_level_frame_count_l12 MACRO_ADDR;
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 
 /* Draws a trail of sparks and four fading glowing dots that lead toward the hero. */
@@ -33,7 +34,7 @@ void gfx_draw_sparkle_trail_to_hero(Moby *moby) {
             part_spawn_hero_relative(pos, velocity, g_sparkle_trail_part_type_b, g_sparkle_trail_scale_b, g_sparkle_trail_spawn_flag, (u8)math_random_int_below(255), 0);
         }
     }
-    FastVecSub(toward, g_hero_prev_position, pos);
+    FastVecSub(toward, g_camera_l12.pos, pos);
     vec_scale_to_length(toward, toward, -0.3f);
     vec_scale_to_length(step, toward, 0.1f);
     FastVecAdd(toward, toward, pos);
@@ -42,8 +43,8 @@ void gfx_draw_sparkle_trail_to_hero(Moby *moby) {
 
         color = FastTweenColor(g_sparkle_trail_color_a, g_sparkle_trail_color_b,
             math_fabs(0.5f - IntToFloat(
-                255 - ((g_frame_l12_counter + i * 20) & 255)) * 0.003921569f));
-        alpha = *(u8 *)&g_frame_l12_counter;
+                255 - ((g_level_frame_count_l12 + i * 20) & 255)) * 0.003921569f));
+        alpha = *(u8 *)&g_level_frame_count_l12;
         if (i & 2) alpha *= 2;
         if (i & 1) alpha = 255 - alpha;
         part_spawn_fading(toward, color, (u8)alpha, g_sparkle_trail_fade_param_b,

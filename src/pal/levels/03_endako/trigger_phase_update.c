@@ -8,9 +8,9 @@
 extern CheckpointState g_level_l03_checkpoint;
 extern CheckpointState g_level_l03_state;
 
-extern char *g_moby_record_base[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l03[] __attribute__((sda));
 
-extern u8 g_trigger_phase_flags[] __attribute__((sda));
+extern u8 g_mission_flags_l03[] __attribute__((sda));
 extern u8 g_moby_nibble_table[], g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int actor_is_in_states_two_to_four(void *);
@@ -42,7 +42,7 @@ void trigger_phase_update_pal(Moby *obj)
     }
     case 1: {
         int yes = 0;
-        if (state->source != -1 && actor_is_in_states_two_to_four(g_moby_record_base[0]+state->source*256)) yes = 1;
+        if (state->source != -1 && actor_is_in_states_two_to_four(&g_moby_pool_start_l03[0][state->source])) yes = 1;
         else if (state->handle != -1 && IsPointInCuboid(g_hero.motion.pos, state->handle)) yes = 1;
         else if (state->active != -1) yes = moby_count_group_not_in_state(state->active, -1) == 0;
         if (yes) moby_set_state(obj, 2, -1);
@@ -70,7 +70,7 @@ void trigger_phase_update_pal(Moby *obj)
                 } while (i >= 0);
                 g_level_l03_state.mobys.gone[obj->uid] = obj->mission + 2;
                 { u32 idx = obj->mission;
-                if (idx == 255 || (!(g_trigger_phase_flags[(u8)idx]&0x80) && (g_moby_group_flags[(u8)idx+(g_current_map_index[0]<<4)]&0x80)))
+                if (idx == 255 || (!(g_mission_flags_l03[(u8)idx]&0x80) && (g_moby_group_flags[(u8)idx+(g_current_map_index[0]<<4)]&0x80)))
                     g_level_l03_checkpoint.mobys.gone[obj->uid] = idx + 2; }
                 moby_set_state(obj, 5, -1);
             } else {

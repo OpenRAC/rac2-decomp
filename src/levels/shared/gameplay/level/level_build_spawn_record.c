@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -42,7 +43,7 @@ typedef struct {
    the scale are computed from what the engine's helpers return. */
 void *level_build_spawn_record(void *levelObj, void *block0, void *block1, void *block2, void *block3, void *block5,
                        s32 divisor, void *userPtr, u32 userValue) {
-    Moby *newObject = (Moby *)(u32)CreateMoby(0xE44);
+    Moby *newObject = (Moby *)(u32)CreateMoby(MOBY_CLASS_SPARK_BURST);
     L04Level *lv = (L04Level *)levelObj;
     L04Target *targetBlock;
     u32 red, green, blue;

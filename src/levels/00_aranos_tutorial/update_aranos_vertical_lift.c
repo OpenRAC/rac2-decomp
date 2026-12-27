@@ -14,11 +14,10 @@
 /* A lift that eases its height between a home height and an endpoint. Its child moby (0xC16)
  * pulses until the hero triggers it; UpdateAranosVerticalLift is alone in this -G8 unit. */
 
-typedef unsigned int Quad __attribute__((mode(TI)));
 typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; char *owner; } LiftSound;
 extern unsigned char g_sound_state[];
 typedef struct { char pad[0x140]; Vec4 from, to; char gap[0x30]; char *camera; } LiftCamera;
-extern LiftCamera g_camera_l00_state;
+extern LiftCamera g_camera_l00;
 extern const int g_menu_toggle_option;
 
 typedef struct {
@@ -126,7 +125,7 @@ void UpdateAranosVerticalLift(Moby *moby) {
             ctx->velocity = 0.0f;
             I(ctx->child, 0x78) = 0x8000DF2A;
             if (!g_menu_toggle_option) {
-                SetCamera5Pose(&g_camera_l00_state.from, &g_camera_l00_state.to, 2, 120, 0);
+                SetCamera5Pose(&g_camera_l00.from, &g_camera_l00.to, 2, 120, 0);
                 frame.camera.f[0] = 246.85f;
                 frame.camera.f[1] = 198.19f;
                 frame.camera.f[2] = g_hero.motion.pos[2] + 1.5f;
@@ -212,12 +211,12 @@ void UpdateAranosVerticalLift(Moby *moby) {
         qcopy(child + 0x10, moby->position);
         F(child, 0x18) += 0.25f;
     }
-    if (*(short *)(g_camera_l00_state.camera + 0x86) == 5) {
+    if (*(short *)(g_camera_l00.camera + 0x86) == 5) {
         frame.camera.f[0] = 246.85f;
         frame.camera.f[1] = 198.19f;
         frame.camera.f[2] = g_hero.motion.pos[2] + 1.5f;
         object_copy_vector_to_selected(&frame.camera);
-        if (vec_distance_xy(g_camera_l00_state.camera + 0x30, &frame.camera) < 0.5f)
+        if (vec_distance_xy(g_camera_l00.camera + 0x30, &frame.camera) < 0.5f)
             cam_set_mode_state(1);
     }
 }

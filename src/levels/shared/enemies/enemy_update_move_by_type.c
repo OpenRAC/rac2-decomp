@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 #include "units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -14,7 +15,7 @@
 #include "structs/vector.h"
 
 extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
-extern VecQuad g_normalize_scratch_vec;
+extern CollisionHit g_collision_hit_l18;
 
 /* Moves an enemy depending on its current move type, such as walking, turning or being knocked back. */
 void enemy_update_move_by_type(Moby *object)
@@ -62,7 +63,7 @@ void enemy_update_move_by_type(Moby *object)
             state->move.blocked_frames == 0 && state->move.air_frames == 0) {
             FastVecScale(local, object->rot_rows, 10.0f);
             FastVecAdd(local, object->position, local);
-            moby_l01_turn_toward_target(object, (char *)local);
+            moby_l01_turn_toward_target(object, local);
             if (!(state->move.ground_height <= object->position[2])) return;
             if (state->move.velocity[2] > 0.0033333336f) state->move.velocity[2] = 0.0033333336f;
             return;
@@ -99,7 +100,7 @@ void enemy_update_move_by_type(Moby *object)
             state->bite_count++;
             position = object->position;
             FastVecAdd(position, position, state->move.last_step);
-            reflect_vector(velocity, local, &g_normalize_scratch_vec);
+            reflect_vector(velocity, local, &g_collision_hit_l18.normal.q);
             FastVecScale(velocity, velocity, 0.8f);
             FastVecAdd(position, position, velocity);
         }

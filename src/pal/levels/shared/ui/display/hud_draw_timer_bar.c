@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,7 +16,7 @@
    `result` shares v0 with it: with a single `return 0` block after the print code, reorg moves
    `li v0,1` into a jump over that block, and its USE keeps v0 live at the print block, which
    stops the blink test taking `andi v0` in the range branch's delay slot. */
-extern u8 *g_hud_l18_resource_base[] __attribute__((sda));
+extern UiState *g_ui_l18[] __attribute__((sda));
 extern ScreenWidth g_screen_width __attribute__((sda));
 extern u32 g_timer_bar_color_a_start __attribute__((sda)), g_timer_bar_color_b_start __attribute__((sda));
 extern u32 g_timer_bar_color_a_end __attribute__((sda)), g_timer_bar_color_b_end __attribute__((sda));
@@ -42,11 +43,11 @@ s32 hud_l18_draw_timer_bar_pal(void)
         return 0;
     }
     result = 0;
-    if (g_hud_l18_resource_base[0]) {
-        handle = image_table_find(g_hud_l18_resource_base[0] + 0x8710, 0xDB);
+    if (g_ui_l18[0]) {
+        handle = image_table_find(g_ui_l18[0]->images, 0xDB);
         gfx_draw_scaled_object_two_axes((char *)handle, 0x60442D00, (float)(g_screen_width.width / 2),
                       (float)(g_timer_bar_y + g_timer_bar_y_offset), 1.0f, 1.0f, 0.0f);
-        handle = image_table_find(g_hud_l18_resource_base[0] + 0x8710, 0xDC);
+        handle = image_table_find(g_ui_l18[0]->images, 0xDC);
         gfx_draw_scaled_object_two_axes((char *)handle, 0x55F0C070, (float)(g_screen_width.width / 2),
                       (float)(g_timer_bar_y + g_timer_bar_y_offset), 1.0f, 1.0f, 0.0f);
         state = g_hero.moby->pvars;

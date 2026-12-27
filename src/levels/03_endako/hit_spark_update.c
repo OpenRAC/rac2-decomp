@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -7,9 +9,9 @@
 extern int g_hit_spark_init_flag __attribute__((sda));
 extern char g_hit_spark_piece_params_c[8] __attribute__((sda)), g_hit_spark_piece_params_b[8] __attribute__((sda)), g_hit_spark_piece_params_a[8] __attribute__((sda));
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-extern float g_hit_spark_threshold;
-extern char g_camera_pose_buffer[];
-extern int g_hero_allowed_mode, g_hit_spark_timer;
+extern float g_black_fade_l03;
+extern CameraSystem g_camera_l03;
+extern int g_notice_owner_l03, g_notice_style_l03;
 /* Updates a hit-reactive object. It waits to be struck, bursts into sparks, and when the Dynamo hits it, it drops a pickup item and shows a message. */
 void hit_spark_update(Moby *moby)
 {
@@ -59,14 +61,14 @@ void hit_spark_update(Moby *moby)
     }
     case 3:
         if (flag_set_first_pending(moby)) timer_start_countdown(1, 15);
-        if (g_hit_spark_threshold >= 1) {
-            spawned = CreateMoby(0x1335);
+        if (g_black_fade_l03 >= 1) {
+            spawned = CreateMoby(MOBY_CLASS_GOAL_CONTROLLER);
             if (spawned) {
-                qcopy(spawned->position, g_camera_pose_buffer);
+                qcopy(spawned->position, g_camera_l03.pos);
                 spawned->update_dist = 255;
             }
-            g_hero_allowed_mode = 2;
-            g_hit_spark_timer = 15;
+            g_notice_owner_l03 = 2;
+            g_notice_style_l03 = 15;
             moby_set_state(moby, 1, -1);
         } else {
             unsigned int count = moby->state_time;

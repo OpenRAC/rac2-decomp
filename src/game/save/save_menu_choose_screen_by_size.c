@@ -63,16 +63,16 @@ void save_menu_choose_screen_on_confirm_flags(void)
         g_save_menu_screen_confirm_flag_step = 3;
         return;
     }
-    if ((g_save_menu_flags_confirm_flag_step & 0x20u) != 0) {
-        g_save_menu_flags_confirm_flag_step ^= 0x20u;
+    if ((g_save_menu_flags_confirm_flag_step & 0x20) != 0) {
+        g_save_menu_flags_confirm_flag_step ^= 0x20;
         if (ref_L00_00309900_01 != 0)
             g_save_menu_screen_confirm_flag_step = 24;
         else
             g_save_menu_screen_confirm_flag_step = 12;
         return;
     }
-    if ((g_save_menu_flags_confirm_flag_step & 0x10u) != 0) {
-        g_save_menu_flags_confirm_flag_step ^= 0x10u;
+    if ((g_save_menu_flags_confirm_flag_step & 0x10) != 0) {
+        g_save_menu_flags_confirm_flag_step ^= 0x10;
         g_save_menu_screen_confirm_flag_step = 14;
     }
 }

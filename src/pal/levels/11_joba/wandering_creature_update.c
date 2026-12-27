@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/path.h"
+#include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/pad.h"
@@ -11,8 +13,8 @@
 #include "game/math.h"
 #include "game/hero.h"
 
-extern int g_enemy_freeze_flag[];
-extern int *g_path_l11_table[];
+extern LevelChunks g_level_chunks_l11;
+extern LevelPath *g_paths_l11[];
 extern float g_wander_angle_param __attribute__((sda));
 extern float g_wander_angle_speed __attribute__((sda));
 extern int g_creature_burst_count;
@@ -25,17 +27,17 @@ extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 /* wandering_l11_creature_update_pal, the PAL copy of wandering_l11_creature_update: the same C, with speeds and rates
  * rescaled for 50 Hz and frame counts written ((s32)(x) * 5 + 2) / 6.
  * Level-11 creature update, a state machine on object[0x20]: wanders between random points
- * near its spawn, follows a path from g_path_l11_table, or turns away from the hero; when hit it
+ * near its spawn, follows a path from g_paths_l11, or turns away from the hero; when hit it
  * bursts into 14 pieces (debris_l11_spawn_piece_pal), counts towards g_creature_burst_count and deletes itself. */
 void wandering_l11_creature_update_pal(Moby *moby) {
     float motion[4], previous[4];
     JobaWanderingCreatureVars *vars;
-    int *path;
+    LevelPath *path;
     float *point;
     float angle, distance;
     int start_frame, blend_time;
     u16 timer;
-    if (g_enemy_freeze_flag[0]) return;
+    if (g_level_chunks_l11.current) return;
     vars = moby->pvars;
     switch (moby->state) {
     case 0:
@@ -94,7 +96,7 @@ void wandering_l11_creature_update_pal(Moby *moby) {
         qcopy(previous, moby->position);
         angle = FastAddRotations(moby->rot[2], vars->turn_angle * DEG(1));
         vec_build_spherical_offset(motion, vars->radius, angle, DEG(170));
-        hero_set_control_motion_and_step((char *)moby, motion);
+        hero_set_control_motion_and_step(moby, motion);
         if (vec_distance_xy(moby->position, previous) < vars->radius) {
             angle = FastAddRotations(moby->rot[2], DEG(180));
             MobySpringTurn(moby, (float *)(&vars->turn_velocity), angle, 0.0002f, 0.002f, 0.04f);
@@ -117,19 +119,19 @@ void wandering_l11_creature_update_pal(Moby *moby) {
         }
         break;
     case 7:
-        path = g_path_l11_table[vars->path];
-        distance = vec_distance_xy(moby->position, path + 4 + vars->path_point * 4);
-        point = (float *)((u8 *)path + vars->path_point * 16);
+        path = g_paths_l11[vars->path];
+        distance = vec_distance_xy(moby->position, &path->points[vars->path_point]);
+        point = (float *)((u8 *)path + (vars->path_point) * 16);
         angle = fast_arc_tan(distance, point[6] - moby->position[2]);
         vec_build_spherical_offset(motion, PAL_SPEED(PER_SEC(7)), moby->rot[2], angle);
-        point = (float *)((u8 *)path + vars->path_point * 16);
+        point = (float *)((u8 *)path + (vars->path_point) * 16);
         angle = fast_arc_tan(point[4] - moby->position[0], point[5] - moby->position[1]);
         MobySpringTurn(moby, (float *)(&vars->turn_velocity), angle, 0.0001f, 0.001f, 0.02f);
         FastVecAdd(moby->position, moby->position, motion);
         if (moby->next_seq != 4) anim_start_blended_pal(moby, 4, 0, 8);
-        if (vec_distance_xy(moby->position, path + 4 + vars->path_point * 4) < 0.6f) {
+        if (vec_distance_xy(moby->position, &path->points[vars->path_point]) < 0.6f) {
             ++vars->path_point;
-            if (vars->path_point >= *path - 1) vars->path_point = *path - 1;
+            if (vars->path_point >= path->count - 1) vars->path_point = path->count - 1;
         }
         moby_bob((float *)moby, (float *)(&vars->bob_phase), (float *)(&vars->bob_offset), g_wander_angle_param, g_wander_angle_speed * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
         break;
@@ -146,7 +148,7 @@ void wandering_l11_creature_update_pal(Moby *moby) {
                 moby_set_state(moby, 9, -1);
             }
         } else {
-            moby_l01_turn_toward_target_pal((char *)moby, vars->target);
+            moby_l01_turn_toward_target_pal(moby, vars->target);
         }
         if (fast_vec_dist(moby->position, g_hero.motion.pos) < 10.0f) {
             if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 8);

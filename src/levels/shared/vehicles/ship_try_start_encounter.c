@@ -10,7 +10,7 @@ typedef struct {
 
 extern int g_ship_encounter_flag;
 extern int g_current_map_index MACRO_ADDR;
-extern TableEntry *g_ship_encounter_table MACRO_ADDR;
+extern TableEntry *g_camera_defs_alt MACRO_ADDR;
 extern char g_moby_group_flags[];
 
 /* While the level is idle, checks the object's table bit before starting the encounter. */
@@ -19,7 +19,7 @@ int ship_try_start_encounter(char *object)
 {
     char *row;
 
-    row = g_ship_encounter_table[*(short *)(object + 0x84)].row;
+    row = g_camera_defs_alt[*(short *)(object + 0x84)].row;
     if (g_ship_encounter_flag != 0 ||
         (*(unsigned char *)(*(char **)(row + 0x5C) + (g_current_map_index << 4) + (int)g_moby_group_flags) & 0x80) != 0)
         return 0;

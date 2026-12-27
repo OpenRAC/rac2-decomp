@@ -1,5 +1,6 @@
 #include "common.h"
 #include "units.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "pvars/spawner1885.h"
 #include "structs/voice.h"
@@ -18,8 +19,8 @@
 #include "game/hero.h"
 extern unsigned char g_bouncing_weapon_index;
 extern int g_model_compare_value __attribute__((sda));
-extern CollisionHit g_collision_l06_result;
-extern WeaponRow g_weapon_l06_table[];
+extern CollisionHit g_collision_hit_l06;
+extern WeaponRow g_weapon_table_l06[];
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -74,7 +75,7 @@ void falling_l06_object_update(Moby *obj) {
     if (*(int *)(ctx + 0x18) < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
-    frame.packet.material = (&g_weapon_l06_table[g_bouncing_weapon_index])->damage;
+    frame.packet.material = (&g_weapon_table_l06[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.vector, ctx);
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
@@ -84,35 +85,35 @@ void falling_l06_object_update(Moby *obj) {
     frame.packet.active = 1;
     (*(int *)(ctx + 0x14))++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        hit = g_collision_l06_result.moby;
+        hit = g_collision_hit_l06.moby;
         if (hit) {
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || *(int *)(ctx + 0x18) < 0x122) {
-                model = g_collision_l06_result.moby;
+                model = g_collision_hit_l06.moby;
                 if (((int)model->update) != g_model_compare_value || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &g_collision_l06_result.point;
+                        Vec4 *source = &g_collision_hit_l06.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &g_collision_l06_result.normal);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l06.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                    vec_scale_to_length(&frame.normal, &g_collision_l06_result.normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_hit_l06.normal, 1.0f);
                 }
             }
         } else {
-            if (g_collision_l06_result.surface > 0) {
+            if (g_collision_hit_l06.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &g_collision_l06_result.point);
-                reflect_vector(&frame.velocity, ctx, &g_collision_l06_result.normal);
+                qcopy(position, &g_collision_hit_l06.point);
+                reflect_vector(&frame.velocity, ctx, &g_collision_hit_l06.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
-                vec_scale_to_length(&frame.normal, &g_collision_l06_result.normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_hit_l06.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, ctx);
     }
     if (obj->command) {
         effect_slot_free(*(int *)(ctx + 0x1C));
@@ -152,7 +153,7 @@ typedef struct {
 extern unsigned int return_l00_zero(Moby *);
 extern void STUB_printf(const char *, ...);
 extern char g_str_falling_object_debug[];
-extern int g_game_l06_frame_counter[] __attribute__((sda));
+extern int g_level_frame_count_l06[] __attribute__((sda));
 
 /* Allocate a child and initialize its rendering, health and parent linkage. */
 Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
@@ -222,7 +223,7 @@ Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
             record->value = (float)record->limit;
         }
     } else {
-        STUB_printf(g_str_falling_object_debug, parent->uid, g_game_l06_frame_counter[0]);
+        STUB_printf(g_str_falling_object_debug, parent->uid, g_level_frame_count_l06[0]);
     }
     return result;
 }
@@ -263,7 +264,7 @@ int flock_count_members_find_free(int spawner_moby, char *vars_in)
     for (i = 0; i < 20; i++) {
         Moby *member = ((char **)vars->members)[i];
 
-        if (member != 0 && member->oclass == 0x75E /* moby class 1886 */
+        if (member != 0 && member->oclass == MOBY_CLASS_FLOCK_MEMBER
             && member->state != MOBY_FREE && member->state != MOBY_DELETED)
             vars->alive_count++;
         else
@@ -278,7 +279,7 @@ void flock_release_member(char *moby, Spawner1885Vars *vars)
 {
     Moby *spawner_moby = vars->unk_010;
 
-    if (spawner_moby != 0 && spawner_moby->oclass == 0x75D /* moby class 1885 */
+    if (spawner_moby != 0 && spawner_moby->oclass == MOBY_CLASS_SPAWNER_2
         && spawner_moby->state != MOBY_FREE && spawner_moby->state != MOBY_DELETED) {
         int *spawner_vars = spawner_moby->pvars;
 

@@ -26,13 +26,13 @@ typedef struct { unsigned char pad[0x30]; int active; unsigned char tail[0xC]; }
 typedef struct { unsigned char pad[0x514]; int active; unsigned char tail[0x18]; } UpdateBeam;
 
 extern SoundVoices g_sound_state NOT_SDA;
-extern WeaponRow g_weapon_l07_table[] NOT_SDA;
-extern unsigned char *g_hit_object_list[];
+extern WeaponRow g_weapon_table_l07[] NOT_SDA;
+extern unsigned char *g_nearby_mobys_l07[];
 extern unsigned char *g_update_point_list __attribute__((sda));
-extern unsigned char *g_update_arc_list __attribute__((sda));
-extern unsigned char *g_update_beam_list __attribute__((sda));
-extern int g_hero_l07_lock_flag;
-extern int g_game_l07_mode;
+extern unsigned char *g_lava_gun_ring_entries_l07 __attribute__((sda));
+extern unsigned char *g_lava_gun_beam_slots_l07 __attribute__((sda));
+extern int g_spherical_world_l07;
+extern int g_current_game_mode_l07;
 extern int coll_process_hit(void *, float, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern s32 hero_l07_set_move_state(int, int);
@@ -52,9 +52,9 @@ void UpdateHeldBeamWeapon(Moby *object)
     int count;
     unsigned char **targets;
 
-    if (g_hero.items[0].state == HERO_ITEM_RELEASED && g_update_arc_list) {
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED && g_lava_gun_ring_entries_l07) {
         for (; i < 35; i++) {
-            unsigned char *entry = g_update_arc_list + i * 0x40;
+            unsigned char *entry = g_lava_gun_ring_entries_l07 + i * 0x40;
             if (*(int *)(entry + 0x38) >= 0) {
                 effect_slot_free(*(int *)(entry + 0x38));
                 *(int *)(entry + 0x38) = -1;
@@ -63,18 +63,18 @@ void UpdateHeldBeamWeapon(Moby *object)
     }
     if (object->state == 0) {
         data->handle_2 = AcquireEntitySlot(object, 0, &scratch);
-        g_update_beam_list = level_get_slot_body(object->oclass, data->handle_2);
-        g_update_point_list = mem_align_up_sixteen_alt(g_update_beam_list + 0x33E0);
-        g_update_arc_list = mem_align_up_sixteen_alt(g_update_point_list + 0x1F40);
+        g_lava_gun_beam_slots_l07 = level_get_slot_body(object->oclass, data->handle_2);
+        g_update_point_list = mem_align_up_sixteen_alt(g_lava_gun_beam_slots_l07 + 0x33E0);
+        g_lava_gun_ring_entries_l07 = mem_align_up_sixteen_alt(g_update_point_list + 0x1F40);
         for (i = 124; i >= 0; i--)
             ((UpdatePoint *)g_update_point_list)[i].active = 1;
         for (i = 9; i >= 0; i--)
-            ((UpdateBeam *)g_update_beam_list)[i].active = 0;
+            ((UpdateBeam *)g_lava_gun_beam_slots_l07)[i].active = 0;
         {
             int inactive = -1;
             i = 34;
             do {
-                ((UpdateArc *)g_update_arc_list)[i].sound = inactive;
+                ((UpdateArc *)g_lava_gun_ring_entries_l07)[i].sound = inactive;
             } while (--i >= 0);
         }
         data->ring_tail = 0;
@@ -115,14 +115,14 @@ void UpdateHeldBeamWeapon(Moby *object)
         count = coll_process_hit(data, 0.5f, 16, object, 0);
         if (count > 0) {
             int remaining;
-            targets = g_hit_object_list;
+            targets = g_nearby_mobys_l07;
             remaining = count;
             do {
                 if (*targets != g_hero.moby) {
                     FastVecSub(&delta, *targets + 0x10, object->position);
                     vec_scale_to_length(&delta, &delta, 1.0f);
                     vec_scale_to_length(&request, &request, 1.0f);
-                    make_hit_descriptor(&request, object, 0x910000, &delta, (&g_weapon_l07_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage);
+                    make_hit_descriptor(&request, object, 0x910000, &delta, (&g_weapon_table_l07[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage);
                     request.push.q = delta.q;
                     request.has_push = 1;
                     request.push.f[3] = HIT_PUSH_MARK;
@@ -156,7 +156,7 @@ void UpdateHeldBeamWeapon(Moby *object)
     if (g_hero.lock_target) {
         g_hero.aim_target = g_hero.lock_target;
         vec_compute_object_to_target(g_hero.lock_target, data, &vector, data->stream_speed * 0.05f);
-        if (g_hero_l07_lock_flag) {
+        if (g_spherical_world_l07) {
             FastVecScale(&delta, object->rot_rows[2], 0.02f);
             FastVecAdd(&vector, &vector, &delta);
         } else vector.f[2] += 0.02f;
@@ -179,6 +179,6 @@ void UpdateHeldBeamWeapon(Moby *object)
         data->ring_frames = 0;
     }
     part_l00_update_effect_slots_2(object);
-    if (g_game_l07_mode != GAME_MODE_CUTSCENE && object->in_view)
+    if (g_current_game_mode_l07 != GAME_MODE_CUTSCENE && object->in_view)
         gfx_add_draw_callback_third(ref_L07_00416510_00, object);
 }

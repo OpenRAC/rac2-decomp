@@ -24,7 +24,7 @@ void feltzin_target_spawn_random(u8 *moby) {
     moby_transform_joint_point(moby, point_index, px);
     qcopy(spawned + 0x10, pw);
     qcopy(spawned + 0xC0, px);
-    FastVecCross(spawned + 0xD0, spawned + 0xC0, (u8 *)v);
+    FastVecCross(spawned + 0xD0, spawned + 0xC0, v);
     vec_scale_to_length(spawned + 0xD0, spawned + 0xD0, 1.0f);
     FastVecCross(spawned + 0xE0, spawned + 0xD0, spawned + 0xC0);
     follower_start_random_push(spawned);

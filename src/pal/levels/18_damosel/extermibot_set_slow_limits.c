@@ -1,16 +1,11 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/particles.h"
 
-extern u8 g_explosion_effect_desc[] __attribute__((sda));
-extern u8 *g_particle_template_table[];
-extern u8 *fireball_spawn(void *, void *, void *, int, float, float);
-extern u8 g_beam_target_vec[];
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern u8 g_moby_group_flags[];
-extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern u8 g_data_block_base[];
+extern u8 *g_moby_pool_start_l18[] __attribute__((sda));
+extern u8 *g_moby_pool_start_l18[] __attribute__((sda));
 
 /* Sets the turning and speed limits for slow movement. (PAL: 50 Hz values) */
 void extermibot_set_slow_limits_pal(u8 *moby) {

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/request_queue.h"
+#include "structs/music.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
 #include "game/gameplay.h"
@@ -7,12 +9,11 @@
 #include "structs/moby.h"
 
 extern int g_movie_list_cursor __attribute__((sda));
-extern short g_sequence_active_flag[];
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 
 extern int D_001A7478_sda __attribute__((sda));
 extern int g_loader_state_word;
-extern char g_loader_movie[];
+extern RequestQueue g_request_queue;
 extern MenuGrid g_movie_menu_fields;
 extern FlagTarget *g_movie_menu_flag_targets[];
 typedef struct { short f0; short text; short enabled; } MenuEntry;
@@ -22,7 +23,7 @@ extern MenuEntry g_movie_entries[];
 int cinematics_page_update(void)
 {
     int result = 0;
-    int flags = (int)g_pad_state.pressed_unmasked;
+    int flags = g_pad_state.pressed_unmasked;
     int oldCursor = g_movie_list_cursor;
 
     if (flags & PAD_TRIANGLE) {
@@ -44,14 +45,14 @@ int cinematics_page_update(void)
         }
         if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             if (g_movie_entries[g_movie_list_cursor].enabled != 0) {
-                char *obj;
+                RequestQueue *obj;
                 snd_play_from_global_bank(4, 0, 0);
                 menu_restore_saved_screen_image(0);
                 g_menu_system.return_page = g_menu_system.current;
                 g_menu_system.return_kind = g_menu_system.opened_as;
                 g_menu_system.saved_decode_mode = g_loader_state_word;
                 D_001A7478_sda = 2;
-                obj = g_loader_movie;
+                obj = &g_request_queue;
                 req_push_queue(obj, g_movie_entries[g_movie_list_cursor].text);
                 req_launch_queued(obj);
             } else
@@ -62,7 +63,7 @@ int cinematics_page_update(void)
             menu->right = g_movie_list_cursor;
             if (g_movie_entries[g_movie_list_cursor].enabled != 0) {
                 if (oldCursor == g_movie_list_cursor) {
-                    if (g_sequence_active_flag[0] == 0) {
+                    if (g_music_state.read_state == 0) {
                         if (menu->down == oldCursor && menu->cols == 2) {
                             g_movie_menu_flag_targets[0]->flags &= -5;
                         } else if (menu->left == oldCursor && menu->cols == 4) {

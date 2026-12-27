@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/miniturret.h"
@@ -23,16 +24,15 @@ typedef struct {
     int flags0, flags1, enabled, surface, active;
     float tolerance;
 } ProjectileQuery;
-extern int g_miniturret_counter __attribute__((sda));
+extern int g_megaturret_slot_counter_l03 __attribute__((sda));
 extern float g_miniturret_move_speed __attribute__((sda));
 extern float g_miniturret_query_response __attribute__((sda));
-extern void *g_ripple_param_a __attribute__((sda));
-extern int g_ripple_param_b[] __attribute__((sda));
-extern unsigned char *g_miniturret_l03_owner_table[] __attribute__((sda));
+extern void *g_ripple_surfaces_l03 __attribute__((sda));
+extern int g_ripple_surface_count_l03[] __attribute__((sda));
+extern unsigned char *g_turret_target_moby_l03[] __attribute__((sda));
 extern MiniturretProjectilePool g_miniturret_projectile_pool __attribute__((nosda));
 extern unsigned char *g_miniturret_l03_owner_table_2[] __attribute__((nosda));
 extern Vec3f g_miniturret_projectile_offsets[] __attribute__((nosda));
-extern HeroStateBlockData g_hero_l03 __attribute__((nosda));
 extern void moby_get_facing_direction(void *, void *);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
@@ -77,9 +77,9 @@ void miniturret_update(Moby *object) {
     switch (object->state) {
     case 0:
         object->state = 1;
-        { int counter = g_miniturret_counter;
+        { int counter = g_megaturret_slot_counter_l03;
         state->counter = counter;
-        g_miniturret_counter = (counter + 1) % 100; }
+        g_megaturret_slot_counter_l03 = (counter + 1) % 100; }
         object->collision = 0;
     case 1:
         moby_get_facing_direction(object->position, &normal);
@@ -130,7 +130,7 @@ void miniturret_update(Moby *object) {
                     state->unk_08 = -PER_SEC(1.5f);
                     object->state = 7;
                     if (!query.surface) {
-                        RippleDisturb(g_ripple_param_a, g_ripple_param_b[0], 1, object->position[0], object->position[1], 0.5f, -0.35f);
+                        RippleDisturb(g_ripple_surfaces_l03, g_ripple_surface_count_l03[0], 1, object->position[0], object->position[1], 0.5f, -0.35f);
                         created = moby_spawn_scaled_effect(object->position, 2.0f);
                         if (created)
                             created[0x23] = 0x70;
@@ -149,7 +149,7 @@ void miniturret_update(Moby *object) {
                     }
                 }
                 effect_slot_free((signed char)state->effect_slot);
-                { unsigned char *owner = g_miniturret_l03_owner_table[0];
+                { unsigned char *owner = g_turret_target_moby_l03[0];
                 g_miniturret_l03_owner_table_2[state->counter] = owner;
                 if (owner) {
                     FastVecSub(&relative, object->position, owner + 0x10);
@@ -242,7 +242,7 @@ checkAttached:
     if ((unsigned int)(object->state - 3) < 2)
         moby_l00_advance_child_blend(object);
     fast_dec_float_timer(&state->timer_5C);
-    if ((fast_dec_word_timer(&state->timer_40) || *(int *)(((unsigned char *)&g_hero_l03) + 0x2294) == 0x6F) && object->state != 9)
+    if ((fast_dec_word_timer(&state->timer_40) || g_hero.state.current == 0x6F) && object->state != 9)
         object->state = 8;
     UpdateOwnedParticleTrails(object);
     if ((unsigned int)(object->state - 3) < 2) {

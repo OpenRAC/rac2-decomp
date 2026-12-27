@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* part_emit_spark_particle_pairs_pal, the PAL copy of part_emit_spark_particle_pairs: the same C, where the 60 Hz step 1/60 becomes 0.020000001f, the lifetimes 60 and 40 become 50 and 33, and the last particle argument gains a * 1.44f. */
 #include "structs/hero.h"
-extern char g_camera_l00_state[]; extern char g_camera_position[];
-extern int g_hero_locked_flag;
+extern CameraSystem g_camera_l00; extern char g_camera_position[];
+extern int g_spherical_world_l00;
 extern float g_spark_l00_speed_min_3 __attribute__((sda));
 extern float g_spark_l00_speed_max_3 __attribute__((sda));
 extern float g_spark_velocity_z_min __attribute__((sda));
@@ -26,8 +27,8 @@ void part_emit_spark_particle_pairs_pal(char *pos, int count, int mode) {
     float size, angle, speed;
     Particle *particle;
 
-    FastVecSub(direction, g_camera_l00_state+0x140, (float *)pos);
-    if (g_hero_locked_flag == 0) {
+    FastVecSub(direction, g_camera_l00.pos, (float *)pos);
+    if (g_spherical_world_l00 == 0) {
         direction[2] = 0.0f;
         axis[0] = 0.0f; axis[1] = 0.0f; axis[2] = 1.0f; axis[3] = 1.0f;
     } else {
@@ -44,7 +45,7 @@ void part_emit_spark_particle_pairs_pal(char *pos, int count, int mode) {
         angle = math_random_float_range(-1.0471977f, 1.0471977f);
         math_apply_axis_rotation_to_quat(velocity, direction, axis, angle);
         speed = math_random_float_range(g_spark_l00_speed_min_3, g_spark_l00_speed_max_3) * 0.020000001f;
-        vec_scale_to_length((char *)velocity, (char *)velocity, speed);
+        vec_scale_to_length(velocity, velocity, speed);
         velocity[2] = math_random_float_range(g_spark_velocity_z_min, g_spark_velocity_z_max) * 0.020000001f;
         qcopy(point, pos);
         point[0] += math_random_signed_float_range(0.0f, 0.15f);
@@ -58,9 +59,9 @@ void part_emit_spark_particle_pairs_pal(char *pos, int count, int mode) {
                     particle->draw_range = FloatToInt(4.0f) + 0x70;
                 particle = part_spawn_ground_effect(point, 50, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, g_spark_ground_effect_gravity * 1.44f);
             } else {
-                FastVecSub(extra, g_camera_l00_state+0x140, point);
-                vec_scale_to_length((char *)extra, (char *)extra, speed);
-                FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
+                FastVecSub(extra, g_camera_l00.pos, point);
+                vec_scale_to_length(extra, extra, speed);
+                FastVecAdd(velocity, velocity, extra);
                 particle = part_spawn_ground_effect(point, 33, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0, g_spark_ground_effect_gravity * 1.44f);
                 if (particle)
                     particle->draw_range = FloatToInt(4.0f) + 0x70;
@@ -74,9 +75,9 @@ void part_emit_spark_particle_pairs_pal(char *pos, int count, int mode) {
                     particle->draw_range = FloatToInt(4.0f) + 0x70;
                 particle = part_spawn_ground_effect(point, 50, size * PAL_SPEED(0.175f), size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, g_spark_ground_effect_gravity * 1.44f);
             } else {
-                FastVecSub(extra, g_camera_l00_state+0x140, point);
-                vec_scale_to_length((char *)extra, (char *)extra, speed);
-                FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
+                FastVecSub(extra, g_camera_l00.pos, point);
+                vec_scale_to_length(extra, extra, speed);
+                FastVecAdd(velocity, velocity, extra);
                 particle = part_spawn_ground_effect(point, 33, size * 0.25f, size, 0x7F800000, 0, sign, velocity, 0, g_spark_ground_effect_gravity * 1.44f);
                 if (particle)
                     particle->draw_range = FloatToInt(4.0f) + 0x70;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -30,8 +31,8 @@ typedef struct JobaGroupMoby {
     char padB1[0xF];
     float target[4];        
 } JobaGroupMoby;
-extern char *g_moby_l11_table MACRO_ADDR;
-extern short *g_group_id_lists[];
+extern Moby *g_moby_pool_start_l11 MACRO_ADDR;
+extern short *g_moby_group_lists_l11[];
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
 extern float *moby_get_target_info(void *moby);
@@ -39,7 +40,7 @@ extern char *moby_get_hit(void *moby, int mask, int arg);
 extern void part_spawn_masked_debris_pal(void *moby, int a1, float f12, float f13, float f14, float f15, void *vec, int a3);
 extern void part_spawn_explosion_with_sparks_pal(void *moby, float f12, float f13, void *position, int a2);
 extern void DeleteMoby(void *moby);
-#define GROUP_MEMBER(entry) ((JobaGroupMoby *)(g_moby_l11_table + (((entry) & 0x7FFF) << 8)))
+#define GROUP_MEMBER(entry) ((JobaGroupMoby *)&D_L11_001B359C[(entry) & 0x7FFF])
 #define HIDE_MEMBER(m) { (m)->flags = ((m)->flags & 0xEFFF) | 0x43; (m)->update = 0; }
 #define ACTIVATE_MEMBER(m)                         \
     (m)->flags = ((m)->flags & 0xFFBE) | 0x1000;   \
@@ -51,7 +52,7 @@ extern void DeleteMoby(void *moby);
 #define HIDE_GROUP(n, type1, type2, type3)                                        \
     {                                                                             \
         short *entries, *list;                                                    \
-        if (data[n] == 255 || (entries = g_group_id_lists[data[n]]) == 0) goto done; \
+        if (data[n] == 255 || (entries = D_L11_001FC420[data[n]]) == 0) goto done; \
         list = entries;                                                           \
         do {                                                                      \
             JobaGroupMoby *m = GROUP_MEMBER(*list);                               \
@@ -74,7 +75,7 @@ static __inline__ void FinishGroupMoby(float *vec, JobaGroupMoby *self) {
 void moby_group_trigger_update_pal(JobaGroupMoby *self) {
     float vec[4];
     int *data = self->vars;
-    JobaGroupMoby *parent = (JobaGroupMoby *)(g_moby_l11_table + (data[0] << 8));
+    Moby *parent = &g_moby_pool_start_l11[data[0]];
     short *list;
     Impact *event;
     float health;
@@ -87,7 +88,7 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
         HIDE_GROUP(2, 0xD07, 0xCF6, 0xCF5)
     }
     if (self->state == 1) {
-        if (hero_is_current_selected_id(parent) || flag_is_third_pending_set(parent) ||
+        if (hero_is_current_selected_id((JobaGroupMoby *)parent) || flag_is_third_pending_set((JobaGroupMoby *)parent) ||
             (g_moby_group_flags[self->index + (g_current_map_index << 4)] & 0x80)) {
             self->timer = 0;
             self->state = 2;
@@ -100,7 +101,7 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
             }
             {
                 short *entries;
-                if (data[1] == 255 || (entries = g_group_id_lists[data[1]]) == 0) return;
+                if (data[1] == 255 || (entries = g_moby_group_lists_l11[data[1]]) == 0) return;
                 list = entries;
                 do {
                     JobaGroupMoby *m = GROUP_MEMBER(*list);
@@ -112,7 +113,7 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
             }
             {
                 short *entries;
-                if (data[2] == 255 || (entries = g_group_id_lists[data[2]]) == 0) goto done;
+                if (data[2] == 255 || (entries = g_moby_group_lists_l11[data[2]]) == 0) goto done;
                 list = entries;
                 do {
                     JobaGroupMoby *m = GROUP_MEMBER(*list);
@@ -134,7 +135,7 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
                 self->slot = 255;
                 /* Each exit writes its calls out: jump2 shares only the last call between them. */
                 if (data[1] == 255) { FinishGroupMoby(vec, self); return; }
-                entries = g_group_id_lists[data[1]];
+                entries = g_moby_group_lists_l11[data[1]];
                 if (entries == 0) { FinishGroupMoby(vec, self); return; }
                 list = entries;
                 do {
@@ -146,7 +147,7 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
                     }
                 } while (*list++ >= 0);
                 if (data[2] == 255) { FinishGroupMoby(vec, self); return; }
-                entries = g_group_id_lists[data[2]];
+                entries = g_moby_group_lists_l11[data[2]];
                 if (entries == 0) { FinishGroupMoby(vec, self); return; }
                 list = entries;
                 do {

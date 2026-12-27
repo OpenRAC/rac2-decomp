@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
 #include "structs/impact.h"
@@ -72,8 +73,8 @@ extern int path_advance(void *, void *, int, void *, int, float);
 extern void actor_aim_at_target(void *, void *);
 extern int actor_group_has_active_non_tourist(void *);
 
-extern char *g_moby_l14_pool;
-extern char *g_platform_projection_table;
+extern Moby *g_moby_pool_start_l14;
+extern Cuboid *g_cuboids_l14;
 extern int g_enemy_random_timer_max __attribute__((sda));
 extern int g_enemy_random_timer_period __attribute__((sda));
 extern int g_enemy_random_chance_range __attribute__((sda));
@@ -119,9 +120,9 @@ void prison_actor_state_update_pal(Moby *moby)
             moby->command = 0;
             moby->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
         } else {
-            qcopy_nc(target, (void *)((vars->unk_748 << 8) + (unsigned int)g_moby_l14_pool + 0x10));
+            qcopy_nc(target, (void *)g_moby_pool_start_l14[vars->unk_748].position);
             target[2] += 0.3f;
-            actor_aim_at_target(moby, g_moby_l14_pool + (vars->unk_748 << 8) + 0x10);
+            actor_aim_at_target(moby, g_moby_pool_start_l14[vars->unk_748].position);
             if (moby->command == 0 && moby->state_time > PAL_FRAMES(g_enemy_random_timer_max)) {
                 moby->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
                 if (math_random_int_below(5) != 0 && moby->next_seq != 5)
@@ -145,7 +146,7 @@ void prison_actor_state_update_pal(Moby *moby)
             }
         }
         if (vars->unk_764 != -1)
-            actor_aim_at_target(moby, g_platform_projection_table + (vars->unk_764 << 7) + 0x30);
+            actor_aim_at_target(moby, g_cuboids_l14[vars->unk_764].position);
         if (moby->anim_flags & 2)
             moby_set_state(moby, 5, 2);
         break;

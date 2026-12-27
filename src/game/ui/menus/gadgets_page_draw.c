@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/music.h"
 #include "structs/pad.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
@@ -17,7 +18,6 @@
  *   - Returns 0
  */
 extern void SetupGifPaging(long);
-
 
 unsigned long long gadgets_page_draw(void);
 
@@ -69,8 +69,6 @@ int gadgets_page_leave(void) {
     return 0;
 }
 
-extern MenuSystem g_menu_system;
-
 extern void weapon_menu_sync_slots(void);
 extern int resident_quick_select_screen_update(int);
 
@@ -100,11 +98,9 @@ int quick_select_page_draw(void) {
     return 0;
 }
 
-
 extern MenuGrid g_menu_highlight_state;
 extern char *g_menu_highlight_base;
 extern int g_menu_highlight_timer;
-extern short g_sequence_active_flag;
 extern UiState *g_ui[] __attribute__((sda));
 extern int resident_item_screen_update(int);
 
@@ -134,7 +130,7 @@ after_first:
     if (g_ui[0] == 0)
         return result;
     cursorAfter = menu_get_setting_value();
-    if (cursorBefore == cursorAfter && g_sequence_active_flag == 0 &&
+    if (cursorBefore == cursorAfter && g_music_state.read_state == 0 &&
         ((g_menu_highlight_state.down == cursorBefore && g_menu_highlight_state.cols == 2) ||
          (g_menu_highlight_state.left == cursorBefore && g_menu_highlight_state.cols == 4)))
         *(int *)(g_menu_highlight_base + 0x10) &= ~4;

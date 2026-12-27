@@ -128,7 +128,7 @@ void projectile_update_bouncing_sparks(Moby *moby) {
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);
@@ -179,7 +179,7 @@ void projectile_l24_update_bouncing(Moby *moby) {
                 if (((int)model->update) != g_bounce_model_pointer || model->oclass == 0x336) {
                     moby->command = 1;
                     {
-                        void *source = &g_bounce_collision.point;
+                        Vec4 *source = &g_bounce_collision.point;
                         void *dest = moby->position;
                         qcopy(dest, source);
                     }
@@ -199,7 +199,7 @@ void projectile_l24_update_bouncing(Moby *moby) {
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
         moby->command = 1;
-        FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
     }
     if (moby->command) {
         effect_slot_free(vars->unk_1C);

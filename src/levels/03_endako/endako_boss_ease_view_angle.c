@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "pvars/endako_boss.h"
 #include "structs/moby.h"
@@ -13,7 +14,7 @@ extern f32 math_approach_target_with_direction_mode(void *a0, f32 a3, void *a1, 
 extern f32 g_endako_boss_view_angle_x __attribute__((sda));
 extern f32 g_endako_boss_view_angle_y __attribute__((sda));
 
-extern u8 *g_endako_boss_state_ptr __attribute__((nosda));
+extern CameraSystem g_camera_l03 __attribute__((nosda));
 
 /* Eases a view angle toward the boss relative to the hero while the boss is awake. */
 void endako_boss_ease_view_angle(Moby *moby) {
@@ -36,11 +37,11 @@ void endako_boss_ease_view_angle(Moby *moby) {
     camera_override = vars->camera_override;
     { f32 x = g_endako_boss_view_angle_x; f32 y = g_endako_boss_view_angle_y;
     *(f32 *)camera_override = x;
-    *(f32 *)(((u8 *)vars->camera_override) + 4) = y; }
+    *(f32 *)((vars->camera_override) + 4) = y; }
 
     f12 = moby->position[0] - g_hero.motion.pos[0];
     f13 = moby->position[1] - g_hero.motion.pos[1];
-    s0 = *(u8 **)(g_endako_boss_state_ptr + 0x70);
+    s0 = *(u8 **)((u8 *)g_camera_l03.current + 0x70);
     hero_to_boss_angle = fast_arc_tan(f12, f13);
     /* The base moves on between the two reads: combine cannot then fold the
      * second read's address, so retail's addiu and based load remain. */

@@ -3,7 +3,6 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoEntityPrepareVars {
     /* 0x00 */ u8 pad_00[0x20];
@@ -21,16 +20,9 @@ typedef struct EndakoEntityPrepareVars {
     /* 0x33C */ f32 unk_33C;
 } EndakoEntityPrepareVars;
 
-extern u8 *g_moby_record_base __attribute__((sda));
-extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
-extern u32 g_endako_boss_initial_timer __attribute__((sda));
-extern u8 *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
-                         float f3, int v, int t);
 extern f32 g_robot_speed_scale __attribute__((sda));
 extern f32 g_robot_turn_scale __attribute__((sda));
 extern s32 flag_is_third_pending_set();
-extern u8 *g_entity_id_lists[];
-extern s32 g_game_l03_mode __attribute__((sda));
 
 /* Sets the entity up for a shot: the state's own counter, its two blend rates and the
  * frame the shot was prepared on. */

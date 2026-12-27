@@ -10,7 +10,7 @@ typedef struct EffectState98 {
     float scale2, scale4, fade, scale;
     int visible, pad1c, a2, a3, a4, a5, a6, pad34, pad38, a7;
 } EffectState98;
-extern CameraSystem g_camera_l05_state;
+extern CameraSystem g_camera_l05;
 extern void emit_scaled_particle_burst_pal(void *, void *);
 
 /* Spawns an explosion effect at the position, with a camera shake when the hero is near, and starts
@@ -28,7 +28,7 @@ char *moby_spawn_explosion_effect_pal(void *position, int shake, int a2, int a3,
         obj->state = 0;
         qcopy(obj->position, position);
         obj->position[3] = 1.0f;
-        FastVecSub(direction, g_camera_l05_state.pos, obj->position);
+        FastVecSub(direction, g_camera_l05.pos, obj->position);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(obj->position, normal, 1);
         qcopy(obj->rot_rows, direction);
@@ -51,16 +51,16 @@ char *moby_spawn_explosion_effect_pal(void *position, int shake, int a2, int a3,
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 8;
             state->fade = 0.125f;
-            if (fast_vec_dist(position, g_camera_l05_state.pos) < 48.0f && shake) {
-                char *camera = (char *)&g_camera_l05_state;
-                *(int *)(camera + 0x16c) = 0;
-                *(int *)(camera + 0x168) = 33;
-                *(float *)(camera + 0x160) = 0.075f;
+            if (fast_vec_dist(position, g_camera_l05.pos) < 48.0f && shake) {
+                CameraSystem *camera = &g_camera_l05;
+                camera->shake[0].frames_max = 0;
+                camera->shake[0].frames = 33;
+                camera->shake[0].amplitude = 0.075f;
             }
             if (state->visible) {
-                FastVecSub(delta, obj->position, g_camera_l05_state.pos);
+                FastVecSub(delta, obj->position, g_camera_l05.pos);
                 vec_scale_to_length(delta, delta, 1.0f);
-                if (1.5707964f - FastArcSin(FastVecDot(delta, g_camera_l05_state.matrix[0])) < 0.45378566f)
+                if (1.5707964f - FastArcSin(FastVecDot(delta, g_camera_l05.matrix[0])) < 0.45378566f)
                     state->visible = 1;
                 else
                     state->visible = 0;

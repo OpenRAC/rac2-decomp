@@ -26,12 +26,12 @@ extern int g_mission_last_map_index __attribute__((sda));
 /* The count shown beside the icon is the fourth word of this block. Read as an element, it stays a
    two-word load, which keeps it out of the timer test's delay slot as in retail. */
 extern int g_current_map_index[] __attribute__((sda));
-extern u8 *g_hud_l25_resource_base;
+extern u8 *g_ui_l25;
 extern int g_hud_icon_pair_x __attribute__((sda)), g_hud_icon_pair_x_second __attribute__((sda));
 extern int g_hud_text_x_left __attribute__((sda)), g_hud_text_x_right __attribute__((sda));
 extern int g_hud_icon_pair_y, g_hud_icon_pair_y_second, g_hud_text_y_left, g_hud_text_y_right;
-extern float g_hud_screen_scale;
-extern int g_hud_l25_layout_mode;
+extern float g_hud_scale_l25;
+extern int g_hud_mode_l25;
 extern Block g_hud_sprite_color;
 extern char g_str_hud_map_index_format[] MACRO_ADDR;
 /* (sprite, color, x, y, scale, alpha, angle) */
@@ -40,7 +40,7 @@ extern s32 sprintf(char *, const char *, ...);
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
-    f32 scaled = value * g_hud_screen_scale + 0.5f;
+    f32 scaled = value * g_hud_scale_l25 + 0.5f;
 
     if (mode == 1)
         return (s32)(scaled + offset);
@@ -53,7 +53,7 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
    which see the block they end. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {
-    int mode = g_hud_l25_layout_mode;
+    int mode = g_hud_mode_l25;
     float scaled = value * scale + half;
     int result = (int)scaled;
     void *copy;
@@ -71,9 +71,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* One sprite of a pair at (x, y): its y scaled for the display. */
 #define HUD_SPRITE(id, color, x, y, scale, alpha, angle)                                       \
     {                                                                                          \
-        sprite = image_table_find(g_hud_l25_resource_base + 0x8710, id);                                   \
+        sprite = image_table_find(D_L25_001A904C + 0x8710, id);                                   \
         gfx_draw_scaled_object_two_axes(sprite, color, (f32)(x),                                                 \
-                      (f32)label_y(sprite, (f32)(y), g_hud_screen_scale, 0.5f, 1), scale, alpha, angle); \
+                      (f32)label_y(sprite, (f32)(y), D_L25_001B2904, 0.5f, 1), scale, alpha, angle); \
     }
 
 /* Draws the HUD icon pairs for this level. The middle pair fades in and out while its timer runs and shows a count. */
@@ -89,7 +89,7 @@ void hud_draw_fading_icon_pairs(s32 first, s32 second, s32 third, s32 fourth)
         g_mission_last_map_index = g_current_map_index[3];
         g_hud_icon_pairs_initialized = 1;
     }
-    if (g_hud_l25_resource_base == 0)
+    if (g_ui_l25 == 0)
         return;
     if (first) {
         HUD_SPRITE(0xBD, 0x60442D00, g_hud_icon_pair_x, g_hud_icon_pair_y, -1.0f, 1.0f, 0.0f);
@@ -120,10 +120,10 @@ void hud_draw_fading_icon_pairs(s32 first, s32 second, s32 third, s32 fourth)
                 HUD_SPRITE(0xC0, 0x55F0C070, g_hud_icon_pair_x_second, g_hud_icon_pair_y_second, 1.0f, 1.0f, 0.0f);
                 color = g_hud_sprite_color;
                 hud_draw_sprite_gradient(GetIconFrame(0xEAA2, 3), g_hud_icon_pair_x_second - 51,
-                              screen_coord(g_hud_l25_layout_mode, (f32)(g_hud_icon_pair_y_second - 13), 1.0f), 28, 28, &color);
+                              screen_coord(g_hud_mode_l25, (f32)(g_hud_icon_pair_y_second - 13), 1.0f), 28, 28, &color);
                 sprintf(text, g_str_hud_map_index_format, g_current_map_index[3]);
                 textX = g_hud_icon_pair_x_second + 5;
-                text_draw_medium(textX, label_y((void *)textX, (f32)(g_hud_icon_pair_y_second + 2), g_hud_screen_scale, 0.5f, 1),
+                text_draw_medium(textX, label_y((void *)textX, (f32)(g_hud_icon_pair_y_second + 2), g_hud_scale_l25, 0.5f, 1),
                               0x80808080, text, 128);
             }
         } else {

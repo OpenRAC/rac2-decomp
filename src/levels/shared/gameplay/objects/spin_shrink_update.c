@@ -20,7 +20,6 @@ extern f32 g_spin_shrink_side_offset_positive __attribute__((sda));
 extern f32 g_spin_shrink_side_offset_negative;
 extern const f32 g_spin_shrink_far_distance;
 extern u8 ref_L22_003FC870_08[];
-extern u8 * ref_L22_003FC870_09;
 extern void part_emit_spray_burst(void *, void *, int, int);
 
 /* Updates moby class 3643 each frame. It spins and shrinks over about 45 frames following the player or a target, then removes itself. */

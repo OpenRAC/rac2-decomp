@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/path.h"
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,7 +11,7 @@
 typedef struct { s16 row[8][4]; } RowTablePrefix;
 extern RowTablePrefix g_snivelak_path_neighbor_table __attribute__((sda));
 
-extern u32 g_path_l16_table[];
+extern LevelPath *g_paths_l16[];
 
 
 /* Walks the level's table of short rows, keeping the closest match of the handle's
@@ -33,7 +34,7 @@ void snivelak_find_closest_path_point(Moby *moby, u8 *point)
 
     vars = moby->pvars;
     best = 2001.0f;
-    path = *(u8 **)(g_path_l16_table + (u32)vars->path);
+    path = *(u8 **)(g_paths_l16 + (u32)vars->path);
     qcopy(&best_point, point);
     best_out = ((u8 *)vars->point);
     for (row = 0; row < 8; row = next) {

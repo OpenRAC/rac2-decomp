@@ -9,8 +9,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
-extern char g_grab_slot_table[];
-extern int g_game_l00_mode __attribute__((sda));
+extern char g_impact_queue_l00[];
+extern int g_current_game_mode_l00 __attribute__((sda));
 extern unsigned char g_contact_hit_flag __attribute__((sda));
 extern unsigned char g_bolt_multiplier __attribute__((sda));
 extern float fade_reduce_value_pal(float);
@@ -36,13 +36,13 @@ int hero_try_grab_object_pal(int apply)
         return 0;
     if (g_hero.invulnerable_frames)
         return 0;
-    if (g_game_l00_mode)
+    if (g_current_game_mode_l00)
         return 0;
     g_hero.damage_source_moby = 0;
     obj = g_hero.moby;
     if ((unsigned char)(s8)obj->hit_slot == MOBY_NO_HIT)
         return 0;
-    slot = g_grab_slot_table + (unsigned char)(s8)obj->hit_slot * 64;
+    slot = g_impact_queue_l00 + (unsigned char)(s8)obj->hit_slot * 64;
     if (*(char **)(slot + 0x38) != obj || !(SI(0x24) & 9))
         return 0;
     if (SF(0x2c) != 0.0f) {

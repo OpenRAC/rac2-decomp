@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -24,7 +25,7 @@ typedef struct GfxDraw4Vars {
    and cc1 neither splits their %hi nor puts them in delay slots. */
 
 typedef struct { Vec4 vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } DrawPacket;
-extern float g_camera_l13_position[];
+extern CameraSystem g_camera_l13;
 extern unsigned int g_glow_strip_color_table __attribute__((sda));
 extern unsigned int D_L13_001B1A90_1[] __attribute__((sda));
 extern int g_glow_strip_texture_pair __attribute__((sda));
@@ -67,7 +68,7 @@ void gfx_draw_pulsing_glow_strip(Moby *object) {
     transform[15] = one;
     vec_scale_to_length(transform, transform, 4.0f);
     vec_scale_to_length(transform + 4, transform + 4, 10.0f);
-    FastVecSub(&direction, g_camera_l13_position, object->position);
+    FastVecSub(&direction, g_camera_l13.pos, object->position);
     vec_transform_by_object_or_given(object, (char *)&direction, (char *)&direction, 0);
     if (direction.f[0] < 0.0f) FastVecScale(transform, transform, -1.0f);
     amount = FastSin(private->unk_20) * 0.5f + 0.5f;

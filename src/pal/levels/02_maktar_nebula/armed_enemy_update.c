@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -6,7 +8,7 @@
 #include "pvars/armed_enemy.h"
 #include "structs/moby.h"
 
-extern char g_camera_l02_position;
+extern CameraSystem g_camera_l02;
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern void armed_enemy_find_partner(char *);
@@ -17,7 +19,7 @@ extern void armed_enemy_drop_held_and_reset_pal(char *, int, int);
 
 /* State 0 of the actor: fills its state record (a random heading of 10 to 30 degrees, either
    sign, then about twenty constants), queues enemy_release_effect_record; then, while it is drawn, the
-   per-frame part (the pulse test against g_camera_l02_position, the 0x15/0x10 animation switch,
+   per-frame part (the pulse test against g_camera_eye_l02, the 0x15/0x10 animation switch,
    armed_enemy_drop_held_and_reset_pal and armed_enemy_find_partner).
    Spelling: the signed heading is a variable of its own, set after the coin flip and stored
    first. Its pseudo then crosses no call, so sched1 ties its store to that call by an
@@ -30,7 +32,7 @@ void armed_enemy_update_pal(Moby *self) {
     ArmedEnemyVars *state = self->pvars;
     float ang;
     float dir;
-    char *part;
+    Impact *part;
 
     if (self->state == 0) {
         state->blocks.move = &state->move.radius;
@@ -70,14 +72,14 @@ void armed_enemy_update_pal(Moby *self) {
         enemy_release_effect_record(self);
     }
     if (self->in_view != 0) {
-        if (fast_vec_dist(self->position, &g_camera_l02_position) < 24.0f) {
+        if (fast_vec_dist(self->position, g_camera_l02.pos) < 24.0f) {
             moby_update_ground_check(self);
             self->shadow_range = 0x16;
         }
         if (self->in_view != 0 && self->state >= 3) {
             state->reaction.special_damage = 1.0f;
             part = moby_get_hit(self, 0x10000, 1);
-            if (part != 0) {
+            if ((char *)part != 0) {
                 state->reaction.special_damage = 1.0f;
                 if (armed_enemy_is_holding_in_attack(self, part) != 0) {
                     state->reaction.state = 0x13;

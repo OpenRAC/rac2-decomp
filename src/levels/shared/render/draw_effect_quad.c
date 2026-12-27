@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -31,7 +32,7 @@ typedef struct Tuning {
     int fade[3];
 } Tuning;
 extern Tuning g_glow_effect_params[] __attribute__((sda));
-extern float g_scratch_floats[];
+extern CameraSystem g_camera_l02;
 extern float g_effect_scale_offset __attribute__((sda)), g_effect_depth_scale __attribute__((sda));
 extern int g_effect_fade_color __attribute__((sda));
 extern Vec4f g_effect_quad_vertices[] SDATA(D_L02_001B0020);
@@ -51,7 +52,7 @@ void DrawEffectQuad(Moby *moby)
     int color, i;
     float *uv_u, *uv_v;
     *(VecQuad *)spin = 0;
-    spin[2] = g_scratch_floats[0];
+    spin[2] = g_camera_l02.rot[2];
     vars = moby->pvars;
     vec_copy(angles, spin);
     euler_to_matrix(matrix, angles);
@@ -79,7 +80,7 @@ void DrawEffectQuad(Moby *moby)
         qcopy((Vec4f *)packet.corners[i], &g_effect_quad_vertices[i]);
     }
     packet.tex0 = GetEffectTextureDescriptor(g_effect_l02_texture_id);
-    packet.tex1 = 0xFF9000000260ULL;
+    packet.tex1 = GS_TEX1_SMOOTH;
     packet.clamp = GS_CLAMP_EDGE;
     packet.alpha = ((U64)g_effect_state_a << 2) | ((U64)g_effect_state_b << 6) | 0x8000000000ULL;
     draw_world_quad(&packet, matrix, 1);

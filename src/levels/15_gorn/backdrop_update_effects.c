@@ -7,7 +7,7 @@
 #include "game/audio.h"
 #include "game/hero.h"
 extern int g_backdrop_grid_enabled __attribute__((sda));
-extern char *g_moby_base __attribute__((sda));
+extern Moby *g_moby_pool_start_l15 __attribute__((sda));
 extern void DrawScrollingGridLayers(void *,int);
 extern char *part_spawn_timed_effect_between_points(void *,void *);
 extern void gorn_part_spawn_spark_burst(void *,int,int);
@@ -23,7 +23,7 @@ void backdrop_update_effects(Moby *moby) {
  if(!g_backdrop_grid_enabled) return;
  DrawScrollingGridLayers(moby,0);
  if(!fast_dec_word_timer(&pvars->timer)) return;
- tracked_moby=g_moby_base+(*(int *)pvars<<8);
+ tracked_moby=&g_moby_pool_start_l15[*(int *)pvars];
  forward=tracked_moby->rot_rows[0];
  qcopy(start_point,forward);
  up=tracked_moby->rot_rows[2];

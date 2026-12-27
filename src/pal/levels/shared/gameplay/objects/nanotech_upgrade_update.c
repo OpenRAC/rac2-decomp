@@ -29,7 +29,7 @@ extern unsigned short g_nanotech_upgrade_flag_2 __attribute__((nosda));
 
 extern u8 *g_nanotech_upgrade_moby __attribute__((sda));
 
-extern u8 *g_nanotech_scan_list __attribute__((sda));
+extern u8 *g_moby_list_head_l03 __attribute__((sda));
 
 /* Four offsets of 16 bytes, addressed from $gp: declared as one float so cc1 keeps it small. */
 extern f32 g_nanotech_offset_matrix __attribute__((sda));
@@ -67,7 +67,7 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
     u8 *pos_ptr;
     u8 *pos_ptr2;
     Moby *scan_moby;
-    u8 *found_moby;
+    Moby *found_moby;
     s32 lifetime;
     s32 i;
     f32 distance;
@@ -81,7 +81,7 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
             DeleteMoby(moby);
             return;
         }
-        if (g_current_map_index == LEVEL_FELTZIN_SYSTEM && g_nanotech_upgrade_moby == 0 && (scan_moby = g_nanotech_scan_list) != 0) {
+        if (g_current_map_index == LEVEL_FELTZIN_SYSTEM && g_nanotech_upgrade_moby == 0 && (scan_moby = g_moby_list_head_l03) != 0) {
             s32 id = 0xFBF;     /* in a register: retail compares with `xor`, not `xori` */
             found_moby = 0;
             do {
@@ -89,7 +89,7 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
                     found_moby = scan_moby;
                 scan_moby = scan_moby->next;
             } while (scan_moby != 0);
-            g_nanotech_upgrade_moby = found_moby;
+            g_nanotech_upgrade_moby = (unsigned char *)found_moby;
         }
         moby_init_random_colors_pal(moby);
         return;
@@ -116,10 +116,10 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
         for (i = 0; i < 4; i++) {
             lifetime = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             matrix_mul_vec3(pos, offsets[i], matrix);
-            vec_scale_to_length((u8 *)pos, (u8 *)pos, g_nanotech_pos_length);
-            FastVecAdd((u8 *)pos, (u8 *)pos, origin);
-            FastVecSub(drift, origin, (u8 *)pos);
-            vec_scale_to_length((u8 *)drift, (u8 *)drift, g_nanotech_drift_speed * 0.020000001f);
+            vec_scale_to_length(pos, pos, g_nanotech_pos_length);
+            FastVecAdd(pos, pos, origin);
+            FastVecSub(drift, origin, pos);
+            vec_scale_to_length(drift, drift, g_nanotech_drift_speed * 0.020000001f);
             part_spawn_fading_drift(pos, drift, PAL_FRAMES(g_nanotech_particle_size), 0x804020, lifetime, 0, 0x6F,
                           math_random_float_range(0.07f, 0.12f) * 210000.0f, 42000.0f, 0.0f, 6);
         }

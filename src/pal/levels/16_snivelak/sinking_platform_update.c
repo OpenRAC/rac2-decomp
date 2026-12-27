@@ -23,7 +23,7 @@ void sinking_l16_platform_update_pal(Moby *moby) {
         counter = moby->state_time + 1;
         counter16 = counter & 0xFFFF;
         moby->state_time = counter;
-        under_limit = (u32) counter16 < 0x3CU;
+        under_limit = (u32) counter16 < 0x3C;
         moby->position[2] = new_z;
         if (under_limit == 0) {
             moby->state = 2;

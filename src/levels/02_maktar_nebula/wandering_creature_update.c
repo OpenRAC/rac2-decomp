@@ -9,13 +9,8 @@
 #include "game/animation.h"
 #include "game/moby.h"
 
-extern u8 *g_moby_l02_pool;
-extern int g_frame_l02_counter;
-extern int g_level_l02_int_param __attribute__((sda));
-extern float g_level_float_param_a __attribute__((sda));
-extern float g_level_float_param_b __attribute__((sda));
-extern float g_level_float_param_c __attribute__((sda));
-extern float g_level_float_param_d __attribute__((sda));
+extern Moby *g_moby_pool_start_l02;
+extern int g_level_frame_count_l02;
 extern int moby_is_state_at_least_2(u8 *);
 extern void moby_start_idle_anim_variant(u8 *);
 
@@ -36,7 +31,7 @@ void wandering_l02_creature_update(Moby *moby) {
     u8 *controller;
     float excitement, wave_angle, moby_angle, dx;
     int animation;
-    if (!moby_is_state_at_least_2(g_moby_l02_pool + state->linked_moby * 0x100)) return;
+    if (!moby_is_state_at_least_2(&g_moby_pool_start_l02[state->linked_moby])) return;
     *(VecQuad *)point = 0;
     point[0] = moby->position[0];
     point[1] = moby->position[1];
@@ -49,7 +44,7 @@ void wandering_l02_creature_update(Moby *moby) {
     }
     moby->draw_dist = 255;
     moby_start_idle_anim_variant(moby);
-    controller = (u8 *)(state->linked_moby * 0x100 + (int)g_moby_l02_pool);
+    controller = (u8 *)(state->linked_moby * 0x100 + (int)g_moby_pool_start_l02);
     excitement = *(float *)(*(u8 **)(controller + 0x68) + 0x6C);
     switch (moby->state) {
     case 1:
@@ -74,7 +69,7 @@ void wandering_l02_creature_update(Moby *moby) {
         if (excitement < g_wandering_creature_state_1_score && !math_random_int_below(60)) moby_set_state(moby, 1, -1);
         break;
     case 3:
-        wave_angle = ((float)(g_frame_l02_counter % g_wandering_creature_wave_period) * -(2 * PI)) / (float)g_wandering_creature_wave_period + PI;
+        wave_angle = ((float)(g_level_frame_count_l02 % g_wandering_creature_wave_period) * -(2 * PI)) / (float)g_wandering_creature_wave_period + PI;
         {
             point[1] = 600.0f;
             point[0] = 500.0f;

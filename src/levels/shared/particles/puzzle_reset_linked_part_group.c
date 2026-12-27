@@ -2,20 +2,6 @@
 #include "pvars/challenge_controller.h"
 
 /* What the group knows of its three kinds of parts: mobys, up to 20 of each. */
-typedef struct {
-    /* 0x000 */ u8 unk_000[8];
-    /* 0x008 */ s32 turn_speed; /* per second (assumed) */
-    /* 0x00C */ u8 unk_00C[0x14];
-    /* 0x020 */ Moby *turning[20];
-    /* 0x070 */ Moby *spinning[20];
-    /* 0x0C0 */ Moby *lists[20];
-    /* 0x110 */ s32 turning_count;
-    /* 0x114 */ s32 spinning_count;
-    /* 0x118 */ s32 list_count;
-    /* 0x11C */ s32 unk_11C;
-    /* 0x120 */ u8 unk_120[0x10];
-    /* 0x130 */ s32 timer;
-} PuzzleGroup;
 
 typedef struct {
     /* 0x00 */ s32 unk_00;
@@ -42,7 +28,6 @@ typedef struct {
     /* 0x0C */ f32 unk_0C;
     /* 0x10 */ Moby *start;
 } SpinningPart;
-
 
 /* Sets a puzzle back to its start: its three kinds of parts, and a timer of one second. */
 void puzzle_reset_linked_part_group(Moby *moby)

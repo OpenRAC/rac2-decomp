@@ -14,7 +14,7 @@ extern float vec_get_vertical_offset(void *object, void *vector, void *matrix);
 extern float creature_turn_toward_target_pal(char *, char *, char *, int);
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
-extern u8 *g_object_table_base __attribute__((section(".sdata")));
+extern Moby *g_moby_pool_start_l13 __attribute__((section(".sdata")));
 
 /* Works out how a creature moves this frame: slows down near its target, accelerates its
  * velocity toward the wanted one and keeps it on the ground (PAL). */
@@ -23,7 +23,7 @@ void creature_compute_motion_pal(Moby *object, char *data, void *target, VecQuad
     float vertical;
     float heading, distance, speed, height, drop;
     if (!(*(unsigned int *)(data + 0x38) & 0x10))
-        creature_turn_toward_target_pal(object, data, (char *)input, (int)transform);
+        creature_turn_toward_target_pal(object, data, input, (int)transform);
     heading = 0.0f;
     if (!(*(unsigned int *)(data + 0x38) & 0x10))
         heading = moby_measure_step_angle(object, input, transform);
@@ -55,7 +55,7 @@ void creature_compute_motion_pal(Moby *object, char *data, void *target, VecQuad
     if (!(*(unsigned int *)(data + 0x38) & 4)) {
         height = gravity_get_center_distance(object->position);
         if (*(float *)(data + 0x90) < height) {
-            moby_mix_on_inner_data((u8 *)object, (float *)(data + 0xA0), (float *)(data + 0xA0), *(float *)(data + 0x2C));
+            moby_mix_on_inner_data(object, (float *)(data + 0xA0), (float *)(data + 0xA0), *(float *)(data + 0x2C));
             if (*(short *)(data + 0xC0) == 0)
                 *(unsigned int *)(data + 0x94) |= 0x20;
         } else {

@@ -9,7 +9,7 @@ extern struct Particle *part_spawn_trailing_spark(void *position, void *velocity
     int has_trail, float size);
 
 
-extern int g_game_time __attribute__((sda));
+extern int g_level_frame_count __attribute__((sda));
 
 /* Updates a spark that falls, shrinks and changes colour until its time is up. One with a trail drops a smaller spark
    every second frame. */
@@ -34,7 +34,7 @@ void part_update_trailing_spark(Particle *particle)
     spark->velocity[2] -= 0.001f;
     /* KEPT: nothing reads this copy, but the game makes it. */
     qcopy(unused_position, particle->position);
-    if ((spark->has_trail != 0) && (g_game_time & 1)) {
+    if ((spark->has_trail != 0) && (g_level_frame_count & 1)) {
         /* KEPT: qzero here, and qcopy for the copy below, give other code. */
         *(VecQuad *)random = 0;
         random[0] = math_random_float_range(-1.0f, 1.0f);
