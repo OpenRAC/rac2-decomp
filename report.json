@@ -11801,6 +11801,41 @@
    }
   },
   {
+   "name": "core/0011FB8C-rc2",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "176",
+    "matched_code": "176",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "176",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_0011FB8C",
+     "size": "176",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "1178520"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/core/startup/global_constructors.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "core/00131CB8",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -11926,41 +11961,6 @@
    "metadata": {
     "complete": true,
     "source_path": "src/core/startup/run_boot_binaries.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "core/0011FB8C-rc2",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "176",
-    "matched_code": "176",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "176",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_0011FB8C",
-     "size": "176",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "1178520"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/core/startup/shutdown_run_callbacks.c",
     "progress_categories": [
      "executable",
      "game"
@@ -17562,41 +17562,6 @@
    }
   },
   {
-   "name": "game/0029B810",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "52",
-    "matched_code": "52",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "52",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_0029B810",
-     "size": "52",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2734096"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/gameplay/level_clear_table_entry.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
    "name": "game/00290978-rc2",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -17783,41 +17748,6 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/gameplay/level_set_dependent_value.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "game/0029B7C0",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "76",
-    "matched_code": "76",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "76",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_0029B7C0",
-     "size": "76",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2734016"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/gameplay/level_set_table_entry.c",
     "progress_categories": [
      "executable",
      "game"
@@ -20514,6 +20444,41 @@
    }
   },
   {
+   "name": "game/0029B810",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "52",
+    "matched_code": "52",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "52",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_0029B810",
+     "size": "52",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2734096"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/gameplay/ui_clear_late_hook.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "game/00336A78-g8",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -20542,6 +20507,41 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/gameplay/ui_get_item_color.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "game/0029B7C0",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "76",
+    "matched_code": "76",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "76",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_0029B7C0",
+     "size": "76",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2734016"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/gameplay/ui_set_late_hook.c",
     "progress_categories": [
      "executable",
      "game"
@@ -44504,6 +44504,86 @@
    }
   },
   {
+   "name": "game/0034CEA0-g8",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "2488",
+    "matched_code": "2488",
+    "matched_code_percent": 100.0,
+    "total_functions": 6,
+    "matched_functions": 6,
+    "matched_functions_percent": 100.0,
+    "complete_code": "2488",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_0034DB98",
+     "size": "1088",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3464088"
+     }
+    },
+    {
+     "name": "func_0034E4F8",
+     "size": "192",
+     "fuzzy_match_percent": 100.0,
+     "address": "2400",
+     "metadata": {
+      "virtual_address": "3466488"
+     }
+    },
+    {
+     "name": "func_0034EF58",
+     "size": "236",
+     "fuzzy_match_percent": 100.0,
+     "address": "5056",
+     "metadata": {
+      "virtual_address": "3469144"
+     }
+    },
+    {
+     "name": "func_0034F690",
+     "size": "236",
+     "fuzzy_match_percent": 100.0,
+     "address": "6904",
+     "metadata": {
+      "virtual_address": "3470992"
+     }
+    },
+    {
+     "name": "func_0034FE18",
+     "size": "424",
+     "fuzzy_match_percent": 100.0,
+     "address": "8832",
+     "metadata": {
+      "virtual_address": "3472920"
+     }
+    },
+    {
+     "name": "func_00350240",
+     "size": "312",
+     "fuzzy_match_percent": 100.0,
+     "address": "9896",
+     "metadata": {
+      "virtual_address": "3473984"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/ui/display/hud_draw.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "game/0029B658-rc2",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -44707,86 +44787,6 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/ui/display/hud_init.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "game/0034CEA0-g8",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "2488",
-    "matched_code": "2488",
-    "matched_code_percent": 100.0,
-    "total_functions": 6,
-    "matched_functions": 6,
-    "matched_functions_percent": 100.0,
-    "complete_code": "2488",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_0034DB98",
-     "size": "1088",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "3464088"
-     }
-    },
-    {
-     "name": "func_0034E4F8",
-     "size": "192",
-     "fuzzy_match_percent": 100.0,
-     "address": "2400",
-     "metadata": {
-      "virtual_address": "3466488"
-     }
-    },
-    {
-     "name": "func_0034EF58",
-     "size": "236",
-     "fuzzy_match_percent": 100.0,
-     "address": "5056",
-     "metadata": {
-      "virtual_address": "3469144"
-     }
-    },
-    {
-     "name": "func_0034F690",
-     "size": "236",
-     "fuzzy_match_percent": 100.0,
-     "address": "6904",
-     "metadata": {
-      "virtual_address": "3470992"
-     }
-    },
-    {
-     "name": "func_0034FE18",
-     "size": "424",
-     "fuzzy_match_percent": 100.0,
-     "address": "8832",
-     "metadata": {
-      "virtual_address": "3472920"
-     }
-    },
-    {
-     "name": "func_00350240",
-     "size": "312",
-     "fuzzy_match_percent": 100.0,
-     "address": "9896",
-     "metadata": {
-      "virtual_address": "3473984"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/ui/display/hud_item_bolt_draw.c",
     "progress_categories": [
      "executable",
      "game"
